@@ -1,3 +1,31 @@
+# [0.125.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.124.1...0.125.0) (2026-11-28)
+
+
+### Features
+
+* **ntopng,talos:** ntopng piloté par code, Talos à l'arrêt par défaut ([#462](https://github.com/AlbanAndrieu/nabla-compose/issues/462)) ([fb86d0a](https://github.com/AlbanAndrieu/nabla-compose/commit/fb86d0a9d7dfb91f3f4b9690dfafa84405538035)), closes [#450](https://github.com/AlbanAndrieu/nabla-compose/issues/450) [#455](https://github.com/AlbanAndrieu/nabla-compose/issues/455)
+
+## [0.124.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.124.0...0.124.1) (2026-11-28)
+
+
+### Bug Fixes
+
+* **truenas:** réconcilier les plafonds mémoire à partir des pics cgroup ([#459](https://github.com/AlbanAndrieu/nabla-compose/issues/459)) ([bdedae8](https://github.com/AlbanAndrieu/nabla-compose/commit/bdedae8b9f221c2d03a62cfbec3f76659449c6b7))
+
+# [0.124.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.123.0...0.124.0) (2026-11-28)
+
+
+### Features
+
+* **ctem:** DefectDojo per-run import receipts and opt-in live Test verification ([#458](https://github.com/AlbanAndrieu/nabla-compose/issues/458)) ([09d83b9](https://github.com/AlbanAndrieu/nabla-compose/commit/09d83b91063065f09a1f518e19c529e0a950c922))
+
+# [0.123.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.122.1...0.123.0) (2026-11-28)
+
+
+### Features
+
+* **talos:** Kubara MetalLB L2 pilot, dual Traefik verified TLS and Cilium review ([#456](https://github.com/AlbanAndrieu/nabla-compose/issues/456)) ([af4b1e0](https://github.com/AlbanAndrieu/nabla-compose/commit/af4b1e0845e9e62e4a2e39df85492177c2658348))
+
 ## [0.122.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.122.0...0.122.1) (2026-11-28)
 
 
