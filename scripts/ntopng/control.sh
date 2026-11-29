@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # ntopng control identities and configuration as code (check, then apply).
 #
-# Two administrator users, each with its own API token. ntopng has no finer
-# role: its MCP endpoint and every REST write require administrator.
+# Two administrator users, each with its own API token: ntopng's MCP endpoint and
+# every REST write require administrator. A third, unprivileged, only reads:
 #   - nabla-control: OpenTofu (infrastructure/ntopng) and API scripts,
 #     Vaultwarden nabla/prod/ntopng-control, NTOPNG_CONTROL_TOKEN;
 #   - nabla-mcp: the LiteLLM MCP gateway (scripts/litellm/mcp-gateway.sh, read-only
-#     tool list), Vaultwarden nabla/prod/ntopng-mcp, NTOPNG_MCP_TOKEN.
+#     tool list), Vaultwarden nabla/prod/ntopng-mcp, NTOPNG_MCP_TOKEN;
+#   - nabla-exporter (unprivileged, LAN networks only): apps/ntopng ntopng-exporter,
+#     Vaultwarden nabla/prod/ntopng-exporter, NTOPNG_EXPORTER_TOKEN (runtime NTOPNG_TOKEN).
 # apply creates a missing user with the admin password of nabla/prod/ntopng (the
 # new user's own random password is never kept: its token is the credential),
 # mints a token when Vaultwarden has none or ntopng rejects it, stores it straight
@@ -33,10 +35,11 @@ source "${ROOT}/scripts/mcp/lib.sh"
 # Fixed TrueNAS ntopng: an inherited URL must not redirect the admin credential.
 NTOPNG_URL=http://172.17.0.24:31080
 IMPORT=("python3" "${ROOT}/scripts/secrets/import_env_to_bitwarden.py" --manifest "${ROOT}/config/secrets/manifest.json")
-# user|manifest app|Vaultwarden item|field (also the importEnv name)
+# user|manifest app|Vaultwarden item|field (also the importEnv name)|role|allowed networks
 IDENTITIES=(
-  "nabla-control|ntopng-control|nabla/prod/ntopng-control|NTOPNG_CONTROL_TOKEN"
-  "nabla-mcp|ntopng-mcp|nabla/prod/ntopng-mcp|NTOPNG_MCP_TOKEN"
+  "nabla-control|ntopng-control|nabla/prod/ntopng-control|NTOPNG_CONTROL_TOKEN|administrator|0.0.0.0/0,::/0"
+  "nabla-mcp|ntopng-mcp|nabla/prod/ntopng-mcp|NTOPNG_MCP_TOKEN|administrator|0.0.0.0/0,::/0"
+  "nabla-exporter|ntopng-exporter|nabla/prod/ntopng-exporter|NTOPNG_EXPORTER_TOKEN|unprivileged|172.17.0.0/24,10.200.0.0/16"
 )
 
 die() {
@@ -99,7 +102,7 @@ live_drift() { # CONTROL_TOKEN; sets DRIFTED
 }
 
 read_state() {
-  local row user item field token
+  local row user item field role probe token
   ADMIN_PW="$(bw_field nabla/prod/ntopng NTOPNG_ADMIN_PASSWORD 2>/dev/null)" || die "nabla/prod/ntopng has no NTOPNG_ADMIN_PASSWORD"
   [[ "${ADMIN_PW}" != *[\"\\]* ]] || die "NTOPNG_ADMIN_PASSWORD holds a quote or backslash; regenerate it"
   ADMIN_AUTH="user = \"admin:${ADMIN_PW}\""
@@ -109,12 +112,15 @@ read_state() {
   USERS="${API_BODY}"
   STATES=()
   for row in "${IDENTITIES[@]}"; do
-    IFS='|' read -r user _ item field <<<"${row}"
+    IFS='|' read -r user _ item field role _ <<<"${row}"
+    # users.lua is administrator-only: an unprivileged token is probed on a read it may do.
+    probe=/lua/rest/v2/get/ntopng/users.lua
+    [[ "${role}" == administrator ]] || probe=/lua/rest/v2/get/ntopng/interfaces.lua
     state=absent
     if jq -e --arg u "${user}" '.rsp | has($u)' <<<"${USERS}" >/dev/null; then state="no-token"; fi
     token="$(bw_field "${item}" "${field}" 2>/dev/null)" || token=""
     if [[ "${state}" != absent && -n "${token}" ]]; then
-      api "$(token_auth "${token}")" GET /lua/rest/v2/get/ntopng/users.lua
+      api "$(token_auth "${token}")" GET "${probe}"
       if [[ "${API_OK}" == true ]]; then state=ok; else state="token-rejected"; fi
     fi
     STATES+=("${state}")
@@ -155,15 +161,16 @@ if [[ "${MODE}" == check ]]; then
 fi
 
 for i in "${!IDENTITIES[@]}"; do
-  IFS='|' read -r user app item field <<<"${IDENTITIES[i]}"
+  IFS='|' read -r user app item field role nets <<<"${IDENTITIES[i]}"
   if [[ "${STATES[i]}" == absent ]]; then
-    body="$(PW="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')" jq -nc --arg u "${user}" '{
+    body="$(PW="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')" jq -nc --arg u "${user}" \
+      --arg r "${role}" --arg n "${nets}" '{
       username: $u, full_name: ("Nabla " + $u), password: $ENV.PW, confirm_password: $ENV.PW,
-      user_role: "administrator", allowed_networks: "0.0.0.0/0,::/0", allowed_interface: ""}')"
+      user_role: $r, allowed_networks: $n, allowed_interface: ""}')"
     api "${ADMIN_AUTH}" POST /lua/rest/v2/add/ntopng/user.lua "${body}"
     unset body
     [[ "${API_OK}" == true ]] || die "creating ntopng user ${user} failed (HTTP ${API_CODE})"
-    echo "✅ ntopng user ${user} created (administrator)"
+    echo "✅ ntopng user ${user} created (${role})"
   fi
   if [[ "${STATES[i]}" != ok ]]; then
     # Without a working Vaultwarden copy, mint a new token (the old one is lost).

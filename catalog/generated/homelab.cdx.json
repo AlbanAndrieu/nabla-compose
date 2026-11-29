@@ -452,6 +452,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "component:default/ntopng-exporter"
+    },
+    {
+      "dependsOn": [],
       "ref": "component:default/obsidian"
     },
     {
@@ -1019,7 +1023,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:736f3e7d624cc2e42ac0bcaea80905ee6f31a51f07072ab40e4e4c1dee2d2fb5"
+        "value": "sha256:e38e928a7914c6eb6d4ade6d2a8348e9b5f3c43f6554d9182bae1e695d7d8e78"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1027,7 +1031,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:736f3e7d-624c-c2e4-2ac0-bcaea80905ee",
+  "serialNumber": "urn:uuid:e38e928a-7914-c6eb-6d4a-de6d2a8348e9",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -3569,6 +3573,32 @@
         {
           "name": "nabla:backstage:type",
           "value": "network-observability"
+        },
+        {
+          "name": "nabla:backstage:lifecycle",
+          "value": "production"
+        }
+      ]
+    },
+    {
+      "bom-ref": "component:default/ntopng-exporter",
+      "name": "ntopng Exporter",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Component"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "component:default/ntopng-exporter"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "apps/ntopng-exporter/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "metrics-exporter"
         },
         {
           "name": "nabla:backstage:lifecycle",

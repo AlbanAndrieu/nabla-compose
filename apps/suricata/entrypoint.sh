@@ -57,4 +57,27 @@ if [ ! -s "${RULE_FILE}" ]; then
 fi
 
 printf 'Suricata rules ready: %s\n' "${RULE_FILE}"
+
+# The image ships /etc/logrotate.d/suricata but nothing runs it (/etc/cron.daily is empty):
+# eve.json reached 75 GB and stats.log 7 GB (29/11/2026). Check hourly, rotate daily or past
+# 1 GB, keep 7. No compression: /mnt/cpool is ZFS lz4. Rotated names (eve.json.1) no longer
+# match Alloy's /var/log/suricata/*.json glob, so nothing is ingested twice into Loki.
+cat >/etc/logrotate.d/suricata <<'EOF'
+/var/log/suricata/*.log /var/log/suricata/*.json {
+    su suricata suricata
+    daily
+    maxsize 1G
+    rotate 7
+    missingok
+    notifempty
+    nocompress
+    sharedscripts
+    postrotate
+        suricatasc -c reopen-log-files >/dev/null
+    endscript
+}
+EOF
+printf '%s\n' '17 * * * * root /usr/sbin/logrotate /etc/logrotate.d/suricata' >/etc/cron.d/nabla-logrotate
+chmod 0644 /etc/logrotate.d/suricata /etc/cron.d/nabla-logrotate
+
 exec /docker-entrypoint.sh "$@"

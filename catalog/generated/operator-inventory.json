@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:736f3e7d624cc2e42ac0bcaea80905ee6f31a51f07072ab40e4e4c1dee2d2fb5",
+  "catalogRevision": "sha256:e38e928a7914c6eb6d4ade6d2a8348e9b5f3c43f6554d9182bae1e695d7d8e78",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -81,6 +81,7 @@
     "nginx-proxy-manager": "component:default/nginx-proxy-manager",
     "npmplus": "component:default/npmplus",
     "ntopng": "component:default/ntopng",
+    "ntopng-exporter": "component:default/ntopng-exporter",
     "obsidian": "component:default/obsidian",
     "ollama": "component:default/ollama",
     "op-connect-api": "component:default/op-connect-api",
@@ -2103,6 +2104,24 @@
       "url": "http://172.17.0.24:31080"
     },
     {
+      "category": "observability",
+      "id": "ntopng-exporter",
+      "kind": "metrics-exporter",
+      "monitoring": {
+        "conditions": [
+          "[STATUS] == 200"
+        ],
+        "target": "http://172.17.0.24:9475/metrics",
+        "type": "http"
+      },
+      "name": "ntopng Exporter",
+      "runtime": {
+        "containerService": "ntopng-exporter",
+        "provider": "truenas-app"
+      },
+      "sourcePath": "apps/ntopng-exporter/compose.yml"
+    },
+    {
       "category": "productivity",
       "icon": "💎",
       "id": "obsidian",
@@ -3717,7 +3736,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:4a60790a800e32a4218d876853e6de4ecfba9d45e22608a31cd2a2d656e0cefb",
+  "operatorRevision": "sha256:24b8096f8ffa782d2a07076cb05142b28661d225ca68ee17b9721a70a35701d8",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -5792,6 +5811,36 @@
       "strength": "required",
       "target": "docker",
       "type": "hostedBy"
+    },
+    {
+      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
+      "evidence": [
+        "apps/ntopng-exporter/compose.yml:ntopng-exporter.x-nabla.runtime.containerService"
+      ],
+      "source": "ntopng-exporter",
+      "strength": "required",
+      "target": "docker",
+      "type": "hostedBy"
+    },
+    {
+      "description": "The exporter reads hosts, interfaces and L7 protocols from the ntopng REST API v2.",
+      "evidence": [
+        "apps/ntopng-exporter/ntopng-exporter.yaml:ntopng.endpoint"
+      ],
+      "source": "ntopng-exporter",
+      "strength": "required",
+      "target": "ntopng",
+      "type": "consumesApi"
+    },
+    {
+      "description": "Prometheus scrapes the ntopng metrics from this exporter.",
+      "evidence": [
+        "apps/prometheus/prometheus.yml:job_name=ntopng"
+      ],
+      "source": "ntopng-exporter",
+      "strength": "optional",
+      "target": "prometheus",
+      "type": "observedBy"
     },
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -9281,6 +9330,25 @@
       },
       "sourcePath": "apps/ntopng/compose.yml",
       "url": "http://172.17.0.24:31080"
+    },
+    {
+      "category": "observability",
+      "composeService": "ntopng-exporter",
+      "id": "ntopng-exporter",
+      "kind": "metrics-exporter",
+      "monitoring": {
+        "conditions": [
+          "[STATUS] == 200"
+        ],
+        "target": "http://172.17.0.24:9475/metrics",
+        "type": "http"
+      },
+      "name": "ntopng Exporter",
+      "runtime": {
+        "containerService": "ntopng-exporter",
+        "provider": "truenas-app"
+      },
+      "sourcePath": "apps/ntopng-exporter/compose.yml"
     },
     {
       "category": "productivity",

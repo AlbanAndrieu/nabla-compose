@@ -970,6 +970,17 @@
       "description": "TrueNAS br0 traffic monitoring UI (ntopng Community)."
     },
     {
+      "id": "ntopng-exporter",
+      "entityRef": "component:default/ntopng-exporter",
+      "name": "ntopng Exporter",
+      "group": "observability",
+      "sourcePath": "apps/ntopng-exporter/compose.yml",
+      "composeService": "ntopng-exporter",
+      "dockerManaged": true,
+      "href": null,
+      "syncEligible": false
+    },
+    {
       "id": "obsidian",
       "entityRef": "component:default/obsidian",
       "name": "Obsidian",
