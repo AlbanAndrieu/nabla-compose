@@ -41,11 +41,11 @@ def test_openarchiver_is_retired_not_a_failed_or_planned_app() -> None:
     assert "openarchiver" not in {app["name"] for app in manifest["apps"]}
 
 
-def test_legacy_titles_align_with_backstage_without_renaming_ids() -> None:
+def test_legacy_v1_names_stay_stable_for_exposure_override_join() -> None:
     services = json.loads((ROOT / "catalog/homelab-services.json").read_text(encoding="utf-8"))["services"]
     by_id = {entry["id"]: entry for entry in services}
-    assert by_id["netbootxyz"]["name"] == "Netboot.xyz"
-    assert by_id["open-speed-test"]["name"] == "OpenSpeedTest"
+    assert by_id["netbootxyz"]["name"] == "Netbootxyz"
+    assert by_id["open-speed-test"]["name"] == "Open SpeedTest"
     assert by_id["reactive-resume"]["name"] == "Reactive Resume"
     assert by_id["immich"]["name"] == "Immich"
 
