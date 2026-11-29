@@ -13,7 +13,6 @@ from html import escape
 import json
 import os
 from pathlib import Path
-import re
 import stat
 import tempfile
 
@@ -28,7 +27,6 @@ SOURCES = {
 }
 MAX_INPUT = 256_000
 MAX_HOURS = 192
-SHA40 = re.compile(r"[0-9a-f]{40}\Z")
 
 
 def timestamp(value: object, now: datetime) -> bool:
