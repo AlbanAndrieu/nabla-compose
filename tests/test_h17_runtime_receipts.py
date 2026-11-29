@@ -1,7 +1,7 @@
 """Fail-closed tests of the read-only H17 runtime receipt gate."""
 from __future__ import annotations
 
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from hashlib import sha256
 import importlib.util
 import json
