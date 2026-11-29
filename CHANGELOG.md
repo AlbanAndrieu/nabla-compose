@@ -1,3 +1,10 @@
+# [0.128.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.127.0...0.128.0) (2026-11-29)
+
+
+### Features
+
+* **defectdojo:** workstation-host producer and Nexus DockerToken realm ([#470](https://github.com/AlbanAndrieu/nabla-compose/issues/470)) ([c715df5](https://github.com/AlbanAndrieu/nabla-compose/commit/c715df542d195c77fefb1d72cdc771b569401397))
+
 # [0.127.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.126.2...0.127.0) (2026-11-29)
 
 
