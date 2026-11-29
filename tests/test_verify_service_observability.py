@@ -7,6 +7,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("verify_obs", ROOT / "scripts/truenas/verify-service-observability.py")
 assert SPEC is not None and SPEC.loader is not None
@@ -91,6 +93,27 @@ def test_fresh_functional_gatus_failure_stays_failed(monkeypatch) -> None:
     result = verify.check_gatus(endpoint, "http://gatus")
     assert result["state"] == "fail" and result["verdict"] == "FAIL"
     assert result["reason"] == "tcp_refused"
+
+
+def test_v2_operator_inventory_source_is_revision_checked(monkeypatch, tmp_path) -> None:
+    assert verify.SERVICES.name == "operator-inventory.json"
+    assert verify.ENTITIES.name == "entities.json"
+    assert "gatus" in verify._services()
+
+    inventory = {
+        "schemaVersion": 2, "model": "backstage-operator-inventory",
+        "catalogRevision": "sha256:" + "a" * 64, "services": [{"id": "test"}],
+    }
+    source = tmp_path / "operator-inventory.json"
+    entities = tmp_path / "entities.json"
+    source.write_text(json.dumps(inventory), encoding="utf-8")
+    entities.write_text(json.dumps({
+        "catalogRevision": "sha256:" + "b" * 64
+    }), encoding="utf-8")
+    monkeypatch.setattr(verify, "SERVICES", source)
+    monkeypatch.setattr(verify, "ENTITIES", entities)
+    with pytest.raises(ValueError, match="revision mismatch"):
+        verify._services()
 
 
 def test_script_is_read_only() -> None:
