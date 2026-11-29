@@ -90,6 +90,18 @@
       "description": "Planned standalone API gateway isolated from production ingress."
     },
     {
+      "id": "apprise",
+      "entityRef": "component:default/apprise",
+      "name": "Apprise API",
+      "group": "observability",
+      "sourcePath": "apps/apprise/compose.yml",
+      "composeService": "apprise",
+      "dockerManaged": true,
+      "href": null,
+      "syncEligible": false,
+      "description": "Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, not yet deployed."
+    },
+    {
       "id": "autokuma",
       "entityRef": "component:default/autokuma",
       "name": "AutoKuma",
