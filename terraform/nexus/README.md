@@ -39,6 +39,17 @@ le contrat du module (défaut = APT seul, aucun realm/rôle/utilisateur).
 vivante à l'identique dans [`system.tofu`](system.tofu) : un oubli désactive le
 realm en production.
 
+**N4 Docker (29/11, `CODED`)** : l'unité passe `enabled_formats` à
+`["apt","npm","pypi","docker"]` et `manage_realms=true` ; `system.tofu` garde
+`NexusAuthenticatingRealm` et ajoute **`DockerToken`** seulement. Plan relu
+le 29/11 avec `nabla-opentofu` : `10 to add, 0 to change, 0 to destroy`
+(7 proxies, `docker-internal`, `docker-all`, liste des realms). L'`apply` du
+realm exige un compte autorisé sur `security/realms` (403 pour
+`nabla-opentofu`) : le faire avec `admin` **après rotation de son mot de passe
+et rangement dans Vaultwarden**, ou ajouter `nx-settings-read`/`nx-settings-update`
+au rôle `nabla-opentofu`. Les clients Docker ont aussi besoin d'un hôte
+privé dont `/v2/` mène à `docker-all` (routeur Traefik, reste à coder).
+
 **Utilisateurs** : plus de 1Password ni de mot de passe généré dans l'état.
 Les mots de passe viennent de Vaultwarden par
 `TF_VAR_nexus_user_passwords='{"home-ops":"…","albandrieu":"…"}'` (jamais dans

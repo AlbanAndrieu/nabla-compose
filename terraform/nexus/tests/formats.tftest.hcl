@@ -56,3 +56,22 @@ run "unknown_format_is_rejected" {
 
   expect_failures = [var.enabled_formats]
 }
+
+run "docker_n4_activates_docker_token_realm" {
+  command = plan
+
+  variables {
+    enabled_formats = ["apt", "npm", "pypi", "docker"]
+    manage_realms   = true
+  }
+
+  assert {
+    condition     = length(sonatyperepo_repository_docker_proxy.docker_proxy) == 7 && length(sonatyperepo_repository_docker_group.docker_group) == 1
+    error_message = "N4 must create the 7 Docker proxies and the docker-all group"
+  }
+
+  assert {
+    condition     = sonatyperepo_security_realms.realms[0].active == tolist(["NexusAuthenticatingRealm", "DockerToken"])
+    error_message = "realms must keep the live NexusAuthenticatingRealm first and add DockerToken only"
+  }
+}

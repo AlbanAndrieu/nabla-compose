@@ -92,6 +92,46 @@ def validate_private_native_zap(data: bytes, approved_hosts: set[str]) -> None:
     # remediation/closure evidence just because there were no alerts.
 
 
+WORKSTATION_TITLE = re.compile(
+    r"(Lynis) ([A-Z]+-[0-9]{4}): (.+)|(OpenSCAP) ([a-z0-9_-]+): (.+)", re.DOTALL
+)
+WORKSTATION_SEVERITY = {"Lynis": {"Medium", "Low"}, "OpenSCAP": {"High", "Medium", "Low", "Info"}}
+INTERNAL_ADDRESS = re.compile(r"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b|[\w.+-]+@[\w-]+(?:\.[\w-]+)+")
+
+
+def validate_workstation_host(report: dict) -> None:
+    """Exact contract of ansible-workstation files/export-defectdojo-findings.py (Lynis + OpenSCAP)."""
+    if set(report) != {"name", "type", "findings"} or (
+        report["name"] != "Nabla workstation host scans"
+        or report["type"] != "Workstation Host Scan"
+        or not isinstance(report["findings"], list)
+        or not 0 < len(report["findings"]) <= 1000
+    ):
+        raise ValueError("invalid workstation-host Generic Findings envelope")
+    seen = set()
+    for row in report["findings"]:
+        if not isinstance(row, dict) or set(row) != {
+            "title", "severity", "description", "unique_id_from_tool", "active", "verified"
+        }:
+            raise ValueError("unapproved workstation-host finding fields")
+        if not all(isinstance(row[k], str) for k in ("title", "severity", "description")):
+            raise ValueError("workstation-host finding text must be strings")
+        match = WORKSTATION_TITLE.fullmatch(row["title"])
+        if not match:
+            raise ValueError("workstation-host title must be '(Lynis|OpenSCAP) <id>: <text>'")
+        tool, ident, text = match.group(1, 2, 3) if match[1] else match.group(4, 5, 6)
+        expected_id = "workstation-" + hashlib.sha256(f"{tool}|{ident}|{text}".encode()).hexdigest()
+        if (row["unique_id_from_tool"] != expected_id
+                or row["severity"] not in WORKSTATION_SEVERITY[tool]
+                or row["active"] is not True
+                or row["verified"] is not False
+                or not 0 < len(row["description"]) <= 2000
+                or INTERNAL_ADDRESS.search(row["title"] + " " + row["description"])
+                or expected_id in seen):
+            raise ValueError("unapproved workstation-host finding, internal address or duplicate")
+        seen.add(expected_id)
+
+
 def validate(service: str, scanner: str, data: bytes, *, private_zap_native: bool = False) -> None:
     policy = json.loads(POLICY.read_text(encoding="utf-8"))
     if not policy.get("defaultDeny"):
@@ -178,8 +218,11 @@ def validate(service: str, scanner: str, data: bytes, *, private_zap_native: boo
     if not isinstance(report, dict):
         raise ValueError("report must be a JSON object")
     if scanner == "Generic Findings Import":
+        if service == "workstation-host":
+            validate_workstation_host(report)
+            return
         if service != "ctem-mail":
-            raise ValueError("Generic Findings Import only approved for CTEM mail")
+            raise ValueError("Generic Findings Import only approved for CTEM mail and workstation-host")
         if set(report) != {"name", "type", "findings"} or (
             report["name"] != "Nabla CTEM mail authentication"
             or report["type"] != "CTEM Mail Policy"

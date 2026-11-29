@@ -197,6 +197,39 @@ faux `CONFIRMED`. On peut reprendre la vérification sans rescanner.
 La CI hors ligne ne valide ni la disponibilité Docker, ni la résolution
 TLS privée, ni le parseur DefectDojo de l'instance réelle.
 
+## Workstation — Lynis et OpenSCAP (`workstation-host`, 29/11/2026)
+
+**Producteur** : `ansible-workstation` exporte le dernier Lynis et le dernier
+OpenSCAP de la workstation avec `/opt/script/export-defectdojo-findings.py`
+(fichier `Generic Findings Import`, 0600). Le validateur n'accepte **que** ce
+contrat : enveloppe `Nabla workstation host scans` / `Workstation Host Scan`,
+six champs par constat, titre `(Lynis|OpenSCAP) <id>: <texte>`, identifiant
+`workstation-sha256(outil|id|texte)` recalculé, sévérité Lynis Medium/Low et
+OpenSCAP High/Medium/Low/Info, `active=true`, `verified=false`, aucune adresse
+IP ni e-mail, aucun doublon. Tout autre parseur est refusé pour ce producteur.
+
+**DefectDojo (créé le 29/11)** : produit `workstation-host` (id 2, type
+`Nabla homelab`), engagement `Workstation host scans` (id 2, déduplication par
+engagement). DefectDojo 3.4 OSS n'a plus d'API des membres ni de rôles
+effectifs : l'accès passe par `Product.authorized_users`. L'utilisateur du
+jeton d'import `nabla-import` y a été ajouté pour ce seul produit (Django
+`manage.py shell` dans `defectdojo-uwsgi`). La clé `DEFECTDOJO_APIKEY` de
+`nabla/prod/defectdojo` était périmée (401/403) ; resynchronisée le 29/11 sur
+le jeton admin courant (`api-token-auth` renvoie le jeton existant, rien n'est
+roté), elle répond 200.
+
+```bash
+# Workstation : produire puis copier le fichier vers TrueNAS (0600)
+python3 /opt/script/export-defectdojo-findings.py --output ~/workstation-host.json
+# TrueNAS, après revue du fichier :
+export DEFECTDOJO_SERVICE_ID=workstation-host DEFECTDOJO_SCAN_TYPE='Generic Findings Import' DEFECTDOJO_ENGAGEMENT_ID=2
+sudo -E bash scripts/security/import-scan-defectdojo.sh --check /chemin/absolu/workstation-host.json
+sudo -E env DEFECTDOJO_IMPORT_APPROVED=YES bash scripts/security/import-scan-defectdojo.sh --apply /chemin/absolu/workstation-host.json
+```
+
+État : validateur `TESTED` (contrat + vrai export du 29/11, 130 constats,
+`--check` OK) ; import `NOT_RUN` tant que la PR n'est pas fusionnée et déployée.
+
 ## CTEM — checkdmarc JSON normalisé et import contrôlé (21/11/2026)
 
 Le workflow GitHub `external-attack-surface.yml` exécute
