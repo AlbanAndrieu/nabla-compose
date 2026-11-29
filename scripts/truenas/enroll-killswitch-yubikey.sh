@@ -7,8 +7,8 @@
 # workstation-local unlock file taken from config/truenas/kill-switch.yml.
 # The secret is never printed; the round trip is verified before it is stored.
 #
-# Runs on the operator workstation (needs ykman, ykchalresp, python3), where the
-# YubiKey, ykchalresp and the disarm process all live.
+# Runs on the operator workstation (needs ykman, python3), where the YubiKey and
+# the disarm process live.
 #
 # Usage:
 #   scripts/truenas/enroll-killswitch-yubikey.sh            # dry run (plan only)
@@ -51,7 +51,6 @@ fi
 
 need() { command -v "$1" >/dev/null 2>&1 || { echo "missing required tool: $1" >&2; exit 1; }; }
 need ykman
-need ykchalresp
 need python3
 
 umask 077
@@ -67,10 +66,10 @@ for n in $(seq 1 "${keys}"); do
   # only; ykman has no stdin path for the key. Acceptable on the operator's own box.
   ykman otp chalresp --touch --force "${slot}" "${secret}" >/dev/null
   # Verify the round trip before trusting the key: the stored secret must
-  # reproduce the key's response (same -x hex bytes the disarm hashes).
+  # reproduce the key's response (same hex challenge the disarm sends).
   challenge="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
   echo "Verifying (touch the key again)..."
-  resp="$(ykchalresp -"${slot}" -x "${challenge}" | tr -d '[:space:]')"
+  resp="$(ykman otp calculate "${slot}" "${challenge}" | tr -d '[:space:]')"
   expected="$(SECRET="${secret}" CHAL="${challenge}" python3 -c \
     'import os, hmac, hashlib; print(hmac.new(bytes.fromhex(os.environ["SECRET"]), bytes.fromhex(os.environ["CHAL"]), hashlib.sha1).hexdigest())')"
   if [ "${resp}" != "${expected}" ]; then

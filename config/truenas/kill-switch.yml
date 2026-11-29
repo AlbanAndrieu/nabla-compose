@@ -87,8 +87,8 @@ shutdown:
 unlock:
   method: yubikey-hmac-sha1
   slot: 2
-  # Workstation-local: the YubiKey, ykchalresp and the disarm process all run on
-  # the operator workstation, not on TrueNAS, so the secret and state live here.
+  # Workstation-local: the YubiKey and the disarm process run on the operator
+  # workstation, not on TrueNAS, so the secret and state live here.
   # Enrol with scripts/truenas/enroll-killswitch-yubikey.sh. ~ expands to the
   # operator home. Never committed; one line per enrolled key.
   expected_file: ~/.config/nabla/kill-switch/unlock.hmac

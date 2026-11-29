@@ -261,9 +261,10 @@ def cmd_check(config, tiers, args) -> int:
 
 
 def _challenge_response(slot: int, challenge_hex: str) -> str:
-    # -x: the challenge is hex, so ykchalresp hashes the exact bytes
-    # verify_unlock decodes (without it the key hashes the ASCII hex string).
-    return subprocess.run(["ykchalresp", f"-{slot}", "-x", challenge_hex],
+    # ykman sends the challenge as hex and returns the HMAC-SHA1 response in hex,
+    # the exact bytes verify_unlock decodes and hashes. (ykman is already the
+    # enrolment tool; ykchalresp/ykpers is not required.)
+    return subprocess.run(["ykman", "otp", "calculate", str(slot), challenge_hex],
                           capture_output=True, text=True, check=True).stdout
 
 
