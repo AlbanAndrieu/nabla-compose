@@ -73,3 +73,11 @@ def test_control_syncs_the_vault_before_reading_it() -> None:
     script = CONTROL.read_text(encoding="utf-8")
     # A stale cache would make apply rotate a password that already exists.
     assert script.index("bw sync >/dev/null") < script.index("read_state\n")
+
+
+def test_bootstrap_treats_a_missing_bucket_or_user_as_absent() -> None:
+    script = BOOTSTRAP.read_text(encoding="utf-8")
+    # InfluxDB 2.9 answers 404 for both on the first --apply; curl -f made it fail.
+    assert 'bucket_id="$(lookup "/api/v2/buckets' in script
+    assert 'auth_id="$(lookup "/private/legacy/authorizations' in script
+    assert "404) printf '{}'" in script
