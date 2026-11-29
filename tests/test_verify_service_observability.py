@@ -6,6 +6,7 @@ from datetime import datetime, timedelta, timezone
 import importlib.util
 import json
 from pathlib import Path
+from urllib.parse import unquote
 
 import pytest
 
@@ -38,7 +39,10 @@ def test_every_default_service_is_declared_and_probed_by_gatus() -> None:
 
 
 def test_all_three_facts_must_hold(monkeypatch) -> None:
+    requested_urls = []
+
     def fake_get(url: str, timeout: float = 0) -> tuple[int, bytes]:
+        requested_urls.append(unquote(url))
         if "/api/v1/endpoints/" in url:
             return 200, json.dumps({"results": [{"success": True,
                 "timestamp": datetime.now(timezone.utc).isoformat()}]}).encode()
@@ -50,11 +54,39 @@ def test_all_three_facts_must_hold(monkeypatch) -> None:
 
     monkeypatch.setattr(verify, "_get", fake_get)
     jobs = {"netbox"}
-    prometheus = verify.check_prometheus("netbox", jobs, "http://prom")
+    prometheus = verify.check_prometheus(
+        "netbox", jobs, "http://prom", {"group": "infrastructure", "name": "NetBox"})
     assert prometheus["state"] == "fail" and prometheus["up"] == ["0"]
-    assert verify.check_prometheus("joplin", jobs, "http://prom")["state"] == "ok"
+    assert verify.check_prometheus("joplin", jobs, "http://prom", {
+        "group": "productivity", "name": "Joplin Server"
+    })["state"] == "ok"
+    assert any(
+        'gatus_results_endpoint_success{group="infrastructure",name="NetBox"}' in url
+        for url in requested_urls
+    )
+    assert all("nabla_service_id" not in url for url in requested_urls)
     gatus = verify.check_gatus({"group": "productivity", "name": "Joplin Server"}, "http://gatus")
     assert gatus["state"] == "ok"
+
+
+def test_missing_prometheus_telemetry_remains_unverified(monkeypatch) -> None:
+    endpoint = {"group": "security", "name": "Dependency-Track API"}
+    assert verify.check_prometheus("dependency-track", set(), "http://prom") == {
+        "state": "unknown", "verdict": "NOT_RUN",
+        "reason": "no matching catalog-generated Gatus endpoint",
+    }
+
+    monkeypatch.setattr(verify, "_get", lambda _url, timeout=0: (503, b""))
+    result = verify.check_prometheus("dependency-track", set(), "http://prom", endpoint)
+    assert result["state"] == "unknown"
+    assert result["verdict"] == "UNVERIFIED"
+
+    no_series = {"status": "success", "data": {"result": []}}
+    monkeypatch.setattr(
+        verify, "_get", lambda _url, timeout=0: (200, json.dumps(no_series).encode()))
+    result = verify.check_prometheus("dependency-track", set(), "http://prom", endpoint)
+    assert result["state"] == "unknown"
+    assert result["verdict"] == "NOT_RUN"
 
 
 def test_stale_missing_or_denied_gatus_is_not_a_confirmed_outage(monkeypatch) -> None:
