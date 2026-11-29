@@ -3,8 +3,8 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: honeypot
-  title: Project Honey Pot
-  description: Project Honey Pot address distribution script, moved from the workstation Apache to TrueNAS.
+  title: Login Honeypot (Project Honey Pot)
+  description: Deliberate public login decoy at login.albandrieu.com; Project Honey Pot harvest trap, not an authentication service.
   labels:
     albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: low
