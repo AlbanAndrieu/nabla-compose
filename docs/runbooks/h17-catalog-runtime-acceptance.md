@@ -42,3 +42,40 @@ Ne supprimer `services.json`, `service-topology.json`, `homelab-services.json` o
 - sauvegarde des anciens exports, procédure de rétablissement et résultat `ACCEPTED` des trois consommateurs au runtime.
 
 **Réception** : date, SHA Compose/Sample/Site, origine du test LAN et du test de Site, `catalogRevision`, nombre de conflits, `sentry-edge` et rollback. L'absence d'accès LAN depuis un agent distant impose `NOT_VERIFIED`. Aucun merge GitHub seul ne clôture H17.
+
+## 5. Contrôle automatisé des preuves capturées (29 novembre)
+
+Le validateur **hors réseau**, ajouté dans `scripts/quality/check-h17-runtime-receipts.py`,
+compare trois instantanés HTTP V2 et la réconciliation OWNER du **même déploiement**.
+Il vérifie le hash du graphe source, l'égalité des `entityRef` et
+`catalogRevision`, l'absence de `bindingConflicts`, la fraîcheur de
+`checkedAt` (30 minutes) et le binding `sentry-edge → App sentry`.
+Aucun contenu brut de preuve n'est imprimé en cas de refus.
+
+Depuis un poste autorisé, avec une clé SERVICE / OWNER récupérée du coffre,
+capturer les quatre documents dans un répertoire privé (umask `077`) :
+
+- `compose.json` : `catalog/generated/entities.json` de la **révision Compose réellement déployée** ;
+- `sample.json` : réponse HTTP authentifiée `GET /api/site/catalog/v2` ;
+- `site.json` : réponse HTTP autorisée `GET /api/homelab-catalog-v2` ;
+- `status.json` : réponse OWNER `GET /api/homelab/status` depuis TrueNAS.
+
+Les quatre fichiers doivent être des fichiers réguliers (sans symlink). Les trois
+preuves HTTP portent des permissions `0600`. La recette ne doit ni envoyer les
+réponses dans un log public ni publier d'artefact GitHub ; les secrets restent
+uniquement dans les variables du shell et jamais dans le nom des fichiers.
+
+```bash
+umask 077
+python3 scripts/quality/check-h17-runtime-receipts.py \\
+  --compose /chemin/prive/compose.json \\
+  --fastapi /chemin/prive/sample.json \\
+  --site /chemin/prive/site.json \\
+  --status /chemin/prive/status.json
+```
+
+Un `CONTRACT_PASS` signifie uniquement **parité des reçus**. Avant de déclarer
+`ACCEPTED`, enregistrer séparément les SHA/images **réellement déployés**,
+l'authentification SERVICE et OWNER, le refus anonyme, le test de profil
+`on_demand` et le rollback. Une sortie `CONTRACT_FAIL` (exit 2) ou un
+endpoint refusé vaut `NOT_VERIFIED`, **jamais** `DOWN`.
