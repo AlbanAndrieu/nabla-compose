@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read-only TrueNAS CTEM daily refresh using the existing scoped GitHub App.
 
 No new scanners, imports, service credentials in stdout, or public publishing.
