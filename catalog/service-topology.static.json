@@ -11,7 +11,8 @@
       "description": "Target Kubernetes cluster bootstrapped on Talos Linux VMs hosted by TrueNAS.",
       "icon": "☸️",
       "presentationRole": "core",
-      "criticality": "critical"
+      "criticality": "critical",
+      "status": "disabled"
     },
     {
       "id": "etcd",
@@ -24,7 +25,7 @@
       "icon": "🗄️"
     },
     {
-      "id": "adguard-home",
+      "id": "adguardhome",
       "name": "AdGuard Home",
       "kind": "native-truenas-dns-filter",
       "category": "network",
@@ -77,10 +78,11 @@
           "taloswk01=RUNNING",
           "taloswk02=RUNNING"
         ]
-      }
+      },
+      "status": "disabled"
     },
     {
-      "id": "cloudflared",
+      "id": "cloudflare-tunnel",
       "name": "Cloudflare Tunnel Connector",
       "kind": "tunnel-connector",
       "category": "network",
@@ -149,7 +151,7 @@
       }
     },
     {
-      "id": "it-tools",
+      "id": "ittools",
       "name": "IT Tools",
       "kind": "web-tool",
       "category": "productivity",
@@ -241,7 +243,7 @@
       }
     },
     {
-      "id": "openclaw-gateway",
+      "id": "openclaw",
       "name": "OpenClaw Gateway",
       "kind": "ai-agent-gateway",
       "category": "ai",
@@ -296,6 +298,61 @@
       ],
       "runtime": {
         "provider": "external"
+      }
+    },
+    {
+      "id": "workstation",
+      "name": "Workstation",
+      "kind": "host",
+      "category": "infrastructure",
+      "sourcePath": "catalog/catalog-info.yaml",
+      "description": "Operator Linux workstation on the LAN; probed through its node_exporter port, which ufw opens to TrueNAS only.",
+      "presentationRole": "support",
+      "criticality": "medium",
+      "runtime": {
+        "provider": "host"
+      },
+      "monitoring": {
+        "type": "port",
+        "host": "172.17.0.57",
+        "port": 9100,
+        "target": "tcp://172.17.0.57:9100"
+      }
+    },
+    {
+      "id": "litellm-albandrieu",
+      "name": "LiteLLM - albandrieu",
+      "kind": "ai-service",
+      "category": "ai",
+      "sourcePath": "catalog/catalog-info.yaml",
+      "description": "Workstation LiteLLM proxy; unauthenticated liveness endpoint only.",
+      "presentationRole": "service",
+      "criticality": "low",
+      "runtime": {
+        "provider": "host"
+      },
+      "monitoring": {
+        "type": "http",
+        "target": "http://172.17.0.57:4000/health/liveliness",
+        "conditions": ["[STATUS] == 200"]
+      }
+    },
+    {
+      "id": "gpu-openai-compatible-inference",
+      "name": "GPU OpenAI-Compatible Inference",
+      "kind": "ai-inference-capability",
+      "category": "ai",
+      "sourcePath": "apps/litellm/config.yaml",
+      "description": "Ollama on the workstation RTX 2060, consumed by the TrueNAS LiteLLM rtx2060-* routes.",
+      "presentationRole": "support",
+      "criticality": "high",
+      "runtime": {
+        "provider": "host"
+      },
+      "monitoring": {
+        "type": "http",
+        "target": "http://172.17.0.57:11434/api/version",
+        "conditions": ["[STATUS] == 200"]
       }
     }
   ],
@@ -361,7 +418,7 @@
       "evidence": ["truenas:ix-reactive-resume-reactive-resume-1:REDIS_URL"]
     },
     {
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "target": "litellm",
       "type": "consumesApi",
       "strength": "required",
@@ -372,7 +429,7 @@
       ]
     },
     {
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "target": "openclaw-devbox",
       "type": "dependsOn",
       "strength": "required",
@@ -380,7 +437,7 @@
       "evidence": ["apps/openclaw/deploy/truenas/compose.yml:networks.devbox"]
     },
     {
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "target": "docker-socket-proxy",
       "type": "consumesApi",
       "strength": "required",
@@ -390,7 +447,7 @@
       ]
     },
     {
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "target": "searxng",
       "type": "consumesApi",
       "strength": "optional",
@@ -398,7 +455,7 @@
       "evidence": ["truenas:openclaw-gateway:SEARXNG_BASE_URL"]
     },
     {
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "target": "n8n",
       "type": "consumesApi",
       "strength": "optional",
@@ -434,6 +491,24 @@
       "strength": "optional",
       "description": "The support chat calls the restricted site-support model of Open WebUI; the site falls back to the human contact form when it is unavailable.",
       "evidence": ["scripts/openwebui/reconcile-site-support.py:site-support"]
+    },
+    {
+      "source": "litellm-albandrieu",
+      "target": "workstation",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "Runs on the operator workstation (172.17.0.57).",
+      "evidence": [
+        "catalog/homelab-services.json:litellm-albandrieu internalHost"
+      ]
+    },
+    {
+      "source": "gpu-openai-compatible-inference",
+      "target": "workstation",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "Runs on the operator workstation (172.17.0.57).",
+      "evidence": ["apps/litellm/config.yaml:api_base http://172.17.0.57:11434"]
     }
   ]
 }

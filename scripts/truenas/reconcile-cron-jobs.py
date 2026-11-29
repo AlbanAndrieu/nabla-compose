@@ -57,6 +57,9 @@ SMART = {
     "sdd": ("ata-WDC_WD30EFRX-68AX9N0_WD-WMC1T3491311", "28"),
 }
 
+# Explicit approvals the RSS module requires before reading FreshRSS and publishing to Cloud.
+RSS_PUBLISH_APPROVALS = "-e FRESHRSS_RELEVANCE_RUN_APPROVED=YES -e FRESHRSS_RELEVANCE_PUBLISH_APPROVED=YES"
+
 OWNED = [
     job("nabla-hourly-sync", f"bash {SCRIPTS}/cron.sh {CHECKOUT}", {}, user="albandrieu", adopt="scripts/cron.sh"),
     # 01:30, inside the night window of clamav; clamav-scan.sh starts the App otherwise.
@@ -70,6 +73,9 @@ OWNED = [
       for disk, (device, dom) in SMART.items()),
     job("disk-temperature-guard", f"python3 {SCRIPTS}/truenas/disk-temperature-guard.py", {"minute": "*/5"},
         adopt="check-disk-temperature.sh"),
+    # Cloud expires a published RSS batch after 24 h: publish hourly, off the :00 sync; a non-zero exit alerts.
+    job("fastapi-rss-publish", f"docker exec {RSS_PUBLISH_APPROVALS} fastapi-sample "
+        "/code/.venv/bin/python -m nabla.integrations.rss_relevance_live --publish", {"minute": "17"}),
 ]
 # clamav-scan.sh prunes the scan logs older than 90 days after each scan.
 RETIRED = ("clamav-cleanup",)

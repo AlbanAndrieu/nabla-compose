@@ -54,7 +54,7 @@ services:
           description: Joplin persists notes, users and synchronization state in the shared PostgreSQL service.
           evidence:
             - apps/joplin/compose.yml:POSTGRES_HOST
-        - target: cloudflared
+        - target: cloudflare-tunnel
           type: exposedBy
           strength: required
           description: The shared Cloudflare Tunnel publishes Joplin at joplin.albandrieu.com for remote sync clients.

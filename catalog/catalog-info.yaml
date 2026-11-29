@@ -89,6 +89,7 @@ metadata:
     - network
     - security
   annotations:
+    albandrieu.com/status-source: truenas-app:cloudflared
     albandrieu.com/bia-mtpd: P1D
     albandrieu.com/bia-rto: PT4H
     albandrieu.com/bia-rpo: P1D
@@ -228,6 +229,7 @@ metadata:
   tags:
     - infrastructure
   annotations:
+    albandrieu.com/status-source: prometheus:truenas_node
     albandrieu.com/lan-address: 172.17.0.24
     albandrieu.com/bia-mtpd: PT4H
     albandrieu.com/bia-rto: PT1H
@@ -273,7 +275,8 @@ metadata:
   title: Kubernetes
   description: Talos-backed Kubernetes cluster hosted on TrueNAS.
   labels:
-    albandrieu.com/operational-state: active
+    # Cluster stopped with its Talos VMs since 28/11.
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: critical
     albandrieu.com/business-criticality: medium
     albandrieu.com/bia-scope: direct
@@ -306,7 +309,8 @@ metadata:
   title: Talos Linux
   description: Immutable operating system for the homelab Kubernetes nodes.
   labels:
-    albandrieu.com/operational-state: active
+    # Talos VMs stopped with autostart=false since 28/11 (TrueNAS memory); restart: just talos-vms-start.
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: critical
     albandrieu.com/business-criticality: medium
     albandrieu.com/bia-scope: direct
@@ -348,6 +352,8 @@ metadata:
   tags:
     - infrastructure
     - containers
+  annotations:
+    albandrieu.com/status-source: truenas:docker
 spec:
   type: container-runtime
   owner: group:default/nabla-platform
@@ -453,6 +459,7 @@ metadata:
     - infrastructure
     - workstation
   annotations:
+    albandrieu.com/status-source: prometheus:workstation_node
     albandrieu.com/lan-address: 172.17.0.57
 spec:
   type: host
@@ -1358,6 +1365,7 @@ metadata:
   tags:
     - ai
   annotations:
+    albandrieu.com/status-source: truenas-app:openclaw-gateway
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator

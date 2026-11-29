@@ -165,3 +165,13 @@ def test_mail_apply_without_sender_change_sends_no_test_mail():
     ):
         mail.main()
     assert "mail.send" not in calls and "mail.update" not in calls
+
+
+def test_rss_publication_runs_hourly_with_explicit_approvals():
+    spec = next(s for s in cron.OWNED if s["description"] == "fastapi-rss-publish")
+    assert spec["user"] == "root"
+    assert spec["schedule"] == {"minute": "17", "hour": "*", "dom": "*", "month": "*", "dow": "*"}
+    assert spec["command"].endswith(
+        "docker exec -e FRESHRSS_RELEVANCE_RUN_APPROVED=YES -e FRESHRSS_RELEVANCE_PUBLISH_APPROVED=YES "
+        "fastapi-sample /code/.venv/bin/python -m nabla.integrations.rss_relevance_live --publish"
+    )

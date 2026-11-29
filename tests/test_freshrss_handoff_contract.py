@@ -72,11 +72,21 @@ class FreshRSSHandoffContract(unittest.TestCase):
         self.assertNotIn("/var/run/docker.sock", sbom)
 
 
-    def test_import_is_blocked_for_unfiltered_site_opml(self):
+    def test_import_uses_the_pinned_canonical_site_opml(self):
+        # nabla-site-alban#221: the public allowlist is generated from the same 78-feed OPML.
         script = (ROOT / "scripts/truenas/freshrss-ops.sh").read_text(encoding="utf-8")
-        self.assertIn('if [[ "${MODE}" == --apply || "${MODE}" == --import-opml ]]', script)
-        self.assertIn('[[ "${opml_count}" == 10 ]]', script)
+        self.assertIn('[[ "${PINNED_SHA}" == "${ACTUAL_SHA}" ]]', script)
+        self.assertNotIn('opml_count', script)
+        self.assertIn('[[ "${MODE}" == --enable-api ]] || verify_pinned_opml', script)
         self.assertIn('local target="/tmp/nabla-security-${user}-$$.opml"', script)
+
+    def test_trusted_proxy_never_prints_the_app_config(self):
+        script = (ROOT / "scripts/truenas/freshrss-ops.sh").read_text(encoding="utf-8")
+        block = script.split('if [[ "${MODE}" == --trusted-proxy ]]; then', 1)[1].split("\nfi\n", 1)[0]
+        self.assertIn("FRESHRSS_APPROVE_APPLY", block)
+        self.assertIn("capture_output=True", block)
+        self.assertNotIn("print(config", block)
+        self.assertIn('"TRUSTED_PROXY"', block)
 
 if __name__ == "__main__":
     unittest.main()
