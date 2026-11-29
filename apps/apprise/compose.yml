@@ -46,6 +46,16 @@ services:
       - /tmp:rw,nosuid,noexec,size=32m,mode=1777
       - /config:rw,nosuid,noexec,size=8m,mode=1777
       - /attach:rw,nosuid,noexec,size=16m,mode=1777
+    healthcheck:
+      test:
+        - CMD
+        - python3
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/status', timeout=3).close()
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     ports:
       - name: notify
         target: 8000
