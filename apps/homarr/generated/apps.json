@@ -99,7 +99,7 @@
       "dockerManaged": true,
       "href": null,
       "syncEligible": false,
-      "description": "Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, not yet deployed."
+      "description": "Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, deployed and running on 172.17.0.24:38080 (LAN only)."
     },
     {
       "id": "autokuma",

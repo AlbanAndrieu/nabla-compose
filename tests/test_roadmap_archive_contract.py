@@ -31,10 +31,14 @@ def test_archive_is_byte_for_byte_identical_to_reviewed_source() -> None:
 
 def test_active_roadmap_links_archive_and_preserves_acceptance_states() -> None:
     roadmap = (ROOT / "docs/roadmap.md").read_text(encoding="utf-8")
-    assert roadmap.startswith("# Services Homelab — roadmap active\n")
+    # H1 suffix evolves (e.g. "roadmap active" -> "plan actif (28 novembre 2026)");
+    # contract only the stable "Services Homelab —" prefix.
+    assert roadmap.startswith("# Services Homelab — ")
     assert "archive/roadmap-through-2026-10-24.md" in roadmap
     assert "NOT_VERIFIED" in roadmap
-    assert "ACCEPTED (runtime)" in roadmap
+    # #461 reworded "ACCEPTED (runtime)" to "ACCEPTED` = recette runtime"; the
+    # acceptance-state vocabulary is preserved, so contract the stable token.
+    assert "ACCEPTED" in roadmap
 
 
 def test_documentation_relative_links_resolve_inside_repository() -> None:
@@ -48,4 +52,6 @@ def test_documentation_relative_links_resolve_inside_repository() -> None:
                 continue
             resolved = (page.parent / target).resolve()
             assert resolved.is_relative_to(ROOT), (relative, link)
-            assert resolved.is_file(), (relative, link)
+            # A link may target a directory (e.g. ../incidents/), which GitHub
+            # renders as a listing; require it to exist, not to be a file.
+            assert resolved.exists(), (relative, link)
