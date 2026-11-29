@@ -1,3 +1,10 @@
+## [0.126.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.126.1...0.126.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **catalog:** publication RSS horaire et sonde ou lifecycle pour les services non confirmés ([#465](https://github.com/AlbanAndrieu/nabla-compose/issues/465)) ([9adbed4](https://github.com/AlbanAndrieu/nabla-compose/commit/9adbed4c04473194bccfca2b5312faf676bc4ff6)), closes [#464](https://github.com/AlbanAndrieu/nabla-compose/issues/464) [nabla-site-alban#221](https://github.com/nabla-site-alban/issues/221)
+
 ## [0.126.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.126.0...0.126.1) (2026-11-29)
 
 

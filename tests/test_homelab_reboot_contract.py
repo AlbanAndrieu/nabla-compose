@@ -86,7 +86,7 @@ class HomelabRebootContractTests(unittest.TestCase):
     def test_cloudflared_has_explicit_truenas_runtime_mapping(self) -> None:
         topology = json.loads(STATIC_TOPOLOGY.read_text(encoding="utf-8"))
         cloudflared = next(
-            node for node in topology["nodes"] if node.get("id") == "cloudflared"
+            node for node in topology["nodes"] if node.get("id") == "cloudflare-tunnel"
         )
 
         self.assertEqual(
@@ -104,7 +104,7 @@ class HomelabRebootContractTests(unittest.TestCase):
         required = {
             relation["target"]
             for relation in topology["relations"]
-            if relation["source"] == "openclaw-gateway"
+            if relation["source"] == "openclaw"
             and relation["strength"] == "required"
         }
         self.assertEqual(required, {"docker-socket-proxy", "litellm", "openclaw-devbox"})

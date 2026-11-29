@@ -14,6 +14,7 @@ metadata:
     - automation
     - iot
   annotations:
+    albandrieu.com/status-source: truenas-app:home-assistant
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
     albandrieu.com/bia-rpo: P1D

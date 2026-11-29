@@ -87,7 +87,7 @@ services:
           description: Traefik exposes the local FastAPI Sample endpoint on the trusted internal hostname.
           evidence:
             - apps/sample/compose.yml:traefik.http.routers.fastapi-sample
-        - target: cloudflared
+        - target: cloudflare-tunnel
           type: exposedBy
           strength: optional
           description: The TrueNAS staging endpoint fastapi-sample.albandrieu.com is exposed through Cloudflare Access and an outbound-established Cloudflare Tunnel; production FastAPI Cloud remains independent.

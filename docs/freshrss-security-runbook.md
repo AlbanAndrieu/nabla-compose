@@ -62,8 +62,8 @@ Ne jamais vider le répertoire `data` pour rejouer un bootstrap.
 Depuis le checkout canonique `/mnt/cpool/compose/nabla-compose` :
 
 ```bash
-# FRESHRSS_CONTAINER doit viser le conteneur TrueNAS réel.
-FRESHRSS_CONTAINER=freshrss bash scripts/truenas/freshrss-ops.sh --check
+# Conteneur par défaut : ix-freshrss-fresh_rss-1 (convention des Apps TrueNAS).
+sudo bash scripts/truenas/freshrss-ops.sh --check
 python3 -m unittest tests/test_freshrss_mcp_contract.py
 python3 -m py_compile scripts/mcp/freshrss_readonly.py scripts/security/audit-freshrss-subscriptions.py
 python3 scripts/security/audit-freshrss-subscriptions.py --check
@@ -74,38 +74,52 @@ mauvaise identité CLI, fichier OPML absent.
 Inspecter l'image et le conteneur, ne pas modifier le script pour
 contourner un diagnostic inexpliqué.
 
-## 2 — Secrets *hors Git* et bootstrap opt-in
+## 1 bis — Proxy de confiance et API
 
-Sur TrueNAS, préparer, via le coffre ou un canal administrateur sécurisé,
-quatre fichiers indépendants :
+L'accès public passe par cloudflared, qui atteint le port publié via les
+ponts Docker TrueNAS (`10.200.x`). Sans `TRUSTED_PROXY`, FreshRSS ignore
+`X-Forwarded-Proto/Host`, voit une origine `http://` et refuse les
+formulaires (`403 [CSRF]`).
 
-```text
-/mnt/cpool/secrets/runtime/freshrss/securitypublic.login-password
-/mnt/cpool/secrets/runtime/freshrss/securitypublic.api-password
-/mnt/cpool/secrets/runtime/freshrss/securityagent.login-password
-/mnt/cpool/secrets/runtime/freshrss/securityagent.api-password
+```bash
+sudo env FRESHRSS_APPROVE_APPLY=YES bash scripts/truenas/freshrss-ops.sh --trusted-proxy
+sudo env FRESHRSS_APPROVE_APPLY=YES FRESHRSS_ENABLE_GLOBAL_API=YES \
+  bash scripts/truenas/freshrss-ops.sh --enable-api
 ```
 
-Chaque fichier doit contenir **un secret distinct généré
-cryptographiquement de >=24 caractères**, appartenir à `root:root`
-et avoir `0600`. Ne pas les générer/afficher dans des logs ou copier
-des modèles avec de vrais secrets dans Git.
+`--trusted-proxy` modifie les variables de l'App via `midclt app.update`
+(redéploiement par le middleware) sans jamais afficher la configuration,
+qui contient des mots de passe.
+
+## 2 — Secrets *hors Git* et bootstrap opt-in
+
+Les quatre mots de passe viennent de l'élément Vaultwarden
+`nabla/prod/freshrss` (`config/secrets/manifest.json`, app `freshrss`) :
+`FRESHRSS_SECURITYPUBLIC_LOGIN_PASSWORD`, `FRESHRSS_SECURITYPUBLIC_API_PASSWORD`,
+`FRESHRSS_SECURITYAGENT_LOGIN_PASSWORD`, `FRESHRSS_SECURITYAGENT_API_PASSWORD`,
+chacun distinct et de >=24 caractères. Les matérialiser depuis la workstation :
+
+```bash
+python3 scripts/secrets/materialize_runtime.py --app freshrss --install --ssh truenas
+```
+
+Le fichier `/mnt/cpool/secrets/runtime/freshrss/.env.secrets` doit être
+`root:root 0600` ; le script le lit ligne à ligne, sans le sourcer.
 
 ```bash
 # Seulement après backup, revue image, compte et approbation :
-sudo -E env FRESHRSS_APPROVE_APPLY=YES FRESHRSS_CONTAINER=freshrss \
+sudo -E env FRESHRSS_APPROVE_APPLY=YES \
   bash scripts/truenas/freshrss-ops.sh --apply
 
 # Si comptes existants mais abonnements non importés : étape séparée
 # NON strictement idempotente, vérifier les abonnements avant réimport !
 sudo -E env FRESHRSS_APPROVE_APPLY=YES FRESHRSS_IMPORT_APPROVED=YES \
-  FRESHRSS_CONTAINER=freshrss \
   bash scripts/truenas/freshrss-ops.sh --import-opml
 ```
 
 Le script crée les comptes **seulement si absents**, avec
-`--no-default-feeds` et importe les dix sources depuis
-`config/freshrss/public-security.opml`. Il ne crée aucune API
+`--no-default-feeds` et importe les 78 sources de l'OPML canonique
+du site (sous-module épinglé `apps/nabla-site-alban`). Il ne crée aucune API
 accessible publiquement et ne démarre aucune App.
 Valider dans l'UI le nombre **exact** et les URL des abonnements ;
 l'import OPML ne garantit pas que tous les feeds distants répondent.

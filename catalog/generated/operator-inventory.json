@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:5d9a3acf773875c72dbc7de9baa58dd00c7dd9793dbb301ee8850736e1d75d62",
+  "catalogRevision": "sha256:e44c40db9373e9108844f1be3edf0698b816cba5fcd5c5f70ef734c09c398489",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -166,7 +166,7 @@
     {
       "category": "network",
       "description": "Native TrueNAS App for network DNS filtering. It remains runtime-owned by TrueNAS until migration to repository-owned Compose.",
-      "id": "adguard-home",
+      "id": "adguardhome",
       "kind": "native-truenas-dns-filter",
       "lifecycle": {
         "phase": "foundation",
@@ -542,7 +542,7 @@
       "category": "network",
       "criticality": "high",
       "description": "TrueNAS-hosted cloudflared connector for outbound-established Cloudflare Tunnel ingress that bypasses Traefik.",
-      "id": "cloudflared",
+      "id": "cloudflare-tunnel",
       "kind": "tunnel-connector",
       "lifecycle": {
         "phase": "foundation",
@@ -1180,6 +1180,26 @@
       "status": "planned"
     },
     {
+      "category": "ai",
+      "criticality": "high",
+      "description": "Ollama on the workstation RTX 2060, consumed by the TrueNAS LiteLLM rtx2060-* routes.",
+      "id": "gpu-openai-compatible-inference",
+      "kind": "ai-inference-capability",
+      "monitoring": {
+        "conditions": [
+          "[STATUS] == 200"
+        ],
+        "target": "http://172.17.0.57:11434/api/version",
+        "type": "http"
+      },
+      "name": "GPU OpenAI-Compatible Inference",
+      "presentationRole": "support",
+      "runtime": {
+        "provider": "host"
+      },
+      "sourcePath": "apps/litellm/config.yaml"
+    },
+    {
       "category": "observability",
       "icon": "📈",
       "id": "grafana",
@@ -1399,7 +1419,7 @@
     {
       "category": "productivity",
       "description": "Standalone static TrueNAS catalog App.",
-      "id": "it-tools",
+      "id": "ittools",
       "kind": "web-tool",
       "name": "IT Tools",
       "runtime": {
@@ -1560,7 +1580,8 @@
       "kind": "orchestrator",
       "name": "Kubernetes (Talos)",
       "presentationRole": "core",
-      "sourcePath": "docs/truenas-talos-bootstrap.md"
+      "sourcePath": "docs/truenas-talos-bootstrap.md",
+      "status": "disabled"
     },
     {
       "category": "ai",
@@ -1701,6 +1722,26 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/litellm/compose.yml"
+    },
+    {
+      "category": "ai",
+      "criticality": "low",
+      "description": "Workstation LiteLLM proxy; unauthenticated liveness endpoint only.",
+      "id": "litellm-albandrieu",
+      "kind": "ai-service",
+      "monitoring": {
+        "conditions": [
+          "[STATUS] == 200"
+        ],
+        "target": "http://172.17.0.57:4000/health/liveliness",
+        "type": "http"
+      },
+      "name": "LiteLLM - albandrieu",
+      "presentationRole": "service",
+      "runtime": {
+        "provider": "host"
+      },
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "ai",
@@ -2158,6 +2199,18 @@
     {
       "category": "ai",
       "description": "Declared here because the generator does not read the apps/openclaw submodule.",
+      "id": "openclaw",
+      "kind": "ai-agent-gateway",
+      "name": "OpenClaw Gateway",
+      "runtime": {
+        "appId": "openclaw-gateway",
+        "provider": "truenas-app"
+      },
+      "sourcePath": "apps/openclaw/deploy/truenas/compose.yml"
+    },
+    {
+      "category": "ai",
+      "description": "Declared here because the generator does not read the apps/openclaw submodule.",
       "id": "openclaw-devbox",
       "kind": "development-environment",
       "name": "OpenClaw Coder Devbox",
@@ -2166,18 +2219,6 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/openclaw/deploy/truenas/devbox/compose.yml"
-    },
-    {
-      "category": "ai",
-      "description": "Declared here because the generator does not read the apps/openclaw submodule.",
-      "id": "openclaw-gateway",
-      "kind": "ai-agent-gateway",
-      "name": "OpenClaw Gateway",
-      "runtime": {
-        "appId": "openclaw-gateway",
-        "provider": "truenas-app"
-      },
-      "sourcePath": "apps/openclaw/deploy/truenas/compose.yml"
     },
     {
       "category": "security",
@@ -3396,7 +3437,8 @@
         ],
         "provider": "truenas-vm"
       },
-      "sourcePath": "docs/truenas-talos-bootstrap.md"
+      "sourcePath": "docs/truenas-talos-bootstrap.md",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -3608,6 +3650,25 @@
       "sourcePath": "apps/wazuh/compose.yml"
     },
     {
+      "category": "infrastructure",
+      "criticality": "medium",
+      "description": "Operator Linux workstation on the LAN; probed through its node_exporter port, which ufw opens to TrueNAS only.",
+      "id": "workstation",
+      "kind": "host",
+      "monitoring": {
+        "host": "172.17.0.57",
+        "port": 9100,
+        "target": "tcp://172.17.0.57:9100",
+        "type": "port"
+      },
+      "name": "Workstation",
+      "presentationRole": "support",
+      "runtime": {
+        "provider": "host"
+      },
+      "sourcePath": "catalog/catalog-info.yaml"
+    },
+    {
       "category": "observability",
       "description": "TrueNAS catalog App with its own bundled PostgreSQL.",
       "id": "zabbix",
@@ -3621,23 +3682,25 @@
     }
   ],
   "operationalOnlyNodeIds": [
-    "adguard-home",
-    "cloudflared",
+    "adguardhome",
+    "cloudflare-tunnel",
     "docker",
     "etcd",
     "freshrss",
     "garage-admin",
     "glances",
+    "gpu-openai-compatible-inference",
     "heimdall",
-    "it-tools",
+    "ittools",
     "karakeep",
     "kubernetes",
     "langfuse",
+    "litellm-albandrieu",
     "localai",
     "open-speed-test",
     "open-terminal",
+    "openclaw",
     "openclaw-devbox",
-    "openclaw-gateway",
     "pfsense",
     "pfsense-unbound",
     "postgresql",
@@ -3651,9 +3714,10 @@
     "three-proxy",
     "truenas",
     "wazuh",
+    "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:eeaeab6aaa44978ecf9f77c4dbdd7beb3f0c829501cff4d919164032b9e8cab8",
+  "operatorRevision": "sha256:e6f670d71bcd23e149d099d7fef55b6b64cbf93f9e40dbac45b85c9f19d55d08",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -4461,7 +4525,7 @@
       ],
       "source": "fastapi-sample",
       "strength": "optional",
-      "target": "cloudflared",
+      "target": "cloudflare-tunnel",
       "type": "exposedBy"
     },
     {
@@ -4564,7 +4628,7 @@
       ],
       "source": "garage-webui",
       "strength": "required",
-      "target": "cloudflared",
+      "target": "cloudflare-tunnel",
       "type": "exposedBy"
     },
     {
@@ -4617,6 +4681,16 @@
       "strength": "required",
       "target": "protonvpn",
       "type": "dependsOn"
+    },
+    {
+      "description": "Runs on the operator workstation (172.17.0.57).",
+      "evidence": [
+        "apps/litellm/config.yaml:api_base http://172.17.0.57:11434"
+      ],
+      "source": "gpu-openai-compatible-inference",
+      "strength": "required",
+      "target": "workstation",
+      "type": "hostedBy"
     },
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -4886,7 +4960,7 @@
       ],
       "source": "joplin",
       "strength": "required",
-      "target": "cloudflared",
+      "target": "cloudflare-tunnel",
       "type": "exposedBy"
     },
     {
@@ -5352,6 +5426,16 @@
       "type": "dependsOn"
     },
     {
+      "description": "Runs on the operator workstation (172.17.0.57).",
+      "evidence": [
+        "catalog/homelab-services.json:litellm-albandrieu internalHost"
+      ],
+      "source": "litellm-albandrieu",
+      "strength": "required",
+      "target": "workstation",
+      "type": "hostedBy"
+    },
+    {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
       "evidence": [
         "apps/grafana/compose.yml:loki.x-nabla.runtime.containerService"
@@ -5784,7 +5868,7 @@
       "evidence": [
         "apps/openclaw/deploy/truenas/compose.yml:networks.docker-proxy"
       ],
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "strength": "required",
       "target": "docker-socket-proxy",
       "type": "consumesApi"
@@ -5795,7 +5879,7 @@
         "apps/openclaw/deploy/truenas/compose.yml:networks.litellm",
         "apps/openclaw/deploy/truenas/openclaw.json:models.providers"
       ],
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "strength": "required",
       "target": "litellm",
       "type": "consumesApi"
@@ -5805,7 +5889,7 @@
       "evidence": [
         "truenas:openclaw-gateway:N8N_BASE_URL"
       ],
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "strength": "optional",
       "target": "n8n",
       "type": "consumesApi"
@@ -5815,7 +5899,7 @@
       "evidence": [
         "apps/openclaw/deploy/truenas/compose.yml:networks.devbox"
       ],
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "strength": "required",
       "target": "openclaw-devbox",
       "type": "dependsOn"
@@ -5825,7 +5909,7 @@
       "evidence": [
         "truenas:openclaw-gateway:SEARXNG_BASE_URL"
       ],
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "strength": "optional",
       "target": "searxng",
       "type": "consumesApi"
@@ -6037,7 +6121,7 @@
       ],
       "source": "openwebui",
       "strength": "required",
-      "target": "cloudflared",
+      "target": "cloudflare-tunnel",
       "type": "exposedBy"
     },
     {
@@ -7207,7 +7291,7 @@
       ],
       "source": "vaultwarden-rest-api",
       "strength": "required",
-      "target": "cloudflared",
+      "target": "cloudflare-tunnel",
       "type": "dependsOn"
     },
     {

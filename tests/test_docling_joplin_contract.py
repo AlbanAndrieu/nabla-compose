@@ -62,5 +62,5 @@ def test_joplin_uses_shared_postgres_and_private_ingress() -> None:
     relations = {(item["target"], item["type"]) for item in metadata["relations"]}
     assert ("postgresql", "dependsOn") in relations
     assert ("traefik", "exposedBy") in relations
-    assert ("cloudflared", "exposedBy") in relations
+    assert ("cloudflare-tunnel", "exposedBy") in relations
     assert service["environment"]["APP_BASE_URL"] == "https://joplin.albandrieu.com"
