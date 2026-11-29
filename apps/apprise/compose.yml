@@ -1,0 +1,61 @@
+---
+name: apprise
+# Opt-in notifications bridge for native TrueNAS Speedtest Tracker.
+# API is deliberately NOT published through Cloudflare / Traefik.
+x-logging: &nabla-logging
+  driver: json-file
+  options:
+    max-size: 5m
+    max-file: "2"
+
+services:
+  apprise:
+    image: caronc/apprise:1.5.4
+    container_name: apprise
+    logging: *nabla-logging
+    labels:
+      com.albandrieu.nabla.entity-ref: component:default/apprise
+    x-nabla:
+      id: apprise
+      name: Apprise API
+      kind: notification-gateway
+      category: observability
+      runtime:
+        provider: truenas-app
+        appId: apprise
+        containerService: apprise
+    restart: unless-stopped
+    mem_limit: 256m
+    user: "1000:1000"
+    read_only: true
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      APPRISE_STATEFUL_MODE: disabled
+      APPRISE_STATELESS_MODE: enabled
+      APPRISE_ADMIN: "no"
+      APPRISE_WORKER_COUNT: "1"
+      APPRISE_DEFAULT_FORMAT: text
+      TZ: Europe/Paris
+    # Stateless /notify: no Slack webhook, password, or config stored here.
+    # Ephemeral /config, /tmp and /attach; no Docker socket or host volume.
+    tmpfs:
+      - /tmp:rw,nosuid,noexec,size=32m,mode=1777
+      - /config:rw,nosuid,noexec,size=8m,mode=1777
+      - /attach:rw,nosuid,noexec,size=16m,mode=1777
+    ports:
+      - name: notify
+        target: 8000
+        published: "38080"
+        host_ip: 172.17.0.24
+        protocol: tcp
+        app_protocol: http
+    networks:
+      - intranet
+
+networks:
+  intranet:
+    external: true
+    name: intranet
