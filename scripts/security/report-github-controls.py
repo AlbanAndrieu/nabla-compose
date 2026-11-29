@@ -11,7 +11,7 @@ import os
 from pathlib import Path
 import re
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 
 # Exact repository/workflow allowlist. Never accept user-supplied URLs.
 CONTROLS = (
@@ -32,6 +32,13 @@ PRIVATE = ("defectdojo-import", "dependency-track", "plumber", "prowler",
 TRUSTED_EVENTS = {"schedule", "push", "workflow_dispatch", "repository_dispatch"}
 
 
+class NoRedirect(HTTPRedirectHandler):
+    """Never forward installation tokens to a redirected host."""
+
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        return None
+
+
 def github_get(url, *, token=None):
     if not url.startswith("https://api.github.com/repos/AlbanAndrieu/"):
         raise ValueError("URL not allowlisted")
@@ -40,7 +47,8 @@ def github_get(url, *, token=None):
     credential = os.environ.get("GITHUB_TOKEN", "") if token is None else token
     if credential:
         headers["Authorization"] = "Bearer " + credential
-    with urlopen(Request(url, headers=headers), timeout=12) as result:
+    opener = build_opener(ProxyHandler({}), NoRedirect())
+    with opener.open(Request(url, headers=headers), timeout=12) as result:
         body = result.read(1_000_001)
     if len(body) > 1_000_000:
         raise ValueError("oversized response")
