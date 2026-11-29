@@ -1,3 +1,10 @@
+## [0.136.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.136.1...0.136.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **h05:** make Gatus evidence freshness and denial fail closed ([#482](https://github.com/AlbanAndrieu/nabla-compose/issues/482)) ([2f7a2dc](https://github.com/AlbanAndrieu/nabla-compose/commit/2f7a2dc4d1e3a90d7bbfec2c2e3743f147023fe7))
+
 ## [0.136.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.136.0...0.136.1) (2026-11-29)
 
 
