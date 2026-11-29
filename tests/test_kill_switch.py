@@ -1,13 +1,17 @@
 """Offline contract for the homelab kill switch (scripts/truenas/kill-switch.py)."""
 from __future__ import annotations
 
-import hashlib
-import hmac
 import importlib.util
+import shutil
+import subprocess
 from pathlib import Path
 from unittest import mock
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
+needs_keygen = pytest.mark.skipif(shutil.which("ssh-keygen") is None,
+                                  reason="ssh-keygen not installed")
 
 
 def _load():
@@ -97,18 +101,92 @@ def test_disarm_deletes_firewall_then_restarts_critical_first() -> None:
     assert plan[-1]["kind"] == "start+manual-unlock"
 
 
-def test_verify_unlock_matches_only_a_real_yubikey_response() -> None:
-    # Fixtures computed at runtime so no secret-looking literal lives in source.
-    secret = bytes(range(1, 21)).hex()
-    challenge = (b"\xaa\xbb\xcc\xdd" * 8).hex()
-    good = hmac.new(bytes.fromhex(secret), bytes.fromhex(challenge), hashlib.sha1).hexdigest()
-    assert KS.verify_unlock([secret], challenge, good) is True
-    assert KS.verify_unlock([secret], challenge, "00" * 20) is False
-    assert KS.verify_unlock([secret], challenge, "not-hex") is False
-    assert KS.verify_unlock([], challenge, good) is False
-    # a second enrolled key also unlocks
-    other = (b"\xee" * 20).hex()
-    assert KS.verify_unlock([other, secret], challenge, good) is True
+NS = "nabla-killswitch"
+
+
+def _soft_key(tmp_path: Path, name: str) -> Path:
+    """Throwaway software key: exercises the same ssh-keygen -Y plumbing as an sk key
+    (a real YubiKey needs PIN + touch, so the hardware path is a manual test)."""
+    key = tmp_path / name
+    subprocess.run(["ssh-keygen", "-q", "-t", "ed25519", "-N", "", "-f", str(key)], check=True)
+    return key
+
+
+def _allowed(tmp_path: Path, *keys: Path, ns: str = NS) -> Path:
+    path = tmp_path / "allowed_signers"
+    path.write_text("".join(
+        f'{KS.PRINCIPAL} namespaces="{ns}" '
+        + " ".join(Path(f"{k}.pub").read_text().split()[:2]) + "\n" for k in keys))
+    return path
+
+
+@needs_keygen
+def test_signature_roundtrip_accepts_enrolled_key_and_rejects_the_rest(tmp_path) -> None:
+    enrolled, stranger = _soft_key(tmp_path, "enrolled"), _soft_key(tmp_path, "stranger")
+    allowed = _allowed(tmp_path, enrolled)
+    challenge = tmp_path / "challenge"
+    challenge.write_bytes(b"\x01" * 32)
+    sig = KS.sign_challenge([enrolled], NS, challenge)
+    assert sig and KS.verify_signature(allowed, NS, challenge.read_bytes(), sig) is True
+    # tampered challenge, wrong namespace, unenrolled key and garbage all fail closed
+    assert KS.verify_signature(allowed, NS, b"\x02" * 32, sig) is False
+    assert KS.verify_signature(allowed, "other-namespace", challenge.read_bytes(), sig) is False
+    stranger_sig = KS.sign_challenge([stranger], NS, challenge)
+    assert stranger_sig and KS.verify_signature(allowed, NS, challenge.read_bytes(), stranger_sig) is False
+    assert KS.verify_signature(allowed, NS, challenge.read_bytes(), b"garbage") is False
+
+
+@needs_keygen
+def test_sign_challenge_falls_through_missing_handles_and_returns_none(tmp_path) -> None:
+    good = _soft_key(tmp_path, "good")
+    challenge = tmp_path / "challenge"
+    challenge.write_bytes(b"\x03" * 32)
+    # first handle is absent (key not plugged): the next one signs
+    assert KS.sign_challenge([tmp_path / "absent", good], NS, challenge)
+    assert KS.sign_challenge([tmp_path / "absent"], NS, challenge) is None
+    assert KS.sign_challenge([], NS, challenge) is None
+
+
+@needs_keygen
+def test_check_unlock_gates_on_enrolled_public_keys(tmp_path) -> None:
+    enrolled, stranger = _soft_key(tmp_path, "enrolled"), _soft_key(tmp_path, "stranger")
+    unlock = {"namespace": NS, "allowed_signers": str(_allowed(tmp_path, enrolled)),
+              "key_files": [str(enrolled)]}
+    assert KS.check_unlock(unlock) is True
+    assert KS.check_unlock(dict(unlock, key_files=[str(stranger)])) is False
+    assert KS.check_unlock(dict(unlock, allowed_signers=str(tmp_path / "missing"))) is False
+
+
+def test_disarm_apply_runs_nothing_when_unlock_fails() -> None:
+    with mock.patch.object(KS, "check_unlock", return_value=False), \
+            mock.patch.object(KS, "_execute") as execute:
+        assert KS.main(["disarm", "--apply"]) == 2
+    execute.assert_not_called()
+
+
+def test_enroll_accepts_only_fido_public_keys(tmp_path) -> None:
+    sk = tmp_path / "id_sk.pub"
+    sk.write_text("sk-ssh-ed25519@openssh.com AAAAfake comment\n")
+    text = KS.build_allowed_signers([sk], NS)
+    assert text == f'{KS.PRINCIPAL} namespaces="{NS}" sk-ssh-ed25519@openssh.com AAAAfake\n'
+    software = tmp_path / "id_soft.pub"
+    software.write_text("ssh-ed25519 AAAAfake comment\n")
+    with pytest.raises(ValueError):
+        KS.build_allowed_signers([sk, software], NS)
+
+
+def test_enroll_is_dry_run_without_write(tmp_path) -> None:
+    sk = tmp_path / "id_sk"
+    Path(f"{sk}.pub").write_text("sk-ssh-ed25519@openssh.com AAAAfake comment\n")
+    target = tmp_path / "out" / "allowed_signers"
+    cfg = tmp_path / "ks.yml"
+    cfg.write_text(Path(KS.CONFIG).read_text().split("unlock:")[0] + "unlock:\n"
+                   f"  namespace: {NS}\n  key_files: [{sk}]\n"
+                   f"  allowed_signers: {target}\n  state_file: {tmp_path}/armed.json\n")
+    assert KS.main(["enroll", "--config", str(cfg)]) == 0
+    assert not target.exists()
+    assert KS.main(["enroll", "--write", "--config", str(cfg)]) == 0
+    assert target.read_text().startswith(f'{KS.PRINCIPAL} namespaces="{NS}" sk-ssh-ed25519@')
 
 
 def test_check_is_read_only_and_tiers_load_from_catalog() -> None:
