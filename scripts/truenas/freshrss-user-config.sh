@@ -91,6 +91,12 @@ def settings(user, enabled, extensions):
 def opml_feeds(text):
     return {o.get("xmlUrl"): o for o in ET.fromstring(text).iter("outline") if o.get("xmlUrl")}
 
+def user_feeds(user):
+    exported = docker(["php", "/var/www/FreshRSS/cli/export-opml-for-user.php", "--user", user])
+    if exported.returncode != 0:
+        raise SystemExit(f"ERROR: {user} OPML export failed")
+    return set(opml_feeds(exported.stdout[exported.stdout.find("<?xml"):]))
+
 failed = False
 for user, spec in cfg["users"].items():
     if not re.fullmatch(r"[a-z0-9_]+", user):
@@ -100,10 +106,7 @@ for user, spec in cfg["users"].items():
         print(f"{'FIXED' if apply else 'DRIFT'}: {user} {key}")
     failed |= bool(drift) and not apply
 
-    exported = docker(["php", "/var/www/FreshRSS/cli/export-opml-for-user.php", "--user", user])
-    if exported.returncode != 0:
-        raise SystemExit(f"ERROR: {user} OPML export failed")
-    present = set(opml_feeds(exported.stdout[exported.stdout.find("<?xml"):]))
+    present = user_feeds(user)
     imported = 0
     for source in spec.get("opml", []):
         path = os.path.normpath(os.path.join(root, source["file"]))
@@ -122,10 +125,14 @@ for user, spec in cfg["users"].items():
                        + (f" htmlUrl={quoteattr(o.get('htmlUrl'))}" if o.get("htmlUrl") else "") + "/>"
                        for u, o in missing.items())
         opml = f'<?xml version="1.0" encoding="UTF-8"?><opml version="2.0"><head><title>nabla</title></head><body><outline text={quoteattr(category)}>{body}</outline></body></opml>'
-        proc = docker(["sh", "-c", f"f=$(mktemp) && cat > $f && php /var/www/FreshRSS/cli/import-for-user.php --user {user} --filename $f; rc=$?; rm -f $f; exit $rc"], opml)
+        # FreshRSS picks the import format from the file extension: an extension-less file is silently ignored.
+        proc = docker(["sh", "-c", f"f=$(mktemp --suffix=.opml) && cat > $f && php /var/www/FreshRSS/cli/import-for-user.php --user {user} --filename $f; rc=$?; rm -f $f; exit $rc"], opml)
         if proc.returncode != 0:
             raise SystemExit(f"ERROR: {user} import of {category} failed")
-        present |= set(missing)
+        present = user_feeds(user)
+        still = [u for u in missing if u not in present]
+        if still:
+            raise SystemExit(f"ERROR: {user} {category} import left {len(still)} feeds missing")
         imported += len(missing)
     if imported:
         # First fetch of new feeds with the Webhook off: their backlog must not flood Slack.

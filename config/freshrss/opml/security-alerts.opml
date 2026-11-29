@@ -4,8 +4,8 @@
   <head><title>Alertes sécurité</title></head>
   <body>
     <outline text="Alertes sécurité">
-      <outline type="rss" text="CERT-FR Alertes" xmlUrl="https://www.cert.ssi.gouv.fr/alerte/feed/"/>
-      <outline type="rss" text="CERT-FR Avis" xmlUrl="https://www.cert.ssi.gouv.fr/avis/feed/"/>
+      <outline type="rss" text="CERT-FR Alertes" xmlUrl="https://cert.cyber.gouv.fr/alerte/feed/"/>
+      <outline type="rss" text="CERT-FR Avis" xmlUrl="https://cert.cyber.gouv.fr/avis/feed/"/>
       <outline type="rss" text="CISA Cybersecurity Advisories" xmlUrl="https://www.cisa.gov/cybersecurity-advisories/all.xml"/>
       <outline type="rss" text="OpenCVE releases" xmlUrl="https://github.com/opencve/opencve/releases.atom"/>
     </outline>

@@ -7,24 +7,24 @@
       <outline type="rss" text="HCCH Actualités" xmlUrl="https://www.hcch.net/fr/news-archive/rss"/>
       <outline type="rss" text="HCCH News" xmlUrl="https://www.hcch.net/en/news-archive/rss"/>
       <outline type="rss" text="Missing Children Europe" xmlUrl="https://missingchildreneurope.eu/feed/"/>
-      <outline type="rss" text="ISS-SSI Service social international" xmlUrl="https://www.iss-ssi.org/feed/"/>
-      <outline type="rss" text="International Divorce" xmlUrl="https://www.international-divorce.com/feed"/>
-      <outline type="rss" text="International Family Law Group" xmlUrl="https://www.iflg.uk.com/feed"/>
+      <outline type="rss" text="ISS-SSI Service social international" xmlUrl="https://iss-ssi.org/feed/"/>
+      <outline type="rss" text="International Divorce" xmlUrl="https://international-divorce.com/feed/"/>
+      <outline type="rss" text="International Family Law Group" xmlUrl="https://iflg.uk.com/feed"/>
       <outline type="rss" text="116 000 Enfants Disparus" xmlUrl="https://www.116000enfantsdisparus.fr/feed/"/>
       <outline type="rss" text="Ministère de la Justice" xmlUrl="https://www.justice.gouv.fr/rss.xml"/>
       <outline type="rss" text="Défenseur des droits" xmlUrl="https://www.defenseurdesdroits.fr/rss.xml"/>
       <outline type="rss" text="GN enlèvement international d'enfant" xmlUrl="https://news.google.com/rss/search?q=%22enl%C3%A8vement%20international%20d%27enfant%22%20OR%20%22enl%C3%A8vement%20parental%22%20OR%20%28%22convention%20de%20La%20Haye%22%20enfant%29&amp;hl=fr&amp;gl=FR&amp;ceid=FR:fr"/>
       <outline type="rss" text="GN international child abduction" xmlUrl="https://news.google.com/rss/search?q=%22international%20parental%20child%20abduction%22%20OR%20%22Hague%20Convention%22%20child%20abduction&amp;hl=en-US&amp;gl=US&amp;ceid=US:en"/>
-      <outline type="rss" text="ICSP International Council on Shared Parenting" xmlUrl="https://www.twohomes.org/feed"/>
-      <outline type="rss" text="Transparency Project" xmlUrl="https://www.transparencyproject.org.uk/feed/"/>
+      <outline type="rss" text="ICSP International Council on Shared Parenting" xmlUrl="https://www.twohomes.org/feed/"/>
+      <outline type="rss" text="Transparency Project" xmlUrl="https://transparencyproject.org.uk/feed/"/>
       <outline type="rss" text="Family Law Week" xmlUrl="https://www.familylawweek.co.uk/feed/"/>
-      <outline type="rss" text="Coram Children's Legal Centre" xmlUrl="https://www.childrenslegalcentre.com/feed/"/>
+      <outline type="rss" text="Coram Children's Legal Centre" xmlUrl="https://childrenslegalcentre.com/feed/"/>
       <outline type="rss" text="Le Monde Famille" xmlUrl="https://www.lemonde.fr/famille/rss_full.xml"/>
       <outline type="rss" text="Dalloz Actualité" xmlUrl="https://www.dalloz-actualite.fr/rss.xml"/>
       <outline type="rss" text="UNAF" xmlUrl="https://www.unaf.fr/feed/"/>
       <outline type="rss" text="GN garde alternée" xmlUrl="https://news.google.com/rss/search?q=%22garde%20altern%C3%A9e%22%20OR%20%22r%C3%A9sidence%20altern%C3%A9e%22&amp;hl=fr&amp;gl=FR&amp;ceid=FR:fr"/>
       <outline type="rss" text="GN shared parenting" xmlUrl="https://news.google.com/rss/search?q=%22shared%20parenting%22%20OR%20%22joint%20physical%20custody%22&amp;hl=en-US&amp;gl=US&amp;ceid=US:en"/>
-      <outline type="rss" text="Both Parents Matter" xmlUrl="https://fnf.org.uk/feed"/>
+      <outline type="rss" text="Both Parents Matter" xmlUrl="https://fnf.org.uk/feed/"/>
       <outline type="rss" text="GN droits des pères" xmlUrl="https://news.google.com/rss/search?q=%22droits%20des%20p%C3%A8res%22%20OR%20%22p%C3%A8re%20s%C3%A9par%C3%A9%22%20OR%20%22coparentalit%C3%A9%22&amp;hl=fr&amp;gl=FR&amp;ceid=FR:fr"/>
       <outline type="rss" text="GN fathers' rights" xmlUrl="https://news.google.com/rss/search?q=%22fathers%27%20rights%22%20custody&amp;hl=en-US&amp;gl=US&amp;ceid=US:en"/>
     </outline>
