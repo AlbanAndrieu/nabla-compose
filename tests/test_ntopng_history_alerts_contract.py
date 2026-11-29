@@ -67,3 +67,9 @@ def test_control_creates_the_recipient_outside_the_buggy_import() -> None:
         'if [[ "${SLACK}" == no-recipient ]]'
     )
     assert "--app ntopng --apply --update-existing" in script
+
+
+def test_control_syncs_the_vault_before_reading_it() -> None:
+    script = CONTROL.read_text(encoding="utf-8")
+    # A stale cache would make apply rotate a password that already exists.
+    assert script.index("bw sync >/dev/null") < script.index("read_state\n")

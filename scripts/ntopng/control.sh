@@ -55,6 +55,9 @@ die() {
 # A stale BW_SESSION (vault locked since) made every bw_field fail as "has no <field>" (29/11).
 [[ "$(bw status 2>/dev/null | jq -r .status)" == unlocked ]] ||
   die "Vaultwarden is locked: export BW_SESSION=\"\$(bw unlock --raw)\" in this terminal, then retry"
+# A stale local cache hid NTOPNG_INFLUXDB_PASSWORD stored by another terminal, and apply then
+# generated a new one that --update-existing would have written over the vault item (29/11).
+bw sync >/dev/null || die "bw sync failed: the local Vaultwarden cache may be stale"
 
 # ntopng REST API (LAN only). The credential goes through a curl config on a file
 # descriptor and the JSON body through stdin: neither is ever in an argv.
