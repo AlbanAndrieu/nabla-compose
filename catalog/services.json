@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:ad118829e8ee944a0fcb01dbb99324c278ccf2400f9229514aa64fad645118dc",
+  "catalogRevision": "sha256:eeaeab6aaa44978ecf9f77c4dbdd7beb3f0c829501cff4d919164032b9e8cab8",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -167,6 +167,23 @@
         "containerService": "apisix",
         "networks": [
           "isolated"
+        ]
+      }
+    },
+    {
+      "id": "apprise",
+      "name": "Apprise API",
+      "kind": "notification-gateway",
+      "category": "observability",
+      "sourcePath": "apps/apprise/compose.yml",
+      "composeService": "apprise",
+      "status": "planned",
+      "runtime": {
+        "provider": "truenas-app",
+        "appId": "apprise",
+        "containerService": "apprise",
+        "networks": [
+          "intranet"
         ]
       }
     },
