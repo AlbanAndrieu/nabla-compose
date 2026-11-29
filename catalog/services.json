@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:24b8096f8ffa782d2a07076cb05142b28661d225ca68ee17b9721a70a35701d8",
+  "catalogRevision": "sha256:e88e4a5e0f8bcefecde3ff6904398192819a79170c01ef49705be9495f0f5cff",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -1322,9 +1322,10 @@
       "category": "security",
       "sourcePath": "apps/keycloak/compose.yml",
       "composeService": "keycloak",
-      "description": "Central OIDC/SAML identity provider backed by the shared PostgreSQL service.",
+      "description": "Central OIDC/SAML identity provider. Migrating from the (deleted) TrueNAS App to the Talos/Kubernetes cluster (kubernetes/keycloak/); not currently running.",
       "presentationRole": "core",
       "criticality": "critical",
+      "status": "planned",
       "monitoring": {
         "type": "http",
         "target": "http://172.17.0.24:30239/health/ready"

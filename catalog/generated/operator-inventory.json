@@ -498,6 +498,18 @@
     {
       "category": "security",
       "criticality": "high",
+      "description": "Automated in-cluster TLS certificate issuance/renewal on the Talos cluster. Gated in the Kubara candidate config pending issuer review (no public certificate issuer by default).",
+      "icon": "🔏",
+      "id": "cert-manager",
+      "kind": "certificate-manager",
+      "name": "cert-manager",
+      "presentationRole": "support",
+      "sourcePath": "config/kubara/config.candidate.yaml",
+      "status": "planned"
+    },
+    {
+      "category": "security",
+      "criticality": "high",
       "description": "clamd scans the TrueNAS datasets through the clamav-scan cron jobs; TCP/3310 on port 30005.",
       "id": "clamav",
       "internalUrl": "https://clamav.int.albandrieu.com",
@@ -1022,6 +1034,18 @@
       "name": "etcd",
       "presentationRole": "core",
       "sourcePath": "docs/homelab-health-observability.md"
+    },
+    {
+      "category": "security",
+      "criticality": "high",
+      "description": "Syncs Kubernetes Secrets from HashiCorp Vault into the Talos cluster. Gated in the Kubara candidate config: no unreviewed external secret provider.",
+      "icon": "🔐",
+      "id": "external-secrets",
+      "kind": "secrets-operator",
+      "name": "External Secrets Operator",
+      "presentationRole": "support",
+      "sourcePath": "config/kubara/config.candidate.yaml",
+      "status": "planned"
     },
     {
       "category": "development",
@@ -1553,7 +1577,7 @@
     {
       "category": "security",
       "criticality": "critical",
-      "description": "Central OIDC/SAML identity provider backed by the shared PostgreSQL service.",
+      "description": "Central OIDC/SAML identity provider. Migrating from the (deleted) TrueNAS App to the Talos/Kubernetes cluster (kubernetes/keycloak/); not currently running.",
       "id": "keycloak",
       "kind": "identity-provider",
       "monitoring": {
@@ -1570,7 +1594,20 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/keycloak/compose.yml"
+      "sourcePath": "apps/keycloak/compose.yml",
+      "status": "planned"
+    },
+    {
+      "category": "infrastructure",
+      "criticality": "high",
+      "description": "Kubara CLI/GitOps bootstrap (pinned v0.14.0) that generates and reconciles the in-cluster platform (Argo CD + Helm) on the Talos cluster. Existing Talos VMs, Cilium CNI and TrueNAS CSI stay managed outside Kubara.",
+      "icon": "🧭",
+      "id": "kubara",
+      "kind": "gitops-bootstrap",
+      "name": "Kubara",
+      "presentationRole": "support",
+      "sourcePath": "config/kubara/config.candidate.yaml",
+      "status": "planned"
     },
     {
       "category": "infrastructure",
@@ -3460,6 +3497,18 @@
       "status": "disabled"
     },
     {
+      "category": "infrastructure",
+      "criticality": "low",
+      "description": "Planned Talos worker VM on the GPU workstation (172.17.0.57) to add schedulable RAM/CPU for test workloads, isolated from the GPU inference stack. LAN-only, no WAN exposure.",
+      "icon": "🔷",
+      "id": "talos-worker-ws",
+      "kind": "kubernetes-os",
+      "name": "Talos worker (workstation)",
+      "presentationRole": "support",
+      "sourcePath": "docs/runbooks/talos-workstation-worker-node.md",
+      "status": "planned"
+    },
+    {
       "category": "observability",
       "icon": "⏱️",
       "id": "tempo",
@@ -3518,6 +3567,18 @@
       "sourcePath": "apps/traefik/compose.yml"
     },
     {
+      "category": "network",
+      "criticality": "high",
+      "description": "In-cluster Traefik ingress / Gateway API on the Talos cluster, distinct from the TrueNAS Traefik. Enabled in the Kubara candidate config as the single in-cluster ingress controller.",
+      "icon": "🚦",
+      "id": "traefik-k8s",
+      "kind": "ingress-controller",
+      "name": "Traefik (Kubernetes)",
+      "presentationRole": "support",
+      "sourcePath": "config/kubara/config.candidate.yaml",
+      "status": "planned"
+    },
+    {
       "category": "infrastructure",
       "criticality": "critical",
       "description": "TrueNAS SCALE storage and application host.",
@@ -3549,6 +3610,18 @@
       "sourcePath": "apps/uptimekuma/compose.yml",
       "status": "planned",
       "url": "http://172.17.0.24:31050"
+    },
+    {
+      "category": "security",
+      "criticality": "critical",
+      "description": "In-cluster HashiCorp Vault (Helm chart 0.34.1, app 2.0.4) as the secret backend for External Secrets. Does not replace Vaultwarden, which remains the TrueNAS runtime secret source.",
+      "icon": "🗝️",
+      "id": "vault",
+      "kind": "secrets-store",
+      "name": "HashiCorp Vault",
+      "presentationRole": "core",
+      "sourcePath": "config/kubernetes-tools/versions.env",
+      "status": "planned"
     },
     {
       "category": "security",
@@ -3702,9 +3775,11 @@
   ],
   "operationalOnlyNodeIds": [
     "adguardhome",
+    "cert-manager",
     "cloudflare-tunnel",
     "docker",
     "etcd",
+    "external-secrets",
     "freshrss",
     "garage-admin",
     "glances",
@@ -3712,6 +3787,7 @@
     "heimdall",
     "ittools",
     "karakeep",
+    "kubara",
     "kubernetes",
     "langfuse",
     "litellm-albandrieu",
@@ -3730,13 +3806,16 @@
     "supabase",
     "sybase",
     "talos",
+    "talos-worker-ws",
     "three-proxy",
+    "traefik-k8s",
     "truenas",
+    "vault",
     "wazuh",
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:24b8096f8ffa782d2a07076cb05142b28661d225ca68ee17b9721a70a35701d8",
+  "operatorRevision": "sha256:e88e4a5e0f8bcefecde3ff6904398192819a79170c01ef49705be9495f0f5cff",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -4086,6 +4165,16 @@
       "strength": "required",
       "target": "neo4j-security",
       "type": "storesIn"
+    },
+    {
+      "description": "cert-manager runs as a workload on the Talos Kubernetes cluster.",
+      "evidence": [
+        "config/kubara/config.candidate.yaml:services.cert-manager"
+      ],
+      "source": "cert-manager",
+      "strength": "required",
+      "target": "kubernetes",
+      "type": "hostedBy"
     },
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -4535,6 +4624,26 @@
       "strength": "required",
       "target": "talos",
       "type": "hostedBy"
+    },
+    {
+      "description": "External Secrets Operator runs as a workload on the Talos Kubernetes cluster.",
+      "evidence": [
+        "config/kubara/config.candidate.yaml:services.external-secrets"
+      ],
+      "source": "external-secrets",
+      "strength": "required",
+      "target": "kubernetes",
+      "type": "hostedBy"
+    },
+    {
+      "description": "External Secrets Operator reads secret material from HashiCorp Vault to materialize Kubernetes Secrets.",
+      "evidence": [
+        "config/kubernetes-tools/versions.env:VAULT_CHART_VERSION"
+      ],
+      "source": "external-secrets",
+      "strength": "required",
+      "target": "vault",
+      "type": "consumesApi"
     },
     {
       "description": "The TrueNAS staging endpoint fastapi-sample.albandrieu.com is exposed through Cloudflare Access and an outbound-established Cloudflare Tunnel; production FastAPI Cloud remains independent.",
@@ -5063,6 +5172,16 @@
       "type": "hostedBy"
     },
     {
+      "description": "On the Talos target, Keycloak's admin/DB credentials are delivered as a Kubernetes Secret synced by External Secrets from Vault, replacing the TrueNAS /mnt/cpool runtime secret file.",
+      "evidence": [
+        "kubernetes/keycloak/deployment.yaml"
+      ],
+      "source": "keycloak",
+      "strength": "optional",
+      "target": "external-secrets",
+      "type": "dependsOn"
+    },
+    {
       "description": "Keycloak stores realm, client and identity state in the shared PostgreSQL service.",
       "evidence": [
         "apps/keycloak/compose.yml:KC_DB_URL"
@@ -5081,6 +5200,26 @@
       "strength": "optional",
       "target": "prometheus",
       "type": "observedBy"
+    },
+    {
+      "description": "On the Talos target, Keycloak is fronted by the in-cluster Traefik ingress instead of the TrueNAS NodePort.",
+      "evidence": [
+        "kubernetes/keycloak/service.yaml"
+      ],
+      "source": "keycloak",
+      "strength": "optional",
+      "target": "traefik-k8s",
+      "type": "exposedBy"
+    },
+    {
+      "description": "Kubara bootstraps and reconciles the in-cluster platform (Argo CD + Helm charts) on the Talos Kubernetes cluster.",
+      "evidence": [
+        "config/kubara/config.candidate.yaml:clusters[0].services"
+      ],
+      "source": "kubara",
+      "strength": "optional",
+      "target": "kubernetes",
+      "type": "automates"
     },
     {
       "description": "Kubernetes control-plane availability depends on a healthy etcd state store.",
@@ -7294,6 +7433,16 @@
       "type": "hostedBy"
     },
     {
+      "description": "A planned Talos worker VM on the GPU workstation joins the nabla-talos cluster to add schedulable RAM/CPU for test workloads.",
+      "evidence": [
+        "docs/runbooks/talos-workstation-worker-node.md"
+      ],
+      "source": "talos-worker-ws",
+      "strength": "optional",
+      "target": "kubernetes",
+      "type": "partOf"
+    },
+    {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
       "evidence": [
         "apps/grafana/compose.yml:tempo.x-nabla.runtime.containerService"
@@ -7314,6 +7463,16 @@
       "type": "hostedBy"
     },
     {
+      "description": "The in-cluster Traefik ingress controller runs as a workload on the Talos Kubernetes cluster.",
+      "evidence": [
+        "config/kubara/config.candidate.yaml:services.traefik"
+      ],
+      "source": "traefik-k8s",
+      "strength": "required",
+      "target": "kubernetes",
+      "type": "hostedBy"
+    },
+    {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
       "evidence": [
         "apps/uptimekuma/compose.yml:uptimekuma.x-nabla.runtime.containerService"
@@ -7321,6 +7480,16 @@
       "source": "uptimekuma",
       "strength": "required",
       "target": "docker",
+      "type": "hostedBy"
+    },
+    {
+      "description": "HashiCorp Vault runs as a workload on the Talos Kubernetes cluster.",
+      "evidence": [
+        "config/kubernetes-tools/versions.env:VAULT_CHART_VERSION"
+      ],
+      "source": "vault",
+      "strength": "required",
+      "target": "kubernetes",
       "type": "hostedBy"
     },
     {
@@ -8810,7 +8979,7 @@
       "category": "security",
       "composeService": "keycloak",
       "criticality": "critical",
-      "description": "Central OIDC/SAML identity provider backed by the shared PostgreSQL service.",
+      "description": "Central OIDC/SAML identity provider. Migrating from the (deleted) TrueNAS App to the Talos/Kubernetes cluster (kubernetes/keycloak/); not currently running.",
       "id": "keycloak",
       "kind": "identity-provider",
       "monitoring": {
@@ -8827,7 +8996,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/keycloak/compose.yml"
+      "sourcePath": "apps/keycloak/compose.yml",
+      "status": "planned"
     },
     {
       "category": "ai",

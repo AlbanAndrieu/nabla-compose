@@ -109,8 +109,10 @@ variable "talos_vms" {
   # guest starts at memory_mib and TrueNAS may reclaim unused pages down to it.
   default = {
     taloscp01 = {
-      role           = "controlplane"
-      memory_mib     = 3072
+      role = "controlplane"
+      # 2026-11-29: raised 3072 -> 6144 so the single scheduling node can host
+      # Keycloak (JVM ~1.5 GiB) plus Traefik on top of the k8s/Cilium baseline.
+      memory_mib     = 6144
       min_memory_mib = 2048
       cores          = 2
       disk_size_gib  = 32
