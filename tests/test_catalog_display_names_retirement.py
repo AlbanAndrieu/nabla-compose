@@ -30,6 +30,9 @@ def test_canonical_service_names_and_uninstalled_netboot_status() -> None:
     assert entities["open-speed-test"]["metadata"]["title"] == "OpenSpeedTest"
     assert entities["speedtest"]["metadata"]["title"] == "Speedtest Tracker"
     assert entities["speedtest"]["x-nabla"]["runtime"]["appId"] == "speedtest-tracker"
+    open_speed_test = entities["open-speed-test"]["metadata"]
+    assert open_speed_test["labels"]["albandrieu.com/operational-state"] == "retired"
+    assert "albandrieu.com/operational-schedule" not in open_speed_test["labels"]
 
 
 def test_openarchiver_is_retired_not_a_failed_or_planned_app() -> None:
