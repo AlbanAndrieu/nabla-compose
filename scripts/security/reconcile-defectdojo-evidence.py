@@ -117,6 +117,9 @@ def staged_state(path: Path, source: str, run_id: int) -> str:
         test_id = response.get("test_id", response.get("test"))
         if type(test_id) is not int or test_id < 1:
             return "UNVERIFIED"
+        if (response.get("engagement_id") is not None
+                and response["engagement_id"] != int(data["engagement"])):
+            return "INTEGRITY_MISMATCH"
         return "API_ACKNOWLEDGED_UNVERIFIED"
     marker = path.with_suffix(".import.json")
     if not marker.exists() and not marker.is_symlink():
@@ -130,9 +133,23 @@ def staged_state(path: Path, source: str, run_id: int) -> str:
             or not isinstance(obj["engagement"], str)
             or re.fullmatch(r"[1-9][0-9]*", obj["engagement"]) is None):
         return "INTEGRITY_MISMATCH"
-    return {"pending_review": "PENDING_REVIEW",
-            "acknowledged": "API_ACKNOWLEDGED_UNVERIFIED"}.get(
-                obj["state"], "INVALID_EVIDENCE")
+    if obj["state"] == "pending_review":
+        return "PENDING_REVIEW"
+    if obj["state"] != "acknowledged":
+        return "INVALID_EVIDENCE"
+    # Unlike a success-state marker, a private API response with an exact Test
+    # ID is independent evidence that a POST was acknowledged. It still cannot
+    # prove async processing, deduplication or findings.
+    response = read_json(path.with_suffix(".import-response.json"))
+    if response is None:
+        return "UNVERIFIED"
+    test_id = response.get("test_id", response.get("test"))
+    if type(test_id) is not int or test_id < 1:
+        return "UNVERIFIED"
+    if (response.get("engagement_id") is not None
+            and response["engagement_id"] != int(obj["engagement"])):
+        return "INTEGRITY_MISMATCH"
+    return "API_ACKNOWLEDGED_UNVERIFIED"
 
 
 def private_zap(path: Path) -> tuple[str, str]:
