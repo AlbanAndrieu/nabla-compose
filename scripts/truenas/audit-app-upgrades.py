@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read-only TrueNAS app update inventory, with Backstage V2 intent.
 
 This script does not check compatibility, apply upgrades or disclose App config.
