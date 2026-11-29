@@ -1146,8 +1146,8 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: netbootxyz
-  title: Netbootxyz
-  description: Network boot utility, installed as a TrueNAS catalog App.
+  title: Netboot.xyz
+  description: Network boot utility not currently installed as a TrueNAS App; planned only.
   labels:
     albandrieu.com/operational-state: planned
     albandrieu.com/operational-criticality: low
@@ -1245,7 +1245,7 @@ apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
   name: open-speed-test
-  title: Open SpeedTest
+  title: OpenSpeedTest
   description: Browser network speed test, installed as a TrueNAS catalog App.
   labels:
     albandrieu.com/operational-state: active
@@ -1315,9 +1315,9 @@ kind: Component
 metadata:
   name: openarchiver
   title: OpenArchiver
-  description: Email archive management, installed as a TrueNAS catalog App.
+  description: Retired email archive application; historical record only, no active runtime or probes.
   labels:
-    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-state: retired
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
