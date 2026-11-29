@@ -1,0 +1,21 @@
+---
+# aauren/ntopng-exporter: reads the ntopng REST API v2 and serves Prometheus metrics on :3001/metrics.
+# The token comes from NTOPNG_TOKEN (runtime secret ntopng-exporter, unprivileged ntopng user
+# nabla-exporter created by scripts/ntopng/control.sh apply), never from this file.
+ntopng:
+  endpoint: http://172.17.0.24:31080
+  authMethod: token
+  scrapeInterval: 1m
+  scrapeTargets:
+    - hosts
+    - interfaces
+    - l7protocols
+host:
+  interfacesToMonitor:
+    - br0
+metric:
+  # Host metrics are labelled per IP: keep only the LAN and Talos networks of ntopng.conf,
+  # Internet peers would explode the series count in Mimir.
+  localSubnetsOnly:
+    - 172.17.0.0/24
+    - 10.200.0.0/16

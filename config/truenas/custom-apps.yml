@@ -197,6 +197,10 @@ apps:
     include:
       - apps/ntopng/compose.yml
     state: running
+  - name: ntopng-exporter
+    include:
+      - apps/ntopng-exporter/compose.yml
+    state: running
   - name: obsidian
     include:
       - apps/obsidian/compose.yml

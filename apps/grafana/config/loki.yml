@@ -13,7 +13,6 @@ common:
   storage:
     filesystem:
       chunks_directory: /loki/chunks
-      rules_directory: /loki/rules
 
 schema_config:
   configs:
@@ -32,6 +31,19 @@ limits_config:
   max_query_lookback: 720h
   # disabled made every query log "deletion is not available for this tenant"; operator chose filter-only (2026-11-11).
   deletion_mode: filter-only
+  # DNS names per host exceed the default 500 series within an hour (Suricata dashboard, 29/11/2026).
+  max_query_series: 5000
+
+# LogQL alerts (config/loki-rules, tenant "fake" since auth is off) go to the Alertmanager
+# that already routes Prometheus alerts to Slack.
+ruler:
+  alertmanager_url: http://172.17.0.24:9093
+  enable_api: true
+  rule_path: /loki/rules-temp
+  storage:
+    type: local
+    local:
+      directory: /etc/loki/rules
 
 compactor:
   working_directory: /loki/compactor

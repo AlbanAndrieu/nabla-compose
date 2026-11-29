@@ -57,6 +57,13 @@ scrape_configs:
       - targets:
           - 172.17.0.24:9093
 
+  # ntopng-exporter (apps/ntopng/compose.yml): LAN hosts, br0 throughput and L7 protocols.
+  - job_name: ntopng
+    scrape_interval: 1m
+    static_configs:
+      - targets:
+          - 172.17.0.24:9475
+
   - job_name: truenas_node
     static_configs:
       - targets:
