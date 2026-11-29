@@ -259,7 +259,7 @@ metadata:
     albandrieu.com/operational-state: active
 ```
 
-Allowed values remain `active | planned | disabled`.
+Allowed values remain `active | planned | disabled | retired`. Retired entries remain as history and must not be automatically probed or started.
 
 Backstage `spec.lifecycle` continues to describe catalog/software lifecycle
 (`experimental | production | deprecated`) and must not be used as a boot-state

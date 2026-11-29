@@ -90,6 +90,18 @@
       "description": "Planned standalone API gateway isolated from production ingress."
     },
     {
+      "id": "apprise",
+      "entityRef": "component:default/apprise",
+      "name": "Apprise API",
+      "group": "observability",
+      "sourcePath": "apps/apprise/compose.yml",
+      "composeService": "apprise",
+      "dockerManaged": true,
+      "href": null,
+      "syncEligible": false,
+      "description": "Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, not yet deployed."
+    },
+    {
       "id": "autokuma",
       "entityRef": "component:default/autokuma",
       "name": "AutoKuma",
@@ -597,14 +609,14 @@
     {
       "id": "honeypot",
       "entityRef": "component:default/honeypot",
-      "name": "Project Honey Pot",
+      "name": "Login Honeypot (Project Honey Pot)",
       "group": "security",
       "sourcePath": "apps/honeypot/compose.yml",
       "composeService": "honeypot",
       "dockerManaged": true,
       "href": "https://login.albandrieu.com",
       "syncEligible": true,
-      "description": "Project Honey Pot address distribution script, moved from the workstation Apache to TrueNAS."
+      "description": "Deliberate public login decoy at login.albandrieu.com; Project Honey Pot harvest trap, not an authentication service."
     },
     {
       "id": "influxdb",

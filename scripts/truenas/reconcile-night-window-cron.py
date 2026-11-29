@@ -50,6 +50,7 @@ def night_apps(root: Path) -> list[str]:
         ((entity.get("x-nabla") or {}).get("runtime") or {}).get("appId") or entity["metadata"]["name"]
         for entity in entities
         if (entity["metadata"].get("labels") or {}).get(SCHEDULE_LABEL) == "night"
+        and (entity["metadata"].get("labels") or {}).get("albandrieu.com/operational-state") == "active"
     })
 
 

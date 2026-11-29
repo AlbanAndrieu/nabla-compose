@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:55d4f200ef5a602095c470208cab3c35674cd034f3f4667103d3bdb3b07daed3",
+  "catalogRevision": "sha256:5d9a3acf773875c72dbc7de9baa58dd00c7dd9793dbb301ee8850736e1d75d62",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -549,6 +549,51 @@
           "containerService": "apisix",
           "provider": "truenas-app",
           "source": "apps/apisix/compose.yml#services/apisix"
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "component:default/apprise",
+      "kind": "Component",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "manual-slack-notifications-until-private-apprise-is-accepted",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-11-29",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional",
+          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/apprise/",
+          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
+        },
+        "description": "Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, not yet deployed.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-criticality": "low",
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "apprise",
+        "tags": [
+          "observability",
+          "notifications"
+        ],
+        "title": "Apprise API"
+      },
+      "sourcePath": "apps/apprise/catalog-info.yaml",
+      "spec": {
+        "lifecycle": "experimental",
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "notification-gateway"
+      },
+      "x-nabla": {
+        "runtime": {
+          "appId": "apprise",
+          "containerService": "apprise",
+          "provider": "truenas-app",
+          "source": "apps/apprise/compose.yml#services/apprise"
         }
       }
     },
@@ -3367,7 +3412,7 @@
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/honeypot/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Project Honey Pot address distribution script, moved from the workstation Apache to TrueNAS.",
+        "description": "Deliberate public login decoy at login.albandrieu.com; Project Honey Pot harvest trap, not an authentication service.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
@@ -3378,7 +3423,7 @@
         "tags": [
           "security"
         ],
-        "title": "Project Honey Pot"
+        "title": "Login Honeypot (Project Honey Pot)"
       },
       "sourcePath": "apps/honeypot/catalog-info.yaml",
       "spec": {
@@ -4758,18 +4803,18 @@
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional"
         },
-        "description": "Network boot utility, installed as a TrueNAS catalog App.",
+        "description": "Retired network boot utility, never installed on TrueNAS; historical catalog entry only.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "netbootxyz",
         "tags": [
           "network"
         ],
-        "title": "Netbootxyz"
+        "title": "Netboot.xyz"
       },
       "sourcePath": "catalog/catalog-info.yaml",
       "spec": {
@@ -5467,19 +5512,18 @@
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional"
         },
-        "description": "Browser network speed test, installed as a TrueNAS catalog App.",
+        "description": "Retired manual browser speed test; TrueNAS App may be started only on operator demand.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "open-speed-test",
         "tags": [
           "network"
         ],
-        "title": "Open SpeedTest"
+        "title": "OpenSpeedTest"
       },
       "sourcePath": "catalog/catalog-info.yaml",
       "spec": {
@@ -5571,12 +5615,12 @@
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional"
         },
-        "description": "Email archive management, installed as a TrueNAS catalog App.",
+        "description": "Retired email archive application; historical record only, no active runtime or probes.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "openarchiver",
         "tags": [

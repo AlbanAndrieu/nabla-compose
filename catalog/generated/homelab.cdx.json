@@ -59,6 +59,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "component:default/apprise"
+    },
+    {
+      "dependsOn": [],
       "ref": "component:default/autokuma"
     },
     {
@@ -1015,7 +1019,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:55d4f200ef5a602095c470208cab3c35674cd034f3f4667103d3bdb3b07daed3"
+        "value": "sha256:5d9a3acf773875c72dbc7de9baa58dd00c7dd9793dbb301ee8850736e1d75d62"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1023,7 +1027,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:55d4f200-ef5a-6020-95c4-70208cab3c35",
+  "serialNumber": "urn:uuid:5d9a3acf-7738-75c7-2dbc-7de9baa58dd0",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -1313,6 +1317,33 @@
         {
           "name": "nabla:backstage:type",
           "value": "api-gateway"
+        },
+        {
+          "name": "nabla:backstage:lifecycle",
+          "value": "experimental"
+        }
+      ]
+    },
+    {
+      "bom-ref": "component:default/apprise",
+      "description": "Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, not yet deployed.",
+      "name": "Apprise API",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Component"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "component:default/apprise"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "apps/apprise/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "notification-gateway"
         },
         {
           "name": "nabla:backstage:lifecycle",
@@ -2634,8 +2665,8 @@
     },
     {
       "bom-ref": "component:default/honeypot",
-      "description": "Project Honey Pot address distribution script, moved from the workstation Apache to TrueNAS.",
-      "name": "Project Honey Pot",
+      "description": "Deliberate public login decoy at login.albandrieu.com; Project Honey Pot harvest trap, not an authentication service.",
+      "name": "Login Honeypot (Project Honey Pot)",
       "properties": [
         {
           "name": "nabla:backstage:kind",
@@ -3332,8 +3363,8 @@
     },
     {
       "bom-ref": "component:default/netbootxyz",
-      "description": "Network boot utility, installed as a TrueNAS catalog App.",
-      "name": "Netbootxyz",
+      "description": "Retired network boot utility, never installed on TrueNAS; historical catalog entry only.",
+      "name": "Netboot.xyz",
       "properties": [
         {
           "name": "nabla:backstage:kind",
@@ -3680,8 +3711,8 @@
     },
     {
       "bom-ref": "component:default/open-speed-test",
-      "description": "Browser network speed test, installed as a TrueNAS catalog App.",
-      "name": "Open SpeedTest",
+      "description": "Retired manual browser speed test; TrueNAS App may be started only on operator demand.",
+      "name": "OpenSpeedTest",
       "properties": [
         {
           "name": "nabla:backstage:kind",
@@ -3734,7 +3765,7 @@
     },
     {
       "bom-ref": "component:default/openarchiver",
-      "description": "Email archive management, installed as a TrueNAS catalog App.",
+      "description": "Retired email archive application; historical record only, no active runtime or probes.",
       "name": "OpenArchiver",
       "properties": [
         {

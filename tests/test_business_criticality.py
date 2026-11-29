@@ -202,7 +202,7 @@ class BusinessCriticalityTests(unittest.TestCase):
             business_continuity_coverage_errors([entity], _policy()),
             [
                 "component:default/bad-state: operational-state must be one of: "
-                "active, disabled, planned"
+                "active, disabled, planned, retired"
             ],
         )
 
@@ -305,6 +305,28 @@ class BusinessCriticalityTests(unittest.TestCase):
             "spec": {
                 "type": "service",
                 "lifecycle": "experimental",
+                "owner": "group:default/nabla-platform",
+            },
+        }
+
+        self.assertEqual(
+            business_continuity_coverage_errors([entity], _policy()),
+            [],
+        )
+
+    def test_retired_component_is_valid_without_active_bia_coverage(self) -> None:
+        entity = {
+            "apiVersion": "backstage.io/v1alpha1",
+            "kind": "Component",
+            "metadata": {
+                "name": "retired-service",
+                "labels": {
+                    "albandrieu.com/operational-state": "retired",
+                },
+            },
+            "spec": {
+                "type": "service",
+                "lifecycle": "deprecated",
                 "owner": "group:default/nabla-platform",
             },
         }

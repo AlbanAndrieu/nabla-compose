@@ -244,7 +244,7 @@
     "id": "honeypot",
     "type": "http",
     "name": "Honeypot LAN Health",
-    "description": "Project Honey Pot address distribution script, moved from the workstation Apache to TrueNAS.",
+    "description": "Deliberate public login decoy at login.albandrieu.com; Project Honey Pot harvest trap, not an authentication service.",
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
