@@ -95,36 +95,42 @@ variable "talos_iso_path" {
 variable "talos_vms" {
   description = "Minimal Talos test VMs with explicit cluster roles and deterministic locally administered MAC addresses for DHCP reservations."
   type = map(object({
-    role          = string
-    memory_mib    = number
-    cores         = number
-    disk_size_gib = number
-    mac           = string
+    role           = string
+    memory_mib     = number
+    min_memory_mib = optional(number)
+    cores          = number
+    disk_size_gib  = number
+    mac            = string
   }))
 
-  # Workers idle at the 2048 MiB floor below (23/11/2026: TrueNAS RAM at 84-93 %);
-  # raise them to 4096 for the H01 multi-worker CSI tests, then lower them again.
+  # Single-node cluster (29/11/2026): the control plane schedules workloads
+  # (config/talos/patches/single-node-scheduling.yaml); workers stay declared but
+  # stopped, start one to scale out. min_memory_mib enables virtio-balloon: the
+  # guest starts at memory_mib and TrueNAS may reclaim unused pages down to it.
   default = {
     taloscp01 = {
-      role          = "controlplane"
-      memory_mib    = 4096
-      cores         = 2
-      disk_size_gib = 32
-      mac           = "02:00:00:00:10:01"
+      role           = "controlplane"
+      memory_mib     = 3072
+      min_memory_mib = 2048
+      cores          = 2
+      disk_size_gib  = 32
+      mac            = "02:00:00:00:10:01"
     }
     taloswk01 = {
-      role          = "worker"
-      memory_mib    = 2048
-      cores         = 2
-      disk_size_gib = 32
-      mac           = "02:00:00:00:20:01"
+      role           = "worker"
+      memory_mib     = 2048
+      min_memory_mib = 1024
+      cores          = 2
+      disk_size_gib  = 32
+      mac            = "02:00:00:00:20:01"
     }
     taloswk02 = {
-      role          = "worker"
-      memory_mib    = 2048
-      cores         = 2
-      disk_size_gib = 32
-      mac           = "02:00:00:00:20:02"
+      role           = "worker"
+      memory_mib     = 2048
+      min_memory_mib = 1024
+      cores          = 2
+      disk_size_gib  = 32
+      mac            = "02:00:00:00:20:02"
     }
   }
 
@@ -152,6 +158,14 @@ variable "talos_vms" {
       vm.memory_mib >= 2048 && vm.cores >= 1 && vm.disk_size_gib >= 16
     ])
     error_message = "Each Talos VM must have at least 2048 MiB RAM, 1 CPU core, and a 16 GiB disk."
+  }
+
+  validation {
+    condition = alltrue([
+      for vm in values(var.talos_vms) :
+      vm.min_memory_mib == null ? true : (vm.min_memory_mib >= 1024 && vm.min_memory_mib <= vm.memory_mib)
+    ])
+    error_message = "min_memory_mib (balloon floor) must be between 1024 MiB and memory_mib."
   }
 
   validation {
