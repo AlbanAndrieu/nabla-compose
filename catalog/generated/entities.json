@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:a108f86ebad73ec5e6e5dd8b383a2c53c6cb5e6fefc2cf2170711a70903db08b",
+  "catalogRevision": "sha256:704d41b147875a1189c51a1ca1a79528a138ca159aa7f9d8ae92721fb14bfad5",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -5467,13 +5467,12 @@
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional"
         },
-        "description": "Browser network speed test, installed as a TrueNAS catalog App.",
+        "description": "Retired manual browser speed test; TrueNAS App may be started only on operator demand.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "open-speed-test",
         "tags": [
