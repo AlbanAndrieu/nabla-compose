@@ -22,6 +22,7 @@ jobs:
         run: |
           python3 scripts/security/report-github-controls.py --check
           python3 scripts/security/ctem-private-dashboard.py --check
+          python3 scripts/security/refresh-ctem-private-evidence.py --check
           python3 -m unittest tests/test_security_control_rollup.py tests/test_ctem_private_dashboard.py -v
       - name: Collect read-only GitHub workflow metadata
         run: python3 scripts/security/report-github-controls.py --fetch --output-dir security-evidence-output
