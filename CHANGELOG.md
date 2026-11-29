@@ -1,3 +1,10 @@
+# [0.131.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.130.1...0.131.0) (2026-11-29)
+
+
+### Features
+
+* **killswitch:** wire live _execute dispatch with mocked tests ([#472](https://github.com/AlbanAndrieu/nabla-compose/issues/472)) ([7a7f4bc](https://github.com/AlbanAndrieu/nabla-compose/commit/7a7f4bc4315571010bbd90f5bc5e50b560f0f86b))
+
 ## [0.130.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.130.0...0.130.1) (2026-11-29)
 
 
