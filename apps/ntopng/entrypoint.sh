@@ -68,4 +68,29 @@ else
   redis-cli SET ntopng.prefs.timeseries_driver rrd >/dev/null
 fi
 unset influx_password
+
+# abuse.ch serves URLhaus and ThreatFox exports only with an Auth-Key in the URL path since
+# 21/10/2026: the legacy hostfile URLs answer 410. The keyed URLs (from the logged-in API pages
+# of urlhaus.abuse.ch and threatfox.abuse.ch) are secrets; a custom list with the builtin name
+# replaces the builtin one, and disables it while the URL is absent.
+abuse_list() { # NAME FILE SECRET_FIELD
+  url="$(sed -n "s/^$3=//p" "${secret_file}" 2>/dev/null | tail -n 1)"
+  case "${url}" in
+    \'*\') url=${url#\'} url=${url%\'} ;;
+    \"*\") url=${url#\"} url=${url%\"} ;;
+  esac
+  enabled=true
+  # Only a plain https URL goes into the JSON: anything else would need escaping.
+  if ! printf '%s' "${url}" | grep -Eq '^https://[A-Za-z0-9.-]+\.abuse\.ch/[A-Za-z0-9._/-]+$'; then
+    url="https://$2.abuse.ch/" enabled=false
+  fi
+  list="/usr/share/ntopng/httpdocs/misc/lists/custom/$2.list"
+  ( umask 027
+    printf '{"name":"%s","format":"hosts","enabled":%s,"update_interval":86400,"url":"%s","category":"malware"}\n' \
+      "$1" "${enabled}" "${url}" >"${list}" )
+  chown root:ntop "${list}"
+  unset url
+}
+abuse_list "Abuse.ch URLhaus" urlhaus NTOPNG_URLHAUS_HOSTFILE_URL
+abuse_list "ThreatFox" threatfox NTOPNG_THREATFOX_HOSTFILE_URL
 exec ntopng /etc/ntopng/nabla.conf

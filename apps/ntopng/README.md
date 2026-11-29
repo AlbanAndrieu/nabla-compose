@@ -60,6 +60,21 @@ sudo INFLUXDB_ADMIN_TOKEN=... bash scripts/truenas/bootstrap-ntopng-influxdb.sh 
 # then restart the ntopng App so the entrypoint switches the driver
 ```
 
+## abuse.ch malware lists (29/11/2026)
+
+Since 21/10/2026 abuse.ch serves the URLhaus and ThreatFox host files only with
+an Auth-Key in the URL path; the builtin URLs answer `410 Gone`. The entrypoint
+replaces both builtin lists with custom lists of the same name:
+
+- `NTOPNG_URLHAUS_HOSTFILE_URL` and `NTOPNG_THREATFOX_HOSTFILE_URL` in
+  `nabla/prod/ntopng`: the "host file (domains only)" URLs copied from the
+  API pages of urlhaus.abuse.ch and threatfox.abuse.ch once signed in at
+  <https://auth.abuse.ch/>. They hold the key, so they are secrets.
+- Missing or not a plain `https://*.abuse.ch/` URL: the list is disabled, no
+  more daily 410 errors.
+
+Then materialize ntopng and redeploy the App.
+
 ## Control: REST API, MCP and OpenTofu
 
 ntopng has no runtime CLI: the REST API v2 (`/lua/rest/v2/...`) is the control
