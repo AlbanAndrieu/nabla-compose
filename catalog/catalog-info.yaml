@@ -1147,9 +1147,9 @@ kind: Component
 metadata:
   name: netbootxyz
   title: Netboot.xyz
-  description: Network boot utility not currently installed as a TrueNAS App; planned only.
+  description: Retired network boot utility, never installed on TrueNAS; historical catalog entry only.
   labels:
-    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-state: retired
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
