@@ -1,0 +1,4 @@
+# Workloads may run on the control plane: the workers are stopped to save TrueNAS RAM
+# and start again (same machine config) when more capacity is needed.
+cluster:
+  allowSchedulingOnControlPlanes: true

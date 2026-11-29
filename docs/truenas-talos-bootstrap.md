@@ -615,11 +615,17 @@ There is no Terragrunt CD workflow: plan and apply run only from the operator wo
 
 The default test nodes are intentionally small:
 
-| VM | Role | RAM | CPU | Disk |
-| --- | --- | ---: | ---: | ---: |
-| `taloscp01` | control plane | 4 GiB | 2 cores | 32 GiB |
-| `taloswk01` | worker | 4 GiB | 2 cores | 32 GiB |
-| `taloswk02` | worker | 4 GiB | 2 cores | 32 GiB |
+| VM | Role | RAM (max / min balloon) | CPU | Disk | State |
+| --- | --- | ---: | ---: | ---: | --- |
+| `taloscp01` | control plane, schedulable | 3 GiB / 2 GiB | 2 cores | 32 GiB | running |
+| `taloswk01` | worker | 2 GiB / 1 GiB | 2 cores | 32 GiB | stopped |
+| `taloswk02` | worker | 2 GiB / 1 GiB | 2 cores | 32 GiB | stopped |
+
+Single-node mode (29/11/2026): the cluster has no workload yet, so only `taloscp01` runs. `config/talos/patches/single-node-scheduling.yaml` sets `cluster.allowSchedulingOnControlPlanes: true`, which removes the `NoSchedule` taint. `min_memory_mib` turns on virtio-balloon: TrueNAS gives the guest `memory_mib` at boot and can reclaim down to `min_memory_mib` when the host needs RAM.
+
+Stopped workers do not block the cluster. etcd runs only on the control plane, so quorum stays 1/1. Their Node objects are deleted (`kubectl delete node taloswk01 taloswk02`) so no NotReady node lingers.
+
+To scale out again, start the VM (`midclt call vm.start <id>`). The worker boots from its zvol with the same machine config, its kubelet registers again, and Cilium schedules on it. Nothing needs to be regenerated. Raise `memory_mib` first if the workload needs it.
 
 TrueNAS VM names are kept alphanumeric because the provider/TrueNAS VM API rejects hyphens and underscores in VM names.
 

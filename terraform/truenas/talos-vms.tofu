@@ -22,6 +22,7 @@ resource "truenas_vm" "talos" {
   name                  = each.key
   description           = "Talos Kubernetes test VM managed by OpenTofu/Terragrunt"
   memory                = each.value.memory_mib
+  min_memory            = each.value.min_memory_mib
   vcpus                 = 1
   cores                 = each.value.cores
   threads               = 1

@@ -90,6 +90,7 @@ GEN_ARGS=(
   --install-disk "${INSTALL_DISK}"
   --config-patch "${NETWORK_PATCH}"
   --config-patch "@${ROOT}/config/talos/patches/cni-none.yaml"
+  --config-patch-control-plane "@${ROOT}/config/talos/patches/single-node-scheduling.yaml"
   --output "${OUTPUT_DIR}"
   --with-docs=false
   --with-examples=false
