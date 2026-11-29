@@ -33,6 +33,33 @@ their history restarts empty with the container. The SQLite alert store
 `ntopng.prefs.emit_flow_alerts` to 0: flow alerts reached ~700/s on `br0` and
 filled it in 13 minutes (27/11). Flow scores and host alerts remain.
 
+## History, alerts and DHCP ranges (29/11/2026)
+
+- **History in the ntopng UI**: Community writes its time series to InfluxDB as
+  well as RRD. When `NTOPNG_INFLUXDB_PASSWORD` is in the secret, the entrypoint
+  sets the driver to InfluxDB (`http://127.0.0.1:31055`, database `ntopng`, v1
+  user `ntopng`). The bucket keeps 30 days and the charts survive restarts.
+  Without the password, the RRD tmpfs stays in use. The historical flow explorer
+  needs ClickHouse and Enterprise M: it is not available.
+- **Slack alerts**: `scripts/ntopng/control.sh apply` creates the Slack
+  endpoint `nabla-slack` (same webhook as Alertmanager) and the recipient
+  `nabla-slack-alerts`. It covers severity error and above, for interface,
+  host, network and system alerts, in the security, network, system and IDS
+  categories. Flow alerts stay off (`emit_flow_alerts=0`).
+- **DHCP ranges**: the R7000 leases `172.17.0.2-172.17.0.254`. It is declared on
+  `br0` (ifid 0), so the *Local Broadcast Domain Hosts Identifier* preference
+  identifies DHCP hosts by MAC.
+
+Order (owner terminal, Vaultwarden unlocked, then TrueNAS):
+
+```bash
+scripts/ntopng/control.sh apply
+python3 scripts/secrets/materialize_runtime.py --app ntopng --install --ssh truenas
+# on TrueNAS, with the InfluxDB operator token exported:
+sudo INFLUXDB_ADMIN_TOKEN=... bash scripts/truenas/bootstrap-ntopng-influxdb.sh --apply
+# then restart the ntopng App so the entrypoint switches the driver
+```
+
 ## Control: REST API, MCP and OpenTofu
 
 ntopng has no runtime CLI: the REST API v2 (`/lua/rest/v2/...`) is the control

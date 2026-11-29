@@ -1,0 +1,75 @@
+"""Hermetic contract: ntopng history in InfluxDB, Slack alerts and DHCP ranges."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import subprocess
+
+ROOT = Path(__file__).resolve().parents[1]
+ENTRYPOINT = ROOT / "apps/ntopng/entrypoint.sh"
+BOOTSTRAP = ROOT / "scripts/truenas/bootstrap-ntopng-influxdb.sh"
+CONTROL = ROOT / "scripts/ntopng/control.sh"
+
+
+def test_entrypoint_switches_to_influxdb_only_with_a_password() -> None:
+    script = ENTRYPOINT.read_text(encoding="utf-8")
+    subprocess.run(["sh", "-n", str(ENTRYPOINT)], check=True)
+    assert 'SET ntopng.prefs.ifid_0.dhcp_ranges "172.17.0.2-172.17.0.254"' in script
+    branch = script[script.index('if [ -n "${influx_password}" ]') : script.index("exec ntopng")]
+    assert "redis-cli SET ntopng.prefs.timeseries_driver influxdb" in branch
+    assert "redis-cli SET ntopng.prefs.timeseries_driver rrd" in branch.split("else", 1)[1]
+    # The password goes through stdin, never through redis-cli's argv.
+    assert "| redis-cli -x SET ntopng.prefs.influx_password" in branch
+    assert '"http://127.0.0.1:31055"' in branch
+    assert script.index("dhcp_ranges") < script.index("exec ntopng")
+
+
+def test_influx_password_is_an_optional_field_of_the_ntopng_item() -> None:
+    manifest = json.loads((ROOT / "config/secrets/manifest.json").read_text(encoding="utf-8"))
+    item = next(i for i in manifest["items"] if i["app"] == "ntopng")
+    specs = {s["env"]: s for s in item["secrets"]}
+    assert specs["NTOPNG_INFLUXDB_PASSWORD"]["allowEmpty"] is True
+    assert specs["NTOPNG_ADMIN_PASSWORD"].get("allowEmpty", False) is False
+
+
+def test_bootstrap_scopes_the_v1_user_and_hides_secrets() -> None:
+    script = BOOTSTRAP.read_text(encoding="utf-8")
+    subprocess.run(["bash", "-n", str(BOOTSTRAP)], check=True)
+    assert BOOTSTRAP.stat().st_mode & 0o111
+    assert "RETENTION_SECONDS=$((30 * 24 * 3600))" in script
+    assert 'select(.token == $u)' in script
+    assert script.count('{action: "read", resource: {type: "buckets", id: $b') == 1
+    assert script.count('{action: "write", resource: {type: "buckets", id: $b') == 1
+    assert "jq -nc '{password: $ENV.PW}'" in script
+    # --check needs no admin token; --apply refuses to run without one.
+    assert script.index('if [[ "${MODE}" == "--check" ]]') < script.index("INFLUXDB_ADMIN_TOKEN:-")
+    assert "-u " not in script and "--user" not in script
+
+
+def test_control_sends_only_serious_non_flow_alerts_to_slack() -> None:
+    script = CONTROL.read_text(encoding="utf-8")
+    assert "bw_field nabla/prod/prometheus ALERTMANAGER_SLACK_WEBHOOK_URL" in script
+    assert "slack_webhook: $ENV.WEBHOOK" in script
+    assert 'recipient_minimum_severity: "5"' in script
+    assert 'recipient_check_entities: "0,1,2,9"' in script  # 4 = flow, kept off
+    assert "jq -nc '{JSON: $ENV.ENVELOPE}'" in script
+
+
+def test_control_creates_the_recipient_outside_the_buggy_import() -> None:
+    script = CONTROL.read_text(encoding="utf-8")
+    # ntopng 7.0 import creates the endpoint, then fails every recipient (HTTP 409).
+    assert "recipients: []" in script
+    assert "POST /lua/edit_notification_recipient.lua" in script
+    # The state is ok only once the recipient exists, so a half import is repaired.
+    assert "SLACK=no-recipient" in script
+    assert script.index('if [[ "${SLACK}" == absent ]]') < script.index(
+        'if [[ "${SLACK}" == no-recipient ]]'
+    )
+    assert "--app ntopng --apply --update-existing" in script
+
+
+def test_control_syncs_the_vault_before_reading_it() -> None:
+    script = CONTROL.read_text(encoding="utf-8")
+    # A stale cache would make apply rotate a password that already exists.
+    assert script.index("bw sync >/dev/null") < script.index("read_state\n")
