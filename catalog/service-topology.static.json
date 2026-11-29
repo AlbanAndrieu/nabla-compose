@@ -82,6 +82,78 @@
       "status": "disabled"
     },
     {
+      "id": "kubara",
+      "name": "Kubara",
+      "kind": "gitops-bootstrap",
+      "category": "infrastructure",
+      "sourcePath": "config/kubara/config.candidate.yaml",
+      "description": "Kubara CLI/GitOps bootstrap (pinned v0.14.0) that generates and reconciles the in-cluster platform (Argo CD + Helm) on the Talos cluster. Existing Talos VMs, Cilium CNI and TrueNAS CSI stay managed outside Kubara.",
+      "icon": "🧭",
+      "presentationRole": "support",
+      "criticality": "high",
+      "status": "planned"
+    },
+    {
+      "id": "traefik-k8s",
+      "name": "Traefik (Kubernetes)",
+      "kind": "ingress-controller",
+      "category": "network",
+      "sourcePath": "config/kubara/config.candidate.yaml",
+      "description": "In-cluster Traefik ingress / Gateway API on the Talos cluster, distinct from the TrueNAS Traefik. Enabled in the Kubara candidate config as the single in-cluster ingress controller.",
+      "icon": "🚦",
+      "presentationRole": "support",
+      "criticality": "high",
+      "status": "planned"
+    },
+    {
+      "id": "cert-manager",
+      "name": "cert-manager",
+      "kind": "certificate-manager",
+      "category": "security",
+      "sourcePath": "config/kubara/config.candidate.yaml",
+      "description": "Automated in-cluster TLS certificate issuance/renewal on the Talos cluster. Gated in the Kubara candidate config pending issuer review (no public certificate issuer by default).",
+      "icon": "🔏",
+      "presentationRole": "support",
+      "criticality": "high",
+      "status": "planned"
+    },
+    {
+      "id": "external-secrets",
+      "name": "External Secrets Operator",
+      "kind": "secrets-operator",
+      "category": "security",
+      "sourcePath": "config/kubara/config.candidate.yaml",
+      "description": "Syncs Kubernetes Secrets from HashiCorp Vault into the Talos cluster. Gated in the Kubara candidate config: no unreviewed external secret provider.",
+      "icon": "🔐",
+      "presentationRole": "support",
+      "criticality": "high",
+      "status": "planned"
+    },
+    {
+      "id": "vault",
+      "name": "HashiCorp Vault",
+      "kind": "secrets-store",
+      "category": "security",
+      "sourcePath": "config/kubernetes-tools/versions.env",
+      "description": "In-cluster HashiCorp Vault (Helm chart 0.34.1, app 2.0.4) as the secret backend for External Secrets. Does not replace Vaultwarden, which remains the TrueNAS runtime secret source.",
+      "icon": "🗝️",
+      "presentationRole": "core",
+      "criticality": "critical",
+      "status": "planned"
+    },
+    {
+      "id": "talos-worker-ws",
+      "name": "Talos worker (workstation)",
+      "kind": "kubernetes-os",
+      "category": "infrastructure",
+      "sourcePath": "docs/runbooks/talos-workstation-worker-node.md",
+      "description": "Planned Talos worker VM on the GPU workstation (172.17.0.57) to add schedulable RAM/CPU for test workloads, isolated from the GPU inference stack. LAN-only, no WAN exposure.",
+      "icon": "🔷",
+      "presentationRole": "support",
+      "criticality": "low",
+      "status": "planned"
+    },
+    {
       "id": "cloudflare-tunnel",
       "name": "Cloudflare Tunnel Connector",
       "kind": "tunnel-connector",
@@ -397,6 +469,80 @@
         "docs/truenas-talos-bootstrap.md:TrueNAS VM bridge and default Talos VM topology",
         "terraform/truenas/main.tf:truenas_vm"
       ]
+    },
+    {
+      "source": "kubara",
+      "target": "kubernetes",
+      "type": "automates",
+      "strength": "optional",
+      "description": "Kubara bootstraps and reconciles the in-cluster platform (Argo CD + Helm charts) on the Talos Kubernetes cluster.",
+      "evidence": ["config/kubara/config.candidate.yaml:clusters[0].services"]
+    },
+    {
+      "source": "traefik-k8s",
+      "target": "kubernetes",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "The in-cluster Traefik ingress controller runs as a workload on the Talos Kubernetes cluster.",
+      "evidence": ["config/kubara/config.candidate.yaml:services.traefik"]
+    },
+    {
+      "source": "cert-manager",
+      "target": "kubernetes",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "cert-manager runs as a workload on the Talos Kubernetes cluster.",
+      "evidence": ["config/kubara/config.candidate.yaml:services.cert-manager"]
+    },
+    {
+      "source": "external-secrets",
+      "target": "kubernetes",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "External Secrets Operator runs as a workload on the Talos Kubernetes cluster.",
+      "evidence": [
+        "config/kubara/config.candidate.yaml:services.external-secrets"
+      ]
+    },
+    {
+      "source": "vault",
+      "target": "kubernetes",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "HashiCorp Vault runs as a workload on the Talos Kubernetes cluster.",
+      "evidence": ["config/kubernetes-tools/versions.env:VAULT_CHART_VERSION"]
+    },
+    {
+      "source": "external-secrets",
+      "target": "vault",
+      "type": "consumesApi",
+      "strength": "required",
+      "description": "External Secrets Operator reads secret material from HashiCorp Vault to materialize Kubernetes Secrets.",
+      "evidence": ["config/kubernetes-tools/versions.env:VAULT_CHART_VERSION"]
+    },
+    {
+      "source": "keycloak",
+      "target": "external-secrets",
+      "type": "dependsOn",
+      "strength": "optional",
+      "description": "On the Talos target, Keycloak's admin/DB credentials are delivered as a Kubernetes Secret synced by External Secrets from Vault, replacing the TrueNAS /mnt/cpool runtime secret file.",
+      "evidence": ["kubernetes/keycloak/deployment.yaml"]
+    },
+    {
+      "source": "keycloak",
+      "target": "traefik-k8s",
+      "type": "exposedBy",
+      "strength": "optional",
+      "description": "On the Talos target, Keycloak is fronted by the in-cluster Traefik ingress instead of the TrueNAS NodePort.",
+      "evidence": ["kubernetes/keycloak/service.yaml"]
+    },
+    {
+      "source": "talos-worker-ws",
+      "target": "kubernetes",
+      "type": "partOf",
+      "strength": "optional",
+      "description": "A planned Talos worker VM on the GPU workstation joins the nabla-talos cluster to add schedulable RAM/CPU for test workloads.",
+      "evidence": ["docs/runbooks/talos-workstation-worker-node.md"]
     },
     {
       "source": "pfsense-unbound",

@@ -20,7 +20,11 @@ services:
       category: security
       presentationRole: core
       criticality: critical
-      description: Central OIDC/SAML identity provider backed by the shared PostgreSQL service.
+      # Deleted from the TrueNAS App catalogue on 2026-11-29; migrating to the
+      # Talos/Kubernetes cluster (kubernetes/keycloak/). planned => its absence
+      # from TrueNAS is not a runtime incident while the k8s target is built.
+      status: planned
+      description: Central OIDC/SAML identity provider. Migrating from the (deleted) TrueNAS App to the Talos/Kubernetes cluster (kubernetes/keycloak/); not currently running.
       runtime:
         provider: truenas-app
         appId: keycloak
