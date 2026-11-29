@@ -1015,7 +1015,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:55d4f200ef5a602095c470208cab3c35674cd034f3f4667103d3bdb3b07daed3"
+        "value": "sha256:a108f86ebad73ec5e6e5dd8b383a2c53c6cb5e6fefc2cf2170711a70903db08b"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1023,7 +1023,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:55d4f200-ef5a-6020-95c4-70208cab3c35",
+  "serialNumber": "urn:uuid:a108f86e-bad7-3ec5-e6e5-dd8b383a2c53",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -2634,8 +2634,8 @@
     },
     {
       "bom-ref": "component:default/honeypot",
-      "description": "Project Honey Pot address distribution script, moved from the workstation Apache to TrueNAS.",
-      "name": "Project Honey Pot",
+      "description": "Deliberate public login decoy at login.albandrieu.com; Project Honey Pot harvest trap, not an authentication service.",
+      "name": "Login Honeypot (Project Honey Pot)",
       "properties": [
         {
           "name": "nabla:backstage:kind",
@@ -3332,8 +3332,8 @@
     },
     {
       "bom-ref": "component:default/netbootxyz",
-      "description": "Network boot utility, installed as a TrueNAS catalog App.",
-      "name": "Netbootxyz",
+      "description": "Network boot utility not currently installed as a TrueNAS App; planned only.",
+      "name": "Netboot.xyz",
       "properties": [
         {
           "name": "nabla:backstage:kind",
@@ -3681,7 +3681,7 @@
     {
       "bom-ref": "component:default/open-speed-test",
       "description": "Browser network speed test, installed as a TrueNAS catalog App.",
-      "name": "Open SpeedTest",
+      "name": "OpenSpeedTest",
       "properties": [
         {
           "name": "nabla:backstage:kind",
@@ -3734,7 +3734,7 @@
     },
     {
       "bom-ref": "component:default/openarchiver",
-      "description": "Email archive management, installed as a TrueNAS catalog App.",
+      "description": "Retired email archive application; historical record only, no active runtime or probes.",
       "name": "OpenArchiver",
       "properties": [
         {

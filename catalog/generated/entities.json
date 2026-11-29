@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:55d4f200ef5a602095c470208cab3c35674cd034f3f4667103d3bdb3b07daed3",
+  "catalogRevision": "sha256:a108f86ebad73ec5e6e5dd8b383a2c53c6cb5e6fefc2cf2170711a70903db08b",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -3367,7 +3367,7 @@
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/honeypot/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Project Honey Pot address distribution script, moved from the workstation Apache to TrueNAS.",
+        "description": "Deliberate public login decoy at login.albandrieu.com; Project Honey Pot harvest trap, not an authentication service.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
@@ -3378,7 +3378,7 @@
         "tags": [
           "security"
         ],
-        "title": "Project Honey Pot"
+        "title": "Login Honeypot (Project Honey Pot)"
       },
       "sourcePath": "apps/honeypot/catalog-info.yaml",
       "spec": {
@@ -4758,7 +4758,7 @@
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional"
         },
-        "description": "Network boot utility, installed as a TrueNAS catalog App.",
+        "description": "Network boot utility not currently installed as a TrueNAS App; planned only.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
@@ -4769,7 +4769,7 @@
         "tags": [
           "network"
         ],
-        "title": "Netbootxyz"
+        "title": "Netboot.xyz"
       },
       "sourcePath": "catalog/catalog-info.yaml",
       "spec": {
@@ -5479,7 +5479,7 @@
         "tags": [
           "network"
         ],
-        "title": "Open SpeedTest"
+        "title": "OpenSpeedTest"
       },
       "sourcePath": "catalog/catalog-info.yaml",
       "spec": {
@@ -5571,12 +5571,12 @@
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional"
         },
-        "description": "Email archive management, installed as a TrueNAS catalog App.",
+        "description": "Retired email archive application; historical record only, no active runtime or probes.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "openarchiver",
         "tags": [
