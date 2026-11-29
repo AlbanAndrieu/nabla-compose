@@ -1,3 +1,17 @@
+# [0.135.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.134.0...0.135.0) (2026-11-29)
+
+
+### Features
+
+* **freshrss:** configuration utilisateur déclarative (extensions, abonnements) ([#475](https://github.com/AlbanAndrieu/nabla-compose/issues/475)) ([20909f9](https://github.com/AlbanAndrieu/nabla-compose/commit/20909f91adc2f6ba133d291a952ec0771afe76f2))
+
+# [0.134.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.133.0...0.134.0) (2026-11-29)
+
+
+### Features
+
+* **killswitch:** disarm par signature FIDO2 (clés SSH-sk), sans toucher à l'OTP slot 2 ([#473](https://github.com/AlbanAndrieu/nabla-compose/issues/473)) ([7f82b6e](https://github.com/AlbanAndrieu/nabla-compose/commit/7f82b6ea4bffcd5ebc377ba973f7329f3bff4df2)), closes [#472](https://github.com/AlbanAndrieu/nabla-compose/issues/472)
+
 # [0.133.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.132.0...0.133.0) (2026-11-29)
 
 

@@ -1,23 +1,24 @@
 #!/usr/bin/env python3
 """Homelab kill switch: panic-stop AI/bots and public ingress, freeze Vaultwarden,
 cut TrueNAS egress (keeping the LAN + SSH 9922 unlock channel), and shut services
-down by BIA tier. Disarm is gated by a YubiKey HMAC-SHA1 challenge-response.
+down by BIA tier. Disarm is gated by a FIDO2 (ssh-sk) signature over a fresh random
+challenge, verified against enrolled PUBLIC keys: nothing secret is stored for it.
 
 `check` (default) is READ-ONLY: it prints the ordered plan and the nftables ruleset
 and executes nothing. `arm --apply` additionally requires --acknowledge so it can
-never fire by accident; `disarm --apply` requires a valid YubiKey touch. The owner
-runs --apply over the YubiKey SSH session after reviewing `check`; agents only ever
-run `check`. See docs/runbooks/kill-switch-20261129.md.
+never fire by accident; `disarm --apply` requires a valid YubiKey signature (PIN +
+touch). `unlock-test` runs that same gate and executes nothing else. The owner runs
+--apply over the YubiKey SSH session after reviewing `check`; agents only ever run
+`check`. See docs/runbooks/kill-switch-20261129.md.
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
-import hmac
 import json
 import secrets as _secrets
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 import yaml
@@ -31,6 +32,7 @@ ARM_ACK = "I_ARM_THE_HOMELAB_KILL_SWITCH"
 STOP_KINDS = {"stop", "freeze"}
 START_KINDS = {"start", "start+manual-unlock"}
 LOCAL_HOSTS = {"workstation", "local"}
+PRINCIPAL = "killswitch"  # principal name in the allowed_signers file
 
 
 def load_config(path: Path = CONFIG) -> dict:
@@ -172,24 +174,75 @@ def render_nftables(fw: dict) -> str:
     return "\n".join(out)
 
 
-def verify_unlock(secrets_hex, challenge_hex: str, response_hex: str) -> bool:
-    """True iff the YubiKey response equals HMAC-SHA1(secret, challenge) for any
-    enrolled secret. Constant-time; secrets and responses are never logged."""
-    try:
-        challenge = bytes.fromhex(challenge_hex)
-        response = bytes.fromhex(response_hex.strip())
-    except ValueError:
-        return False
-    ok = False
-    for sec_hex in secrets_hex:
+def build_allowed_signers(pub_files, namespace: str) -> str:
+    """allowed_signers text from FIDO (sk-*) public keys only; a software key would
+    make the YubiKey unnecessary, so it is refused."""
+    lines = []
+    for pub in pub_files:
+        fields = Path(pub).read_text(encoding="utf-8").split()
+        if len(fields) < 2 or not fields[0].startswith("sk-"):
+            raise ValueError(f"{pub}: not a FIDO sk-* public key")
+        lines.append(f'{PRINCIPAL} namespaces="{namespace}" {fields[0]} {fields[1]}')
+    return "\n".join(lines) + "\n"
+
+
+def sign_challenge(key_files, namespace: str, challenge_path: Path) -> bytes | None:
+    """Signature from the first key handle that signs, else None. Output is not
+    captured so the PIN prompt and the touch hint reach the operator's terminal.
+    PIN and touch are enforced by the key (handle created with verify-required),
+    not re-checked here."""
+    sig_path = Path(f"{challenge_path}.sig")
+    for key in key_files:
+        sig_path.unlink(missing_ok=True)
         try:
-            secret = bytes.fromhex(sec_hex.strip())
-        except ValueError:
-            continue
-        expected = hmac.new(secret, challenge, hashlib.sha1).digest()
-        if hmac.compare_digest(expected, response):
-            ok = True
-    return ok
+            done = subprocess.run(["ssh-keygen", "-Y", "sign", "-f", str(key),
+                                   "-n", namespace, str(challenge_path)], check=False)
+        except FileNotFoundError:
+            return None
+        if done.returncode == 0 and sig_path.is_file():
+            return sig_path.read_bytes()
+    return None
+
+
+def verify_signature(allowed_signers: Path, namespace: str, challenge: bytes,
+                     signature: bytes) -> bool:
+    """True iff `signature` is a valid ssh-keygen -Y signature of `challenge` by a key
+    in `allowed_signers`, within `namespace`. Fails closed (tool missing = False)."""
+    with tempfile.TemporaryDirectory() as tmp:
+        sig = Path(tmp) / "challenge.sig"
+        sig.write_bytes(signature)
+        try:
+            done = subprocess.run(
+                ["ssh-keygen", "-Y", "verify", "-f", str(allowed_signers), "-I", PRINCIPAL,
+                 "-n", namespace, "-s", str(sig)],
+                input=challenge, capture_output=True, check=False)
+        except FileNotFoundError:
+            return False
+    return done.returncode == 0
+
+
+def check_unlock(unlock: dict) -> bool:
+    """The disarm gate: a fresh random challenge must come back signed by an enrolled
+    key. Executes nothing else."""
+    allowed = Path(unlock["allowed_signers"]).expanduser()
+    if not allowed.is_file():
+        print("refused: no enrolled YubiKey public keys (run `enroll --write`)",
+              file=sys.stderr)
+        return False
+    namespace = unlock.get("namespace", "nabla-killswitch")
+    keys = [Path(k).expanduser() for k in unlock.get("key_files", [])]
+    with tempfile.TemporaryDirectory() as tmp:
+        challenge = Path(tmp) / "challenge"
+        challenge.write_bytes(_secrets.token_bytes(32))
+        signature = sign_challenge(keys, namespace, challenge)
+        if signature is None:
+            print("refused: YubiKey signature failed (key present, PIN entered, touched?)",
+                  file=sys.stderr)
+            return False
+        if not verify_signature(allowed, namespace, challenge.read_bytes(), signature):
+            print("refused: signature did not match an enrolled key", file=sys.stderr)
+            return False
+    return True
 
 
 def build_command(action: dict, services: list[dict], firewall: dict | None) -> list[str]:
@@ -253,16 +306,10 @@ def cmd_check(config, tiers, args) -> int:
     if fw:
         print("\n# nftables ruleset that ARM would load (reversible table):")
         print(render_nftables(fw))
-    print("\n# Disarm is YubiKey-gated (HMAC-SHA1 slot "
-          f"{(config.get('unlock') or {}).get('slot', 2)}).")
+    print("\n# Disarm is YubiKey-gated (FIDO2 ssh-sk signature, PIN + touch).")
     print(f"# Run `kill-switch.py arm --apply --acknowledge {ARM_ACK}` on the "
           "workstation over the YubiKey SSH session. Agents only run `check`.")
     return 0
-
-
-def _challenge_response(slot: int, challenge_hex: str) -> str:
-    return subprocess.run(["ykchalresp", f"-{slot}", challenge_hex],
-                          capture_output=True, text=True, check=True).stdout
 
 
 def live_running_catalog_ids(services, host="truenas") -> set[str]:  # pragma: no cover - host I/O
@@ -276,7 +323,7 @@ def live_running_catalog_ids(services, host="truenas") -> set[str]:  # pragma: n
 
 
 def _write_state(config: dict, state: dict) -> None:
-    sf = Path((config.get("unlock") or {})["state_file"])
+    sf = Path((config.get("unlock") or {})["state_file"]).expanduser()
     sf.parent.mkdir(parents=True, exist_ok=True)
     sf.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
 
@@ -301,25 +348,12 @@ def cmd_arm(config, tiers, services, args) -> int:
 def cmd_disarm(config, tiers, services, args) -> int:
     unlock = config.get("unlock") or {}
     if not args.apply:
-        print("disarm is a no-op without --apply; it would challenge the YubiKey "
-              f"(slot {unlock.get('slot', 2)}) and, on a valid touch, reverse the arm.")
+        print("disarm is a no-op without --apply; it would ask the YubiKey for a "
+              "signature (PIN + touch) and, once valid, reverse the arm.")
         return 0
-    expected_file = Path(unlock["expected_file"])
-    if not expected_file.is_file():
-        print("refused: no enrolled YubiKey secret file", file=sys.stderr)
+    if not check_unlock(unlock):
         return 2
-    secrets_hex = [ln for ln in expected_file.read_text().splitlines() if ln.strip()]
-    challenge = _secrets.token_hex(32)
-    try:
-        response = _challenge_response(unlock.get("slot", 2), challenge)
-    except (subprocess.CalledProcessError, FileNotFoundError):
-        print("refused: YubiKey challenge-response failed (key present and touched?)",
-              file=sys.stderr)
-        return 2
-    if not verify_unlock(secrets_hex, challenge, response):
-        print("refused: YubiKey response did not match an enrolled key", file=sys.stderr)
-        return 2
-    state_file = Path(unlock["state_file"])
+    state_file = Path(unlock["state_file"]).expanduser()
     armed = json.loads(state_file.read_text()) if state_file.is_file() else {}
     actions = plan_disarm(config, tiers, armed, include_critical=args.include_critical)
     _print_plan("DISARM (YubiKey accepted)", actions)
@@ -328,10 +362,41 @@ def cmd_disarm(config, tiers, services, args) -> int:
     return 0
 
 
+def cmd_unlock_test(config) -> int:
+    """Validate the YubiKey round trip without disarming anything."""
+    if not check_unlock(config.get("unlock") or {}):
+        return 2
+    print("unlock OK: signature accepted, nothing executed")
+    return 0
+
+
+def cmd_enroll(config, args) -> int:
+    """Build allowed_signers from the public keys next to the configured key handles.
+    Public keys only; nothing is written to a YubiKey."""
+    unlock = config.get("unlock") or {}
+    pubs = [Path(f"{Path(k).expanduser()}.pub") for k in unlock.get("key_files", [])]
+    try:
+        text = build_allowed_signers(pubs, unlock.get("namespace", "nabla-killswitch"))
+    except (OSError, ValueError) as exc:
+        print(f"refused: {exc}", file=sys.stderr)
+        return 2
+    target = Path(unlock["allowed_signers"]).expanduser()
+    print(f"{len(pubs)} FIDO public key(s) -> {target}")
+    if not args.write:
+        print("dry run: add --write to create the file")
+        return 0
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(text, encoding="utf-8")
+    target.chmod(0o600)  # public keys, but write access to this file decides who can disarm
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("command", choices=["check", "arm", "disarm"], nargs="?", default="check")
+    p.add_argument("command", choices=["check", "arm", "disarm", "enroll", "unlock-test"],
+                   nargs="?", default="check")
     p.add_argument("--apply", action="store_true", help="actually run (owner only)")
+    p.add_argument("--write", action="store_true", help="enroll: write allowed_signers")
     p.add_argument("--acknowledge", default="", help=f"required for arm --apply: {ARM_ACK}")
     p.add_argument("--include-critical", action="store_true",
                    help="also stop the critical tier (postgresql/traefik/truenas)")
@@ -345,6 +410,10 @@ def main(argv=None) -> int:
         return cmd_arm(config, tiers, services, args)
     if args.command == "disarm":
         return cmd_disarm(config, tiers, services, args)
+    if args.command == "enroll":
+        return cmd_enroll(config, args)
+    if args.command == "unlock-test":
+        return cmd_unlock_test(config)
     return cmd_check(config, tiers, args)
 
 
