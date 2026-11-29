@@ -621,7 +621,7 @@ metadata:
   title: Cleanuparr
   description: Removes stalled downloads from the *arr Apps, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
@@ -648,7 +648,7 @@ metadata:
   title: ConvertX
   description: File conversion service, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
@@ -787,7 +787,7 @@ metadata:
   title: Glances
   description: Host monitoring dashboard, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
@@ -862,7 +862,7 @@ metadata:
   title: Immich
   description: Photo and video library, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/business-criticality: high
     albandrieu.com/bia-scope: direct
@@ -1020,7 +1020,7 @@ metadata:
   title: LocalAI
   description: Local AI models, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
@@ -1191,7 +1191,7 @@ metadata:
   title: Netdata
   description: Real-time host metrics, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
@@ -1463,7 +1463,7 @@ metadata:
   title: pgAdmin
   description: PostgreSQL administration, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
@@ -1915,7 +1915,7 @@ metadata:
   title: 3proxy
   description: 3proxy forward proxy, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
@@ -1942,7 +1942,7 @@ metadata:
   title: Tracearr
   description: Media server stream monitoring, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
@@ -2002,7 +2002,7 @@ metadata:
   title: Wizarr
   description: Media server invitation manager, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
@@ -2029,7 +2029,7 @@ metadata:
   title: Zabbix
   description: Zabbix monitoring server, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
