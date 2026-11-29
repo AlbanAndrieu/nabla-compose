@@ -59,6 +59,7 @@ coverage:
     - active
     - planned
     - disabled
+    - retired
   requiredOperationalStates:
     - active
   directScopes:
