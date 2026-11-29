@@ -183,7 +183,7 @@
       "kind": "notification-gateway",
       "category": "observability",
       "sourcePath": "apps/apprise/compose.yml",
-      "status": "planned",
+      "status": "active",
       "runtime": {
         "provider": "truenas-app",
         "appId": "apprise",

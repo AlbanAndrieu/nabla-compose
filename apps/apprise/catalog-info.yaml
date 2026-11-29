@@ -4,9 +4,9 @@ kind: Component
 metadata:
   name: apprise
   title: Apprise API
-  description: Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, not yet deployed.
+  description: Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, deployed and running on 172.17.0.24:38080 (LAN only).
   labels:
-    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct

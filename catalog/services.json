@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:e6f670d71bcd23e149d099d7fef55b6b64cbf93f9e40dbac45b85c9f19d55d08",
+  "catalogRevision": "sha256:4a60790a800e32a4218d876853e6de4ecfba9d45e22608a31cd2a2d656e0cefb",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -177,7 +177,7 @@
       "category": "observability",
       "sourcePath": "apps/apprise/compose.yml",
       "composeService": "apprise",
-      "status": "planned",
+      "status": "active",
       "runtime": {
         "provider": "truenas-app",
         "appId": "apprise",

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:e44c40db9373e9108844f1be3edf0698b816cba5fcd5c5f70ef734c09c398489",
+  "catalogRevision": "sha256:10c9dedae87f6d2a57548e771d1538b8073aad437be9255e23ad29a5d387e2a3",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -567,12 +567,12 @@
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/apprise/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, not yet deployed.",
+        "description": "Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, deployed and running on 172.17.0.24:38080 (LAN only).",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "apprise",
         "tags": [

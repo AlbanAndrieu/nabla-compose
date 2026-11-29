@@ -17,8 +17,8 @@ apps:
   - name: apprise
     include:
       - apps/apprise/compose.yml
-    state: stopped
-    note: private opt-in notification API, keep stopped until LAN ingress and authorization reviewed
+    state: running
+    note: private stateless notification API for Speedtest Tracker; started 2026-11-29 (owner accepted the unauthenticated :38080 LAN endpoint on 172.17.0.24; restrict it to the Speedtest Tracker container next)
   - name: autokuma
     include:
       - apps/autokuma/compose.yml
