@@ -13,7 +13,7 @@ aucun 502 ne constitue une preuve que leur application TrueNAS est arrêtée.
 **Conserver Speedtest Tracker** pour la mesure planifiée, l'historique, les seuils,
 l'API REST et Prometheus. **OpenSpeedTest** est seulement un serveur HTML5
 de mesure manuelle client ↔ serveur, facultatif et sans historique planifié comparable ;
-le garder `night`/stoppé ou le retirer après revue, sans supprimer les données.
+le classer `retired` et lui retirer la planification `night`, avec démarrage manuel uniquement, sans supprimer les données.
 
 L'app `speedtest-tracker` est `catalog_native` ; l'entité Backstage `speedtest`
 conserve `runtime.appId: speedtest-tracker`. Son étiquette
@@ -128,3 +128,21 @@ de risque. **Pas de serveur MCP natif Speedtest Tracker vérifié** ; une
 passerelle MCP lecture seule pourrait utiliser cette API ultérieurement, avec
 tokens à privilège minimal. Le MCP des **pages de documentation GitBook**
 n'est pas un MCP de l'application installée.
+
+## Retrait OpenSpeedTest (sur demande)
+
+Les endpoints HTTP `http://172.17.0.24:30116/` et HTTPS
+`https://172.17.0.24:30117/` appartiennent à **OpenSpeedTest**.
+Le catalogue Backstage le marque `retired` et supprime
+`operational-schedule: night` : la prochaine réconciliation ne doit donc
+plus ajouter `open-speed-test` à la liste de démarrage nocturne.
+L'App TrueNAS peut rester installée et arrêtée, puis être démarrée
+manuellement pour mesurer le débit LAN depuis un navigateur.
+La modification du catalogue ne stoppe pas une App déjà en cours,
+ne change pas la politique de redémarrage du conteneur et ne modifie
+pas les routes Cloudflare Tunnel. Vérifier ces points sur TrueNAS.
+
+```bash
+python3 scripts/truenas/reconcile-night-window-cron.py --check | grep '^APPS:'
+sudo midclt call app.query | jq -r '.[] | select(.name == "open-speed-test" or .name == "speedtest-tracker") | [.name,.state,.version] | @tsv'
+```
