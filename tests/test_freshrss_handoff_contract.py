@@ -108,6 +108,36 @@ class FreshRSSHandoffContract(unittest.TestCase):
         self.assertIn('filter="data"', script)
         self.assertIn("FRESHRSS_APPROVE_APPLY", script)
 
+    def test_user_config_keeps_secrets_out_of_the_repository(self) -> None:
+        config = json.loads((ROOT / "config/freshrss/user-config.json").read_text(encoding="utf-8"))
+        refs = []
+
+        def walk(value):
+            if isinstance(value, dict) and set(value) == {"secretFile", "variable"}:
+                refs.append(value)
+            elif isinstance(value, dict):
+                for item in value.values():
+                    walk(item)
+            elif isinstance(value, list):
+                for item in value:
+                    walk(item)
+            elif isinstance(value, str):
+                self.assertNotRegex(value, r"hooks\.slack\.com/services/|sk-[A-Za-z0-9_-]{8,}")
+
+        walk(config)
+        self.assertTrue(refs)
+        for ref in refs:
+            self.assertTrue(ref["secretFile"].startswith("/mnt/cpool/secrets/runtime/"))
+        for user in config["users"].values():
+            for source in user["opml"]:
+                self.assertTrue((ROOT / source["file"]).is_file() or source["file"].startswith("apps/nabla-site-alban/"))
+        path = ROOT / "scripts/truenas/freshrss-user-config.sh"
+        parsed = subprocess.run(["bash", "-n", str(path)], capture_output=True, text=True, check=False)
+        self.assertEqual(parsed.returncode, 0, parsed.stderr)
+        script = path.read_text(encoding="utf-8")
+        self.assertIn("FRESHRSS_APPROVE_APPLY", script)
+        self.assertIn('settings(user, {"Webhook": False}, {})', script)
+
 
 if __name__ == "__main__":
     unittest.main()
