@@ -84,7 +84,6 @@ def test_bootstrap_treats_a_missing_bucket_or_user_as_absent() -> None:
 
 
 def _run_abuse_lists(tmp_path, secret_line: str) -> dict:
-    import json
     import re
     import subprocess
 
