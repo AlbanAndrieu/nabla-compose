@@ -1,3 +1,10 @@
+# [0.129.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.128.0...0.129.0) (2026-11-29)
+
+
+### Features
+
+* **killswitch:** rebase dry-run panic plan onto current master ([#468](https://github.com/AlbanAndrieu/nabla-compose/issues/468)) ([4c24964](https://github.com/AlbanAndrieu/nabla-compose/commit/4c24964bb04370aaba0fb184c6b1e7e868ff7a15))
+
 # [0.128.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.127.0...0.128.0) (2026-11-29)
 
 
