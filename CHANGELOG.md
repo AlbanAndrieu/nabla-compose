@@ -1,3 +1,10 @@
+## [0.136.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.136.0...0.136.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **h13:** require DefectDojo Test receipts for FastAPI Trivy imports ([#481](https://github.com/AlbanAndrieu/nabla-compose/issues/481)) ([e5a25a9](https://github.com/AlbanAndrieu/nabla-compose/commit/e5a25a99179240a5aa08c701f75310629cdd524c))
+
 # [0.136.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.135.2...0.136.0) (2026-11-29)
 
 
