@@ -559,7 +559,9 @@ def test_roadmap_critical_policy_not_removed_by_migration_consolidation():
     )
     assert heading in archive
     assert len(archive.splitlines()) > 3000
-    assert roadmap.startswith("# Services Homelab — roadmap active\n")
+    # The active-roadmap H1 suffix evolves (e.g. "roadmap active" -> "plan actif
+    # (28 novembre 2026)"); contract only the stable "Services Homelab —" prefix.
+    assert roadmap.startswith("# Services Homelab — ")
     assert "archive/roadmap-through-2026-10-24.md" in roadmap
     for marker in ("Ask the user", "democratic-csi", "catalogRevision", "entityRef"):
         assert marker in archive

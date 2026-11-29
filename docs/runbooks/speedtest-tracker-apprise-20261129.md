@@ -207,3 +207,43 @@ d'un webhook. Le webhook précédemment communiqué doit être révoqué et remp
 Documentation upstream :
 https://github.com/caronc/apprise-api
 https://github.com/caronc/apprise/wiki/Notify_slack
+
+## FastAPI Sample — alertes Slack via Apprise
+
+Au 29 novembre, l'opérateur indique qu'Apprise tourne sur TrueNAS. L'état
+runtime **n'est pas vérifiable** depuis le runner GitHub ni depuis ChatGPT ;
+utiliser les contrôles ci-dessous plutôt que de déduire une livraison Slack
+de l'état `RUNNING`.
+
+La nouvelle configuration utilise une séparation stricte :
+- `/mnt/cpool/secrets/runtime/apprise/.env.secrets` contient
+  `APPRISE_STATELESS_URLS=slack://tokenA/tokenB/tokenC` (les valeurs ici sont
+  des placeholders, jamais de webhook réel dans Git). Le `env_file` est
+  optionnel pour la compatibilité avec une instance déjà démarrée.
+- `apps/sample/compose.yml` fournit seulement
+  `FASTAPI_APPRISE_NOTIFY_URL=http://apprise:8000/notify`, sur le même réseau
+  Docker privé `intranet` ; aucune destination Slack n'est transmise par FastAPI.
+- `/mnt/cpool/secrets/runtime/fastapisample/.env.secrets` doit activer
+  `FASTAPI_APPRISE_NOTIFY_ENABLED=true` et définir
+  `FASTAPI_APPRISE_ALERT_SERVICE_IDS=redis,gatus,fastapi-sample` selon les
+  services réellement prioritaires.
+- Le stockage de transition Redis s'interdit tout envoi si l'état est
+  inconnu/périmé ou si Redis est indisponible.
+- Le cron `scripts/truenas/reconcile-fastapi-apprise-alert-cron.py` est
+  opt-in : `--check` sans effet, `--apply` sur TrueNAS après vérification.
+
+Contrôler la présence d'une destination **sans jamais imprimer le secret** :
+
+```bash
+docker exec apprise sh -c 'test -n "${APPRISE_STATELESS_URLS:-}" && echo CONFIGURED || echo MISSING'
+docker exec fastapi-sample python -m nabla.api.apprise_notifications --check
+# Envoi volontaire d'un message unique pour réception Slack :
+docker exec fastapi-sample python -m nabla.api.apprise_notifications --send-test
+```
+
+Ne pas exposer `:38080` à Internet ; appliquer une ACL réseau restrictive,
+l'API stateless permet sinon des notifications non authentifiées si
+l'application n'est pas protégée. La réception dans Slack doit être contrôlée
+indépendamment du code HTTP retourné par Apprise.
+
+Code et tests : https://github.com/AlbanAndrieu/fastapi-sample/pull/471
