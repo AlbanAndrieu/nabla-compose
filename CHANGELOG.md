@@ -1,3 +1,10 @@
+## [0.135.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.135.0...0.135.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **ntopng:** InfluxDB bootstrap 404 and keyed abuse.ch lists ([#477](https://github.com/AlbanAndrieu/nabla-compose/issues/477)) ([36c3e5a](https://github.com/AlbanAndrieu/nabla-compose/commit/36c3e5a6be1689721a527f6cc79960d615e26b02))
+
 # [0.135.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.134.0...0.135.0) (2026-11-29)
 
 
