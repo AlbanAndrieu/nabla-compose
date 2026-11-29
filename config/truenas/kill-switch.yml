@@ -1,0 +1,91 @@
+---
+# Homelab kill switch — declarative panic/freeze scope.
+#
+# Driven by scripts/truenas/kill-switch.py (check -> arm -> disarm).
+# A panic must be auditable, so the priority targets are listed EXPLICITLY here
+# rather than inferred. The general shutdown order is derived from the BIA tiers
+# in catalog/generated/entities.json (stop ascending; critical tier last/opt-in).
+#
+# ARM order:  ingress -> ai_and_bots -> vault -> firewall -> shutdown(ascending).
+# DISARM order (YubiKey-gated): firewall -> restart(descending, critical first)
+#                               -> operator unlocks Vaultwarden by hand.
+#
+# Live apply is never run by an agent: the owner runs `kill-switch.py arm --apply`
+# over the YubiKey SSH session and reviews `check` first. See the runbook:
+# docs/runbooks/kill-switch-20261129.md
+version: 1
+
+# 1. Public ingress to cut first. cloudflared is a Doco-CD stack (docker), not a
+#    midclt app; stopping it takes every public hostname (openwebui.albandrieu.com,
+#    etc.) offline. Outbound-only, so cutting it cannot lock the operator out.
+ingress:
+  - provider: docod
+    name: cloudflared
+    host: truenas
+    note: Cloudflare Tunnel; stopping it takes every public hostname offline.
+
+# 2. AI usage and bots. Catalog ids (resolved to the live TrueNAS app name via
+#    services.json runtime.appId at arm time). workstation_compose entries are
+#    local docker on the GPU workstation (172.17.0.57).
+ai_and_bots:
+  truenas_apps:
+    - litellm # the shared gateway on :4000
+    - openwebui # public chatbot
+    - ollama
+    - localai
+    - langflow
+    - openrag-backend
+    - openrag-frontend
+    - searxng
+    - n8n # automation / bots
+    - open-terminal # agent terminal API
+    - paperless-ai
+    - mcp-cyberbro
+    - mcp-defectdojo
+    - mcp-gatus
+    - mcp-grafana
+    - mcp-sentry
+    - openclaw # heartbeat bot
+  workstation_compose:
+    - litellm-albandrieu # GPU LiteLLM on 172.17.0.57:4000
+    - ollama-gpu
+
+# 3. Secrets store to FREEZE (never destroy; ZFS data preserved). Vaultwarden is
+#    a Doco-CD stack. lock_cli also runs `bw lock` on the operator session.
+vault:
+  - provider: docod
+    name: vaultwarden
+    host: truenas
+    lock_cli: true
+
+# 4. TrueNAS network cut (owner choice 2026-11-29: keep the LAN /24 and SSH 9922
+#    so the YubiKey unlock survives — no console-only lockout). A dedicated nft
+#    table is created on arm and deleted on disarm, so it is fully reversible and
+#    never touches TrueNAS' own managed ruleset.
+firewall:
+  mode: egress-deny-keep-mgmt
+  host: truenas
+  keep_cidrs:
+    - 172.17.0.0/24 # LAN management (TrueNAS .24, workstation .57, router .1)
+  keep_tcp_ports:
+    - 9922 # SSH unlock channel (YubiKey)
+  table: nabla_killswitch
+
+# 5. General service shutdown. Tiers come from catalog/generated/entities.json
+#    (albandrieu.com/business-criticality). Stop ascending; the critical tier
+#    (postgresql, traefik, truenas) is only stopped with --include-critical, and
+#    stopping `truenas` itself means physical power-on to recover.
+shutdown:
+  tiers_source: catalog/generated/entities.json
+  ascending: [low, medium, high]
+  critical_requires_flag: true
+
+# 6. Unlock gate: YubiKey HMAC-SHA1 challenge-response (slot 2). Expected
+#    responses live OUTSIDE git, one line per enrolled key (both YubiKeys), so a
+#    lost key never bricks recovery. The compare is constant-time and the secret
+#    is never printed.
+unlock:
+  method: yubikey-hmac-sha1
+  slot: 2
+  expected_file: /mnt/cpool/secrets/runtime/kill-switch/unlock.hmac
+  state_file: /mnt/cpool/secrets/runtime/kill-switch/armed.json

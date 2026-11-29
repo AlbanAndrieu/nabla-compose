@@ -20,7 +20,7 @@ services:
       name: Apprise API
       kind: notification-gateway
       category: observability
-      status: planned
+      status: active
       runtime:
         provider: truenas-app
         appId: apprise
@@ -33,6 +33,13 @@ services:
       - ALL
     security_opt:
       - no-new-privileges:true
+    # Secrets supplied by Vaultwarden/TrueNAS on the host. This file must
+    # set APPRISE_STATELESS_URLS to the Slack destination (and optional auth).
+    # Optional for backwards-compatible startup; /status alone cannot prove
+    # Slack delivery if it is absent.
+    env_file:
+      - path: /mnt/cpool/secrets/runtime/apprise/.env.secrets
+        required: false
     environment:
       APPRISE_STATEFUL_MODE: disabled
       APPRISE_STATELESS_MODE: enabled

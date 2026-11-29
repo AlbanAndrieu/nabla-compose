@@ -1,3 +1,17 @@
+# [0.128.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.127.0...0.128.0) (2026-11-29)
+
+
+### Features
+
+* **defectdojo:** workstation-host producer and Nexus DockerToken realm ([#470](https://github.com/AlbanAndrieu/nabla-compose/issues/470)) ([c715df5](https://github.com/AlbanAndrieu/nabla-compose/commit/c715df542d195c77fefb1d72cdc771b569401397))
+
+# [0.127.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.126.2...0.127.0) (2026-11-29)
+
+
+### Features
+
+* **apprise:** wire private FastAPI Slack notifications and unattended refresh ([#466](https://github.com/AlbanAndrieu/nabla-compose/issues/466)) ([24480ad](https://github.com/AlbanAndrieu/nabla-compose/commit/24480adccca325e819afb3007a7d18ff159c3c95)), closes [#463](https://github.com/AlbanAndrieu/nabla-compose/issues/463) [#461](https://github.com/AlbanAndrieu/nabla-compose/issues/461)
+
 ## [0.126.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.126.1...0.126.2) (2026-11-29)
 
 
