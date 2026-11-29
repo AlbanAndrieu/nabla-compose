@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "target": "/mnt/cpool/freshrss/extension",
+  "extensions": [
+    {
+      "name": "xExtension-Webhook",
+      "repo": "FreshRSS/Extensions",
+      "commit": "78ade738ffa83804bdf47ff2b4191490f3f096a0",
+      "sha256": "076ad9383092a0612f3745a603f1ca3e2184d1002ce062b2e9ffb2c8058d532e",
+      "path": "xExtension-Webhook",
+      "review": "official FreshRSS org; one HTTP call to the configured URL through FreshRSS_http_Util"
+    },
+    {
+      "name": "xExtension-DailyDigest",
+      "repo": "stdAri/xExtension-DailyDigest",
+      "commit": "5b6088a394add812f9c2fe05870ff69c8baab7f4",
+      "sha256": "a5e741306f3702b2fc707d5b77e5c05c8aaf06948bcccfba4b4df204bbb7d63d",
+      "path": ".",
+      "review": "AGPL-3.0; single curl call to the configured OpenAI-compatible endpoint (LiteLLM); LLM HTML reduced to attribute-less allowlisted tags; no exec/eval/unserialize"
+    },
+    {
+      "name": "xExtension-AutoTTL",
+      "repo": "mgnsk/FreshRSS-AutoTTL",
+      "commit": "c3535fa11cdf87376c8354e658b3e6fd172ba0c4",
+      "sha256": "87ddc018234cd79c5e61a3ec38aeb1fc20d64600f1897d26ef34fd430d527ab2",
+      "path": ".",
+      "review": "AGPL-3.0; no network call; SQL interpolates integers only through FreshRSS PDO (PostgreSQL covered by its tests)"
+    }
+  ]
+}

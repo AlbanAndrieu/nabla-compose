@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:10c9dedae87f6d2a57548e771d1538b8073aad437be9255e23ad29a5d387e2a3",
+  "catalogRevision": "sha256:736f3e7d624cc2e42ac0bcaea80905ee6f31a51f07072ab40e4e4c1dee2d2fb5",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -1285,6 +1285,9 @@
       "entityRef": "component:default/crowdsec-cloudflare-bouncer",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/status-source": "crowdsec-bouncer:cloudflare-worker-bouncer"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "low",
@@ -3022,7 +3025,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "haproxy-exporter",
         "tags": [
@@ -5986,10 +5989,13 @@
       "entityRef": "component:default/opensearch-security",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/status-source": "prometheus:opensearch-security"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "planned"
         },
         "name": "opensearch-security",
         "tags": [
@@ -10457,7 +10463,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "critical",
           "albandrieu.com/operational-criticality": "critical",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "pfsense-haproxy",
         "tags": [

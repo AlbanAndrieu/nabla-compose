@@ -38,7 +38,9 @@ current = next((e.get("value") for e in config["fresh_rss"].get("additional_envs
 if current == cidr:
     print(f"OK: TRUSTED_PROXY already {cidr}; no redeploy")
     raise SystemExit(0)
-values = {"values": {"fresh_rss": {"additional_envs": [*envs, {"name": "TRUSTED_PROXY", "value": cidr}]}}}
+# app.update replaces the whole fresh_rss block: resend every current key, or the
+# DB/admin passwords are reset to empty and the entrypoint crash-loops.
+values = {"values": {"fresh_rss": {**config["fresh_rss"], "additional_envs": [*envs, {"name": "TRUSTED_PROXY", "value": cidr}]}}}
 subprocess.run(["midclt", "call", "-j", "app.update", app, json.dumps(values)], check=True, stdout=subprocess.DEVNULL)
 print(f"OK: TRUSTED_PROXY={cidr} applied; App {app} redeployed by the middleware")
 PY

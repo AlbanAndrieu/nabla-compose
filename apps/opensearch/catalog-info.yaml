@@ -42,11 +42,14 @@ metadata:
   name: opensearch-security
   title: OpenSearch Security
   labels:
-    albandrieu.com/operational-state: active
+    # Second OpenSearch node, Compose profile security not started (Prometheus target planned).
+    albandrieu.com/operational-state: planned
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
     - security
+  annotations:
+    albandrieu.com/status-source: prometheus:opensearch-security
 spec:
   type: search
   lifecycle: production

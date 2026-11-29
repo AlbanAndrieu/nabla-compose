@@ -43,6 +43,8 @@ metadata:
   tags:
     - security
     - cloudflare
+  annotations:
+    albandrieu.com/status-source: crowdsec-bouncer:cloudflare-worker-bouncer
 spec:
   type: service
   lifecycle: experimental
