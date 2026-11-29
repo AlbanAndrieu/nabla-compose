@@ -11,7 +11,7 @@ import json
 import os
 from pathlib import Path
 import subprocess
-from urllib.request import build_opener, HTTPHandler, Request
+from urllib.request import build_opener, HTTPHandler, HTTPRedirectHandler, Request
 
 CHECKOUT = Path("/mnt/cpool/compose/nabla-compose")
 NAME = "nabla-fastapi-apprise-health-refresh"
@@ -30,13 +30,20 @@ SPEC = {
 }
 
 
+class _NoRedirect(HTTPRedirectHandler):
+    """A compromised local origin must not redirect an alert cron to WAN."""
+
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        return None
+
+
 def wake_up() -> bool:
     """Issue a single non-blocking local refresh, never a public-facing probe."""
     url = "http://127.0.0.1:8091/api/health-board?refresh=true"
     request = Request(url, headers={"Accept": "application/json"})
     try:
         # HTTPHandler only; no HTTPS endpoint or user-provided redirect target.
-        opener = build_opener(HTTPHandler)
+        opener = build_opener(HTTPHandler, _NoRedirect)
         with opener.open(request, timeout=8) as response:
             return response.status == 200
     except Exception:
