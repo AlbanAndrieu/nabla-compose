@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timedelta, timezone
 import importlib.util
 import json
 from pathlib import Path
@@ -28,13 +29,17 @@ def test_every_default_service_is_declared_and_probed_by_gatus() -> None:
     for service in verify.DEFAULT_SERVICES:
         if service not in endpoints:
             result = verify.check_gatus(None, "http://gatus", service)
-            assert result["state"] == "fail" and "operational-state" in result["reason"] or "no Gatus endpoint" in result["reason"]
+            expected = "unknown" if verify._operational_state(service) in {
+                "planned", "disabled", "retired"
+            } else "fail"
+            assert result["state"] == expected
 
 
 def test_all_three_facts_must_hold(monkeypatch) -> None:
     def fake_get(url: str, timeout: float = 0) -> tuple[int, bytes]:
         if "/api/v1/endpoints/" in url:
-            return 200, json.dumps({"results": [{"success": True, "timestamp": "t"}]}).encode()
+            return 200, json.dumps({"results": [{"success": True,
+                "timestamp": datetime.now(timezone.utc).isoformat()}]}).encode()
         if "gatus_results_endpoint_success" in url:
             return 200, json.dumps({"status": "success", "data": {"result": [{"value": [0, "1"]}]}}).encode()
         if "up%7Bjob" in url:
@@ -48,6 +53,44 @@ def test_all_three_facts_must_hold(monkeypatch) -> None:
     assert verify.check_prometheus("joplin", jobs, "http://prom")["state"] == "ok"
     gatus = verify.check_gatus({"group": "productivity", "name": "Joplin Server"}, "http://gatus")
     assert gatus["state"] == "ok"
+
+
+def test_stale_missing_or_denied_gatus_is_not_a_confirmed_outage(monkeypatch) -> None:
+    endpoint = {"group": "monitor", "name": "Protected"}
+    stale = (datetime.now(timezone.utc) - timedelta(minutes=5)).isoformat()
+    def fake(_url, timeout=0):
+        return 200, json.dumps({"results": [{"timestamp": stale, "success": False}]}).encode()
+    monkeypatch.setattr(verify, "_get", fake)
+    result = verify.check_gatus(endpoint, "http://gatus")
+    assert result["state"] == "unknown" and result["verdict"] == "UNVERIFIED"
+
+    monkeypatch.setattr(verify, "_get", lambda _url, timeout=0: (200, b'{"results":[]}'))
+    result = verify.check_gatus(endpoint, "http://gatus")
+    assert result["state"] == "unknown" and result["verdict"] == "NOT_RUN"
+
+    monkeypatch.setattr(verify, "_get", lambda _url, timeout=0: (403, b""))
+    result = verify.check_gatus(endpoint, "http://gatus")
+    assert result["state"] == "unknown" and result["verdict"] == "DENIED"
+
+    now = datetime.now(timezone.utc).isoformat()
+    denied = {"results": [{"timestamp": now, "success": False,
+                           "error": "HTTP 401 sensitive=NEVER_LOG"}]}
+    monkeypatch.setattr(
+        verify, "_get", lambda _url, timeout=0: (200, json.dumps(denied).encode()))
+    result = verify.check_gatus(endpoint, "http://gatus")
+    assert result["state"] == "unknown" and result["verdict"] == "DENIED"
+    assert "NEVER_LOG" not in str(result)
+
+
+def test_fresh_functional_gatus_failure_stays_failed(monkeypatch) -> None:
+    endpoint = {"group": "monitor", "name": "HTTP"}
+    failed = {"results": [{"timestamp": datetime.now(timezone.utc).isoformat(),
+                            "success": False, "error": "connection refused"}]}
+    monkeypatch.setattr(
+        verify, "_get", lambda _url, timeout=0: (200, json.dumps(failed).encode()))
+    result = verify.check_gatus(endpoint, "http://gatus")
+    assert result["state"] == "fail" and result["verdict"] == "FAIL"
+    assert result["reason"] == "tcp_refused"
 
 
 def test_script_is_read_only() -> None:
