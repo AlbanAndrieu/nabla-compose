@@ -146,3 +146,25 @@ pas les routes Cloudflare Tunnel. Vérifier ces points sur TrueNAS.
 python3 scripts/truenas/reconcile-night-window-cron.py --check | grep '^APPS:'
 sudo midclt call app.query | jq -r '.[] | select(.name == "open-speed-test" or .name == "speedtest-tracker") | [.name,.state,.version] | @tsv'
 ```
+
+## Inventaire de mises à jour TrueNAS (lecture seule)
+
+Exécuter sur **TrueNAS** après déploiement de cette PR :
+
+```bash
+cd /mnt/cpool/compose/nabla-compose
+python3 scripts/truenas/audit-app-upgrades.py --json \
+  > /tmp/nabla-truenas-upgrades.json
+jq '.summary' /tmp/nabla-truenas-upgrades.json
+jq -r '.apps[] | select(.upgrade_available == true or .image_updates_available == true) | [.name,.human_version,.latest_version,.upgrade_available,.image_updates_available,.operational_state] | @tsv' /tmp/nabla-truenas-upgrades.json
+python3 -m unittest tests/test_audit_app_upgrades.py -v
+```
+
+L'API `app.query` indique si une version de catalogue ou une image peut être
+mise à jour. Le champ `compatibility: not_assessed` signifie explicitement
+que la compatibilité n'est **pas validée** : lire les release notes et les
+changements de schéma/stockage par service, vérifier la version de TrueNAS,
+prendre un snapshot/backup et tester un canari avant toute mise à jour.
+Les Custom Apps/Compose et les images Docker doivent aussi être rapprochées
+des PR Renovate ; ce rapport ne prétend pas contrôler leurs registres.
+Ne jamais mettre à jour automatiquement les applications `retired`.
