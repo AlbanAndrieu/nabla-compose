@@ -10,8 +10,14 @@ step gated by your YubiKey.**
 - Tests: [`tests/test_kill_switch.py`](../../tests/test_kill_switch.py)
 
 Owner decisions (2026-11-29): **egress firewall keeping SSH 9922** (no console-only
-lockout) · **YubiKey HMAC-SHA1 challenge-response, slot 2** · triggers **workstation
-command + Home Assistant button**.
+lockout) · **YubiKey FIDO2 signature (ssh-sk, PIN + touch), public keys only** ·
+triggers **workstation command + Home Assistant button**.
+
+The first design used HMAC-SHA1 challenge-response on OTP slot 2. It was dropped the
+same day: that slot belongs to the KeePassXC vault, the enrolment overwrote it and the
+vault stopped opening (restored from the offline backup), and the verifier had to keep
+a plaintext secret. Details in
+[nabla-yubikey#6](https://github.com/AlbanAndrieu/nabla-yubikey/pull/6).
 
 ## The lockout rule (read first)
 
@@ -42,35 +48,41 @@ python3 scripts/truenas/kill-switch.py check
 # Arm (owner only, on the workstation over the YubiKey SSH session):
 python3 scripts/truenas/kill-switch.py arm --apply
 
-# Disarm (touch the YubiKey when prompted):
+# Disarm (PIN + touch when prompted; run it in a terminal, not through an agent dialog):
 python3 scripts/truenas/kill-switch.py disarm --apply
+
+# Validate the YubiKey gate alone, executing nothing else:
+python3 scripts/truenas/kill-switch.py unlock-test
 ```
 
-`check` executes nothing. `arm --apply` is deliberately not wired to live host I/O
-in this commit (`_execute` raises) so the switch lands reviewable and **not armed**;
-wire it per "Owner setup" after reading `check`.
+`check` executes nothing. `arm --apply --acknowledge …` and `disarm --apply` **do run
+live host commands** (the dispatch has been wired since #472); only `check` and
+`unlock-test` are side-effect free.
 
 ## Owner setup (à faire par toi — hardware/secret/host steps)
 
-1. **Enrol both YubiKeys**, slot 2, HMAC-SHA1, with the helper (dry run first):
+1. **Enrol both YubiKeys**: nothing is written to a key. The gate reuses the FIDO2
+   ssh-sk keys already created with `-O resident -O verify-required`
+   (`key_files` in the config); enrolling only records their **public** keys.
    ```bash
-   scripts/truenas/enroll-killswitch-yubikey.sh            # dry run: shows slot + path
-   scripts/truenas/enroll-killswitch-yubikey.sh --program  # enrol both keys (touch each)
+   python3 scripts/truenas/kill-switch.py enroll          # dry run: shows the target
+   python3 scripts/truenas/kill-switch.py enroll --write  # writes allowed_signers
    ```
-   It generates a secret per key, programs slot 2 (touch required), **verifies the
-   round trip against the same HMAC the disarm checks**, and appends each secret to
-   the workstation-local `~/.config/nabla/kill-switch/unlock.hmac` (`chmod 600`, one
-   line per key). The secret is never printed and **never committed**. Two keys = a
-   lost key never bricks recovery. The disarm process reads this file on the
-   workstation, where the YubiKey lives — not on TrueNAS.
-2. **Wire `_execute`** per host after reviewing `check`: `midclt app.stop/app.start`
-   for TrueNAS apps, `docker compose` for the Doco-CD stacks (cloudflared,
-   vaultwarden), `ssh workstation docker stop` for the GPU apps, and
+   Then test **each key alone** (plug one, run it, PIN + touch):
+   ```bash
+   python3 scripts/truenas/kill-switch.py unlock-test
+   ```
+   A handle whose key is not plugged is skipped, but the key may blink once for it:
+   touch only when the plugged key asks. A software key is refused at enrolment.
+   Two keys = a lost key never bricks recovery.
+2. **Review the wired dispatch** per host after reading `check`: `midclt
+   app.stop/app.start` for TrueNAS apps, `docker` for the Doco-CD stacks
+   (cloudflared, vaultwarden) and the GPU apps on the workstation, and
    `nft -f`/`nft delete table inet nabla_killswitch` for the firewall.
 3. **Home Assistant button** → webhook/shell command running `arm --apply` on the
    workstation (panic without a terminal).
-4. **First live test**: run `check`, then arm/disarm **one low-criticality app** to
-   validate the YubiKey round-trip before trusting the full sweep.
+4. **First live test**: `unlock-test` with each key, then `check`, before any
+   `--apply`.
 
 ## Safety invariants
 
@@ -79,4 +91,6 @@ wire it per "Owner setup" after reading `check`.
 - The nftables table is namespaced (`nabla_killswitch`) and removed on disarm, so it
   never edits TrueNAS' own managed ruleset — a boot-environment rollback also clears
   it.
-- The unlock secret is never printed; the compare is constant-time.
+- The unlock gate stores no secret: the verifier holds public keys only and each
+  disarm signs a fresh random challenge, so nothing can be replayed or copied.
+- OTP slot 2 is not touched by this tool; it stays with KeePassXC.

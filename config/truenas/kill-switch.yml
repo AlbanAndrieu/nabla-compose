@@ -80,16 +80,20 @@ shutdown:
   ascending: [low, medium, high]
   critical_requires_flag: true
 
-# 6. Unlock gate: YubiKey HMAC-SHA1 challenge-response (slot 2). Expected
-#    responses live OUTSIDE git, one line per enrolled key (both YubiKeys), so a
-#    lost key never bricks recovery. The compare is constant-time and the secret
-#    is never printed.
+# 6. Unlock gate: one of the enrolled FIDO2 security keys (ssh-sk, created with
+#    verify-required) must sign a fresh random challenge. The verifier holds PUBLIC
+#    keys only, so a stolen workstation file cannot unlock; PIN and touch are
+#    enforced by the key. Both YubiKeys are enrolled, so a lost key never bricks
+#    recovery. OTP slot 2 stays with KeePassXC and is not used here.
 unlock:
-  method: yubikey-hmac-sha1
-  slot: 2
+  method: ssh-sk-signature
+  namespace: nabla-killswitch
+  # Private key handles, tried in order; the .pub next to each is what gets enrolled.
+  key_files:
+    - ~/.ssh/id_ed25519_sk_principale
+    - ~/.ssh/id_ed25519_sk
   # Workstation-local: the YubiKey and the disarm process run on the operator
-  # workstation, not on TrueNAS, so the secret and state live here.
-  # Enrol with scripts/truenas/enroll-killswitch-yubikey.sh. ~ expands to the
-  # operator home. Never committed; one line per enrolled key.
-  expected_file: ~/.config/nabla/kill-switch/unlock.hmac
+  # workstation, not on TrueNAS, so these files live here. ~ expands to the operator
+  # home. Create with `kill-switch.py enroll --write` (public keys only).
+  allowed_signers: ~/.config/nabla/kill-switch/allowed_signers
   state_file: ~/.config/nabla/kill-switch/armed.json
