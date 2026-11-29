@@ -1,3 +1,10 @@
+# [0.136.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.135.2...0.136.0) (2026-11-29)
+
+
+### Features
+
+* **catalog:** migrer Keycloak vers Talos/k8s, dimensionner cp01, prévoir un nœud workstation ([#479](https://github.com/AlbanAndrieu/nabla-compose/issues/479)) ([ae7de27](https://github.com/AlbanAndrieu/nabla-compose/commit/ae7de27a881f2c28b3f18f9d2a05d4b3dd92a1a2))
+
 ## [0.135.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.135.1...0.135.2) (2026-11-29)
 
 
