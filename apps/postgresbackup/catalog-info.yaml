@@ -14,6 +14,7 @@ metadata:
     - data
     - backup
   annotations:
+    albandrieu.com/status-source: job
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P1D
     albandrieu.com/bia-rpo: P1D

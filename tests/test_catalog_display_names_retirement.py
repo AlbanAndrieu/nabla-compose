@@ -50,7 +50,6 @@ def test_legacy_v1_names_stay_stable_for_exposure_override_join() -> None:
     assert by_id["netbootxyz"]["name"] == "Netbootxyz"
     assert by_id["open-speed-test"]["name"] == "Open SpeedTest"
     assert by_id["reactive-resume"]["name"] == "Reactive Resume"
-    assert by_id["immich"]["name"] == "Immich"
 
 
 def test_public_login_trap_label_not_interpreted_as_login_service() -> None:

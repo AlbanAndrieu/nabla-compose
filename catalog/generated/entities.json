@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:801647dc18fe5bcf07cd1d6185e6d47eaf3d5c7bfa218df7a4baa9fa790828a6",
+  "catalogRevision": "sha256:e44c40db9373e9108844f1be3edf0698b816cba5fcd5c5f70ef734c09c398489",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -3356,6 +3356,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "truenas-app:home-assistant",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/homeassistant/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -5666,7 +5667,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "truenas-app:openclaw-gateway"
         },
         "description": "OpenClaw agent gateway, installed as a TrueNAS App outside this repository's Compose files.",
         "labels": {
@@ -6896,6 +6898,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "job",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/postgresbackup/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -9888,7 +9891,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-09-21",
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "PT4H",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "truenas-app:cloudflared"
         },
         "description": "Public edge tunnel provider for reviewed homelab routes.",
         "labels": {
@@ -9916,6 +9920,9 @@
       "entityRef": "resource:default/docker",
       "kind": "Resource",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/status-source": "truenas:docker"
+        },
         "description": "Docker Engine runtime used by repository-managed Compose workloads.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -10802,7 +10809,8 @@
           "albandrieu.com/pra-rpo-result": "not-exercised",
           "albandrieu.com/pra-rto-result": "target-breached",
           "albandrieu.com/pra-runbook": "docs/homelab-reboot-runbook.md",
-          "albandrieu.com/pra-status": "tested-with-deviation"
+          "albandrieu.com/pra-status": "tested-with-deviation",
+          "albandrieu.com/status-source": "prometheus:truenas_node"
         },
         "description": "Always-on storage, virtualization and Docker application platform.",
         "labels": {
@@ -10859,7 +10867,8 @@
       "kind": "Resource",
       "metadata": {
         "annotations": {
-          "albandrieu.com/lan-address": "172.17.0.57"
+          "albandrieu.com/lan-address": "172.17.0.57",
+          "albandrieu.com/status-source": "prometheus:workstation_node"
         },
         "description": "Operator Linux workstation hosting GPU inference and personal service instances on the LAN.",
         "labels": {
