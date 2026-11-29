@@ -1,3 +1,10 @@
+## [0.135.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.135.1...0.135.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **catalog:** mark the eleven stopped TrueNAS Apps disabled ([#478](https://github.com/AlbanAndrieu/nabla-compose/issues/478)) ([ff87f5c](https://github.com/AlbanAndrieu/nabla-compose/commit/ff87f5cb6d3e866db346ea820bc5eadb25814e30))
+
 ## [0.135.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.135.0...0.135.1) (2026-11-29)
 
 
