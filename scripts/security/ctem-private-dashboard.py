@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Join GitHub CI metadata with TrueNAS staged evidence, without asserting a PASS.
 
 Read-only; accepts only normalized outputs of the two Nabla evidence reporters.
