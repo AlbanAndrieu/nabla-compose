@@ -51,7 +51,19 @@ def test_control_sends_only_serious_non_flow_alerts_to_slack() -> None:
     script = CONTROL.read_text(encoding="utf-8")
     assert "bw_field nabla/prod/prometheus ALERTMANAGER_SLACK_WEBHOOK_URL" in script
     assert "slack_webhook: $ENV.WEBHOOK" in script
-    assert "minimum_severity: 5" in script
-    assert "check_entities: [0, 1, 2, 9]" in script  # 4 = flow, kept off
+    assert 'recipient_minimum_severity: "5"' in script
+    assert 'recipient_check_entities: "0,1,2,9"' in script  # 4 = flow, kept off
     assert "jq -nc '{JSON: $ENV.ENVELOPE}'" in script
+
+
+def test_control_creates_the_recipient_outside_the_buggy_import() -> None:
+    script = CONTROL.read_text(encoding="utf-8")
+    # ntopng 7.0 import creates the endpoint, then fails every recipient (HTTP 409).
+    assert "recipients: []" in script
+    assert "POST /lua/edit_notification_recipient.lua" in script
+    # The state is ok only once the recipient exists, so a half import is repaired.
+    assert "SLACK=no-recipient" in script
+    assert script.index('if [[ "${SLACK}" == absent ]]') < script.index(
+        'if [[ "${SLACK}" == no-recipient ]]'
+    )
     assert "--app ntopng --apply --update-existing" in script
