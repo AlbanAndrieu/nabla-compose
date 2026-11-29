@@ -59,6 +59,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "component:default/apprise"
+    },
+    {
+      "dependsOn": [],
       "ref": "component:default/autokuma"
     },
     {
@@ -1015,7 +1019,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:704d41b147875a1189c51a1ca1a79528a138ca159aa7f9d8ae92721fb14bfad5"
+        "value": "sha256:5d9a3acf773875c72dbc7de9baa58dd00c7dd9793dbb301ee8850736e1d75d62"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1023,7 +1027,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:704d41b1-4787-5a11-89c5-1a1ca1a79528",
+  "serialNumber": "urn:uuid:5d9a3acf-7738-75c7-2dbc-7de9baa58dd0",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -1313,6 +1317,33 @@
         {
           "name": "nabla:backstage:type",
           "value": "api-gateway"
+        },
+        {
+          "name": "nabla:backstage:lifecycle",
+          "value": "experimental"
+        }
+      ]
+    },
+    {
+      "bom-ref": "component:default/apprise",
+      "description": "Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, not yet deployed.",
+      "name": "Apprise API",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Component"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "component:default/apprise"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "apps/apprise/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "notification-gateway"
         },
         {
           "name": "nabla:backstage:lifecycle",
@@ -3332,7 +3363,7 @@
     },
     {
       "bom-ref": "component:default/netbootxyz",
-      "description": "Network boot utility not currently installed as a TrueNAS App; planned only.",
+      "description": "Retired network boot utility, never installed on TrueNAS; historical catalog entry only.",
       "name": "Netboot.xyz",
       "properties": [
         {
