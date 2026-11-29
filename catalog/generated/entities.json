@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:704d41b147875a1189c51a1ca1a79528a138ca159aa7f9d8ae92721fb14bfad5",
+  "catalogRevision": "sha256:5d9a3acf773875c72dbc7de9baa58dd00c7dd9793dbb301ee8850736e1d75d62",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -549,6 +549,51 @@
           "containerService": "apisix",
           "provider": "truenas-app",
           "source": "apps/apisix/compose.yml#services/apisix"
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "component:default/apprise",
+      "kind": "Component",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "manual-slack-notifications-until-private-apprise-is-accepted",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-11-29",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional",
+          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/apprise/",
+          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
+        },
+        "description": "Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, not yet deployed.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-criticality": "low",
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "apprise",
+        "tags": [
+          "observability",
+          "notifications"
+        ],
+        "title": "Apprise API"
+      },
+      "sourcePath": "apps/apprise/catalog-info.yaml",
+      "spec": {
+        "lifecycle": "experimental",
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "notification-gateway"
+      },
+      "x-nabla": {
+        "runtime": {
+          "appId": "apprise",
+          "containerService": "apprise",
+          "provider": "truenas-app",
+          "source": "apps/apprise/compose.yml#services/apprise"
         }
       }
     },
@@ -4758,12 +4803,12 @@
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional"
         },
-        "description": "Network boot utility not currently installed as a TrueNAS App; planned only.",
+        "description": "Retired network boot utility, never installed on TrueNAS; historical catalog entry only.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "netbootxyz",
         "tags": [
