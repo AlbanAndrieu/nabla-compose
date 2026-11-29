@@ -48,6 +48,9 @@ die() {
 }
 
 [[ -n "${BW_SESSION:-}" ]] || die "unlock Vaultwarden in this terminal first (BW_SESSION is empty)"
+# A stale BW_SESSION (vault locked since) made every bw_field fail as "has no <field>" (29/11).
+[[ "$(bw status 2>/dev/null | jq -r .status)" == unlocked ]] ||
+  die "Vaultwarden is locked: export BW_SESSION=\"\$(bw unlock --raw)\" in this terminal, then retry"
 
 # ntopng REST API (LAN only). The credential goes through a curl config on a file
 # descriptor and the JSON body through stdin: neither is ever in an argv.
