@@ -1,3 +1,10 @@
+# [0.130.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.129.0...0.130.0) (2026-11-29)
+
+
+### Features
+
+* **talos:** single control-plane node with memory ballooning ([#469](https://github.com/AlbanAndrieu/nabla-compose/issues/469)) ([d604b34](https://github.com/AlbanAndrieu/nabla-compose/commit/d604b349262f51251ecdaf8da3055b53ac2bb245))
+
 # [0.129.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.128.0...0.129.0) (2026-11-29)
 
 
