@@ -1246,10 +1246,9 @@ kind: Component
 metadata:
   name: open-speed-test
   title: OpenSpeedTest
-  description: Browser network speed test, installed as a TrueNAS catalog App.
+  description: Retired manual browser speed test; TrueNAS App may be started only on operator demand.
   labels:
-    albandrieu.com/operational-state: active
-    albandrieu.com/operational-schedule: night
+    albandrieu.com/operational-state: retired
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
