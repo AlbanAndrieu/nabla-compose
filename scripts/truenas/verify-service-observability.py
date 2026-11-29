@@ -138,15 +138,12 @@ def check_direct(service: dict[str, Any]) -> dict[str, Any]:
 
 
 def _operational_state(service_id: str) -> str:
-    """Backstage label that gates Gatus emission (scripts/generate-service-consumers.py)."""
-    path = ROOT / "apps" / service_id / "catalog-info.yaml"
-    if not path.exists():
+    """Read the operational intent from the same revision-checked V2 projection."""
+    service = _services().get(service_id)
+    if service is None:
         return "unknown"
-    for document in yaml.safe_load_all(path.read_text(encoding="utf-8")):
-        labels = ((document or {}).get("metadata") or {}).get("labels") or {}
-        if "albandrieu.com/operational-state" in labels:
-            return str(labels["albandrieu.com/operational-state"])
-    return "active"
+    state = service.get("status", "active")
+    return state if state in {"active", "planned", "disabled", "retired"} else "unknown"
 
 
 def check_gatus(endpoint: dict[str, Any] | None, gatus_url: str, service_id: str = "") -> dict[str, Any]:
