@@ -1,0 +1,29 @@
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: apprise
+  title: Apprise API
+  description: Private stateless notifications gateway for Speedtest Tracker; opt-in TrueNAS Custom App, not yet deployed.
+  labels:
+    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-criticality: low
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
+  tags:
+    - observability
+    - notifications
+  annotations:
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: manual-slack-notifications-until-private-apprise-is-accepted
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-11-29"
+    albandrieu.com/bia-impact-operational: low
+    backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/apprise/
+    github.com/project-slug: AlbanAndrieu/nabla-compose
+spec:
+  type: notification-gateway
+  lifecycle: experimental
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
