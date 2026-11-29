@@ -90,8 +90,13 @@ live host commands** (the dispatch has been wired since #472); only `check` and
    `nft -f`/`nft delete table inet nabla_killswitch` for the firewall.
 3. **Home Assistant button** → webhook/shell command running `arm --apply` on the
    workstation (panic without a terminal).
-4. **First live test**: `unlock-test` with each key, then `check`, before any
-   `--apply`.
+4. **Later — first live `arm --apply` then `disarm --apply`** (owner, **not done
+   yet**, planned for later). `check` and `unlock-test` with each key are done
+   (2026-11-29). There is no per-app mode: `arm --apply` runs the whole plan (ingress,
+   AI/bots, Vaultwarden freeze, egress cut, then the non-critical tiers), so pick a
+   window where that downtime is acceptable and re-read the lockout rule first. Until a
+   dated, independent runtime run passes, the switch is `CODED` and `TESTED` (offline),
+   not `DEPLOYED` or `ACCEPTED`.
 
 ## Safety invariants
 
