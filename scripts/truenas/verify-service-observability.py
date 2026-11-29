@@ -21,6 +21,7 @@ Exit 0 only when every requested check is OK. Nothing is restarted or changed.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timezone
 import json
 import socket
 import sys
@@ -32,6 +33,11 @@ from typing import Any
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+# Also support direct execution from outside the repository checkout.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+from scripts.lib.gatus_observations import interpret_monitor_result, probe_verdict  # noqa: E402
+
 SERVICES = ROOT / "catalog" / "services.json"
 GATUS_CONFIG = ROOT / "apps" / "gatus" / "config" / "config.yml"
 PROMETHEUS_CONFIG = ROOT / "apps" / "prometheus" / "prometheus.yml"
@@ -117,28 +123,39 @@ def _operational_state(service_id: str) -> str:
 
 
 def check_gatus(endpoint: dict[str, Any] | None, gatus_url: str, service_id: str = "") -> dict[str, Any]:
+    """Evaluate Gatus probe evidence, not service availability.
+
+    A missing/expired result and an authentication denial cannot certify DOWN.
+    A declared but inactive service is not expected to emit a Gatus monitor.
+    """
     if endpoint is None:
         state = _operational_state(service_id)
-        hint = (
-            f"operational-state={state}: set albandrieu.com/operational-state: active in "
-            f"apps/{service_id}/catalog-info.yaml once deployed, regenerate, redeploy Gatus"
-            if state != "active" else "no Gatus endpoint with this nabla_service_id"
-        )
-        return {"state": "fail", "reason": hint}
+        if state in {"planned", "disabled", "retired"}:
+            return {"state": "unknown", "verdict": "NOT_RUN",
+                    "reason": f"operational-state={state}"}
+        return {"state": "fail", "verdict": "FAIL",
+                "reason": "active service has no Gatus endpoint"}
     key = _gatus_key(endpoint)
     status, body = _get(f"{gatus_url}/api/v1/endpoints/{urllib.parse.quote(key)}/statuses?page=1&pageSize=1")
     if status != 200:
-        return {"state": "fail", "key": key, "reason": f"Gatus API status {status}"}
+        return {"state": "unknown", "key": key,
+                "verdict": "DENIED" if status in {401, 403} else "UNVERIFIED",
+                "reason": "Gatus API denied" if status in {401, 403}
+                else "Gatus API not observed"}
     try:
-        results = json.loads(body).get("results") or []
-    except ValueError:
-        return {"state": "fail", "key": key, "reason": "invalid Gatus API payload"}
-    if not results:
-        return {"state": "unknown", "key": key, "reason": "no Gatus result yet"}
-    latest = results[-1]
-    return {"state": "ok" if latest.get("success") is True else "fail", "key": key,
-            "timestamp": latest.get("timestamp")}
-
+        payload = json.loads(body)
+        results = payload.get("results") if isinstance(payload, dict) else None
+    except (ValueError, UnicodeError):
+        results = None
+    state, reason = interpret_monitor_result(results, datetime.now(timezone.utc))
+    verdict = probe_verdict(state, reason)
+    if verdict == "PASS":
+        return {"state": "ok", "key": key, "verdict": verdict}
+    if verdict == "FAIL":
+        return {"state": "fail", "key": key, "verdict": verdict,
+                "reason": reason}
+    return {"state": "unknown", "key": key, "verdict": verdict,
+            "reason": reason}
 
 def _prom_query(prometheus_url: str, expression: str) -> list[dict[str, Any]] | None:
     status, body = _get(f"{prometheus_url}/api/v1/query?query={urllib.parse.quote(expression)}")
@@ -186,6 +203,11 @@ def main() -> int:
         if service is None:
             report.append({"service": service_id, "state": "fail", "reason": "unknown service id"})
             continue
+        operational = _operational_state(service_id)
+        if operational in {"planned", "disabled", "retired"}:
+            report.append({"service": service_id, "state": "not_applicable",
+                           "reason": f"operational-state={operational}"})
+            continue
         row = {
             "service": service_id,
             "direct": check_direct(service),
@@ -201,15 +223,15 @@ def main() -> int:
     else:
         for row in report:
             if "direct" not in row:
-                print(f"{row['service']:18} FAIL  {row['reason']}")
+                print(f"{row['service']:18} {row['state'].upper():7}  {row['reason']}")
                 continue
             print(f"{row['service']:18} {row['state'].upper():7} direct={row['direct']['state']}"
                   f" gatus={row['gatus']['state']} prometheus={row['prometheus']['state']}")
             if row["gatus"].get("reason"):
                 print(f"{'':18} gatus: {row['gatus']['reason']}")
-        failed = sum(row["state"] != "ok" for row in report)
+        failed = sum(row["state"] not in {"ok", "not_applicable"} for row in report)
         print(f"verify_summary services={len(report)} not_ok={failed} mutations=0")
-    return 0 if all(row["state"] == "ok" for row in report) else 1
+    return 0 if all(row["state"] in {"ok", "not_applicable"} for row in report) else 1
 
 
 if __name__ == "__main__":
