@@ -74,10 +74,24 @@ api() { # METHOD PATH [JSON]; the JSON goes through stdin, the token through a h
       "${data[@]}" "${INFLUX_HOST}$2"
 }
 
+# InfluxDB 2.9 answers 404, not an empty list, for a bucket or legacy user that does not exist
+# yet (first --apply, 29/11): 404 prints {}, any other error still fails.
+lookup() { # PATH; prints the JSON answer
+  local out code
+  out="$(curl -sS --connect-timeout 3 --max-time 10 -w '\n%{http_code}' \
+    --header @<(secrets_curl_headers Authorization "Token ${INFLUXDB_ADMIN_TOKEN}") "${INFLUX_HOST}$1")"
+  code="${out##*$'\n'}"
+  case "${code}" in
+    200) printf '%s' "${out%$'\n'*}" ;;
+    404) printf '{}' ;;
+    *) fail "InfluxDB GET ${1%%\?*} failed (HTTP ${code})" ;;
+  esac
+}
+
 org_id="$(api GET "/api/v2/orgs?org=${INFLUX_ORG}" | jq -r '.orgs[0].id // empty')"
 [[ -n "${org_id}" ]] || fail "the admin token cannot resolve organization ${INFLUX_ORG}"
 
-bucket_id="$(api GET "/api/v2/buckets?orgID=${org_id}&name=${BUCKET}" | jq -r '.buckets[0].id // empty')"
+bucket_id="$(lookup "/api/v2/buckets?orgID=${org_id}&name=${BUCKET}" | jq -r '.buckets[0].id // empty')"
 if [[ -z "${bucket_id}" ]]; then
   bucket_id="$(api POST /api/v2/buckets "$(jq -nc --arg o "${org_id}" --arg n "${BUCKET}" --argjson s "${RETENTION_SECONDS}" \
     '{orgID: $o, name: $n, retentionRules: [{type: "expire", everySeconds: $s}]}')" | jq -er '.id')"
@@ -91,7 +105,7 @@ if [[ "$(api GET "/api/v2/dbrps?orgID=${org_id}&db=${BUCKET}" | jq '.content | l
 fi
 
 # Filter on the username here too: another legacy user must never get this password.
-auth_id="$(api GET "/private/legacy/authorizations?orgID=${org_id}&token=${USERNAME}" |
+auth_id="$(lookup "/private/legacy/authorizations?orgID=${org_id}&token=${USERNAME}" |
   jq -r --arg u "${USERNAME}" '[.authorizations[]? | select(.token == $u)][0].id // empty')"
 if [[ -z "${auth_id}" ]]; then
   auth_id="$(api POST /private/legacy/authorizations "$(jq -nc --arg o "${org_id}" --arg b "${bucket_id}" --arg u "${USERNAME}" '{
