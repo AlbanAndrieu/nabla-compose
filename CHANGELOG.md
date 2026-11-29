@@ -1,3 +1,10 @@
+## [0.130.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.130.0...0.130.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **freshrss:** renvoyer tout le bloc de valeurs de l'App avec TRUSTED_PROXY ([#467](https://github.com/AlbanAndrieu/nabla-compose/issues/467)) ([4bdd725](https://github.com/AlbanAndrieu/nabla-compose/commit/4bdd72546ab39b7bfea0661a9d9bc46bc99cba28))
+
 # [0.130.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.129.0...0.130.0) (2026-11-29)
 
 
