@@ -1,25 +1,53 @@
 #!/usr/bin/env bash
 # FreshRSS existing TrueNAS App: read-only preflight or explicit, isolated account bootstrap.
+# Modes: --check (read-only), --trusted-proxy (Cloudflare tunnel CSRF), --enable-api,
+# --apply (create securitypublic/securityagent and import the pinned OPML), --import-opml.
 set -euo pipefail
 set +x
 
 MODE="${1:---check}"
-CONTAINER="${FRESHRSS_CONTAINER:-freshrss}"
+# TrueNAS Apps name containers ix-<app>-<service>-<n>.
+CONTAINER="${FRESHRSS_CONTAINER:-ix-freshrss-fresh_rss-1}"
+APP_NAME="${FRESHRSS_APP:-freshrss}"
+# cloudflared reaches the published port through the TrueNAS Docker bridges (10.200.x).
+TRUSTED_PROXY_CIDR="${FRESHRSS_TRUSTED_PROXY:-10.200.0.0/16}"
 CLI_USER="${FRESHRSS_CLI_USER:-www-data}"
 ROOT="${FRESHRSS_REPO_ROOT:-/mnt/cpool/compose/nabla-compose}"
-SECRETS="${FRESHRSS_SECRET_ROOT:-/mnt/cpool/secrets/runtime/freshrss}"
+SECRETS="${FRESHRSS_SECRET_FILE:-/mnt/cpool/secrets/runtime/freshrss/.env.secrets}"
 OPML="${ROOT}/apps/nabla-site-alban/data/security/security-feeds.opml"
 SUBMODULE="apps/nabla-site-alban"
 
 # shellcheck source=../lib/common.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/common.sh"
 case "${MODE}" in
-  --check|--apply|--import-opml|--enable-api) ;;
-  *) fail "usage: bash scripts/truenas/freshrss-ops.sh [--check|--apply|--import-opml|--enable-api]" ;;
+  --check|--apply|--import-opml|--enable-api|--trusted-proxy) ;;
+  *) fail "usage: bash scripts/truenas/freshrss-ops.sh [--check|--apply|--import-opml|--enable-api|--trusted-proxy]" ;;
 esac
+if [[ "${MODE}" == --trusted-proxy ]]; then
+  [[ "${EUID}" == 0 ]] || fail "trusted-proxy must be run as root on TrueNAS"
+  [[ "${FRESHRSS_APPROVE_APPLY:-}" == YES ]] || fail "explicit approval required: FRESHRSS_APPROVE_APPLY=YES"
+  [[ "${TRUSTED_PROXY_CIDR}" =~ ^[0-9./\ ]{7,120}$ ]] || fail "invalid FRESHRSS_TRUSTED_PROXY"
+  command -v midclt >/dev/null || fail "midclt required"
+  # The App config holds DB/admin passwords: parse it in-process, never print it.
+  python3 - "${APP_NAME}" "${TRUSTED_PROXY_CIDR}" <<'PY'
+import json, subprocess, sys
+app, cidr = sys.argv[1], sys.argv[2]
+config = json.loads(subprocess.run(["midclt", "call", "app.config", app], check=True, capture_output=True, text=True).stdout)
+envs = [e for e in config["fresh_rss"].get("additional_envs", []) if e.get("name") != "TRUSTED_PROXY"]
+current = next((e.get("value") for e in config["fresh_rss"].get("additional_envs", []) if e.get("name") == "TRUSTED_PROXY"), None)
+if current == cidr:
+    print(f"OK: TRUSTED_PROXY already {cidr}; no redeploy")
+    raise SystemExit(0)
+values = {"values": {"fresh_rss": {"additional_envs": [*envs, {"name": "TRUSTED_PROXY", "value": cidr}]}}}
+subprocess.run(["midclt", "call", "-j", "app.update", app, json.dumps(values)], check=True, stdout=subprocess.DEVNULL)
+print(f"OK: TRUSTED_PROXY={cidr} applied; App {app} redeployed by the middleware")
+PY
+  exit 0
+fi
 command -v docker >/dev/null || fail "docker required"
 [[ "${CONTAINER}" =~ ^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,80}$ ]] || fail "invalid container name"
 [[ "${CLI_USER}" == www-data || "${CLI_USER}" == apache ]] || fail "CLI user must be www-data or apache"
+verify_pinned_opml() {
 # Verify the exact submodule commit pinned by the superproject; never fetch latest master.
 command -v git >/dev/null || fail "git required to verify pinned OPML"
 [[ -z "${FRESHRSS_OPML:-}" || "${FRESHRSS_OPML}" == "${OPML}" ]] || fail "OPML override outside pinned submodule refused"
@@ -40,6 +68,8 @@ if not urls or len(urls) != len(set(urls)): raise SystemExit("Empty or duplicate
 if any(urlsplit(url).scheme != "https" or urlsplit(url).username or urlsplit(url).password for url in urls): raise SystemExit("Unsafe feed URL")
 print(f"OK: pinned OPML with {len(urls)} sources")
 PY
+}
+[[ "${MODE}" == --enable-api ]] || verify_pinned_opml
 docker inspect "${CONTAINER}" >/dev/null 2>&1 ||
   fail "FreshRSS container not found; inspect midclt app.query and choose FRESHRSS_CONTAINER explicitly"
 image="$(docker inspect -f '{{.Config.Image}}' "${CONTAINER}")"
@@ -65,18 +95,8 @@ fi
 [[ "${EUID}" == 0 ]] || fail "apply must be run as root on TrueNAS"
 [[ "${FRESHRSS_APPROVE_APPLY:-}" == YES ]] ||
   fail "explicit approval required: FRESHRSS_APPROVE_APPLY=YES"
-# Account bootstrap also imports feeds; block all import-capable modes when
-# the unfiltered Site Alban OPML cannot satisfy the GReader ten-feed contract.
-if [[ "${MODE}" == --apply || "${MODE}" == --import-opml ]]; then
-  opml_count="$(python3 - "${OPML}" <<'PY'
-import sys
-from xml.etree import ElementTree
-print(sum(bool(node.get("xmlUrl")) for node in ElementTree.parse(sys.argv[1]).iter("outline")))
-PY
-  )"
-  [[ "${opml_count}" == 10 ]] ||
-    fail "blocked: pinned OPML contains ${opml_count} feeds, but public GReader contract requires exactly 10"
-fi
+# The site allowlist is generated from the same canonical OPML (78 feeds since
+# nabla-site-alban#221), so the former ten-feed GReader contract no longer applies.
 # Global API enablement is an independent and explicitly approved operation.
 if [[ "${MODE}" == --enable-api ]]; then
   [[ "${FRESHRSS_ENABLE_GLOBAL_API:-}" == YES ]] ||
@@ -89,11 +109,20 @@ fi
 # process observers remains possible. For stronger isolation create passwords in UI.
 check_secret() {
   local file="$1" permission owner
-  [[ -f "${file}" && ! -L "${file}" && -s "${file}" ]] || fail "secret file missing: ${file}"
+  [[ -f "${file}" && ! -L "${file}" && -s "${file}" ]] ||
+    fail "secret file missing: ${file} (materialize_runtime.py --app freshrss --install --ssh truenas)"
   permission="$(stat -c %a "${file}")"
   owner="$(stat -c %u:%g "${file}")"
   [[ "${permission}" == 600 && "${owner}" == 0:0 ]] ||
     fail "secret must be root:root 0600: ${file}"
+}
+# Read one KEY=value line without sourcing the file (no shell evaluation of secrets).
+secret_value() {
+  local key="$1" line
+  line="$(grep -m1 -E "^${key}=" "${SECRETS}" || true)"
+  line="${line#*=}"
+  line="${line%\"}"; line="${line#\"}"
+  printf '%s' "${line}"
 }
 
 import_one() {
@@ -127,15 +156,13 @@ for user in securitypublic securityagent; do
     info "existing account ${user}: skip create and skip credential changes"
     continue
   fi
-  login_file="${SECRETS}/${user}.login-password"
-  api_file="${SECRETS}/${user}.api-password"
-  check_secret "${login_file}"
-  check_secret "${api_file}"
+  check_secret "${SECRETS}"
+  upper="${user^^}"
   # FreshRSS official CLI supports --no-default-feeds and --api-password.
   # Secrets are never echoed, but native CLI argv is visible to privileged
   # process observers for the short duration of docker exec.
-  login_pass="$(<"${login_file}")"
-  api_pass="$(<"${api_file}")"
+  login_pass="$(secret_value "FRESHRSS_${upper}_LOGIN_PASSWORD")"
+  api_pass="$(secret_value "FRESHRSS_${upper}_API_PASSWORD")"
   [[ "${#login_pass}" -ge 24 && "${#api_pass}" -ge 24 ]] ||
     fail "password lengths must be >=24 characters"
   docker exec --user "${CLI_USER}" "${CONTAINER}" cli/create-user.php \
