@@ -83,37 +83,40 @@ def test_bootstrap_treats_a_missing_bucket_or_user_as_absent() -> None:
     assert "404) printf '{}'" in script
 
 
-def _run_abuse_list(tmp_path, secret_line: str) -> dict:
+def _run_abuse_lists(tmp_path, secret_line: str) -> dict:
     import json
     import re
     import subprocess
 
     script = (ROOT / "apps/ntopng/entrypoint.sh").read_text(encoding="utf-8")
-    func = re.search(r"^abuse_list\(\) \{.*?^\}\n", script, re.S | re.M).group(0)
-    func = func.replace("/usr/share/ntopng/httpdocs/misc/lists/custom", str(tmp_path))
-    func = func.replace('chown root:ntop "${list}"', ":")
+    block = re.search(r"^abuse_key=.*?^unset abuse_key\n", script, re.S | re.M).group(0)
+    block = block.replace("/usr/share/ntopng/httpdocs/misc/lists/custom", str(tmp_path))
+    block = block.replace('chown root:ntop "${list}"', ":")
     secrets = tmp_path / "secrets"
     secrets.write_text(secret_line + "\n", encoding="utf-8")
-    subprocess.run(
-        ["sh", "-c", f'set -eu; secret_file="{secrets}"\n{func}abuse_list "Abuse.ch URLhaus" urlhaus NTOPNG_URLHAUS_HOSTFILE_URL'],
-        check=True,
-    )
-    listing = tmp_path / "urlhaus.list"
-    assert listing.stat().st_mode & 0o007 == 0  # the URL holds the Auth-Key
-    return json.loads(listing.read_text(encoding="utf-8"))
+    subprocess.run(["sh", "-c", f'set -eu; secret_file="{secrets}"\n{block}'], check=True)
+    lists = {}
+    for name in ("urlhaus", "threatfox"):
+        listing = tmp_path / f"{name}.list"
+        assert listing.stat().st_mode & 0o007 == 0  # the URL holds the Auth-Key
+        lists[name] = json.loads(listing.read_text(encoding="utf-8"))
+    return lists
 
 
-def test_abuse_list_uses_the_keyed_url(tmp_path) -> None:
-    url = "https://urlhaus-api.abuse.ch/v2/files/exports/KEY123/hostfile.txt"
-    got = _run_abuse_list(tmp_path, f"NTOPNG_URLHAUS_HOSTFILE_URL='{url}'")
-    assert got == {
-        "name": "Abuse.ch URLhaus", "format": "hosts", "enabled": True,
-        "update_interval": 86400, "url": url, "category": "malware",
+def test_abuse_lists_use_the_keyed_export_urls(tmp_path) -> None:
+    key = "k" * 20  # built at run time: not a credential
+    got = _run_abuse_lists(tmp_path, f"NTOPNG_ABUSECH_AUTH_KEY='{key}'")
+    assert got["urlhaus"] == {
+        "name": "Abuse.ch URLhaus", "format": "hosts", "enabled": True, "update_interval": 86400,
+        "url": f"https://urlhaus-api.abuse.ch/v2/files/exports/{key}/hostfile.txt",
+        "category": "malware",
     }
+    assert got["threatfox"]["name"] == "ThreatFox"
+    assert got["threatfox"]["url"] == f"https://threatfox-api.abuse.ch/v2/files/exports/{key}/hostfile.txt"
 
 
-def test_abuse_list_disables_the_list_without_a_safe_url(tmp_path) -> None:
-    for line in ("OTHER=1", 'NTOPNG_URLHAUS_HOSTFILE_URL=https://evil.example/x","enabled":true'):
-        got = _run_abuse_list(tmp_path, line)
-        assert got["enabled"] is False
-        assert got["url"] == "https://urlhaus.abuse.ch/"
+def test_abuse_lists_are_disabled_without_a_safe_key(tmp_path) -> None:
+    for line in ("OTHER=1", 'NTOPNG_ABUSECH_AUTH_KEY=abc","enabled":true,"x":"0123456789'):
+        got = _run_abuse_lists(tmp_path, line)
+        assert got["urlhaus"]["enabled"] is False
+        assert got["threatfox"]["url"] == "https://threatfox.abuse.ch/"

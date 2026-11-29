@@ -64,14 +64,12 @@ sudo INFLUXDB_ADMIN_TOKEN=... bash scripts/truenas/bootstrap-ntopng-influxdb.sh 
 
 Since 21/10/2026 abuse.ch serves the URLhaus and ThreatFox host files only with
 an Auth-Key in the URL path; the builtin URLs answer `410 Gone`. The entrypoint
-replaces both builtin lists with custom lists of the same name:
+replaces both builtin lists with custom lists of the same name pointing at
+`https://{urlhaus,threatfox}-api.abuse.ch/v2/files/exports/<key>/hostfile.txt`.
 
-- `NTOPNG_URLHAUS_HOSTFILE_URL` and `NTOPNG_THREATFOX_HOSTFILE_URL` in
-  `nabla/prod/ntopng`: the "host file (domains only)" URLs copied from the
-  API pages of urlhaus.abuse.ch and threatfox.abuse.ch once signed in at
-  <https://auth.abuse.ch/>. They hold the key, so they are secrets.
-- Missing or not a plain `https://*.abuse.ch/` URL: the list is disabled, no
-  more daily 410 errors.
+- `NTOPNG_ABUSECH_AUTH_KEY` in `nabla/prod/ntopng`: the free Auth-Key from
+  <https://auth.abuse.ch/> (one key for both services).
+- Missing or not alphanumeric: both lists are disabled, no more daily 410.
 
 Then materialize ntopng and redeploy the App.
 
