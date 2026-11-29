@@ -41,9 +41,14 @@ def catalog_apps(path: Path) -> dict[str, dict[str, str]]:
     for entry in raw.get("entities", []):
         metadata = entry.get("metadata") or {}
         runtime = (entry.get("x-nabla") or {}).get("runtime") or {}
-        if runtime.get("provider") != "truenas-app":
+        if runtime.get("provider") == "truenas-app":
+            app_id = runtime.get("appId") or metadata.get("name")
+        elif entry.get("kind") == "Component" and not runtime:
+            # Native TrueNAS catalog Apps may use their exact Backstage name.
+            # This is catalog intent, not proof an App is installed.
+            app_id = metadata.get("name")
+        else:
             continue
-        app_id = runtime.get("appId") or metadata.get("name")
         if not isinstance(app_id, str) or not app_id:
             continue
         if app_id in mapped:
