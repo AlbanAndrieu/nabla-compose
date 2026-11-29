@@ -8,5 +8,7 @@ inputs = {
   nexus_password = get_env("NEXUS_PASSWORD", "")
   # Applied 27/11/2026 (N1-N3): dropping a format destroys its repositories.
   # An exported TF_VAR_enabled_formats still wins: Terragrunt never overrides an existing TF_VAR_*.
-  enabled_formats = ["apt", "npm", "pypi"]
+  # N4 (29/11): docker added; the DockerToken realm is required for anonymous pulls.
+  enabled_formats = ["apt", "npm", "pypi", "docker"]
+  manage_realms   = true
 }
