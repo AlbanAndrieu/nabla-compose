@@ -48,12 +48,15 @@ python3 scripts/truenas/kill-switch.py check
 # Arm (owner only, on the workstation over the YubiKey SSH session):
 python3 scripts/truenas/kill-switch.py arm --apply
 
-# Disarm (PIN + touch when prompted; run it in a terminal, not through an agent dialog):
+# Disarm (PIN + touch when prompted):
 python3 scripts/truenas/kill-switch.py disarm --apply
 
 # Validate the YubiKey gate alone, executing nothing else:
 python3 scripts/truenas/kill-switch.py unlock-test
 ```
+
+Run these from the nabla-compose checkout with its virtualenv (direnv activates it,
+otherwise call `.venv/bin/python`): the system `python3` has no PyYAML.
 
 `check` executes nothing. `arm --apply --acknowledge …` and `disarm --apply` **do run
 live host commands** (the dispatch has been wired since #472); only `check` and
@@ -72,9 +75,15 @@ live host commands** (the dispatch has been wired since #472); only `check` and
    ```bash
    python3 scripts/truenas/kill-switch.py unlock-test
    ```
-   A handle whose key is not plugged is skipped, but the key may blink once for it:
-   touch only when the plugged key asks. A software key is refused at enrolment.
-   Two keys = a lost key never bricks recovery.
+   A handle whose key is not plugged is skipped (`agent refused operation` is the
+   expected message), but the plugged key may blink once for it: touch only when the
+   key asks for the PIN. `ssh-keygen` signs through the ssh-agent when one is running,
+   so the PIN prompt can be the agent's dialog (see the SSH FIDO2 runbook pitfalls);
+   `env -u SSH_AUTH_SOCK python3 …` forces a terminal prompt instead (untested).
+   A software key is refused at enrolment. Two keys = a lost key never bricks recovery.
+
+   Tested on 2026-11-29 with each real key alone: signature accepted, and PIN + touch
+   were requested (owner-observed). `arm`/`disarm --apply` have not been run.
 2. **Review the wired dispatch** per host after reading `check`: `midclt
    app.stop/app.start` for TrueNAS apps, `docker` for the Doco-CD stacks
    (cloudflared, vaultwarden) and the GPU apps on the workstation, and

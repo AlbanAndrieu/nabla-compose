@@ -89,9 +89,11 @@ unlock:
   method: ssh-sk-signature
   namespace: nabla-killswitch
   # Private key handles, tried in order; the .pub next to each is what gets enrolled.
+  # The key usually plugged into the workstation (secondary) goes first so a panic
+  # does not start with a failed attempt on an absent key.
   key_files:
-    - ~/.ssh/id_ed25519_sk_principale
     - ~/.ssh/id_ed25519_sk
+    - ~/.ssh/id_ed25519_sk_principale
   # Workstation-local: the YubiKey and the disarm process run on the operator
   # workstation, not on TrueNAS, so these files live here. ~ expands to the operator
   # home. Create with `kill-switch.py enroll --write` (public keys only).
