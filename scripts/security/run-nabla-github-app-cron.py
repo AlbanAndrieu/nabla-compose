@@ -11,12 +11,14 @@ import argparse
 import os
 from pathlib import Path
 import sys
+import subprocess
 
 APP = Path("/mnt/cpool/secrets/runtime/nabla-github-app")
 ENV = APP / ".env.secrets"
 CONFIG = APP / "github-app.json"
 PEM = APP / "github-app-private-key.pem"
 POLL = Path("/mnt/cpool/compose/nabla-compose/scripts/security/poll-defectdojo-gh-artifacts.py")
+REFRESH = Path("/mnt/cpool/compose/nabla-compose/scripts/security/refresh-ctem-private-evidence.py")
 
 
 def verify_private(path: Path, *, directory: bool = False) -> None:
@@ -68,17 +70,29 @@ def main() -> int:
         return 0
     refs = references()
     checkout = POLL.parents[2]
-    if checkout.is_symlink() or not POLL.is_file():
+    if checkout.is_symlink() or not POLL.is_file() or REFRESH.is_symlink() or not REFRESH.is_file():
         raise ValueError("canonical TrueNAS collector missing")
     import github_app_auth
     for repo in sorted(github_app_auth.ALLOWED_REPOSITORIES):
         github_app_auth.configuration(repo)
     child_env = os.environ.copy()
     child_env["DEFECTDOJO_FASTAPI_PULL_APPROVED"] = refs["DEFECTDOJO_FASTAPI_PULL_APPROVED"]
-    os.execvpe(
-        sys.executable, [sys.executable, str(POLL), "--source", "all", "--pull"], child_env
-    )
-    return 0
+    # Keep the existing collector unchanged, then render a read-only private
+    # coverage view even when collection failed. A stale run never hides failure.
+    try:
+        polled = subprocess.run(
+            [sys.executable, str(POLL), "--source", "all", "--pull"],
+            env=child_env, check=False, timeout=900
+        )
+        refreshed = subprocess.run(
+            [sys.executable, str(REFRESH), "--run"],
+            env=child_env, check=False, timeout=900
+        )
+    except subprocess.TimeoutExpired:
+        raise ValueError("CTEM cron operation timed out") from None
+    if polled.returncode != 0:
+        return polled.returncode
+    return refreshed.returncode
 
 
 if __name__ == "__main__":
