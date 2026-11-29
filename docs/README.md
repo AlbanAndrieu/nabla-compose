@@ -6,7 +6,7 @@ Lisez **uniquement le document correspondant à la tâche** : ne préchargez pas
 | --- | --- |
 | Quel travail prioriser ? | [Portefeuille H01–H21](roadmap-portfolio.md) |
 | Quel est le prochain gate ? | [Plan actif](roadmap.md) |
-| Comment diagnostiquer ou intervenir ? | [Index des runbooks](runbooks/README.md) |
+| Comment diagnostiquer ou intervenir ? | [Index des runbooks](runbooks/README.md) · [Diagnostics Cloudflare/Sentry](cloudflare-sentry-platform-diagnostics.md) |
 | Quelles règles pour l'agent ? | [AGENTS.md](../AGENTS.md), puis [playbook à la demande](agent-execution-playbook.md) |
 | Quelle architecture ? | [Topologie](homelab-network-topology.md), [DNS/ingress](dns-ingress-ownership.md), [Talos/TrueNAS](truenas-talos-bootstrap.md), [architecture de sécurité](security-tooling-control-architecture.md) |
 | Quel contrat de catalogue ? | [Normalisation V2](service-catalog-v2-normalization.md), [consommateurs](service-catalog-consumers.md) |
