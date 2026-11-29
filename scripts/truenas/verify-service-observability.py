@@ -50,9 +50,16 @@ JOB_ALIASES = {"dependency-track": "dependency_track", "fastapi-sample": "fastap
 TIMEOUT = 6.0
 
 
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    """Treat an authentication/edge redirect as an observation, not success."""
+
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        return None
+
+
 def _get(url: str, timeout: float = TIMEOUT) -> tuple[int | None, bytes]:
     request = urllib.request.Request(url, headers={"User-Agent": "nabla-verify/1"})
-    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}), NoRedirect())
     try:
         with opener.open(request, timeout=timeout) as response:
             return response.status, response.read(2_000_000)
@@ -112,8 +119,14 @@ def check_direct(service: dict[str, Any]) -> dict[str, Any]:
     kind = monitoring.get("type")
     if kind == "http" and monitoring.get("target"):
         status, _ = _get(str(monitoring["target"]))
-        ok = status is not None and 200 <= status < 400
-        return {"state": "ok" if ok else "fail", "kind": "http", "target": monitoring["target"], "status": status}
+        if status in {401, 403}:
+            state, verdict = "unknown", "DENIED"
+        elif status is None or 300 <= status < 400:
+            state, verdict = "unknown", "UNVERIFIED"
+        else:
+            state, verdict = ("ok", "PASS") if 200 <= status < 300 else ("fail", "FAIL")
+        return {"state": state, "verdict": verdict, "kind": "http",
+                "target": monitoring["target"], "status": status}
     if kind == "port" and monitoring.get("host") and monitoring.get("port"):
         try:
             with socket.create_connection((str(monitoring["host"]), int(monitoring["port"])), timeout=TIMEOUT):
