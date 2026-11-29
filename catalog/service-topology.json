@@ -178,6 +178,22 @@
       }
     },
     {
+      "id": "apprise",
+      "name": "Apprise API",
+      "kind": "notification-gateway",
+      "category": "observability",
+      "sourcePath": "apps/apprise/compose.yml",
+      "status": "planned",
+      "runtime": {
+        "provider": "truenas-app",
+        "appId": "apprise",
+        "containerService": "apprise",
+        "networks": [
+          "intranet"
+        ]
+      }
+    },
+    {
       "id": "autokuma",
       "name": "AutoKuma",
       "kind": "monitoring-controller",
@@ -3648,6 +3664,16 @@
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
       "evidence": [
         "apps/apisix/compose.yml:apisix.x-nabla.runtime.containerService"
+      ]
+    },
+    {
+      "source": "apprise",
+      "target": "docker",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
+      "evidence": [
+        "apps/apprise/compose.yml:apprise.x-nabla.runtime.containerService"
       ]
     },
     {
