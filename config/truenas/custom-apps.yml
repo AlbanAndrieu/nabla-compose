@@ -14,6 +14,11 @@ apps:
       - apps/akvorado/compose.yml
     state: stopped
     note: disabled by the owner on 2026-11-27, no flow exporter since pfSense left on 2026-11-18
+  - name: apprise
+    include:
+      - apps/apprise/compose.yml
+    state: stopped
+    note: private opt-in notification API, keep stopped until LAN ingress and authorization reviewed
   - name: autokuma
     include:
       - apps/autokuma/compose.yml
