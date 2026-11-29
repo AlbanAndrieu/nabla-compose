@@ -2,6 +2,8 @@
 
 > **Une seule source de backlog** : [portefeuille H01–H21](roadmap-portfolio.md). Cette page ne répète pas les 21 fiches : elle donne la prochaine action et la preuve de clôture. Les instructions sont dans [l'index des runbooks](runbooks/README.md), les décisions dans les ADR, les observations datées dans [le journal du 28/11](runbooks/2026-11-28-roadmap-loop-state.md) et les incidents dans `docs/incidents/`. Aucun statut live n'est déduit du contenu Git.
 
+**Dagger demeure un POC expérimental**, distinct de la quality gate canonique `mise run agent-pre-push`. Les commandes, décisions et comparaisons de parité restent dans [l'archive technique du 24/10](archive/roadmap-through-2026-10-24.md) ; l'exécution conditionnelle est documentée dans le skill `local-first-quality`. Aucun résultat Dagger ne vaut preuve de réception ni autorisation de déploiement.
+
 ## Règles d'acceptation
 
 `CODED` = versionné ; `TESTED` = tests associés à un SHA ; `DEPLOYED` = installation prouvée ; `ACCEPTED` = recette runtime indépendante, datée et réussie. `PARTIAL` et `NOT_VERIFIED` ne sont pas des succès. `DENIED`, `NOT_RUN`, `UNVERIFIED` ne prouvent jamais `DOWN`.
