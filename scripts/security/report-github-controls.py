@@ -68,7 +68,7 @@ def github_app_fetcher():
         if repo not in tokens:
             try:
                 tokens[repo] = installation_token(repo)
-            except Exception as exc:
+            except Exception:
                 raise ValueError("GitHub App metadata unavailable") from None
         return github_get(url, token=tokens[repo])
 
