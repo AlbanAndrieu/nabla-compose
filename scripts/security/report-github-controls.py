@@ -9,8 +9,9 @@ from html import escape
 import json
 import os
 from pathlib import Path
+import re
 from urllib.error import HTTPError, URLError
-from urllib.request import Request, urlopen
+from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHandler
 
 # Exact repository/workflow allowlist. Never accept user-supplied URLs.
 CONTROLS = (
@@ -31,15 +32,23 @@ PRIVATE = ("defectdojo-import", "dependency-track", "plumber", "prowler",
 TRUSTED_EVENTS = {"schedule", "push", "workflow_dispatch", "repository_dispatch"}
 
 
-def github_get(url):
+class NoRedirect(HTTPRedirectHandler):
+    """Never forward installation tokens to a redirected host."""
+
+    def redirect_request(self, request, fp, code, msg, headers, newurl):
+        return None
+
+
+def github_get(url, *, token=None):
     if not url.startswith("https://api.github.com/repos/AlbanAndrieu/"):
         raise ValueError("URL not allowlisted")
     headers = {"Accept": "application/vnd.github+json",
                "X-GitHub-Api-Version": "2022-11-28"}
-    token = os.environ.get("GITHUB_TOKEN", "")
-    if token:
-        headers["Authorization"] = "Bearer " + token
-    with urlopen(Request(url, headers=headers), timeout=12) as result:
+    credential = os.environ.get("GITHUB_TOKEN", "") if token is None else token
+    if credential:
+        headers["Authorization"] = "Bearer " + credential
+    opener = build_opener(ProxyHandler({}), NoRedirect())
+    with opener.open(Request(url, headers=headers), timeout=12) as result:
         body = result.read(1_000_001)
     if len(body) > 1_000_000:
         raise ValueError("oversized response")
@@ -47,6 +56,31 @@ def github_get(url):
     if not isinstance(payload, dict):
         raise ValueError("malformed response")
     return payload
+
+
+def github_app_fetcher():
+    """Read Actions metadata with one short-lived token per allowlisted repo."""
+    from github_app_auth import installation_token
+
+    tokens = {}
+    pattern = re.compile(
+        r"https://api[.]github[.]com/repos/AlbanAndrieu/"
+        r"(nabla-compose|nabla-site-alban|nabla-site-bababou|fastapi-sample)/actions/"
+    )
+
+    def fetch(url):
+        match = pattern.match(url)
+        if match is None:
+            raise ValueError("GitHub App API scope denied")
+        repo = "AlbanAndrieu/" + match.group(1)
+        if repo not in tokens:
+            try:
+                tokens[repo] = installation_token(repo)
+            except Exception:
+                raise ValueError("GitHub App metadata unavailable") from None
+        return github_get(url, token=tokens[repo])
+
+    return fetch
 
 
 def classify(run):
@@ -111,7 +145,7 @@ def build_report(fetch, now):
                 row["artifact"] = "UNVERIFIED"
         rows.append(row)
     for identity in PRIVATE:
-        rows.append({"id": identity, "category": "PRIVATE",
+        rows.append({"id": identity, "category": ("SERVICE" if identity == "plumber" else "PRIVATE"),
                      "execution": "UNVERIFIED", "freshness": "UNVERIFIED",
                      "artifact": "NOT_APPLICABLE", "defectdojo_import": "NOT_VERIFIED",
                      "scan_validated": False, "findings": None,
@@ -152,6 +186,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--fetch", action="store_true")
+    parser.add_argument("--fetch-app", action="store_true",
+                        help="TrueNAS root GitHub App, actions:read per repository")
     parser.add_argument("--output-dir", type=Path,
                         default=Path("security-evidence-output"))
     args = parser.parse_args()
@@ -160,9 +196,10 @@ def main():
     if args.check:
         print("SECURITY_EVIDENCE_CONFIG_VALID")
         return 0
-    if not args.fetch:
-        parser.error("use --check or --fetch")
-    report = build_report(github_get, datetime.now(timezone.utc))
+    if args.fetch == args.fetch_app:
+        parser.error("select exactly one of --fetch or --fetch-app")
+    fetcher = github_app_fetcher() if args.fetch_app else github_get
+    report = build_report(fetcher, datetime.now(timezone.utc))
     if args.output_dir.is_symlink():
         raise SystemExit("refuse symlink output directory")
     args.output_dir.mkdir(parents=True, exist_ok=True, mode=0o700)

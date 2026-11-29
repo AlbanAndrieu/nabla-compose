@@ -13,7 +13,7 @@
 | Ordre | Chantier | Prochaine preuve / condition de clôture | Référence |
 | --- | --- | --- | --- |
 | 1 · P0 | **H17 — Backstage/catalogue V2** | Même `catalogRevision` et `entityRef` entre Compose, Sample TrueNAS et site Alban ; `sentry-edge` associé à une seule App ; suppression V1 après audit des lecteurs et rollback | [Recette H17](runbooks/h17-catalog-runtime-acceptance.md) |
-| 2 · P0 | **H13 — CTEM / Dependency-Track** | Import d'un SBOM CycloneDX de test, sonde, métriques et refus anonyme ; Amass LAN/externe autorisé, revue avant DefectDojo ; ne pas exposer en WAN | [CTEM](runbooks/ctem-external-exposure.md) · [Dependency-Track](runbooks/ctem-dependency-track-acceptance.md) |
+| 2 · P0 | **H13 — CTEM / Dependency-Track** | Import d'un SBOM CycloneDX de test, sonde, métriques et refus anonyme ; Amass LAN/externe autorisé, revue avant DefectDojo ; ne pas exposer en WAN | [CTEM](runbooks/ctem-external-exposure.md) · [Dependency-Track](runbooks/ctem-dependency-track-acceptance.md) · [Preuves privées GitHub/TrueNAS](security/ctem-private-dashboard.md) |
 | 3 · P0 | **H05 — observabilité et qualité de preuve** | Vérifier les règles Gatus/Prometheus, fraîcheur et provenance, distinguer cibles `planned` de pannes avérées | [Triage](runbooks/homelab-runtime-acceptance.md) |
 | parallèle · P1 | **H18 — EnOcean/Somfy** | Inventaire USB/passerelle et pilote lecture seule ; pas d'achat/réappairage avant compatibilité | [Étude](roadmap-homeassistant-integrations.md) |
 | conditionnel | **H03/H04** | Secrets strictement nécessaires et vérification HTTPS/DNS/Access/Tunnel depuis une vantage indépendante | [Secrets](secrets-runtime-initialization.md) · [Ingress](dns-ingress-ownership.md) |

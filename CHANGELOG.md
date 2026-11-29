@@ -1,3 +1,10 @@
+# [0.126.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.125.1...0.126.0) (2026-11-29)
+
+
+### Features
+
+* **ctem:** consolider les preuves de scans GitHub, TrueNAS et DefectDojo ([#463](https://github.com/AlbanAndrieu/nabla-compose/issues/463)) ([4301b88](https://github.com/AlbanAndrieu/nabla-compose/commit/4301b88eb087572cab7823e16656aa54f7279a41))
+
 ## [0.125.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.125.0...0.125.1) (2026-11-29)
 
 
