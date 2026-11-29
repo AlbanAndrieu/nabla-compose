@@ -608,7 +608,7 @@
     },
     {
       "id": "netbootxyz",
-      "name": "Netboot.xyz",
+      "name": "Netbootxyz",
       "icons": ["fas fa-ethernet"],
       "description": "Network boot utility",
       "internalHost": "172.17.0.24",
@@ -686,7 +686,7 @@
     },
     {
       "id": "open-speed-test",
-      "name": "OpenSpeedTest",
+      "name": "Open SpeedTest",
       "icons": ["fas fa-gauge-high"],
       "description": "Open SpeedTest - Network speed testing",
       "internalHost": "172.17.0.24",
@@ -710,7 +710,7 @@
       "id": "openarchiver",
       "name": "OpenArchiver",
       "icons": ["fas fa-box-archive"],
-      "description": "Retired archive management (historical, do not probe)",
+      "description": "Archive management",
       "internalHost": "172.17.0.24",
       "internalPort": 30288,
       "internalSecure": false,
