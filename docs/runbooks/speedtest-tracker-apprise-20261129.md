@@ -84,19 +84,24 @@ rejouer, l'insérer dans un fichier, une PR, un exemple, un journal ou un test.
 Speedtest Tracker **n'héberge pas** Apprise. La rubrique
 `Admin → Notification → Apprise` exige une **instance Apprise API**
 installée séparément et accessible par le conteneur Speedtest Tracker.
-Aucune instance Apprise n'est déclarée dans `config/truenas/custom-apps.yml`
-au 29/11 : ne pas inventer d'URL fonctionnelle.
+La branche de cette PR déclare désormais `apps/apprise/compose.yml` et une
+Custom App TrueNAS **`state: stopped`**, non installée et non démarrée.
+Ne pas considérer son endpoint comme actif avant réception sur TrueNAS.
 
-1. Déployer Apprise API sur un réseau **strictement privé**, avec image figée
-   à un digest revu, stockage persistant et contrôle d'accès réseau.
-   Interdire l'accès depuis Internet ; ne jamais publier une API stateless de
-   notifications sans authentification ou limitation d'origine.
+1. Revoir la Custom App **Apprise API**, image `caronc/apprise:1.5.4`
+   (`digest` à figer après validation sur TrueNAS). Le serveur est volontairement
+   **stateless**, ne stocke pas les webhooks Slack, et sa publication ne se fait
+   que sur `172.17.0.24:38080` (pas de Tunnel Cloudflare). Le port ne doit être
+   autorisé qu'au conteneur Speedtest Tracker, avec règle réseau vérifiée.
+   Garder le manifest `state: stopped` tant que cette ACL n'est pas appliquée.
+   Aucun service de notifications ouvert sans authentification ou restriction
+   réseau forte ne doit être exposé au WAN.
 2. Dans le champ **Apprise Server URL**, saisir l'URL de l'endpoint **/notify** :
    `http://apprise:8000/notify` *uniquement si les deux conteneurs partagent un
    réseau et DNS Docker* ; autrement
-   `http://172.17.0.24:38080/notify` **seulement si** cette adresse/port
-   a réellement été installée et autorisée depuis le conteneur TrueNAS.
-   Le port **38080 est proposé, non déployé** ; tester la résolution,
+   `http://172.17.0.24:38080/notify` **seulement après** installation de
+   l'App TrueNAS et validation de la route privée. Le port est déclaré dans
+   le Compose, mais **non déployé** ; tester la résolution,
    la connectivité et l'authentification avant de saisir la valeur.
 3. Dans **Notification Channels**, entrer le **nouveau** canal Slack avec la
    syntaxe Apprise `slack://tokenA/tokenB/tokenC`, correspondant à un webhook
@@ -168,3 +173,37 @@ prendre un snapshot/backup et tester un canari avant toute mise à jour.
 Les Custom Apps/Compose et les images Docker doivent aussi être rapprochées
 des PR Renovate ; ce rapport ne prétend pas contrôler leurs registres.
 Ne jamais mettre à jour automatiquement les applications `retired`.
+
+## Apprise API dans nabla-compose — réception de la Custom App
+
+- Source : `apps/apprise/compose.yml` (image explicite `1.5.4`, `/notify`, 1 worker,
+  sans configuration persistante, rootless, lecture seule et `cap_drop: ALL`).
+- TrueNAS : `config/truenas/custom-apps.yml`, entrée `apprise` **stopped**.
+  Aucun démarrage ni création d'application n'est impliqué par le commit Git.
+- Backstage : `component:default/apprise` **planned** jusqu'à réception.
+- API non protégée par mot de passe dans cette configuration de compatibilité :
+  **ne pas démarrer tant qu'une ACL limite strictement le port 38080 au client
+  Speedtest Tracker** ; ne pas créer de route publique/Tunnel.
+- Test après autorisation et démarrage manuel dans TrueNAS :
+
+```bash
+# Sur TrueNAS, vérifier en lecture seule :
+midclt call app.query | jq -r '.[] | select(.name == "apprise" or .id == "apprise") | [.name // .id,.state] | @tsv'
+# Depuis un client effectivement autorisé (pas depuis Internet) :
+curl --max-time 5 -fsS http://172.17.0.24:38080/status
+# Un curl GET /notify ne constitue PAS un test d'envoi Slack.
+```
+
+La case **Apprise Server URL** de Speedtest Tracker reçoit alors
+`http://172.17.0.24:38080/notify` (et non `http://apprise:8000/notify` sauf
+réseau Docker commun vérifié). Apprise API doit être opérationnel avant
+**Test Apprise**, puis vérifier un message Slack, sans exposer l'URL de canal.
+
+**Canal Slack** : pour un *incoming webhook*, le format complet est
+`slack://tokenA/tokenB/tokenC`. Le format `slack://tokenA` seul ne fonctionne
+que si le token est un **OAuth token Slack valide**, et pas le seul premier segment
+d'un webhook. Le webhook précédemment communiqué doit être révoqué et remplacé.
+
+Documentation upstream :
+https://github.com/caronc/apprise-api
+https://github.com/caronc/apprise/wiki/Notify_slack
