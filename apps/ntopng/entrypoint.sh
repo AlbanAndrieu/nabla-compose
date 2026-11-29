@@ -42,4 +42,30 @@ redis-cli SETNX ntopng.user.admin.allowed_nets "0.0.0.0/0,::/0" >/dev/null
 # the /var/lib/ntopng/0 tmpfs in 13 minutes (27/11): the SQLite store is only pruned hourly.
 # Flow scores are still computed and host alerts stay on.
 redis-cli SET ntopng.prefs.emit_flow_alerts 0 >/dev/null
+
+# The R7000 leases the whole LAN (.1 is itself): DHCP clients are then identified by MAC
+# (Local Broadcast Domain Hosts Identifier preference). ifid 0 is br0, the only interface.
+redis-cli SET ntopng.prefs.ifid_0.dhcp_ranges "172.17.0.2-172.17.0.254" >/dev/null
+
+# Time series: InfluxDB (TrueNAS App influxdb, bucket "ntopng", 30 days) once
+# NTOPNG_INFLUXDB_PASSWORD is in the secret (scripts/ntopng/control.sh apply, then
+# scripts/truenas/bootstrap-ntopng-influxdb.sh); RRD in the tmpfs otherwise.
+influx_password="$(sed -n 's/^NTOPNG_INFLUXDB_PASSWORD=//p' "${secret_file}" 2>/dev/null | tail -n 1)"
+case "${influx_password}" in
+  \'*\') influx_password=${influx_password#\'} influx_password=${influx_password%\'} ;;
+  \"*\") influx_password=${influx_password#\"} influx_password=${influx_password%\"} ;;
+esac
+if [ -n "${influx_password}" ]; then
+  # InfluxDB publishes 127.0.0.1:31055 only; ntopng shares the host network.
+  redis-cli SET ntopng.prefs.ts_post_data_url "http://127.0.0.1:31055" >/dev/null
+  redis-cli SET ntopng.prefs.influx_dbname ntopng >/dev/null
+  redis-cli SET ntopng.prefs.influx_auth_enabled 1 >/dev/null
+  redis-cli SET ntopng.prefs.influx_username ntopng >/dev/null
+  # -x reads the value from stdin: the password never reaches a command line.
+  printf '%s' "${influx_password}" | redis-cli -x SET ntopng.prefs.influx_password >/dev/null
+  redis-cli SET ntopng.prefs.timeseries_driver influxdb >/dev/null
+else
+  redis-cli SET ntopng.prefs.timeseries_driver rrd >/dev/null
+fi
+unset influx_password
 exec ntopng /etc/ntopng/nabla.conf
