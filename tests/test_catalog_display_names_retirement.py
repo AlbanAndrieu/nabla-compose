@@ -25,8 +25,8 @@ def test_canonical_service_names_and_uninstalled_netboot_status() -> None:
     assert entities["immich"]["metadata"]["title"] == "Immich"
     assert entities["reactive-resume"]["metadata"]["title"] == "Reactive Resume"
     assert entities["netbootxyz"]["metadata"]["title"] == "Netboot.xyz"
-    assert entities["netbootxyz"]["metadata"]["labels"]["albandrieu.com/operational-state"] == "planned"
-    assert "not currently installed" in entities["netbootxyz"]["metadata"]["description"]
+    assert entities["netbootxyz"]["metadata"]["labels"]["albandrieu.com/operational-state"] == "retired"
+    assert "never installed" in entities["netbootxyz"]["metadata"]["description"]
     assert entities["open-speed-test"]["metadata"]["title"] == "OpenSpeedTest"
     assert entities["speedtest"]["metadata"]["title"] == "Speedtest Tracker"
     assert entities["speedtest"]["x-nabla"]["runtime"]["appId"] == "speedtest-tracker"
