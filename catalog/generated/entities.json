@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:e38e928a7914c6eb6d4ade6d2a8348e9b5f3c43f6554d9182bae1e695d7d8e78",
+  "catalogRevision": "sha256:ee37e25e18354ddf4ac24c90bfb4326bc89b016eb8edcb034891280bdbd47384",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -1084,7 +1084,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "cleanuparr",
         "tags": [
@@ -1184,7 +1184,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "convertx",
         "tags": [
@@ -2771,7 +2771,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "glances",
         "tags": [
@@ -3505,7 +3505,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "high",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "immich",
         "tags": [
@@ -4339,7 +4339,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "localai",
         "tags": [
@@ -4970,7 +4970,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "netdata",
         "tags": [
@@ -6397,7 +6397,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "pgadmin",
         "tags": [
@@ -9212,7 +9212,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "three-proxy",
         "tags": [
@@ -9247,7 +9247,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "tracearr",
         "tags": [
@@ -9794,7 +9794,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "wizarr",
         "tags": [
@@ -9829,7 +9829,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "zabbix",
         "tags": [

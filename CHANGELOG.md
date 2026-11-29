@@ -1,3 +1,31 @@
+## [0.135.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.135.1...0.135.2) (2026-11-29)
+
+
+### Bug Fixes
+
+* **catalog:** mark the eleven stopped TrueNAS Apps disabled ([#478](https://github.com/AlbanAndrieu/nabla-compose/issues/478)) ([ff87f5c](https://github.com/AlbanAndrieu/nabla-compose/commit/ff87f5cb6d3e866db346ea820bc5eadb25814e30))
+
+## [0.135.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.135.0...0.135.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **ntopng:** InfluxDB bootstrap 404 and keyed abuse.ch lists ([#477](https://github.com/AlbanAndrieu/nabla-compose/issues/477)) ([36c3e5a](https://github.com/AlbanAndrieu/nabla-compose/commit/36c3e5a6be1689721a527f6cc79960d615e26b02))
+
+# [0.135.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.134.0...0.135.0) (2026-11-29)
+
+
+### Features
+
+* **freshrss:** configuration utilisateur déclarative (extensions, abonnements) ([#475](https://github.com/AlbanAndrieu/nabla-compose/issues/475)) ([20909f9](https://github.com/AlbanAndrieu/nabla-compose/commit/20909f91adc2f6ba133d291a952ec0771afe76f2))
+
+# [0.134.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.133.0...0.134.0) (2026-11-29)
+
+
+### Features
+
+* **killswitch:** disarm par signature FIDO2 (clés SSH-sk), sans toucher à l'OTP slot 2 ([#473](https://github.com/AlbanAndrieu/nabla-compose/issues/473)) ([7f82b6e](https://github.com/AlbanAndrieu/nabla-compose/commit/7f82b6ea4bffcd5ebc377ba973f7329f3bff4df2)), closes [#472](https://github.com/AlbanAndrieu/nabla-compose/issues/472)
+
 # [0.133.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.132.0...0.133.0) (2026-11-29)
 
 

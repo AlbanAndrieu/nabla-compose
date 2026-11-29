@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "container": "ix-freshrss-fresh_rss-1",
+  "users": {
+    "nabla": {
+      "extensions_enabled": {
+        "Daily Digest": true,
+        "Webhook": true,
+        "AutoTTL": true
+      },
+      "extensions": {
+        "Webhook": {
+          "search_filter": "intitle:CVE OR intitle:0-day OR intitle:exploited",
+          "ignore_updated": false,
+          "webhook_url": {
+            "secretFile": "/mnt/cpool/secrets/runtime/cron-notify/.env.secrets",
+            "variable": "NABLA_CRON_SLACK_WEBHOOK_URL"
+          },
+          "webhook_method": "POST",
+          "webhook_headers": [],
+          "webhook_body": { "text": "*{feed_name}* — <{url}|{title}>" },
+          "webhook_body_type": "custom",
+          "webhook_content_type": "json"
+        },
+        "Daily Digest": {
+          "api_endpoint": "http://172.17.0.24:4000/v1",
+          "api_key": {
+            "secretFile": "/mnt/cpool/secrets/runtime/freshrss/.env.secrets",
+            "variable": "FRESHRSS_DAILYDIGEST_LITELLM_KEY"
+          },
+          "model": "qwen",
+          "fallback_endpoint": "http://172.17.0.24:4000/v1",
+          "fallback_key": {
+            "secretFile": "/mnt/cpool/secrets/runtime/freshrss/.env.secrets",
+            "variable": "FRESHRSS_DAILYDIGEST_LITELLM_KEY"
+          },
+          "fallback_model": "gpt-4.1-mini",
+          "times": "08:00,20:00",
+          "mode": "combined",
+          "max_articles": 150,
+          "excerpt_length": 400
+        }
+      },
+      "opml": [
+        {
+          "file": "apps/nabla-site-alban/data/security/security-feeds.opml",
+          "category": "Security"
+        },
+        {
+          "file": "config/freshrss/opml/security-alerts.opml",
+          "category": "Alertes sécurité"
+        },
+        {
+          "file": "config/freshrss/opml/releases.opml",
+          "category": "Releases"
+        },
+        { "file": "config/freshrss/opml/bababou.opml", "category": "bababou" }
+      ]
+    }
+  }
+}
