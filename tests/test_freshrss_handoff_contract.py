@@ -87,6 +87,27 @@ class FreshRSSHandoffContract(unittest.TestCase):
         self.assertIn("capture_output=True", block)
         self.assertNotIn("print(config", block)
         self.assertIn('"TRUSTED_PROXY"', block)
+        # app.update replaces the block: the current keys (passwords) must be resent.
+        self.assertIn('**config["fresh_rss"]', block)
+
+    def test_extensions_are_pinned_by_commit_and_digest(self):
+        pins = json.loads((ROOT / "config/freshrss/extensions.json").read_text(encoding="utf-8"))
+        self.assertEqual(pins["target"], "/mnt/cpool/freshrss/extension")
+        names = [ext["name"] for ext in pins["extensions"]]
+        self.assertEqual(len(names), len(set(names)))
+        for ext in pins["extensions"]:
+            with self.subTest(name=ext["name"]):
+                self.assertRegex(ext["commit"], r"^[0-9a-f]{40}$")
+                self.assertRegex(ext["sha256"], r"^[0-9a-f]{64}$")
+                self.assertTrue(ext["review"].strip())
+        path = ROOT / "scripts/truenas/freshrss-extensions.sh"
+        parsed = subprocess.run(["bash", "-n", str(path)], capture_output=True, text=True, check=False)
+        self.assertEqual(parsed.returncode, 0, parsed.stderr)
+        script = path.read_text(encoding="utf-8")
+        self.assertIn('actual != digest', script)
+        self.assertIn('filter="data"', script)
+        self.assertIn("FRESHRSS_APPROVE_APPLY", script)
+
 
 if __name__ == "__main__":
     unittest.main()

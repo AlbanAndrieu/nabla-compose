@@ -83,7 +83,7 @@ def test_generated_topology_carries_monitoring_protocol_capabilities() -> None:
         if entity and entity.get("metadata", {}).get("name") == "pfsense-haproxy"
     ]
     assert len(legacy) == 1
-    assert legacy[0]["metadata"]["labels"]["albandrieu.com/operational-state"] == "disabled"
+    assert legacy[0]["metadata"]["labels"]["albandrieu.com/operational-state"] == "retired"  # decommissioned 18/11/2026, kept for history
     icons = (ROOT / "catalog/service-icons.json").read_text(encoding="utf-8")
     assert '"pfsense-haproxy"' not in icons
     assert all(

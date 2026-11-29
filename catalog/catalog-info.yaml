@@ -183,7 +183,7 @@ metadata:
   title: pfSense HAProxy
   description: Retired pfSense HAProxy ingress (decommissioned 18 November 2026); retained for historical architecture references.
   labels:
-    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-state: retired
     albandrieu.com/operational-criticality: critical
     albandrieu.com/business-criticality: critical
     albandrieu.com/bia-scope: direct
