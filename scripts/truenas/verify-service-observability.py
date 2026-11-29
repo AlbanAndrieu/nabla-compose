@@ -192,23 +192,58 @@ def _prom_query(prometheus_url: str, expression: str) -> list[dict[str, Any]] | 
     return payload.get("data", {}).get("result") if payload.get("status") == "success" else None
 
 
-def check_prometheus(service_id: str, jobs: set[str], prometheus_url: str) -> dict[str, Any]:
-    result: dict[str, Any] = {}
-    gatus_series = _prom_query(prometheus_url, f'gatus_results_endpoint_success{{nabla_service_id="{service_id}"}}')
+def check_prometheus(service_id: str, jobs: set[str], prometheus_url: str,
+                     endpoint: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Use the Gatus native group/name labels, never a fictional service ID label."""
+    if endpoint is None:
+        return {"state": "unknown", "verdict": "NOT_RUN",
+                "reason": "no matching catalog-generated Gatus endpoint"}
+    group, name = endpoint.get("group"), endpoint.get("name")
+    if not isinstance(group, str) or not isinstance(name, str) or not group or not name:
+        return {"state": "unknown", "verdict": "UNVERIFIED",
+                "reason": "Gatus metric selector missing group or name"}
+    expression = (
+        "gatus_results_endpoint_success{"
+        f"group={json.dumps(group)},name={json.dumps(name)}"
+        "}"
+    )
+    gatus_series = _prom_query(prometheus_url, expression)
     if gatus_series is None:
-        return {"state": "fail", "reason": "Prometheus query API unreachable"}
-    result["gatus_series"] = len(gatus_series)
-    result["gatus_success"] = [sample["value"][1] for sample in gatus_series]
-    states = ["ok" if gatus_series and all(v == "1" for v in result["gatus_success"]) else "fail"]
+        return {"state": "unknown", "verdict": "UNVERIFIED",
+                "reason": "Prometheus query API not observed"}
+    result: dict[str, Any] = {"gatus_series": len(gatus_series)}
+    if not gatus_series:
+        return {**result, "state": "unknown", "verdict": "NOT_RUN",
+                "reason": "no matching Gatus metric series"}
+    try:
+        gatus_values = [sample["value"][1] for sample in gatus_series]
+    except (KeyError, IndexError, TypeError):
+        return {**result, "state": "unknown", "verdict": "UNVERIFIED"}
+    if not all(value in {"0", "1"} for value in gatus_values):
+        return {**result, "state": "unknown", "verdict": "UNVERIFIED"}
+    result["gatus_success"] = gatus_values
+    states = ["ok" if all(value == "1" for value in gatus_values) else "fail"]
     job = JOB_ALIASES.get(service_id, service_id)
     if job in jobs:
-        up = _prom_query(prometheus_url, f'up{{job="{job}"}}') or []
+        up = _prom_query(prometheus_url, f'up{{job={json.dumps(job)}}}')
+        if up is None or not up:
+            return {**result, "job": job, "state": "unknown",
+                    "verdict": "UNVERIFIED",
+                    "reason": "configured job scrape not observed"}
+        try:
+            values = [sample["value"][1] for sample in up]
+        except (KeyError, IndexError, TypeError):
+            return {**result, "job": job, "state": "unknown",
+                    "verdict": "UNVERIFIED"}
+        if not all(value in {"0", "1"} for value in values):
+            return {**result, "job": job, "state": "unknown",
+                    "verdict": "UNVERIFIED"}
         result["job"] = job
-        result["up"] = [sample["value"][1] for sample in up]
-        states.append("ok" if up and all(v == "1" for v in result["up"]) else "fail")
+        result["up"] = values
+        states.append("ok" if all(v == "1" for v in values) else "fail")
     result["state"] = "fail" if "fail" in states else "ok"
+    result["verdict"] = "FAIL" if result["state"] == "fail" else "PASS"
     return result
-
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -236,7 +271,8 @@ def main() -> int:
             "service": service_id,
             "direct": check_direct(service),
             "gatus": check_gatus(endpoints.get(service_id), args.gatus_url.rstrip("/"), service_id),
-            "prometheus": check_prometheus(service_id, jobs, args.prometheus_url.rstrip("/")),
+            "prometheus": check_prometheus(service_id, jobs, args.prometheus_url.rstrip("/"),
+                                          endpoints.get(service_id)),
         }
         states = [row[key]["state"] for key in ("direct", "gatus", "prometheus")]
         row["state"] = "ok" if all(state == "ok" for state in states) else "fail" if "fail" in states else "unknown"
