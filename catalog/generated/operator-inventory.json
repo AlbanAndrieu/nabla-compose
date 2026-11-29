@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:704d41b147875a1189c51a1ca1a79528a138ca159aa7f9d8ae92721fb14bfad5",
+  "catalogRevision": "sha256:5d9a3acf773875c72dbc7de9baa58dd00c7dd9793dbb301ee8850736e1d75d62",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -8,6 +8,7 @@
     "akvorado-outlet": "component:default/akvorado-outlet",
     "alloy": "component:default/alloy",
     "apisix": "component:default/apisix",
+    "apprise": "component:default/apprise",
     "autokuma": "component:default/autokuma",
     "autoxpose": "component:default/autoxpose",
     "bazarr": "component:default/bazarr",
@@ -319,6 +320,22 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/apisix/compose.yml",
+      "status": "planned"
+    },
+    {
+      "category": "observability",
+      "id": "apprise",
+      "kind": "notification-gateway",
+      "name": "Apprise API",
+      "runtime": {
+        "appId": "apprise",
+        "containerService": "apprise",
+        "networks": [
+          "intranet"
+        ],
+        "provider": "truenas-app"
+      },
+      "sourcePath": "apps/apprise/compose.yml",
       "status": "planned"
     },
     {
@@ -3636,7 +3653,7 @@
     "wazuh",
     "zabbix"
   ],
-  "operatorRevision": "sha256:ad118829e8ee944a0fcb01dbb99324c278ccf2400f9229514aa64fad645118dc",
+  "operatorRevision": "sha256:eeaeab6aaa44978ecf9f77c4dbdd7beb3f0c829501cff4d919164032b9e8cab8",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -3824,6 +3841,16 @@
         "apps/apisix/compose.yml:apisix.x-nabla.runtime.containerService"
       ],
       "source": "apisix",
+      "strength": "required",
+      "target": "docker",
+      "type": "hostedBy"
+    },
+    {
+      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
+      "evidence": [
+        "apps/apprise/compose.yml:apprise.x-nabla.runtime.containerService"
+      ],
+      "source": "apprise",
       "strength": "required",
       "target": "docker",
       "type": "hostedBy"
@@ -7499,6 +7526,23 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/apisix/compose.yml",
+      "status": "planned"
+    },
+    {
+      "category": "observability",
+      "composeService": "apprise",
+      "id": "apprise",
+      "kind": "notification-gateway",
+      "name": "Apprise API",
+      "runtime": {
+        "appId": "apprise",
+        "containerService": "apprise",
+        "networks": [
+          "intranet"
+        ],
+        "provider": "truenas-app"
+      },
+      "sourcePath": "apps/apprise/compose.yml",
       "status": "planned"
     },
     {
