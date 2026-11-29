@@ -38,7 +38,9 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 from scripts.lib.gatus_observations import interpret_monitor_result, probe_verdict  # noqa: E402
 
-SERVICES = ROOT / "catalog" / "services.json"
+# The verified operator projection is generated from Backstage V2, not catalog V1.
+SERVICES = ROOT / "catalog" / "generated" / "operator-inventory.json"
+ENTITIES = ROOT / "catalog" / "generated" / "entities.json"
 GATUS_CONFIG = ROOT / "apps" / "gatus" / "config" / "config.yml"
 PROMETHEUS_CONFIG = ROOT / "apps" / "prometheus" / "prometheus.yml"
 DEFAULT_SERVICES = ("netbox", "dependency-track", "plumber", "scanopy", "joplin", "ntopng",
@@ -62,8 +64,20 @@ def _get(url: str, timeout: float = TIMEOUT) -> tuple[int | None, bytes]:
 
 def _services() -> dict[str, dict[str, Any]]:
     data = json.loads(SERVICES.read_text(encoding="utf-8"))
-    items = data if isinstance(data, list) else data.get("services", [])
-    return {str(item.get("id")): item for item in items if isinstance(item, dict)}
+    entities = json.loads(ENTITIES.read_text(encoding="utf-8"))
+    if (data.get("schemaVersion") != 2
+            or data.get("model") != "backstage-operator-inventory"
+            or data.get("catalogRevision") != entities.get("catalogRevision")
+            or not isinstance(data.get("services"), list)):
+        raise ValueError("Backstage V2 operator inventory revision mismatch")
+    items = data["services"]
+    if not all(isinstance(item, dict) and isinstance(item.get("id"), str)
+               for item in items):
+        raise ValueError("invalid V2 operator service inventory")
+    identifiers = [item["id"] for item in items]
+    if len(identifiers) != len(set(identifiers)):
+        raise ValueError("ambiguous V2 operator service identities")
+    return {item["id"]: item for item in items}
 
 
 def _gatus_endpoints() -> dict[str, dict[str, Any]]:
