@@ -40,6 +40,22 @@ class SkillPrecedenceContractTest(unittest.TestCase):
             self.assertEqual(MODULE.audit(root), [])
             self.assertEqual(MODULE.main(["--root", str(root)]), 0)
 
+    def test_active_roadmap_acceptance_marker_cannot_disappear(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            fixture(root)
+            path = root / "docs/roadmap.md"
+            path.write_text(path.read_text().replace(
+                "## Ordre opérateur et prochaine preuve",
+                "## Backlog alternatif",
+            ))
+            issues = MODULE.audit(root)
+            self.assertTrue(any(
+                "docs/roadmap.md" in issue
+                and "## Ordre opérateur et prochaine preuve" in issue
+                for issue in issues
+            ))
+
     def test_removed_precedence_marker_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
