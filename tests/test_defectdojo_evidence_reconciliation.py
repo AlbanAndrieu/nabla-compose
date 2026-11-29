@@ -40,7 +40,18 @@ class PrivateEvidenceTests(unittest.TestCase):
                 "run_id": 104, "sha256": sha256(target.read_bytes()).hexdigest(),
                 "engagement": "42", "state": "acknowledged"})
             self.assertEqual(mod.staged_state(target, "fastapi-sample", 104),
+                             "UNVERIFIED")
+            save(target.with_suffix(".import-response.json"), {
+                "test_id": 321, "engagement_id": 42,
+                "status": "Processing", "background_import": True,
+            })
+            self.assertEqual(mod.staged_state(target, "fastapi-sample", 104),
                              "API_ACKNOWLEDGED_UNVERIFIED")
+            save(target.with_suffix(".import-response.json"), {
+                "test_id": 321, "engagement_id": 999,
+            })
+            self.assertEqual(mod.staged_state(target, "fastapi-sample", 104),
+                             "INTEGRITY_MISMATCH")
             target.write_bytes(b'{"Results":[{}]}')
             self.assertEqual(mod.staged_state(target, "fastapi-sample", 104),
                              "INTEGRITY_MISMATCH")
