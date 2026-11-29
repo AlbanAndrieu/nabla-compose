@@ -21,7 +21,7 @@ x-nabla:
       description: Garage Admin API on the LAN-bound :3903 origin only; its Cloudflare Tunnel route was removed on 04/11/2026.
   relations:
     - source: garage-webui
-      target: cloudflared
+      target: cloudflare-tunnel
       type: exposedBy
       strength: required
       description: Cloudflare Tunnel forwards garage.albandrieu.com through cloudflared directly to the Garage WebUI :3909 origin.

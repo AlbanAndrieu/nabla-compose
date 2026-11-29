@@ -28,7 +28,7 @@ def test_sample_staging_declares_cloudflare_tunnel_and_access_path() -> None:
     cloudflare_relation = next(
         relation
         for relation in metadata["relations"]
-        if relation["target"] == "cloudflared"
+        if relation["target"] == "cloudflare-tunnel"
     )
     assert cloudflare_relation["type"] == "exposedBy"
 

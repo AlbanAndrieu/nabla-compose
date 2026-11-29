@@ -19,7 +19,7 @@
       "icon": "🔐"
     },
     {
-      "id": "adguard-home",
+      "id": "adguardhome",
       "name": "AdGuard Home",
       "kind": "native-truenas-dns-filter",
       "category": "network",
@@ -394,7 +394,7 @@
       "icon": "⚡"
     },
     {
-      "id": "cloudflared",
+      "id": "cloudflare-tunnel",
       "name": "Cloudflare Tunnel Connector",
       "kind": "tunnel-connector",
       "category": "network",
@@ -1035,6 +1035,26 @@
       }
     },
     {
+      "id": "gpu-openai-compatible-inference",
+      "name": "GPU OpenAI-Compatible Inference",
+      "kind": "ai-inference-capability",
+      "category": "ai",
+      "sourcePath": "apps/litellm/config.yaml",
+      "description": "Ollama on the workstation RTX 2060, consumed by the TrueNAS LiteLLM rtx2060-* routes.",
+      "presentationRole": "support",
+      "criticality": "high",
+      "runtime": {
+        "provider": "host"
+      },
+      "monitoring": {
+        "type": "http",
+        "target": "http://172.17.0.57:11434/api/version",
+        "conditions": [
+          "[STATUS] == 200"
+        ]
+      }
+    },
+    {
       "id": "grafana",
       "name": "Grafana",
       "kind": "observability-ui",
@@ -1252,7 +1272,7 @@
       }
     },
     {
-      "id": "it-tools",
+      "id": "ittools",
       "name": "IT Tools",
       "kind": "web-tool",
       "category": "productivity",
@@ -1415,7 +1435,8 @@
       "description": "Target Kubernetes cluster bootstrapped on Talos Linux VMs hosted by TrueNAS.",
       "icon": "☸️",
       "presentationRole": "core",
-      "criticality": "critical"
+      "criticality": "critical",
+      "status": "disabled"
     },
     {
       "id": "langflow",
@@ -1556,6 +1577,26 @@
         "containerService": "litellm"
       },
       "icon": "🧠"
+    },
+    {
+      "id": "litellm-albandrieu",
+      "name": "LiteLLM - albandrieu",
+      "kind": "ai-service",
+      "category": "ai",
+      "sourcePath": "catalog/catalog-info.yaml",
+      "description": "Workstation LiteLLM proxy; unauthenticated liveness endpoint only.",
+      "presentationRole": "service",
+      "criticality": "low",
+      "runtime": {
+        "provider": "host"
+      },
+      "monitoring": {
+        "type": "http",
+        "target": "http://172.17.0.57:4000/health/liveliness",
+        "conditions": [
+          "[STATUS] == 200"
+        ]
+      }
     },
     {
       "id": "localai",
@@ -2011,6 +2052,18 @@
       "icon": "⌨️"
     },
     {
+      "id": "openclaw",
+      "name": "OpenClaw Gateway",
+      "kind": "ai-agent-gateway",
+      "category": "ai",
+      "sourcePath": "apps/openclaw/deploy/truenas/compose.yml",
+      "description": "Declared here because the generator does not read the apps/openclaw submodule.",
+      "runtime": {
+        "provider": "truenas-app",
+        "appId": "openclaw-gateway"
+      }
+    },
+    {
       "id": "openclaw-devbox",
       "name": "OpenClaw Coder Devbox",
       "kind": "development-environment",
@@ -2020,18 +2073,6 @@
       "runtime": {
         "provider": "truenas-app",
         "appId": "openclaw-devbox"
-      }
-    },
-    {
-      "id": "openclaw-gateway",
-      "name": "OpenClaw Gateway",
-      "kind": "ai-agent-gateway",
-      "category": "ai",
-      "sourcePath": "apps/openclaw/deploy/truenas/compose.yml",
-      "description": "Declared here because the generator does not read the apps/openclaw submodule.",
-      "runtime": {
-        "provider": "truenas-app",
-        "appId": "openclaw-gateway"
       }
     },
     {
@@ -3251,7 +3292,8 @@
           "taloswk01=RUNNING",
           "taloswk02=RUNNING"
         ]
-      }
+      },
+      "status": "disabled"
     },
     {
       "id": "tempo",
@@ -3461,6 +3503,25 @@
         "containerService": "wazuh.manager"
       },
       "icon": "🛡️"
+    },
+    {
+      "id": "workstation",
+      "name": "Workstation",
+      "kind": "host",
+      "category": "infrastructure",
+      "sourcePath": "catalog/catalog-info.yaml",
+      "description": "Operator Linux workstation on the LAN; probed through its node_exporter port, which ufw opens to TrueNAS only.",
+      "presentationRole": "support",
+      "criticality": "medium",
+      "runtime": {
+        "provider": "host"
+      },
+      "monitoring": {
+        "type": "port",
+        "target": "tcp://172.17.0.57:9100",
+        "host": "172.17.0.57",
+        "port": 9100
+      }
     },
     {
       "id": "zabbix",
@@ -4276,7 +4337,7 @@
     },
     {
       "source": "fastapi-sample",
-      "target": "cloudflared",
+      "target": "cloudflare-tunnel",
       "type": "exposedBy",
       "strength": "optional",
       "description": "The TrueNAS staging endpoint fastapi-sample.albandrieu.com is exposed through Cloudflare Access and an outbound-established Cloudflare Tunnel; production FastAPI Cloud remains independent.",
@@ -4380,7 +4441,7 @@
     },
     {
       "source": "garage-webui",
-      "target": "cloudflared",
+      "target": "cloudflare-tunnel",
       "type": "exposedBy",
       "strength": "required",
       "description": "Cloudflare Tunnel forwards garage.albandrieu.com through cloudflared directly to the Garage WebUI :3909 origin.",
@@ -4437,6 +4498,16 @@
       "description": "The download namespace egresses only through the ProtonVPN WireGuard tunnel.",
       "evidence": [
         "apps/media-acquisition/compose.yml:VPN_SERVICE_PROVIDER"
+      ]
+    },
+    {
+      "source": "gpu-openai-compatible-inference",
+      "target": "workstation",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "Runs on the operator workstation (172.17.0.57).",
+      "evidence": [
+        "apps/litellm/config.yaml:api_base http://172.17.0.57:11434"
       ]
     },
     {
@@ -4702,7 +4773,7 @@
     },
     {
       "source": "joplin",
-      "target": "cloudflared",
+      "target": "cloudflare-tunnel",
       "type": "exposedBy",
       "strength": "required",
       "description": "The shared Cloudflare Tunnel publishes Joplin at joplin.albandrieu.com for remote sync clients.",
@@ -5173,6 +5244,16 @@
       ]
     },
     {
+      "source": "litellm-albandrieu",
+      "target": "workstation",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "Runs on the operator workstation (172.17.0.57).",
+      "evidence": [
+        "catalog/homelab-services.json:litellm-albandrieu internalHost"
+      ]
+    },
+    {
       "source": "loki",
       "target": "docker",
       "type": "hostedBy",
@@ -5601,7 +5682,7 @@
       ]
     },
     {
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "target": "docker-socket-proxy",
       "type": "consumesApi",
       "strength": "required",
@@ -5611,7 +5692,7 @@
       ]
     },
     {
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "target": "litellm",
       "type": "consumesApi",
       "strength": "required",
@@ -5622,7 +5703,7 @@
       ]
     },
     {
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "target": "n8n",
       "type": "consumesApi",
       "strength": "optional",
@@ -5632,7 +5713,7 @@
       ]
     },
     {
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "target": "openclaw-devbox",
       "type": "dependsOn",
       "strength": "required",
@@ -5642,7 +5723,7 @@
       ]
     },
     {
-      "source": "openclaw-gateway",
+      "source": "openclaw",
       "target": "searxng",
       "type": "consumesApi",
       "strength": "optional",
@@ -5853,7 +5934,7 @@
     },
     {
       "source": "openwebui",
-      "target": "cloudflared",
+      "target": "cloudflare-tunnel",
       "type": "exposedBy",
       "strength": "required",
       "description": "Cloudflare Tunnel is planned to forward openwebui.albandrieu.com through cloudflared directly to the published :31028 origin; Traefik is not in this path.",
@@ -7023,7 +7104,7 @@
     },
     {
       "source": "vaultwarden-rest-api",
-      "target": "cloudflared",
+      "target": "cloudflare-tunnel",
       "type": "dependsOn",
       "strength": "required",
       "description": "BW_HOST is the public HTTPS origin served through the Cloudflare tunnel; without cloudflared the adapter gets HTTP 530 (reboot resume of 2026-11-06), so cloudflared must start first.",

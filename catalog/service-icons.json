@@ -52,7 +52,6 @@
   },
   "webAssets": {
     "2fauth": "2fauth.png",
-    "adguard-home": "adguard-home.png",
     "adguardhome": "adguard-home.png",
     "affine": "affine.png",
     "akvorado": "akvorado.svg",
@@ -115,7 +114,6 @@
     "honeypot": "honeypot.svg",
     "immich": "generic-app.svg",
     "influxdb": "influxdb.svg",
-    "it-tools": "it-tools.png",
     "ittools": "it-tools.png",
     "jellyfin": "jellyfin.png",
     "joplin": "joplin.svg",

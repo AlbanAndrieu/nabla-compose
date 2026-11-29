@@ -125,7 +125,7 @@ services:
           description: The compatibility adapter authenticates against Vaultwarden.
           evidence:
             - apps/vaultwarden/compose.yml:BW_HOST=https://vaultwarden.albandrieu.com
-        - target: cloudflared
+        - target: cloudflare-tunnel
           type: dependsOn
           strength: required
           description: >-

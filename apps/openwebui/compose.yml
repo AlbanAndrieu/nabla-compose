@@ -27,7 +27,7 @@ x-nabla:
   # with the one-shot v1 topology cutover.
   relations:
     - source: openwebui
-      target: cloudflared
+      target: cloudflare-tunnel
       type: exposedBy
       strength: required
       description: Cloudflare Tunnel is planned to forward openwebui.albandrieu.com through cloudflared directly to the published :31028 origin; Traefik is not in this path.
