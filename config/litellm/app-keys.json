@@ -39,6 +39,14 @@
       "models": ["gpt-4.1-mini", "gpt-4.1"],
       "maxBudgetUsd": 5,
       "budgetDuration": "30d"
+    },
+    {
+      "alias": "freshrss-dailydigest",
+      "runtimeFile": "/mnt/cpool/secrets/runtime/freshrss/.env.secrets",
+      "variable": "FRESHRSS_DAILYDIGEST_LITELLM_KEY",
+      "models": ["qwen", "gpt-4.1-mini"],
+      "maxBudgetUsd": 2,
+      "budgetDuration": "30d"
     }
   ]
 }
