@@ -31,6 +31,7 @@ class NightWindowCron(TestCase):
         apps = cron.night_apps(ROOT)
         self.assertIn("bitcoind", apps)
         self.assertIn("speedtest-tracker", apps)  # runtime.appId wins over the entity name
+        self.assertNotIn("open-speed-test", apps)  # retired: manual start only
         # Probed 24/7 (n8n is called by OpenClaw) or kept stopped by the operator.
         self.assertFalse({"n8n", "scrutiny", "graylog", "kasm-workspaces", "homarr"} & set(apps))
         manifest = yaml.safe_load((ROOT / "config/truenas/custom-apps.yml").read_text(encoding="utf-8"))
