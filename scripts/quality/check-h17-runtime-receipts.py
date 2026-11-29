@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check privately captured H17 runtime receipts without networking or mutation.
 
 A PASS proves structural parity of the supplied snapshots only. It never
