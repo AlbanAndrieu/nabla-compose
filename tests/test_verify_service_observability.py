@@ -116,6 +116,22 @@ def test_v2_operator_inventory_source_is_revision_checked(monkeypatch, tmp_path)
         verify._services()
 
 
+def test_http_direct_evidence_refuses_auth_and_edge_redirects(monkeypatch) -> None:
+    service = {"monitoring": {"type": "http", "target": "https://private.example/health"}}
+    for status, state, verdict in (
+        (200, "ok", "PASS"),
+        (302, "unknown", "UNVERIFIED"),
+        (401, "unknown", "DENIED"),
+        (403, "unknown", "DENIED"),
+        (503, "fail", "FAIL"),
+    ):
+        monkeypatch.setattr(verify, "_get", lambda _url, timeout=0: (status, b""))
+        result = verify.check_direct(service)
+        assert (result["state"], result["verdict"]) == (state, verdict)
+
+    assert verify.NoRedirect().redirect_request(None, None, 302, "", {}, "https://external") is None
+
+
 def test_script_is_read_only() -> None:
     source = (ROOT / "scripts/truenas/verify-service-observability.py").read_text(encoding="utf-8")
     for forbidden in ("midclt", "docker ", "subprocess", "method=\"POST\"", "app.start"):
