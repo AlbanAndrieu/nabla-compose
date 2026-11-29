@@ -181,6 +181,15 @@ def test_execute_dispatches_plan_with_stdin_and_lock() -> None:
     assert all(c.args[0][-1] != "<running apps>" for c in run.call_args_list)
 
 
+def test_challenge_response_passes_hex_flag_to_ykchalresp() -> None:
+    # -x makes ykchalresp hash the decoded challenge bytes, the same bytes
+    # verify_unlock hashes; without it the key would hash the ASCII hex string.
+    with mock.patch.object(KS.subprocess, "run") as run:
+        run.return_value = mock.Mock(stdout="deadbeef\n")
+        KS._challenge_response(2, "aabb")
+    assert run.call_args.args[0] == ["ykchalresp", "-2", "-x", "aabb"]
+
+
 def test_arm_apply_refuses_without_acknowledge_and_runs_nothing() -> None:
     with mock.patch.object(KS.subprocess, "run") as run:
         rc = KS.main(["arm", "--apply"])

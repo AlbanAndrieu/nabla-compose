@@ -87,5 +87,9 @@ shutdown:
 unlock:
   method: yubikey-hmac-sha1
   slot: 2
-  expected_file: /mnt/cpool/secrets/runtime/kill-switch/unlock.hmac
-  state_file: /mnt/cpool/secrets/runtime/kill-switch/armed.json
+  # Workstation-local: the YubiKey, ykchalresp and the disarm process all run on
+  # the operator workstation, not on TrueNAS, so the secret and state live here.
+  # Enrol with scripts/truenas/enroll-killswitch-yubikey.sh. ~ expands to the
+  # operator home. Never committed; one line per enrolled key.
+  expected_file: ~/.config/nabla/kill-switch/unlock.hmac
+  state_file: ~/.config/nabla/kill-switch/armed.json

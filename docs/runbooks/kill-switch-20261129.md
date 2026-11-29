@@ -52,13 +52,17 @@ wire it per "Owner setup" after reading `check`.
 
 ## Owner setup (à faire par toi — hardware/secret/host steps)
 
-1. **Enrol both YubiKeys**, slot 2, HMAC-SHA1:
+1. **Enrol both YubiKeys**, slot 2, HMAC-SHA1, with the helper (dry run first):
    ```bash
-   ykpersonalize -2 -ochal-resp -ochal-hmac -ohmac-lt64 -oserial-api-visible
+   scripts/truenas/enroll-killswitch-yubikey.sh            # dry run: shows slot + path
+   scripts/truenas/enroll-killswitch-yubikey.sh --program  # enrol both keys (touch each)
    ```
-   Store each key's HMAC secret (hex), one line per key, in
-   `/mnt/cpool/secrets/runtime/kill-switch/unlock.hmac` (root, `chmod 600`).
-   **Never commit it.** Two lines = a lost key never bricks recovery.
+   It generates a secret per key, programs slot 2 (touch required), **verifies the
+   round trip against the same HMAC the disarm checks**, and appends each secret to
+   the workstation-local `~/.config/nabla/kill-switch/unlock.hmac` (`chmod 600`, one
+   line per key). The secret is never printed and **never committed**. Two keys = a
+   lost key never bricks recovery. The disarm process reads this file on the
+   workstation, where the YubiKey lives — not on TrueNAS.
 2. **Wire `_execute`** per host after reviewing `check`: `midclt app.stop/app.start`
    for TrueNAS apps, `docker compose` for the Doco-CD stacks (cloudflared,
    vaultwarden), `ssh workstation docker stop` for the GPU apps, and

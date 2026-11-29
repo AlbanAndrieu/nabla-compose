@@ -261,7 +261,9 @@ def cmd_check(config, tiers, args) -> int:
 
 
 def _challenge_response(slot: int, challenge_hex: str) -> str:
-    return subprocess.run(["ykchalresp", f"-{slot}", challenge_hex],
+    # -x: the challenge is hex, so ykchalresp hashes the exact bytes
+    # verify_unlock decodes (without it the key hashes the ASCII hex string).
+    return subprocess.run(["ykchalresp", f"-{slot}", "-x", challenge_hex],
                           capture_output=True, text=True, check=True).stdout
 
 
@@ -276,7 +278,7 @@ def live_running_catalog_ids(services, host="truenas") -> set[str]:  # pragma: n
 
 
 def _write_state(config: dict, state: dict) -> None:
-    sf = Path((config.get("unlock") or {})["state_file"])
+    sf = Path((config.get("unlock") or {})["state_file"]).expanduser()
     sf.parent.mkdir(parents=True, exist_ok=True)
     sf.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
 
@@ -304,7 +306,7 @@ def cmd_disarm(config, tiers, services, args) -> int:
         print("disarm is a no-op without --apply; it would challenge the YubiKey "
               f"(slot {unlock.get('slot', 2)}) and, on a valid touch, reverse the arm.")
         return 0
-    expected_file = Path(unlock["expected_file"])
+    expected_file = Path(unlock["expected_file"]).expanduser()
     if not expected_file.is_file():
         print("refused: no enrolled YubiKey secret file", file=sys.stderr)
         return 2
@@ -319,7 +321,7 @@ def cmd_disarm(config, tiers, services, args) -> int:
     if not verify_unlock(secrets_hex, challenge, response):
         print("refused: YubiKey response did not match an enrolled key", file=sys.stderr)
         return 2
-    state_file = Path(unlock["state_file"])
+    state_file = Path(unlock["state_file"]).expanduser()
     armed = json.loads(state_file.read_text()) if state_file.is_file() else {}
     actions = plan_disarm(config, tiers, armed, include_critical=args.include_critical)
     _print_plan("DISARM (YubiKey accepted)", actions)
