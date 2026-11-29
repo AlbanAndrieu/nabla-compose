@@ -13,6 +13,8 @@
 # new user's own random password is never kept: its token is the credential),
 # mints a token when Vaultwarden has none or ntopng rejects it, stores it straight
 # into Vaultwarden, then applies infrastructure/ntopng with the nabla-control token.
+# It also keeps NTOPNG_INFLUXDB_PASSWORD in nabla/prod/ntopng (InfluxDB time series, see
+# scripts/truenas/bootstrap-ntopng-influxdb.sh) and a Slack endpoint fed by the Alertmanager webhook.
 # No value is ever printed, and none reaches a command line.
 #
 # Usage (owner terminal: Vaultwarden unlocked, Garage state keys exported):
@@ -34,6 +36,8 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "${ROOT}/scripts/mcp/lib.sh"
 # Fixed TrueNAS ntopng: an inherited URL must not redirect the admin credential.
 NTOPNG_URL=http://172.17.0.24:31080
+SLACK_ENDPOINT=nabla-slack
+SLACK_RECIPIENT=nabla-slack-alerts
 IMPORT=("python3" "${ROOT}/scripts/secrets/import_env_to_bitwarden.py" --manifest "${ROOT}/config/secrets/manifest.json")
 # user|manifest app|Vaultwarden item|field (also the importEnv name)|role|allowed networks
 IDENTITIES=(
@@ -51,6 +55,9 @@ die() {
 # A stale BW_SESSION (vault locked since) made every bw_field fail as "has no <field>" (29/11).
 [[ "$(bw status 2>/dev/null | jq -r .status)" == unlocked ]] ||
   die "Vaultwarden is locked: export BW_SESSION=\"\$(bw unlock --raw)\" in this terminal, then retry"
+# A stale local cache hid NTOPNG_INFLUXDB_PASSWORD stored by another terminal, and apply then
+# generated a new one that --update-existing would have written over the vault item (29/11).
+bw sync >/dev/null || die "bw sync failed: the local Vaultwarden cache may be stale"
 
 # ntopng REST API (LAN only). The credential goes through a curl config on a file
 # descriptor and the JSON body through stdin: neither is ever in an argv.
@@ -144,6 +151,29 @@ read_state() {
       [[ ${#DRIFTED[@]} -eq 0 || "${CONFIG}" == error ]] || CONFIG=drift
     fi
   fi
+  # Password of ntopng's InfluxDB v1 user (time series, scripts/truenas/bootstrap-ntopng-influxdb.sh).
+  INFLUX=absent
+  if bw_field nabla/prod/ntopng NTOPNG_INFLUXDB_PASSWORD >/dev/null 2>&1; then INFLUX=ok; fi
+  read_slack
+}
+
+# Slack notifications: one endpoint and its recipient, matched by name in the exported
+# configuration. Sets SLACK (absent, no-recipient, ok), SLACK_ENDPOINT_ID and SLACK_POOLS.
+read_slack() {
+  api "${ADMIN_AUTH}" GET /lua/rest/v2/export/notifications/config.lua
+  [[ "${API_CODE}" == 200 ]] || die "reading ntopng notifications failed (HTTP ${API_CODE})"
+  local endpoint
+  endpoint="$(jq -c --arg n "${SLACK_ENDPOINT}" \
+    '[.. | objects | select(.endpoint_conf_name? == $n and has("endpoint_id"))][0] // empty
+     | {id: .endpoint_id, recipients: [.recipients[]?.recipient_name]}' <<<"${API_BODY}")"
+  # The recipient covers the host pools of the built-in alert store recipient (all pools).
+  SLACK_POOLS="$(jq -r '[.. | objects | select(.recipient_name? == "builtin_recipient_alert_store_db")
+    | .host_pools[]?] | unique | join(",")' <<<"${API_BODY}")"
+  SLACK=absent SLACK_ENDPOINT_ID=
+  [[ -n "${endpoint}" ]] || return 0
+  SLACK_ENDPOINT_ID="$(jq -r .id <<<"${endpoint}")"
+  SLACK=no-recipient
+  if jq -e --arg r "${SLACK_RECIPIENT}" '.recipients | index($r)' <<<"${endpoint}" >/dev/null; then SLACK=ok; fi
 }
 
 report() {
@@ -152,8 +182,8 @@ report() {
     line+=" ${IDENTITIES[i]%%|*}=${STATES[i]}"
     [[ "${STATES[i]}" == ok ]] || status=DRIFT
   done
-  [[ "${CONFIG}" == ok ]] || status=DRIFT
-  echo "${line} opentofu=${CONFIG} live_drift=${#DRIFTED[@]} status=${status}"
+  [[ "${CONFIG}" == ok && "${INFLUX}" == ok && "${SLACK}" == ok ]] || status=DRIFT
+  echo "${line} opentofu=${CONFIG} live_drift=${#DRIFTED[@]} influx_password=${INFLUX} slack=${SLACK} status=${status}"
   [[ "${status}" == CONVERGED ]]
 }
 
@@ -189,6 +219,56 @@ for i in "${!IDENTITIES[@]}"; do
     echo "✅ ${user} token stored in ${item}"
   fi
 done
+
+if [[ "${INFLUX}" != ok ]]; then
+  # The importer requires every mandatory field of the item: the admin password goes back unchanged.
+  (
+    export NTOPNG_ADMIN_PASSWORD="${ADMIN_PW}"
+    NTOPNG_INFLUXDB_PASSWORD="$(python3 -c 'import secrets; print(secrets.token_urlsafe(32))')"
+    export NTOPNG_INFLUXDB_PASSWORD
+    exec "${IMPORT[@]}" --app ntopng --apply --update-existing
+  )
+  echo "✅ NTOPNG_INFLUXDB_PASSWORD stored in nabla/prod/ntopng (materialize ntopng, then bootstrap-ntopng-influxdb.sh)"
+fi
+
+if [[ "${SLACK}" == absent ]]; then
+  # Same Slack webhook as Alertmanager.
+  WEBHOOK="$(bw_field nabla/prod/prometheus ALERTMANAGER_SLACK_WEBHOOK_URL)" ||
+    die "nabla/prod/prometheus has no ALERTMANAGER_SLACK_WEBHOOK_URL"
+  export WEBHOOK
+  # No recipient here: ntopng 7.0 import shifts add_recipient's arguments (recipient_params
+  # arrives nil) and answers HTTP 409 partial_import after creating the endpoint (29/11).
+  ENVELOPE="$(jq -nc --arg e "${SLACK_ENDPOINT}" '{
+    version: "1.0",
+    modules: {notifications: [{
+      endpoint_key: "slack", endpoint_conf_name: $e,
+      endpoint_conf: {slack_sender_username: "ntopng", slack_webhook: $ENV.WEBHOOK},
+      recipients: []
+    }]}}')"
+  unset WEBHOOK
+  # Through the environment, then stdin: the webhook never reaches a command line.
+  api "${ADMIN_AUTH}" POST /lua/rest/v2/import/notifications/config.lua "$(ENVELOPE="${ENVELOPE}" jq -nc '{JSON: $ENV.ENVELOPE}')"
+  unset ENVELOPE
+  [[ "${API_OK}" == true ]] || die "importing the ntopng Slack endpoint failed (HTTP ${API_CODE})"
+  echo "✅ ntopng Slack endpoint ${SLACK_ENDPOINT} created"
+  read_slack
+  [[ -n "${SLACK_ENDPOINT_ID}" ]] || die "ntopng Slack endpoint ${SLACK_ENDPOINT} missing after import"
+fi
+
+if [[ "${SLACK}" == no-recipient ]]; then
+  # Host, interface, network and system alerts of severity error (5) and above, categories
+  # security, network, system and IDS; flow alerts stay off. The admin UI handler takes the
+  # recipient parameters as strings and answers {result: {status}}, without rc.
+  api "${ADMIN_AUTH}" POST /lua/edit_notification_recipient.lua "$(jq -nc \
+    --arg id "${SLACK_ENDPOINT_ID}" --arg r "${SLACK_RECIPIENT}" --arg p "${SLACK_POOLS}" '{
+      action: "add", endpoint_id: $id, recipient_name: $r, recipient_minimum_severity: "5",
+      recipient_check_categories: "1,3,4,5", recipient_check_entities: "0,1,2,9",
+      recipient_host_pools: $p, recipient_notifications_type: "alerts"}')"
+  if [[ "${API_CODE}" != 200 ]] || ! jq -e '.result.status == "OK"' <<<"${API_BODY}" >/dev/null 2>&1; then
+    die "creating ntopng Slack recipient ${SLACK_RECIPIENT} failed (HTTP ${API_CODE}: $(jq -c '.result.error? // .rc_str? // empty' <<<"${API_BODY}" 2>/dev/null))"
+  fi
+  echo "✅ ntopng Slack recipient ${SLACK_RECIPIENT} created on endpoint ${SLACK_ENDPOINT}"
+fi
 
 # -replace sends again the objects whose live value drifted (destroy, then create).
 tofu_run apply -auto-approve -input=false "${DRIFTED[@]/#/-replace=}"
