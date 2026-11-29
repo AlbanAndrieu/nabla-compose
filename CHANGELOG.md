@@ -1,3 +1,10 @@
+## [0.126.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.126.0...0.126.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **catalog:** honeypot label, OpenArchiver retired and Speedtest/Apprise guide ([#464](https://github.com/AlbanAndrieu/nabla-compose/issues/464)) ([75ffe0d](https://github.com/AlbanAndrieu/nabla-compose/commit/75ffe0dba37c8fa7d1635dbbe0104c82e68e57ec))
+
 # [0.126.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.125.1...0.126.0) (2026-11-29)
 
 
