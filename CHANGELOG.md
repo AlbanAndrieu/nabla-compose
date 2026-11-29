@@ -1,3 +1,10 @@
+## [0.125.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.125.0...0.125.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* **support:** restaurer les citations du prompt site-support (v8) ([#461](https://github.com/AlbanAndrieu/nabla-compose/issues/461)) ([264185d](https://github.com/AlbanAndrieu/nabla-compose/commit/264185d33ee81099c6af8e0b86ed8f512de2071b)), closes [#455](https://github.com/AlbanAndrieu/nabla-compose/issues/455) [#341](https://github.com/AlbanAndrieu/nabla-compose/issues/341)
+
 # [0.125.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.124.1...0.125.0) (2026-11-28)
 
 

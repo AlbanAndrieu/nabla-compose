@@ -94,12 +94,14 @@ REQUIRED: dict[str, tuple[str | None, tuple[str, ...]]] = {
     "docs/roadmap.md": (
         None,
         (
-            # The active plan is intentionally compact; the detailed
-            # canonical backlog lives in roadmap-portfolio.md.
-            "## Statuts et ordre de décision",
-            "## Travaux restant à réceptionner — lot d'exécution",
+            # The current active plan is intentionally compact. Assert the
+            # new 28/11 contract without pinning its superseded headings.
+            # The unique H01-H21 backlog remains in roadmap-portfolio.md.
+            "## Règles d'acceptation",
+            "## Ordre opérateur et prochaine preuve",
+            "## Discipline de réconciliation",
             "roadmap-portfolio.md",
-            "runbooks/2026-11-21-roadmap-loop-state.md",
+            "runbooks/2026-11-28-roadmap-loop-state.md",
             "CODED",
             "ACCEPTED",
             "NOT_VERIFIED",

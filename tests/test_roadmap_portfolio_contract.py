@@ -47,7 +47,8 @@ def test_active_roadmap_has_a_single_canonical_worklist() -> None:
     assert "| H01 | P0 |" in portfolio and "| H02 | P0 |" in portfolio
     assert "GATE CSI ATTEINTE" in portfolio
     assert "GATE sauvegarde ATTEINTE" in portfolio
-    assert "Arbitrage actuel et backlog H01–H21" in index
+    assert "| Quel travail prioriser ? | [Portefeuille H01–H21](roadmap-portfolio.md) |" in index
+    assert "| Quel est le prochain gate ? | [Plan actif](roadmap.md) |" in index
 
 
 def test_duplicate_or_invalid_status_fails_closed(tmp_path: Path) -> None:
