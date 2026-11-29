@@ -15,6 +15,14 @@ et JSON (durée de conservation 7 jours) pour quatre dépôts Nabla.
 - DefectDojo, Dependency-Track, Plumber, Prowler, Trivy K8s, FreshRSS et
   Dependabot restent UNVERIFIED tant qu'aucune preuve runtime fiable n'existe.
 
+Le mode TrueNAS root `--fetch-app` utilise une seule GitHub App existante,
+avec un jeton Actions:read éphémère limité à chaque dépôt. La vue privée
+`ctem-private-dashboard.py` rapproche les runs des reçus DefectDojo sans
+promouvoir CI_SUCCESS en scan validé. Voir
+[runbook H13](security/ctem-private-dashboard.md). Plumber est un service,
+**pas un scanner**. Le nouveau rafraîchissement s'exécute après le collecteur
+dans le cron existant lorsqu'il est explicitement activé.
+
 Les fichiers security-controls.html et security-controls.json sont disponibles
 comme artifacts du workflow. Le rapport sert de vue de **qualité des preuves**,
 pas de tableau de bord de vulnérabilités confirmé.
