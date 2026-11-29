@@ -1,3 +1,10 @@
+# [0.135.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.134.0...0.135.0) (2026-11-29)
+
+
+### Features
+
+* **freshrss:** configuration utilisateur déclarative (extensions, abonnements) ([#475](https://github.com/AlbanAndrieu/nabla-compose/issues/475)) ([20909f9](https://github.com/AlbanAndrieu/nabla-compose/commit/20909f91adc2f6ba133d291a952ec0771afe76f2))
+
 # [0.134.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.133.0...0.134.0) (2026-11-29)
 
 
