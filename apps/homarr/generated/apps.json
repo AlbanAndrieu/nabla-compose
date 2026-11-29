@@ -597,14 +597,14 @@
     {
       "id": "honeypot",
       "entityRef": "component:default/honeypot",
-      "name": "Project Honey Pot",
+      "name": "Login Honeypot (Project Honey Pot)",
       "group": "security",
       "sourcePath": "apps/honeypot/compose.yml",
       "composeService": "honeypot",
       "dockerManaged": true,
       "href": "https://login.albandrieu.com",
       "syncEligible": true,
-      "description": "Project Honey Pot address distribution script, moved from the workstation Apache to TrueNAS."
+      "description": "Deliberate public login decoy at login.albandrieu.com; Project Honey Pot harvest trap, not an authentication service."
     },
     {
       "id": "influxdb",
