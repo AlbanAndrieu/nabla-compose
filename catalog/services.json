@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:4a60790a800e32a4218d876853e6de4ecfba9d45e22608a31cd2a2d656e0cefb",
+  "catalogRevision": "sha256:24b8096f8ffa782d2a07076cb05142b28661d225ca68ee17b9721a70a35701d8",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -1839,6 +1839,25 @@
         "containerService": "ntopng"
       },
       "icon": "🌐"
+    },
+    {
+      "id": "ntopng-exporter",
+      "name": "ntopng Exporter",
+      "kind": "metrics-exporter",
+      "category": "observability",
+      "sourcePath": "apps/ntopng-exporter/compose.yml",
+      "composeService": "ntopng-exporter",
+      "monitoring": {
+        "type": "http",
+        "target": "http://172.17.0.24:9475/metrics",
+        "conditions": [
+          "[STATUS] == 200"
+        ]
+      },
+      "runtime": {
+        "provider": "truenas-app",
+        "containerService": "ntopng-exporter"
+      }
     },
     {
       "id": "obsidian",

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:736f3e7d624cc2e42ac0bcaea80905ee6f31a51f07072ab40e4e4c1dee2d2fb5",
+  "catalogRevision": "sha256:e38e928a7914c6eb6d4ade6d2a8348e9b5f3c43f6554d9182bae1e695d7d8e78",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -5234,6 +5234,53 @@
           "containerService": "ntopng",
           "provider": "truenas-app",
           "source": "apps/ntopng/compose.yml#services/ntopng"
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "component:default/ntopng-exporter",
+      "kind": "Component",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-confidentiality": "low",
+          "albandrieu.com/bia-impact-customer": "low",
+          "albandrieu.com/bia-impact-financial": "low",
+          "albandrieu.com/bia-impact-integrity": "low",
+          "albandrieu.com/bia-impact-legal-regulatory": "low",
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-impact-privacy": "low",
+          "albandrieu.com/bia-impact-reputation": "low",
+          "albandrieu.com/bia-mbco": "ntopng-exporter-restored-best-effort",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-11-29",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "ntopng-exporter",
+        "tags": [
+          "observability"
+        ],
+        "title": "ntopng Exporter"
+      },
+      "sourcePath": "apps/ntopng-exporter/catalog-info.yaml",
+      "spec": {
+        "lifecycle": "production",
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "metrics-exporter"
+      },
+      "x-nabla": {
+        "runtime": {
+          "containerService": "ntopng-exporter",
+          "provider": "truenas-app",
+          "source": "apps/ntopng-exporter/compose.yml#services/ntopng-exporter"
         }
       }
     },

@@ -1958,6 +1958,24 @@
       "icon": "🌐"
     },
     {
+      "id": "ntopng-exporter",
+      "name": "ntopng Exporter",
+      "kind": "metrics-exporter",
+      "category": "observability",
+      "sourcePath": "apps/ntopng-exporter/compose.yml",
+      "runtime": {
+        "provider": "truenas-app",
+        "containerService": "ntopng-exporter"
+      },
+      "monitoring": {
+        "type": "http",
+        "target": "http://172.17.0.24:9475/metrics",
+        "conditions": [
+          "[STATUS] == 200"
+        ]
+      }
+    },
+    {
       "id": "obsidian",
       "name": "Obsidian",
       "kind": "application",
@@ -5609,6 +5627,36 @@
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
       "evidence": [
         "apps/ntopng/compose.yml:ntopng.x-nabla.runtime.containerService"
+      ]
+    },
+    {
+      "source": "ntopng-exporter",
+      "target": "docker",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
+      "evidence": [
+        "apps/ntopng-exporter/compose.yml:ntopng-exporter.x-nabla.runtime.containerService"
+      ]
+    },
+    {
+      "source": "ntopng-exporter",
+      "target": "ntopng",
+      "type": "consumesApi",
+      "strength": "required",
+      "description": "The exporter reads hosts, interfaces and L7 protocols from the ntopng REST API v2.",
+      "evidence": [
+        "apps/ntopng-exporter/ntopng-exporter.yaml:ntopng.endpoint"
+      ]
+    },
+    {
+      "source": "ntopng-exporter",
+      "target": "prometheus",
+      "type": "observedBy",
+      "strength": "optional",
+      "description": "Prometheus scrapes the ntopng metrics from this exporter.",
+      "evidence": [
+        "apps/prometheus/prometheus.yml:job_name=ntopng"
       ]
     },
     {

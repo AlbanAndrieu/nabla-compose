@@ -525,6 +525,32 @@ capture drops, decoder errors and EVE freshness, and prove that CrowdSec and
 Alloy both advance while Suricata writes EVE. Introduce a Prometheus exporter
 only if Loki-derived statistics are insufficient.
 
+Coded on 29/11/2026:
+
+- **Rotation**: the image's logrotate file was never run (`/etc/cron.daily` is
+  empty) and `eve.json` had reached 75 GB, `stats.log` 7 GB. The entrypoint now
+  writes its own config (daily or past 1 GB, 7 kept, no compression since ZFS
+  lz4 already compresses) and an hourly `/etc/cron.d/nabla-logrotate`;
+  `suricatasc -c reopen-log-files` makes Suricata reopen. `eve.json.1` does not
+  match the Alloy glob, and CrowdSec's file tail reopens the renamed file.
+  `logrotate -d` against the live container: OK.
+- **Dashboard** `Suricata IDS` (`config/dashboards/security/suricata.json`):
+  alerts by severity, event types, top signatures and hosts, DNS names and TLS
+  SNI per client, last severity 1-2 alerts; `host` variable (172.17.0.57 =
+  the workstation, mirrored in VXLAN by ansible-workstation W04). Loki
+  `max_query_series` is raised to 5000 for the DNS panel.
+- **Alerts** (`config/loki-rules/suricata.yml`, Loki ruler -> Alertmanager ->
+  Slack): severity 1 anywhere, severity 2 involving the workstation, and no
+  EVE event for 20 minutes.
+
+### ntopng
+
+ntopng Community has no Prometheus endpoint and keeps its history in RAM and
+RRD. `apps/ntopng-exporter` (aauren/ntopng-exporter, unprivileged ntopng user
+`nabla-exporter` limited to the LAN networks) serves hosts, `br0` and L7
+protocol metrics on `172.17.0.24:9475`, scraped by the Prometheus job `ntopng`
+into Mimir.
+
 ### Wazuh
 
 `scripts/truenas/diagnose-wazuh.sh` reads the official manager state files

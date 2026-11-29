@@ -1,3 +1,17 @@
+# [0.133.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.132.0...0.133.0) (2026-11-29)
+
+
+### Features
+
+* **ntopng:** InfluxDB history, Slack alerts and R7000 DHCP range ([#474](https://github.com/AlbanAndrieu/nabla-compose/issues/474)) ([d99ed03](https://github.com/AlbanAndrieu/nabla-compose/commit/d99ed03fb35521b3b40c8d3e80960debe51e8f14))
+
+# [0.132.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.131.0...0.132.0) (2026-11-29)
+
+
+### Features
+
+* **observability:** Suricata rotation, dashboard, Loki alerts, ntopng exporter ([#471](https://github.com/AlbanAndrieu/nabla-compose/issues/471)) ([7f61240](https://github.com/AlbanAndrieu/nabla-compose/commit/7f61240a39572b3eeae46c913cd17684e30e117d))
+
 # [0.131.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.130.1...0.131.0) (2026-11-29)
 
 

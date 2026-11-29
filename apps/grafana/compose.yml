@@ -127,6 +127,7 @@ services:
       - "${LOKI_PORT:-3100}:3100"
     volumes:
       - ./config/loki.yml:/etc/loki/config.yml:ro
+      - ./config/loki-rules:/etc/loki/rules/fake:ro
       - /mnt/cpool/loki:/loki
     logging:
       driver: json-file

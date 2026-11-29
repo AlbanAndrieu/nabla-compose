@@ -1,0 +1,402 @@
+{
+  "annotations": {
+    "list": []
+  },
+  "description": "Événements Suricata (eve.json via Alloy → Loki). Variable hôte : 172.17.0.57 pour la workstation (trafic copié en VXLAN, ansible-workstation W04).",
+  "editable": false,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 1,
+  "id": null,
+  "links": [],
+  "panels": [
+    {
+      "type": "timeseries",
+      "title": "Alertes par sévérité (1 = haute)",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "bars",
+            "fillOpacity": 60,
+            "stacking": {
+              "mode": "normal"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": ["sum"]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (sev) (count_over_time({job=\"suricata\", filename=\"/var/log/suricata/eve.json\"} |= `\"event_type\":\"alert\"` | json src_ip, dest_ip, sev=\"alert.severity\" | src_ip =~ \"$host\" or dest_ip =~ \"$host\" [$__auto]))",
+          "legendFormat": "sévérité {{sev}}",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "id": 1,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "title": "Événements par type",
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "custom": {
+            "drawStyle": "line",
+            "fillOpacity": 60,
+            "stacking": {
+              "mode": "none"
+            }
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": ["sum"]
+        },
+        "tooltip": {
+          "mode": "multi"
+        }
+      },
+      "targets": [
+        {
+          "expr": "sum by (event_type) (count_over_time({job=\"suricata\", filename=\"/var/log/suricata/eve.json\"} | json src_ip, dest_ip, event_type | src_ip =~ \"$host\" or dest_ip =~ \"$host\" [$__auto]))",
+          "legendFormat": "{{event_type}}",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "id": 2,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "table",
+      "title": "Top signatures",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "topk(25, sum by (sev, sig) (count_over_time({job=\"suricata\", filename=\"/var/log/suricata/eve.json\"} |= `\"event_type\":\"alert\"` | json src_ip, dest_ip, sev=\"alert.severity\", sig=\"alert.signature\" | src_ip =~ \"$host\" or dest_ip =~ \"$host\" [$__range])))",
+          "instant": true,
+          "queryType": "instant",
+          "format": "table",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Événements",
+              "sev": "Sévérité",
+              "sig": "Signature"
+            }
+          }
+        }
+      ],
+      "id": 3,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "table",
+      "title": "Top hôtes en alerte",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "topk(25, sum by (src_ip, dest_ip) (count_over_time({job=\"suricata\", filename=\"/var/log/suricata/eve.json\"} |= `\"event_type\":\"alert\"` | json src_ip, dest_ip | src_ip =~ \"$host\" or dest_ip =~ \"$host\" [$__range])))",
+          "instant": true,
+          "queryType": "instant",
+          "format": "table",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Événements",
+              "src_ip": "Source",
+              "dest_ip": "Destination"
+            }
+          }
+        }
+      ],
+      "id": 4,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "table",
+      "title": "DNS : noms demandés par hôte",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "topk(30, sum by (src_ip, rrname) (count_over_time({job=\"suricata\", filename=\"/var/log/suricata/eve.json\"} |= `\"event_type\":\"dns\"` |= `\"type\":\"request\"` | json src_ip, dest_ip, rrname=\"dns.queries[0].rrname\" | src_ip =~ \"$host\" or dest_ip =~ \"$host\" [$__range])))",
+          "instant": true,
+          "queryType": "instant",
+          "format": "table",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Événements",
+              "src_ip": "Client",
+              "rrname": "Nom"
+            }
+          }
+        }
+      ],
+      "id": 5,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 18,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "table",
+      "title": "TLS : SNI par hôte",
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": []
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "Value",
+            "desc": true
+          }
+        ]
+      },
+      "targets": [
+        {
+          "expr": "topk(30, sum by (src_ip, sni) (count_over_time({job=\"suricata\", filename=\"/var/log/suricata/eve.json\"} |= `\"event_type\":\"tls\"` | json src_ip, dest_ip, sni=\"tls.sni\" | src_ip =~ \"$host\" or dest_ip =~ \"$host\" [$__range])))",
+          "instant": true,
+          "queryType": "instant",
+          "format": "table",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "Time": true
+            },
+            "renameByName": {
+              "Value": "Événements",
+              "src_ip": "Client",
+              "sni": "SNI"
+            }
+          }
+        }
+      ],
+      "id": 6,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 18,
+        "w": 12,
+        "h": 10
+      }
+    },
+    {
+      "type": "logs",
+      "title": "Dernières alertes (sévérité 1-2)",
+      "options": {
+        "showTime": true,
+        "wrapLogMessage": true,
+        "sortOrder": "Descending"
+      },
+      "targets": [
+        {
+          "expr": "{job=\"suricata\", filename=\"/var/log/suricata/eve.json\"} |= `\"event_type\":\"alert\"` | json src_ip, dest_ip, dest_port, proto, sev=\"alert.severity\", sig=\"alert.signature\" | sev =~ \"1|2\" | src_ip =~ \"$host\" or dest_ip =~ \"$host\" | line_format \"[{{.sev}}] {{.sig}}  {{.src_ip}} → {{.dest_ip}}:{{.dest_port}}/{{.proto}}\"",
+          "queryType": "range",
+          "datasource": {
+            "type": "loki",
+            "uid": "loki"
+          },
+          "refId": "A",
+          "editorMode": "code"
+        }
+      ],
+      "id": 7,
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 28,
+        "w": 24,
+        "h": 12
+      }
+    }
+  ],
+  "refresh": "1m",
+  "schemaVersion": 42,
+  "tags": ["suricata", "ids", "security", "loki"],
+  "templating": {
+    "list": [
+      {
+        "name": "host",
+        "label": "Hôte (regex IP)",
+        "type": "textbox",
+        "query": ".+",
+        "current": {
+          "text": ".+",
+          "value": ".+"
+        },
+        "hide": 0
+      }
+    ]
+  },
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "browser",
+  "title": "Suricata IDS",
+  "uid": "nabla_suricata_ids",
+  "version": 1
+}

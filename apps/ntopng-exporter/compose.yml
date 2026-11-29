@@ -1,0 +1,66 @@
+---
+name: ntopng-exporter
+
+# Docker keeps json-file logs without rotation on TrueNAS (16/11 performance plan).
+x-logging: &nabla-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  # Prometheus metrics for ntopng (hosts, interfaces, L7 protocols), scraped by apps/prometheus
+  # into Mimir: ntopng Community keeps only in-memory and RRD history. A separate App so that
+  # the token env_file never reaches the ntopng App (its admin password stays a file secret).
+  ntopng-exporter:
+    logging: *nabla-logging
+    labels:
+      com.albandrieu.nabla.entity-ref: component:default/ntopng-exporter
+    image: aauren/ntopng-exporter:v1.8.0@sha256:899c0465856a81caeddc76ea1f62f37cfb7c0a8c7b41917cf7cf84faeeb8418a
+    container_name: ntopng-exporter
+    restart: unless-stopped
+    mem_limit: 128m
+    x-nabla:
+      id: ntopng-exporter
+      name: ntopng Exporter
+      kind: metrics-exporter
+      category: observability
+      runtime:
+        provider: truenas-app
+        containerService: ntopng-exporter
+      # Distroless image, no shell for a Docker healthcheck: Gatus/AutoKuma probe the endpoint.
+      monitoring:
+        type: http
+        target: http://172.17.0.24:9475/metrics
+        conditions:
+          - "[STATUS] == 200"
+      relations:
+        - target: ntopng
+          type: consumesApi
+          strength: required
+          description: The exporter reads hosts, interfaces and L7 protocols from the ntopng REST API v2.
+          evidence:
+            - apps/ntopng-exporter/ntopng-exporter.yaml:ntopng.endpoint
+        - target: prometheus
+          type: observedBy
+          strength: optional
+          description: Prometheus scrapes the ntopng metrics from this exporter.
+          evidence:
+            - apps/prometheus/prometheus.yml:job_name=ntopng
+    security_opt:
+      - no-new-privileges:true
+    read_only: true
+    # NTOPNG_TOKEN of the unprivileged nabla-exporter ntopng user (scripts/ntopng/control.sh apply,
+    # then scripts/secrets/materialize_runtime.py --app ntopng-exporter --install --ssh truenas).
+    # The exporter is distroless and reads its token only from the environment.
+    env_file:
+      - /mnt/cpool/secrets/runtime/ntopng-exporter/.env.secrets
+    ports:
+      - "172.17.0.24:9475:3001"
+    volumes:
+      - type: bind
+        source: /mnt/cpool/compose/nabla-compose/apps/ntopng-exporter/ntopng-exporter.yaml
+        target: /etc/ntopng-exporter/ntopng-exporter.yaml
+        read_only: true
+        bind:
+          create_host_path: false

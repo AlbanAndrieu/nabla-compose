@@ -1,0 +1,47 @@
+---
+# Loki ruler (apps/grafana/config/loki.yml) -> Alertmanager 172.17.0.24:9093 -> Slack.
+# Suricata eve.json is tailed by Alloy (job="suricata"). Severity 3 (informational ET INFO /
+# HUNTING, ~40k/day) never pages; severity 2 is mostly external IP lookups, so it pages only
+# for the workstation, whose traffic is mirrored in VXLAN (ansible-workstation W04).
+groups:
+  - name: Suricata
+    interval: 1m
+    rules:
+      - alert: SuricataHighSeverityAlert
+        expr: |
+          sum by (signature, src_ip, dest_ip) (count_over_time(
+            {job="suricata", filename="/var/log/suricata/eve.json"} |= `"event_type":"alert"`
+            | json src_ip, dest_ip, sev="alert.severity", signature="alert.signature"
+            | sev = "1" [5m])) > 0
+        labels:
+          severity: critical
+          scope: security
+          impact: intrusion_signal
+        annotations:
+          summary: "Suricata: {{ $labels.signature }}"
+          description: "{{ $value }} high-severity Suricata alert(s) in 5 min, {{ $labels.src_ip }} -> {{ $labels.dest_ip }}. Grafana dashboard: Suricata IDS."
+
+      - alert: WorkstationSuricataAlert
+        expr: |
+          sum by (signature, src_ip, dest_ip) (count_over_time(
+            {job="suricata", filename="/var/log/suricata/eve.json"} |= `"event_type":"alert"` |= `172.17.0.57`
+            | json src_ip, dest_ip, sev="alert.severity", signature="alert.signature"
+            | sev = "2" and (src_ip = "172.17.0.57" or dest_ip = "172.17.0.57") [5m])) > 0
+        labels:
+          severity: warning
+          scope: security
+          impact: workstation_egress
+        annotations:
+          summary: "Workstation: {{ $labels.signature }}"
+          description: "{{ $value }} medium-severity Suricata alert(s) involving the workstation in 5 min, {{ $labels.src_ip }} -> {{ $labels.dest_ip }}."
+
+      - alert: SuricataEventsAbsent
+        expr: absent_over_time({job="suricata", filename="/var/log/suricata/eve.json"}[15m])
+        for: 5m
+        labels:
+          severity: warning
+          scope: observability
+          impact: blind_spot
+        annotations:
+          summary: "No Suricata events in Loki for 20 minutes"
+          description: "Suricata, its eve.json rotation or the Alloy tail is broken: network intrusion detection is blind."
