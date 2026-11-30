@@ -54,3 +54,9 @@ def test_gatus_deploy_script_syntax() -> None:
     check = subprocess.run(["bash", "-n", str(DEPLOY)], check=False,
                            capture_output=True, text=True)
     assert check.returncode == 0, check.stderr
+
+
+def test_gatus_resolves_only_through_the_lan_relay() -> None:
+    # 30/11: a fallback to public DNS returned the WAN IP for hello.int and failed 20 % of probes.
+    service = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))["services"]["gatus"]
+    assert service["dns"] == ["172.17.0.1"]
