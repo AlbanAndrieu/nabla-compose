@@ -2030,6 +2030,7 @@
       "kind": "model-runtime",
       "category": "ai",
       "sourcePath": "apps/ollama/compose.yml",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "ollama"

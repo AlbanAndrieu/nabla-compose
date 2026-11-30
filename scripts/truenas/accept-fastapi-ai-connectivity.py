@@ -131,7 +131,7 @@ else:
         else:
             result["litellm_inference"] = "blocked_model_not_visible"
 
-state, body = get("http://172.17.0.24:30068/api/tags")
+state, body = get("http://172.17.0.57:11434/api/tags")
 result["ollama"] = state
 if state == "http_200" and isinstance(body, dict):
     models = body.get("models")
