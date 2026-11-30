@@ -75,3 +75,10 @@ def test_optional_app_set_does_not_contain_foundation() -> None:
     assert 'midclt call -j app.stop' in script
     assert 'midclt call -j app.start' in script
     assert 'rm -rf' not in script
+
+
+def test_optional_app_starts_are_spaced_to_let_io_settle() -> None:
+    script = (ROOT / "scripts/truenas/restore-optional-apps.sh").read_text(encoding="utf-8")
+    assert 'NABLA_OPTIONAL_APPS_START_GAP_SECONDS:-60' in script
+    # Only between two starts: the first App starts at once, stop is never delayed.
+    assert 'if ((started > 0 && START_GAP_SECONDS > 0)); then sleep "${START_GAP_SECONDS}"; fi' in script
