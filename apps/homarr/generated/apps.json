@@ -1000,7 +1000,7 @@
       "composeService": "ollama",
       "dockerManaged": true,
       "href": "https://ollama.int.albandrieu.com",
-      "syncEligible": true
+      "syncEligible": false
     },
     {
       "id": "op-connect-api",

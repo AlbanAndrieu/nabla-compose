@@ -208,7 +208,7 @@ apps:
   - name: ollama
     include:
       - apps/ollama/compose.yml
-    state: running
+    state: stopped
   - name: openhands
     include:
       - apps/openhands/compose.yml

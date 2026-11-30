@@ -26,7 +26,7 @@ def test_declared_wiring_but_private_corpus_not_accepted():
     assert result == {
         "fastapi_litellm": "declared",
         "litellm_upstream": "declared",
-        "ollama_truenas": "declared_unverified",
+        "ollama_workstation": "declared_unverified",
         "openrag_bababou_mount": "declared_unverified",
         "fastapi_openrag_mcp": "not_wired_pending_private_acl",
     }
@@ -35,7 +35,7 @@ def test_declared_wiring_but_private_corpus_not_accepted():
 @pytest.mark.parametrize(("file", "marker", "field"), [
     ("sample", "LITELLM_URL: http://172.17.0.24:4000", "fastapi_litellm"),
     ("litellm", "LITELLM_FASTAPI_WORKSTATION_API_KEY", "litellm_upstream"),
-    ("ollama", "OLLAMA_HOST=0.0.0.0:30068", "ollama_truenas"),
+    ("ollama", "status: disabled", "ollama_workstation"),
     ("openrag", "target: /mnt/bababou", "openrag_bababou_mount"),
     ("openrag", "read_only: true", "openrag_bababou_mount"),
 ])

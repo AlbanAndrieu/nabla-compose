@@ -27,7 +27,7 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
     def test_generic_models_align_with_gpu_workstation(self):
         routes = dict(active_models())
         self.assertEqual(len(routes), len(set(routes)))
-        gpu = {name for name, body in routes.items() if "172.17.0.57:11434" in body}
+        gpu = {name for name, body in routes.items() if "172.17.0.57:11434" in body and name != "embedding-local"}
         self.assertEqual(gpu, {"qwen", "qwen-think", "rr-json"})
         # The 6 GB GPU holds one chat model: another model or num_ctx reloads it.
         for name in gpu:
@@ -44,7 +44,8 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
         self.assertIn("model: openai/embedding", routes["embedding"])
         self.assertIn("LITELLM_WORKSTATION_API_BASE", routes["embedding"])
         self.assertIn("embedding-local", routes)
-        self.assertIn("172.17.0.24:30068", routes["embedding-local"])
+        self.assertIn("172.17.0.57:11434", routes["embedding-local"])
+        self.assertIn("ollama/nomic-embed-text", routes["embedding-local"])
         for alias in ("workstation-qwen", "fastapi-qwen",
                       "hermes-opus-5-5", "hermes-opus-5",
                       "hermes-opus-4-8", "hermes-openai"):
@@ -64,26 +65,26 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
         self.assertIn("enable_pre_call_checks: true", SOURCE)
         self.assertNotIn("num_retries: 5", SOURCE)
 
-    def test_cpu_fallback_and_auto_router_stay_local(self):
+    def test_workstation_only_and_auto_router_stay_local(self):
         routes = dict(active_models())
-        # Workstation off: every GPU route falls back to the TrueNAS CPU model.
-        self.assertIn("172.17.0.24:30068", routes["qwen-cpu"])
-        for name in ("qwen", "qwen-think", "rr-json"):
-            self.assertIn('- { "%s": ["qwen-cpu"] }' % name, SOURCE)
+        self.assertNotIn("qwen-cpu", routes)
+        self.assertNotIn("172.17.0.24:30068", SOURCE)
+        for name in ("qwen", "qwen-think", "rr-json", "embedding",
+                     "embedding-local", "text-embedding-3-large",
+                     "text-embedding-ada-002", "workstation-qwen"):
+            self.assertIn('- { "%s": [] }' % name, SOURCE)
         ollama = (CONFIG.parents[1] / "ollama/compose.yml").read_text(encoding="utf-8")
-        # Another num_ctx would reload the model on the TrueNAS CPU.
-        self.assertIn("num_ctx: 8192", routes["qwen-cpu"])
-        self.assertIn("OLLAMA_CONTEXT_LENGTH=8192", ollama)
-        self.assertIn("OLLAMA_KEEP_ALIVE=5m", ollama)
-        self.assertIn("mem_limit: 6g", ollama)
-        self.assertIn("OLLAMA_NUM_PARALLEL=1", ollama)
+        self.assertIn("status: disabled", ollama)
+        self.assertIn('restart: "no"', ollama)
+        manifest = (CONFIG.parents[2] / "config/truenas/custom-apps.yml").read_text(encoding="utf-8")
+        self.assertRegex(manifest, r"(?m)^  - name: ollama\n    include:\n      - apps/ollama/compose.yml\n    state: stopped$")
         # Simple prompts stay free and local; only harder tiers use the paid mini model.
         self.assertIn("model: auto_router/complexity_router", routes["auto"])
         tiers = dict(re.findall(r"(?m)^          ([A-Z]+): (\S+)$", routes["auto"]))
         self.assertEqual(tiers["SIMPLE"], "qwen")
         self.assertEqual(set(tiers.values()), {"qwen", "gpt-4.1-mini"})
         # The paid tier degrades to local models, also on provider content filters.
-        self.assertEqual(SOURCE.count('- { "gpt-4.1-mini": ["qwen", "qwen-cpu"] }'), 2)
+        self.assertEqual(SOURCE.count('- { "gpt-4.1-mini": ["qwen"] }'), 2)
         self.assertIn("content_policy_fallbacks:", SOURCE)
 
     def test_langfuse_logged_once(self):
