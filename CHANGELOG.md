@@ -1,3 +1,10 @@
+## [0.138.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.138.0...0.138.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **cron:** publish RSS only inside the FreshRSS night window ([#488](https://github.com/AlbanAndrieu/nabla-compose/issues/488)) ([2869c67](https://github.com/AlbanAndrieu/nabla-compose/commit/2869c67cc5e40c5744d334fcbb64cad349b02d95))
+
 # [0.138.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.137.0...0.138.0) (2026-11-30)
 
 
