@@ -1,3 +1,10 @@
+## [0.140.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.140.0...0.140.1) (2026-11-30)
+
+
+### Bug Fixes
+
+* **gatus:** resolve through the LAN relay only ([#490](https://github.com/AlbanAndrieu/nabla-compose/issues/490)) ([da87217](https://github.com/AlbanAndrieu/nabla-compose/commit/da87217d607642c4bb1febacf2cedccd97bd90e7))
+
 # [0.140.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.139.0...0.140.0) (2026-11-30)
 
 
