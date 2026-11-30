@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:e88e4a5e0f8bcefecde3ff6904398192819a79170c01ef49705be9495f0f5cff",
+  "catalogRevision": "sha256:e20aa945b0cd1eb2991595345308d81e685e121cc2f4f710c9c86d8f2f5a44ad",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -1880,6 +1880,7 @@
       "category": "ai",
       "sourcePath": "apps/ollama/compose.yml",
       "composeService": "ollama",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "ollama"

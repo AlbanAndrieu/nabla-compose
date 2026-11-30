@@ -44,7 +44,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 
 urls = {
  "litellm": "http://172.17.0.24:4000/health/liveliness",
- "ollama": "http://172.17.0.24:30068/api/tags",
+ "ollama": "http://172.17.0.57:11434/api/tags",
  "openrag_backend": "http://openrag-backend:8000/health",
  "openrag_mcp": "http://openrag-frontend:3000/mcp",
 }
@@ -102,7 +102,7 @@ def inspect_declared(sources: dict[str, str | None]) -> dict[str, str]:
     sample, litellm, ollama, openrag = (sources.get(k) or "" for k in SOURCES)
     if not all((sample, litellm, ollama, openrag)):
         return {name: "source_unavailable" for name in (
-            "fastapi_litellm", "litellm_upstream", "ollama_truenas",
+            "fastapi_litellm", "litellm_upstream", "ollama_workstation",
             "openrag_bababou_mount", "fastapi_openrag_mcp",
         )}
     bridge = (
@@ -116,9 +116,11 @@ def inspect_declared(sources: dict[str, str | None]) -> dict[str, str]:
         and "LITELLM_FASTAPI_WORKSTATION_API_KEY" in litellm
         and "LITELLM_WORKSTATION_API_BASE" in litellm
     )
-    local = "OLLAMA_HOST=0.0.0.0:30068" in ollama and re.search(
-        r'target: 30068\s+published: "30068"', ollama
-    ) is not None
+    local = (
+        "172.17.0.57:11434" in litellm
+        and "172.17.0.24:30068" not in litellm
+        and "status: disabled" in ollama
+    )
     mount = (
         "OPENRAG_BABABOU_SOURCE" in openrag
         and "target: /mnt/bababou" in openrag
@@ -129,7 +131,7 @@ def inspect_declared(sources: dict[str, str | None]) -> dict[str, str]:
     return {
         "fastapi_litellm": "declared" if bridge else "configuration_drift",
         "litellm_upstream": "declared" if upstream else "configuration_drift",
-        "ollama_truenas": "declared_unverified" if local else "configuration_drift",
+        "ollama_workstation": "declared_unverified" if local else "configuration_drift",
         "openrag_bababou_mount": "declared_unverified" if mount else "configuration_drift",
         "fastapi_openrag_mcp": "not_wired_pending_private_acl",
     }

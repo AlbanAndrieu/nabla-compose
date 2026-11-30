@@ -22,6 +22,9 @@ SEGMENTS = {
 TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:/@+-]{0,199}")
 HEX = re.compile(r"[0-9a-f]{64}")
 LIMIT = 16 * 1024 * 1024
+CATALOG = Path(__file__).resolve().parents[2] / "catalog/generated/entities.json"
+CATALOG_LIMIT = 8 * 1024 * 1024
+CATALOG_REVISION = re.compile(r"sha256:[0-9a-f]{64}\Z")
 
 
 
@@ -154,6 +157,46 @@ def valid_policy(value: object) -> bool:
             and value.get("compliance_verified") is False)
 
 
+def load_catalog(path: Path = CATALOG) -> dict:
+    """Bind staged evidence to an immutable Backstage V2 catalog revision.
+
+    This proves file integrity and catalog membership, not live deployment,
+    ownership approval, scan provenance or cryptographic safety.
+    """
+    info = path.lstat()
+    if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= CATALOG_LIMIT:
+        raise ValueError("invalid V2 catalog file")
+    data = json.loads(path.read_text(encoding="utf-8"))
+    if (not isinstance(data, dict) or data.get("schemaVersion") != 2
+            or data.get("model") != "backstage"
+            or not isinstance(data.get("entities"), list)
+            or not data["entities"]):
+        raise ValueError("missing Backstage V2 contract")
+    revision = data.get("catalogRevision")
+    if not isinstance(revision, str) or not CATALOG_REVISION.fullmatch(revision):
+        raise ValueError("invalid catalog revision")
+    refs: set[str] = set()
+    active: set[str] = set()
+    for item in data["entities"]:
+        if not isinstance(item, dict):
+            raise ValueError("malformed catalog entity")
+        ref = item.get("entityRef")
+        if not isinstance(ref, str) or not ref or ref in refs:
+            raise ValueError("ambiguous catalog entity")
+        refs.add(ref)
+        labels = (item.get("metadata") or {}).get("labels") or {}
+        if not isinstance(labels, dict):
+            raise ValueError("invalid catalog labels")
+        if (item.get("kind") in {"Component", "Resource", "API"}
+                and labels.get("albandrieu.com/operational-state", "active") == "active"):
+            active.add(ref)
+    canonical = json.dumps(sorted(data["entities"], key=lambda row: row["entityRef"]),
+                           sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    if "sha256:" + hashlib.sha256(canonical.encode("utf-8")).hexdigest() != revision:
+        raise ValueError("catalog digest mismatch")
+    return {"revision": revision, "active_refs": active}
+
+
 def private_dir(path: Path) -> None:
     info = path.lstat()
     if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid()
@@ -212,8 +255,11 @@ def identity(scanner: str, entity: str, segment: str) -> str:
 
 def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
           revision: str, segment: str, version: str, exit_code: int,
-          observed_at: str) -> dict:
+          observed_at: str, catalog: dict | None = None) -> dict:
     private_dir(directory)
+    source = catalog if catalog is not None else load_catalog()
+    if revision != source["revision"] or entity not in source["active_refs"]:
+        raise ValueError("unbound catalog revision or inactive entity")
     if (scanner not in SCANNERS or segment not in SEGMENTS[scanner]
             or any(not TOKEN.fullmatch(x) for x in (entity, revision, version))
             or not entity.startswith(("component:", "resource:", "system:"))):
@@ -253,8 +299,10 @@ def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
     return receipt
 
 
-def summarize(directory: Path, now: datetime) -> dict:
-    rows = {name: {"staged": 0, "incomplete": 0, "stale": 0} for name in SCANNERS}
+def summarize(directory: Path, now: datetime, catalog: dict | None = None) -> dict:
+    source = catalog if catalog is not None else load_catalog()
+    rows = {name: {"staged": 0, "incomplete": 0, "stale": 0,
+                   "catalog_drift": 0, "entity_unbound": 0} for name in SCANNERS}
     invalid = 0
     policy_counts: dict[str, int] = {}
     policy_receipts = 0
@@ -283,6 +331,12 @@ def summarize(directory: Path, now: datetime) -> dict:
                 policy = item.get("policy")
                 if policy is not None and not valid_policy(policy):
                     raise ValueError("invalid policy projection")
+                if item["catalogRevision"] != source["revision"]:
+                    rows[scanner]["catalog_drift"] += 1
+                    continue
+                if item["entityRef"] not in source["active_refs"]:
+                    rows[scanner]["entity_unbound"] += 1
+                    continue
                 stamp = datetime.fromisoformat(item["observed_at"])
                 if stamp.tzinfo is None or not timedelta(0) <= now - stamp <= timedelta(days=8):
                     rows[scanner]["stale"] += 1
@@ -297,6 +351,7 @@ def summarize(directory: Path, now: datetime) -> dict:
             except (OSError, ValueError, TypeError, KeyError):
                 invalid += 1
     return {"schema": "nabla.crypto-status.v1", "generated_at": now.isoformat(),
+            "catalogRevision": source["revision"], "runtime_binding_verified": False,
             "scope": "operator-staged receipts only; no runtime or policy attestation",
             "findings": None, "scan_validated": False, "invalid_receipts": invalid,
             "policy": {"revision": POLICY_REVISION, "eligible_receipts": policy_receipts,
@@ -304,6 +359,8 @@ def summarize(directory: Path, now: datetime) -> dict:
                        "compliance_verified": False},
             "controls": [{"id": name, **counts,
                           "coverage": ("INVALID_EVIDENCE" if invalid else
+                                       "CATALOG_DRIFT" if counts["catalog_drift"] else
+                                       "ENTITY_UNBOUND" if counts["entity_unbound"] else
                                        "INCOMPLETE" if counts["incomplete"] else
                                        "STALE_OR_MISSING_REPORT" if counts["stale"] else
                                        "STAGED_NOT_VALIDATED" if counts["staged"] else "NOT_RUN")}
@@ -316,6 +373,8 @@ def main() -> int:
     mode.add_argument("--stage", choices=SCANNERS)
     mode.add_argument("--report", action="store_true")
     parser.add_argument("--evidence-dir", required=True, type=Path)
+    parser.add_argument("--catalog", type=Path, default=CATALOG,
+                        help="Backstage V2 entities.json from the same authorized checkout")
     parser.add_argument("--raw", type=Path)
     parser.add_argument("--entity-ref")
     parser.add_argument("--catalog-revision")
@@ -324,8 +383,10 @@ def main() -> int:
     parser.add_argument("--exit-code", type=int)
     parser.add_argument("--observed-at")
     args = parser.parse_args()
+    catalog = load_catalog(args.catalog)
     if args.report:
-        print(json.dumps(summarize(args.evidence_dir, datetime.now(timezone.utc))))
+        print(json.dumps(summarize(args.evidence_dir, datetime.now(timezone.utc),
+                                   catalog=catalog)))
         return 0
     required = (args.raw, args.entity_ref, args.catalog_revision, args.segment,
                 args.version, args.exit_code, args.observed_at)
@@ -333,7 +394,7 @@ def main() -> int:
         parser.error("--stage requires report and observation metadata")
     receipt = stage(args.stage, args.raw, args.evidence_dir, entity=args.entity_ref,
                     revision=args.catalog_revision, segment=args.segment, version=args.version,
-                    exit_code=args.exit_code, observed_at=args.observed_at)
+                    exit_code=args.exit_code, observed_at=args.observed_at, catalog=catalog)
     print(receipt["status"])
     return 3 if receipt["status"] == "INCOMPLETE" else 0
 
