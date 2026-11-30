@@ -171,7 +171,7 @@ class FastApiAiConnectivityContract(unittest.TestCase):
         self.assertIn('"/health/liveliness"', text)
         self.assertIn('"litellm_key_format"', text)
         self.assertIn('"fastapi-qwen"', text)
-        self.assertIn("http://172.17.0.24:30068/api/tags", text)
+        self.assertIn("http://172.17.0.57:11434/api/tags", text)
         self.assertIn("http://openrag-backend:8000/health", text)
         self.assertIn("http://openrag-frontend:3000/health/collective_health", text)
         self.assertIn("http://openrag-frontend:3000/mcp", text)
