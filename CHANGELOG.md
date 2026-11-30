@@ -1,3 +1,10 @@
+# [0.138.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.137.0...0.138.0) (2026-11-30)
+
+
+### Features
+
+* **security:** start H13 cryptographic inventory and PQC audit ([#485](https://github.com/AlbanAndrieu/nabla-compose/issues/485)) ([bd4f79e](https://github.com/AlbanAndrieu/nabla-compose/commit/bd4f79efa7e71d6b7c99d95b37d0a42e420ce53e))
+
 # [0.137.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.136.2...0.137.0) (2026-11-30)
 
 
