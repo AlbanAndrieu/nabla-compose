@@ -52,8 +52,8 @@ services:
       - TZ=Europe/Paris
       - OLLAMA_HOST=0.0.0.0:30068
       # CPU-only (no GPU is passed to this container): LiteLLM sends qwen-cpu here when the
-      # workstation GPU is off. Idle models unload after 30 min to give the RAM back to ZFS ARC.
-      - OLLAMA_KEEP_ALIVE=30m
+      # workstation GPU is off. Idle fallback models unload after 5 min to give the RAM back to ZFS ARC.
+      - OLLAMA_KEEP_ALIVE=5m
       - OLLAMA_NUM_PARALLEL=1
       # qwen3.5:4b (qwen-cpu) and nomic-embed-text (embedding-local) stay loaded together.
       - OLLAMA_MAX_LOADED_MODELS=2

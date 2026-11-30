@@ -1,3 +1,10 @@
+# [0.137.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.136.2...0.137.0) (2026-11-30)
+
+
+### Features
+
+* **truenas:** preserve idle RAM and budget workstation offloads ([#483](https://github.com/AlbanAndrieu/nabla-compose/issues/483)) ([4f98469](https://github.com/AlbanAndrieu/nabla-compose/commit/4f98469f2aa10e021b257dfb6bee809d1eb4709d))
+
 ## [0.136.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.136.1...0.136.2) (2026-11-29)
 
 
