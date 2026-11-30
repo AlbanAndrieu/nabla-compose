@@ -1,0 +1,317 @@
+# Audit cryptographique du homelab — Crypto-Agility / PQC
+
+Date : 30 novembre 2026. Propriétaire : H13 (CTEM), avec H04 (ingress), H09
+(PostgreSQL), H10 (TrueNAS et stockage) et H16 (IAM/PKI). Backlog unique :
+[portefeuille](../roadmap-portfolio.md). Périmètre : démarrage de l'inventaire
+cryptographique, **pas un pentest complet ni une certification**.
+
+## 1. État de l'évidence
+
+- Source examinée : `master` / `0.136.2`, SHA
+  `8529017434c366fd6cc81156c8febae6b64f85b9` ; clone Git sans checkout ni
+  submodule, lecture seule, `AGENT_EXECUTION_MODE=offline`.
+- Analyse lexicale : 883 fichiers texte non vides éligibles, 203 occurrences
+  réparties sur 95 fichiers. Chaque occurrence est une paire règle/emplacement,
+  pas un actif unique, une vulnérabilité ou une exposition.
+- Aucun accès LAN, aucun scan réseau, aucun secret lu depuis l'infrastructure,
+  aucune rotation, aucun déploiement. Runtime `NOT_RUN`. Les tests synthétiques
+  de projection (5 tests) passent ; gates dépôt L2/L3 `NOT_RUN` (mise absent,
+  sandbox réseau isolé non disponible). Pas de validation indépendante des
+  hypothèses runtime, pas de constat de vulnérabilité confirmé dans ce passage.
+- Les alertes récentes sur RSA/cryptanalyse IA ne constituent pas une preuve
+  technique de compromission. Au 30/11, la
+  [déclaration CIRG](https://cirg.org/statements/1/) était encore non publiée.
+  Si une publication validée vise une primitive utilisée ici, accélérer le
+  triage de l'actif et demander une décision de changement, sans réécrire
+  arbitrairement les algorithmes de protocoles interopérables.
+
+### Résultat du scan statique initial
+
+| Règle | Occurrences | Qualification initiale |
+| --- | ---: | --- |
+| `hash-256` | 187 | 100 indices de contexte digest/checksum, 1 SCRAM, 86 à contextualiser ; pas de défaut SHA-256 présumé |
+| `classical-asymmetric` | 9 | P-256 (2), FIDO2/Ed25519 et approbations SSH (7) ; migration PQC à planifier, pas une clé compromise |
+| `symmetric-256` | 3 | Métadonnées de la clé AES-256 DefectDojo (3 références à une même variable, pas trois clés) |
+| `legacy-hash` | 2 | HMAC-SHA1 Freebox (protocole), suffixe `.md5` ignoré dans un ancien script pfSense |
+| `verification` | 2 | Contrôles négatifs intentionnels (Talos/Kubara et PostgreSQL) |
+| `legacy-cipher`, `legacy-tls`, `symmetric-128`, `hash-384-512`, `pqc-kex`, `pqc-signature` | 0 | Aucun marqueur par ces règles dans le périmètre ; **pas une preuve d'absence** |
+
+Les compteurs sont reproductibles avec le SHA ci-dessus. Les preuves locales
+sont des lignes et identifiants de règles, sans extrait de source ni clé. Les
+motifs ne couvrent pas l'ensemble des API, paramètres par défaut, bibliothèques
+binaires, certificats, runtime, secrets, images, données chiffrées ou firmwares.
+Les règles ne font pas d'analyse AST ni de flux ; les commentaires de ligne
+sont ignorés mais les chaînes de tests et listes de refus peuvent être relevées.
+Les digests OCI `sha256:` et checksums doivent rester compatibles avec leurs
+formats. Une migration de SHA-256 n'est pas imposée par le NIST pour ces usages.
+
+### Observations source qualifiées (pas de preuve runtime)
+
+| ID | Preuve au SHA audité (chemin:ligne) | Décision / preuve attendue | Priorité de vérification |
+| --- | --- | --- | --- |
+| CR-01 | `scripts/truenas/enable-postgres-tls.sh:116,128` : génération CA et serveur EC P-256, CA 3650 j/serveur 825 j ; `:68,158` TLS 1.3 | NIST IR 8547 FIPS 204/205 : préparer le cycle PKI, enregistrer durées et algorithmes réels, double confiance et rollback ; mesurer KEX séparément. Pas de rotation immédiate | P1 |
+| CR-02 | `scripts/entra/approval.py:21`, `scripts/entra/sign-approval.sh:11,13`, `.github/workflows/entra.yml:101,184` et `config/truenas/kill-switch.yml:95,96` : FIDO2 SSH Ed25519 imposé/référencé | Signature classique vulnérable à un futur CRQC ; préserver YubiKey, contrôle humain et break-glass. Étudier signatures hybrides/alternatives, support matériel et vérificateurs avant toute migration | P1 |
+| CR-03 | `scripts/pfsense/freebox-edge.py:97` : HMAC avec SHA-1 pour challenge Freebox | [API officielle FreeboxOS](https://dev.freebox.fr/sdk/os/login/) confirme HMAC-SHA1 ; vérifier état du firmware et alternatives ; collision SHA-1 sans clé ne démontre pas une forge HMAC. Ne pas substituer SHA-256 sans support serveur. Limiter accès / durée d'exposition du token | P1 |
+| CR-04 | `scripts/pfsense/diagnose-pfblocker-unbound-whatsapp.sh:235` : filtre suffixe .md5 ; pfSense retiré | Faux positif lexical pour cet usage, hors runtime actif | Clos pour cette occurrence |
+| CR-05 | `scripts/talos/audit-kubara-integration.py:139` et `scripts/truenas/enable-postgres-tls.sh:98` : recherche de `insecureSkipVerify=true` et test volontaire `sslmode=disable` | Tests/contrôles négatifs, pas paramètres de production. Conserver et vérifier les refus. Talos peut être arrêté | Clos lexicalement, runtime NOT_RUN |
+| CR-06 | `apps/traefik/compose.yml:62-76` : HTTPS, vérification des backends TLS activée, resolver Let's Encrypt | Vérifier tous les segments Cloudflare/Traefik/origines et les éventuelles surcharges `serversTransport`. TLS 1.3 ne prouve pas un KEX PQC ni une signature PQC | P0 |
+| CR-07 | `config/secrets/manifest.json:762-764` : métadonnée AES-256 DefectDojo | Vérifier module/mode/key lifecycle sans extraire la clé ; ne pas assimiler nom à protection effective | P1 |
+| CR-08 | `docs/roadmap-portfolio.md` H09 : relevé daté du 21/11 TLS 1.3, `hostssl`, SCRAM-SHA-256 ; `docs/security/postgresql-fips-tls13-vault-oauth-20261110.md` | SCRAM-SHA-256 à conserver ; `verify-full`, CA et SAN, rotation des clients et négatifs attestés dans H09 ; les preuves datées ne sont pas des observations actuelles | P1 |
+
+P0/P1 indiquent l'ordre de vérification et non une sévérité CVSS. Aucun résultat
+n'autorise à déclarer une compromission ou à arrêter les services.
+
+## 2. Référentiel de décision (versionné, 30/11/2026)
+
+| ID politique | Contrôle / recommandation | Traitement |
+| --- | --- | --- |
+| ANSSI-HASH | [Guide ANSSI mécanismes v3.00](https://messervices.cyber.gouv.fr/documents-guides/anssi-guide-mecanismes-crypto-3.00.pdf), RègleHachage et RecoPQHachage : empreinte ≥ 256 bits en règle générale ; ≥ 384 bits recommandé pour sécurité PQ (exceptions documentées pour certains schémas), cf. [guides](https://messervices.cyber.gouv.fr/guides/mecanismes-cryptographiques) | Remplacer MD5/SHA-1 lorsqu'ils assurent une propriété de sécurité incompatible ; SHA-256 classique acceptable selon usage ; SHA-384/512 ou SHA3-384 pour nouvelle fonction de hachage résistante aux collisions à long terme, si protocole compatible. HMAC/KDF et signatures évalués séparément |
+| ANSSI-SYMMETRIC | [Avis ANSSI PQC](https://messervices.cyber.gouv.fr/guides/avis-de-lanssi-sur-la-migration-vers-la-cryptographie-post-quantique-0), cible AES-256 ou marge équivalente ; guide v3.00 | Retirer DES/3DES/RC4 en sécurité, privilégier AEAD AES-256-GCM ou primitive reconnue selon contexte ; AES-128 n'est pas cassé. Contrôler mode, nonce, key wrapping/entropie et KDF, pas la longueur seule |
+| ANSSI-TLS | [Transition post-quantique de TLS 1.3](https://messervices.cyber.gouv.fr/guides/Transition-post-quantique-protocole-TLS-1-3) | Pas de SSL/TLS 1.0/1.1 ; TLS 1.3 cible (TLS 1.2 durci seulement pour compatibilité justifiée), vérifier CA/hostname et AEAD, négociation KEX hybride compatible |
+| NIST-8547 | [NIST IR 8547 final, 27/10/2026](https://doi.org/10.6028/NIST.IR.8547) | RSA/DH/ECC asymétriques classiques : dépréciation après 2030, abandon pour nouvelles protections après 2035 selon guidance NIST ; ML-KEM (FIPS 203), ML-DSA (FIPS 204), SLH-DSA (FIPS 205). ML-KEM-768 est le choix par défaut NIST ; politique ANSSI d'hybridation selon contexte. Le NIST ne prévoit pas actuellement de remplacer les primitives symétriques modernes pour PQC |
+| AGILITY | [NIST CSWP 39 upd1](https://csrc.nist.gov/pubs/cswp/39/upd1/considerations-for-achieving-crypto-agility/final), [NCCoE Crypto Discovery](https://pages.nist.gov/nccoe-migration-post-quantum-cryptography/) | Inventaire vivant, composants/données, calendrier, propriétaires, dépendances, négociation sûre, tests d'interopérabilité et rollback |
+| BSI | [TR-02102-1 (édition 2025-01 consultée)](https://www.bsi.bund.de/SharedDocs/Downloads/EN/BSI/Publications/TechGuidelines/TG02102/BSI-TR-02102-1.pdf?__blob=publicationFile) et [TR-02102-2 TLS](https://www.bsi.bund.de/SharedDocs/Downloads/DE/BSI/Publikationen/TechnischeRichtlinien/TR02102/BSI-TR-02102-2.pdf?__blob=publicationFile&v=11) | Comparer paramètres, durée et usages ; ne pas réduire la politique à RSA-2048 vs RSA-3072. Une augmentation de taille RSA seule ne résout pas la menace Shor |
+| EU-PQC | [Feuille de route UE](https://digital-strategy.ec.europa.eu/en/library/coordinated-implementation-roadmap-transition-post-quantum-cryptography), [annonce UE](https://digital-strategy.ec.europa.eu/en/news/eu-reinforces-its-cybersecurity-post-quantum-cryptography) | Démarrage 2026 ; priorité infrastructures critiques / usages à haut risque d'ici fin 2030. Cibles de planification, pas obligation générale de remplacer toutes les primitives |
+| DORA | [Règlement délégué (UE) 2024/1774 art. 6 et 7](https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX%3A32024R1774) | Politique cryptographique fondée sur risques, évolution de la cryptanalyse, gestion des clés sur le cycle de vie, justification des mesures compensatoires. Référence de maturité volontaire pour homelab ; obligations applicables selon périmètre entité financière, pas au homelab par défaut |
+| CIS / OWASP | [CIS v8.1 3.8, 3.9, 3.10, 3.11](https://www.cisecurity.org/controls/cis-controls-navigator), [OWASP A04:2025 Cryptographic Failures](https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/) | Cartographie flux, chiffrement transit/repos/support amovible, vérification de confiance, gestion nonces/KDF/entropie ; distinguer CVE, écart de politique et opportunité de migration |
+| ISO / CSF | [ISO/IEC 27001:2022](https://www.iso.org/standard/27001) annex A.8.24 et [27002:2022](https://www.iso.org/standard/75652.html), [NIST CSF 2.0](https://doi.org/10.6028/NIST.CSWP.29) ID.AM, PR.DS-01/02 | Inventaire, politique et contrôles cryptographiques, données au repos/en transit, revue des exceptions ; correspondance de contrôle, pas une certification |
+
+Le hachage de mots de passe (Argon2id, scrypt, PBKDF2 selon politique) ne se
+remplace pas par un SHA-384 rapide. HMAC-SHA1 imposé par protocole/TOTP n'a pas
+la même propriété que SHA-1 dans une signature ; prévoir revue et exception.
+NIST FIPS 203/204/205 définissent des algorithmes ; FIPS 140-3 concerne les modules
+validés. Un scan, une version d'OpenSSL ou un mode FIPS ne certifie pas un système.
+Une recommandation de paramètres ne suffit pas sans preuve d'implémentation.
+
+## 3. Matrice de collecte et couverture
+
+| Surface / propriétaire | Preuves nécessaires (non secrètes) | Outil / méthode | État |
+| --- | --- | --- | --- |
+| Edge WAN Cloudflare (H04) | TLS, suites, groupes KEX annoncés et négociés, certificat/chaîne, date, SNI ; distinguer mode edge/Access | testssl.sh existant, pqcscan ; export Cloudflare en lecture seule pour le mode Tunnel | NOT_RUN |
+| LAN Traefik, ingress Talos/Kubara (H04/H01) | Même preuve par listener autorisé, contrôle CA backend, HTTP interne vs HTTPS ; inventorier trois segments distincts client→edge, tunnel, proxy→origine | testssl.sh/pqcscan, OpenSSL, config versionnée, tests négatifs existants | NOT_RUN |
+| TrueNAS + workstation SSH, GitHub (H10/H16) | Offre KEX, négociation hybride, host-key et user-key distinctes, MAC/cipher, version | ssh-audit et pqcscan SSH, `ssh -Q kex` pour capacités client, config effective côté propriétaire | NOT_RUN |
+| PostgreSQL (H09) | `pg_stat_ssl`, TLS/cipher, verify-full client, SAN/CA, KEX et signature du certificat, SCRAM fixe | requêtes et `enable-postgres-tls.sh --check` existants, OpenSSL STARTTLS PostgreSQL sous autorisation | Historique + source ; NOT_RUN |
+| Vaultwarden, Vault, IAM, YubiKey (H03/H16) | KDF/paramètres, auth JWT/JWK, algos/expiration PKI et clés, mécanisme d'escrow, matériel/firmware | métadonnées en lecture seule, pas de dump coffre ni secret ; pilotes Ed25519 | NOT_RUN |
+| ZFS, LUKS2, Garage, sauvegardes (H02/H10) | mode et hiérarchie des clés, KDF, chiffrement dataset/document, restauration et horizon de confidentialité | métadonnées TrueNAS/ZFS/LUKS sur poste autorisé, tests de restauration existants ; jamais dump de clés | NOT_RUN |
+| Images, applications, agents IA, CI/IaC (H13) | Bibliothèque/version, crypto API, provenance image digest, SBOM/CBOM, vulnérabilités connues | scan lexical, Sonar Cryptography, CBOMkit-theia, Semgrep, Trivy/SBOM existants | Source partielle ; autres NOT_RUN |
+| Systèmes retirés/arrêtés (pfSense, autres), appareils Freebox/R7000/IoT | État opérationnel du catalogue V2, firmware documenté, protocoles imposés et exceptions | inventaire versions/contrats, pas de réveil automatique | NOT_RUN / retired selon catalogue |
+
+## 4. Scanners open source retenus
+
+| Outil | Fonction | Intégration proposée / limite |
+| --- | --- | --- |
+| [testssl.sh](https://github.com/testssl/testssl.sh) | Protocoles, suites, certificats et défauts TLS | Réutiliser [run-public-tls-audit.py](../../scripts/security/run-public-tls-audit.py) et son contrat de projection, sans doublon. Vérifier la version et le support des groupes PQC ; ne pas confondre edge et origine. La projection actuelle ne conserve que id/sévérité, insuffisant pour algorithmes/certificat ; preuve privée supplémentaire nécessaire |
+| [ssh-audit](https://github.com/jtesta/ssh-audit) | SSH KEX, clé hôte, MAC, cipher, JSON ; versions récentes avertissent sur KEX sans PQC | Scan ponctuel poste, un serveur autorisé à la fois, `--skip-rate-test`, pas de DHEat ni de test de débit |
+| [pqcscan](https://github.com/anvilsecure/pqcscan) | Offre PQC TLS/SSH, JSON et HTML | Jalon pilote séparé, rapport privé ; annoncer un groupe ne démontre ni la négociation ni l'authentification PQC. Outil explicitement listé dans la FAQ NCCoE |
+| [CBOMkit / Sonar Cryptography](https://github.com/cbomkit/sonar-cryptography) | Inventaire crypto du code, CycloneDX CBOM | Utiliser SonarQube existant, activer la règle Cryptographic Inventory après revue de compatibilité, périmètre/langages et coût ; aucun plugin installé dans ce passage |
+| [CBOMkit-theia](https://github.com/cbomkit/cbomkit-theia) | Certificats/config crypto dans images/répertoires, CBOM 1.6 | Pilote hors TrueNAS sur export d'image OCI autorisé ; restreindre plugins aux certificats/config (désactiver détection de secrets/keys), pas de socket Docker sur scanner et aucun montage des datasets |
+| [Semgrep CE](https://github.com/semgrep/semgrep) | Détection contextuelle API crypto faibles | Vérifier règles/licence et versions, cache local, pas d'upload ; complément AST aux motifs IaC ; ne classe pas la totalité des usages PQC |
+| Trivy/SBOM et Dependency-Track | CVE et composition des bibliothèques | Reprendre `generate-homelab-sbom.sh` et `scan-repo-trivy.py` ; ne prétendent pas voir les algorithmes négociés. Tester séparément la prise en charge des `cryptographic-asset` CBOM par Dependency-Track 5.2, ne pas supposer le support |
+
+Avant installation : sélectionner versions/digests immuables et licences, vérifier
+support format/algorithmes, scanner outils et images, prévoir budget CPU/RAM
+sur workstation/devbox et permissions réseau. Aucun paquet installé sur TrueNAS
+ou Talos. Aucun nouveau service ni daemon ajouté par cette phase.
+
+## 5. Recette reproductible et réversible
+
+### L1 : source seule (hors réseau, pas de dépendance Python)
+
+Depuis le checkout du dépôt contenant le script :
+
+```bash
+umask 077
+mkdir -p "${XDG_STATE_HOME:-$HOME/.local/state}"
+OUT="$(mktemp -d "${XDG_STATE_HOME:-$HOME/.local/state}/nabla-crypto.XXXXXXXX")"
+python3 scripts/security/audit-crypto-inventory.py \
+  --repo . --ref 8529017434c366fd6cc81156c8febae6b64f85b9 \
+  > "$OUT/source-inventory.json"
+python3 -m unittest discover -s tests -p test_crypto_inventory.py
+```
+
+Pour une nouvelle référence, adapter le SHA explicitement. Le JSON est un inventaire
+interne, **pas** un CBOM validé ni un rapport SARIF. Un échec retourne un code
+non nul : ne jamais interpréter un fichier vide, absent ou incomplet en « 0 ».
+Une occurrence nouvelle doit être revue, pas bloquée mécaniquement sur SHA-256.
+Le scan utilise uniquement les blobs du commit, jamais l'arbre de travail,
+exclut docs, tests, exemples et certains chemins de secrets/fixtures ; certains
+mécanismes indirects, noms atypiques ou extensions non incluses restent hors
+couverture. Pas de shell externe ni de contenu source dans le JSON.
+
+### L2 : phase pilote poste avec accès autorisé (NOT_RUN)
+
+Attendre la revue des outils et autorisation de cibles uniques ; observer le
+catalogue V2 et FastAPI TrueNAS selon AGENTS.md. Préparer une liste privée
+`entityRef` + `catalogRevision` + segment + cible + propriétaire ; ne pas
+scanner de sous-réseau, de tiers, de CDN IP partagée, de cible retirée, ni de
+service non approuvé. Pas de scan actif depuis la CI publique par défaut.
+Le propriétaire de chaque segment confirme disponibilité et fenêtre. Exemples
+pour **une cible** explicitement validée, avec versions des outils épinglées :
+
+```bash
+# TARGET_TLS = nom DNS approuvé avec port ; TARGET_SSH = hôte approuvé (sans port).
+# SSH_PORT = port réel autorisé. OUT = répertoire privé créé à l'étape L1.
+timeout 180 pqcscan tls-scan -t "$TARGET_TLS" -o "$OUT/pqc-tls.json"
+timeout 60 ssh-audit --skip-rate-test -t 10 -j -p "$SSH_PORT" "$TARGET_SSH" \
+  > "$OUT/ssh-audit.json"
+timeout 180 pqcscan ssh-scan -t "$TARGET_SSH:$SSH_PORT" -o "$OUT/pqc-ssh.json"
+```
+
+Le scan TLS existant contient une liste fixe multi-hôtes, y compris frontends
+hébergés : examiner les autorisations et chaque cible avant de lancer ce
+wrapper ; ne pas l'exécuter automatiquement. Comparer l'offre d'algorithmes à un
+handshake réel (p. ex. `openssl s_client` avec groupe hybride supporté, contrôle
+hostname/CA et SNI) avec preuve d'échec distincte si non supporté. Ne pas lire les
+certificats privés, JWT, headers d'auth, clés SSH/CA, `acme.json`, dumps coffre,
+keyslots LUKS bruts, valeurs Terraform ou variables d'environnement.
+
+### L3 : fusion CBOM, politique, CTEM (planifiée)
+
+```mermaid
+flowchart LR
+  A[Git / IaC / Sonar] --> C[CBOM / preuves privées]
+  B[SSH / TLS / images] --> C
+  C --> D[Normalisation et politique ANSSI NIST BSI]
+  E[Backstage V2: entityRef + catalogRevision] --> D
+  D --> F[Revue humaine: usages, exceptions, impact]
+  F --> G[CTEM / DefectDojo: écarts confirmés]
+  F --> H[CBOM / SBOM: Dependency-Track si compatible]
+  G --> I[Indicateurs agrégés privés]
+  H --> I
+```
+
+Champs : `entityRef`, `catalogRevision`, source SHA ou image digest, outil/version,
+heure UTC, vantage, segment, algorithme/famille, usage (KEX/signature/chiffrement/
+hash/MAC/KDF), rôle clé, paramètres non secrets, données/horizon de confidentialité,
+règle + version, preuve + confiance, décision et échéance, propriétaire.
+Dédupliquer par entité/segment/usage/algorithme/règle (et identifiant stable
+non secret de l'actif) ; conserver historique de la preuve. HNDL = sensibilité
+et durée des données + temps de migration ; une signature n'est pas un risque
+HNDL au sens confidentialité mais peut compromettre l'intégrité à long terme.
+
+Valider le CBOM CycloneDX 1.6 ou 1.7 suivant compatibilité explicite
+([CycloneDX CBOM](https://cyclonedx.org/capabilities/cbom/)). Tester un CBOM
+synthétique avec un crypto-asset d'abord ; conserver inventaire privé si
+consommateur ne supporte pas le type. Contrôler parseurs DefectDojo et
+anti-doublons avec un rapport synthétique, ensuite importer uniquement les écarts
+qualifiés après approbation. Ne pas injecter les 203 marqueurs comme findings.
+Réutiliser [chaîne CTEM privée](ctem-private-dashboard.md) ; ne pas copier
+les rapports bruts dans GitHub public, artifacts publics, pages de site ou
+métriques labelisées par clé. Le futur stockage TrueNAS suit cette chaîne
+privée, après vérification ACL/permissions, rétention et approbation du propriétaire.
+
+Indicateurs : nombre d'entités actives dans périmètre V2, nombre correctement
+observées par segment, nombre non observées (`NOT_RUN`/`DENIED`/stale), taux de
+couverture (dénominateur explicite, jamais zéro par défaut), actifs à forte
+priorité HNDL, écarts classiques confirmés, taux de KEX hybrides effectivement
+négociés, signatures classiques restantes, exceptions avec échéance, âge preuve.
+Ne pas agréger avec un score global de « quantum safe » avant couverture fiable.
+
+## 6. Critères de clôture du premier lot H13
+
+- [x] Source et version identifiées ; premiers marqueurs classés ; règles et
+  scans open source documentés ; analyse reproductible sans réseau.
+- [ ] 86 marqueurs SHA-256 sans indice de contexte revus (usage réel, non-secret).
+- [ ] Versions/outils retenus validés, pilote privé TLS et SSH sur une cible de
+  chaque segment autorisé, capture et distinction support/négociation/signature.
+- [ ] Inventaire non-secret chiffrement au repos, KDF, PKI et firmware matériel.
+- [ ] CBOM validé et jointure catalogue V2 ; importer uniquement constats
+  confirmés, déduplication et contrôle absence de fuite.
+- [ ] Plan de migration par actif, compatibilité partenaires, test restauration
+  et rotation avec double confiance / rollback. Aucun `apply` implicite.
+- [ ] Réévaluer NIST/ANSSI/BSI et CIRG lorsque la cryptanalyse est publiée.
+
+## 7. Intégration progressive aux scans CTEM — 30/11/2026
+
+Premier lot CODED (recette NOT_RUN) : [crypto-scan-evidence.py](../../scripts/security/crypto-scan-evidence.py)
+normalise les reçus privés ssh-audit, pqcscan SSH, pqcscan TLS et CBOMkit-Theia.
+Le rafraîchissement CTEM existant produit séparément `crypto-status.json`
+à partir des reçus sous `ctem-evidence/crypto` ; aucun nouveau cron, scan
+automatique ou POST DefectDojo. Les reçus sont des déclarations opérateur,
+non une preuve indépendante de l'exécution, de la jointure catalogue ou de
+la conformité. Un JSON PQC non vide ne prouve pas le support ; un CBOM nécessite
+encore validation de schéma et vérification des actifs.
+
+### Pilote workstation (manuel, une cible approuvée par commande)
+
+Utiliser des versions et digests vérifiés, un compte sans privilèges, une cible
+validée dans le catalogue V2 et un répertoire privé. Les interfaces sont
+documentées par [ssh-audit](https://github.com/jtesta/ssh-audit),
+[pqcutils](https://github.com/anvilsecure/pqcutils) et
+[CBOMkit-Theia](https://github.com/cbomkit/cbomkit-theia).
+Aucun test de charge, aucune plage réseau, aucun scan en CI publique.
+
+```bash
+umask 077
+OUT="$(mktemp -d)"
+mkdir -m 700 "$OUT/receipts"
+# Définir les variables TARGET_SSH, SSH_PORT, TARGET_TLS (host:port),
+# ENTITY_REF, CATALOG_REVISION et les versions réelles des outils.
+RC=0
+timeout 60 ssh-audit --skip-rate-test -t 10 -j -p "$SSH_PORT" "$TARGET_SSH" > "$OUT/ssh.json" || RC=$?
+python3 scripts/security/crypto-scan-evidence.py --stage ssh-audit \
+  --raw "$OUT/ssh.json" --evidence-dir "$OUT/receipts" \
+  --entity-ref "$ENTITY_REF" --catalog-revision "$CATALOG_REVISION" \
+  --segment lan-ssh --version "$SSH_AUDIT_VERSION" --exit-code "$RC" \
+  --observed-at "$(date -u +%FT%TZ)"
+# PQC : même contrat de reçu, segment/entité propres à chaque cible.
+timeout 180 pqcscan ssh-scan -t "$TARGET_SSH:$SSH_PORT" -o "$OUT/pqc-ssh.json"
+timeout 180 pqcscan tls-scan -t "$TARGET_TLS" -o "$OUT/pqc-tls.json"
+# Theia : uniquement copie expurgée, isolée du réseau, sans socket Docker.
+# Pas de montage secrets/datasets ; plugins keys et secrets exclus.
+timeout 180 cbomkit-theia dir "$REVIEWED_EXTRACT" -p certificates -p opensslconf > "$OUT/cbom.json"
+# Pour CHAQUE scan, relever le vrai code de sortie immédiatement et stage
+# avec --stage pqcscan-ssh / pqcscan-tls / cbomkit-theia,
+# --raw correspondant, --segment lan-ssh / wan-edge / directory, etc.
+python3 scripts/security/crypto-scan-evidence.py --report --evidence-dir "$OUT/receipts"
+```
+
+Le transfert des reçus vers TrueNAS doit être explicite, par canal opérateur
+autorisé, en root:root 0600 dans un répertoire root 0700 ; aucun rapport brut
+dans Git ou Slack. Conserver le rapport brut privé associé au SHA-256 lorsqu'il existe. Si un
+scan échoue sans rapport, stage avec le code de sortie non nul et le chemin
+attendu : le reçu INCOMPLETE/NO_REPORT remplace le précédent (SHA-256 null
+si fichier absent). Une exécution annoncée réussie sans rapport produit également INCOMPLETE/NO_REPORT, sans conserver l'ancien succès.
+Les codes non nuls de ssh-audit (y compris les avertissements) restent
+INCOMPLETE pour revue. Les reçus ne prouvent pas la couverture de toutes les
+entités : le dénominateur catalogue, la validation indépendante, le contrôle
+des versions et la réconciliation des rapports bruts restent à implémenter.
+Ne pas assimiler Theia au scan source Sonar Cryptography.
+Priorités : épinglage et tests réels, pilote par segment, validation CBOM
+CycloneDX et jointure catalogue, puis import qualifié DefectDojo.
+
+## 8. Politique de triage et versions pilotes — 30/11/2026
+
+Les versions candidates sont conservées dans [crypto-tool-versions.json](../../config/security/crypto-tool-versions.json).
+Les releases upstream sont identifiées ; les empreintes des binaires réels
+restent null (NOT_VERIFIED), donc pas de téléchargement ou installation automatique.
+Vérifier signature/checksum upstream, architecture et provenance avant de
+renseigner un verrou local privé. Un hash de fichier seul ne prouve pas sa provenance.
+
+Le reçu crypto inclut maintenant une projection de politique
+`nabla-crypto-2026-11-30-v1` : listes exactes de noms, déduplication par rôle,
+compteurs uniquement. SSH = algorithmes annoncés (KEX, host key, cipher, MAC) ;
+CBOM = actifs algorithme de premier niveau (pas de clé ni certificat exporté).
+PQCscan demeure UNVALIDATED_FORMAT jusqu'à validation d'un fixture réel 0.8.0.
+Les reçus anciens sans projection restent lisibles mais ne contribuent pas aux
+compteurs ; seules les preuves fraîches STAGED_NOT_VALIDATED sont agrégées.
+Les reçus incomplets ne deviennent pas conformes ; pas de score global.
+
+| Groupe | Référentiel / décision |
+| --- | --- |
+| LEGACY_REVIEW / MODE_REVIEW | ANSSI-HASH / ANSSI-SYMMETRIC / ANSSI-TLS : revue des primitives et modes historiques |
+| CLASSICAL_MIGRATION | NIST-8547 / ANSSI-PQC : planifier remplacement asymétrique selon rôle et horizon |
+| FIPS203_HYBRID_OFFER | FIPS 203 + guide ANSSI TLS 1.3 : offre hybride seulement ; négociation et authentification non prouvées |
+| FIPS203_ALGORITHM_INVENTORY / FIPS204_ALGORITHM_INVENTORY | NIST FIPS 203/204 : présence déclarée, validation de module distincte |
+| PQ_MARGIN_REVIEW / HASH_CONTEXT_REVIEW / MAC_CONTEXT_REVIEW | ANSSI : marge, rôle, compatibilité protocolaire ; ne pas bannir SHA-256 ou HMAC-SHA1 sans contexte |
+| MODERN_INVENTORY / UNKNOWN_REVIEW / HYBRID_OTHER_REVIEW | Inventaire ou revue manuelle, jamais verdict de conformité |
+
+Sources : [ANSSI PQC](https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/),
+[NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final),
+[NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final),
+[CycloneDX JSON](https://cyclonedx.org/docs/1.7/json/).
+Cette projection est volontairement non exhaustive (SLH-DSA, variantes CBOM,
+algorithmes TLS et configurations hors scope restent à compléter).
+Aucun import DefectDojo automatique ; les compteurs ne sont pas des findings.
+Tests synthétiques ajoutés ; exécution NOT_RUN (pas de checkout réseau ni
+sandbox cible disponible), aucun nouveau scan réseau.

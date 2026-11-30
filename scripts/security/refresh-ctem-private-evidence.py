@@ -20,6 +20,7 @@ COMMANDS = {
     'github': SECURITY / 'report-github-controls.py',
     'private': SECURITY / 'reconcile-defectdojo-evidence.py',
     'dashboard': SECURITY / 'ctem-private-dashboard.py',
+    'crypto': SECURITY / 'crypto-scan-evidence.py',
 }
 
 
@@ -68,6 +69,20 @@ def run() -> None:
         execute([sys.executable, str(COMMANDS['dashboard']), '--render',
                  '--github-json', str(scratch / 'security-controls.json'),
                  '--private-json', str(file), '--output-dir', str(DEST)])
+    # Separate from GitHub CI evidence; no new scan or import.
+    crypto = execute([sys.executable, str(COMMANDS['crypto']), '--report',
+                      '--evidence-dir', str(DEST / 'crypto')], capture=True)
+    if not isinstance(json.loads(crypto), dict):
+        raise ValueError('invalid crypto evidence summary')
+    fd, name = tempfile.mkstemp(prefix='.crypto-status-', dir=DEST)
+    try:
+        with os.fdopen(fd, 'wb') as handle:
+            os.fchmod(handle.fileno(), 0o600)
+            handle.write(crypto)
+        os.replace(name, DEST / 'crypto-status.json')
+    finally:
+        if os.path.exists(name):
+            os.unlink(name)
     print('CTEM_PRIVATE_REFRESH_COMPLETE (no live scan or finding attestation)')
 
 

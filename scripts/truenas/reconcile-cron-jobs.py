@@ -73,9 +73,12 @@ OWNED = [
       for disk, (device, dom) in SMART.items()),
     job("disk-temperature-guard", f"python3 {SCRIPTS}/truenas/disk-temperature-guard.py", {"minute": "*/5"},
         adopt="check-disk-temperature.sh"),
-    # Cloud expires a published RSS batch after 24 h: publish hourly, off the :00 sync; a non-zero exit alerts.
+    # Cloud expires a published RSS batch after 24 h. FreshRSS runs only in the night window
+    # (nabla-night-window-start 01:00 Mon-Sat, stop 07:00): publish inside it, off the :00 sync,
+    # so a non-zero exit alerts on a real failure, not on FreshRSS being scheduled off.
     job("fastapi-rss-publish", f"docker exec {RSS_PUBLISH_APPROVALS} fastapi-sample "
-        "/code/.venv/bin/python -m nabla.integrations.rss_relevance_live --publish", {"minute": "17"}),
+        "/code/.venv/bin/python -m nabla.integrations.rss_relevance_live --publish",
+        {"minute": "17", "hour": "1-6", "dow": "1-6"}),
 ]
 # clamav-scan.sh prunes the scan logs older than 90 days after each scan.
 RETIRED = ("clamav-cleanup",)
