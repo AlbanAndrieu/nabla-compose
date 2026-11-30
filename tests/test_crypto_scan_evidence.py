@@ -48,6 +48,25 @@ class CryptoEvidenceTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 MODULE.read_private(raw)
 
+    def test_failure_without_report_supersedes_success(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            receipts = root / "receipts"
+            receipts.mkdir(mode=0o700)
+            raw = root / "ssh.json"
+            raw.write_text(json.dumps({"kex": [{"name": "dummy"}]}))
+            raw.chmod(0o600)
+            kwargs = dict(entity="component:default/example", revision="abc",
+                          segment="lan-ssh", version="3.0",
+                          observed_at=datetime.now(timezone.utc).isoformat())
+            MODULE.stage("ssh-audit", raw, receipts, exit_code=0, **kwargs)
+            raw.unlink()
+            result = MODULE.stage("ssh-audit", raw, receipts, exit_code=124, **kwargs)
+            self.assertIsNone(result["sha256"])
+            self.assertEqual(result["format_check"], "NO_REPORT")
+            self.assertEqual(MODULE.summarize(receipts, datetime.now(timezone.utc))
+                             ["controls"][0]["coverage"], "INCOMPLETE")
+
     def test_missing_is_not_run(self):
         with tempfile.TemporaryDirectory() as folder:
             report = MODULE.summarize(Path(folder) / "missing", datetime.now(timezone.utc))

@@ -31,14 +31,14 @@ def private_dir(path: Path) -> None:
         raise ValueError("private owned directory required")
 
 
-def read_private(path: Path, limit: int = LIMIT) -> bytes:
+def read_private(path: Path, limit: int = LIMIT, *, allow_empty: bool = False) -> bytes:
     private_dir(path.parent)
     flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
     with os.fdopen(os.open(path, flags), "rb") as handle:
         info = os.fstat(handle.fileno())
         if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
                 or info.st_mode & 0o077 or info.st_nlink != 1
-                or not 0 < info.st_size <= limit):
+                or not (0 if allow_empty else 1) <= info.st_size <= limit):
             raise ValueError("unsafe report")
         data = handle.read(limit + 1)
         if len(data) != info.st_size or len(data) > limit:
@@ -94,18 +94,27 @@ def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
         raise ValueError("invalid observation time")
     if type(exit_code) is not int or not 0 <= exit_code <= 255:
         raise ValueError("invalid exit code")
-    data = read_private(raw)
-    # A failed run must replace earlier evidence even if it produced invalid JSON.
+    # A failed run supersedes earlier evidence even without a raw report.
     try:
-        envelope = shape(scanner, json.loads(data))
-    except (ValueError, UnicodeError):
-        envelope = "INVALID_JSON_OR_ENVELOPE"
+        data = read_private(raw, allow_empty=exit_code != 0)
+    except FileNotFoundError:
+        if exit_code == 0:
+            raise
+        data = None
+    if not data:
+        envelope = "NO_REPORT"
+    else:
+        try:
+            envelope = shape(scanner, json.loads(data))
+        except (ValueError, UnicodeError):
+            envelope = "INVALID_JSON_OR_ENVELOPE"
     status = ("STAGED_NOT_VALIDATED" if exit_code == 0
-              and envelope != "INVALID_JSON_OR_ENVELOPE" else "INCOMPLETE")
+              and envelope not in {"INVALID_JSON_OR_ENVELOPE", "NO_REPORT"} else "INCOMPLETE")
     receipt = {"schema": "nabla.crypto-evidence.v1", "scanner": scanner,
                "entityRef": entity, "catalogRevision": revision, "segment": segment,
                "version": version, "observed_at": stamp.isoformat(),
-               "sha256": hashlib.sha256(data).hexdigest(), "exit_code": exit_code,
+               "sha256": hashlib.sha256(data).hexdigest() if data is not None else None,
+               "exit_code": exit_code,
                "status": status, "format_check": envelope,
                "findings": None, "scan_validated": False}
     write_private(directory / identity(scanner, entity, segment), receipt)
@@ -125,7 +134,10 @@ def summarize(directory: Path, now: datetime) -> dict:
                 item = json.loads(read_private(path, 8192))
                 scanner = item["scanner"]
                 if (item["schema"] != "nabla.crypto-evidence.v1"
-                        or scanner not in rows or not HEX.fullmatch(item["sha256"])
+                        or scanner not in rows
+                        or not (isinstance(item["sha256"], str) and HEX.fullmatch(item["sha256"])
+                                or item["sha256"] is None and item["status"] == "INCOMPLETE"
+                                and item["format_check"] == "NO_REPORT" and item["exit_code"] != 0)
                         or item["segment"] not in SEGMENTS[scanner]
                         or not all(TOKEN.fullmatch(item[k]) for k in ("entityRef", "catalogRevision", "version"))
                         or item["scan_validated"] is not False or item["findings"] is not None

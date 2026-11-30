@@ -268,9 +268,10 @@ python3 scripts/security/crypto-scan-evidence.py --report --evidence-dir "$OUT/r
 
 Le transfert des reçus vers TrueNAS doit être explicite, par canal opérateur
 autorisé, en root:root 0600 dans un répertoire root 0700 ; aucun rapport brut
-dans Git ou Slack. Conserver le rapport brut privé associé au SHA-256. Si un
-scan échoue sans rapport non vide, supprimer ou isoler manuellement le reçu
-précédent correspondant : le pilote ne gère pas encore les échecs sans fichier.
+dans Git ou Slack. Conserver le rapport brut privé associé au SHA-256 lorsqu'il existe. Si un
+scan échoue sans rapport, stage avec le code de sortie non nul et le chemin
+attendu : le reçu INCOMPLETE/NO_REPORT remplace le précédent (SHA-256 null
+si fichier absent). Une exécution réussie sans rapport est rejetée.
 Les codes non nuls de ssh-audit (y compris les avertissements) restent
 INCOMPLETE pour revue. Les reçus ne prouvent pas la couverture de toutes les
 entités : le dénominateur catalogue, la validation indépendante, le contrôle
