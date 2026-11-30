@@ -110,3 +110,13 @@ les rapports privés existants.
 
 Aucune modification de secrets, de WAF, de périmètre de scan ou de réseau
 n'est requise pour le dashboard. Les rapports complets restent sur TrueNAS.
+
+### Extension cryptographique H13 (pilote, non réceptionnée)
+
+Le rafraîchissement existant génère séparément `crypto-status.json` à partir
+des reçus opérateur sous `ctem-evidence/crypto` (root:root 0700, fichiers 0600).
+Ce fichier n'est pas encore affiché dans le HTML et ne se mélange pas aux runs
+GitHub : aucun import, résultat de vulnérabilité ou PASS implicite. Voir
+[l'audit Crypto-Agility](homelab-crypto-agility-audit.md)
+pour les pilotes ssh-audit, pqcscan et CBOMkit-Theia. Une absence de reçu est
+NOT_RUN ; les reçus anciens, invalides ou incomplets restent distincts.

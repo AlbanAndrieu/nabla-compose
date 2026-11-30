@@ -220,3 +220,61 @@ Ne pas agréger avec un score global de « quantum safe » avant couverture fiab
 - [ ] Plan de migration par actif, compatibilité partenaires, test restauration
   et rotation avec double confiance / rollback. Aucun `apply` implicite.
 - [ ] Réévaluer NIST/ANSSI/BSI et CIRG lorsque la cryptanalyse est publiée.
+
+## 7. Intégration progressive aux scans CTEM — 30/11/2026
+
+Premier lot CODED (recette NOT_RUN) : [crypto-scan-evidence.py](../../scripts/security/crypto-scan-evidence.py)
+normalise les reçus privés ssh-audit, pqcscan SSH, pqcscan TLS et CBOMkit-Theia.
+Le rafraîchissement CTEM existant produit séparément `crypto-status.json`
+à partir des reçus sous `ctem-evidence/crypto` ; aucun nouveau cron, scan
+automatique ou POST DefectDojo. Les reçus sont des déclarations opérateur,
+non une preuve indépendante de l'exécution, de la jointure catalogue ou de
+la conformité. Un JSON PQC non vide ne prouve pas le support ; un CBOM nécessite
+encore validation de schéma et vérification des actifs.
+
+### Pilote workstation (manuel, une cible approuvée par commande)
+
+Utiliser des versions et digests vérifiés, un compte sans privilèges, une cible
+validée dans le catalogue V2 et un répertoire privé. Les interfaces sont
+documentées par [ssh-audit](https://github.com/jtesta/ssh-audit),
+[pqcutils](https://github.com/anvilsecure/pqcutils) et
+[CBOMkit-Theia](https://github.com/cbomkit/cbomkit-theia).
+Aucun test de charge, aucune plage réseau, aucun scan en CI publique.
+
+```bash
+umask 077
+OUT="$(mktemp -d)"
+mkdir -m 700 "$OUT/receipts"
+# Définir les variables TARGET_SSH, SSH_PORT, TARGET_TLS (host:port),
+# ENTITY_REF, CATALOG_REVISION et les versions réelles des outils.
+RC=0
+timeout 60 ssh-audit --skip-rate-test -t 10 -j -p "$SSH_PORT" "$TARGET_SSH" > "$OUT/ssh.json" || RC=$?
+python3 scripts/security/crypto-scan-evidence.py --stage ssh-audit \
+  --raw "$OUT/ssh.json" --evidence-dir "$OUT/receipts" \
+  --entity-ref "$ENTITY_REF" --catalog-revision "$CATALOG_REVISION" \
+  --segment lan-ssh --version "$SSH_AUDIT_VERSION" --exit-code "$RC" \
+  --observed-at "$(date -u +%FT%TZ)"
+# PQC : même contrat de reçu, segment/entité propres à chaque cible.
+timeout 180 pqcscan ssh-scan -t "$TARGET_SSH:$SSH_PORT" -o "$OUT/pqc-ssh.json"
+timeout 180 pqcscan tls-scan -t "$TARGET_TLS" -o "$OUT/pqc-tls.json"
+# Theia : uniquement copie expurgée, isolée du réseau, sans socket Docker.
+# Pas de montage secrets/datasets ; plugins keys et secrets exclus.
+timeout 180 cbomkit-theia dir "$REVIEWED_EXTRACT" -p certificates -p opensslconf > "$OUT/cbom.json"
+# Pour CHAQUE scan, relever le vrai code de sortie immédiatement et stage
+# avec --stage pqcscan-ssh / pqcscan-tls / cbomkit-theia,
+# --raw correspondant, --segment lan-ssh / wan-edge / directory, etc.
+python3 scripts/security/crypto-scan-evidence.py --report --evidence-dir "$OUT/receipts"
+```
+
+Le transfert des reçus vers TrueNAS doit être explicite, par canal opérateur
+autorisé, en root:root 0600 dans un répertoire root 0700 ; aucun rapport brut
+dans Git ou Slack. Conserver le rapport brut privé associé au SHA-256. Si un
+scan échoue sans rapport non vide, supprimer ou isoler manuellement le reçu
+précédent correspondant : le pilote ne gère pas encore les échecs sans fichier.
+Les codes non nuls de ssh-audit (y compris les avertissements) restent
+INCOMPLETE pour revue. Les reçus ne prouvent pas la couverture de toutes les
+entités : le dénominateur catalogue, la validation indépendante, le contrôle
+des versions et la réconciliation des rapports bruts restent à implémenter.
+Ne pas assimiler Theia au scan source Sonar Cryptography.
+Priorités : épinglage et tests réels, pilote par segment, validation CBOM
+CycloneDX et jointure catalogue, puis import qualifié DefectDojo.
