@@ -432,17 +432,6 @@
     "port": 3002
   },
   {
-    "id": "ollama",
-    "type": "port",
-    "name": "Ollama",
-    "description": "Nabla generated monitor: ollama",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "hostname": "172.17.0.24",
-    "port": 30068
-  },
-  {
     "id": "openrag-frontend",
     "type": "port",
     "name": "OpenRAG Frontend",

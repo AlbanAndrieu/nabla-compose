@@ -112,11 +112,18 @@ variable "talos_vms" {
       role = "controlplane"
       # 2026-11-29: raised 3072 -> 6144 so the single scheduling node can host
       # Keycloak (JVM ~1.5 GiB) plus Traefik on top of the k8s/Cilium baseline.
-      memory_mib     = 6144
-      min_memory_mib = 2048
-      cores          = 2
-      disk_size_gib  = 32
-      mac            = "02:00:00:00:10:01"
+      memory_mib = 6144
+      # 2026-11-30: no min_memory_mib (fixed RAM, no balloon). Under ARC pressure
+      # TrueNAS ballooned cp01 to its 2048 floor: MemAvailable 0.45 GiB, memory
+      # PSI 35 %, kube-apiserver handler/TLS timeouts.
+      # 2026-11-30: 2 -> 4. On 2 vCPU the Keycloak first-start Quarkus build
+      # saturated both cores and starved etcd/apiserver (control-plane flap).
+      # The Ryzen 7 7700 host has 16 threads; 4 vCPU leaves the control plane
+      # ~3 cores while Keycloak builds. Applied via midclt (terragrunt auth was
+      # unavailable); IaC kept in sync so the next apply is a no-op.
+      cores         = 4
+      disk_size_gib = 32
+      mac           = "02:00:00:00:10:01"
     }
     taloswk01 = {
       role           = "worker"

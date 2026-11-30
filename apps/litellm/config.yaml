@@ -22,7 +22,6 @@ model_list:
     litellm_params:
       model: ollama_chat/bonsai-2:9b
       api_base: http://172.17.0.57:11434 # using RTX 2060
-      # api_base: "http://172.17.0.24:30068"
       num_ctx: 32768
       think: false
     model_info:
@@ -57,12 +56,12 @@ model_list:
     model_info:
       mode: embedding
 
-  # Explicit local fallback/rollback target. Keep this alias separate so the
-  # router never load-balances silently between GPU and TrueNAS CPU inference.
+  # Compatibility alias: same nomic model on the workstation, no TrueNAS runtime.
+  # Verify model digest and vector compatibility before stopping the NAS.
   - model_name: embedding-local
     litellm_params:
       model: ollama/nomic-embed-text
-      api_base: "http://172.17.0.24:30068"
+      api_base: "http://172.17.0.57:11434"
     model_info:
       mode: embedding
 
@@ -200,21 +199,6 @@ model_list:
       num_ctx: 32768
       think: false
 
-  # CPU fallback on TrueNAS when the workstation GPU is off (17/11). Never routed to
-  # 172.17.0.57, so it cannot reload the GPU model; num_ctx matches OLLAMA_CONTEXT_LENGTH.
-  # Needs "ollama pull qwen3.5:4b" in the TrueNAS ollama App (9/10 on the 13/11 bench).
-  - model_name: qwen-cpu
-    litellm_params:
-      model: ollama_chat/qwen3.5:4b
-      api_base: "http://172.17.0.24:30068"
-      num_ctx: 8192
-      think: false
-    model_info:
-      mode: chat
-      supports_function_calling: true
-      input_cost_per_token: 0
-      output_cost_per_token: 0
-
   # Task-based routing with LiteLLM's local complexity scorer (no external call, <1 ms):
   # short questions stay on the free local qwen; code and multi-step reasoning go to
   # gpt-4.1-mini (owner decision 28/11: paid tier allowed, budgets stay per key).
@@ -294,15 +278,16 @@ litellm_settings:
   fallbacks:
     # Only use aliases configured on this TrueNAS proxy.
     # Private paid upstream routes remain outside this deployment.
-    # The GPU routes share one instance; when the workstation is off they fall back
-    # to the TrueNAS CPU model, which never touches the GPU.
-    - { "qwen": ["qwen-cpu"] }
-    - { "qwen-think": ["qwen-cpu"] }
-    - { "rr-json": ["qwen-cpu"] }
-    - { "qwen-cpu": [] }
-    # gpt-4.1-mini relays through the Workstation like qwen: when it is off, only the
-    # TrueNAS CPU model answers (site-support and the auto router's paid tiers).
-    - { "gpt-4.1-mini": ["qwen", "qwen-cpu"] }
+    # Workstation-only local inference; do not silently use paid models on failure.
+    - { "qwen": [] }
+    - { "qwen-think": [] }
+    - { "rr-json": [] }
+    - { "embedding": [] }
+    - { "embedding-local": [] }
+    - { "text-embedding-3-large": [] }
+    - { "text-embedding-ada-002": [] }
+    - { "workstation-qwen": [] }
+    - { "gpt-4.1-mini": ["qwen"] }
     # Explicitly no alternate paid/local model for this budget-scoped service.
     - { "fastapi-qwen": [] }
     # Strict paid-model order for Hermes (no local/random model substitution).
@@ -319,7 +304,7 @@ litellm_settings:
   # The provider output filter blocked one site-support answer (28/11): retry it on
   # the local model, which gets the same system prompt from Open WebUI.
   content_policy_fallbacks:
-    - { "gpt-4.1-mini": ["qwen", "qwen-cpu"] }
+    - { "gpt-4.1-mini": ["qwen"] }
   cache: true
   cache_params:
     type: redis
