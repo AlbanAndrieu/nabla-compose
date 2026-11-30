@@ -74,6 +74,9 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
         # Another num_ctx would reload the model on the TrueNAS CPU.
         self.assertIn("num_ctx: 8192", routes["qwen-cpu"])
         self.assertIn("OLLAMA_CONTEXT_LENGTH=8192", ollama)
+        self.assertIn("OLLAMA_KEEP_ALIVE=5m", ollama)
+        self.assertIn("mem_limit: 6g", ollama)
+        self.assertIn("OLLAMA_NUM_PARALLEL=1", ollama)
         # Simple prompts stay free and local; only harder tiers use the paid mini model.
         self.assertIn("model: auto_router/complexity_router", routes["auto"])
         tiers = dict(re.findall(r"(?m)^          ([A-Z]+): (\S+)$", routes["auto"]))

@@ -185,6 +185,9 @@ Ne pas réduire ces plafonds sur un relevé inactif. Scrutiny et son
 collecteur ont des limites versionnées mais étaient non plafonnés dans
 le relevé : réconcilier la dérive, pas ajouter une deuxième définition.
 Ollama conserve 6 Gio : le pic observé justifie l'écart avec le courant.
+Le 30/11 : délai de maintien inactif 30 → 5 min CODED, sans réduction
+du plafond ni migration ; [budget de déport workstation](workstation-offload-budget.md),
+recette runtime NOT_RUN.
 
 **Immich ML** : la reconnaissance des visages et la recherche sémantique
 utilisent le service ML d'Immich, pas LiteLLM nativement. Vérifier l'URL
