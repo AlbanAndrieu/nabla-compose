@@ -1,3 +1,10 @@
+# [0.141.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.140.1...0.141.0) (2026-11-30)
+
+
+### Features
+
+* **h13:** bind private cryptographic scan receipts to Backstage V2 ([#491](https://github.com/AlbanAndrieu/nabla-compose/issues/491)) ([b3e864b](https://github.com/AlbanAndrieu/nabla-compose/commit/b3e864b6b16ec4d4c785acb3131376df5af6c92a))
+
 ## [0.140.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.140.0...0.140.1) (2026-11-30)
 
 
