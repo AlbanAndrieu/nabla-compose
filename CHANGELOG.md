@@ -1,3 +1,10 @@
+# [0.139.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.138.1...0.139.0) (2026-11-30)
+
+
+### Features
+
+* **truenas:** move Ollama inference to workstation and plan Devbox offload ([#487](https://github.com/AlbanAndrieu/nabla-compose/issues/487)) ([1be5808](https://github.com/AlbanAndrieu/nabla-compose/commit/1be58087f0e238804fd0842971b135f02b04e457))
+
 ## [0.138.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.138.0...0.138.1) (2026-11-30)
 
 
