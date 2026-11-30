@@ -419,16 +419,6 @@ endpoints:
   url: tcp://172.17.0.24:3002
   conditions:
   - '[CONNECTED] == true'
-- name: Ollama
-  group: ai
-  interval: 60s
-  extra-labels:
-    nabla_monitor_id: ollama
-    nabla_service_id: ollama
-    nabla_entity_ref: component:default/ollama
-  url: tcp://172.17.0.24:30068
-  conditions:
-  - '[CONNECTED] == true'
 - name: OpenRAG Frontend
   group: ai
   interval: 60s

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:ee37e25e18354ddf4ac24c90bfb4326bc89b016eb8edcb034891280bdbd47384",
+  "catalogRevision": "sha256:8e8ece3668abe72a7dd703cfa198737e1165334b3d8f3efe1d671d085fe930a8",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -2180,7 +2180,8 @@
         "containerService": "ollama",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/ollama/compose.yml"
+      "sourcePath": "apps/ollama/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -3815,7 +3816,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:e88e4a5e0f8bcefecde3ff6904398192819a79170c01ef49705be9495f0f5cff",
+  "operatorRevision": "sha256:e20aa945b0cd1eb2991595345308d81e685e121cc2f4f710c9c86d8f2f5a44ad",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -9544,7 +9545,8 @@
         "containerService": "ollama",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/ollama/compose.yml"
+      "sourcePath": "apps/ollama/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
