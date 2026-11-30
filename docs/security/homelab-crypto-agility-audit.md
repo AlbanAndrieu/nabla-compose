@@ -315,3 +315,38 @@ algorithmes TLS et configurations hors scope restent à compléter).
 Aucun import DefectDojo automatique ; les compteurs ne sont pas des findings.
 Tests synthétiques ajoutés ; exécution NOT_RUN (pas de checkout réseau ni
 sandbox cible disponible), aucun nouveau scan réseau.
+
+
+## 9. Jointure stricte des reçus cryptographiques au catalogue Backstage V2
+
+Le lot H13 suivant impose une preuve de **cohérence statique** avant le
+`--stage` : le fichier `catalog/generated/entities.json` doit exposer
+`schemaVersion=2`, `model=backstage`, une liste d'entityRef uniques et un
+`catalogRevision` SHA-256 qui correspond au hash canonique de toutes les
+entités. Le fichier ne peut pas être un lien symbolique.
+
+Le reçu ne peut être écrit que si son `--entity-ref` désigne une entité
+Component/Resource/API **active** du catalogue et si son
+`--catalog-revision` correspond exactement à la révision fournie.
+Le fichier catalogue peut être indiqué avec `--catalog /chemin/autorise/entities.json`
+pour une recette depuis un poste opérateur ; sans l'option, le script prend
+l'artefact V2 du checkout exécuté.
+
+Exemple de lecture non mutative de la révision :
+
+```bash
+python3 scripts/generate-catalog-v2-artifacts.py --check
+jq -r '.catalogRevision' catalog/generated/entities.json
+python3 scripts/security/crypto-scan-evidence.py --report \
+  --catalog catalog/generated/entities.json --evidence-dir "$OUT/receipts"
+```
+
+Le rapport privé `crypto-status.json` compte séparément
+`CATALOG_DRIFT` (ancienne révision) et `ENTITY_UNBOUND` (entité
+absente ou désactivée), sans inclure leurs algorithmes dans les
+compteurs de politique. Cela évite de transformer un reçu ancien en
+couverture actuelle. La propriété `runtime_binding_verified=false`
+est toujours affichée : ce contrôle **ne prouve pas** le SHA déployé sur
+TrueNAS, la possession de la cible, la négociation TLS/SSH, le passage
+du scanner ni la conformité. Ces validations exigent les recettes
+manuelles autorisées et ne déclenchent aucun scan supplémentaire.

@@ -120,3 +120,13 @@ GitHub : aucun import, résultat de vulnérabilité ou PASS implicite. Voir
 [l'audit Crypto-Agility](homelab-crypto-agility-audit.md)
 pour les pilotes ssh-audit, pqcscan et CBOMkit-Theia. Une absence de reçu est
 NOT_RUN ; les reçus anciens, invalides ou incomplets restent distincts.
+
+
+La jointure de `crypto-status.json` au catalogue Backstage V2 est
+maintenant contrôlée **hors ligne** : `catalogRevision` doit égaler le
+SHA-256 du graphe d'entités et `entityRef` doit être actif. Les vieux
+reçus restent lisibles mais passent à `CATALOG_DRIFT` ou
+`ENTITY_UNBOUND` ; ils ne contribuent pas aux compteurs de politique.
+`runtime_binding_verified=false` reste obligatoire et interdit toute
+conclusion sur l'état réel du service. Le contrôle est automatisé dans
+le job `CTEM offline contracts` sans accès à TrueNAS.
