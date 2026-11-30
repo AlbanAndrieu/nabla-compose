@@ -132,6 +132,44 @@ def validate_workstation_host(report: dict) -> None:
         seen.add(expected_id)
 
 
+SECURITY_AUDIT_SEVERITY = {"Critical", "High", "Medium", "Low", "Info"}
+SECURITY_AUDIT_FIELDS = {
+    "title", "severity", "description", "file_path", "line", "unique_id_from_tool", "active", "verified"
+}
+SECURITY_AUDIT_PATH = re.compile(r"[A-Za-z0-9_.][A-Za-z0-9_./@+-]{0,299}")
+
+
+def validate_security_audit(repo: str, report: dict) -> None:
+    """Exact contract of scripts/security/export-security-audit-findings.py (security-audit skill)."""
+    if set(report) != {"name", "type", "findings"} or (
+        report["name"] != f"Nabla security-audit {repo}"
+        or report["type"] != "Security Audit Skill"
+        or not isinstance(report["findings"], list)
+        or not 0 < len(report["findings"]) <= 500
+    ):
+        raise ValueError("invalid security-audit Generic Findings envelope")
+    seen = set()
+    for row in report["findings"]:
+        if not isinstance(row, dict) or set(row) != SECURITY_AUDIT_FIELDS:
+            raise ValueError("unapproved security-audit finding fields")
+        if not all(isinstance(row[k], str) for k in ("title", "severity", "description", "file_path")):
+            raise ValueError("security-audit finding text must be strings")
+        uid = row["unique_id_from_tool"]
+        if (not isinstance(uid, str) or not re.fullmatch(r"security-audit-[0-9a-f]{64}", uid)
+                or row["severity"] not in SECURITY_AUDIT_SEVERITY
+                or (row["title"].startswith("[needs validation] ") and row["severity"] != "Info")
+                or not 0 < len(row["title"]) <= 300
+                or not 0 < len(row["description"]) <= 4000
+                or not SECURITY_AUDIT_PATH.fullmatch(row["file_path"]) or ".." in row["file_path"].split("/")
+                or type(row["line"]) is not int or row["line"] < 1
+                or row["active"] is not True
+                or row["verified"] is not False
+                or INTERNAL_ADDRESS.search(row["title"] + " " + row["description"])
+                or uid in seen):
+            raise ValueError("unapproved security-audit finding, internal address or duplicate")
+        seen.add(uid)
+
+
 def validate(service: str, scanner: str, data: bytes, *, private_zap_native: bool = False) -> None:
     policy = json.loads(POLICY.read_text(encoding="utf-8"))
     if not policy.get("defaultDeny"):
@@ -220,6 +258,9 @@ def validate(service: str, scanner: str, data: bytes, *, private_zap_native: boo
     if scanner == "Generic Findings Import":
         if service == "workstation-host":
             validate_workstation_host(report)
+            return
+        if service.endswith("-security-audit"):
+            validate_security_audit(service.removesuffix("-security-audit"), report)
             return
         if service != "ctem-mail":
             raise ValueError("Generic Findings Import only approved for CTEM mail and workstation-host")
