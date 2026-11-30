@@ -67,6 +67,37 @@ class CryptoEvidenceTest(unittest.TestCase):
             self.assertEqual(MODULE.summarize(receipts, datetime.now(timezone.utc))
                              ["controls"][0]["coverage"], "INCOMPLETE")
 
+    def test_policy_distinguishes_kex_signature_mac_and_unknown(self):
+        value = MODULE.policy_projection("ssh-audit", {
+            "kex": [{"name": "mlkem768x25519-sha256"}, {"name": "curve25519-sha256"},
+                    {"name": "curve25519-sha256"}],
+            "key": [{"name": "ssh-ed25519"}],
+            "enc": [{"name": "aes128-ctr"}],
+            "mac": [{"name": "hmac-sha1"}, {"name": "untrusted-dummy"}],
+        })
+        self.assertEqual(value["counts"]["FIPS203_HYBRID_OFFER"], 1)
+        self.assertEqual(value["counts"]["CLASSICAL_MIGRATION"], 2)
+        self.assertEqual(value["counts"]["MAC_CONTEXT_REVIEW"], 1)
+        self.assertEqual(value["counts"]["UNKNOWN_REVIEW"], 1)
+        self.assertFalse(value["negotiation_verified"])
+        self.assertNotIn("untrusted-dummy", json.dumps(value))
+
+    def test_cbom_and_pqc_are_not_certified(self):
+        data = {"components": [
+            {"type": "cryptographic-asset", "name": "ML-KEM-768",
+             "cryptoProperties": {"assetType": "algorithm",
+                                  "algorithmProperties": {"primitive": "kem"}}},
+            {"type": "cryptographic-asset", "name": "dummy-private-key",
+             "cryptoProperties": {"assetType": "related-crypto-material"}},
+        ]}
+        cbom = MODULE.policy_projection("cbomkit-theia", data)
+        self.assertEqual(cbom["counts"], {"FIPS203_ALGORITHM_INVENTORY": 1})
+        self.assertNotIn("dummy-private-key", json.dumps(cbom))
+        pqc = MODULE.policy_projection("pqcscan-tls", {"supported": ["ML-KEM-768"]})
+        self.assertEqual(pqc["basis"], "UNVALIDATED_FORMAT")
+        self.assertEqual(pqc["counts"], {})
+        self.assertFalse(pqc["compliance_verified"])
+
     def test_missing_is_not_run(self):
         with tempfile.TemporaryDirectory() as folder:
             report = MODULE.summarize(Path(folder) / "missing", datetime.now(timezone.utc))

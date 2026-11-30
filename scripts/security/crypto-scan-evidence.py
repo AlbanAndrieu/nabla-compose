@@ -24,6 +24,136 @@ HEX = re.compile(r"[0-9a-f]{64}")
 LIMIT = 16 * 1024 * 1024
 
 
+
+# Local triage profile, not a normative compliance verdict. Exact names only:
+# unknown or ambiguous tokens are counted, never published or silently accepted.
+POLICY_REVISION = "nabla-crypto-2026-11-30-v1"
+POLICY_GROUPS = {
+    "kex": {
+        "FIPS203_HYBRID_OFFER": {"mlkem768x25519-sha256", "x25519mlkem768"},
+        "HYBRID_OTHER_REVIEW": {"sntrup761x25519-sha512", "sntrup761x25519-sha512@openssh.com"},
+        "LEGACY_REVIEW": {"diffie-hellman-group1-sha1", "diffie-hellman-group14-sha1",
+                          "diffie-hellman-group-exchange-sha1"},
+        "CLASSICAL_MIGRATION": {"curve25519-sha256", "curve25519-sha256@libssh.org",
+                                "ecdh-sha2-nistp256", "ecdh-sha2-nistp384",
+                                "ecdh-sha2-nistp521", "diffie-hellman-group14-sha256",
+                                "diffie-hellman-group16-sha512",
+                                "diffie-hellman-group18-sha512",
+                                "diffie-hellman-group-exchange-sha256"},
+    },
+    "key": {
+        "LEGACY_REVIEW": {"ssh-dss", "ssh-rsa"},
+        "CLASSICAL_MIGRATION": {"ssh-ed25519", "rsa-sha2-256", "rsa-sha2-512",
+                                "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384",
+                                "ecdsa-sha2-nistp521", "sk-ssh-ed25519@openssh.com"},
+        "HYBRID_OTHER_REVIEW": {"ssh-mldsa44-ed25519", "ssh-mldsa44-ed25519@openssh.com"},
+    },
+    "enc": {
+        "LEGACY_REVIEW": {"3des-cbc", "arcfour", "arcfour128", "arcfour256", "none"},
+        "MODE_REVIEW": {"aes128-cbc", "aes192-cbc", "aes256-cbc"},
+        "PQ_MARGIN_REVIEW": {"aes128-ctr", "aes128-gcm@openssh.com", "aes192-ctr"},
+        "MODERN_INVENTORY": {"aes256-ctr", "aes256-gcm@openssh.com", "chacha20-poly1305@openssh.com"},
+    },
+    "mac": {
+        "LEGACY_REVIEW": {"hmac-md5", "hmac-md5-96", "none"},
+        "MAC_CONTEXT_REVIEW": {"hmac-sha1", "hmac-sha1-96", "hmac-sha1-etm@openssh.com"},
+        "MODERN_INVENTORY": {"hmac-sha2-256", "hmac-sha2-512",
+                             "hmac-sha2-256-etm@openssh.com", "hmac-sha2-512-etm@openssh.com"},
+    },
+    "hash": {
+        "LEGACY_REVIEW": {"md5", "sha1", "sha-1"},
+        "HASH_CONTEXT_REVIEW": {"sha256", "sha-256", "sha3-256"},
+        "MODERN_INVENTORY": {"sha384", "sha-384", "sha512", "sha-512", "sha3-384", "sha3-512"},
+    },
+    "kem": {
+        "FIPS203_ALGORITHM_INVENTORY": {"ml-kem-512", "ml-kem-768", "ml-kem-1024"},
+    },
+    "signature": {
+        "CLASSICAL_MIGRATION": {"rsa", "ecdsa", "ed25519", "rsassa-pkcs1-v1_5", "rsassa-pss"},
+        "FIPS204_ALGORITHM_INVENTORY": {"ml-dsa-44", "ml-dsa-65", "ml-dsa-87"},
+    },
+}
+POLICY_CLASSES = {"UNKNOWN_REVIEW"} | {
+    group for groups in POLICY_GROUPS.values() for group in groups
+}
+
+
+def classify(role: str, name: str) -> str:
+    for group, names in POLICY_GROUPS.get(role, {}).items():
+        if name.lower() in names:
+            return group
+    return "UNKNOWN_REVIEW"
+
+
+def policy_projection(scanner: str, data: object) -> dict:
+    """Only count explicit algorithm fields; never echo source strings."""
+    counts: dict[str, int] = {}
+    seen: set[tuple[str, str]] = set()
+    missing = 0
+
+    def add(role: str, name: object) -> None:
+        nonlocal missing
+        if not isinstance(name, str) or not 0 < len(name) <= 200:
+            missing += 1
+            return
+        identity = (role, name.lower())
+        if identity in seen:
+            return
+        seen.add(identity)
+        group = classify(role, name)
+        counts[group] = counts.get(group, 0) + 1
+
+    basis = "UNVALIDATED_FORMAT"
+    if scanner == "ssh-audit" and isinstance(data, dict):
+        basis = "SSH_ADVERTISED_ONLY"
+        for field in ("kex", "key", "enc", "mac"):
+            items = data.get(field)
+            if not isinstance(items, list):
+                missing += 1
+                continue
+            for item in items:
+                add(field, item.get("name") if isinstance(item, dict) else item)
+    elif scanner == "cbomkit-theia" and isinstance(data, dict):
+        basis = "CBOM_DECLARED_ONLY"
+        items = data.get("components", [])
+        if not isinstance(items, list):
+            missing += 1
+            items = []
+        # Top-level algorithm assets only, not certificates, nested assets or key material.
+        for item in items:
+            if not isinstance(item, dict) or item.get("type") != "cryptographic-asset":
+                continue
+            props = item.get("cryptoProperties")
+            if not isinstance(props, dict) or props.get("assetType") != "algorithm":
+                continue
+            algorithm = props.get("algorithmProperties")
+            primitive = algorithm.get("primitive") if isinstance(algorithm, dict) else None
+            role = {"hash": "hash", "kem": "kem", "signature": "signature",
+                    "key-agree": "kex", "mac": "mac"}.get(
+                        primitive if isinstance(primitive, str) else "", "unknown")
+            add(role, item.get("name"))
+    # pqcscan schema varies by release; do not infer support from arbitrary JSON.
+    return {"revision": POLICY_REVISION, "basis": basis,
+            "counts": counts, "missing_or_invalid_fields": missing,
+            "negotiation_verified": False, "compliance_verified": False}
+
+
+def valid_policy(value: object) -> bool:
+    if not isinstance(value, dict):
+        return False
+    counts = value.get("counts")
+    return (value.get("revision") == POLICY_REVISION
+            and value.get("basis") in {"SSH_ADVERTISED_ONLY", "CBOM_DECLARED_ONLY",
+                                       "UNVALIDATED_FORMAT"}
+            and isinstance(counts, dict)
+            and all(k in POLICY_CLASSES and type(v) is int and 0 < v <= 100000
+                    for k, v in counts.items())
+            and type(value.get("missing_or_invalid_fields")) is int
+            and 0 <= value["missing_or_invalid_fields"] <= 100000
+            and value.get("negotiation_verified") is False
+            and value.get("compliance_verified") is False)
+
+
 def private_dir(path: Path) -> None:
     info = path.lstat()
     if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.geteuid()
@@ -96,16 +226,17 @@ def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
         raise ValueError("invalid exit code")
     # A failed run supersedes earlier evidence even without a raw report.
     try:
-        data = read_private(raw, allow_empty=exit_code != 0)
+        data = read_private(raw, allow_empty=True)
     except FileNotFoundError:
-        if exit_code == 0:
-            raise
         data = None
+    projection = policy_projection(scanner, None)
     if not data:
         envelope = "NO_REPORT"
     else:
         try:
-            envelope = shape(scanner, json.loads(data))
+            parsed = json.loads(data)
+            envelope = shape(scanner, parsed)
+            projection = policy_projection(scanner, parsed)
         except (ValueError, UnicodeError):
             envelope = "INVALID_JSON_OR_ENVELOPE"
     status = ("STAGED_NOT_VALIDATED" if exit_code == 0
@@ -116,6 +247,7 @@ def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
                "sha256": hashlib.sha256(data).hexdigest() if data is not None else None,
                "exit_code": exit_code,
                "status": status, "format_check": envelope,
+               "policy": projection,
                "findings": None, "scan_validated": False}
     write_private(directory / identity(scanner, entity, segment), receipt)
     return receipt
@@ -124,6 +256,8 @@ def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
 def summarize(directory: Path, now: datetime) -> dict:
     rows = {name: {"staged": 0, "incomplete": 0, "stale": 0} for name in SCANNERS}
     invalid = 0
+    policy_counts: dict[str, int] = {}
+    policy_receipts = 0
     if directory.exists() or directory.is_symlink():
         private_dir(directory)
         paths = sorted(directory.glob("*.json"))
@@ -137,7 +271,7 @@ def summarize(directory: Path, now: datetime) -> dict:
                         or scanner not in rows
                         or not (isinstance(item["sha256"], str) and HEX.fullmatch(item["sha256"])
                                 or item["sha256"] is None and item["status"] == "INCOMPLETE"
-                                and item["format_check"] == "NO_REPORT" and item["exit_code"] != 0)
+                                and item["format_check"] == "NO_REPORT")
                         or item["segment"] not in SEGMENTS[scanner]
                         or not all(TOKEN.fullmatch(item[k]) for k in ("entityRef", "catalogRevision", "version"))
                         or item["scan_validated"] is not False or item["findings"] is not None
@@ -146,6 +280,9 @@ def summarize(directory: Path, now: datetime) -> dict:
                         or not 0 <= item["exit_code"] <= 255
                         or path.name != identity(scanner, item["entityRef"], item["segment"])):
                     raise ValueError("invalid receipt")
+                policy = item.get("policy")
+                if policy is not None and not valid_policy(policy):
+                    raise ValueError("invalid policy projection")
                 stamp = datetime.fromisoformat(item["observed_at"])
                 if stamp.tzinfo is None or not timedelta(0) <= now - stamp <= timedelta(days=8):
                     rows[scanner]["stale"] += 1
@@ -153,11 +290,18 @@ def summarize(directory: Path, now: datetime) -> dict:
                     rows[scanner]["incomplete"] += 1
                 else:
                     rows[scanner]["staged"] += 1
+                    if policy is not None and policy["basis"] != "UNVALIDATED_FORMAT":
+                        policy_receipts += 1
+                        for group, count in policy["counts"].items():
+                            policy_counts[group] = policy_counts.get(group, 0) + count
             except (OSError, ValueError, TypeError, KeyError):
                 invalid += 1
     return {"schema": "nabla.crypto-status.v1", "generated_at": now.isoformat(),
             "scope": "operator-staged receipts only; no runtime or policy attestation",
             "findings": None, "scan_validated": False, "invalid_receipts": invalid,
+            "policy": {"revision": POLICY_REVISION, "eligible_receipts": policy_receipts,
+                       "counts": policy_counts if not invalid and policy_receipts else None,
+                       "compliance_verified": False},
             "controls": [{"id": name, **counts,
                           "coverage": ("INVALID_EVIDENCE" if invalid else
                                        "INCOMPLETE" if counts["incomplete"] else

@@ -271,7 +271,7 @@ autorisé, en root:root 0600 dans un répertoire root 0700 ; aucun rapport brut
 dans Git ou Slack. Conserver le rapport brut privé associé au SHA-256 lorsqu'il existe. Si un
 scan échoue sans rapport, stage avec le code de sortie non nul et le chemin
 attendu : le reçu INCOMPLETE/NO_REPORT remplace le précédent (SHA-256 null
-si fichier absent). Une exécution réussie sans rapport est rejetée.
+si fichier absent). Une exécution annoncée réussie sans rapport produit également INCOMPLETE/NO_REPORT, sans conserver l'ancien succès.
 Les codes non nuls de ssh-audit (y compris les avertissements) restent
 INCOMPLETE pour revue. Les reçus ne prouvent pas la couverture de toutes les
 entités : le dénominateur catalogue, la validation indépendante, le contrôle
@@ -279,3 +279,39 @@ des versions et la réconciliation des rapports bruts restent à implémenter.
 Ne pas assimiler Theia au scan source Sonar Cryptography.
 Priorités : épinglage et tests réels, pilote par segment, validation CBOM
 CycloneDX et jointure catalogue, puis import qualifié DefectDojo.
+
+## 8. Politique de triage et versions pilotes — 30/11/2026
+
+Les versions candidates sont conservées dans [crypto-tool-versions.json](../../config/security/crypto-tool-versions.json).
+Les releases upstream sont identifiées ; les empreintes des binaires réels
+restent null (NOT_VERIFIED), donc pas de téléchargement ou installation automatique.
+Vérifier signature/checksum upstream, architecture et provenance avant de
+renseigner un verrou local privé. Un hash de fichier seul ne prouve pas sa provenance.
+
+Le reçu crypto inclut maintenant une projection de politique
+`nabla-crypto-2026-11-30-v1` : listes exactes de noms, déduplication par rôle,
+compteurs uniquement. SSH = algorithmes annoncés (KEX, host key, cipher, MAC) ;
+CBOM = actifs algorithme de premier niveau (pas de clé ni certificat exporté).
+PQCscan demeure UNVALIDATED_FORMAT jusqu'à validation d'un fixture réel 0.8.0.
+Les reçus anciens sans projection restent lisibles mais ne contribuent pas aux
+compteurs ; seules les preuves fraîches STAGED_NOT_VALIDATED sont agrégées.
+Les reçus incomplets ne deviennent pas conformes ; pas de score global.
+
+| Groupe | Référentiel / décision |
+| --- | --- |
+| LEGACY_REVIEW / MODE_REVIEW | ANSSI-HASH / ANSSI-SYMMETRIC / ANSSI-TLS : revue des primitives et modes historiques |
+| CLASSICAL_MIGRATION | NIST-8547 / ANSSI-PQC : planifier remplacement asymétrique selon rôle et horizon |
+| FIPS203_HYBRID_OFFER | FIPS 203 + guide ANSSI TLS 1.3 : offre hybride seulement ; négociation et authentification non prouvées |
+| FIPS203_ALGORITHM_INVENTORY / FIPS204_ALGORITHM_INVENTORY | NIST FIPS 203/204 : présence déclarée, validation de module distincte |
+| PQ_MARGIN_REVIEW / HASH_CONTEXT_REVIEW / MAC_CONTEXT_REVIEW | ANSSI : marge, rôle, compatibilité protocolaire ; ne pas bannir SHA-256 ou HMAC-SHA1 sans contexte |
+| MODERN_INVENTORY / UNKNOWN_REVIEW / HYBRID_OTHER_REVIEW | Inventaire ou revue manuelle, jamais verdict de conformité |
+
+Sources : [ANSSI PQC](https://cyber.gouv.fr/enjeux-technologiques/cryptographie-post-quantique/),
+[NIST FIPS 203](https://csrc.nist.gov/pubs/fips/203/final),
+[NIST FIPS 204](https://csrc.nist.gov/pubs/fips/204/final),
+[CycloneDX JSON](https://cyclonedx.org/docs/1.7/json/).
+Cette projection est volontairement non exhaustive (SLH-DSA, variantes CBOM,
+algorithmes TLS et configurations hors scope restent à compléter).
+Aucun import DefectDojo automatique ; les compteurs ne sont pas des findings.
+Tests synthétiques ajoutés ; exécution NOT_RUN (pas de checkout réseau ni
+sandbox cible disponible), aucun nouveau scan réseau.
