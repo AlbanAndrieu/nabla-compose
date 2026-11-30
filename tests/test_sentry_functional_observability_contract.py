@@ -68,6 +68,8 @@ class SentryFunctionalObservabilityContractTest(unittest.TestCase):
         self.assertIn("alert: SentryTaskbrokerLagHigh", rules)
         self.assertIn("kafka_consumergroup_lag", rules)
         self.assertNotIn("SentryStatsdExporter", rules)
+        # Correction : durée minimum de la fenêtre
+        self.assertIn('for: 2m', rules)
 
     def test_taskbroker_diagnostic_is_read_only_and_reconstructs_effective_statsd(self) -> None:
         script = self.read("scripts/truenas/diagnose-sentry-taskbroker.sh")
