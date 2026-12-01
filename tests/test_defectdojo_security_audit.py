@@ -72,5 +72,30 @@ class SecurityAuditImportTests(unittest.TestCase):
             VALIDATE("fastapi-sample", "Generic Findings Import", json.dumps(good).encode())
 
 
+class ImporterContextTests(unittest.TestCase):
+    def run_check(self, tmp, **names):
+        import os
+        import subprocess
+        report = Path(tmp) / "report.json"
+        report.write_text(json.dumps(EXPORT("fastapi-sample", [confirmed()])), encoding="utf-8")
+        env = {**os.environ, "DEFECTDOJO_SCAN_TYPE": "Generic Findings Import",
+               "DEFECTDOJO_SERVICE_ID": SERVICE, "DEFECTDOJO_ENGAGEMENT_ID": "3", **names}
+        return subprocess.run(["bash", str(ROOT / "scripts/security/import-scan-defectdojo.sh"), "--check", str(report)],
+                              env=env, capture_output=True, text=True, check=False)
+
+    def test_first_import_names_must_come_as_a_pair(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            ok = self.run_check(tmp, DEFECTDOJO_PRODUCT_NAME="fastapi-sample",
+                                DEFECTDOJO_ENGAGEMENT_NAME="Security audit skill")
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            half = self.run_check(tmp, DEFECTDOJO_PRODUCT_NAME="fastapi-sample")
+            self.assertNotEqual(half.returncode, 0)
+            self.assertIn("must both be set", half.stderr + half.stdout)
+            self.assertIn("endpoint=reimport-scan/", ok.stdout)
+            first = self.run_check(tmp, DEFECTDOJO_FIRST_IMPORT="YES")
+            self.assertIn("endpoint=import-scan/", first.stdout)
+
+
 if __name__ == "__main__":
     unittest.main()
