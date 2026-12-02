@@ -73,6 +73,14 @@ build/cleanup cycle when only validation is intended.
   Overkiz io gateway local API). `scripts/lib/homeassistant.sh` owns container
   resolution and the optional API token (`HA_TOKEN`, root:root 600, sent only
   through `secrets_curl_headers`).
+- Flexom first: `diagnose-homeassistant-overkiz.sh --discover` lists LAN
+  candidates only; `--host <private-ipv4>` tests the selected gateway
+  anonymously, `--inventory` explicitly requests authenticated GET with
+  operator-verified TLS. A candidate is not a proven local API.
+- `scripts/homeassistant/check-haos-configuration.sh` runs only inside
+  the official HAOS Terminal app; checks OS/Supervisor/Core, optional
+  Core validation and integration registration without device identifiers.
+  See [HAOS runbook](../docs/runbooks/homeassistant-os-fresh-install.md).
 - `scripts/truenas/rollout-pending-apps.sh [--plan|--check|--apply] [app]`
   is the single operator entry point for the Apps declared but not deployed
   yet: `--plan` prints the ordered steps without root, `--check` runs every

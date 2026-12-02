@@ -270,15 +270,126 @@ def test_main_diagnostic_reports_ownership_hacs_and_hygiene_without_values() -> 
         assert canary not in output
 
 
-def test_overkiz_usage_validation_and_unreachable_verdict() -> None:
+def _gateway_env(tmp_path: Path, *, open_ports: bool = True) -> dict[str, str]:
     env = os.environ.copy()
-    env.update({"DIAG_COLOR": "never", "DIAG_ICONS": "never", "NABLA_OVERKIZ_SECRETS_FILE": "/nonexistent/overkiz.env"})
-    assert _run(OVERKIZ, env).returncode == 2
-    assert _run(OVERKIZ, env, "--host", "gw;id").returncode == 2
+    stub = tmp_path / "gateway.sh"
+    stub.write_text(
+        """
+timeout() {
+  case "$2" in
+    bash) [[ "${MOCK_TCP}" == yes ]] ;;
+    openssl) return 1 ;;
+    avahi-browse)
+      printf '=;eth0;IPv4;name;_kizboxdev._tcp;local;1234-5678-9876.local;192.168.1.50;8443;PRIVATE-TXT\n'
+      printf '=;eth0;IPv4;name;_kizboxdev._tcp;local;private.local;192.168.1.51;8443;PRIVATE-TXT\n'
+      ;;
+    *) return 1 ;;
+  esac
+}
+avahi-browse() { return 1; }
+curl() {
+  printf '%s\n' "$*" >> "${MOCK_CALLS}"
+  case "${!#}" in
+    */apiVersion) printf 401 ;;
+    */setup/devices)
+      printf '%s\n200' "${MOCK_DEVICES}"
+      ;;
+    *) return 1 ;;
+  esac
+}
+""",
+        encoding="utf-8",
+    )
+    env.update({
+        "BASH_ENV": str(stub),
+        "DIAG_COLOR": "never",
+        "DIAG_ICONS": "never",
+        "MOCK_TCP": "yes" if open_ports else "no",
+        "MOCK_CALLS": str(tmp_path / "calls"),
+        "MOCK_DEVICES": '[{"deviceURL":"enocean://PRIVATE-URL","label":"PRIVATE-LABEL"}]',
+        "NABLA_OVERKIZ_SECRETS_FILE": str(tmp_path / "missing.env"),
+        "NABLA_OVERKIZ_CA_FILE": "",
+        "NABLA_OVERKIZ_TLS_NAME": "",
+    })
+    return env
 
-    result = _run(OVERKIZ, env, "--host", "192.0.2.1")
+
+def test_overkiz_usage_validation_and_unreachable_verdict(tmp_path: Path) -> None:
+    env = _gateway_env(tmp_path, open_ports=False)
+    assert _run(OVERKIZ, env).returncode == 2
+    for target in ("gw;id", "192.0.2.1", "8.8.8.8", "192.168.1.999", "192.168.01.1"):
+        assert _run(OVERKIZ, env, "--host", target).returncode == 2
+
+    result = _run(OVERKIZ, env, "--host", "192.168.1.50")
     output = result.stdout + result.stderr
     assert result.returncode == 1, output
     assert "Discovery skipped" in output
     assert "tcp=8443 closed-or-filtered" in output
+    assert "verdict=UNVERIFIED" in output
     assert "Not identified as an Overkiz gateway" in output
+
+
+def test_overkiz_discovery_only_no_gateway_selection(tmp_path: Path) -> None:
+    env = _gateway_env(tmp_path)
+    result = _run(OVERKIZ, env, "--discover")
+    assert result.returncode == 0, result.stderr
+    assert "192.168.1.50" in result.stdout and "192.168.1.51" in result.stdout
+    assert "verdict=DISCOVERY_ONLY" in result.stdout
+    assert "PRIVATE-TXT" not in result.stdout and "1234-5678-9876" not in result.stdout
+    assert not (tmp_path / "calls").exists()
+
+
+def test_overkiz_candidate_does_not_read_token_or_claim_auth(tmp_path: Path) -> None:
+    env = _gateway_env(tmp_path)
+    # Unsafe file is deliberately ignored unless inventory explicitly requested.
+    secret = tmp_path / "existing.env"
+    secret.write_text("OVERKIZ_TOKEN=PRIVATE-TOKEN-CANARY\n", encoding="utf-8")
+    secret.chmod(0o644)
+    env["NABLA_OVERKIZ_SECRETS_FILE"] = str(secret)
+    result = _run(OVERKIZ, env, "--host", "192.168.1.50")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert "verdict=LOCAL_API_CANDIDATE" in result.stdout
+    calls = (tmp_path / "calls").read_text(encoding="utf-8")
+    assert "/apiVersion" in calls and "/setup/devices" not in calls
+    assert "--noproxy *" in calls
+    assert "PRIVATE-TOKEN-CANARY" not in calls + result.stdout + result.stderr
+
+
+def test_overkiz_inventory_fails_closed_without_trust(tmp_path: Path) -> None:
+    env = _gateway_env(tmp_path)
+    result = _run(OVERKIZ, env, "--host", "192.168.1.50", "--inventory")
+    assert result.returncode != 0
+    assert "verdict=LOCAL_API_CANDIDATE" in result.stdout
+    assert "/setup/devices" not in (tmp_path / "calls").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("valid", [True, False])
+def test_overkiz_inventory_schema_and_redaction(tmp_path: Path, valid: bool) -> None:
+    env = _gateway_env(tmp_path)
+    # Stub only the secret accessor's metadata check (temp fs ownership varies).
+    with Path(env["BASH_ENV"]).open("a", encoding="utf-8") as stub:
+        stub.write('stat() { printf "root:root 600\n"; }\n')
+    secret = tmp_path / "token.env"
+    secret.write_text("OVERKIZ_TOKEN=PRIVATE-TOKEN-CANARY\n", encoding="utf-8")
+    cert = tmp_path / "ca.pem"
+    cert.touch()
+    env.update({
+        "NABLA_OVERKIZ_SECRETS_FILE": str(secret),
+        "NABLA_OVERKIZ_CA_FILE": str(cert),
+        "NABLA_OVERKIZ_TLS_NAME": "gateway.local",
+    })
+    if not valid:
+        env["MOCK_DEVICES"] = '{"deviceURL":"PRIVATE-URL"}'
+    result = _run(OVERKIZ, env, "--host", "192.168.1.50", "--inventory")
+    output = result.stdout + result.stderr
+    calls = (tmp_path / "calls").read_text(encoding="utf-8")
+    assert "/setup/devices" in calls and "--cacert" in calls and "--insecure" not in calls
+    assert "PRIVATE-TOKEN-CANARY" not in calls + output
+    assert "PRIVATE-URL" not in output and "PRIVATE-LABEL" not in output
+    if valid:
+        assert result.returncode == 0, output
+        assert "verdict=AUTHENTICATED_INVENTORY" in output
+        assert "device_count=1" in output and "protocol=enocean devices=1" in output
+    else:
+        assert result.returncode != 0
+        assert "verdict=LOCAL_API_CANDIDATE" in output

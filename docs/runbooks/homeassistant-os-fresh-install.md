@@ -73,7 +73,7 @@ l'exécution distante reste NOT_RUN.
    VM). Choisir une **nouvelle installation**, compte administrateur unique,
    authentification forte, backups HAOS chiffrés et export vers stockage NAS
    privé ; ne pas choisir Restore backup.
-2. Examiner les clés existantes depuis le NAS par `lsusb` ; filtrer les
+2. D’abord tester Flexom selon § 3.1. Si nécessaire, examiner les clés existantes depuis le NAS par `lsusb` ; filtrer les
    valeurs VID:PID, jamais les numéros de série dans les preuves publiques.
    Pas de dongle EnOcean relevé au 22/11 ; Sonoff Zigbee existant. Ne pas
    attribuer automatiquement un périphérique non identifié.
@@ -104,6 +104,80 @@ l'exécution distante reste NOT_RUN.
    ni une ancienne liste de restauration de services. Si nécessaire
    `--park` désactive autostart et arrête gracieusement la VM, sans redémarrer
    les Apps. Aucun rollback de données requis pour la décision actuelle.
+
+### 3.1 Flexom d'abord : conserver les appairages (H18)
+
+Après l'onboarding neuf, réutiliser la passerelle existante, sans achat ni
+réinitialisation. Home Assistant propose
+[Overkiz / Bouygues Flexom](https://www.home-assistant.io/integrations/overkiz/)
+via cloud ; Flexom n'est pas listée parmi les passerelles supportées en local.
+Le matériel radio intégré ne garantit pas que tous les équipements EnOcean
+sont exposés dans l'API opérateur.
+
+Depuis un poste autorisé sur le LAN de la passerelle (pas depuis Codex distant) :
+
+```bash
+bash scripts/truenas/diagnose-homeassistant-overkiz.sh --discover
+read -r -p 'IPv4 privée confirmée de Flexom (baux DHCP du routeur) : ' FLEXOM_IP
+bash scripts/truenas/diagnose-homeassistant-overkiz.sh --host "$FLEXOM_IP"
+```
+
+La découverte mDNS ne sélectionne aucun équipement automatiquement ; une
+annonce absente n'établit pas une panne. Le second appel teste uniquement
+l'adresse confirmée et les ports 80/443/8443, sans authentification. Une
+réponse HTTP 200/401/403 donne `LOCAL_API_CANDIDATE`, pas une preuve
+d'authentification ni de support Flexom. Un indice de certificat ne prouve
+pas son authenticité. Aucun port Internet ne doit être ouvert.
+Si, et seulement si, le constructeur permet de créer un token local pour ce
+modèle, matérialiser celui-ci via Vaultwarden dans
+`/mnt/cpool/secrets/runtime/homeassistant/overkiz.env` (root:root 0600,
+`OVERKIZ_TOKEN`) ; configurer à part le CA constructeur vérifié et le nom du
+certificat. Ajouter explicitement `--inventory` au second appel avec
+`NABLA_OVERKIZ_CA_FILE` et `NABLA_OVERKIZ_TLS_NAME` configurés sur ce poste.
+Seul un GET d'inventaire HTTP 200 sur TLS vérifié avec un corps JSON valide
+donne `AUTHENTICATED_INVENTORY`. Le token n'est ni lu ni transmis par défaut.
+Même cette preuve ne garantit pas que le flow HA local supporte Flexom.
+
+**Dans HAOS :** Paramètres > Appareils et services > Ajouter une intégration >
+Overkiz > Bouygues Flexom (cloud). Saisir les identifiants Flexom directement
+dans HA, pas dans Git, une commande shell ou une conversation. Ne pas
+sélectionner un autre opérateur sauf si le compte lui appartient réellement.
+Pas d'édition de `.storage`, ni de flow API non documenté. Observer d'abord
+un capteur EnOcean existant et l'état d'un volet io ; identifier les dispositifs
+non exposés, sans les réappairer et sans action sur l'alarme. Si la connexion
+échoue, distinguer compte refusé, service indisponible et modèle non pris
+en charge avant d'envisager une autre passerelle.
+
+Le nanoCUL FTDI/CC1101 ([ASIN B09PKDW9P4](https://www.amazon.fr/dp/B09PKDW9P4))
+n'est pas l'équivalent d'un USB300 : interface CUL différente de l'ESP3 attendu
+par EnOcean/NodOcean. Aucun achat pour ce pilote.
+
+### 3.2 Contrôle reproductible de la configuration dans HAOS
+
+Dans Paramètres > Apps, installer l'app officielle Terminal & SSH
+(`core_ssh`) avec accès Web via Ingress ; ne pas publier de port SSH.
+Voir [CLI HA](https://github.com/home-assistant/cli) et la
+[documentation HAOS](https://www.home-assistant.io/common-tasks/os/).
+Copier uniquement le script versionné
+[scripts/homeassistant/check-haos-configuration.sh](../../scripts/homeassistant/check-haos-configuration.sh)
+dans `/config/check-haos-configuration.sh` (via l'app File editor ou un
+transfert privé autorisé ; pas de téléchargement suivi d'exécution aveugle).
+Dans le terminal HAOS, pas sur l'hôte TrueNAS :
+
+```bash
+bash /config/check-haos-configuration.sh --check --validate-config
+# Après l'ajout d'Overkiz :
+bash /config/check-haos-configuration.sh --check --expect-overkiz
+```
+
+Le script vérifie OS/Supervisor/Core, santé/support Supervisor, validation
+Core facultative, puis compte les entrées et entités actives des domaines
+`overkiz`, `enocean`, `zha`, `mqtt`. Une entrée enregistrée n'est pas une
+preuve de connexion ni de lecture radio. Aucune valeur ni ID d'entité ne
+sort, aucune configuration n'est réécrite, aucun Core redémarré. Configurer
+les sauvegardes chiffrées et vérifier leur restauration isolée dans HA avant
+d'activer des automatisations ou des apps tierces. Pas de MQTT, HACS ou
+NodOcean à installer tant qu'Overkiz n'a pas été évalué.
 
 ## 4. Recette et intégration au catalogue
 

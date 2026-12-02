@@ -59,6 +59,11 @@ Aucune reconfiguration Cloudflare, Gatus, FastAPI ou catalogue non observée.
   USB du runtime HAOS reste à observer. Les diagnostics du 18/11 avaient
   signalé deux avertissements pour le chemin série non stable. Ne pas
   débrancher le dongle Zigbee.
+- **Priorité opérateur du 02/12 : réutiliser Flexom avant achat.** Tester
+  Overkiz (Bouygues Flexom cloud) et l’exposition des équipements EnOcean/io
+  existants, sans appairage. Découverte LAN en lecture seule puis inventaire
+  local uniquement si API et token constructeur documentés ; voir [runbook](runbooks/homeassistant-os-fresh-install.md).
+  Aucun USB nécessaire si tous les équipements utiles sont exposés.
 - Identifier la référence de la passerelle Flexom (Ubiant), des interrupteurs
   et relais, leur fréquence, leurs EEP (EnOcean Equipment Profiles) et le
   besoin éventuel de chiffrement/teach-in. L'USB300/ESP3 européen 868 MHz est
@@ -98,6 +103,14 @@ propose Bouygues Flexom via cloud, mais ne liste pas Flexom parmi les passerelle
 compatibles avec son API locale. Le diagnostic `sudo bash scripts/truenas/diagnose-homeassistant-overkiz.sh --host <IP-LAN>`
 sur une passerelle autorisée, identifiée localement, contrôle le port et TLS ;
 il ne prouve pas l'authentification API ni la compatibilité de chaque moteur.
+`--discover` liste uniquement les candidats mDNS (pas de sélection automatique).
+`--inventory` explicite, IPv4 privée confirmée, token local et TLS vérifié :
+un HTTP 200 valide de l'inventaire établit la lecture locale, pas le support
+du flow HA. Les résultats restent NOT_RUN jusqu'à exécution depuis le LAN.
+Le script guest `scripts/homeassistant/check-haos-configuration.sh` vérifie
+Core, OS, Supervisor et les comptes d'entités (sans valeurs/identifiants).
+Onboarding, flow Overkiz et sauvegardes chiffrées restent des actions HAOS
+locales ; aucun achat/réappairage par défaut.
 
 | Équipement | Voie proposée | Limite / preuve manquante |
 | --- | --- | --- |
