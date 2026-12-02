@@ -4,6 +4,9 @@ Décision du 02/12/2026 : **réutiliser les outils existants**, pas de nouvelle
 CMDB, pas d'achat radio ni de réappairage par défaut. Ce runbook est la recette
 technique de l'[étude H18/H19](../roadmap-homeassistant-integrations.md).
 Aucun inventaire réel n'a été lu ni écrit depuis Codex distant.
+**Le catalogue Backstage V2 est le référentiel principal de consolidation**
+(identités et relations), NetBox l'autorité native DCIM/IPAM. Voir
+[conventions et placement physique V2](catalog-v2-physical-inventory.md).
 
 ## 1. Ownership et état des offres existantes
 
@@ -14,7 +17,7 @@ Aucun inventaire réel n'a été lu ni écrit depuis Codex distant.
 | HAOS | VM fraîche préparée H19 ; runtime NOT_VERIFIED | Registre des dispositifs radio et passerelles, intégrations, observation domotique |
 | [ntopng](../../apps/ntopng/compose.yml) / [Pi-hole](../../apps/pihole/compose.yml) | Configurations existantes | Flux et DNS observés, indices complémentaires ; pas une preuve d'identité durable |
 | [Wazuh](../../apps/wazuh/compose.yml) | Déclaré dans le dépôt ; agents et couverture à vérifier | Observations des endpoints compatibles ; pas de déploiement d'agent sur interrupteur, passerelle ou HAOS |
-| Backstage V2 / `x-nabla` | Déclaration et jointure H17 | Identité des services/applications et dépendances ; pas un enregistrement par entité HA |
+| Backstage V2 / `x-nabla` | Déclaration et jointure H17 | Point d’entrée canonique des services **et ressources** liées, entityRef et placement ; pas un objet par entité HA |
 | OCS Inventory NG | Seulement planifié dans l'[architecture sécurité](../security-tooling-control-architecture.md) | Différé : pas requis pour cet inventaire |
 
 Un matériel présent dans Scanopy ne doit pas être créé dans NetBox sans
@@ -28,8 +31,8 @@ flowchart TD
     M[NetBox: actifs déjà référencés] --> R
     R --> V[Revue de l'opérateur]
     V --> N[NetBox: création ou mise à jour ciblée]
-    N --> C[CTEM H13: inventaire et exposition]
-    B[Backstage V2 H17: identité des services] -.-> C
+    N --> B[Backstage V2 H17: identités et placement]
+    B --> C[CTEM H13: inventaire et exposition]
 ```
 
 ## 2. Modèle NetBox, sans inventer d'adresses
@@ -40,18 +43,18 @@ flowchart TD
 | VM HAOS | `virtualization.virtualmachine`, interface et IP | VM/UUID TrueNAS, bridge et bail réels ; ne pas créer un doublon de l'App Home Assistant |
 | Sonoff et USB300 uniquement si présent | Matériel physique ou composant de l'hôte selon rôle ; relation au NAS/VM ; passthrough exclusif | USB VID:PID **et** identité de l'instance vérifiée ; VID:PID seul non unique |
 | Volet, thermostat, interrupteur, relais, capteur radio | `dcim.device` physique si modèle/identité confirmés ; pas d'IP fictive, pas de rack obligatoire | Périphérique HA unique ou inventaire manuel ; fabricant/modèle à confirmer avant création |
+| Philips Hue Bridge/appareils, Roborock, balance, Samsung TV Tizen | Device IP ou non IP selon référence et preuve ; Tizen = OS | Intégration HA compatible, Scanopy/ntopng et inventaire matériel ; aucune donnée de poids, médias, pièce ou map aspirateur |
 | Entités HA (position, température, batterie, etc.) | Pas d'objet NetBox pour chaque entité ; relation au périphérique existant | Aucun état domotique exporté |
 | Alarme et ses détecteurs | Actifs physiques manuellement vérifiés, indépendants du pilotage HA | Modèle réel, pas de commande arm/disarm, pas de pont spéculatif |
 
-Proposer, après revue du schéma de l'instance, des custom fields privés sur
-`dcim.device` : `iot_protocol` (zigbee/enocean/io/rts/unknown/etc.),
-`ha_source_ref` (clé stable de collecte, filtre exact),
-`iot_gateway` (objet NetBox de type Device si applicable),
-`inventory_last_seen` (horodatage de la source, pas de l'import) et provenance.
-Même principe pour la VM si nécessaire, sans dupliquer l'identité de service.
-N'enregistrer un firmware que si la valeur est réellement observée ; pas de
-CVE déduite d'un champ imprécis. Définir les types, rôles, site et droits
-avant le rapprochement ; aucune adresse postale ni pièce d'habitation.
+Réutiliser les champs et relations **natifs** NetBox : Manufacturer,
+DeviceType, Device, Role, Interface, MAC, IPAM, VM/Device, Module, Site,
+et Device Type Library pour les modèles exacts. Lier le NetBox ID à
+l'entityRef canonique dans la projection privée de l'identity-map V2.
+Les custom fields initialement envisagés sont différés : seulement si
+la jointure native ne suffit pas, et documentés comme conventions locales.
+Ne pas ajouter d'adresse postale, pièces d'habitation, firmware supposé
+ou CVE déduite d'un champ imprécis.
 
 Identité : ID local NetBox existant en priorité, lien manuel validé
 Scanopy/HA, puis clé source stable. L'identifiant `ha:<scope>:<id>` est
@@ -78,11 +81,17 @@ bash /config/export-haos-iot-inventory.sh --scope haos-fresh \
 
 Le contrôle lit localement les registres HA en lecture seule et affiche
 uniquement des compteurs. L'export est une projection à schéma versionné
-des périphériques associés à ZHA, EnOcean natif, Overkiz ou MQTT :
+des périphériques associés à ZHA, EnOcean natif, Overkiz, MQTT, Hue,
+Roborock et Samsung Smart TV :
 clé opaque HA, relation `via_device_id`, domaines d'intégration,
 fabricant/modèle/firmware lorsqu'ils existent. Ne contient ni tokens, ni
 données de connexion, ni noms d'entités/pièces, ni MAC/radio ID/numéro de
 série ni états. Le scope ne doit pas contenir un nom ni une adresse.
+Pour une balance connectée, confirmer la référence et le domaine réel
+dans HA, puis ajouter l'option --domain avec le domaine confirmé (répétable) ;
+aucune mesure de poids/état, ni information de santé. Ne pas choisir un
+domaine au hasard. Hue/Roborock/Samsung TV gardent protocole inconnu tant
+que le modèle et la connectivité ne sont pas établis.
 Le fichier reste **privé**, transporté uniquement par voie d'administration
 autorisée ; stockage protégé sur NAS, pas Git, pas rapports publics.
 

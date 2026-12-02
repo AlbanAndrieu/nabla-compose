@@ -131,3 +131,35 @@ def test_schema_drift_refused(registry: Path, kind: str) -> None:
     assert "NOT_VERIFIED" in result.stderr
     assert "PRIVATE-UNPARSABLE" not in result.stderr
     assert not output.exists()
+
+
+def test_other_home_devices_and_explicit_scale_domain(registry: Path) -> None:
+    storage = registry / ".storage"
+    devices_path = storage / "core.device_registry"
+    entries_path = storage / "core.config_entries"
+    devices = json.loads(devices_path.read_text(encoding="utf-8"))
+    entries = json.loads(entries_path.read_text(encoding="utf-8"))
+    for index, domain in enumerate(("hue", "roborock", "samsungtv", "confirmed_scale_domain"), start=1):
+        entry_id = f"entry-{domain}"
+        entries["data"]["entries"].append({"entry_id": entry_id, "domain": domain, "data": {"private": "PRIVATE-WEIGHT"}})
+        devices["data"]["devices"].append({
+            "id": f"{index:032x}",
+            "config_entries": [entry_id],
+            "name": "PRIVATE-NAME",
+            "model": "Representative model",
+        })
+    devices_path.write_text(json.dumps(devices), encoding="utf-8")
+    entries_path.write_text(json.dumps(entries), encoding="utf-8")
+    default = registry / "default.json"
+    assert run_export(registry, "--output", str(default)).returncode == 0
+    projection = json.loads(default.read_text(encoding="utf-8"))
+    assert len(projection["devices"]) == 7
+    explicit = registry / "explicit.json"
+    assert run_export(registry, "--domain", "confirmed_scale_domain", "--output", str(explicit)).returncode == 0
+    records = json.loads(explicit.read_text(encoding="utf-8"))["devices"]
+    assert len(records) == 8
+    for domain in ("hue", "roborock", "samsungtv", "confirmed_scale_domain"):
+        record = next(item for item in records if item["integration_domains"] == [domain])
+        assert record["protocol_hint"] == "unknown"
+    assert "PRIVATE-" not in explicit.read_text(encoding="utf-8")
+    assert run_export(registry, "--domain", "bad/domain", "--check").returncode == 2

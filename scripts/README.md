@@ -85,6 +85,10 @@ build/cleanup cycle when only validation is intended.
   registry candidates privately for NetBox: default check, explicit new 0600
   JSON export, no automatic registration or radio control. See
   [inventory runbook](../docs/runbooks/iot-network-inventory.md).
+- `scripts/quality/audit-catalog-placement.py` traverses existing V2
+  hostedBy relationships using explicitly reviewed terminal node/Resource
+  bindings and the revision-matched identity-map. Declaration only; no
+  new schema, no runtime observations. See [physical inventory](../docs/runbooks/catalog-v2-physical-inventory.md).
 - `scripts/truenas/rollout-pending-apps.sh [--plan|--check|--apply] [app]`
   is the single operator entry point for the Apps declared but not deployed
   yet: `--plan` prints the ordered steps without root, `--check` runs every

@@ -8,8 +8,11 @@ set -euo pipefail
 scope=''
 output=''
 check_only=0
+# Official HA integrations for already requested devices; a domain does not
+# establish its radio or network protocol. Additional domains are explicit.
+domains=(overkiz zha enocean mqtt hue roborock samsungtv)
 usage() {
-  echo 'Usage: bash export-haos-iot-inventory.sh --scope <stable-ha-instance-slug> [--check | --output <new-private-file.json>]'
+  echo 'Usage: bash export-haos-iot-inventory.sh --scope <stable-ha-instance-slug> [--domain <approved-ha-domain>] [--check | --output <new-private-file.json>]'
 }
 while (($#)); do
   case "$1" in
@@ -19,6 +22,14 @@ while (($#)); do
       exit 2
     }
     if [[ "$1" == --scope ]]; then scope="$2"; else output="$2"; fi
+    shift 2
+    ;;
+  --domain)
+    if [[ $# -lt 2 || ! "$2" =~ ^[a-z][a-z0-9_]{0,62}$ ]]; then
+      usage >&2
+      exit 2
+    fi
+    domains+=("$2")
     shift 2
     ;;
   --check)
@@ -60,10 +71,11 @@ entries="${config_dir}/.storage/core.config_entries"
 # structure and fail closed on schema drift, duplicate IDs or malformed data.
 # Don't include integration .data, names, locations, network/physical
 # identifiers, serials, entity state, tokens, or arbitrary other raw fields.
-if ! manifest="$(jq -ce -n --arg scope "${scope}" --slurpfile devices "${devices}" --slurpfile entries "${entries}" '
+domain_json="$(printf '%s\n' "${domains[@]}" | jq -Rsc 'split("\n") | map(select(length > 0)) | unique')"
+if ! manifest="$(jq -ce -n --arg scope "${scope}" --argjson approved_domains "${domain_json}" --slurpfile devices "${devices}" --slurpfile entries "${entries}" '
   def opaque_id: type == "string" and test("^[a-f0-9]{32}$");
   def safe_text: if type == "string" and length <= 200 and length > 0 then . else null end;
-  def known_domain: . == "overkiz" or . == "zha" or . == "enocean" or . == "mqtt";
+  def known_domain: . as $domain | ($approved_domains | index($domain)) != null;
   def source_ref($id): "ha:" + $scope + ":" + $id;
   def unique_ids($items): ($items | length) == ($items | unique | length);
   if ($devices | length) != 1 or ($entries | length) != 1 then error("invalid storage") else . end |

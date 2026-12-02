@@ -161,8 +161,11 @@ un interrupteur radio peut ne pas avoir d'IP ni d'objet Device Registry.
 
 ## 6. Roadmap finale H18/H19 — inventaire réseau et IoT, sans nouvelle CMDB
 
-**Choix : NetBox = référentiel, Scanopy = découverte IP, HAOS = découverte
-des équipements radio**, Backstage V2 reste maître des identités de services.
+**Choix : Backstage V2 = identité canonique des services ET ressources et
+référentiel de consolidation ; NetBox = DCIM/IPAM, Scanopy = IP, ntopng =
+flux, HAOS = IoT/radio**. Réutiliser les arêtes hostedBy, NetBox natif,
+OpenTelemetry SemConv, labels Docker/K8s et CycloneDX déjà adoptés ; voir
+[placement physique V2 et conventions](runbooks/catalog-v2-physical-inventory.md).
 Les services déjà déclarés sont privilégiés ; ntopng/Pi-hole/Wazuh en
 complément. Voir [runbook inventaire privé](runbooks/iot-network-inventory.md)
 pour le modèle, API, rapprochement, protections et preuves CTEM. Pas de
@@ -172,16 +175,30 @@ migration HA ni de nouvelle exposition publique.
 | --- | --- | --- | --- |
 | 1 — HAOS H19 | Déployer VM neuve, bridge LAN, onboarding, anciennes Apps arrêtées | VM/Supervisor/Core, reboot, backup neuf chiffré restaurable | TESTED / NOT_RUN LAN |
 | 2 — Flexom H18 | Identifier modèle/IP, diagnostic passif, flow Overkiz cloud | Lecture capteur/interrupteur et état volet, sans réappairage ; distinguer non-exposé/refus | TESTED diagnostic / NOT_RUN LAN |
-| 3 — Inventaire réel | Export HAOS privé, confirmer équipements physiques et protocoles, lire Scanopy existant | Nombre de dispositifs distincts et provenance, registre non exhaustif explicite | TESTED export HAOS / NOT_RUN LAN |
-| 4 — Référentiel | NetBox version/TLS/droits, API GET Scanopy et NetBox, modèle de champs/roles et diff privé | Plan déterministe ; aucune IP fictive, ambiguïtés isolées, aucun doublon | PLANNED |
+| 3 — Inventaire réel | Export HAOS privé (dont Hue, Roborock, TV Tizen ; balance après identification), inventaire de TrueNAS/workstation/Freebox/R7000 et switches/AP ; lire Scanopy et ntopng existants | Nombre de dispositifs distincts et provenance, registre non exhaustif explicite | TESTED export HAOS + audit graphe V2 / NOT_RUN LAN |
+| 4 — Référentiel | NetBox version/TLS/droits, API GET Scanopy/ntopng/NetBox, réutiliser DCIM/IPAM/types et identity-map V2 privé, diff privé | Plan déterministe ; aucune IP fictive, ambiguïtés isolées, aucun doublon | PLANNED |
 | 5 — Pilote | Valider 1 actif IP + 1 actif radio non critique ; POST/PATCH ciblé | Rejouer sans changement métier, vérifier IDs/relations et rollback | PLANNED |
-| 6 — Couverture / CTEM | Inventaire quotidien lecture seule, audit écarts et couverture ; joindre NetBox/Backstage V2 H13/H17 | CIS 1/NIST ID.AM, métriques privées, aucun scan radio impossible | PLANNED |
+| 6 — Couverture / CTEM | Inventaire quotidien lecture seule, audit écarts et couverture ; Resource V2 et preuve de placement Docker/VM/workstation/TrueNAS, joindre CTEM H13/H17 | CIS 1/NIST ID.AM, métriques privées, aucun scan radio impossible | PLANNED |
 | 7 — Extension conditionnelle | Acheter USB300 seulement si gap EnOcean, envisager io/RTS selon modèle ; Sonoff ZHA exclusif | Couverture prouvée avant coût, appairage et automatisation non critique ; alarme indépendante | BLOCKED conditionnel |
 
 On peut rapprocher les actifs IP dès que NetBox/Scanopy sont sains, sans
 attendre HAOS. Le pilote radio exige HAOS reçu. Aucun Hxx supplémentaire :
 H18 porte l'inventaire IoT/réseau, H19 le runtime, H17 le catalogue et H13 les
 constats CTEM. Étape 7 peut être sans objet si Flexom couvre les besoins.
+
+### Extension du périmètre validée par l'opérateur
+
+Inclure tous les actifs réseau et IoT : TrueNAS et matériel, workstation/GPU,
+Freebox, routeur R7000, switches/AP, VMs HAOS/Talos, Philips Hue (Bridge et
+ampoules), Roborock, balance connectée et TV Samsung Tizen, autres clients.
+Modèle/numéro d'actif et interfaces à confirmer à partir des sources, pas
+de donnée de santé, pièce, usage ou média. Le
+[runbook H17/H18](runbooks/catalog-v2-physical-inventory.md) détaille les
+modèles natifs de jointure, la bibliothèque NetBox, les preuves de placement
+et le périmètre des données. D'abord corréler les hôtes TrueNAS/workstation
+et les équipements IP ; ensuite les périphériques radio via HAOS.
+Le catalogue V2 doit rendre les ressources physiques et impact par service
+consultables en OWNER, sans publier un inventaire domestique.
 
 ## 7. Critères d'acceptation et responsabilités
 
