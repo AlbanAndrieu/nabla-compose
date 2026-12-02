@@ -1,12 +1,11 @@
 # Home Assistant — architecture et études EnOcean/Somfy (H18/H19)
 
 > **Décision opérateur du 22 novembre 2026 : H18 P1, étude active en parallèle de H17/CTEM.**
-> Mise à jour du 2 décembre : **HAOS en VM TrueNAS est la cible proposée**,
-> sous réserve d'une recette de ressources, réseau, sauvegarde et radio.
-> Conserver l'App native en production jusque-là. Aucun achat, appairage,
-> changement de centrale, arrêt d'App ou déploiement VM effectué.
+> Mise à jour du 2 décembre : **décision opérateur : HAOS neuf en VM TrueNAS**, sans migration.
+> L'App native sera arrêtée par le script de déploiement, sans effacer ses données.
+> Aucun achat, appairage, arrêt d'App ou déploiement VM effectué à ce jour.
 
-## 1. Choix de la plateforme avant migration H19
+## 1. Choix de plateforme H19 (HAOS neuf)
 
 Home Assistant maintient deux [modes d'installation](https://www.home-assistant.io/installation/) :
 HAOS (recommandé par le projet) et Home Assistant Container. Les installations
@@ -26,10 +25,10 @@ ne donne pas accès aux apps (anciennement add-ons).
 | Matériel radio | Mapping device explicite | Passthrough USB exclusif à la VM |
 | Exploitation et IaC | Compose épinglé, services complémentaires à maintenir | VM versionnée, mises à jour et sauvegardes HAOS gérées dans HA |
 
-**Arbitrage proposé :**
+**Arbitrage validé le 02/12 :**
 
 - HAOS sur TrueNAS : meilleur compromis pour les fonctionnalités complètes, le NAS allumé en permanence, ZFS et l'USB déjà présent. Utiliser l'image QCOW2 officielle KVM x86-64, UEFI, VirtIO, un zvol dédié et une NIC sur le bridge existant `br0` **seulement après vérification**. Aucun changement de bridge en production pour un essai.
-- Démarrage du pilote : 2 vCPU / 2 Gio de RAM (minimum officiel), disque initial 32 Gio ; cible 2 vCPU / 4 Gio, disque 64 Gio selon historique/usage et croissance. Budget à confirmer avec `diagnose-performance.sh --memory-peaks` et espace réellement disponible. L'App HA consommait environ 2,45 Gio au relevé du 27/11 : ne pas considérer la VM comme une économie RAM et ne pas superposer durablement les deux runtimes. Prévoir la réservation RAM ZFS/Apps et une fenêtre hors charge.
+- Configuration versionnée : 2 vCPU / 4 Gio, zvol réservé de 64 Gio ; HAOS exige au moins 2 vCPU et 2 Gio de RAM. Budget à confirmer avec `diagnose-performance.sh --memory-peaks` et espace réellement disponible. L'App HA consommait environ 2,45 Gio au relevé du 27/11 : ne pas considérer la VM comme une économie RAM et ne pas superposer durablement les deux runtimes. Prévoir la réservation RAM ZFS/Apps et une fenêtre hors charge.
 - HAOS sur workstation : alternative pour un pilote ponctuel sur libvirt, mais pas recommandée comme domotique permanente si le poste est éteint/rebooté ou chargé par Ollama/Devbox.
 - Matériel HAOS dédié toujours allumé : meilleure indépendance lors d'une maintenance NAS, à envisager seulement si le budget ou la stabilité RAM/USB du NAS bloque. Aucun achat nécessaire pour décider.
 - Talos/Kubernetes, Container dans une VM Linux ou Custom Compose : valides pour Core conteneurisé, mais ne fournissent pas l'expérience HAOS complète ; ne pas ajouter de couche ni de nouvelle dépendance Talos pour H18.
@@ -40,61 +39,24 @@ Sources : [HAOS autres systèmes](https://www.home-assistant.io/installation/alt
 [apps/intégrations HA](https://www.home-assistant.io/docs/apps-and-integrations/).
 La version TrueNAS effective et la fiabilité du passthrough restent à vérifier.
 
-## 2. Recette progressive, sans migration automatique
+## 2. Installation neuve, sans migration H19
 
-1. Depuis TrueNAS, effectuer les diagnostics existants en lecture seule :
-   `sudo bash scripts/truenas/diagnose-homeassistant.sh` et
-   `sudo bash scripts/truenas/diagnose-homeassistant-usb.sh` ;
-   `sudo bash scripts/truenas/diagnose-performance.sh --memory-peaks`.
-   Vérifier le propriétaire runtime, le bridge et les ressources, sans
-   publier les numéros de série, les valeurs privées ni la configuration HA.
-2. Sauvegarder HA depuis son interface (historique si disponible) et télécharger
-   le fichier chiffré et la clé de récupération via canal privé. Capturer
-   l'inventaire des intégrations, automatisations, scènes et entités ; exporter
-   la sauvegarde du réseau ZHA. Contrôler une copie de `/mnt/cpool/ha` et la
-   restauration du recorder PostgreSQL (base externe ou native à identifier,
-   historique et media à préserver, ne pas supposer qu'ils sont dans le backup HA).
-3. Préparer une recette VM versionnée en réutilisant le contrat `terraform/truenas`
-   ou un script TrueNAS `--check`/`--apply` dédié. Vérifier la provenance et les éventuelles empreintes publiées
-   de l'image HAOS officielle, le format QCOW2, le schéma VM/API, le zvol,
-   l'UEFI et le bridge. Pilotage VM et import disque restent `NOT_RUN`.
-4. Restaurer la sauvegarde dans une instance de test **isolée des équipements**,
-   sans accès aux radios, sans commandes cloud, sans partage de recorder en
-   écriture et sans exposition WAN. Tester l'authentification, les entités,
-   dashboards, HAOS/Supervisor/apps, sauvegarde puis restauration. Tester la
-   joignabilité PostgreSQL/TLS avec une copie de base et des droits minimaux.
-5. Fenêtre de bascule après GO : sauvegarde fraîche, arrêt de l'App active avant
-   transfert exclusif du Sonoff Zigbee vers la VM ; confirmer son identité et
-   le chemin série stable dans HAOS. Ne pas réappairer ZHA si la restauration
-   suffit ; garder l'App arrêtée, non supprimée. Brancher l'USB EnOcean séparé
-   seulement après validation du matériel.
-6. Après recette LAN : adapter le chemin d'ingress privé existant, maintenir
-   Cloudflare Access et TLS/trusted proxies limités aux proxys effectifs, sans
-   nouvelle route publique ; Gatus, FastAPI Sample et catalogue V2 conservent
-   `entityRef=component:default/homeassistant` avec le nouveau provider/target
-   **après** réception de la VM. Ne jamais déclarer deux instances actives pour
-   la même entité. Vérifier redémarrage HAOS/NAS et accès aux sauvegardes.
-7. Rollback : arrêter la VM et libérer l'USB ; restaurer uniquement l'App/source
-   et ses données préservées, la configuration proxy/sonde précédente et le
-   recorder approprié. Vérifier l'accès LAN, ZHA, historique et automatismes
-   manuels ; ne pas restaurer destructivement un dataset partagé.
+Utiliser le [runbook HAOS neuf](runbooks/homeassistant-os-fresh-install.md).
+Le script versionné `scripts/truenas/deploy-homeassistant-os.py` vérifie
+l'image HAOS 18.4 sur workstation (Cosign + SHA256), puis TrueNAS importe
+l'OVA dans un zvol indépendant, crée la VM avec NIC VirtIO et arrête les
+anciennes Apps uniquement quand le nouveau disque est prêt. L'apply requiert
+une autorisation explicite. Aucun import ni restauration de l'ancienne config, ZHA, media
+ou base PostgreSQL : onboarding neuf et recorder SQLite initial.
+Ne plus utiliser `migrate-homeassistant-to-compose.sh` pour H19.
+Les anciens fichiers et datasets restent intacts pour conservation.
+Aucune reconfiguration Cloudflare, Gatus, FastAPI ou catalogue non observée.
 
-La procédure [backup/restauration HA](https://www.home-assistant.io/common-tasks/general/backups/)
-permet de changer de type d'installation ; la [sauvegarde et migration ZHA](https://www.home-assistant.io/integrations/zha/#backups-and-migration)
-préserve les données radio sous conditions. Essayer de réutiliser le même
-coordinator et ne jamais faire fonctionner simultanément deux coordinators
-ayant la même identité réseau.
-
-Le script historique `migrate-homeassistant-to-compose.sh` reste utilisable
-comme option de repli H19, pas comme étape obligatoire : ne pas lancer son
-`--apply` pour le pilote HAOS. Aucune modification du Compose, catalogue,
-identité, règles firewall, secrets ou scripts de déploiement dans cette étude.
-
-## 3. H18 — EnOcean / Flexom : commence sur l'App native
+## 3. H18 — EnOcean / Flexom : HAOS
 
 - Relevé du 22/11 : Sonoff Zigbee 3.0 Dongle Plus V2 utilisé par ZHA, pas de
   clé EnOcean. Le candidat Compose utilise déjà un chemin `by-id` ; le passage
-  USB du runtime actif reste à observer. Les diagnostics du 18/11 avaient
+  USB du runtime HAOS reste à observer. Les diagnostics du 18/11 avaient
   signalé deux avertissements pour le chemin série non stable. Ne pas
   débrancher le dongle Zigbee.
 - Identifier la référence de la passerelle Flexom (Ubiant), des interrupteurs
@@ -113,9 +75,15 @@ identité, règles firewall, secrets ou scripts de déploiement dans cette étud
   le code, la provenance, l'absence de fuite de données et la prise en charge
   EEP. Épingler la release et laisser désactivé le pont MQTT optionnel ;
   sur Container, limiter le mapping au périphérique identifié par `by-id`,
-  sans mode privilégié ni montage global de `/dev`. Ne pas activer
+  sans mode privilégié ni montage global de `/dev` (historique Container).
+  Sur HAOS, passthrough VM exclusif ; ne pas activer
   simultanément EnOcean natif et NodOcean sur la même clé.
   Pas de mise à jour ou installation de composant tiers avant sauvegarde/test.
+- Budget relevé au 02/12 : USB300 868,3 MHz à 54,96 € TTC
+  [chez Domadoo](https://www.domadoo.fr/fr/produits-compatibles-jeedom/2433-enocean-controleur-usb-enocean-usb300-3700527400273.html)
+  (disponibilité à confirmer) ou 72,50 € TTC
+  [My-Domotique](https://www.my-domotique.com/electronique/2368-enocean-controleur-usb-enocean-300-enousb300.html)
+  (stock annoncé faible), hors port ; NodOcean gratuit MIT. Pas d'achat réalisé.
 - Portée à vérifier au NAS (rallonge USB au besoin). Aucun actionneur de sécurité,
   serrure ou alarme ne doit dépendre d'un télégramme non authentifié. Le passage
   USB stable et le retour d'état restent `NOT_VERIFIED`.
@@ -163,11 +131,10 @@ io officiel ; aucune double coupure ou remise à zéro durant l'étude.
   équipement associé, refus motivé ou compatibilité démontrée ; lecture d'état
   d'un capteur et d'un volet avant pilote de commande autorisé. Aucune mutation
   de l'alarme. Matériel et coût seulement après validation.
-- H19 : décision VM/Container à l'issue de la mesure RAM/stockage, sauvegarde
-  HA/ZHA restaurable, pilote HAOS isolé, bascule puis rollback documentés ;
-  aucune double instance en production, HAOS/Supervisor, radio et accès LAN
-  réceptionnés, surveillance et catalogue convergents. Si prérequis impossibles,
-  garder l'App native et l'étude radio H18 active.
+- H19 : décision HAOS neuf validée ; vérifier RAM/ZFS, image signée, VM LAN,
+  Supervisor/apps, anciennes Apps arrêtées, onboarding neuf et USB exclusif,
+  sauvegardes nouvelles et réception après reboot. Aucun import de l'historique
+  ni du recorder précédents. Catalogue/ingress convergent seulement après recette.
 - Preuves : SHA du checkout, versions HA/TrueNAS, vantage LAN, tests négatifs
   et observation après reboot ; `CODED` ≠ `DEPLOYED` ≠ `ACCEPTED`.
-  Étude documentaire du 02/12 : **CODED / runtime NOT_VERIFIED**.
+  Installation versionnée du 02/12 : **TESTED (13 tests simulés) / runtime NOT_VERIFIED**.

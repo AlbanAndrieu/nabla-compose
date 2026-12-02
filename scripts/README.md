@@ -63,6 +63,10 @@ build/cleanup cycle when only validation is intended.
   single-App deployers (`deploy-joplin.sh`, `deploy-scanopy.sh`): canonical
   checkout gate, Compose validation, `<app>_mutations=0` preflight report and
   middleware reconciliation gated by `NABLA_RUNTIME_CHANGE_APPROVED=yes`.
+- `scripts/truenas/deploy-homeassistant-os.py` is the H19 fresh HAOS VM
+  deployer: workstation signed image, TrueNAS `--check`/`--apply`, optional
+  USB selection and `--park`; no legacy data import. See
+  [HAOS runbook](../docs/runbooks/homeassistant-os-fresh-install.md).
 - `scripts/truenas/diagnose-homeassistant.sh`, `diagnose-homeassistant-usb.sh`
   and `diagnose-homeassistant-overkiz.sh --host <ip>` are read-only Home
   Assistant checks (runtime owner, integrations, HACS, USB dongle hand-off,
