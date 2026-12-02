@@ -10,6 +10,7 @@
 # item nabla/prod/keycloak by the operator):
 #   Secret keycloak-runtime   keys KC_DB_PASSWORD, KC_BOOTSTRAP_ADMIN_PASSWORD
 #   ConfigMap postgres-ca     key  ca.crt (public PostgreSQL CA certificate)
+#   Secret ghcr-pull          docker-registry secret for ghcr.io (private image pull)
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: keycloak
@@ -27,7 +28,8 @@ labels:
     includeSelectors: false
 
 images:
-  # Fail closed: replace with the verified immutable digest of 26.8.2 before any apply.
-  - name: quay.io/keycloak/keycloak
-    newTag: 26.8.2
-    digest: sha256:REPLACE_WITH_VERIFIED_DIGEST
+  # Pre-optimized Keycloak (image/Dockerfile), pushed to GHCR as a private package.
+  # Pinned to the pushed manifest digest; retag on every rebuild.
+  - name: ghcr.io/albanandrieu/keycloak-nabla
+    newTag: 26.8.2-optimized
+    digest: sha256:69033bdad74dec06963cfe852161d3ecc6c4eae0eb518d5a7d14d1b08a201c43

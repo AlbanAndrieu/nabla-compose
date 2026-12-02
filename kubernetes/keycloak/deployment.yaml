@@ -18,6 +18,8 @@ spec:
         app.kubernetes.io/name: keycloak
     spec:
       automountServiceAccountToken: false
+      imagePullSecrets:
+        - name: ghcr-pull
       securityContext:
         runAsNonRoot: true
         runAsUser: 1000
@@ -26,9 +28,9 @@ spec:
           type: RuntimeDefault
       containers:
         - name: keycloak
-          image: quay.io/keycloak/keycloak
+          image: ghcr.io/albanandrieu/keycloak-nabla
           imagePullPolicy: IfNotPresent
-          args: ["start"]
+          args: ["start", "--optimized"]
           ports:
             - name: http
               containerPort: 8080
@@ -78,12 +80,16 @@ spec:
               cpu: 250m
               memory: 768Mi
             limits:
+              # Pre-optimized image: no runtime Quarkus build, start ~15 s. 2 cores is
+              # headroom on the 4-vCPU node; etcd/apiserver keep the rest.
+              cpu: "2000m"
               memory: 1536Mi
           startupProbe:
             httpGet:
               path: /health/started
               port: management
             periodSeconds: 10
+            # Optimized start is ~15 s; 5 min covers a cold node / image pull.
             failureThreshold: 30
           readinessProbe:
             httpGet:
