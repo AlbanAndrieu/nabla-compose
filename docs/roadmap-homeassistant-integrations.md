@@ -175,10 +175,10 @@ migration HA ni de nouvelle exposition publique.
 | --- | --- | --- | --- |
 | 1 — HAOS H19 | Déployer VM neuve, bridge LAN, onboarding, anciennes Apps arrêtées | VM/Supervisor/Core, reboot, backup neuf chiffré restaurable | TESTED / NOT_RUN LAN |
 | 2 — Flexom H18 | Identifier modèle/IP, diagnostic passif, flow Overkiz cloud | Lecture capteur/interrupteur et état volet, sans réappairage ; distinguer non-exposé/refus | TESTED diagnostic / NOT_RUN LAN |
-| 3 — Inventaire réel | Export HAOS privé (dont Hue, Roborock, TV Tizen ; balance après identification), inventaire de TrueNAS/workstation/Freebox/R7000 et switches/AP ; lire Scanopy et ntopng existants | Nombre de dispositifs distincts et provenance, registre non exhaustif explicite | TESTED export HAOS + audit graphe V2 / NOT_RUN LAN |
-| 4 — Référentiel | NetBox version/TLS/droits, API GET Scanopy/ntopng/NetBox, réutiliser DCIM/IPAM/types et identity-map V2 privé, diff privé | Plan déterministe ; aucune IP fictive, ambiguïtés isolées, aucun doublon | PLANNED |
+| 3 — Inventaire réel | Export HAOS privé (dont Hue, Roborock, TV Tizen ; balance après identification), inventaire de TrueNAS/workstation/Freebox/R7000 et switches/AP ; lire Scanopy et ntopng existants | Nombre de dispositifs distincts et provenance, registre non exhaustif explicite | TESTED export HAOS + 4 Resource V2 (Freebox/R7000/Flexom/Sonoff) + audit graphe/reçus / NOT_RUN LAN |
+| 4 — Référentiel | NetBox version/TLS/droits, API GET Scanopy/ntopng/NetBox, réutiliser DCIM/IPAM/types et identity-map V2 privé, diff privé | Plan déterministe ; aucune IP fictive, ambiguïtés isolées, aucun doublon | PARTIAL : 4 Resource intégrées ; GET et IDs non vérifiés |
 | 5 — Pilote | Valider 1 actif IP + 1 actif radio non critique ; POST/PATCH ciblé | Rejouer sans changement métier, vérifier IDs/relations et rollback | PLANNED |
-| 6 — Couverture / CTEM | Inventaire quotidien lecture seule, audit écarts et couverture ; Resource V2 et preuve de placement Docker/VM/workstation/TrueNAS, joindre CTEM H13/H17 | CIS 1/NIST ID.AM, métriques privées, aucun scan radio impossible | PLANNED |
+| 6 — Couverture / CTEM | Inventaire quotidien lecture seule, audit écarts et couverture ; Resource V2 et preuve de placement Docker/VM/workstation/TrueNAS, joindre CTEM H13/H17 | CIS 1/NIST ID.AM, métriques privées, aucun scan radio impossible | PARTIAL : jointure reçus Docker TESTED ; autres sources NOT_RUN |
 | 7 — Extension conditionnelle | Acheter USB300 seulement si gap EnOcean, envisager io/RTS selon modèle ; Sonoff ZHA exclusif | Couverture prouvée avant coût, appairage et automatisation non critique ; alarme indépendante | BLOCKED conditionnel |
 
 On peut rapprocher les actifs IP dès que NetBox/Scanopy sont sains, sans
@@ -199,6 +199,10 @@ et le périmètre des données. D'abord corréler les hôtes TrueNAS/workstation
 et les équipements IP ; ensuite les périphériques radio via HAOS.
 Le catalogue V2 doit rendre les ressources physiques et impact par service
 consultables en OWNER, sans publier un inventaire domestique.
+Le catalogue inclut désormais les quatre Resource attestées, sans adresses
+ni dépendances supposées. Le rapprochement des reçus Docker v1 par entityRef
+et catalogRevision est testé ; capturer les vrais reçus puis valider les IDs
+NetBox, la criticité et les placements VM/HAOS avant activation.
 
 ## 7. Critères d'acceptation et responsabilités
 

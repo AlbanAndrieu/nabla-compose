@@ -97,3 +97,113 @@ def test_existing_v2_projection_report_is_read_only() -> None:
     assert "UNBOUND " in result.stdout
     assert all(path.read_bytes() == before for path, before in zip(inputs, original, strict=True))
     assert json.loads(original[0])["schemaVersion"] == 2
+
+
+def receipt(catalog, host, now, rows, complete=True):
+    return {
+        "schema": "nabla-service-resources/v1", "catalog_revision": catalog["catalogRevision"],
+        "source_host": host, "observed_at_utc": now.isoformat(),
+        "collection": {"docker": "observed"}, "coverage": {"inventory_complete": complete},
+        "services": [
+            {"entityRef": ref, "host": host, "observed_containers": names,
+             "runtime": "running_observed" if names else "not_observed"}
+            for ref, names in rows
+        ],
+    }
+
+
+def test_native_receipts_show_matches_drift_and_undeclared_without_outage(artifacts):
+    from datetime import datetime, timezone
+
+    hosts = {"host": "resource:default/host", "other-host": "resource:default/other-host"}
+    placement, _ = MODULE.declared_placement(*artifacts, hosts)
+    now = datetime.now(timezone.utc)
+    receipts = [
+        receipt(artifacts[0], "host", now, [("component:default/app", ["private-a"]), ("component:default/client", [])]),
+        receipt(artifacts[0], "other-host", now, [("component:default/app", ["private-b"]), ("component:default/client", ["private-c"])], False),
+    ]
+    observed, declared, coverage = MODULE.correlate_receipts(artifacts[0], placement, hosts, receipts, now)
+    assert observed["component:default/app"] == set(hosts.values())
+    assert observed["component:default/client"] == {hosts["other-host"]}
+    assert declared == {"component:default/app": {hosts["host"]}}
+    assert coverage == {hosts["host"]: True, hosts["other-host"]: False}
+
+
+@pytest.mark.parametrize("defect", ["stale", "future", "timezone", "revision", "unknown_host", "unverified", "unknown_ref", "wrong_host", "duplicate", "duplicate_host", "not_observed_with_names", "duplicate_container"])
+def test_receipt_rejects_untrusted_evidence(artifacts, defect):
+    from datetime import datetime, timedelta, timezone
+
+    hosts = {"host": "resource:default/host"}
+    placement, _ = MODULE.declared_placement(*artifacts, hosts)
+    now = datetime.now(timezone.utc)
+    item = receipt(artifacts[0], "host", now, [("component:default/app", ["private-a"])])
+    row = item["services"][0]
+    if defect == "stale":
+        item["observed_at_utc"] = (now - timedelta(minutes=31)).isoformat()
+    elif defect == "future":
+        item["observed_at_utc"] = (now + timedelta(seconds=1)).isoformat()
+    elif defect == "timezone":
+        item["observed_at_utc"] = now.replace(tzinfo=None).isoformat()
+    elif defect == "revision":
+        item["catalog_revision"] = "sha256:wrong"
+    elif defect == "unknown_host":
+        item["source_host"] = "other"
+    elif defect == "unverified":
+        item["collection"]["docker"] = "unverified"
+    elif defect == "unknown_ref":
+        row["entityRef"] = "component:default/unknown"
+    elif defect == "wrong_host":
+        row["host"] = "other"
+    elif defect == "duplicate":
+        item["services"].append(copy.deepcopy(row))
+    elif defect == "not_observed_with_names":
+        row["runtime"] = "not_observed"
+    elif defect == "duplicate_container":
+        item["services"].append({**row, "entityRef": "component:default/client"})
+    with pytest.raises(ValueError):
+        MODULE.correlate_receipts(artifacts[0], placement, hosts, [item, item] if defect == "duplicate_host" else [item], now)
+
+
+def test_receipt_requires_private_regular_file(tmp_path):
+    path = tmp_path / "receipt.json"
+    path.write_text("{}")
+    path.chmod(0o644)
+    with pytest.raises(ValueError):
+        MODULE.read_private_receipt(path)
+    path.chmod(0o600)
+    assert MODULE.read_private_receipt(path) == {}
+    link = tmp_path / "link"
+    link.symlink_to(path)
+    with pytest.raises(OSError):
+        MODULE.read_private_receipt(link)
+
+
+def test_new_assets_have_single_canonical_resource_and_no_fake_hosting():
+    catalog = json.loads((ROOT / "catalog/generated/entities.json").read_text())
+    refs = {item["entityRef"]: item for item in catalog["entities"]}
+    for name in ("freebox", "r7000", "flexom", "sonoff-zigbee"):
+        item = refs[f"resource:default/{name}"]
+        assert item["kind"] == "Resource"
+        assert not item["spec"].get("dependsOn")
+        assert not item["metadata"].get("annotations", {}).get("albandrieu.com/lan-address")
+
+
+def test_receipt_cli_emits_only_canonical_refs(tmp_path):
+    from datetime import datetime, timezone
+
+    catalog = json.loads((ROOT / "catalog/generated/entities.json").read_text())
+    path = tmp_path / "receipt.json"
+    path.write_text(json.dumps(receipt(catalog, "truenas", datetime.now(timezone.utc), [
+        ("component:default/netbox", ["private-container-name"]),
+    ])))
+    path.chmod(0o600)
+    result = subprocess.run(
+        [sys.executable, str(SCRIPT), "--host", "truenas=resource:default/truenas",
+         "--receipt", str(path), "--list"],
+        text=True, capture_output=True, check=False, timeout=10,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "observed_matches=1 observed_different_host=0 observed_without_placement=0" in result.stdout
+    assert "RECEIPT MATCH component:default/netbox -> resource:default/truenas" in result.stdout
+    assert "private-container-name" not in result.stdout
+    assert "private-container-name" not in result.stderr

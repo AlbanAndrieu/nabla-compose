@@ -215,6 +215,66 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
+  name: freebox
+  title: Freebox
+  description: Upstream edge and secondary DNS documented in DNS ingress ownership; exact model and NetBox identity pending.
+  labels:
+    albandrieu.com/operational-state: planned
+  tags:
+    - network
+spec:
+  type: firewall-router
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: r7000
+  title: Netgear R7000
+  description: Primary LAN DHCP and DNS relay documented in DNS ingress ownership after pfSense removal; NetBox identity pending.
+  labels:
+    albandrieu.com/operational-state: planned
+  tags:
+    - network
+spec:
+  type: firewall-router
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: flexom
+  title: Flexom gateway
+  description: Existing operator-confirmed home automation gateway; model, exposed devices and Overkiz access pending verification.
+  labels:
+    albandrieu.com/operational-state: planned
+  tags:
+    - iot
+spec:
+  type: iot-gateway
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: sonoff-zigbee
+  title: Sonoff Zigbee dongle
+  description: Zigbee 3.0 Dongle Plus V2 recorded with ZHA on 22 November 2026; HAOS USB assignment pending.
+  labels:
+    albandrieu.com/operational-state: planned
+  tags:
+    - iot
+spec:
+  type: radio-coordinator
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
   name: truenas
   title: TrueNAS
   description: Always-on storage, virtualization and Docker application platform.

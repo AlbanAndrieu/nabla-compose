@@ -221,3 +221,28 @@ def test_no_sensitive_env_or_runtime_mutations():
     assert "docker restart" not in source
     assert "app.redeploy" not in source
     assert '"docker", "exec"' not in source
+
+
+@pytest.mark.parametrize("direct, choices, issue", [
+    ("component:default/unknown", {REF_B}, "UNKNOWN_ENTITY_REF"),
+    (REF_A, {REF_B}, "CONFLICTING_MAPPING"),
+    (REF_A, {REF_A, REF_B}, "CONFLICTING_MAPPING"),
+])
+def test_conflicting_explicit_identity_never_falls_back(direct, choices, issue):
+    out = "\t".join([ID_A, "private-container", direct, "ix-mongo", "mongo"])
+    with patch.object(MODULE, "command", return_value=out):
+        containers, unmapped, _ = MODULE.docker_containers({("mongo", "mongo"): choices}, {REF_A: "App", REF_B: "DB"})
+    assert containers[0]["entityRef"] is None
+    assert containers[0]["mapping_issue"] == issue
+    assert unmapped == ["private-container"]
+
+
+def test_catalog_digest_matches_native_exports_and_rejects_revision_mismatch(tmp_path):
+    refs, mapping, revision = MODULE.catalog()
+    assert refs and mapping and revision.startswith("sha256:")
+    identity = json.loads(MODULE.IDENTITIES.read_text())
+    identity["catalogRevision"] = "sha256:wrong"
+    path = tmp_path / "identity-map.json"
+    path.write_text(json.dumps(identity))
+    with patch.object(MODULE, "IDENTITIES", path), pytest.raises(ValueError):
+        MODULE.catalog()

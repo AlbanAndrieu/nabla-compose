@@ -28,11 +28,27 @@ Pas de nouveau plugin tant qu'un manque réel n'a pas été démontré.
 
 ## 2. État de la déclaration V2 et limites
 
-Artefacts versionnés au 02/12 : 222 entités, 23 Resource, 144 liaisons
+Artefacts versionnés au 02/12 : 226 entités, 27 Resource, 144 liaisons
 natives Compose, 153 arêtes hostedBy. Resource truenas, workstation,
-docker, talos, kubernetes déjà présentes : ne pas les recréer. Freebox/R7000
-non encore représentés comme Resource V2 ; pfSense historique à préserver
-sans le déclarer actif. Les nœuds sans lien explicite restent non résolus.
+docker, talos, kubernetes déjà présentes : ne pas les recréer. Freebox, R7000, Flexom et Sonoff Zigbee sont maintenant représentés une
+seule fois comme Resource V2 dans catalog/catalog-info.yaml. Les quatre
+ont operational-state: planned pour **l'intégration et la recette** :
+existence documentée, mais identité NetBox, état runtime et BIA non validés.
+Ne pas leur attribuer une criticité, une IP, une dépendance ou un modèle
+fabricant fictifs. pfSense historique est préservé. Les nœuds sans lien
+explicite restent non résolus.
+
+| Resource native | Provenance documentée | Reste à vérifier |
+| --- | --- | --- |
+| resource:default/freebox | [DNS/ingress](../dns-ingress-ownership.md), relevés 25/11 et 01/12 | DeviceType, ID NetBox, API locale, rôle réel |
+| resource:default/r7000 | [DNS/ingress](../dns-ingress-ownership.md), relais DHCP/DNS actuel | DeviceType, ID NetBox, interfaces, VLAN, BIA |
+| resource:default/flexom | [Étude H18](../roadmap-homeassistant-integrations.md), passerelle existante confirmée | modèle, ID NetBox, inventaire Overkiz |
+| resource:default/sonoff-zigbee | [Étude H18](../roadmap-homeassistant-integrations.md), relevé ZHA 22/11 | USB et affectation HAOS vérifiés |
+
+Types Resource locaux (firewall-router, iot-gateway, radio-coordinator),
+pas de nouvelle norme ni nouvelle identité pour les actifs déjà présents.
+Les quatre projections V2 sont régénérées ; aucun lien hostedBy ajouté
+sans preuve et aucun changement de Compose/topologie legacy.
 
 Audit lecture seule du graphe existant, sans nouveau schéma :
 
@@ -49,13 +65,71 @@ L'association terminal-node/Resource est explicitement revue, pas une preuve
 d'identité matérielle. **143/144 liaisons Compose déclarées atteignent
 TrueNAS** ; 0 vers workstation, mais 2 nœuds opératoires sans liaison Compose
 (capacité GPU et LiteLLM externe). Cela ne prouve ni présence ni absence de
-services sur la workstation. 78 entités sans liaison Compose incluent
-ressources/services externes, pas 78 incidents. Déclaration seulement.
+services sur la workstation. 82 entités sans liaison Compose incluent
+ressources/services externes, pas 82 incidents. Déclaration seulement.
 
 Distinguer **intent Git**, **placement observé** (instance, host/VM/hyperviseur,
 source, horodatage, révision déployée) et rapprochement/ambiguïtés dans les
 preuves privées existantes. Un service accessible par proxy ou IP peut
 s'exécuter ailleurs. Un flux ntopng ou dependsOn n'est pas hostedBy.
+
+### 2.1 Première intégration des reçus existants — TESTED hors ligne
+
+Réutiliser le collecteur natif
+[scripts/truenas/collect-service-resource-evidence.py](../../scripts/truenas/collect-service-resource-evidence.py).
+Son format existant nabla-service-resources/v1 porte la révision du
+catalogue, source_host, date UTC, observations Docker et mesures CPU/RAM/
+GPU/ZFS. Il refuse désormais deux projections V2 de révisions différentes,
+un label entityRef inconnu même si le fallback Compose est valide et les
+conflits entre label explicite et identité Compose. Aucun nouveau format.
+
+Exécuter séparément sur chaque hôte autorisé avec **le checkout réellement
+déployé**, Docker context/socket local revu (ni DOCKER_HOST ni contexte
+distant), même catalogRevision, horloge synchronisée. Ne pas démarrer la
+workstation pour le test. Créer un répertoire privé 0700 sur chaque hôte,
+et un fichier neuf 0600. Exemple TrueNAS :
+
+```bash
+umask 077
+mkdir -p -m 700 "$HOME/.local/state/nabla-catalog"
+python3 scripts/truenas/collect-service-resource-evidence.py \
+  --check --host truenas \
+  --output "$HOME/.local/state/nabla-catalog/truenas.json"
+```
+
+Même commande sur workstation avec --host workstation et un nom distinct.
+Transférer hors Git par canal privé autorisé (conserver mode 0600).
+Puis la jointure suivante, dans les 30 minutes :
+
+```bash
+python3 scripts/quality/audit-catalog-placement.py \
+  --host truenas=resource:default/truenas \
+  --host workstation=resource:default/workstation \
+  --receipt "$HOME/.local/state/nabla-catalog/truenas.json" \
+  --receipt "$HOME/.local/state/nabla-catalog/workstation.json" --list
+```
+
+Un seul reçu est acceptable si l'autre hôte est indisponible. Le résultat
+n'affiche que les refs et Resource, pas les noms/IDs de conteneurs ni les
+mesures privées. MATCH = observé sur hôte déclaré ; DIFFERENT_HOST =
+observation sur un autre hôte (à examiner, pas forcément une erreur) ;
+UNDECLARED = placement non déclaré ; multi-host = plusieurs hôtes observés.
+Un conteneur non observé, un rapport absent, ou une couverture partielle
+ne signifie jamais DOWN. La couverture native est déclarée par le collecteur,
+pas une garantie d'exhaustivité. Le rapprochement refuse fichiers non privés,
+liens symboliques, révision divergente, source hôte inconnue/dupliquée,
+horodatage futur/périmé ou non UTC, collision d'identité, Docker non vérifié.
+Les reçus ne sont pas signés : la provenance et le mapping terminal/Device
+restent à valider par l'opérateur. Aucun changement de déclaration automatique.
+Le collecteur et l'audit n'établissent ni la présence physique du dongle ou
+de la passerelle, ni le placement d'une VM ou d'un Pod.
+
+Prochaine étape : réutiliser les interfaces existantes de NetBox, Scanopy
+et ntopng (dont scripts/ntopng/control.sh et
+scripts/litellm/ntopng-readonly-tools.json) pour obtenir les IDs source par
+GET autorisés. Ne pas inventer d'ID ni consommer les flux comme placement.
+La jonction privée NetBox/VM/HAOS n'est pas encore implémentée.
+
 
 ```mermaid
 flowchart TD
@@ -166,6 +240,7 @@ privé vérifié absent, sans nouvelle exposition.
   périmètre scannable ; ne pas inventer CPE/firmware, vulnérabilité ou
   impact en cas de donnée manquante.
 
-**Audit déclaratif et export HAOS TESTED hors ligne** ; API live, identités
-matérielles, relations observées, mutations NetBox, projection OWNER et
-corrélation des consommateurs = PLANNED/NOT_RUN.
+**4 Resource ajoutées, audit déclaratif, corrélation des reçus natifs et
+export HAOS TESTED hors ligne** ; aucun reçu réel reçu/exécuté. API live,
+identités NetBox, placement physique vérifié, mutations NetBox, projection
+OWNER et corrélation des consommateurs = PLANNED/NOT_RUN.
