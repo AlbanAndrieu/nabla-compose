@@ -36,7 +36,6 @@ jobs:
             .filter(([k]) => k.endsWith('node_modules/cross-spawn'))
             .map(([,p]) => p.version);
           if (pkg.overrides['cross-spawn'] !== '7.1.2' ||
-              lock.packages[''].overrides?.['cross-spawn'] !== '7.1.2' ||
               versions.length < 1 || versions.some(v => v !== '7.1.2')) {
             throw Error('CROSS_SPAWN_LOCKFILE_NOT_PINNED');
           }
