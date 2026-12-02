@@ -78,7 +78,7 @@ def test_cli_json_and_check_are_read_only() -> None:
         assert "H01" in result.stdout or "PASS roadmap portfolio:" in result.stdout
         if option == "--worklist":
             import json
-            assert [item["id"] for item in json.loads(result.stdout)] == ["H01", "H02", "H04", "H05", "H12", "H13", "H16"]
+            assert [item["id"] for item in json.loads(result.stdout)] == ["H17", "H13", "H05", "H18"]
 
 
 def test_blank_line_between_work_items_is_rejected(tmp_path: Path) -> None:
@@ -97,6 +97,35 @@ def test_blank_line_between_work_items_is_rejected(tmp_path: Path) -> None:
     )
     _, issues = module.audit(tmp_path)
     assert any("split by a blank line" in issue for issue in issues)
+
+
+
+def test_active_portfolio_requires_complete_h01_to_h21_and_contiguous_table(tmp_path: Path) -> None:
+    module = load_module()
+    actual = (ROOT / "docs/roadmap-portfolio.md").read_text(encoding="utf-8")
+    rows, issues = module.audit(ROOT)
+    assert not issues, issues
+    assert [row["id"] for row in rows] == [f"H{i:02d}" for i in range(1, 22)]
+
+    # A paragraph inside the table silently splits Markdown rendering even
+    # without blank lines. This was the exact H13/H14 regression.
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    with_commentary = actual.replace(
+        "| H14 | P1 |",
+        "> **H13** : suivi daté inséré au milieu du tableau\\n| H14 | P1 |",
+    )
+    (docs / "roadmap-portfolio.md").write_text(with_commentary, encoding="utf-8")
+    _, interrupted = module.audit(tmp_path)
+    assert any("interrupted by prose" in issue for issue in interrupted)
+
+    missing_h21 = actual.replace(
+        next(line for line in actual.splitlines() if line.startswith("| H21 |")),
+        "",
+    )
+    (docs / "roadmap-portfolio.md").write_text(missing_h21, encoding="utf-8")
+    _, incomplete = module.audit(tmp_path)
+    assert any("must keep H01–H21" in issue for issue in incomplete)
 
 
 def test_approved_order_table_rejects_swapped_chantiers(tmp_path: Path) -> None:
