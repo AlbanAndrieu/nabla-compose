@@ -56,7 +56,8 @@ def test_gatus_deploy_script_syntax() -> None:
     assert check.returncode == 0, check.stderr
 
 
-def test_gatus_resolves_only_through_the_lan_relay() -> None:
+def test_gatus_resolves_only_through_pihole() -> None:
     # 30/11: a fallback to public DNS returned the WAN IP for hello.int and failed 20 % of probes.
+    # 01/12: the R7000 relay falls back to the Freebox and returned that WAN IP 4 times out of 5.
     service = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))["services"]["gatus"]
-    assert service["dns"] == ["172.17.0.1"]
+    assert service["dns"] == ["172.17.0.24"]
