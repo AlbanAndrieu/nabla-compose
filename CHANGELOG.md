@@ -1,3 +1,10 @@
+## [0.141.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.141.0...0.141.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **truenas:** space night-window App starts; record H21 RSS state ([#492](https://github.com/AlbanAndrieu/nabla-compose/issues/492)) ([4426f6d](https://github.com/AlbanAndrieu/nabla-compose/commit/4426f6db291b236022eacb2f245984fcd1ec816c))
+
 # [0.141.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.140.1...0.141.0) (2026-11-30)
 
 
