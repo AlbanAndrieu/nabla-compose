@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -69,16 +70,21 @@ def test_duplicate_or_invalid_status_fails_closed(tmp_path: Path) -> None:
 
 
 def test_cli_json_and_check_are_read_only() -> None:
+    portfolio = ROOT / "docs/roadmap-portfolio.md"
+    before = portfolio.read_bytes()
     for option in ("--check", "--json", "--worklist"):
         result = subprocess.run(
             [sys.executable, str(TOOL), option],
             capture_output=True, text=True, check=False, timeout=10,
         )
         assert result.returncode == 0, result.stderr
-        assert "H01" in result.stdout or "PASS roadmap portfolio:" in result.stdout
-        if option == "--worklist":
-            import json
+        if option == "--check":
+            assert result.stdout.strip() == "PASS roadmap portfolio: 21 active items"
+        elif option == "--json":
+            assert [item["id"] for item in json.loads(result.stdout)] == [f"H{i:02d}" for i in range(1, 22)]
+        else:
             assert [item["id"] for item in json.loads(result.stdout)] == ["H17", "H13", "H05", "H18"]
+        assert portfolio.read_bytes() == before
 
 
 def test_blank_line_between_work_items_is_rejected(tmp_path: Path) -> None:
@@ -113,7 +119,7 @@ def test_active_portfolio_requires_complete_h01_to_h21_and_contiguous_table(tmp_
     docs.mkdir()
     with_commentary = actual.replace(
         "| H14 | P1 |",
-        "> **H13** : suivi daté inséré au milieu du tableau\\n| H14 | P1 |",
+        "> **H13** : suivi daté inséré au milieu du tableau\n| H14 | P1 |",
     )
     (docs / "roadmap-portfolio.md").write_text(with_commentary, encoding="utf-8")
     _, interrupted = module.audit(tmp_path)

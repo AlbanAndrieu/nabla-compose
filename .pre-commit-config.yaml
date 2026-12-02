@@ -181,6 +181,15 @@ repos:
         files: >-
           ^([.]pre-commit-config[.]yaml|[.]gitleaks[.]toml|[.]mega-linter[.]yml|[.]ruff[.]toml|mise[.]toml|mise[.]lock|justfile|Makefile|tests/test_dev_tooling_contract[.]py)$
 
+      - id: roadmap-portfolio-contract
+        name: "📋 roadmap · Validate the canonical worklist"
+        language: python
+        entry: python -m pytest -q tests/test_roadmap_portfolio_contract.py
+        additional_dependencies: ["pytest==9.1.1"]
+        pass_filenames: false
+        files: >-
+          ^(docs/(?:roadmap(?:-portfolio|-homeassistant-integrations)?|README)[.]md|scripts/quality/check-roadmap-portfolio[.]py|tests/test_roadmap_portfolio_contract[.]py)$
+
       - id: context7-agent-contract
         name: "📚 agent · Validate Context7 free-first routing"
         language: python
