@@ -138,7 +138,52 @@ mais reste à mesurer et ne justifie pas d'ouvrir le réseau IoT ni d'acheter un
 Connectivity Kit. Préserver télécommandes/contrôle manuel et transfert de clé
 io officiel ; aucune double coupure ou remise à zéro durant l'étude.
 
-## 5. Critères d'acceptation et responsabilités
+## 5. Matrice équipement / technologie (H18)
+
+Hypothèses au 02/12, pas de références de plaques ni de recette directe :
+ne pas transformer une marque en identification protocolaire.
+
+| Équipement | Protocole à vérifier | Passerelle/intégration | Décision |
+| --- | --- | --- | --- |
+| Volets roulants Somfy | io présumé, RTS possible selon moteur | Flexom / Overkiz d'abord | Pour io retour d'état selon moteur ; RTS pas de retour fiable ; aucune remise à zéro |
+| Interrupteurs éclairage | EnOcean probable sur installation Flexom | Flexom, puis USB300 si échec démontré | Interrupteur = émetteur ; identifier distinctement les relais/actionneurs |
+| Relais éclairage | EnOcean si référence confirmée | Flexom ou NodOcean/ESP3 | Vérifier EEP, retour d'état, teach-in ; aucun achat immédiat |
+| Thermostat/chauffage | UNKNOWN (EnOcean, Zigbee, io ou filaire possibles) | Identifier modèle, récepteur et API | Lecture température/consigne d'abord, pas de modification de régulation |
+| Alarme Somfy | Protect si modèle envisagé confirmé ; Protexiom/Protexial possibles | Centrale indépendante | Inventaire manuel, pas de pont ni d'armement/désarmement HA ; notification seulement si lecture sûre |
+| Sonoff Zigbee 3.0 existant | Zigbee 2,4 GHz | ZHA dans HAOS | Dongle identifié au relevé 22/11, périphériques exacts non recensés |
+| USB300 EnOcean 868,3 MHz | ESP3/EnOcean | Intégration native ou NodOcean, une seule | Candidat non acheté, seulement si Flexom ne couvre pas les appareils utiles |
+
+Sources : [Overkiz](https://www.home-assistant.io/integrations/overkiz/),
+[EnOcean](https://www.home-assistant.io/integrations/enocean/),
+[ZHA](https://www.home-assistant.io/integrations/zha/). Le registre HA
+ne garantit ni l'exposition de tous les périphériques ni leur état live ;
+un interrupteur radio peut ne pas avoir d'IP ni d'objet Device Registry.
+
+## 6. Roadmap finale H18/H19 — inventaire réseau et IoT, sans nouvelle CMDB
+
+**Choix : NetBox = référentiel, Scanopy = découverte IP, HAOS = découverte
+des équipements radio**, Backstage V2 reste maître des identités de services.
+Les services déjà déclarés sont privilégiés ; ntopng/Pi-hole/Wazuh en
+complément. Voir [runbook inventaire privé](runbooks/iot-network-inventory.md)
+pour le modèle, API, rapprochement, protections et preuves CTEM. Pas de
+migration HA ni de nouvelle exposition publique.
+
+| Phase | Dépendance / action | Gate de réception | Statut 02/12 |
+| --- | --- | --- | --- |
+| 1 — HAOS H19 | Déployer VM neuve, bridge LAN, onboarding, anciennes Apps arrêtées | VM/Supervisor/Core, reboot, backup neuf chiffré restaurable | TESTED / NOT_RUN LAN |
+| 2 — Flexom H18 | Identifier modèle/IP, diagnostic passif, flow Overkiz cloud | Lecture capteur/interrupteur et état volet, sans réappairage ; distinguer non-exposé/refus | TESTED diagnostic / NOT_RUN LAN |
+| 3 — Inventaire réel | Export HAOS privé, confirmer équipements physiques et protocoles, lire Scanopy existant | Nombre de dispositifs distincts et provenance, registre non exhaustif explicite | TESTED export HAOS / NOT_RUN LAN |
+| 4 — Référentiel | NetBox version/TLS/droits, API GET Scanopy et NetBox, modèle de champs/roles et diff privé | Plan déterministe ; aucune IP fictive, ambiguïtés isolées, aucun doublon | PLANNED |
+| 5 — Pilote | Valider 1 actif IP + 1 actif radio non critique ; POST/PATCH ciblé | Rejouer sans changement métier, vérifier IDs/relations et rollback | PLANNED |
+| 6 — Couverture / CTEM | Inventaire quotidien lecture seule, audit écarts et couverture ; joindre NetBox/Backstage V2 H13/H17 | CIS 1/NIST ID.AM, métriques privées, aucun scan radio impossible | PLANNED |
+| 7 — Extension conditionnelle | Acheter USB300 seulement si gap EnOcean, envisager io/RTS selon modèle ; Sonoff ZHA exclusif | Couverture prouvée avant coût, appairage et automatisation non critique ; alarme indépendante | BLOCKED conditionnel |
+
+On peut rapprocher les actifs IP dès que NetBox/Scanopy sont sains, sans
+attendre HAOS. Le pilote radio exige HAOS reçu. Aucun Hxx supplémentaire :
+H18 porte l'inventaire IoT/réseau, H19 le runtime, H17 le catalogue et H13 les
+constats CTEM. Étape 7 peut être sans objet si Flexom couvre les besoins.
+
+## 7. Critères d'acceptation et responsabilités
 
 - H18 : inventaire matériel daté et expurgé, protocole/EEP/API de chaque
   équipement associé, refus motivé ou compatibilité démontrée ; lecture d'état
@@ -150,4 +195,4 @@ io officiel ; aucune double coupure ou remise à zéro durant l'étude.
   ni du recorder précédents. Catalogue/ingress convergent seulement après recette.
 - Preuves : SHA du checkout, versions HA/TrueNAS, vantage LAN, tests négatifs
   et observation après reboot ; `CODED` ≠ `DEPLOYED` ≠ `ACCEPTED`.
-  Installation versionnée du 02/12 : **TESTED (13 tests simulés) / runtime NOT_VERIFIED**.
+  Installation, diagnostic et export versionnés du 02/12 : **TESTED en simulation / runtime NOT_VERIFIED**. Les mutations NetBox et la collecte réseau authentifiée restent planifiées.

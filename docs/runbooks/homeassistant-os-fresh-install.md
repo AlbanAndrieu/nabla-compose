@@ -179,6 +179,13 @@ les sauvegardes chiffrées et vérifier leur restauration isolée dans HA avant
 d'activer des automatisations ou des apps tierces. Pas de MQTT, HACS ou
 NodOcean à installer tant qu'Overkiz n'a pas été évalué.
 
+### 3.3 Inventaire réseau et IoT (H18)
+
+Après configuration Flexom, exécuter le [collecteur HAOS privé](iot-network-inventory.md)
+et rapprocher les périphériques radio avec les hôtes IP déjà observés dans
+Scanopy et les actifs existants NetBox. Aucun import de l'ancien HA, aucune
+création automatique d'actif ou de fausse IP.
+
 ## 4. Recette et intégration au catalogue
 
 - `--check`, VM RUNNING, autostart, les deux anciens IDs STOPPED/ABSENT ;
