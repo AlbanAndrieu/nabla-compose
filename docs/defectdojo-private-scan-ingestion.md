@@ -583,3 +583,24 @@ The native Docker CI JSON and the reduced repository lockfile validator previous
 The existing native Cron still only stages files and is disabled by default. On the TrueNAS host, configure a real FastAPI engagement ID and both explicit import approvals; run `--source fastapi-sample --kind trivy --pull-and-import` while the latest scheduled/manual artifact is available. Existing staged bytes must equal the GitHub artifact. An exclusive private per-run marker prevents repeat submission and records acknowledgement only; pending/ambiguous attempts require manual reconciliation against DefectDojo before clearing the marker. A failed latest eligible run still blocks stale evidence; unrelated push runs cannot hide scheduled artifacts. No automatic closure. No Cron change, runtime test or import executed. Prowler and full Trivy repository reports remain on the private FastAPI producer/importer path; ZAP authenticated raw reports must not be transferred through public artifacts. Next: confirm installed parsers, TLS trust, RBAC, async processing/deduplication, then decide automated import and scoped posture schedule. Review native image metadata for accidental sensitive content before public artifact publication.
 
 Le collecteur dispose maintenant d'un mode `--probe-auth` (TrueNAS, opt-in existant) pour séparer configuration App, émission du jeton, lecture des métadonnées et téléchargement. Il n'écrit aucun rapport ni ne contacte DefectDojo. Les codes d'échec sont filtrés, y compris les statuts HTTP, sans corps de réponse, secret ou URL signée. Voir [bootstrap et diagnostic](github-app-defectdojo.md).
+
+## Skill security-audit (fastapi-sample)
+
+Les résultats bruts restent dans le dossier privé du run (`~/w/fastapi-sample-ops/security-audit/run-N`, hors git). Le dépôt est public : aucun constat n'est recopié dans Git.
+
+DefectDojo est le registre de suivi : produit `fastapi-sample` (3), engagement « Security audit skill » (3). L'utilisateur `nabla-import` y figure en `authorized_users`, comme sur les produits 1 et 2.
+
+1. Exporter : `python3 scripts/security/export-security-audit-findings.py --repo fastapi-sample <run>/findings.json <run>/defectdojo-generic-findings.json`.
+   - `confirmed` garde sa sévérité.
+   - `needs_validation` passe en `Info`, avec le titre préfixé.
+   - `rejected` est ignoré.
+   - Payloads et patchs ne sont jamais exportés.
+2. Déposer le fichier sur TrueNAS : `/mnt/cpool/defectdojo/imports/fastapi-sample/`, `root:root`, mode `0600`.
+3. Importer depuis TrueNAS avec `DEFECTDOJO_SCAN_TYPE="Generic Findings Import"`, `DEFECTDOJO_SERVICE_ID=fastapi-sample-security-audit` et `DEFECTDOJO_ENGAGEMENT_ID=3`.
+   - Premier import d'un engagement : ajouter `DEFECTDOJO_FIRST_IMPORT=YES` (endpoint `import-scan`), car `reimport-scan` ne fait que mettre à jour un Test existant.
+   - Imports suivants : ajouter `DEFECTDOJO_PRODUCT_NAME=fastapi-sample` et `DEFECTDOJO_ENGAGEMENT_NAME="Security audit skill"`. Sans ces noms, `reimport-scan` répond 400 (`product_name parameter missing`).
+4. Recette du 01/12 :
+   - run-1 importé : Test 1, 2 constats `Info` actifs et non vérifiés ;
+   - un réimport identique a gardé 1 Test, 2 constats et 0 doublon.
+
+Les autres producteurs (Trivy, workstation-host) n'ont encore **aucun Test** dans DefectDojo : leur premier import passe aussi par `DEFECTDOJO_FIRST_IMPORT=YES`.

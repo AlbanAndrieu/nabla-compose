@@ -49,6 +49,11 @@ jq -e 'type == "array"' "${state_file}" >/dev/null || {
   echo 'ERROR: malformed TrueNAS app.query response' >&2; exit 2;
 }
 
+# Night window (28/11): back-to-back cold starts held PSI IO near 90 % on raidz2.
+# Let each start settle before the next one.
+START_GAP_SECONDS="${NABLA_OPTIONAL_APPS_START_GAP_SECONDS:-60}"
+[[ "${START_GAP_SECONDS}" =~ ^[0-9]+$ ]] || { echo 'ERROR: NABLA_OPTIONAL_APPS_START_GAP_SECONDS must be an integer' >&2; exit 2; }
+started=0
 failures=0
 for app in "${apps[@]}"; do
   state="$(jq -r --arg id "${app}" '[.[] | select(.id == $id) | .state] | if length == 1 then .[0] else "ABSENT" end' "${state_file}")"
@@ -71,6 +76,8 @@ for app in "${apps[@]}"; do
       printf ' STOP\n'
       if ! midclt call -j app.stop "${app}" >/dev/null; then failures=$((failures+1)); fi ;;
     --start:STOPPED)
+      if ((started > 0 && START_GAP_SECONDS > 0)); then sleep "${START_GAP_SECONDS}"; fi
+      started=$((started+1))
       printf ' START\n'
       if ! midclt call -j app.start "${app}" >/dev/null; then failures=$((failures+1)); fi ;;
     --stop:STOPPED|--start:RUNNING)

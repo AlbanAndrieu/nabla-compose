@@ -9,13 +9,22 @@ SCAN_TYPE="${DEFECTDOJO_SCAN_TYPE:-Trivy Scan}"
 ZAP_IMPORT_PROFILE="${DEFECTDOJO_ZAP_IMPORT_PROFILE:-minimal}"
 SERVICE_ID="${DEFECTDOJO_SERVICE_ID:-}"
 ENGAGEMENT="${DEFECTDOJO_ENGAGEMENT_ID:-}"
+# reimport-scan resolves an existing product/engagement by name when no Test exists yet
+# (first import); without them DefectDojo answers HTTP 400 "product_name parameter missing".
+PRODUCT_NAME="${DEFECTDOJO_PRODUCT_NAME:-}"
+ENGAGEMENT_NAME="${DEFECTDOJO_ENGAGEMENT_NAME:-}"
 TOKEN_FILE="${DEFECTDOJO_IMPORT_TOKEN_FILE:-/mnt/cpool/secrets/runtime/defectdojo/import-token}"
 API="http://172.17.0.24:31085/api/v2/reimport-scan/"
 TRANSPORT=(--proto '=http')
 # FastAPI native image imports use verified TLS/SNI at the existing LAN ingress.
-if [[ "${SERVICE_ID}" == fastapi-sample-image || "${SERVICE_ID}" == ctem-mail || "${SERVICE_ID}" == workstation-host || "${ZAP_IMPORT_PROFILE}" == private-native ]]; then
+if [[ "${SERVICE_ID}" == fastapi-sample-image || "${SERVICE_ID}" == *-security-audit || "${SERVICE_ID}" == ctem-mail || "${SERVICE_ID}" == workstation-host || "${ZAP_IMPORT_PROFILE}" == private-native ]]; then
   API="https://defectdojo.int.albandrieu.com/api/v2/reimport-scan/"
   TRANSPORT=(--proto '=https' --resolve 'defectdojo.int.albandrieu.com:443:172.17.0.24')
+fi
+# reimport-scan only updates an existing Test: the first import of an engagement goes
+# through import-scan, which creates the Test inside it (still no context auto-create).
+if [[ "${DEFECTDOJO_FIRST_IMPORT:-}" == YES ]]; then
+  API="${API/reimport-scan/import-scan}"
 fi
 # shellcheck source=../lib/common.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/common.sh"
@@ -28,6 +37,12 @@ MAX_REPORT_BYTES=10000000
 [[ "${SERVICE_ID}" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || fail "DEFECTDOJO_SERVICE_ID required"
 [[ "${ENGAGEMENT}" =~ ^[1-9][0-9]*$ ]] || fail "existing DEFECTDOJO_ENGAGEMENT_ID required (no auto-create)"
 case "${ZAP_IMPORT_PROFILE}" in minimal|private-native) ;; *) fail "unsupported ZAP evidence profile" ;; esac
+CONTEXT_FORM=()
+if [[ -n "${PRODUCT_NAME}${ENGAGEMENT_NAME}" ]]; then
+  [[ "${PRODUCT_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9\ ._-]{0,99}$ && "${ENGAGEMENT_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9\ ._-]{0,99}$ ]] ||
+    fail "DEFECTDOJO_PRODUCT_NAME and DEFECTDOJO_ENGAGEMENT_NAME must both be set to existing names"
+  CONTEXT_FORM=(--form-string "product_name=${PRODUCT_NAME}" --form-string "engagement_name=${ENGAGEMENT_NAME}")
+fi
 case "${SCAN_TYPE}" in
   "Trivy Scan"|"CodeQL Scan"|"Semgrep JSON Report"|"Nuclei Scan"|"ZAP Scan"|"Generic Findings Import") ;;
   *) fail "unsupported parser; verify in the installed edition" ;;
@@ -55,6 +70,7 @@ if [[ "${SCAN_TYPE}" == "ZAP Scan" ]]; then
   REPORT_MIME="application/xml"
 fi
 printf 'CHECK: private API only; service=%s engagement=%s scan=%s\n' "${SERVICE_ID}" "${ENGAGEMENT}" "${SCAN_TYPE}"
+printf 'CHECK: endpoint=%s\n' "${API##*/api/v2/}"
 printf 'CHECK: auto_create_context=false close_old_findings=false verified=false\n'
 if [[ "${MODE}" == --check ]]; then
   printf 'INFO: dry-run, no network request or secret read\n'
@@ -112,6 +128,7 @@ http="$(curl --config "${config}" --silent --show-error \
   --output "${response_tmp}" --write-out '%{http_code}' \
   --request POST "${API}" \
   --form-string "engagement=${ENGAGEMENT}" \
+  "${CONTEXT_FORM[@]}" \
   --form-string "scan_type=${SCAN_TYPE}" \
   --form-string "test_title=nabla-${SERVICE_ID}-${SCAN_TYPE}" \
   --form-string "minimum_severity=Info" \
