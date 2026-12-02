@@ -1,3 +1,10 @@
+## [0.141.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.141.1...0.141.2) (2026-12-02)
+
+
+### Bug Fixes
+
+* **gatus:** résoudre par Pi-hole, pas par le relais R7000 ([#493](https://github.com/AlbanAndrieu/nabla-compose/issues/493)) ([ae64725](https://github.com/AlbanAndrieu/nabla-compose/commit/ae6472547fb8e5f6cc6afff3861bf82f82fa3f96))
+
 ## [0.141.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.141.0...0.141.1) (2026-12-02)
 
 
