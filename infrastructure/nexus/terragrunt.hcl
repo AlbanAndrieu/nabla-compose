@@ -11,4 +11,5 @@ inputs = {
   # N4 (29/11): docker added; the DockerToken realm is required for anonymous pulls.
   enabled_formats = ["apt", "npm", "pypi", "docker"]
   manage_realms   = true
+  manage_rbac     = true
 }
