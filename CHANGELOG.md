@@ -1,3 +1,10 @@
+# [0.142.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.141.2...0.142.0) (2026-12-02)
+
+
+### Features
+
+* **keycloak:** run the pre-optimized image from GHCR ([#494](https://github.com/AlbanAndrieu/nabla-compose/issues/494)) ([0ee1751](https://github.com/AlbanAndrieu/nabla-compose/commit/0ee175123f7663bec14a7db1f2bb9e0cfd29d535))
+
 ## [0.141.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.141.1...0.141.2) (2026-12-02)
 
 
