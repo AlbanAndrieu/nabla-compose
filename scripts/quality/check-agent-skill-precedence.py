@@ -95,13 +95,13 @@ REQUIRED: dict[str, tuple[str | None, tuple[str, ...]]] = {
         None,
         (
             # The current active plan is intentionally compact. Assert the
-            # new 28/11 contract without pinning its superseded headings.
+            # current 02/12 contract without pinning superseded headings.
             # The unique H01-H21 backlog remains in roadmap-portfolio.md.
             "## Règles d'acceptation",
-            "## Ordre opérateur et prochaine preuve",
-            "## Discipline de réconciliation",
+            "## Priorités exécutables — au 2 décembre",
+            "## Maintenance et réconciliation",
             "roadmap-portfolio.md",
-            "runbooks/2026-11-28-roadmap-loop-state.md",
+            "runbooks/2026-11-30-roadmap-loop-state.md",
             "CODED",
             "ACCEPTED",
             "NOT_VERIFIED",
