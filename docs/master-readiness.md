@@ -5,14 +5,14 @@
 > [`scripts/truenas/app-ops.sh`](../scripts/truenas/app-ops.sh) ; procédure :
 > [runbook](runbooks/production-app-operations.md).
 
-Apps : 96 ; actives : 66 ; planifiées : 24.
+Apps : 96 ; actives : 65 ; planifiées : 24.
 
 ## Écarts par type
 
 | Écart | Apps |
 | --- | --- |
 | `DB_NOT_IN_LOGICAL_BACKUP` | 1 |
-| `NO_AVAILABILITY_PROBE` | 27 |
+| `NO_AVAILABILITY_PROBE` | 26 |
 | `NO_DEPLOY_PATH` | 16 |
 | `SECRETS_LEGACY_PATH` | 8 |
 | `SERVICE_WITHOUT_HEALTHCHECK` | 49 |
@@ -82,7 +82,7 @@ Apps : 96 ; actives : 66 ; planifiées : 24.
 | `ntopng` | active | custom-apps.yml | `cpool/compose` (none (noSnapshot))<br>`cpool/ntopng` (none (noSnapshot)) | n/a | ✅ | ntopng | — | générique | bootstrap-ntopng-influxdb.sh<br>terraform/ntopng | ✅ |
 | `ntopng-exporter` | active | custom-apps.yml | `cpool/compose` (none (noSnapshot)) | manifest | ✅ | ntopng-exporter | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `obsidian` | active | custom-apps.yml | `cpool/obsidian` (app-state) | n/a | ❌ | — | — | générique | — | `NO_AVAILABILITY_PROBE`, `SERVICE_WITHOUT_HEALTHCHECK` |
-| `ollama` | active | custom-apps.yml | `cpool/model` (none (noSnapshot))<br>`cpool/ollama` (none (noSnapshot)) | manifest | ❌ | ollama | — | générique | — | `NO_AVAILABILITY_PROBE` |
+| `ollama` | disabled | custom-apps.yml | `cpool/model` (none (noSnapshot))<br>`cpool/ollama` (none (noSnapshot)) | manifest | — | ollama | — | générique | — | ✅ |
 | `opconnect` | disabled | ❌ | `cpool/opconnect` (app-state) | n/a | ✅ | — | — | générique | — | `NO_DEPLOY_PATH`, `SERVICE_WITHOUT_HEALTHCHECK` |
 | `opencre` | planned | deploy-opencre.sh | `cpool/opencre` (app-state) | n/a | ✅ | — | — | générique | — | ✅ |
 | `openhands` | active | custom-apps.yml | `cpool/openhands` (app-state) | n/a | ✅ | — | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
