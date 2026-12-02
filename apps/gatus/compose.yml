@@ -52,10 +52,10 @@ services:
     networks:
       - docker-proxy
       - intranet
-    # LAN relay only: public resolvers answer *.int.albandrieu.com with the WAN IP,
-    # whose 443 refuses, so a fallback to them failed the Traefik probes (30/11).
+    # Pi-hole only: the R7000 relay 172.17.0.1 falls back to the Freebox, which answers
+    # hello.int with the public WAN IP (443 refused); 4 of 5 relay answers on 01/12.
     dns:
-      - 172.17.0.1
+      - 172.17.0.24
     # The generated /config/config.yml is 0640, owned by host group apps.
     # Grant supplemental GID 568 rather than weakening it to world-readable.
     # Verify `getent group apps` on TrueNAS before deployment.

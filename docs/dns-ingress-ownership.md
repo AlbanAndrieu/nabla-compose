@@ -42,10 +42,15 @@ names and `*.int` names. Without it, TrueNAS is a single point of failure for
 every relay client: on that evening Pi-hole's upstreams (AdGuard over Quad9 DoH,
 then `9.9.9.9`) were dead and `dig @172.17.0.1 example.com` timed out. When
 TrueNAS is down, public names still resolve through the Freebox; `*.int` names do
-not, and they all point to TrueNAS anyway. Not verified: whether this Netgear
-firmware only uses the secondary after a primary timeout. If it ever queries both,
-a client may get an empty answer for a `*.int` name (the Freebox returns
-`NOERROR` without an `A` record).
+not, and they all point to TrueNAS anyway.
+
+Measured on 2026-12-01: the relay does answer `*.int` names from the Freebox
+while Pi-hole is slow under TrueNAS IO load. The Freebox resolves them publicly,
+so `hello.int.albandrieu.com` came back as its Cloudflare record `82.66.4.247`
+(the WAN IP, whose `:443` refuses) in 4 of 5 `dig @172.17.0.1` queries, while
+`dig @172.17.0.24` always answered `172.17.0.24`. A client that must reach a
+`*.int` name reliably, such as a monitoring probe, resolves through Pi-hole
+`172.17.0.24` directly: Gatus does (`apps/gatus/compose.yml`, `dns:`).
 
 On TrueNAS the persistent resolver order is configured in **System -> Network ->
 Network Configuration -> Settings**. Target:
@@ -56,17 +61,19 @@ nameserver 1.1.1.1
 nameserver 1.0.0.1
 ```
 
-On 2026-11-25 it still listed `9.9.9.9` second (`NOT_RUN`: change it in the UI or
-with `midclt call network.configuration.update`). Public resolvers cannot resolve
+Applied on 2026-11-30 with `midclt call network.configuration.update`
+(`9.9.9.9` was still second). Public resolvers cannot resolve
 `*.int.albandrieu.com` and must not precede the LAN relay.
 
 Do not configure TrueNAS itself to use its locally hosted Pi-hole as its only
 system resolver. Pi-hole runs on TrueNAS, so doing so would introduce a circular
 boot/runtime dependency; the R7000 secondary and the public fallbacks break it.
 
-### pfSense / Unbound
+### pfSense / Unbound (historical)
 
-Unbound is the normal LAN resolver. **DNS Forwarder/dnsmasq is not part of this
+pfSense is retired since 2026-11-18: this section and the later pfSense ones
+describe the previous path and its incidents. Until then, Unbound was the normal
+LAN resolver. **DNS Forwarder/dnsmasq is not part of this
 path.** Keep Unbound recursive mode enabled by leaving **Forwarding Mode disabled**.
 The private zone is configured as a Domain Override:
 

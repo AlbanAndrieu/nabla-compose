@@ -23,6 +23,7 @@
     "vercel": "^66.6.0"
   },
   "overrides": {
-    "tar": "7.5.22"
+    "tar": "7.5.22",
+    "cross-spawn": "7.1.2"
   }
 }
