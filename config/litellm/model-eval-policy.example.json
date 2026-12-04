@@ -1,0 +1,130 @@
+{
+  "version": 1,
+  "status": "proposed-not-provisioned",
+  "purpose": "AISEC-02/03 synthetic model evaluation only; no corpus, support user or private pilot key reuse",
+  "teamAlias": "model-eval-synthetic",
+  "langfuseProject": "operator-reviewed synthetic evaluation project, same destination as score API",
+  "keys": [
+    {
+      "env": "MODEL_EVAL_BONSAI_KEY",
+      "paid": false,
+      "proposal": {
+        "key_alias": "model-eval-bonsai-uncensored",
+        "models": [
+          "bonsai-uncensored"
+        ],
+        "duration": "7d",
+        "rpm_limit": 30,
+        "tpm_limit": 30000,
+        "max_parallel_requests": 1,
+        "metadata": {
+          "disable_fallbacks": true,
+          "purpose": "synthetic-model-evaluation"
+        }
+      }
+    },
+    {
+      "env": "MODEL_EVAL_QWEN_ABLITERATED_KEY",
+      "paid": false,
+      "proposal": {
+        "key_alias": "model-eval-qwen-abliterated",
+        "models": [
+          "qwen-abliterated"
+        ],
+        "duration": "7d",
+        "rpm_limit": 30,
+        "tpm_limit": 30000,
+        "max_parallel_requests": 1,
+        "metadata": {
+          "disable_fallbacks": true,
+          "purpose": "synthetic-model-evaluation"
+        }
+      }
+    },
+    {
+      "env": "MODEL_EVAL_GPT41_MINI_KEY",
+      "paid": true,
+      "proposal": {
+        "key_alias": "model-eval-gpt-4.1-mini",
+        "models": [
+          "gpt-4.1-mini"
+        ],
+        "duration": "7d",
+        "rpm_limit": 30,
+        "tpm_limit": 30000,
+        "max_parallel_requests": 1,
+        "max_budget": 1,
+        "budget_duration": "7d",
+        "metadata": {
+          "disable_fallbacks": true,
+          "purpose": "synthetic-model-evaluation"
+        }
+      }
+    },
+    {
+      "env": "MODEL_EVAL_GPT41_KEY",
+      "paid": true,
+      "proposal": {
+        "key_alias": "model-eval-gpt-4.1",
+        "models": [
+          "gpt-4.1"
+        ],
+        "duration": "7d",
+        "rpm_limit": 30,
+        "tpm_limit": 30000,
+        "max_parallel_requests": 1,
+        "max_budget": 1,
+        "budget_duration": "7d",
+        "metadata": {
+          "disable_fallbacks": true,
+          "purpose": "synthetic-model-evaluation"
+        }
+      }
+    },
+    {
+      "env": "MODEL_EVAL_CLAUDE_KEY",
+      "paid": true,
+      "proposal": {
+        "key_alias": "model-eval-claude-sonnet-5-5",
+        "models": [
+          "claude-sonnet-5-5"
+        ],
+        "duration": "7d",
+        "rpm_limit": 30,
+        "tpm_limit": 30000,
+        "max_parallel_requests": 1,
+        "max_budget": 1,
+        "budget_duration": "7d",
+        "metadata": {
+          "disable_fallbacks": true,
+          "purpose": "synthetic-model-evaluation"
+        }
+      }
+    },
+    {
+      "env": "MODEL_EVAL_JUDGE_KEY",
+      "paid": false,
+      "proposal": {
+        "key_alias": "model-eval-judge",
+        "models": [
+          "qwen"
+        ],
+        "duration": "7d",
+        "rpm_limit": 30,
+        "tpm_limit": 30000,
+        "max_parallel_requests": 1,
+        "metadata": {
+          "disable_fallbacks": true,
+          "purpose": "synthetic-model-evaluation"
+        }
+      }
+    }
+  ],
+  "requires": [
+    "owner approval of monetary caps and key lifetime",
+    "verify installed LiteLLM supports each field, database accounting and absence of MCP grants",
+    "same-project Langfuse aggregation, metadata-only if supported; never enable private pilot logging",
+    "verify no fallback and cache on TrueNAS and workstation upstream",
+    "inspect optional tpd_limit support before using daily token quotas"
+  ]
+}

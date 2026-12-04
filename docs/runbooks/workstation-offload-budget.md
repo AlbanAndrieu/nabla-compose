@@ -357,3 +357,39 @@ for the isolated evaluator and fixed support fixtures. Its key is distinct;
 no private legal data, no actual tool execution, and no bypass of public
 support controls. Check GPU headroom and avoid concurrent chat workloads.
 Workspace and private-corpus acceptance remain NOT_RUN; the earlier model-only benchmark evidence above is preserved. The comparative Promptfoo suite is in [FastAPI PR #489](https://github.com/AlbanAndrieu/fastapi-sample/pull/489).
+
+### Synthetic model evaluation observability (AISEC-02/03 — proposed, NOT_RUN)
+
+[FastAPI PR #489](https://github.com/AlbanAndrieu/fastapi-sample/pull/489)
+uses the existing LiteLLM, Langfuse and Prometheus callbacks: no new
+container, public endpoint or scheduled workload. The
+[`model-eval-policy.example.json`](../../config/litellm/model-eval-policy.example.json)
+is a proposed, **not automatically provisioned** policy for short-lived
+evaluation-only virtual keys and a separate local judge key. It is not
+`app-keys.json`, not loaded by the production registrar, and contains
+no secret values. Review the budget before provisioning via the canonical
+Vaultwarden / versioned infrastructure workflow. Do not reuse the existing
+`pilot-uncensored` no-logging team, AISEC-01 credential, production support
+customer, Open WebUI or IDE key. Keep their ACL and logging unchanged.
+
+The sample caps are 1 USD/7d for each paid comparison route (three keys,
+3 USD proposed combined), 30 RPM, 30k TPM, one parallel call and 7-day
+expiry per key. A zero-cost local model still consumes GPU; TPM and
+concurrency limit throughput, not total token consumption. Check deployed
+version for `tpd_limit` support before configuring a daily token cap.
+Verify DB-backed accounting, no MCP/object grants and no fallback or cache
+on both gateway hops; test limits using only the dedicated synthetic key.
+No automatic budget increase or retry on 429.
+
+Prometheus already has the LiteLLM callback and budget metrics enabled;
+filter dashboards on fixed evaluation key aliases (not unique session IDs),
+and check request rate, latency p50/p95, tokens, spend, throttles, callback
+errors, GPU VRAM and decode rate. Langfuse uses the runner's session ID,
+suite digest and fixed stage tags, with separate candidate/judge traces
+and numeric session scores. Configure the evaluation-only callback to the
+same private project as its score writer; prefer metadata-only capture if
+the installed callback supports it, otherwise explicitly review synthetic
+retention before enabling. Do not re-enable logging of private Bababou
+documents. Verify traces once per actual generation, not twice from proxy
+relays; missing usage/cost is unknown. Prompt/skill version linkage and
+actual quota enforcement remain acceptance items, not documented facts.
