@@ -16,10 +16,12 @@ fi
 
 # These canonical root jobs can touch private data and/or publish externally.
 # Deny before executing the command, opening logs or reading notification secrets.
-# Other cron names, non-root hourly sync and direct middleware jobs remain outside
+# Disk temperature safety guard, SMART jobs, non-root hourly sync and direct middleware jobs remain outside
 # this guard; the lab is not accepted until all installed actors are reconciled.
 case "${name}" in
-  fastapi-rss-publish | nabla-postgresbackup | nabla-postgresbackup-sentry-monthly | nabla-postgresbackup-sentry-yearly)
+  fastapi-rss-publish | nabla-postgresbackup | nabla-postgresbackup-sentry-monthly | nabla-postgresbackup-sentry-yearly | \
+  nabla-night-window-start | nabla-night-window-stop | clamav-scan | clamav-scan-exposed | \
+  nabla-docker-image-prune | nabla-defectdojo-github-actions-artifact-pull)
     guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
     # shellcheck source=operational-profile-guard.sh
     source "${guard_dir}/operational-profile-guard.sh" || exit 2

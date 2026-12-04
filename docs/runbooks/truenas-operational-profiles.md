@@ -88,13 +88,36 @@ Base inspectée : `0eff77873911f8326acfe7a084178386ccbe6f5e` ; [journal opérate
 
 Les contrôles suivants restent des **portes cumulatives** : [matrice de sécurité DECEPTION](../security/deception-lab.md#matrice-de-réception-sécurité--0412). Ne pas installer le marqueur à la main. Aucun changement de réseau, secret, VM ou dataset. `deception` reste bloqué dans le planificateur ; aucune dérogation par flag, ni déploiement implicite.
 
+
+## Quatrième incrément — inventaire des crons et delta de profil (05/12)
+
+Base PR #503 : `f4ecb945`. Deux sorties JSON privées, hors ligne et sans pouvoir d'exécution :
+
+- `profile_preview.delta` (schemaVersion 1) compare l'ensemble candidat fermé par le graphe à une capture App id/state. `keptRunning`, `stoppedTargetReview`, `targetStateReview`, `runningOutsideTargetReview`, `outsideStateReview`, `outsideStopped`, `unmappedObservedApps`, `nonActiveCatalogRunning`. Aucun arrêt ni démarrage proposé automatiquement ; STOPPED dans le profil cible inclut les arrêts volontairement décidés (Sentry, etc.). Les états absents/inconnus restent UNKNOWN ; les IDs invalides ou dupliqués refusent la preview. `snapshotRevision` identifie uniquement la projection normalisée id/state (ordre indépendant), pas une preuve d'authenticité ou de fraîcheur. `currentProfileVerified=false`, `snapshotState=UNVERIFIED`, `applySupported=false`. Les waves historiques, dépendances et manifests reboot restent inchangés.
+- [Audit cron](../../scripts/truenas/audit-operational-profile-crons.py) : réutilise les specs des réconciliateurs existants (OWNED, borrowed, refresh Apprise optionnel), sans catalogue parallèle. 17 contrats déclarés : 10 avec garde précoce dans le code, 1 garde de sécurité thermique à préserver, 6 nécessitant une revue. Compare utilisateur, commande, schedule, stdout/stderr exacts ; enabled vient exclusivement de la capture. Refus des IDs invalides/dupliqués, clés JSON dupliquées et snapshots trop grands. `MATCH`, `DRIFT`, `DUPLICATE`, `ABSENT_FROM_SNAPSHOT` distinguent conformité et absence ; les crons inconnus restent identifiés par ID numérique + enabled uniquement. Aucune commande, valeur de secret, utilisateur ou description inconnue n'est exportée. `contractRevision` est une empreinte des contrats déclarés, pas du runtime ; `runtimeVerified=false`, `activationAllowed=false`, observation non authentifiée. Aucune requête middleware dans l'auditeur.
+- Garde `cron-notify.sh` étendue en amont à night-window start/stop, ClamAV full/exposed, prune Docker et collecte DefectDojo (en plus de RSS et sauvegardes). Elle refuse avant travail et lecture du secret de notification. Ne pas neutraliser le garde de température ; traiter les SMART long tests, cron horaire non-root, refresh Apprise et alertes de sécurité dans la revue de continuité. Les réconciliateurs, timers OS, vieux bundles, appels direct middleware/Docker, HAOS/Talos autostart, réplication/restauration et DISARM restent des surfaces distinctes.
+
+Sur TrueNAS autorisé seulement, capture locale privée et éphémère, sans imprimer le JSON brut :
+
+```bash
+umask 077
+snapshot=$(mktemp)
+trap 'rm -f -- "$snapshot"' EXIT
+sudo midclt call cronjob.query >"$snapshot" &&
+  python3 scripts/truenas/audit-operational-profile-crons.py --cron-json "$snapshot"
+```
+
+Ne pas transmettre le snapshot brut à FastAPI, Git, Slack ou Cloud. **Frontière inter-dépôts :** TrueNAS/`nabla-compose` garde l'exécution, le graphe et l'audit ; FastAPI Sample OWNER consommera uniquement les projections minimales versionnées via un collecteur privé de confiance avec provenance, horodatage/fraîcheur, révisions et accès OWNER/no-store. Aucune lecture des fichiers root, socket Docker ou API middleware depuis FastAPI, aucun endpoint apply ; ne pas assimiler un rapport offline à un état actif ou à une attestation d'isolation. La roadmap FastAPI #487 est fusionnée ; ne pas modifier les PR pilote GPU pour ce chantier.
+
+Tests ciblés : `python3 -m unittest -v tests.test_deception_guard_contract tests.test_operational_profile_cron_review tests.test_operational_profile_delta` — 26 tests réussis dans sandbox sans réseau (incluant parité de chaque contrat cron avec le wrapper et refus planner DECEPTION). Les 11 tests unittest historiques de lifecycle ordering passent également. Suites pytest / L2 / L3 et runtime NOT_RUN, dépendances indisponibles. TP-01/02/03 restent PARTIAL : comparaison d'inventaire et delta CODED/TESTED offline, pas de transaction, limite de ressources, plan de rollback accepté ou preuve d'isolation.
+
 ## Sous-roadmap TP (H10/H11, H04 pour sécurité)
 
 | ID | Priorité locale | Livrable / gate | État |
 | --- | --- | --- | --- |
-| TP-01 | P0 | Inventaire read-only Apps/VM/jobs/shares/datasets/encryption et coûts, mapping V2 ; inventaire déclaré réconcilié, preuves runtime exhaustives ouvertes | PARTIAL |
-| TP-02 | P0 | Planificateur offline profil + fermeture transitive : preview CODED ; composition CODED ; budgets et recette restent ouverts | PARTIAL |
-| TP-03 | P0 | Contrat état et garde des principaux mutateurs CODED ; marqueur de refus et tests contention offline ajoutés ; inventaire exhaustif, writer atomique, verrou exclusif de transition, persistance du marqueur et recette reboot restent ouverts | PARTIAL |
+| TP-01 | P0 | Inventaire read-only Apps/VM/jobs/shares/datasets/encryption et coûts, mapping V2 ; inventaire déclaré réconcilié, audit cron offline TESTED, preuves runtime exhaustives ouvertes | PARTIAL |
+| TP-02 | P0 | Planificateur offline profil + fermeture transitive : preview CODED ; composition et delta observation/cible TESTED offline ; budgets et recette restent ouverts | PARTIAL |
+| TP-03 | P0 | Contrat état et garde des principaux mutateurs CODED ; marqueur de refus, garde précoce de 10 contrats cron et tests contention offline ajoutés ; inventaire exhaustif, writer atomique, verrou exclusif de transition, persistance du marqueur et recette reboot restent ouverts | PARTIAL |
 | TP-04 | P1 | Pilote non sensible ECO ↔ DEVSECOPS, arrêt gracieux et rollback exact ; aucun arrêt critique | PLANNED |
 | TP-05 | P1 | PRIVATE_AI, SMART_HOME_SECURITY, MEDIA, MAINTENANCE et politiques d'accès ; previews IA/smart-home corrigées (#501), preuves HAOS et corpus ouvertes | PARTIAL |
 | TP-06 | P0 | Threat model et matrice des preuves DECEPTION ; audit copies/keys, racines chiffrées indépendantes et restauration NOT_RUN | PARTIAL |

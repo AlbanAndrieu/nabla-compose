@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -339,6 +340,80 @@ def wave_phase(wave: list[str], policies: dict[str, dict]) -> str:
     return "mixed:" + "+".join(phases)
 
 
+PROFILE_OBSERVED_STATES = {
+    "RUNNING", "STOPPED", "DEPLOYING", "CRASHED", "ERROR", "STOPPING", "STARTING",
+}
+
+
+def profile_app_states(apps: object) -> dict[str, str]:
+    """Project only id/state; reject ambiguous inventory before mapping Apps.
+
+    Unknown and missing state remain UNKNOWN, never STOPPED. Do not copy raw
+    custom App config, secrets or unexpected state strings into the preview.
+    """
+    if not isinstance(apps, list) or len(apps) > 4096:
+        raise ValueError("profile requires a bounded app.query array")
+    result: dict[str, str] = {}
+    for app in apps:
+        if not isinstance(app, dict):
+            raise ValueError("invalid App query row")
+        app_id = app.get("id")
+        if (
+            not isinstance(app_id, str)
+            or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,127}", app_id)
+            or app_id in result
+        ):
+            raise ValueError("invalid or duplicate App id in profile snapshot")
+        raw = app.get("state")
+        if raw is not None and not isinstance(raw, str):
+            raise ValueError("invalid App state in profile snapshot")
+        normalized = raw.upper() if raw else "UNKNOWN"
+        result[app_id] = normalized if normalized in PROFILE_OBSERVED_STATES else "UNKNOWN"
+    return result
+
+
+def profile_delta(
+    app_states: dict[str, str],
+    selected: set[str],
+    mapping: dict[str, str],
+    statuses: dict[str, str],
+) -> dict:
+    """Compare observations to candidate membership, never produce actions.
+
+    STOPPED isn't evidence that a restart is wanted; RUNNING outside the
+    candidate isn't evidence that shutdown is safe or authorized.
+    """
+    inside = selected
+    outside = set(app_states) - inside
+    canonical = json.dumps(app_states, sort_keys=True, separators=(",", ":")).encode()
+
+    def with_state(members: set[str], state: str) -> list[str]:
+        return sorted(app for app in members if app_states[app] == state)
+
+    def needs_review(members: set[str]) -> list[str]:
+        return sorted(app for app in members if app_states[app] not in {"RUNNING", "STOPPED"})
+
+    return {
+        "schemaVersion": 1,
+        "mode": "REVIEW_ONLY",
+        "snapshotRevision": "sha256:" + hashlib.sha256(canonical).hexdigest(),
+        "snapshotState": "UNVERIFIED",
+        "currentProfileVerified": False,
+        "keptRunning": with_state(inside, "RUNNING"),
+        "stoppedTargetReview": with_state(inside, "STOPPED"),
+        "targetStateReview": needs_review(inside),
+        "runningOutsideTargetReview": with_state(outside, "RUNNING"),
+        "outsideStateReview": needs_review(outside),
+        "outsideStopped": with_state(outside, "STOPPED"),
+        "unmappedObservedApps": sorted(set(app_states) - set(mapping.values())),
+        "nonActiveCatalogRunning": sorted(
+            app for app, state in app_states.items()
+            if state == "RUNNING" and statuses.get(app) in {"disabled", "planned"}
+        ),
+        "applySupported": False,
+    }
+
+
 def profile_preview(
     name: str,
     policy: dict,
@@ -346,15 +421,13 @@ def profile_preview(
     topology: dict,
     mapping: dict[str, str],
     statuses: dict[str, str],
-    apps: list[dict],
+    app_states: dict[str, str],
 ) -> tuple[set[str], dict]:
     """Resolve candidate roots against V2 and close required local dependencies.
 
     This is planning evidence only, not a security or resource acceptance gate.
     Never use a preview to authorize an App start.
     """
-    import hashlib
-
     if policy.get("schemaVersion") != 1:
         raise ValueError("unsupported operational profile policy version")
     profiles = policy.get("profiles")
@@ -432,9 +505,10 @@ def profile_preview(
     inactive = sorted(app for app in selected if statuses.get(app) != ACTIVE_SERVICE_STATUS)
     if inactive:
         raise ValueError("profile requires non-active Apps: " + ", ".join(inactive))
+    # Preserve the legacy field's membership semantics for existing consumers.
     observed = {
-        str(app["id"]) for app in apps
-        if str(app.get("state", "")).upper() in {"RUNNING", "DEPLOYING", "CRASHED", "ERROR", "STOPPING"}
+        app for app, state in app_states.items()
+        if state in {"RUNNING", "DEPLOYING", "CRASHED", "ERROR", "STOPPING"}
     }
     policy_digest = hashlib.sha256(
         json.dumps(policy, sort_keys=True, separators=(",", ":")).encode()
@@ -451,6 +525,7 @@ def profile_preview(
         "dependencyApps": sorted(selected - root_apps),
         "externalDependenciesNotVerified": sorted(external),
         "observedOutsideProfile": sorted(observed - selected),
+        "delta": profile_delta(app_states, selected, mapping, statuses),
         "securityAccepted": False,
         "resourceBudgetAccepted": False,
         "applySupported": False,
@@ -479,6 +554,7 @@ def main() -> int:
     args = parser.parse_args()
 
     apps = load_json(args.apps)
+    app_states = profile_app_states(apps) if args.profile is not None else {}
     services = load_json(args.services)
     topology = load_json(args.topology)
     states = parse_states(args.states)
@@ -507,7 +583,7 @@ def main() -> int:
         if states != {"__NONE__"} or forced or args.keep_inactive:
             parser.error("--profile requires --states __NONE__ and no explicit App overrides")
         selected, preview = profile_preview(
-            args.profile, load_json(args.profiles_file), services, topology, mapping, statuses, apps
+            args.profile, load_json(args.profiles_file), services, topology, mapping, statuses, app_states
         )
     suppressed_by_status = {
         app: statuses.get(app, ACTIVE_SERVICE_STATUS)
