@@ -12,7 +12,7 @@ import stat
 from pathlib import Path
 
 STATE = Path("/mnt/cpool/var/nabla/profiles/state.json")
-LOCK = Path("/run/lock/nabla-operational-profile.lock")
+LOCK = Path("/run/nabla-operational-profile.lock")
 PHASES = {"TRANSITION", "ACTIVE", "FAILED_SAFE"}
 PROFILES = {
     "core", "devsecops", "private-ai", "smart-home-security",
