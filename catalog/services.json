@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:b12519eb02d7bf2cfaac35835b4c9bc7d2aeeee3345560079a92f6f92ebeedd9",
+  "catalogRevision": "sha256:e9a8318f74da8ff449ac2c586c308601bcbc492a08bab28adf0b5b14ad70a4a5",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [

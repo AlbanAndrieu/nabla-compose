@@ -3819,7 +3819,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:b12519eb02d7bf2cfaac35835b4c9bc7d2aeeee3345560079a92f6f92ebeedd9",
+  "operatorRevision": "sha256:e9a8318f74da8ff449ac2c586c308601bcbc492a08bab28adf0b5b14ad70a4a5",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -5487,6 +5487,16 @@
       "type": "hostedBy"
     },
     {
+      "description": "LiteLLM routes local chat/embedding requests to the workstation GPU Ollama (172.17.0.57:11434); the TrueNAS ollama App is disabled after the resource offload (#487).",
+      "evidence": [
+        "apps/litellm/config.yaml:api_base"
+      ],
+      "source": "litellm",
+      "strength": "required",
+      "target": "gpu-openai-compatible-inference",
+      "type": "routesTo"
+    },
+    {
       "description": "The LiteLLM MCP gateway serves the read-only tools of the Homarr MCP endpoint.",
       "evidence": [
         "scripts/litellm/mcp-gateway.sh:homarr"
@@ -5555,16 +5565,6 @@
       "source": "litellm",
       "strength": "optional",
       "target": "mcp-sentry",
-      "type": "routesTo"
-    },
-    {
-      "description": "LiteLLM routes local model and embedding requests to Ollama runtimes.",
-      "evidence": [
-        "apps/litellm/config.yaml:model_list"
-      ],
-      "source": "litellm",
-      "strength": "required",
-      "target": "ollama",
       "type": "routesTo"
     },
     {
