@@ -405,6 +405,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "component:default/mcpentra"
+    },
+    {
+      "dependsOn": [],
       "ref": "component:default/memos"
     },
     {
@@ -1039,7 +1043,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:a53406ca9e27225e9c5da0d2c594932f5b44951a5b28e8cf22e2532ea916973a"
+        "value": "sha256:de6ffa21e8df22ddffba195c738fd01ed1d443b19cc177cd87dd0a49a607a0d3"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1047,7 +1051,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:a53406ca-9e27-225e-9c5d-a0d2c594932f",
+  "serialNumber": "urn:uuid:de6ffa21-e8df-22dd-ffba-195c738fd01e",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -3298,6 +3302,33 @@
         {
           "name": "nabla:backstage:lifecycle",
           "value": "production"
+        }
+      ]
+    },
+    {
+      "bom-ref": "component:default/mcpentra",
+      "description": "Read-only Microsoft Entra ID / Graph MCP (Lokka), LAN-only behind a bearer.",
+      "name": "Entra ID MCP",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Component"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "component:default/mcpentra"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "apps/mcpentra/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "service"
+        },
+        {
+          "name": "nabla:backstage:lifecycle",
+          "value": "experimental"
         }
       ]
     },

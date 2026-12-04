@@ -843,6 +843,18 @@
       "description": "Sentry MCP (inspect skills only), served to the LiteLLM MCP gateway."
     },
     {
+      "id": "mcpentra",
+      "entityRef": "component:default/mcpentra",
+      "name": "Entra ID MCP",
+      "group": "security",
+      "sourcePath": "apps/mcpentra/compose.yml",
+      "composeService": "mcpentra",
+      "dockerManaged": true,
+      "href": null,
+      "syncEligible": false,
+      "description": "Read-only Microsoft Entra ID / Graph MCP (Lokka), LAN-only behind a bearer."
+    },
+    {
       "id": "mimir",
       "entityRef": "resource:default/mimir",
       "name": "Mimir",

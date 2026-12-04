@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:a53406ca9e27225e9c5da0d2c594932f5b44951a5b28e8cf22e2532ea916973a",
+  "catalogRevision": "sha256:de6ffa21e8df22ddffba195c738fd01ed1d443b19cc177cd87dd0a49a607a0d3",
   "mappings": [
     {
       "entityRef": "component:default/2fauth",
@@ -407,6 +407,12 @@
       "entityRef": "component:default/mcp-sentry",
       "evidence": "apps/mcp-sentry/compose.yml:services.mcp-sentry.labels.com.albandrieu.nabla.entity-ref",
       "sourceId": "apps/mcp-sentry/compose.yml#services/mcp-sentry",
+      "sourceType": "compose"
+    },
+    {
+      "entityRef": "component:default/mcpentra",
+      "evidence": "apps/mcpentra/compose.yml:services.mcpentra.labels.com.albandrieu.nabla.entity-ref",
+      "sourceId": "apps/mcpentra/compose.yml#services/mcpentra",
       "sourceType": "compose"
     },
     {

@@ -174,6 +174,11 @@ apps:
       - apps/mcp-sentry/compose.yml
     state: running
     note: Sentry MCP (inspect skills) behind the LiteLLM MCP gateway (mcp-proxy, bearer)
+  - name: mcpentra
+    include:
+      - apps/mcpentra/compose.yml
+    state: stopped
+    note: read-only Entra ID / Graph MCP (Lokka, Directory.Read.All), waits for its Entra app registration
   - name: minio
     include:
       - apps/minio/compose.yml

@@ -1775,6 +1775,29 @@
       }
     },
     {
+      "id": "mcpentra",
+      "name": "Entra ID MCP",
+      "kind": "mcp-server",
+      "category": "security",
+      "sourcePath": "apps/mcpentra/compose.yml",
+      "description": "Read-only Model Context Protocol server over the Microsoft Entra ID directory (Microsoft Graph, Lokka), LAN-only behind a bearer.",
+      "presentationRole": "support",
+      "criticality": "low",
+      "status": "planned",
+      "securityFunctions": [
+        "identify"
+      ],
+      "runtime": {
+        "provider": "truenas-app",
+        "containerService": "mcpentra"
+      },
+      "monitoring": {
+        "type": "port",
+        "host": "172.17.0.24",
+        "port": 8018
+      }
+    },
+    {
       "id": "mimir",
       "name": "Mimir",
       "kind": "metrics-store",
@@ -5567,6 +5590,16 @@
       "description": "Sentry MCP reads the self-hosted Sentry API with the owner's access token.",
       "evidence": [
         "apps/mcp-sentry/compose.yml:SENTRY_HOST"
+      ]
+    },
+    {
+      "source": "mcpentra",
+      "target": "docker",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
+      "evidence": [
+        "apps/mcpentra/compose.yml:mcpentra.x-nabla.runtime.containerService"
       ]
     },
     {

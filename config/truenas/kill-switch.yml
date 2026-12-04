@@ -45,6 +45,7 @@ ai_and_bots:
     - mcp-gatus
     - mcp-grafana
     - mcp-sentry
+    - mcpentra
     - openclaw # heartbeat bot
   workstation_compose:
     - litellm-albandrieu # GPU LiteLLM on 172.17.0.57:4000

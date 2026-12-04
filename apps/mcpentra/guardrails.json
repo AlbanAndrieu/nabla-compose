@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "enabled": true,
+  "global": {
+    "methods": {
+      "GET": true,
+      "POST": false,
+      "PUT": false,
+      "PATCH": false,
+      "DELETE": false
+    },
+    "apiMode": "denyList",
+    "allow": [],
+    "deny": [],
+    "resourceScopes": {}
+  },
+  "tenants": {}
+}

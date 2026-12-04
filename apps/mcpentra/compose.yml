@@ -1,0 +1,82 @@
+---
+name: mcpentra
+# Read-only Microsoft Entra ID / Graph MCP (Lokka, app-only client credentials) for the homelab
+# Entra Free tenant. The app registration holds only the Graph application permission
+# Directory.Read.All (admin consent): Graph refuses every write whatever the tool asks.
+# Lokka guardrails (tracked guardrails.json, mounted read-only) also allow GET only.
+# mcp-proxy turns the stdio server into streamable HTTP and refuses any request
+# without MCP_PROXY_AUTH_TOKEN; LAN-only (172.17.0.24), not published by Traefik/Cloudflare.
+# Docker keeps json-file logs without rotation on TrueNAS (16/11 performance plan).
+x-logging: &nabla-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  mcpentra:
+    logging: *nabla-logging
+    build:
+      context: .
+    image: nabla/mcpentra:2.1.2-1
+    container_name: mcpentra
+    restart: unless-stopped
+    mem_limit: 256m
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      com.albandrieu.nabla.entity-ref: component:default/mcpentra
+    x-nabla:
+      id: mcpentra
+      name: Entra ID MCP
+      kind: mcp-server
+      category: security
+      presentationRole: support
+      criticality: low
+      status: planned
+      securityFunctions:
+        - identify
+      description: Read-only Model Context Protocol server over the Microsoft Entra ID directory (Microsoft Graph, Lokka), LAN-only behind a bearer.
+      runtime:
+        provider: truenas-app
+        containerService: mcpentra
+      monitoring:
+        type: port
+        host: 172.17.0.24
+        port: 8018
+    command:
+      - --host=0.0.0.0
+      - --port=8000
+      - --allowed-host=172.17.0.24:8018
+      - --pass-environment
+      - --
+      - lokka
+    env_file:
+      # TENANT_ID, CLIENT_ID, CLIENT_SECRET and MCP_PROXY_AUTH_TOKEN (Vaultwarden nabla/prod/mcpentra).
+      - path: /mnt/cpool/secrets/runtime/mcpentra/.env.secrets
+        required: true
+    environment:
+      HOME: /tmp
+      LOKKA_CONFIG_DIR: /tmp/lokka
+      # Client credentials only (a second auth mode makes Lokka exit).
+      USE_INTERACTIVE: "false"
+      USE_CERTIFICATE: "false"
+      USE_GRAPH_BETA: "false"
+      # No PostHog telemetry and no token cache on disk.
+      LOKKA_DISABLE_TELEMETRY: "true"
+      DO_NOT_TRACK: "1"
+      LOKKA_DISABLE_TOKEN_CACHE: "true"
+    volumes:
+      - ./guardrails.json:/tmp/lokka/guardrails.json:ro
+    ports:
+      - name: mcp
+        target: 8000
+        published: "${ENTRA_MCP_PORT:-8018}"
+        host_ip: 172.17.0.24
+        protocol: tcp
+        app_protocol: http
