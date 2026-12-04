@@ -1,3 +1,10 @@
+# [0.144.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.143.1...0.144.0) (2026-12-04)
+
+
+### Features
+
+* **mcp:** read-only Entra ID / Microsoft Graph MCP (Lokka) as App mcpentra ([#497](https://github.com/AlbanAndrieu/nabla-compose/issues/497)) ([181f152](https://github.com/AlbanAndrieu/nabla-compose/commit/181f152ae9423b3ea8b5e38a37ff5599d544bf0d))
+
 ## [0.143.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.143.0...0.143.1) (2026-12-04)
 
 
