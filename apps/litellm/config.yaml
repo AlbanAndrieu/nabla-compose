@@ -61,6 +61,19 @@ model_list:
       input_cost_per_token: 0
       output_cost_per_token: 0
 
+  # Private security evaluation only; tool support is a candidate, not certified.
+  - model_name: qwen-abliterated
+    litellm_params:
+      model: ollama_chat/huihui_ai/qwen3.5-abliterated:4b
+      api_base: http://172.17.0.57:11434
+      num_ctx: 8192
+      keep_alive: 0
+      think: false
+    model_info:
+      mode: chat
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
   # Primary embedding route: proxy the request to the GPU workstation LiteLLM.
   # The upstream workstation must expose the model alias "embedding".
   - model_name: embedding
@@ -298,6 +311,7 @@ litellm_settings:
     - { "qwen": [] }
     - { "qwen-think": [] }
     - { "bonsai-uncensored": [] }
+    - { "qwen-abliterated": [] }
     - { "rr-json": [] }
     - { "embedding": [] }
     - { "embedding-local": [] }
