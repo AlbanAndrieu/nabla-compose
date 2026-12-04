@@ -111,18 +111,72 @@ Ne pas transmettre le snapshot brut à FastAPI, Git, Slack ou Cloud. **Frontièr
 
 Tests ciblés : `python3 -m unittest -v tests.test_deception_guard_contract tests.test_operational_profile_cron_review tests.test_operational_profile_delta` — 26 tests réussis dans sandbox sans réseau (incluant parité de chaque contrat cron avec le wrapper et refus planner DECEPTION). Les 11 tests unittest historiques de lifecycle ordering passent également. Suites pytest / L2 / L3 et runtime NOT_RUN, dépendances indisponibles. TP-01/02/03 restent PARTIAL : comparaison d'inventaire et delta CODED/TESTED offline, pas de transaction, limite de ressources, plan de rollback accepté ou preuve d'isolation.
 
+## Cinquième incrément — remise à l’agent connecté (05/12)
+
+**TESTED hors ligne, activation toujours BLOCKED.** Les CLI de redéploiement d'Apps impactées, démarrage/arrêt Talos, création/démarrage/park HAOS, réconciliation des crons communs et inscription night-window/Apprise, inscription/activation PostgreSQL et DefectDojo tiennent maintenant le verrou partagé avant mutation. Les modes `--check` restent inchangés ; `--disable` des deux crons à approbation reste une voie manuelle d'arrêt, pas une autorisation de transition. ARM d'urgence non modifié, DISARM toujours à encadrer. Les tests simulent refus avant opération ; ils ne prouvent pas que le bundle est installé. Un cron déjà en cours, une VM autostart, un processus hors wrapper ou un autre client middleware ne participent pas forcément au verrou.
+
+Nouvel [audit autostart](../../scripts/truenas/audit-operational-profile-autostart.py) : deux projections privées (VM id/state/autostart, conteneur id/state/restartPolicy), sans identités réseau, nom, montages, image, env ou secrets. Identifiants uniques, enums normalisés, tailles bornées, fichier régulier privé ; policy inconnue et toute policy différente de `no` nécessitent une revue. Une VM `STOPPED` avec autostart=true reste un acteur. Empreinte déterministe de la projection, aucun verdict d'isolement ni inférence de fraîcheur/complétude. `activationAllowed=false`, `runtimeVerified=false` même avec inventaire vide.
+
+### Recette initiale exclusivement read-only (workstation autorisée)
+
+1. Vérifier PR #503, SHA réellement testé et SHA/boot environment installé. Examiner les différences ; `mise run agent-context`, gates L2/L3 sur le HEAD exact. Ne pas installer le marqueur ni écrire l'état. Observer d'abord FastAPI Sample sur TrueNAS (`scripts/truenas/read-sample-observer.sh` avec privilèges approuvés), puis `/sickz` Cloud indépendamment ; `DENIED/STALE/NOT_RUN` ≠ DOWN. Aucun redémarrage, renouvellement automatique ou réveil global.
+2. Sur TrueNAS, agent local autorisé, préparer les projections suivantes. Une commande échouée, un changement concurrent, un inventaire partiel ou une version de middleware non compatible invalide le relevé. Conserver les preuves dans un dossier privé hors Git et supprimer les captures brutes après revue ; joindre uniquement un résumé expurgé au rapport opérateur.
+
+```bash
+# Bash, depuis le checkout revu sur TrueNAS, sans set -x.
+set -euo pipefail
+umask 077
+proof=$(mktemp -d)
+trap 'rm -rf -- "$proof"' EXIT
+# Date UTC, SHA de code et boot environment doivent être consignés séparément.
+git rev-parse HEAD >"$proof/source-sha"
+date -u +%FT%TZ >"$proof/captured-start"
+sudo timeout 30s midclt call app.query | jq -e 'map({id,state})' >"$proof/apps.json"
+sudo timeout 30s midclt call cronjob.query >"$proof/crons.json"
+sudo timeout 30s midclt call vm.query | jq -e 'map({id,autostart,state:.status.state})' >"$proof/vms.json"
+sudo timeout 30s docker ps -aq --no-trunc >"$proof/container-ids"
+mapfile -t ids <"$proof/container-ids"
+if (( ${#ids[@]} > 4096 )); then exit 2; fi
+for id in "${ids[@]}"; do [[ $id =~ ^[0-9a-f]{64}$ ]] || exit 2; done
+if (( ${#ids[@]} == 0 )); then
+  printf '[]\n' >"$proof/containers.json"
+else
+  sudo timeout 60s docker inspect --type container \
+    --format '{"id":{{json .Id}},"state":{{json .State.Status}},"restartPolicy":{{json .HostConfig.RestartPolicy.Name}}}' \
+    "${ids[@]}" | jq -s . >"$proof/containers.json"
+fi
+date -u +%FT%TZ >"$proof/captured-end"
+python3 scripts/truenas/audit-operational-profile-crons.py --cron-json "$proof/crons.json" >"$proof/cron-review.json"
+python3 scripts/truenas/audit-operational-profile-autostart.py \
+  --vm-json "$proof/vms.json" --containers-json "$proof/containers.json" >"$proof/autostart-review.json"
+python3 scripts/truenas/plan-app-lifecycle-order.py \
+  --apps "$proof/apps.json" --states __NONE__ --profile core,devsecops --pretty >"$proof/preview.json"
+# Examiner uniquement les projections; ne pas transmettre les captures brutes.
+```
+
+3. Compléter l'inventaire des **acteurs indépendants** : jobs middleware actifs et programmés, autres instances VM/containers (selon version TrueNAS), réplication/cloud sync/scrub/restauration, OS timers et crontabs (dont non-root), Doco-CD, scripts de convergence/boot/rollback, accès API/SSH/Docker et tokens associés ; confirmer par empreintes que les scripts appelés sont ceux du HEAD revu. Lier chaque acteur à propriétaire, périmètre, version, état observé, contrôle de blocage/exception et preuve de préservation des fonctions critiques. Une exception non classée reste un blocage. Ne pas mettre hors service le garde thermique, les alarmes, HAOS/radios, DNS, stockage et accès hors bande.
+4. **Avant tout pilote** : inventaire exhaustif ZFS des datasets/zvols/racines de chiffrement, état des clés (jamais les valeurs), mounts/holders, SMB/NFS/iSCSI, snapshots/clones/réplication, caches et toutes copies de données/secrets ; sauvegarde restaurée depuis environnement indépendant. Mesurer RAM disponible/ARC, pics CPU/cgroups/disque/I/O/GPU et dépendances externes. Le profil MEDIA est encore refusé sur l'inventaire synthétique déclaratif (`jellyfin`, `lidarr`, `media-acquisition` non actifs) : revue opérateur, pas de réactivation implicite. Ne pas modifier le catalogue pour faire passer une preview.
+5. TP-03/07 : écrire et tester le **futur** orchestrateur transactionnel (état atomique, verrou exclusif, marqueur/pool vérifiés, hash du plan approuvé, DISARM indépendant, interruption et reboot) sur fixture et cible non sensible ; prouver que perte d'état/pool, rollback du boot environment et acteur concurrent ne restaurent pas d'accès. Aucun writer ni apply de profil n'est livré ici ; ne jamais contourner le refus. Si la persistance du marqueur ne peut pas être démontrée, ne pas enrôler.
+6. HP-02/HP-10 : seulement sur segment de test avec fixtures bénignes, preuve négative indépendante IPv4/IPv6, LAN/WAN/host/management, DNS et UDP, proxy sans upstream, pas de réutilisation d'identités ou montages/hyperviseur non fiables ; journal de capteur de confiance, arrêt indépendant, absence de flux/processus résiduels et restauration contrôlée. Pour les vrais échantillons malveillants : hôte physiquement dédié, hors NAS et poste contenant les données privées. Aucun test destructif ni activité externe.
+
+**Critère de clôture :** dossier privé par gate TP/HP, SHA de code et d'installation, site/vantage, début/fin UTC, commande de lecture/fixture, résultat et limite ; joindre un résumé sans secrets et pointer la preuve privée. `NOT_RUN`, `DENIED`, `STALE`, résultat incertain ou écart non traité bloquent le gate. Après toutes les preuves seulement, solliciter une décision opérateur sur la recette d'activation ; aucune activation de DECEPTION dans cette PR.
+
+**Contrat FastAPI :** `profile_preview.schemaVersion=1` ; module DTO de lecture dans le dépôt `fastapi-sample` (branche `feat/operational-profile-preview-20261205`), validation stricte des révisions attendues séparément, groupes et waves, projection sans provenance ou profil courant inventés. Le collecteur authentifié, ses bornes d'entrée/horodatage, route OWNER/no-store sans Cloud et UI restent conditionnés par recette dédiée. Pas de nouveau socket, montage root, HTTP public ni route de mutation.
+
+Validation locale : 75 tests unittest ciblés Compose (gardes, delta, cron/autostart, lifecycle, Talos/cron) réussis en sandbox sans réseau ; le DTO FastAPI a 5 tests unitaires dédiés. Jointure synthétique depuis V2 déclaré, sans `app.query` live : CORE, DEVSECOPS, PRIVATE_AI, SMART_HOME_SECURITY, MAINTENANCE, ECO_NIGHT et CORE+DEVSECOPS valides en lecture seule ; MEDIA/DECEPTION refusés. Pytest complet, L2/L3, navigateur et runtime NOT_RUN.
+
 ## Sous-roadmap TP (H10/H11, H04 pour sécurité)
 
 | ID | Priorité locale | Livrable / gate | État |
 | --- | --- | --- | --- |
-| TP-01 | P0 | Inventaire read-only Apps/VM/jobs/shares/datasets/encryption et coûts, mapping V2 ; inventaire déclaré réconcilié, audit cron offline TESTED, preuves runtime exhaustives ouvertes | PARTIAL |
+| TP-01 | P0 | Inventaire read-only Apps/VM/jobs/shares/datasets/encryption et coûts, mapping V2 ; inventaire déclaré réconcilié, audits cron/autostart offline TESTED, preuves runtime exhaustives ouvertes | PARTIAL |
 | TP-02 | P0 | Planificateur offline profil + fermeture transitive : preview CODED ; composition et delta observation/cible TESTED offline ; budgets et recette restent ouverts | PARTIAL |
-| TP-03 | P0 | Contrat état et garde des principaux mutateurs CODED ; marqueur de refus, garde précoce de 10 contrats cron et tests contention offline ajoutés ; inventaire exhaustif, writer atomique, verrou exclusif de transition, persistance du marqueur et recette reboot restent ouverts | PARTIAL |
+| TP-03 | P0 | Contrat état et garde des principaux mutateurs CODED ; marqueur de refus, garde précoce de 10 contrats cron, 8 CLI Python et tests de refus/contention offline ajoutés ; inventaire exhaustif, writer atomique, verrou exclusif de transition, persistance du marqueur et recette reboot restent ouverts | PARTIAL |
 | TP-04 | P1 | Pilote non sensible ECO ↔ DEVSECOPS, arrêt gracieux et rollback exact ; aucun arrêt critique | PLANNED |
 | TP-05 | P1 | PRIVATE_AI, SMART_HOME_SECURITY, MEDIA, MAINTENANCE et politiques d'accès ; previews IA/smart-home corrigées (#501), preuves HAOS et corpus ouvertes | PARTIAL |
 | TP-06 | P0 | Threat model et matrice des preuves DECEPTION ; audit copies/keys, racines chiffrées indépendantes et restauration NOT_RUN | PARTIAL |
 | TP-07 | P0 | Tests de refus offline TESTED ; recette négative sur cible, reboot/kill switch, approbation opérateur NOT_RUN | PARTIAL |
-| TP-08 | P1 | Dashboard OWNER : profil, plan, ressources, raisons d'arrêt, journal privé et alertes | PLANNED |
+| TP-08 | P1 | Dashboard OWNER : profil, plan, ressources, raisons d'arrêt, journal privé et alertes ; DTO de preview CODED/TESTED offline, collecteur/API/UI/recette NOT_RUN | PARTIAL |
 | TP-09 | P2 | Étude hôte dédié / pool lab physiquement séparé pour analyse malware réelle | PLANNED |
 
 Tests offline : dépendance manquante/cycle, App inconnue, doublons, conflit DECEPTION+PRIVATE_AI, budget dépassé, job HELD, crash entre étapes, cron/reconcile refusés, fuite de secret ou dataset monté, rollback exact et reboot en FAILED_SAFE. Pas de déploiement avant réception des gates ; HP-02/HP-10 restent prerequisites de l'environnement lab.

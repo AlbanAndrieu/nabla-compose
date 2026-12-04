@@ -514,6 +514,7 @@ def profile_preview(
         json.dumps(policy, sort_keys=True, separators=(",", ":")).encode()
     ).hexdigest()
     return selected, {
+        "schemaVersion": 1,
         "mode": "read-only-preview",
         "profile": name,
         "profiles": sorted(names),

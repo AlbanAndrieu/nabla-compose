@@ -2,14 +2,16 @@
 from __future__ import annotations
 
 from datetime import datetime, timezone, timedelta
+import contextlib
 import hashlib
 import importlib.util
 import json
 import os
 from pathlib import Path
+import sys
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/truenas/reconcile-postgresbackup-cron.py"
@@ -21,6 +23,9 @@ spec.loader.exec_module(module)
 
 class CronAcceptanceTest(unittest.TestCase):
     def setUp(self):
+        context = patch.dict(sys.modules, {"operational_profile_state": Mock(legacy_mutation=contextlib.nullcontext)})
+        context.start()
+        self.addCleanup(context.stop)
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
         self.root = Path(self.tmp.name)

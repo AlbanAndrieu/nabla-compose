@@ -98,6 +98,12 @@ def main() -> int:
         return 0
     if os.geteuid() != 0 or CHECKOUT.is_symlink() or not (CHECKOUT / ENTITIES).is_file():
         raise RuntimeError("run as root on the canonical TrueNAS checkout that holds the catalog")
+    from operational_profile_state import legacy_mutation
+    with legacy_mutation():
+        return register_jobs()
+
+
+def register_jobs() -> int:
     records = middleware("cronjob.query")
     if not isinstance(records, list):
         raise RuntimeError("cronjob.query returned non-array")

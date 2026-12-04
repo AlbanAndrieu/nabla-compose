@@ -1,6 +1,7 @@
 """Offline TrueNAS Talos VM resume contracts; no actual VM operations."""
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import json
 import subprocess
@@ -8,7 +9,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/truenas/resume-stopped-talos-vms.py"
@@ -100,7 +101,8 @@ class TalosStoppedVMTest(unittest.TestCase):
             calls.append(parts)
             return json.dumps(fixture("RUNNING")) if parts[0] == "vm.query" else "null"
 
-        with patch.object(MODULE, "midclt", side_effect=fake_midclt), \
+        with patch.dict(sys.modules, {"operational_profile_state": Mock(legacy_mutation=contextlib.nullcontext)}), \
+             patch.object(MODULE, "midclt", side_effect=fake_midclt), \
              patch.object(MODULE.subprocess, "run") as run, \
              patch.object(MODULE, "wait_for_vm_state", return_value="STOPPED"), \
              patch.object(MODULE.os, "geteuid", return_value=0):

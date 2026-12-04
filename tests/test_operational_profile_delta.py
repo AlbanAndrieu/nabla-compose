@@ -80,6 +80,7 @@ class ProfileDeltaTests(unittest.TestCase):
         self.assertEqual(delta["nonActiveCatalogRunning"], ["code"])
         self.assertFalse(delta["applySupported"])
         self.assertFalse(delta["currentProfileVerified"])
+        self.assertEqual(meta["schemaVersion"], 1)
         self.assertFalse(meta["securityAccepted"])
         self.assertEqual(delta["mode"], "REVIEW_ONLY")
         self.assertEqual(delta["snapshotState"], "UNVERIFIED")
