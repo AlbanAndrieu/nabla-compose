@@ -65,6 +65,7 @@ trap 'rm -rf "${STAGE}"' EXIT
 
 FILES=(
   catalog/generated/operator-inventory.json
+  config/truenas/operational-profiles.json
   scripts/lib/common.sh
   scripts/lib/diagnostic-ui.sh
   scripts/lib/diagnostic.sh
