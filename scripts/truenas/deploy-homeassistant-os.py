@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fresh HAOS on TrueNAS 26: verified image, dedicated zvol, no old data import."""
+"""Fresh HAOS on TrueNAS 26/27: verified image, dedicated zvol, no old data import."""
 from __future__ import annotations
 
 import argparse
@@ -56,9 +56,18 @@ def api(method: str, *args: object, job: bool = False, timeout: int = 120):
         command.append("-j")
     try:
         result = run(*command, method, *(json.dumps(arg) for arg in args), timeout=timeout)
-        return json.loads(result) if result.strip() else None
-    except (RuntimeError, ValueError) as exc:
+    except RuntimeError as exc:
         raise RuntimeError(f"{method}: request not confirmed; inspect middleware jobs and inventory") from exc
+    result = result.strip()
+    if not result:
+        return None
+    try:
+        return json.loads(result)
+    except ValueError:
+        # midclt prints scalar string results unquoted (system.version) and job
+        # (-j) results as Python repr (True/False/None) on stdout, progress on
+        # stderr; neither is JSON.
+        return {"True": True, "False": False, "None": None}.get(result, result)
 
 
 def require(condition: bool, message: str) -> None:
@@ -181,11 +190,18 @@ def resolve_usb(selection: list[str], vms: list[dict], target: dict | None,
     return result
 
 
+def zvol_comment(volume: dict) -> str | None:
+    # 27 nests the dataset user comment under user_properties; 26 exposed it top-level.
+    source = volume.get("user_properties") or {}
+    comment = source.get("comments") or volume.get("comments") or {}
+    return comment.get("parsed") if isinstance(comment, dict) else None
+
+
 def verify_existing(vm: dict, bridge: str, volume: dict | None) -> None:
     require(vm.get("description") == MARKER, "existing HAOS VM is not owned by this deployment")
     require(volume is not None and volume.get("type") == "VOLUME",
             "existing HAOS VM disk missing")
-    require(volume.get("comments", {}).get("parsed") == MARKER
+    require(zvol_comment(volume) == MARKER
             and volume.get("volsize", {}).get("parsed") == DISK_BYTES, "HAOS zvol ownership/size drift")
     expected = {"memory": MEMORY_MIB, "vcpus": 1, "cores": 2, "threads": 1,
                 "bootloader": "UEFI", "enable_secure_boot": False}
@@ -205,8 +221,8 @@ def verify_existing(vm: dict, bridge: str, volume: dict | None) -> None:
 def preflight(bridge: str, usb: list[str]):
     require(platform.machine() == "x86_64", "HAOS OVA requires x86-64")
     version = api("system.version")
-    require(isinstance(version, str) and re.search(r"(?:^|-)26\.0(?:\.|-)", version) is not None,
-            "this deployment was written for TrueNAS 26.0; review API on other versions")
+    require(isinstance(version, str) and re.search(r"(?:^|-)2[67]\.0(?:\.|-)", version) is not None,
+            "this deployment was written for TrueNAS 26.0/27.0; review API on other versions")
     interface = unique(objects(api("interface.query"), "interface"), "name", bridge)
     require(interface is not None and interface.get("type") == "BRIDGE",
             "existing LAN bridge required; no network modification")
