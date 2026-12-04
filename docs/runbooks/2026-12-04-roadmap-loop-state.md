@@ -22,6 +22,7 @@ a été fusionnée le 04/12 à 20:14Z sans les commits HAOS ; ils sont rejoués 
 | H10 / Ollama TrueNAS après #487 | DEPLOYED | App `ollama` trouvée RUNNING depuis le 22/11 16:47Z alors que `apps/ollama/compose.yml` la déclare `status: disabled` et `restart: "no"` (« never auto-start after cutover »). Consommateurs vérifiés : LiteLLM route vers la workstation `172.17.0.57`, Open WebUI `ENABLE_OLLAMA_API=false` via LiteLLM `:4000`. Arrêtée le 04/12 ~20:19Z (`app.stop`) : STOPPED, 226 Mio libérés. Rollback : `midclt call -j app.start ollama` |
 | H05 / checkout TrueNAS bloqué depuis le 02/12 | DEPLOYED | Cause : gitlinks `apps/fastapi-sample` et `apps/openclaw` modifiés dans le checkout (mises à jour Sample/OpenClaw), donc le cron horaire refuse le fast-forward. 04/12 ~21:25Z : `git merge --ff-only origin/master` en `albandrieu` (un `gc --auto` concurrent a interrompu le premier essai, sans fichier root), checkout `650dcca2` → `1e2f7b4b` ; gitlinks laissés tels quels. Le prochain cron redeviendra bloqué tant que la dérive des gitlinks persiste (question parquée) |
 | fastapi-sample #486 / AISEC-01 (modèle uncensored) | DEPLOYED (modèle), Sample désactivé | `huihui_ai/qwen3.5-abliterated:4b` tiré sur l'Ollama workstation ; LiteLLM redémarré sur la config `1e2f7b4b` : `/v1/models` liste `qwen-abliterated`, chat 200 (4,8 s), contrat d'outil synthétique `PASS`. Sample 1.50.0 `acb068dc` déployé (`update-fastapi-sample.sh` vert) ; route désactivée : 401 sans clé, 404 avec clé MCP valide, absente d'OpenAPI. Détail dans la roadmap FastAPI (AISEC-01, PR fastapi-sample#485) |
+| AISEC-01 / secrets | DEPLOYED (secrets), route en attente de #501 | 04/12 22:30Z via `bw-session run` : `provision-model-security-eval.py --apply` a vérifié le runtime `fastapisample` identique au coffre, créé la clé virtuelle LiteLLM limitée à `qwen-abliterated`, ajouté `MODEL_SECURITY_EVAL_ACCESS_KEY` et `MODEL_SECURITY_EVAL_LITELLM_KEY` à `nabla/prod/fastapisample`, puis réinstallé le runtime (`install` OK). `app.redeploy sample` : healthy, les deux variables présentes (noms seulement). `MODEL_SECURITY_EVAL_ENABLED=true` arrive avec #501 ; recette live ensuite |
 
 ## Questions parquées
 
@@ -40,11 +41,8 @@ a été fusionnée le 04/12 à 20:14Z sans les commits HAOS ; ils sont rejoués 
   en NetBox natif (VirtualMachine liée au Device hôte) et note la jointure
   NetBox/VM/HAOS « pas encore implémentée » (jointure OWNER NetBox NOT_RUN).
   Ne pas créer de Resource HAOS ad-hoc qui préempterait ce modèle.
-- **AISEC-01 secrets** (propriétaire, session `bw` déverrouillée) : manifest,
-  `MODEL_SECURITY_EVAL_ENABLED=true` et `scripts/secrets/provision-model-security-eval.py`
-  sont commités. Le script vérifie d'abord le runtime installé, crée la clé
-  LiteLLM limitée à `qwen-abliterated` et la clé d'accès, puis matérialise.
-  Il doit tourner dans le shell où `BW_SESSION` est exporté (l'agent n'y a pas accès).
+- **AISEC-01** : secrets provisionnés le 04/12 ; reste la fusion de #501 par le
+  propriétaire pour activer la route, puis la recette live.
 - **Dérive des gitlinks du checkout TrueNAS** : résolue par décision du
   propriétaire (04/12) : chaque passe se termine par l'épinglage des sous-modules
   sur la tête de leur branche par défaut (skill mis à jour).

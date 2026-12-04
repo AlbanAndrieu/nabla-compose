@@ -50,17 +50,11 @@ check the result, report it.
 
 ## Vaultwarden session (owner decision 04/12/2026)
 
-Never ask for the vault in each session. A secret step runs through
-`bw-session run <command>` (dotfiles `~/bin/bw-session`): it takes
-`BW_SESSION` from the environment, else the owner's session stored in
-`$XDG_RUNTIME_DIR/bw-session` (per-user tmpfs, 0600, cleared at logout), and
-checks it with `bw unlock --check`. `bw-unlock` and `bw-unlocked` store it
-automatically. Never print, copy or commit it, and never unlock the vault
-yourself.
-
-Only when `bw-session check` fails, ask the owner **once** to run
-`bw-session save` in the unlocked main shell (or `bw-unlocked`), then park the
-step and keep going until the session appears.
+Secret steps follow the home skill `vaultwarden-session`
+(`~/.agents/skills/vaultwarden-session/SKILL.md`): run them as
+`bw-session run .venv/bin/python scripts/secrets/<script>.py ...`, never unlock
+the vault yourself, and when `bw-session check` fails ask the owner once to run
+`bw-session save`, then park the step and keep going.
 
 ## One PR per repository
 
