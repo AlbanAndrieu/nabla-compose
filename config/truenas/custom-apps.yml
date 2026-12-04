@@ -49,7 +49,8 @@ apps:
   - name: code
     include:
       - apps/code/compose.yml
-    state: running
+    state: stopped
+    note: Owner stopped it to save NAS resources (04/12); Backstage entity disabled
   - name: crowdsec
     include:
       - apps/crowdsec/compose.yml
@@ -180,7 +181,8 @@ apps:
   - name: mongo
     include:
       - apps/mongo/compose.yml
-    state: running
+    state: stopped
+    note: Only Graylog uses it, and Graylog is disabled (04/12); Backstage entity disabled
   - name: netbox
     include:
       - apps/netbox/compose.yml
