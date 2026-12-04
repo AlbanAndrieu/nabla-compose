@@ -157,7 +157,8 @@ bascule ; aucun déploiement Devbox dans ce lot.
 
 ## GPU model switch — private pilot (04/12/2026)
 
-Status: CODED / runtime NOT_RUN. Production aliases qwen, qwen-think and
+Status: GPU-01..05 TESTED on the workstation (04/12); GPU-05 gate failed
+(message logging), GPU-06/07 key checks NOT_RUN. Production aliases qwen, qwen-think and
 rr-json remain on bonsai-2:9b at 32k. No TrueNAS Ollama restart or model fallback.
 The opt-in alias `bonsai-uncensored` uses the workstation GPU at 8k and unloads
 after use (keep_alive 0); verify this with the deployed LiteLLM/Ollama versions.
@@ -165,23 +166,60 @@ Do not run two GPU chat workloads concurrently; reserve 1 GiB for the desktop.
 Do not add this alias to existing application keys, auto routing, public
 support, agent defaults or MCP permissions.
 
-- [ ] GPU-01: during an approved idle window, check GPU headroom and the local
+- [x] GPU-01: during an approved idle window, check GPU headroom and the local
   Ollama version; pull the reviewed model tags on the workstation:
   `docker exec ollama-gpu ollama pull eriktonon/bonsai-2-uncensored:9b`
   and `docker exec ollama-gpu ollama pull huihui_ai/qwen3.5-abliterated:4B`.
   Record digests, license, model provenance and template; tags can change.
-- [ ] GPU-02: compare cold/warm latency, decode rate, VRAM and CPU offload at
+  **Done 04/12** (native Ollama 0.40.15 service, RTX 2060 6 GiB, idle desktop
+  855 MiB used / 4882 MiB free):
+
+  | Tag | Digest (sha256) | Arch / quant | Licence | `/api/show` capabilities |
+  | --- | --- | --- | --- | --- |
+  | `bonsai-2:9b` (reference) | `c8b5462f8688…` | qwen35 9.0B Q2_0 | Apache 2.0 | completion, vision, tools, thinking |
+  | `eriktonon/bonsai-2-uncensored:9b` | `3bd7caf35e12…` | qwen35 9.0B Q2_0 | **none in manifest** | tools, thinking, completion, vision |
+  | `huihui_ai/qwen3.5-abliterated:4b` | `9acbd90c2645…` | qwen35 4.5B Q4_K_M | Apache 2.0 | completion, vision, tools, thinking |
+
+  The uncensored tag ships no licence file although its base is Apache 2.0:
+  provenance stays unverified, keep it owner-only.
+- [x] GPU-02: compare cold/warm latency, decode rate, VRAM and CPU offload at
   8k, 16k and 32k against the official Bonsai. Stop if desktop reserve is lost.
-- [ ] GPU-03: evaluate French, Python, JSON and ordinary technical questions
-  using synthetic fixtures, no customer or personal data.
-- [ ] GPU-04: inspect Ollama /api/show capabilities and template. Test tools
+  **Done 04/12**, no CPU offload in any run; cold = ~3 s load:
+
+  | Model | ctx | Warm decode | VRAM (model) | Free VRAM | Reserve ≥ 1 GiB |
+  | --- | --- | --- | --- | --- | --- |
+  | bonsai-2:9b | 8k / 16k / 32k | 49 / 52 / 49 tok/s | 2703 / 2871 / 3223 MiB | 1397 / 1231 / 879 MiB | yes / yes / **no** |
+  | bonsai-2-uncensored:9b | 8k / 16k / 32k | 51 / 53 / 53 tok/s | 2703 / 2871 / 3223 MiB | 1397 / 1229 / 874 MiB | yes / yes / **no** |
+  | qwen3.5-abliterated:4b | 6k / 8k | 74 / 78 tok/s | — / 3025 MiB | 1053 / 995 MiB | yes / **no** |
+
+  Production `qwen` (bonsai-2:9b at 32k) already leaves only ~880 MiB free:
+  the 1 GiB desktop reserve is not met by production either (owner decision,
+  not changed here). Pilot `qwen-abliterated` moves from 8k to 6k.
+- [x] GPU-03: evaluate French, Python, JSON and ordinary technical questions
+  using synthetic fixtures, no customer or personal data. **Done 04/12**: both
+  Bonsai models answer correctly in French and Python and edit the JSON, but
+  wrap it in a code fence (strip fences before parsing). Qwen abliterated
+  returns bare JSON but its Python uses typographic quotes (`’’`), i.e. invalid
+  code: do not use it to generate code.
+- [x] GPU-04: inspect Ollama /api/show capabilities and template. Test tools
   with a synthetic read-only status function, valid JSON arguments, tool
   result round-trip, streaming/non-streaming and no-tool cases. Never grant
   shell, filesystem writes, secret access or real MCP execution during tests.
-  Bonsai uncensored does not advertise tool calling; Huihui Qwen3.5 4B
-  advertises tools but real compatibility remains NOT_RUN.
-- [ ] GPU-05: check existing Langfuse/Prometheus callbacks and ensure no
-  sensitive content is included in pilot traces.
+  **Done 04/12 (non-streaming only)**: all three models call
+  `get_service_status` with valid arguments, use the tool result and make no
+  call on a no-tool prompt. The uncensored tag now advertises tools, unlike
+  the earlier note; LiteLLM keeps `supports_function_calling: false` on purpose
+  (no tool claim for the pilot). Streaming tool calls: NOT_RUN.
+- [x] GPU-05: check existing Langfuse/Prometheus callbacks and ensure no
+  sensitive content is included in pilot traces. **Checked 04/12, gate
+  FAILED**: `callbacks: [langfuse_otel, prometheus]` and
+  `turn_off_message_logging: false` are global, so pilot prompts and answers
+  would reach Langfuse in clear, and `cache: true` stores answers in the
+  shared Redis. Before any pilot key is used: create the key in a dedicated
+  team and disable its logging (`POST /team/{team_id}/disable_logging`, admin
+  only), and send `cache: {"no-store": true}` from the private client.
+  LiteLLM has no per-model logging switch, and per-callback redaction is
+  skipped on failed requests (BerriAI/litellm#39385).
 - [ ] GPU-06: after pull and local validation, deploy the config using the
   existing procedure. In the LAN-only LiteLLM admin UI create a separate
   short-lived virtual key restricted to `bonsai-uncensored` only; no MCP
@@ -191,9 +229,17 @@ support, agent defaults or MCP permissions.
   Verify the dedicated key cannot call qwen or paid aliases; verify existing
   restricted application keys cannot access the pilot alias. Audit unrestricted
   keys and DB-stored routes before deployment (store_model_in_db is enabled).
+  **Partial 04/12**: the config with both aliases is live on TrueNAS
+  (`e97c7779`, LiteLLM restarted 21:41 UTC) and the LiteLLM container reaches
+  both tags on `172.17.0.57:11434`. Pilot key, its team without logging and
+  the key-isolation checks need the admin key: owner action, NOT_RUN.
 - [ ] GPU-07: verify original qwen at 32k resumes normally; verify no fallback
   on a missing pilot model. Rollback: revoke pilot key, remove alias from
   config and reconcile any DB-stored deployment; preserve production tags.
+  **Partial 04/12**: bonsai-2:9b reloads at 32k after the pilot runs (49 tok/s,
+  no offload). Both pilot aliases have an explicit empty fallback list, which
+  overrides `default_fallbacks: ["qwen"]` in the config; the runtime check with
+  a stopped model needs a pilot key: NOT_RUN.
 
 Candidate sources:
 - https://ollama.com/eriktonon/bonsai-2-uncensored:9b (3.2 GB; chat pilot)
@@ -202,8 +248,10 @@ Candidate sources:
 - https://huggingface.co/2Beyes/Aurum-4B-Uncensored-GGUF (alternative,
   llama.cpp tool evaluation; Ollama integration unverified)
 
-No model has been pulled or benchmarked by this change; no live deployment
-or agent permission changes are authorized by the static pilot configuration.
+Both pilot tags were pulled and benchmarked on 04/12 with synthetic prompts
+only; no agent permission change is authorized by the static pilot
+configuration. Bench scripts and raw JSON stay outside Git, in the owner's
+`~/w/nabla-ops/gpu-pilot/`.
 
 ### Shared Open WebUI and security evaluator — phase 2 (PR, NOT_RUN)
 
