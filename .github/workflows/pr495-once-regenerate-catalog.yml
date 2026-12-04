@@ -1,0 +1,45 @@
+name: PR495 One-Shot Regenerate Catalog
+on:
+  push:
+    branches:
+      - docs/consolider-roadmap-homelab-20261202
+    paths:
+      - .github/workflows/pr495-once-regenerate-catalog.yml
+permissions:
+  contents: write
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: docs/consolider-roadmap-homelab-20261202
+          persist-credentials: true
+      - name: Generate and verify canonical exports
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m pip install --disable-pip-version-check --quiet PyYAML==6.0.3
+          python3 scripts/generate-service-topology.py
+          python3 scripts/generate-catalog-v2-artifacts.py
+          python3 scripts/generate-service-consumers.py
+          python3 scripts/generate-service-topology.py --check
+          python3 scripts/generate-catalog-v2-artifacts.py --check
+          python3 scripts/generate-service-consumers.py --check
+          python3 scripts/quality/check-site-catalog-convergence.py
+          git add -- catalog/service-topology.json catalog/services.json \
+            catalog/generated/entities.json catalog/generated/homelab.cdx.json \
+            catalog/generated/identity-map.json catalog/generated/operator-inventory.json \
+            apps/homarr/generated/apps.json apps/gatus/config/config.yml \
+            apps/autokuma/static/generated-monitors.json
+          if git diff --cached --quiet; then
+            echo "GENERATED_EXPORTS_ALREADY_SYNCED"
+          else
+            git diff --cached --stat
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -m "fix(catalog): resync generated inventory after physical resource icons"
+            git push origin HEAD:refs/heads/docs/consolider-roadmap-homelab-20261202
+          fi
