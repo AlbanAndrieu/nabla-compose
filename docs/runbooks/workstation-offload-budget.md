@@ -204,3 +204,56 @@ Candidate sources:
 
 No model has been pulled or benchmarked by this change; no live deployment
 or agent permission changes are authorized by the static pilot configuration.
+
+### Private Open WebUI and security evaluator — phase 2 (PR, NOT_RUN)
+
+Keep the existing shared Open WebUI and `site-support` model/key unchanged.
+A separate on-demand instance, **Nabla Private Model Lab**, has an independent
+volume, account and scoped LiteLLM key. It is bound to TrueNAS loopback
+127.0.0.1:31029, not published via the catalog, Traefik or Cloudflare Tunnel.
+This isolation is deliberate because the existing support account shares the
+main Open WebUI upstream key. Do not mount the production data volume.
+
+1. Audit unrestricted LiteLLM keys and DB-stored models before deploying
+   the two experimental aliases. Issue two distinct model-only keys:
+   `bonsai-uncensored` for the private UI, `qwen-abliterated` for FastAPI.
+   Neither key grants MCP permissions or paid fallback.
+2. With the models downloaded and GPU idle, provision the private UI's
+   `/mnt/cpool/secrets/runtime/openwebui-private-lab/.env.secrets` using
+   the approved secret store (0600, not Git). Required values:
+   OPENAI_API_KEY (Bonsai-only virtual key), WEBUI_SECRET_KEY,
+   WEBUI_ADMIN_EMAIL, WEBUI_ADMIN_NAME, WEBUI_ADMIN_PASSWORD.
+   Use unique lab credentials, no shared production admin password.
+3. From the repository on TrueNAS, check memory headroom before starting:
+   `docker compose -f apps/openwebui/compose.private-lab.yml config --quiet`
+   then `docker compose -f apps/openwebui/compose.private-lab.yml up -d`.
+   Confirm loopback-only binding with docker inspect and the absence of a
+   public tunnel. Do not add to automatic custom-app reconciliation.
+4. Via an authenticated SSH tunnel to TrueNAS forwarding local 31029 to
+   remote 127.0.0.1:31029, open http://127.0.0.1:31029. Log in with
+   lab admin; create a private chat named "Bonsai — Private Lab".
+   Do not install tools, functions, connectors or attach production knowledge.
+   Confirm only bonsai-uncensored is listed; if other models appear, stop.
+5. Generate a lab user API key in Settings > Account. Run on TrueNAS
+   (or through the same SSH tunnel) with OPENWEBUI_PRIVATE_LAB_API_KEY
+   supplied by a protected environment:
+   `python3 scripts/truenas/test-openwebui-private-lab.py --live`.
+   Anonymous access, exact model allowlist, chat and cross-model denial are
+   checked; no raw output or secret is printed. Treat any 5xx as failure.
+6. Stop the optional UI after use:
+   `docker compose -f apps/openwebui/compose.private-lab.yml down`.
+   Preserve its named volume; never use down -v unless explicitly authorized.
+
+The evaluator alias `qwen-abliterated` uses Huihui Qwen3.5 4B at 8k.
+See [fastapi-sample PR #486](https://github.com/AlbanAndrieu/fastapi-sample/pull/486):
+opt-in homelab MCP/HTTP checks against the fixed site-support target, synthetic
+tool-call validation, separate model-only credential and no actual tool execution.
+Verify model digest and tool capability at runtime; do not grant the evaluator
+access to production agent tools. Semantic review is a separate opt-in after
+trace retention review. No automatic live security testing or bypass of
+Turnstile/rate limits. Production support model remains unchanged.
+
+Acceptance: check both models' actual GPU residency, the private UI's
+authentication and isolation, FastAPI MCP header propagation, denied access
+from shared support keys, and synthetic evaluation output. All runtime checks
+are NOT_RUN. Stop either pilot if the desktop's VRAM reserve is lost.
