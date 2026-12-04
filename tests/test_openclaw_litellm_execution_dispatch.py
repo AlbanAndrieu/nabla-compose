@@ -121,10 +121,10 @@ class ProvisionerStatusTests(unittest.TestCase):
             "LITELLM_OPENCLAW_CRON_API_KEY": "sk-CRON-SYNTHETIC",
             "LITELLM_OPENCLAW_CODER_API_KEY": "sk-CODER-SYNTHETIC",
         }
-        self.main_models = ["workstation-qwen", "qwen", "gpt-4.1", "gpt-4.1-mini"]
-        self.cron_models = ["workstation-qwen", "gpt-4.1-mini"]
-        self.coder_models = ["gpt-4.1"]
-        self.served = {"data": [{"id": name} for name in self.main_models]}
+        self.main_models = ["chat"]
+        self.cron_models = ["chat"]
+        self.coder_models = ["code"]
+        self.served = {"data": [{"id": "chat"}, {"id": "code"}, {"id": "qwen"}]}
         import hashlib
         self.hashes = {who: hashlib.sha256(self.env[f"LITELLM_OPENCLAW_{who.upper()}_API_KEY"].encode()).hexdigest()
                        for who in ("main", "cron", "coder")}
@@ -150,7 +150,7 @@ class ProvisionerStatusTests(unittest.TestCase):
             calls.append((path, body))
             if path == "/health/liveliness":
                 return 200, None
-            if path == "/v1/models":
+            if path == "/v1/models?include_model_access_groups=true":
                 return 200, {"data": [{"id": "workstation-qwen"}]}
             if path == "/key/list":
                 return 200, {"keys": []}
@@ -160,7 +160,7 @@ class ProvisionerStatusTests(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()) as output:
             code = self.provisioner.main(["--status"])
         self.assertEqual(code, 0)
-        self.assertEqual(calls, [("/health/liveliness", None), ("/v1/models", None),
+        self.assertEqual(calls, [("/health/liveliness", None), ("/v1/models?include_model_access_groups=true", None),
                                  ("/key/list", None)])
         self.assertIn("litellm_liveliness_http=200", output.getvalue())
         self.assertIn("models_inventory_http=200", output.getvalue())
@@ -174,7 +174,7 @@ class ProvisionerStatusTests(unittest.TestCase):
             calls.append((path, body))
             return {
                 "/health/liveliness": (200, None),
-                "/v1/models": (500, None),
+                "/v1/models?include_model_access_groups=true": (500, None),
                 "/key/list": (200, {"keys": ["opaque", "opaque"]}),
             }[path]
         with patch.object(self.provisioner, "container_environment", return_value=self.env), \
@@ -193,7 +193,7 @@ class ProvisionerStatusTests(unittest.TestCase):
         def inventory(path, master, body=None):
             return {
                 "/health/liveliness": (200, None),
-                "/v1/models": (200, {"unexpected": "schema"}),
+                "/v1/models?include_model_access_groups=true": (200, {"unexpected": "schema"}),
                 "/key/list": (503, None),
             }[path]
         with patch.object(self.provisioner, "container_environment", return_value=self.env), \
@@ -209,7 +209,7 @@ class ProvisionerStatusTests(unittest.TestCase):
         calls = []
         def inventory(path, master, body=None):
             calls.append((path, body))
-            if path == "/v1/models":
+            if path == "/v1/models?include_model_access_groups=true":
                 return 200, {"data": [{"id": "workstation-qwen"}]}
             if path == "/key/list":
                 return 200, {"keys": []}
@@ -219,7 +219,7 @@ class ProvisionerStatusTests(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()):
             code = self.provisioner.main(["--apply"])
         self.assertEqual(code, 2)
-        self.assertEqual(calls, [("/v1/models", None), ("/key/list", None)])
+        self.assertEqual(calls, [("/v1/models?include_model_access_groups=true", None), ("/key/list", None)])
 
 
 
@@ -229,7 +229,7 @@ class ProvisionerStatusTests(unittest.TestCase):
 
         def fake(path, master, body=None):
             paths.append((path, body))
-            if path == "/v1/models":
+            if path == "/v1/models?include_model_access_groups=true":
                 return 200, self.served
             if path == "/key/list":
                 return 200, {"keys": ["hashed-main", "hashed-cron", "hashed-coder"]}
@@ -253,7 +253,7 @@ class ProvisionerStatusTests(unittest.TestCase):
         paths = []
         def fake(path, master, body=None):
             paths.append((path, body))
-            if path == "/v1/models":
+            if path == "/v1/models?include_model_access_groups=true":
                 return 200, self.served
             if path == "/key/list":
                 return 200, {"keys": ["existing"]}
@@ -268,6 +268,22 @@ class ProvisionerStatusTests(unittest.TestCase):
         self.assertEqual(result, 2)
         self.assertTrue(all(body is None for _, body in paths))
         self.assertIn("provisioning=blocked_existing_keys_unverified", output.getvalue())
+
+    def test_reset_spend_zeroes_only_the_named_key_by_hash(self):
+        calls = []
+        def fake(path, master, body=None):
+            calls.append((path, body))
+            return self.info_for(path, spend=90.02) if path.startswith("/key/info") else (200, {})
+        with patch.object(self.provisioner, "container_environment", return_value=self.env), \
+             patch.object(self.provisioner, "request", side_effect=fake), \
+             contextlib.redirect_stdout(io.StringIO()) as output:
+            code = self.provisioner.main(["--reset-spend", "openclaw-coder"])
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [("/key/info?key=" + self.hashes["coder"], None),
+                                 ("/key/update", {"key": self.hashes["coder"], "spend": 0.0})])
+        self.assertIn("openclaw_coder_spend_reset_http=200", output.getvalue())
+        for value in self.env.values():
+            self.assertNotIn(value, output.getvalue())
 
     def test_quota_audit_reports_budget_and_scope_without_exposing_keys(self):
         calls = []
@@ -316,7 +332,7 @@ class ProvisionerStatusTests(unittest.TestCase):
         who_by_hash = {digest: who for who, digest in self.hashes.items()}
 
         def fake(path, master, body=None):
-            if path == "/v1/models":
+            if path == "/v1/models?include_model_access_groups=true":
                 return 200, self.served
             if path == "/key/list":
                 return 200, {"keys": ["hashed-main", "hashed-cron", "hashed-coder"]}
@@ -346,7 +362,7 @@ class ProvisionerStatusTests(unittest.TestCase):
 
     def test_update_scope_blocks_on_unexpected_budget_without_post(self):
         def fake(path, master, body=None):
-            if path == "/v1/models":
+            if path == "/v1/models?include_model_access_groups=true":
                 return 200, self.served
             if path == "/key/list":
                 return 200, {"keys": ["existing"]}
@@ -366,7 +382,7 @@ class ProvisionerStatusTests(unittest.TestCase):
         posts = []
 
         def fake(path, master, body=None):
-            if path == "/v1/models":
+            if path == "/v1/models?include_model_access_groups=true":
                 return 200, self.served
             if path == "/key/list":
                 return 200, {"keys": ["hashed-main", "hashed-cron", "hashed-coder"]}
@@ -407,7 +423,7 @@ class ProvisionerStatusTests(unittest.TestCase):
         posts = []
 
         def fake(path, master, body=None):
-            if path == "/v1/models":
+            if path == "/v1/models?include_model_access_groups=true":
                 return 200, self.served
             if path == "/key/list":
                 return 200, {"keys": ["hashed-main", "hashed-cron"]}

@@ -23,12 +23,13 @@ RUNTIME_ENV = Path("/mnt/cpool/secrets/runtime/litellm/.env.secrets")
 KEYS = (
     # main/cron: 2 USD per 7 days (owner, 25/11/2026). The former lifetime cap was
     # hit on 24/11 and blocked the heartbeat and the digest until a manual reset.
-    ("LITELLM_OPENCLAW_MAIN_API_KEY", "openclaw-main",
-     ["workstation-qwen", "qwen", "gpt-4.1", "gpt-4.1-mini"], 2, "7d"),
-    ("LITELLM_OPENCLAW_CRON_API_KEY", "openclaw-cron", ["workstation-qwen", "gpt-4.1-mini"], 2, "7d"),
+    # Models are LiteLLM profiles (access groups of apps/litellm/config.yaml, owner 04/12/2026):
+    # chat = gpt-4.1, gpt-4.1-mini, local qwen; code = coding models, then gpt-4.1.
+    ("LITELLM_OPENCLAW_MAIN_API_KEY", "openclaw-main", ["chat"], 2, "7d"),
+    ("LITELLM_OPENCLAW_CRON_API_KEY", "openclaw-cron", ["chat"], 2, "7d"),
     # Agent `coder` (nabla-openclaw docs/coder-agent.md): 90 USD per 7 days (owner,
     # 27/11/2026) for 80 hourly roadmap passes a day at ~0.15 USD each (measured on 27/11).
-    ("LITELLM_OPENCLAW_CODER_API_KEY", "openclaw-coder", ["gpt-4.1"], 90, "7d"),
+    ("LITELLM_OPENCLAW_CODER_API_KEY", "openclaw-coder", ["code"], 90, "7d"),
 )
 
 
@@ -235,6 +236,20 @@ def update_budget(master, env):
     return quota_audit(master, env)
 
 
+def reset_spend(master, env, alias):
+    """Explicit owner decision: zero the spend of one existing key, addressed by hash."""
+    variable = next(spec[0] for spec in KEYS if spec[1] == alias)
+    key_id = hashlib.sha256(env[variable].encode("utf-8")).hexdigest()
+    label = alias.replace("-", "_")
+    status, payload = request("/key/info?key=" + key_id, master)
+    if status != 200 or not isinstance(payload, dict) or not isinstance(payload.get("info"), dict):
+        print(label + "_spend_reset=blocked_unverified_key")
+        return 2
+    code, _ = request("/key/update", master, {"key": key_id, "spend": 0.0})
+    print(label + "_spend_reset_http=" + str(code or "unavailable"))
+    return 0 if code == 200 else 2
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     options = parser.add_mutually_exclusive_group()
@@ -247,6 +262,8 @@ def main(argv=None):
                          help="explicit: align budget cap and period of existing keys only")
     options.add_argument("--add-missing", action="store_true",
                          help="explicit: register keys LiteLLM does not know yet (404), never regenerate")
+    options.add_argument("--reset-spend", metavar="ALIAS", choices=[spec[1] for spec in KEYS],
+                         help="explicit owner decision: zero the spend of one existing key")
     args = parser.parse_args(argv)
     env = container_environment()
     if not env:
@@ -267,12 +284,15 @@ def main(argv=None):
     if len(set(values)) != len(values) or master in values:
         print("credential_separation=failed")
         return 2
+    if args.reset_spend:
+        return reset_spend(master, env, args.reset_spend)
     if args.quota_audit:
         return quota_audit(master, env)
     if args.status:
         liveliness_http, _ = request("/health/liveliness", master)
         print("litellm_liveliness_http=" + str(liveliness_http or "unavailable"))
-    models_code, models = request("/v1/models", master)
+    # Access group names (the profiles granted to keys) are listed only on request.
+    models_code, models = request("/v1/models?include_model_access_groups=true", master)
     keys_code, existing = request("/key/list", master)
     print("models_inventory_http=" + str(models_code or "unavailable"))
     print("key_inventory_http=" + str(keys_code or "unavailable"))
