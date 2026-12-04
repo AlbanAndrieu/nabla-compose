@@ -70,6 +70,11 @@ if [[ -n "${PROFILE_PREVIEW}" && "${MODE}" != --check ]]; then
 fi
 
 require_root "run as root on TrueNAS"
+if [[ "${MODE}" != --check ]]; then
+  # shellcheck source=operational-profile-guard.sh
+  source "${SCRIPT_DIR}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused reboot mutation"
+fi
 require_commands midclt jq docker python3 timeout getent awk tr sha256sum cmp stat date
 [[ -f "${PLANNER}" ]] || fail "lifecycle planner not found: ${PLANNER}"
 [[ -f "${REPO_ROOT}/catalog/generated/operator-inventory.json" ]] || fail "services catalog not found under ${REPO_ROOT}"
