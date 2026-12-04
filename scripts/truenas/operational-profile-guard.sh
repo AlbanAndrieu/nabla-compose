@@ -1,4 +1,3 @@
-#!/usr/bin/env bash
 # shellcheck shell=bash
 # Hold a shared lifecycle guard for the lifetime of the calling script.
 # Future managed transitions must take the same lock exclusively.
