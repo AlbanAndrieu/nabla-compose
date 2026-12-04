@@ -23,7 +23,7 @@ def test_policy_roots_are_v2_bound() -> None:
     assert policy["profiles"]["deception"]["blocked"] is True
 
 
-def preview(tmp_path: Path, *, scenario: str = "normal", extra: tuple[str, ...] = ()):
+def preview(tmp_path: Path, *, scenario: str = "normal", extra: tuple[str, ...] = (), selection: str | None = None):
     nodes = [
         {"id": "sample", "runtime": {"provider": "truenas-app", "appId": "sample"}},
         {"id": "db", "runtime": {"provider": "truenas-app", "appId": "postgres"}},
@@ -53,7 +53,7 @@ def preview(tmp_path: Path, *, scenario: str = "normal", extra: tuple[str, ...] 
         "schemaVersion": 2,
         "catalogRevision": "sha256:fixture-catalog",
         "operatorRevision": "sha256:fixture-operator",
-        "identityBindings": {"sample": "component:default/sample"},
+        "identityBindings": {"sample": "component:default/sample", "db": "resource:default/postgres"},
         "nodes": nodes,
         "services": [],
         "relations": relations,
@@ -62,6 +62,7 @@ def preview(tmp_path: Path, *, scenario: str = "normal", extra: tuple[str, ...] 
         "schemaVersion": 1,
         "profiles": {
             "devsecops": {"rootEntityRefs": ["component:default/sample"]},
+            "core": {"rootEntityRefs": ["resource:default/postgres"]},
             "deception": {"rootEntityRefs": [], "blocked": True, "exclusive": True},
         },
     }
@@ -70,7 +71,7 @@ def preview(tmp_path: Path, *, scenario: str = "normal", extra: tuple[str, ...] 
         path = tmp_path / f"{key}.json"
         path.write_text(json.dumps(value))
         paths[key] = str(path)
-    name = "deception" if scenario == "deception" else "devsecops"
+    name = selection or ("deception" if scenario == "deception" else "devsecops")
     return subprocess.run(
         [
             sys.executable, str(PLANNER), "--apps", paths["apps"],
@@ -114,3 +115,19 @@ def test_preview_cannot_bypass_catalog_status(tmp_path: Path) -> None:
     result = preview(tmp_path, extra=("--include-apps", "vaultwarden"))
     assert result.returncode != 0
     assert "no explicit App overrides" in result.stderr
+
+
+def test_composed_profiles_share_dependencies(tmp_path: Path) -> None:
+    result = preview(tmp_path, selection="core,devsecops")
+    assert result.returncode == 0, result.stderr
+    plan = json.loads(result.stdout)
+    assert plan["start_order"] == ["redis", "postgres", "sample"]
+    assert plan["profile_preview"]["profiles"] == ["core", "devsecops"]
+    assert plan["profile_preview"]["dependencyApps"] == ["redis"]
+
+
+@pytest.mark.parametrize("selection", ["core,core", "core,deception", "core,unknown"])
+def test_composed_profiles_reject_conflicts(tmp_path: Path, selection: str) -> None:
+    result = preview(tmp_path, selection=selection)
+    assert result.returncode != 0
+    assert not result.stdout
