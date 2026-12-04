@@ -85,18 +85,19 @@ def model_row(key, model_id):
     return row or None
 
 
-def reconcile(admin, support, owner_id):
-    # Empty grants are owner-only in v0.11. An explicitly approved non-admin
-    # owner can instead receive a user-specific read grant. Never grant a group
-    # wildcard, overwrite pre-existing foreign grants, or alter the support model.
-    allowed = [] if not owner_id else [
-        {"principal_type": "user", "principal_id": owner_id, "permission": "read"}
-    ]
+def reconcile(admin, support):
+    # Empty grants are owner-only in v0.11. Do not grant additional users,
+    # overwrite pre-existing foreign grants, or alter the support model.
+    allowed = []
+    identity = required("/api/v1/auths/", admin)
+    if identity.get("role") != "admin" or not identity.get("id"):
+        raise ValueError("Administrator identity required")
+    owner_id = identity["id"]
     support_gate(support)
     if MODEL not in models(admin):
         raise ValueError("Dedicated connection missing")
     row = model_row(admin, MODEL)
-    if row and row.get("access_grants") not in ([], allowed, None):
+    if row and (row.get("access_grants") not in ([], None) or row.get("user_id") != owner_id):
         raise ValueError("Unexpected existing base grants")
     required("/api/v1/models/model/access/update", admin, {
         "id": MODEL, "name": MODEL, "access_grants": allowed,
@@ -105,6 +106,7 @@ def reconcile(admin, support, owner_id):
         current = model_row(admin, model_id)
         if current and (
             current.get("base_model_id") != MODEL
+            or current.get("user_id") != owner_id
             or current.get("access_grants") not in ([], allowed, None)
         ):
             raise ValueError("Existing preset differs; inspect manually")
@@ -164,7 +166,6 @@ def main():
     modes.add_argument("--check", action="store_true")
     modes.add_argument("--apply", action="store_true")
     modes.add_argument("--live", action="store_true")
-    parser.add_argument("--owner-user-id", help="Optional explicitly approved non-admin user UUID")
     args = parser.parse_args()
     admin = os.environ.get("OPEN_WEBUI_API_KEY")
     support = os.environ.get("OPENWEBUI_SITE_SUPPORT_API_KEY")
@@ -184,7 +185,7 @@ def main():
         else:
             support_gate(support)
             if args.apply:
-                reconcile(admin, support, args.owner_user_id)
+                reconcile(admin, support)
                 print("UPDATED: owner-only presets; run --live before use")
             else:
                 visible = models(admin)
