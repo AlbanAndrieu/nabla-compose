@@ -316,12 +316,14 @@ review is mandatory before external use. No automatic publication, sending,
 tool calls or action permissions. A reduced-refusal model is not a legal
 authority. The public website and general /run agent do not get this model.
 
-Only synthetic inputs until the following are accepted at the deployed SHA:
+Owner decision (04/12, publication workflow): documents explicitly selected and reviewed for publication on nabla-site-bababou may be used for local legal analysis once access and local-only routing are verified. The presence of an approved-public document in local traces is not in itself a blocker. Do not equate an intended future publication with approval of the entire original case file. Unreviewed material, identifying data about minors or third parties, private correspondence and credentials remain outside shared traces and benchmark inputs. No automatic publication.
+
+For approved-public inputs, verify access, routing and retention; for unreviewed or confidential inputs, keep the full privacy gate below. The automated comparison always uses synthetic fixtures:
 - Prove local-only inference and task-model routing (including titles,
   summaries, suggestions, search and embeddings). No external providers.
 - The shared LiteLLM config currently enables prompt storage, Langfuse
-  logging and Redis caching; these are a blocker for real confidential
-  documents. Verify version-specific per-route/key no-content logging,
+  logging and Redis caching; these remain a blocker for unreviewed or confidential
+  documents, not for material individually approved for publication. Verify version-specific per-route/key no-content logging,
   no-cache/no-store, spend-log behavior, error logs, tracing and backups
   with a synthetic canary. Do not rely on a system prompt or a client
   no-log flag alone. Preserve the existing public support observability.
@@ -331,12 +333,12 @@ Only synthetic inputs until the following are accepted at the deployed SHA:
   OpenRAG search only after its own ACL and synthetic retrieval acceptance
   gates; see [private retrieval runbook](openrag-babou-ingestion-diagnostics.md).
 - Review the applicable legal confidentiality and data protection duties,
-  including minimization, access control and approved retention. Keep real
-  case content, identifiers, testimony and documents out of Git, CI and
-  shared telemetry. Only the generic preset instructions are versioned.
+  including minimization, access control and approved retention. Keep unreviewed case content, private identifiers and original evidence out
+  of Git, CI and shared telemetry. The reviewed public version belongs in the
+  separate site publication workflow, not in this infrastructure repository.
 
 See [FastAPI PR #486](https://github.com/AlbanAndrieu/fastapi-sample/pull/486)
 for the isolated evaluator and fixed support fixtures. Its key is distinct;
 no private legal data, no actual tool execution, and no bypass of public
 support controls. Check GPU headroom and avoid concurrent chat workloads.
-All runtime tests and confidentiality acceptance remain NOT_RUN.
+Workspace and private-corpus acceptance remain NOT_RUN; the earlier model-only benchmark evidence above is preserved. The comparative Promptfoo suite is in [FastAPI PR #489](https://github.com/AlbanAndrieu/fastapi-sample/pull/489).
