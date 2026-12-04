@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:e20aa945b0cd1eb2991595345308d81e685e121cc2f4f710c9c86d8f2f5a44ad",
+  "catalogRevision": "sha256:1293675542686564bf3ba9e28137971952859cda00aaf8f8f26484034637e3e2",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -1137,6 +1137,7 @@
       "description": "Home automation control plane on the TrueNAS bridge network; IoT devices on the pfSense OPT network are reached by explicit address.",
       "presentationRole": "service",
       "criticality": "medium",
+      "status": "disabled",
       "monitoring": {
         "type": "http",
         "target": "http://172.17.0.24:30103/manifest.json",

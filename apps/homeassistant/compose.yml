@@ -22,6 +22,11 @@ services:
       category: automation
       presentationRole: service
       criticality: medium
+      # 2026-12-04 (H19): Home Assistant now runs as the fresh HAOS VM on TrueNAS
+      # (172.17.0.19:8123); this Compose App is stopped, data kept, not deleted.
+      # disabled excludes it from init/reboot and down-expectations (the retired
+      # :30103 probe reads as intentional drift, not an outage). Rollback: restart.
+      status: disabled
       description: Home automation control plane on the TrueNAS bridge network; IoT devices on the pfSense OPT network are reached by explicit address.
       runtime:
         provider: truenas-app
