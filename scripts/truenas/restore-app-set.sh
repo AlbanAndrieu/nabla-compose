@@ -102,6 +102,11 @@ if [[ -n "${PROFILE_PREVIEW}" ]]; then
 fi
 
 require_root "run as root on TrueNAS"
+if [[ "${MODE}" == --apply ]]; then
+  # shellcheck source=operational-profile-guard.sh
+  source "${SCRIPT_DIR}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused restore"
+fi
 require_commands midclt jq docker python3 timeout sed awk sort grep date install
 [[ -n "${APPS_FILE}" ]] || fail "--apps-file is required"
 [[ -r "${APPS_FILE}" ]] || fail "Apps file is not readable: ${APPS_FILE}"
