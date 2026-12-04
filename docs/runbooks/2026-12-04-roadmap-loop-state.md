@@ -17,7 +17,7 @@ a été fusionnée le 04/12 à 20:14Z sans les commits HAOS ; ils sont rejoués 
 | H19 / HAOS neuf en VM TrueNAS | DEPLOYED | `9831b1af` appliqué en réel (script adapté TrueNAS 27.0.0-RC.1) ; runtime observé depuis l'hôte le 04/12 11:30Z : VM `haos` DHCP `172.17.0.19` (ARP REACHABLE), Core HA `:8123` (aiohttp), observer `:4357` sain, `/onboarding.html` HTTP 200. Propriétaire en cours d'onboarding ; ACCEPTED (onboarding complet, sauvegardes, post-reboot, Overkiz) reste propriétaire |
 | H19 / convergence catalogue : App Compose HA retirée | CODED | `apps/homeassistant/compose.yml` x-nabla `status: disabled` (App stoppée, données conservées, rollback = redémarrage) ; `catalog/services.json`, `service-topology.json`, `operator-inventory.json` régénérés ; le faux rouge Gatus `:30103` se lit désormais comme dérive intentionnelle (motif Sentry). Tests : 94 contrats catalogue + roadmap + 2 générateurs `--check` verts |
 | H05 / efficacité LAN Gatus après #493 | TESTED (observation) | Gatus 65/71 up le 04/12 17:46Z. 6 down : 3 dérive Sentry volontaire (sentry, sentry-edge, sentry-clickhouse — attendu, mémoire `sentry-stopped-intentional-drift`), `home-assistant :30103` (App retirée → disabled ci-dessus), plus `mongodb` et `code-server :8443` (hors de ce lot). Aucun échec de résolution `*.int` observé |
-| H05 / sondes rouges hors lot : `mongo`, `code` | DEPLOYED | Apps TrueNAS `mongo` et `code` STOPPED sans statut `disabled` ni arrêt volontaire documenté : démarrées le 04/12 ~20:15Z (`app.start`). `mongo` RUNNING, healthy, sonde Gatus MongoDB verte à 20:16Z. `code` RUNNING healthy à 21:02Z, `:8443/healthz` 200 depuis le LAN (l'image installe ses paquets APT à chaque démarrage : ~35 min sous charge IO) |
+| H05 / sondes rouges hors lot : `mongo`, `code` | CODED (corrigé) | Démarrées à tort le 04/12 ~20:15Z : le propriétaire les avait arrêtées volontairement (code-server pour économiser les ressources ; mongo ne sert qu'à Graylog, lui-même `disabled`). Arrêtées de nouveau le 04/12 ~22:10Z et déclarées `status: disabled` dans `apps/code` et `apps/mongo` (catalogue régénéré), pour que les passes suivantes ne les redémarrent plus |
 | H05 / résolution interne `hello.int` | TESTED (observation) | 04/12 ~20:18Z : conteneur `gatus` `HostConfig.Dns=["172.17.0.24"]` ; Pi-hole `172.17.0.24` répond `172.17.0.24` (LAN) pour `hello.int.albandrieu.com`, DNS public `1.1.1.1` répond l'IP WAN. La sonde Gatus résout donc par la réponse interne. L'arbitrage du record public `hello.int` reste H04 (question parquée inchangée) |
 | H10 / Ollama TrueNAS après #487 | DEPLOYED | App `ollama` trouvée RUNNING depuis le 22/11 16:47Z alors que `apps/ollama/compose.yml` la déclare `status: disabled` et `restart: "no"` (« never auto-start after cutover »). Consommateurs vérifiés : LiteLLM route vers la workstation `172.17.0.57`, Open WebUI `ENABLE_OLLAMA_API=false` via LiteLLM `:4000`. Arrêtée le 04/12 ~20:19Z (`app.stop`) : STOPPED, 226 Mio libérés. Rollback : `midclt call -j app.start ollama` |
 | H05 / checkout TrueNAS bloqué depuis le 02/12 | DEPLOYED | Cause : gitlinks `apps/fastapi-sample` et `apps/openclaw` modifiés dans le checkout (mises à jour Sample/OpenClaw), donc le cron horaire refuse le fast-forward. 04/12 ~21:25Z : `git merge --ff-only origin/master` en `albandrieu` (un `gc --auto` concurrent a interrompu le premier essai, sans fichier root), checkout `650dcca2` → `1e2f7b4b` ; gitlinks laissés tels quels. Le prochain cron redeviendra bloqué tant que la dérive des gitlinks persiste (question parquée) |
@@ -40,14 +40,14 @@ a été fusionnée le 04/12 à 20:14Z sans les commits HAOS ; ils sont rejoués 
   en NetBox natif (VirtualMachine liée au Device hôte) et note la jointure
   NetBox/VM/HAOS « pas encore implémentée » (jointure OWNER NetBox NOT_RUN).
   Ne pas créer de Resource HAOS ad-hoc qui préempterait ce modèle.
-- **AISEC-01 secrets** (propriétaire, coffre) : créer `MODEL_SECURITY_EVAL_ACCESS_KEY`
-  (32+ caractères) et une clé virtuelle LiteLLM limitée à `qwen-abliterated`
-  (`MODEL_SECURITY_EVAL_LITELLM_KEY`), puis `MODEL_SECURITY_EVAL_ENABLED=true` sur
-  l'App Sample. Sans ces entrées Vaultwarden, la route reste désactivée.
-- **Dérive des gitlinks du checkout TrueNAS** (propriétaire) : `apps/fastapi-sample`
-  (`acb068dc` déployé contre `eb973308` épinglé) et `apps/openclaw` bloquent le
-  fast-forward horaire. Choisir : épingler les SHA déployés dans une PR, ou
-  laisser `update-fastapi-sample.sh` hors du checkout suivi.
+- **AISEC-01 secrets** (propriétaire, session `bw` déverrouillée) : manifest,
+  `MODEL_SECURITY_EVAL_ENABLED=true` et `scripts/secrets/provision-model-security-eval.py`
+  sont commités. Le script vérifie d'abord le runtime installé, crée la clé
+  LiteLLM limitée à `qwen-abliterated` et la clé d'accès, puis matérialise.
+  Il doit tourner dans le shell où `BW_SESSION` est exporté (l'agent n'y a pas accès).
+- **Dérive des gitlinks du checkout TrueNAS** : résolue par décision du
+  propriétaire (04/12) : chaque passe se termine par l'épinglage des sous-modules
+  sur la tête de leur branche par défaut (skill mis à jour).
 - Reliquats hérités (propriétaire) : rotation `LITELLM_API_KEY`, fusion de #495
   (et branches nexus/sentry débloquées), leads du run security-audit.
 
