@@ -14,7 +14,7 @@
     "commitlint": "^21.2.2",
     "cz-conventional-changelog": "^3.3.0",
     "opencommit": "^3.3.11",
-    "wrangler": "^4.151.1"
+    "wrangler": "^4.171.0"
   },
   "dependencies": {
     "@bitwarden/cli": "^2026.9.0",
