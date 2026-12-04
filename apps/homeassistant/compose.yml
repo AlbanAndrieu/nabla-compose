@@ -27,7 +27,7 @@ services:
       # disabled excludes it from init/reboot and down-expectations (the retired
       # :30103 probe reads as intentional drift, not an outage). Rollback: restart.
       status: disabled
-      description: Home automation control plane on the TrueNAS bridge network; IoT devices on the pfSense OPT network are reached by explicit address.
+      description: Legacy Home Assistant Compose App, superseded 2026-12-04 by the fresh HAOS VM (H19); stopped with data kept for rollback.
       runtime:
         provider: truenas-app
         appId: homeassistant

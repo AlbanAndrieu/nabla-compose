@@ -1229,7 +1229,7 @@
       "kind": "home-automation",
       "category": "automation",
       "sourcePath": "apps/homeassistant/compose.yml",
-      "description": "Home automation control plane on the TrueNAS bridge network; IoT devices on the pfSense OPT network are reached by explicit address.",
+      "description": "Legacy Home Assistant Compose App, superseded 2026-12-04 by the fresh HAOS VM (H19); stopped with data kept for rollback.",
       "presentationRole": "service",
       "criticality": "medium",
       "status": "disabled",

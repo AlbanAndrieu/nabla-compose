@@ -25,6 +25,16 @@ PR ouverte du dépôt ; `9831b1af` (HAOS/TrueNAS 27) y attend le push YubiKey.
   `172.17.0.19`) et de la fin de l'onboarding ; `:8123/manifest.json` renvoie 307
   tant que HAOS n'est pas onboardé. Ne pas câbler une IP DHCP dans le monitoring
   déployé avant cette décision.
+- **H05 / isolation résolution interne #493** (owner, entremêlé H04) : le seul
+  endpoint Gatus par nom est `hello.int`, qui porte aussi un record public
+  Cloudflare ; son « up » ne prouve pas la résolution *interne seule* via
+  Pi-hole. L'arbitrage du record public `hello.int` relève de H04 (exposition
+  WAN). Preuve d'isolation non concluante sans cette décision.
+- **H17 / Resource catalogue HAOS** (owner, NetBox) : la VM HAOS tourne (H19)
+  mais n'a pas de Resource V2. Le runbook d'inventaire physique modélise une VM
+  en NetBox natif (VirtualMachine liée au Device hôte) et note la jointure
+  NetBox/VM/HAOS « pas encore implémentée » (jointure OWNER NetBox NOT_RUN).
+  Ne pas créer de Resource HAOS ad-hoc qui préempterait ce modèle.
 - Reliquats hérités (propriétaire) : rotation `LITELLM_API_KEY`, fusion de #495
   (et branches nexus/sentry débloquées), leads du run security-audit.
 
