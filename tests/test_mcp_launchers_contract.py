@@ -252,13 +252,22 @@ def test_ntopng_configuration_is_code_and_its_tokens_stay_out_of_state():
 def test_entra_mcp_is_read_only_pinned_and_silent():
     sidecar = _compose("mcpentra")["mcpentra"]
     env = sidecar["environment"]
-    # Client credentials only (Graph app permission Directory.Read.All), v1.0, no telemetry or token cache.
-    assert env["USE_INTERACTIVE"] == env["USE_CERTIFICATE"] == "false" and "USE_CLIENT_TOKEN" not in env
+    # App-only certificate (no client secret), Graph v1.0, no telemetry or token cache.
+    assert env["USE_CERTIFICATE"] == "true" and env["USE_INTERACTIVE"] == "false"
+    assert "USE_CLIENT_TOKEN" not in env and env["CERTIFICATE_PATH"].startswith("/tmp/")
     assert env["USE_GRAPH_BETA"] == "false"
     assert env["LOKKA_DISABLE_TELEMETRY"] == "true" and env["LOKKA_DISABLE_TOKEN_CACHE"] == "true"
-    assert not any(k in env for k in ("TENANT_ID", "CLIENT_ID", "CLIENT_SECRET"))
+    assert not any(k in env for k in ("TENANT_ID", "CLIENT_ID", "CLIENT_SECRET", "CERTIFICATE_PEM_B64"))
+    manifest = json.loads((ROOT / "config/secrets/manifest.json").read_text(encoding="utf-8"))
+    envs = {s["env"] for i in manifest["items"] if i["app"] == "mcpentra" for s in i["secrets"]}
+    assert envs == {"TENANT_ID", "CLIENT_ID", "CERTIFICATE_PEM_B64", "MCP_PROXY_AUTH_TOKEN"}
     guard = json.loads((ROOT / "apps/mcpentra/guardrails.json").read_text(encoding="utf-8"))
     assert guard["enabled"] is True
     assert {m for m, on in guard["global"]["methods"].items() if on} == {"GET"}
     assert sidecar["volumes"] == [f"./guardrails.json:{env['LOKKA_CONFIG_DIR']}/guardrails.json:ro"]
-    assert 'LOKKA_VERSION=2.1.2' in (ROOT / "apps/mcpentra/Dockerfile").read_text(encoding="utf-8")
+    dockerfile = (ROOT / "apps/mcpentra/Dockerfile").read_text(encoding="utf-8")
+    assert "LOKKA_VERSION=2.1.2" in dockerfile and "sha256sum -c" in dockerfile
+    assert "LOKKA_SHA256=6d90dd0233434aa4b25f60b8193c7eec62ad03071abc553bb885c114d058a5dc" in dockerfile
+    entrypoint = (ROOT / "apps/mcpentra/entrypoint.sh").read_text(encoding="utf-8")
+    assert "unset CERTIFICATE_PEM_B64" in entrypoint
+    assert entrypoint.rstrip().endswith('exec mcp-proxy "$@"')

@@ -1,9 +1,10 @@
 ---
 name: mcpentra
-# Read-only Microsoft Entra ID / Graph MCP (Lokka, app-only client credentials) for the homelab
-# Entra Free tenant. The app registration holds only the Graph application permission
-# Directory.Read.All (admin consent): Graph refuses every write whatever the tool asks.
-# Lokka guardrails (tracked guardrails.json, mounted read-only) also allow GET only.
+# Read-only Microsoft Entra ID / Graph MCP (Lokka, app-only certificate) for an unattended agent
+# on the homelab Entra Free tenant. The app registration holds only the Graph application
+# permissions User.Read.All, Group.Read.All and Application.Read.All (admin consent): Graph
+# refuses every write whatever the tool asks. Lokka guardrails (tracked guardrails.json, mounted
+# read-only) also allow GET only. Choice, permissions and certificate rotation: README.md.
 # mcp-proxy turns the stdio server into streamable HTTP and refuses any request
 # without MCP_PROXY_AUTH_TOKEN; LAN-only (172.17.0.24), not published by Traefik/Cloudflare.
 # Docker keeps json-file logs without rotation on TrueNAS (16/11 performance plan).
@@ -18,7 +19,7 @@ services:
     logging: *nabla-logging
     build:
       context: .
-    image: nabla/mcpentra:2.1.2-1
+    image: nabla/mcpentra:2.1.2-2
     container_name: mcpentra
     restart: unless-stopped
     mem_limit: 256m
@@ -57,15 +58,17 @@ services:
       - --
       - lokka
     env_file:
-      # TENANT_ID, CLIENT_ID, CLIENT_SECRET and MCP_PROXY_AUTH_TOKEN (Vaultwarden nabla/prod/mcpentra).
+      # TENANT_ID, CLIENT_ID, CERTIFICATE_PEM_B64 and MCP_PROXY_AUTH_TOKEN (Vaultwarden
+      # nabla/prod/mcpentra). The entrypoint decodes the PEM into the tmpfs and unsets it.
       - path: /mnt/cpool/secrets/runtime/mcpentra/.env.secrets
         required: true
     environment:
       HOME: /tmp
       LOKKA_CONFIG_DIR: /tmp/lokka
-      # Client credentials only (a second auth mode makes Lokka exit).
+      # Certificate only (a second auth mode makes Lokka exit); no client secret exists.
+      USE_CERTIFICATE: "true"
       USE_INTERACTIVE: "false"
-      USE_CERTIFICATE: "false"
+      CERTIFICATE_PATH: /tmp/cert/client.pem
       USE_GRAPH_BETA: "false"
       # No PostHog telemetry and no token cache on disk.
       LOKKA_DISABLE_TELEMETRY: "true"
