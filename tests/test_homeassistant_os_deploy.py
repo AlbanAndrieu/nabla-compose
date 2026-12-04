@@ -29,11 +29,12 @@ class Middleware:
         self.choices = {}
         self.bridge = "br0"
         self.fail_convert = False
+        self.version = "TrueNAS-27.0.0-RC.1"
 
     def __call__(self, method, *args, **kwargs):
         self.calls.append((method, args, kwargs))
         if method == "system.version":
-            return "TrueNAS-SCALE-26.0.0-BETA.3"
+            return self.version
         if method == "interface.query":
             return [{"name": self.bridge, "type": "BRIDGE"}]
         if method == "pool.dataset.query":
@@ -56,7 +57,7 @@ class Middleware:
             assert obj["name"] == haos.ZVOL and obj["type"] == "VOLUME"
             assert self.volume is None
             self.volume = {"id": obj["name"], "type": "VOLUME",
-                           "comments": {"parsed": obj["comments"]},
+                           "user_properties": {"comments": {"parsed": obj["comments"]}},
                            "volsize": {"parsed": obj["volsize"]}}
             return self.volume
         if method == "vm.device.convert":
@@ -261,6 +262,57 @@ def test_mutation_requires_explicit_ack(env, monkeypatch):
     monkeypatch.delenv("NABLA_RUNTIME_CHANGE_APPROVED", raising=False)
     assert haos.main() == 1
     assert api.calls == []
+
+
+@pytest.mark.parametrize("version,ok", [
+    ("TrueNAS-SCALE-26.0.0-BETA.3", True),
+    ("TrueNAS-27.0.0-RC.1", True),
+    ("TrueNAS-25.10.0", False),
+    ("TrueNAS-28.0.0", False),
+])
+def test_version_guard_accepts_26_and_27(env, version, ok):
+    api, _, _, _ = env
+    api.version = version
+    if ok:
+        vm, _, _ = haos.preflight("br0", [])
+        assert vm is None
+    else:
+        with pytest.raises(RuntimeError, match="review API on other versions"):
+            haos.preflight("br0", [])
+
+
+def test_api_parses_json_bare_string_repr_and_empty(monkeypatch):
+    results = {"system.version": "TrueNAS-27.0.0-RC.1\n",
+               "vm.query": '[{"id": 1}]\n', "noop": "  \n",
+               "vm.device.convert": "True\n", "app.stop": "None\n"}
+
+    def fake_run(*args, **kwargs):
+        method = next(a for a in args if a not in ("midclt", "call", "-j"))
+        return results[method]
+
+    monkeypatch.setattr(haos, "run", fake_run)
+    # midclt --plain prints a scalar string unquoted; api returns it, never fails to parse.
+    assert haos.api("system.version") == "TrueNAS-27.0.0-RC.1"
+    assert haos.api("vm.query") == [{"id": 1}]
+    assert haos.api("noop") is None
+    # job (-j) results print as Python repr True/None on stdout, not JSON true/null.
+    assert haos.api("vm.device.convert", {}, job=True) is True
+    assert haos.api("app.stop", "x", job=True) is None
+
+
+def test_api_wraps_subprocess_failure(monkeypatch):
+    def boom(*args, **kwargs):
+        raise RuntimeError("midclt call: TimeoutExpired; inspect before retrying")
+
+    monkeypatch.setattr(haos, "run", boom)
+    with pytest.raises(RuntimeError, match="request not confirmed"):
+        haos.api("system.version")
+
+
+def test_zvol_comment_reads_26_and_27_shapes():
+    assert haos.zvol_comment({"user_properties": {"comments": {"parsed": haos.MARKER}}}) == haos.MARKER
+    assert haos.zvol_comment({"comments": {"parsed": haos.MARKER}}) == haos.MARKER
+    assert haos.zvol_comment({}) is None
 
 
 def test_legacy_migration_is_not_the_current_roadmap():

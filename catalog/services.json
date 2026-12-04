@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:e20aa945b0cd1eb2991595345308d81e685e121cc2f4f710c9c86d8f2f5a44ad",
+  "catalogRevision": "sha256:8c413ea830ab01d32af4c78d772379641ccc0094fd1b7bea37b67301d3eb172d",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -1134,9 +1134,10 @@
       "category": "automation",
       "sourcePath": "apps/homeassistant/compose.yml",
       "composeService": "homeassistant",
-      "description": "Home automation control plane on the TrueNAS bridge network; IoT devices on the pfSense OPT network are reached by explicit address.",
+      "description": "Legacy Home Assistant Compose App, superseded 2026-12-04 by the fresh HAOS VM (H19); stopped with data kept for rollback.",
       "presentationRole": "service",
       "criticality": "medium",
+      "status": "disabled",
       "monitoring": {
         "type": "http",
         "target": "http://172.17.0.24:30103/manifest.json",
