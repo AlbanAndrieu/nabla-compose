@@ -9,6 +9,7 @@ MODE="${1:---check}"
 shift || true
 
 APPS_FILE=""
+PROFILE_PREVIEW=""
 NAME="restore"
 REPO_ROOT="${NABLA_REPO_ROOT:-/mnt/cpool/compose/nabla-compose}"
 STATE_ROOT="${NABLA_RESTORE_STATE_ROOT:-/mnt/cpool/var/nabla/restore}"
@@ -27,6 +28,7 @@ LOG_TAIL="${NABLA_APP_DIAGNOSTIC_LOG_TAIL:-80}"
 usage() {
   cat <<'EOF'
 usage:
+  sudo bash scripts/truenas/restore-app-set.sh --check --profile devsecops
   sudo bash scripts/truenas/restore-app-set.sh --check --apps-file <path> [--name <label>]
   sudo bash scripts/truenas/restore-app-set.sh --apply --apps-file <path> [--name <label>] [--include-optional]
 
@@ -64,6 +66,11 @@ while (($#)); do
       APPS_FILE="${2:-}"
       shift 2
       ;;
+    --profile)
+      [[ -n "${2:-}" ]] || fail "--profile needs a name"
+      PROFILE_PREVIEW="$2"
+      shift 2
+      ;;
     --name)
       NAME="${2:-restore}"
       shift 2
@@ -77,6 +84,22 @@ while (($#)); do
       ;;
   esac
 done
+
+if [[ -n "${PROFILE_PREVIEW}" ]]; then
+  [[ "${MODE}" == --check && -z "${APPS_FILE}" && "${INCLUDE_OPTIONAL}" == false ]] ||
+    fail "--profile is preview-only and cannot be combined with --apps-file or --include-optional"
+  require_root "run as root on TrueNAS"
+  require_commands midclt python3
+  preview_dir="$(mktemp -d)"
+  trap 'rm -rf "${preview_dir}"' EXIT
+  midclt call app.query >"${preview_dir}/apps.json"
+  python3 "${PLANNER}" --apps "${preview_dir}/apps.json" --states __NONE__ \
+    --profile "${PROFILE_PREVIEW}" \
+    --profiles-file "${REPO_ROOT}/config/truenas/operational-profiles.json" \
+    --services "${REPO_ROOT}/catalog/generated/operator-inventory.json" \
+    --topology "${REPO_ROOT}/catalog/generated/operator-inventory.json" --pretty
+  exit 0
+fi
 
 require_root "run as root on TrueNAS"
 require_commands midclt jq docker python3 timeout sed awk sort grep date install
