@@ -103,6 +103,9 @@ services:
     env_file:
       - path: /mnt/cpool/secrets/runtime/openwebui/.env.secrets
         required: true
+      # Optional second scoped connection; absent preserves production settings.
+      - path: /mnt/cpool/secrets/runtime/openwebui/.env.private-models
+        required: false
     environment:
       - TZ=Europe/Paris
       - DEFAULT_LOCALE=en-US
