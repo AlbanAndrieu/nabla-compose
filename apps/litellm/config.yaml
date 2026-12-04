@@ -31,6 +31,7 @@ model_list:
       supports_function_calling: true
       input_cost_per_token: 0
       output_cost_per_token: 0
+      access_groups: [chat]
 
   # Same GPU instance with the reasoning trace (about 3x slower): think does not reload the model.
   - model_name: qwen-think
@@ -168,6 +169,11 @@ model_list:
       mode: chat
       supports_function_calling: true
 
+  # Profiles (owner, 04/12/2026): a virtual key gets the access group "chat" or "code"
+  # instead of a model list (provision-openclaw-litellm-keys.py, config/litellm/app-keys.json).
+  # - chat (Open WebUI, OpenClaw chat and crons): gpt-4.1, then gpt-4.1-mini (Azure, through
+  #   the Workstation), then the local qwen on the Workstation GPU;
+  # - code (devbox, IDE tools): gpt-5.3-codex on NABLA_FREE, NABLA_PLUS, Claude, then gpt-4.1.
   # OpenClaw Gateway parity: same public names as the Workstation proxy
   # (litellm-main/gpt-4.1, litellm-cron/gpt-4.1-mini); the Workstation keeps
   # the provider deployments, TrueNAS only relays.
@@ -180,6 +186,7 @@ model_list:
     model_info:
       mode: chat
       supports_function_calling: true
+      access_groups: [chat, code]
 
   - model_name: gpt-4.1-mini
     litellm_params:
@@ -190,6 +197,7 @@ model_list:
     model_info:
       mode: chat
       supports_function_calling: true
+      access_groups: [chat]
 
   # Coding models for the OpenClaw devbox (owner, 04/12/2026), without the Workstation:
   # gpt-5.3-codex on NABLA_FREE, then NABLA_PLUS, then Claude, then the gpt-4.1 relay
@@ -205,6 +213,7 @@ model_list:
       request_timeout: 180
     model_info:
       supports_function_calling: true
+      access_groups: [code]
 
   - model_name: gpt-5.3-codex-plus
     litellm_params:
@@ -214,15 +223,19 @@ model_list:
       request_timeout: 180
     model_info:
       supports_function_calling: true
+      access_groups: [code]
 
+  # api_base pinned: the runtime ANTHROPIC_BASE_URL points back to this proxy.
   - model_name: claude-sonnet-5-5
     litellm_params:
       model: anthropic/claude-sonnet-5-5
+      api_base: https://api.anthropic.com
       api_key: os.environ/ANTHROPIC_API_KEY
       request_timeout: 180
     model_info:
       mode: chat
       supports_function_calling: true
+      access_groups: [code]
 
   # Future proxy path for consumers that should traverse TrueNAS LiteLLM first.
   - model_name: workstation-qwen
@@ -351,6 +364,8 @@ litellm_settings:
     - { "text-embedding-3-large": [] }
     - { "text-embedding-ada-002": [] }
     - { "workstation-qwen": [] }
+    # chat profile: Azure gpt-4.1, Azure gpt-4.1-mini, then the local qwen.
+    - { "gpt-4.1": ["gpt-4.1-mini", "qwen"] }
     - { "gpt-4.1-mini": ["qwen"] }
     # Keys calling these groups need the next ones in their scope (enforce_fallback_model_access).
     - {

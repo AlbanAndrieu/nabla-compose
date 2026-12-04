@@ -23,15 +23,13 @@ RUNTIME_ENV = Path("/mnt/cpool/secrets/runtime/litellm/.env.secrets")
 KEYS = (
     # main/cron: 2 USD per 7 days (owner, 25/11/2026). The former lifetime cap was
     # hit on 24/11 and blocked the heartbeat and the digest until a manual reset.
-    ("LITELLM_OPENCLAW_MAIN_API_KEY", "openclaw-main",
-     ["workstation-qwen", "qwen", "gpt-4.1", "gpt-4.1-mini"], 2, "7d"),
-    ("LITELLM_OPENCLAW_CRON_API_KEY", "openclaw-cron", ["workstation-qwen", "gpt-4.1-mini"], 2, "7d"),
+    # Models are LiteLLM profiles (access groups of apps/litellm/config.yaml, owner 04/12/2026):
+    # chat = gpt-4.1, gpt-4.1-mini, local qwen; code = coding models, then gpt-4.1.
+    ("LITELLM_OPENCLAW_MAIN_API_KEY", "openclaw-main", ["chat"], 2, "7d"),
+    ("LITELLM_OPENCLAW_CRON_API_KEY", "openclaw-cron", ["chat"], 2, "7d"),
     # Agent `coder` (nabla-openclaw docs/coder-agent.md): 90 USD per 7 days (owner,
     # 27/11/2026) for 80 hourly roadmap passes a day at ~0.15 USD each (measured on 27/11).
-    # Coding models on the Nabla OpenAI keys, then Claude (owner, 04/12/2026); gpt-4.1
-    # stays as their last fallback (apps/litellm/config.yaml).
-    ("LITELLM_OPENCLAW_CODER_API_KEY", "openclaw-coder",
-     ["gpt-4.1", "gpt-5.3-codex", "gpt-5.3-codex-plus", "claude-sonnet-5-5"], 90, "7d"),
+    ("LITELLM_OPENCLAW_CODER_API_KEY", "openclaw-coder", ["code"], 90, "7d"),
 )
 
 
@@ -293,7 +291,8 @@ def main(argv=None):
     if args.status:
         liveliness_http, _ = request("/health/liveliness", master)
         print("litellm_liveliness_http=" + str(liveliness_http or "unavailable"))
-    models_code, models = request("/v1/models", master)
+    # Access group names (the profiles granted to keys) are listed only on request.
+    models_code, models = request("/v1/models?include_model_access_groups=true", master)
     keys_code, existing = request("/key/list", master)
     print("models_inventory_http=" + str(models_code or "unavailable"))
     print("key_inventory_http=" + str(keys_code or "unavailable"))
