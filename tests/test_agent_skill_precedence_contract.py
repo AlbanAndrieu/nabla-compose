@@ -46,13 +46,13 @@ class SkillPrecedenceContractTest(unittest.TestCase):
             fixture(root)
             path = root / "docs/roadmap.md"
             path.write_text(path.read_text().replace(
-                "## Ordre opérateur et prochaine preuve",
+                "## Priorités exécutables — au 2 décembre",
                 "## Backlog alternatif",
             ))
             issues = MODULE.audit(root)
             self.assertTrue(any(
                 "docs/roadmap.md" in issue
-                and "## Ordre opérateur et prochaine preuve" in issue
+                and "## Priorités exécutables — au 2 décembre" in issue
                 for issue in issues
             ))
 

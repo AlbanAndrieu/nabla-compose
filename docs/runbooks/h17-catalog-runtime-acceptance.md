@@ -79,3 +79,36 @@ Un `CONTRACT_PASS` signifie uniquement **parité des reçus**. Avant de déclare
 l'authentification SERVICE et OWNER, le refus anonyme, le test de profil
 `on_demand` et le rollback. Une sortie `CONTRACT_FAIL` (exit 2) ou un
 endpoint refusé vaut `NOT_VERIFIED`, **jamais** `DOWN`.
+
+## 6. Feuille de réception opérateur (gates indépendants)
+
+Remplir une fiche **privée et datée** pour un seul jeu de déploiements. Ne pas
+mélanger des preuves prises avant/après un redéploiement : dans ce cas, refaire
+les quatre captures et rejouer le validateur. Ne stocker ni jeton ni charge utile
+OWNER dans Git, une issue publique ou un artifact Actions.
+
+| Gate | Preuve minimale | Verdict si preuve absente |
+| --- | --- | --- |
+| Provenance | UTC, vantage, SHA déployé Compose, image/digest Sample, déploiement Site | `NOT_VERIFIED` |
+| Parité V2 | `CONTRACT_PASS` sur les quatre reçus du même déploiement, révisions et refs égales | `NOT_VERIFIED` |
+| Sentry | `sentry-edge` lié uniquement à `sentry/nginx`, aucun conflit | `NOT_VERIFIED` |
+| Accès | OWNER/SERVICE autorisé et test anonyme refusé sur les routes privées | `NOT_VERIFIED` |
+| États non exécutés | Profil `on_demand` reconnu sans traduction en `DOWN` | `NOT_VERIFIED` |
+| Retrait V1 | Inventaire des lecteurs, sauvegarde des exports, rollback testé | `BLOCKED` pour suppression V1 |
+
+**Règle de décision :** `CONTRACT_PASS` ne couvre que la parité des reçus.
+La recette H17 est `ACCEPTED` uniquement si **toutes** les gates sont étayées
+par des preuves récentes et conservées dans un espace privé contrôlé.
+Une indisponibilité de la vantage ou un refus d'accès ne constitue pas un
+incident applicatif. Une divergence d'identité confirmée est un échec de
+**parité** à investiguer, sans inférer automatiquement l'état de santé du service.
+
+**Rollback :** conserver les exports V1 et leur chemin de restauration
+jusqu'à ce qu'un essai documenté démontre que les lecteurs V2 fonctionnent
+sans eux. En cas de divergence après cutover, rétablir les lectures anciennes
+selon la procédure approuvée ; ne pas régénérer les données à partir d'une
+révision Git non déployée et ne pas changer de secrets dans ce diagnostic.
+
+Après la recette, renseigner la ligne **H17** de
+[`roadmap-portfolio.md`](../roadmap-portfolio.md) avec le verdict, la date
+et la référence privée de preuve **sans recopier les données sensibles**.

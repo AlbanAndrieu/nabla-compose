@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:8e8ece3668abe72a7dd703cfa198737e1165334b3d8f3efe1d671d085fe930a8",
+  "catalogRevision": "sha256:a53406ca9e27225e9c5da0d2c594932f5b44951a5b28e8cf22e2532ea916973a",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -10004,6 +10004,50 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/flexom",
+      "kind": "Resource",
+      "metadata": {
+        "description": "Existing operator-confirmed home automation gateway; model, exposed devices and Overkiz access pending verification.",
+        "labels": {
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "flexom",
+        "tags": [
+          "iot"
+        ],
+        "title": "Flexom gateway"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "iot-gateway"
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/freebox",
+      "kind": "Resource",
+      "metadata": {
+        "description": "Upstream edge and secondary DNS documented in DNS ingress ownership; exact model and NetBox identity pending.",
+        "labels": {
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "freebox",
+        "tags": [
+          "network"
+        ],
+        "title": "Freebox"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "firewall-router"
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "resource:default/gpu-openai-compatible-inference",
       "kind": "Resource",
       "metadata": {
@@ -10675,6 +10719,28 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/r7000",
+      "kind": "Resource",
+      "metadata": {
+        "description": "Primary LAN DHCP and DNS relay documented in DNS ingress ownership after pfSense removal; NetBox identity pending.",
+        "labels": {
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "r7000",
+        "tags": [
+          "network"
+        ],
+        "title": "Netgear R7000"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "firewall-router"
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "resource:default/redis",
       "kind": "Resource",
       "metadata": {
@@ -10763,6 +10829,28 @@
           "provider": "truenas-app",
           "source": "apps/sentry-clickhouse/compose.yml#services/sentry-clickhouse"
         }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/sonoff-zigbee",
+      "kind": "Resource",
+      "metadata": {
+        "description": "Zigbee 3.0 Dongle Plus V2 recorded with ZHA on 22 November 2026; HAOS USB assignment pending.",
+        "labels": {
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "sonoff-zigbee",
+        "tags": [
+          "iot"
+        ],
+        "title": "Sonoff Zigbee dongle"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "radio-coordinator"
       }
     },
     {

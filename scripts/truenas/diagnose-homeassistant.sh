@@ -61,7 +61,7 @@ if command -v midclt >/dev/null 2>&1; then
   2) diag_fail 'Native and Custom Apps both RUNNING: LAN port 30103 conflict and split state' ;;
   *)
     if [[ "${running_apps[0]}" == "${HA_NATIVE_APP_ID}" ]]; then
-      diag_info 'The native App still owns the runtime: see migrate-homeassistant-to-compose.sh --check'
+      diag_info 'Legacy App still owns the runtime: see deploy-homeassistant-os.py --check for HAOS'
     else
       diag_ok "Runtime owned by the repository Custom App ${HA_APP_ID}"
     fi

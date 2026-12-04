@@ -48,6 +48,11 @@ case "${MODE}" in
 esac
 
 require_root "run as root on TrueNAS"
+if [[ "${MODE}" == --apply ]]; then
+  # shellcheck source=operational-profile-guard.sh
+  source "${SCRIPT_DIR}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused resume"
+fi
 require_commands midclt jq docker timeout sed tr stat date
 [[ -x "${HEALTH_GATE}" || -f "${HEALTH_GATE}" ]] || fail "app health gate not found: ${HEALTH_GATE}"
 [[ -f "${OPENSEARCH_PERMISSIONS}" ]] || fail "OpenSearch permissions helper not found: ${OPENSEARCH_PERMISSIONS}"

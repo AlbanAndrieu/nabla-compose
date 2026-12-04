@@ -1,0 +1,61 @@
+{
+  "schemaVersion": 1,
+  "profiles": {
+    "core": {
+      "rootEntityRefs": [
+        "resource:default/pihole",
+        "component:default/gatus",
+        "component:default/prometheus"
+      ],
+      "notes": "Candidate ordinary baseline; not an isolation allowlist."
+    },
+    "devsecops": {
+      "rootEntityRefs": [
+        "component:default/fastapi-sample",
+        "component:default/sentry",
+        "component:default/nexus",
+        "component:default/grafana"
+      ],
+      "notes": "Sentry and shared data dependencies via graph; security scanners optional later."
+    },
+    "private-ai": {
+      "rootEntityRefs": [
+        "component:default/openwebui",
+        "component:default/openrag-backend",
+        "component:default/langfuse-web",
+        "component:default/litellm"
+      ],
+      "notes": "Private data and external inference policy require separate acceptance."
+    },
+    "smart-home-security": {
+      "rootEntityRefs": [
+        "component:default/homeassistant",
+        "component:default/crowdsec",
+        "component:default/suricata",
+        "component:default/wazuh-manager"
+      ],
+      "notes": "HAOS and alarm continuity outside this App planner; native HA mapping must be verified."
+    },
+    "media": {
+      "rootEntityRefs": [
+        "component:default/jellyfin",
+        "component:default/lidarr"
+      ],
+      "notes": "Candidate planned workloads; disabled/planned or absent apps block the preview; ARR inventory incomplete."
+    },
+    "maintenance": {
+      "rootEntityRefs": ["component:default/clamav"],
+      "notes": "Backups, scrub and host jobs are outside App waves."
+    },
+    "eco-night": {
+      "rootEntityRefs": ["resource:default/pihole", "component:default/gatus"],
+      "notes": "Night-window cron is separate; no implicit job activation."
+    },
+    "deception": {
+      "rootEntityRefs": [],
+      "exclusive": true,
+      "blocked": true,
+      "notes": "TP-06/TP-07 not accepted; never an executable App profile."
+    }
+  }
+}

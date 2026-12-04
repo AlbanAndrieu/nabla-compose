@@ -65,6 +65,7 @@ trap 'rm -rf "${STAGE}"' EXIT
 
 FILES=(
   catalog/generated/operator-inventory.json
+  config/truenas/operational-profiles.json
   scripts/lib/common.sh
   scripts/lib/diagnostic-ui.sh
   scripts/lib/diagnostic.sh
@@ -73,6 +74,8 @@ FILES=(
   scripts/lib/truenas.sh
   scripts/run-diagnostic.sh
   scripts/truenas/plan-app-lifecycle-order.py
+  scripts/truenas/operational_profile_state.py
+  scripts/truenas/operational-profile-guard.sh
   scripts/truenas/reconcile-talos-vm-policy.sh
   scripts/truenas/migrate-docker-address-pool.sh
   scripts/truenas/check-docker-address-pool.py

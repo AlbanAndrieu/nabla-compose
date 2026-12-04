@@ -63,12 +63,32 @@ build/cleanup cycle when only validation is intended.
   single-App deployers (`deploy-joplin.sh`, `deploy-scanopy.sh`): canonical
   checkout gate, Compose validation, `<app>_mutations=0` preflight report and
   middleware reconciliation gated by `NABLA_RUNTIME_CHANGE_APPROVED=yes`.
+- `scripts/truenas/deploy-homeassistant-os.py` is the H19 fresh HAOS VM
+  deployer: workstation signed image, TrueNAS `--check`/`--apply`, optional
+  USB selection and `--park`; no legacy data import. See
+  [HAOS runbook](../docs/runbooks/homeassistant-os-fresh-install.md).
 - `scripts/truenas/diagnose-homeassistant.sh`, `diagnose-homeassistant-usb.sh`
   and `diagnose-homeassistant-overkiz.sh --host <ip>` are read-only Home
   Assistant checks (runtime owner, integrations, HACS, USB dongle hand-off,
   Overkiz io gateway local API). `scripts/lib/homeassistant.sh` owns container
   resolution and the optional API token (`HA_TOKEN`, root:root 600, sent only
   through `secrets_curl_headers`).
+- Flexom first: `diagnose-homeassistant-overkiz.sh --discover` lists LAN
+  candidates only; `--host <private-ipv4>` tests the selected gateway
+  anonymously, `--inventory` explicitly requests authenticated GET with
+  operator-verified TLS. A candidate is not a proven local API.
+- `scripts/homeassistant/check-haos-configuration.sh` runs only inside
+  the official HAOS Terminal app; checks OS/Supervisor/Core, optional
+  Core validation and integration registration without device identifiers.
+  See [HAOS runbook](../docs/runbooks/homeassistant-os-fresh-install.md).
+- `scripts/homeassistant/export-haos-iot-inventory.sh` projects HAOS device
+  registry candidates privately for NetBox: default check, explicit new 0600
+  JSON export, no automatic registration or radio control. See
+  [inventory runbook](../docs/runbooks/iot-network-inventory.md).
+- `scripts/quality/audit-catalog-placement.py` traverses existing V2
+  hostedBy relationships using explicitly reviewed terminal node/Resource
+  bindings and the revision-matched identity-map. Declaration only; no
+  new schema, no runtime observations. See [physical inventory](../docs/runbooks/catalog-v2-physical-inventory.md).
 - `scripts/truenas/rollout-pending-apps.sh [--plan|--check|--apply] [app]`
   is the single operator entry point for the Apps declared but not deployed
   yet: `--plan` prints the ordered steps without root, `--check` runs every

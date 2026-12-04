@@ -89,6 +89,11 @@ case "${MODE}" in
 esac
 
 require_root "run as root on TrueNAS"
+if [[ "${MODE}" != --status ]]; then
+  # shellcheck source=operational-profile-guard.sh
+  source "${SCRIPT_DIR}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused recovery mutation"
+fi
 require_commands midclt jq docker python3 timeout getent awk tr sort grep install date systemctl
 for value in POST_BOOT_DOCKER_WAIT VM_WAIT TALOS_API_WAIT K8S_WAIT POLL_SECONDS; do
   current="${!value}"

@@ -29,6 +29,11 @@ esac
   exit 2
 }
 
+guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=operational-profile-guard.sh
+source "${guard_dir}/operational-profile-guard.sh" || exit 2
+nabla_profile_guard_legacy_mutation "${guard_dir}" || exit 2
+
 exec 9>"${LOCK}"
 flock -n 9 || {
   echo "❌ another job holds ${LOCK}" >&2
