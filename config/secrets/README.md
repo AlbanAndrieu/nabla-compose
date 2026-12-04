@@ -109,6 +109,11 @@ python scripts/secrets/render_from_bitwarden.py --check
 
 ## Configure and unlock Bitwarden CLI
 
+Agents never unlock the vault: they reuse the owner's session through
+`bw-session run <command>` (dotfiles `~/bin/bw-session`, home skill
+`vaultwarden-session`). The owner stores it once with `bw-session save`, or
+automatically through `bw-unlock` / `bw-unlocked`.
+
 On TrueNAS, install the pinned official native CLI in the operator account.
 This does not modify the appliance OS and does not require Node/npm:
 

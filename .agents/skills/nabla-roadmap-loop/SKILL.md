@@ -48,6 +48,14 @@ check the result, report it.
 - Ask only about the "Still never" list, a paid plan, or a credential that only
   the owner can create. Park it in the state runbook and keep going.
 
+## Vaultwarden session (owner decision 04/12/2026)
+
+Secret steps follow the home skill `vaultwarden-session`
+(`~/.agents/skills/vaultwarden-session/SKILL.md`): run them as
+`bw-session run .venv/bin/python scripts/secrets/<script>.py ...`, never unlock
+the vault yourself, and when `bw-session check` fails ask the owner once to run
+`bw-session save`, then park the step and keep going.
+
 ## One PR per repository
 
 Fold all work into the open PR of each repository: the PR of the checkout's
@@ -78,6 +86,19 @@ For each item:
    with the SHA.
 4. If it is blocked by a credential, hardware or an owner decision, add the
    question to `docs/runbooks/<date>-roadmap-pass-blockers.md` and move on.
+
+End every pass by updating the submodules (owner decision 04/12/2026), after
+all the pass's tests and runtime checks, as the last commit before the gate:
+
+1. For each `.gitmodules` entry, read the head of its default branch with
+   `git ls-remote <url> HEAD`; no clone is needed (litellm and sentry are large).
+2. Pin it with `git update-index --cacheinfo 160000,<sha>,<path>` and commit
+   `chore(submodules): pin to default-branch heads` on the PR branch.
+3. Run the pre-push gate on that exact HEAD, then push with the rest of the pass.
+
+A gitlink left behind blocks the hourly TrueNAS fast-forward:
+`update-fastapi-sample.sh` moves `apps/fastapi-sample` in the deployment
+checkout, and the cron refuses a checkout with tracked changes (02/12–04/12).
 
 Ask the parked questions only after five full passes, once, in plain text.
 

@@ -18,6 +18,9 @@ services:
       name: Code Server
       kind: development-environment
       category: development
+      # Owner decision 04/12/2026: stopped to save NAS resources; data kept.
+      # Rollback: app.start code (APT installs at boot take ~35 min under IO load).
+      status: disabled
       presentationRole: service
       criticality: medium
       description: Browser-based development environment for homelab repositories.

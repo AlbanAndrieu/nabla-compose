@@ -585,7 +585,8 @@
         "containerService": "code-server",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/code/compose.yml"
+      "sourcePath": "apps/code/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -1970,7 +1971,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/mongo/compose.yml"
+      "sourcePath": "apps/mongo/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "automation",
@@ -3817,7 +3819,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:8c413ea830ab01d32af4c78d772379641ccc0094fd1b7bea37b67301d3eb172d",
+  "operatorRevision": "sha256:e9a8318f74da8ff449ac2c586c308601bcbc492a08bab28adf0b5b14ad70a4a5",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -5485,6 +5487,16 @@
       "type": "hostedBy"
     },
     {
+      "description": "LiteLLM routes local chat/embedding requests to the workstation GPU Ollama (172.17.0.57:11434); the TrueNAS ollama App is disabled after the resource offload (#487).",
+      "evidence": [
+        "apps/litellm/config.yaml:api_base"
+      ],
+      "source": "litellm",
+      "strength": "required",
+      "target": "gpu-openai-compatible-inference",
+      "type": "routesTo"
+    },
+    {
       "description": "The LiteLLM MCP gateway serves the read-only tools of the Homarr MCP endpoint.",
       "evidence": [
         "scripts/litellm/mcp-gateway.sh:homarr"
@@ -5553,16 +5565,6 @@
       "source": "litellm",
       "strength": "optional",
       "target": "mcp-sentry",
-      "type": "routesTo"
-    },
-    {
-      "description": "LiteLLM routes local model and embedding requests to Ollama runtimes.",
-      "evidence": [
-        "apps/litellm/config.yaml:model_list"
-      ],
-      "source": "litellm",
-      "strength": "required",
-      "target": "ollama",
       "type": "routesTo"
     },
     {
@@ -8075,7 +8077,8 @@
         "containerService": "code-server",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/code/compose.yml"
+      "sourcePath": "apps/code/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -9325,7 +9328,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/mongo/compose.yml"
+      "sourcePath": "apps/mongo/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "automation",

@@ -134,6 +134,10 @@ services:
       HOMELAB_PROMETHEUS_TIMEOUT_SECONDS: "${HOMELAB_PROMETHEUS_TIMEOUT_SECONDS:-1.5}"
       # Becomes fail-closed with fastapi-sample#274; no privileged Nabla routes exist yet.
       MCP_OPS_REQUIRE_KEY: "true"
+      # AISEC-01 (fastapi-sample#486): bounded model-security route, homelab only.
+      # Answers 503 until both MODEL_SECURITY_EVAL_* secrets are materialized by
+      # scripts/secrets/provision-model-security-eval.py. Semantic cases stay off.
+      MODEL_SECURITY_EVAL_ENABLED: "true"
       # home.albandrieu.com is pinned below to pfSense LAN 172.17.0.1.
       # Keep both dedicated identities on verified TLS; explicit compose values
       # override any stale per-identity false values in the runtime env files.

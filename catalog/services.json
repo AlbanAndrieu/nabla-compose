@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:8c413ea830ab01d32af4c78d772379641ccc0094fd1b7bea37b67301d3eb172d",
+  "catalogRevision": "sha256:e9a8318f74da8ff449ac2c586c308601bcbc492a08bab28adf0b5b14ad70a4a5",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -406,6 +406,7 @@
       "description": "Browser-based development environment for homelab repositories.",
       "presentationRole": "service",
       "criticality": "medium",
+      "status": "disabled",
       "monitoring": {
         "type": "http",
         "target": "http://172.17.0.24:8443/healthz"
@@ -1652,6 +1653,7 @@
       "category": "data",
       "sourcePath": "apps/mongo/compose.yml",
       "composeService": "mongo",
+      "status": "disabled",
       "lifecycle": {
         "phase": "primary-data",
         "priority": 20

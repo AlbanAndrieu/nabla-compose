@@ -29,12 +29,11 @@
     },
     "smart-home-security": {
       "rootEntityRefs": [
-        "component:default/homeassistant",
         "component:default/crowdsec",
         "component:default/suricata",
         "component:default/wazuh-manager"
       ],
-      "notes": "HAOS and alarm continuity outside this App planner; native HA mapping must be verified."
+      "notes": "Home Assistant moved to the HAOS VM (H19, Compose App disabled); the VM and alarm continuity are outside this App planner. Zigbee/EnOcean/Overkiz/Hue handled by the VM, not here."
     },
     "media": {
       "rootEntityRefs": [
