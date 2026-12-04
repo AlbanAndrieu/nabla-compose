@@ -14,6 +14,22 @@ if [[ ! "${name}" =~ ^[a-z0-9][a-z0-9-]*$ ]] || (($# == 0)); then
   exit 2
 fi
 
+# These canonical root jobs can touch private data and/or publish externally.
+# Deny before executing the command, opening logs or reading notification secrets.
+# Other cron names, non-root hourly sync and direct middleware jobs remain outside
+# this guard; the lab is not accepted until all installed actors are reconciled.
+case "${name}" in
+  fastapi-rss-publish | nabla-postgresbackup | nabla-postgresbackup-sentry-monthly | nabla-postgresbackup-sentry-yearly)
+    guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+    # shellcheck source=operational-profile-guard.sh
+    source "${guard_dir}/operational-profile-guard.sh" || exit 2
+    nabla_profile_guard_legacy_mutation "${guard_dir}" || {
+      echo "REFUSED: operational profile guard blocked scheduled job" >&2
+      exit 2
+    }
+    ;;
+esac
+
 MAIL_TO="${NABLA_CRON_MAIL_TO:-openclaw@albandrieu.com}"
 ENV_FILE="${NABLA_CRON_NOTIFY_ENV:-/mnt/cpool/secrets/runtime/cron-notify/.env.secrets}"
 LOG_DIR="${NABLA_CRON_LOG_DIR:-/mnt/cpool/var/nabla/ops-logs/cron}"

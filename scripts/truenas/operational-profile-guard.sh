@@ -6,8 +6,10 @@ nabla_profile_guard_legacy_mutation() {
   command -v flock >/dev/null && command -v python3 >/dev/null || return 2
   [[ "${EUID}" == 0 ]] || return 2
   [[ ! -L "${lock}" ]] || return 2
-  (umask 077; : >>"${lock}") || return 2
-  [[ -f "${lock}" && "$(stat -c '%u:%a' "${lock}")" == 0:600 ]] || return 2
+  if [[ ! -e "${lock}" ]]; then
+    (umask 077; set -o noclobber; : >"${lock}") 2>/dev/null || [[ -f "${lock}" ]] || return 2
+  fi
+  [[ ! -L "${lock}" && -f "${lock}" && "$(stat -c '%u:%g:%a:%h' "${lock}")" == 0:0:600:1 ]] || return 2
   exec {NABLA_PROFILE_LOCK_FD}<>"${lock}" || return 2
   flock -s -n "${NABLA_PROFILE_LOCK_FD}" || return 2
   python3 "${guard_dir}/operational_profile_state.py" guard || return 2

@@ -1,6 +1,6 @@
 # H04 — Deception Lab, honeytokens et contrôle d'exfiltration (04/12/2026)
 
-Statut : PLANNED / NOT_VERIFIED. Décision documentaire uniquement ; aucun déploiement, DNS, tunnel, scan externe ou activation de contre-exploitation. Backlog canonique : [H04](../roadmap-portfolio.md#backlog-arbitrable). H13/H05/H17 sont consommateurs de preuves, sans modifier l'ordre des gates.
+Statut : lab PLANNED / NOT_VERIFIED ; protection des profils PARTIAL. Décision documentaire uniquement ; aucun déploiement, DNS, tunnel, scan externe ou activation de contre-exploitation. Backlog canonique : [H04](../roadmap-portfolio.md#backlog-arbitrable). H13/H05/H17 sont consommateurs de preuves, sans modifier l'ordre des gates.
 
 ## Architecture et arbitrage
 
@@ -24,6 +24,31 @@ Squid : proxy explicite/ACL et destinations journalisées, pas DLP à lui seul ;
 Tests hors ligne avec fixtures bénignes : lecture sentinelle ; usage token contre récepteur local ; POST avec marqueur synthétique ; tentative DNS/HTTPS/IP direct/IPv6/UDP vers destination interdite ; appel outil MCP hors périmètre ; contrôle négatif sans marqueur ; arrêt d'urgence et restauration. Vérifier zéro paquet hors lab, pas d'accès NAS/LAN, alerte attribuée au run, faux positifs, latence, pertes de logs et CPU/RAM. Distinguer blocked/observed/attempted/simulated-delivery ; absence d'alerte != preuve d'innocuité. Aucun vrai transfert externe pour la recette.
 
 Exporter uniquement événements normalisés et expurgés (run_id, entityRef, catalogRevision, timestamp, artifact_sha256, sensor, action, verdict, technique_id). Pas de raw logs, secrets, IP visiteurs, contenu de fichiers, prompts ou échantillons dans Git/public. Export par collecteur indépendant après arrêt/validation, pas de route depuis le guest vers les SI. Prometheus/Grafana/Gatus, Apprise/Slack agrégé, FastAPI OWNER/CTEM et Backstage V2 ; OpenCTI uniquement indicateurs qualifiés, pas de création automatique de finding DefectDojo. CrowdSec simulation d'abord ; aucun ban sur simple GET ou score agentique.
+
+
+## Matrice de réception sécurité — 04/12
+
+Décision de sortie de revue : **BLOCKED**, même pour une VM bénigne sur TrueNAS. L'état arrêté d'une App et le verrou logiciel ne constituent pas une séparation de confiance. Pour les échantillons réellement malveillants, seule l'étude d'un hôte physiquement dédié est poursuivie (TP-09/HP-12) ; aucun malware inconnu, hack-back ou réseau public dans ce pilote. Revue source sur master `0eff7787` et garde incrémentale : [TP-03](../runbooks/truenas-operational-profiles.md#troisième-incrément--réconciliation-et-garde-deception-0412).
+
+| Garantie cumulative | Preuves exigées (privées, sur version réellement installée) | État |
+| --- | --- | --- |
+| Sélection fermée (TP-02/03) | DECEPTION exclusif et refusé par planner, pas de chemin apply ; état manquant après enrôlement, invalide ou verrou exclusif tenu => refus. 14 tests de contrats ciblés (dont ces cas et cron) | TESTED offline, runtime NOT_RUN |
+| Aucun redémarrage parasite (TP-03/07) | Inventaire acteur par acteur : jobs middleware, timers/cron OS, Doco-CD, cron horaire non-root (sync/convergence/reload), jobs de sauvegarde/réplication et alertes, deploy/recovery directs, HAOS/Talos VM autostart, Docker restart policies, secrets installer et accès API/SSH. Comparer commandes installées, empreintes et bundle ; fermer voies directes et préserver vrai kill switch hors bande. L'ARM doit rester disponible ; DISARM (`kill-switch.py`) peut réactiver Apps et supprimer la table nftables, à encadrer séparément avant activation. Un acteur non classé bloque | PARTIAL — codes guards, inventaire et recette NOT_RUN |
+| Persistance / défaillance (TP-03/07) | Identité et montage réel du pool, marqueur indépendant persistant à travers reboot et rollback de boot environment, writer atomique sous verrou exclusif, absence de fail-open si état/pool perdu. Interruption à chaque étape, reboot pendant TRANSITION/FAILED_SAFE ; aucune réactivation automatique | PARTIAL — deny latch et contention TESTED offline, writer et recette NOT_RUN |
+| Données/identités (TP-06) | Cartographie dataset/zvol, snapshots/clones, réplications, sauvegardes, fichiers .env, copies de clés, ACL/exports SMB/NFS/iSCSI, credentials de boot et caches de production. Vérifier racines chiffrées et clés indépendantes, données privées inaccessibles au guest, pas de montage, périphérique/passthrough, token, socket, agent ou identité de production ; restaurer depuis copie de confiance hors lab. Ne pas verrouiller de dataset de production à l'aveugle | NOT_RUN |
+| Réseau (HP-02/HP-10) | Segments dédiés, politique hyperviseur indépendante deny-all IPv4/IPv6 ; aucun NAT/forward/bridge LAN, accès host/management, DNS production ou proxy avec upstream. Tests négatifs synthétiques sur cibles factices locales, preuve capteur indépendant de zéro paquet hors lab. Contrôler après reboot et changements VM/firewall ; aucun envoi réel extérieur | NOT_RUN |
+| Continuité et ressources (TP-01/04/07) | Inventaire V2 + app.query + VM + jobs + shares frais, arrêt/démarrage exact et budget mesuré ; DNS, stockage, HAOS, radio et alarme hors frontière lab, gestion hors bande, rollback répété en fixture. Aucun arrêt de fonction critique ni App inconnue par défaut | NOT_RUN |
+| Observabilité / export (HP-03/06/07/10) | Honeytokens et données uniquement synthétiques, capteur indépendant et kill switch, refus d'export brut, schéma/quotas/attribution, aucune route guest vers SI/Cloud, accès OWNER uniquement ; réception après arrêt et contrôle négatif sans marqueur | NOT_RUN |
+| Sortie / incident (TP-07) | Arrêt indépendant et preuve d'absence de processus/flux résiduels ; recyclage des VM lab, vérification intégrité depuis environnement de confiance, restauration vérifiée et déverrouillage manuel. En cas d'incertitude conserver FAILED_SAFE ; pas de réveil global | NOT_RUN |
+
+### Recette avant demande d'activation
+
+1. Sur workstation autorisée, inventorier en lecture seule et selon [mode d'exécution](../agent-execution-modes.md) : observer Sample privé puis `app.query`, `vm.query`, `cronjob.query`, inventaire datasets/exports/auto-start et politique réseau hors bande. Produire uniquement métadonnées et états expurgés ; ne jamais exporter configurations brutes pouvant contenir des credentials.
+2. Relier les preuves à la révision catalogue/opérateur, au SHA effectivement déployé, à la version TrueNAS/hyperviseur, à l'horodatage UTC, à un run unique, à une provenance indépendante du guest et au plan de transition/rollback approuvé. Vérifier fraîcheur, refus et couverture exhaustive ; une absence ou un résultat ambigu est NOT_VERIFIED, non PASS.
+3. Avant de créer le marqueur ou d'activer des profils gérés, mettre en service un chemin de transition et de récupération versionné, tester l'état perdu et les boot environments, les verrous, les restaurations et la continuité dans un environnement jetable. Ne pas désactiver le kill switch de sécurité existant ni convertir son chemin privilégié en dérogation de démarrage.
+4. Recette réseau et DLP uniquement avec fixtures bénignes, hors SI et sans destinations tierces. Pas de scans, de trafic ou d'exécution non fiable depuis le NAS. Toute preuve manquante ou dérive interdit l'activation ; approbation opérateur séparée sur le périmètre et la version exacts.
+
+Les statuts `CODED`/`TESTED` ne sont pas des attestations d'isolation. La PR n'installe aucun composant, ne lance aucune VM et ne modifie aucun firewall, accès, secret ou dataset.
 
 ## Sous-roadmap H04 (priorités locales, non changement de l'ordre global)
 
