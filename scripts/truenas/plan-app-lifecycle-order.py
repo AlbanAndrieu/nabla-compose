@@ -358,19 +358,26 @@ def profile_preview(
     if policy.get("schemaVersion") != 1:
         raise ValueError("unsupported operational profile policy version")
     profiles = policy.get("profiles")
-    if not isinstance(profiles, dict) or name not in profiles:
+    names = [item.strip() for item in name.split(",")]
+    if not isinstance(profiles, dict) or any(item not in profiles for item in names):
         raise ValueError(f"unknown operational profile: {name}")
-    profile = profiles[name]
-    if name == "deception" or profile.get("exclusive") or profile.get("blocked"):
-        raise ValueError("exclusive/blocked profile requires independent security gates")
-    roots = profile.get("rootEntityRefs")
-    if (
-        not isinstance(roots, list)
-        or not roots
-        or any(not isinstance(ref, str) or not ref for ref in roots)
-        or len(roots) != len(set(roots))
-    ):
-        raise ValueError("profile requires unique, nonempty rootEntityRefs")
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate operational profile selection")
+    root_set: set[str] = set()
+    for item in names:
+        profile = profiles[item]
+        if item == "deception" or profile.get("exclusive") or profile.get("blocked"):
+            raise ValueError("exclusive/blocked profile requires independent security gates")
+        profile_roots = profile.get("rootEntityRefs")
+        if (
+            not isinstance(profile_roots, list)
+            or not profile_roots
+            or any(not isinstance(ref, str) or not ref for ref in profile_roots)
+            or len(profile_roots) != len(set(profile_roots))
+        ):
+            raise ValueError("profile requires unique, nonempty rootEntityRefs")
+        root_set.update(profile_roots)
+    roots = sorted(root_set)
     for field in ("catalogRevision", "operatorRevision"):
         if not services.get(field) or services[field] != topology.get(field):
             raise ValueError(f"profile requires revision-matched V2 inventory: {field}")
@@ -435,6 +442,7 @@ def profile_preview(
     return selected, {
         "mode": "read-only-preview",
         "profile": name,
+        "profiles": sorted(names),
         "catalogRevision": services["catalogRevision"],
         "operatorRevision": services["operatorRevision"],
         "profileRevision": "sha256:" + policy_digest,
@@ -465,7 +473,7 @@ def main() -> int:
     )
     parser.add_argument("--services", type=Path, default=DEFAULT_SERVICES)
     parser.add_argument("--topology", type=Path, default=DEFAULT_TOPOLOGY)
-    parser.add_argument("--profile", help="read-only candidate profile preview; never apply")
+    parser.add_argument("--profile", help="read-only candidate profile preview (comma-separated names); never apply")
     parser.add_argument("--profiles-file", type=Path, default=ROOT / "config/truenas/operational-profiles.json")
     parser.add_argument("--pretty", action="store_true")
     args = parser.parse_args()
