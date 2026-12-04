@@ -185,6 +185,11 @@ def main() -> int:
     parser.add_argument("--receipt", action="append", type=Path, default=[], help="fresh private v1 service-resource receipt; repeat for distinct hosts")
     args = parser.parse_args()
     hosts = {}
+    # Initialize the optional receipt projections unconditionally. A declaration-only
+    # audit must not rely on values assigned exclusively inside a receipt branch.
+    observed: dict[str, set[str]] = {}
+    declared: dict[str, set[str]] = {}
+    coverage: dict[str, bool] = {}
     try:
         for host in args.host:
             node, sep, ref = host.partition("=")

@@ -318,7 +318,7 @@ def apply(bridge: str, usb: list[str], image: Path | None, expected: str | None)
     if vm is None:
         require(image is not None and expected is not None,
                 "fresh deployment needs --image and verified --sha256 from --prepare-image")
-        vm = fresh_vm(image, expected, bridge)
+        fresh_vm(image, expected, bridge)
     # Only stop legacy after the verified image and VM devices exist.
     stop_legacy()
     vm = unique(vm_inventory(), "name", NAME)

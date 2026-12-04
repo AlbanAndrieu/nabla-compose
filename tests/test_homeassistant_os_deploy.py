@@ -87,6 +87,7 @@ class Middleware:
             self.vms[-1]["status"]["state"] = "STOPPED"
         else:
             raise AssertionError(f"unmocked method {method}")
+        return None
 
     @property
     def writes(self):
