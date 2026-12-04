@@ -157,8 +157,9 @@ bascule ; aucun déploiement Devbox dans ce lot.
 
 ## GPU model switch — private pilot (04/12/2026)
 
-Status: GPU-01..05 TESTED on the workstation (04/12); GPU-05 gate failed
-(message logging), GPU-06/07 key checks NOT_RUN. Production aliases qwen, qwen-think and
+Status: GPU-01..06 TESTED (04/12). The GPU-05 logging gap is closed by a
+pilot team with logging disabled (verified in Langfuse). GPU-07 missing-model
+fallback NOT_RUN. Production aliases qwen, qwen-think and
 rr-json remain on bonsai-2:9b at 32k. No TrueNAS Ollama restart or model fallback.
 The opt-in alias `bonsai-uncensored` uses the workstation GPU at 8k and unloads
 after use (keep_alive 0); verify this with the deployed LiteLLM/Ollama versions.
@@ -205,11 +206,11 @@ support, agent defaults or MCP permissions.
   with a synthetic read-only status function, valid JSON arguments, tool
   result round-trip, streaming/non-streaming and no-tool cases. Never grant
   shell, filesystem writes, secret access or real MCP execution during tests.
-  **Done 04/12 (non-streaming only)**: all three models call
-  `get_service_status` with valid arguments, use the tool result and make no
-  call on a no-tool prompt. The uncensored tag now advertises tools, unlike
-  the earlier note; LiteLLM keeps `supports_function_calling: false` on purpose
-  (no tool claim for the pilot). Streaming tool calls: NOT_RUN.
+  **Done 04/12**: all three models call `get_service_status` with valid
+  arguments, use the tool result and make no call on a no-tool prompt; in
+  streaming mode both pilot tags return one valid tool call. The uncensored
+  tag now advertises tools, unlike the earlier note; LiteLLM keeps
+  `supports_function_calling: false` on purpose (no tool claim for the pilot).
 - [x] GPU-05: check existing Langfuse/Prometheus callbacks and ensure no
   sensitive content is included in pilot traces. **Checked 04/12, gate
   FAILED**: `callbacks: [langfuse_otel, prometheus]` and
@@ -220,7 +221,11 @@ support, agent defaults or MCP permissions.
   only), and send `cache: {"no-store": true}` from the private client.
   LiteLLM has no per-model logging switch, and per-callback redaction is
   skipped on failed requests (BerriAI/litellm#39385).
-- [ ] GPU-06: after pull and local validation, deploy the config using the
+  **Mitigated 04/12**: team `pilot-uncensored` (models `bonsai-uncensored`
+  only) has logging disabled. Two runs with unique synthetic markers, the
+  pilot key alias and the team id were absent from every Langfuse generation
+  of the window, while 10 other generations were ingested (control).
+- [x] GPU-06: after pull and local validation, deploy the config using the
   existing procedure. In the LAN-only LiteLLM admin UI create a separate
   short-lived virtual key restricted to `bonsai-uncensored` only; no MCP
   object permissions. Store in the approved secret store, not Git. Use a
@@ -231,14 +236,25 @@ support, agent defaults or MCP permissions.
   keys and DB-stored routes before deployment (store_model_in_db is enabled).
   **Partial 04/12**: the config with both aliases is live on TrueNAS
   (`e97c7779`, LiteLLM restarted 21:41 UTC) and the LiteLLM container reaches
-  both tags on `172.17.0.57:11434`. Pilot key and the key-isolation checks need the admin key: owner action, NOT_RUN. The team without logging is required for unreviewed or confidential material; the publication-ready workflow is described below.
+  both tags on `172.17.0.57:11434`. The team without logging is required for unreviewed or confidential material; the publication-ready workflow is described below.
+  **Done 04/12**: key alias `pilot-bonsai-uncensored` (team
+  `pilot-uncensored`, 30 days, 1 parallel request) lives in
+  `/mnt/cpool/secrets/runtime/litellm-pilot/key` (root, 0600) until it is
+  imported into Vaultwarden. Pilot key → `bonsai-uncensored` 200 (served model
+  `bonsai-uncensored`); → `qwen`, `qwen-abliterated`, `gpt-4.1-mini` 403
+  `key_model_access_denied`. Audit of 13 keys: only
+  `fastapi-sample-model-security-eval` reaches a pilot alias
+  (`qwen-abliterated`, by design); **`prometheus-metrics` has no model
+  restriction** and can call every alias, paid ones included: restrict it.
+  A first pilot key was printed by a faulty shell pipe during the checks;
+  it was revoked at once and replaced (the alias above is the second key).
 - [ ] GPU-07: verify original qwen at 32k resumes normally; verify no fallback
   on a missing pilot model. Rollback: revoke pilot key, remove alias from
   config and reconcile any DB-stored deployment; preserve production tags.
   **Partial 04/12**: bonsai-2:9b reloads at 32k after the pilot runs (49 tok/s,
   no offload). Both pilot aliases have an explicit empty fallback list, which
-  overrides `default_fallbacks: ["qwen"]` in the config; the runtime check with
-  a stopped model needs a pilot key: NOT_RUN.
+  overrides `default_fallbacks: ["qwen"]` in the config, and the pilot key is
+  denied on `qwen`. Forcing a missing pilot model at runtime: NOT_RUN.
 
 Candidate sources:
 - https://ollama.com/eriktonon/bonsai-2-uncensored:9b (3.2 GB; chat pilot)
