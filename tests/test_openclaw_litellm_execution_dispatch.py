@@ -269,6 +269,22 @@ class ProvisionerStatusTests(unittest.TestCase):
         self.assertTrue(all(body is None for _, body in paths))
         self.assertIn("provisioning=blocked_existing_keys_unverified", output.getvalue())
 
+    def test_reset_spend_zeroes_only_the_named_key_by_hash(self):
+        calls = []
+        def fake(path, master, body=None):
+            calls.append((path, body))
+            return self.info_for(path, spend=90.02) if path.startswith("/key/info") else (200, {})
+        with patch.object(self.provisioner, "container_environment", return_value=self.env), \
+             patch.object(self.provisioner, "request", side_effect=fake), \
+             contextlib.redirect_stdout(io.StringIO()) as output:
+            code = self.provisioner.main(["--reset-spend", "openclaw-coder"])
+        self.assertEqual(code, 0)
+        self.assertEqual(calls, [("/key/info?key=" + self.hashes["coder"], None),
+                                 ("/key/update", {"key": self.hashes["coder"], "spend": 0.0})])
+        self.assertIn("openclaw_coder_spend_reset_http=200", output.getvalue())
+        for value in self.env.values():
+            self.assertNotIn(value, output.getvalue())
+
     def test_quota_audit_reports_budget_and_scope_without_exposing_keys(self):
         calls = []
         def info(path, master, body=None):

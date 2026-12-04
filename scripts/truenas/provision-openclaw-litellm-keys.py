@@ -238,6 +238,20 @@ def update_budget(master, env):
     return quota_audit(master, env)
 
 
+def reset_spend(master, env, alias):
+    """Explicit owner decision: zero the spend of one existing key, addressed by hash."""
+    variable = next(spec[0] for spec in KEYS if spec[1] == alias)
+    key_id = hashlib.sha256(env[variable].encode("utf-8")).hexdigest()
+    label = alias.replace("-", "_")
+    status, payload = request("/key/info?key=" + key_id, master)
+    if status != 200 or not isinstance(payload, dict) or not isinstance(payload.get("info"), dict):
+        print(label + "_spend_reset=blocked_unverified_key")
+        return 2
+    code, _ = request("/key/update", master, {"key": key_id, "spend": 0.0})
+    print(label + "_spend_reset_http=" + str(code or "unavailable"))
+    return 0 if code == 200 else 2
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     options = parser.add_mutually_exclusive_group()
@@ -250,6 +264,8 @@ def main(argv=None):
                          help="explicit: align budget cap and period of existing keys only")
     options.add_argument("--add-missing", action="store_true",
                          help="explicit: register keys LiteLLM does not know yet (404), never regenerate")
+    options.add_argument("--reset-spend", metavar="ALIAS", choices=[spec[1] for spec in KEYS],
+                         help="explicit owner decision: zero the spend of one existing key")
     args = parser.parse_args(argv)
     env = container_environment()
     if not env:
@@ -270,6 +286,8 @@ def main(argv=None):
     if len(set(values)) != len(values) or master in values:
         print("credential_separation=failed")
         return 2
+    if args.reset_spend:
+        return reset_spend(master, env, args.reset_spend)
     if args.quota_audit:
         return quota_audit(master, env)
     if args.status:
