@@ -40,7 +40,7 @@ Mesurer mémoire disponible, ARC, RSS/cgroups, CPU/GPU, I/O, disque et pics par 
 
 ## Premier incrément TP-02 — preview des waves V2 (04/12)
 
-CODED, tests ajoutés ; réception NOT_RUN. Le fichier [operational-profiles.json](../../config/truenas/operational-profiles.json) porte uniquement les racines candidates par entityRef Backstage, sans duplication d'App IDs ni de relations. Le planificateur existant [plan-app-lifecycle-order.py](../../scripts/truenas/plan-app-lifecycle-order.py) joint identityBindings et le graphe operator-inventory V2, ferme les dépendances required des Apps entières, ordonne les waves et refuse racine non résolue, provider TrueNAS absent, état déclaré non active, cycle ou override. Les dépendances externes restent NOT_VERIFIED. Le profil MEDIA peut être bloqué par ses workloads planned/absents ; DECEPTION est explicitement bloqué. CORE n'est pas ajouté automatiquement aux autres profils : son union et les services critiques non-App restent à arbitrer après TP-01. Pas encore de composition multi-profils.
+CODED, tests ajoutés ; réception NOT_RUN. Le fichier [operational-profiles.json](../../config/truenas/operational-profiles.json) porte uniquement les racines candidates par entityRef Backstage, sans duplication d'App IDs ni de relations. Le planificateur existant [plan-app-lifecycle-order.py](../../scripts/truenas/plan-app-lifecycle-order.py) joint identityBindings et le graphe operator-inventory V2, ferme les dépendances required des Apps entières, ordonne les waves et refuse racine non résolue, provider TrueNAS absent, état déclaré non active, cycle ou override. Les dépendances externes restent NOT_VERIFIED. Le profil MEDIA peut être bloqué par ses workloads planned/absents ; DECEPTION est explicitement bloqué. CORE n'est pas ajouté automatiquement aux autres profils : son union et les services critiques non-App restent à arbitrer après TP-01. Composition multi-profils ajoutée dans le deuxième incrément ci-dessous.
 
 ```bash
 # Hors NAS : snapshot app.query privé, minimal (id/state), obtenu séparément.
@@ -60,13 +60,29 @@ Le résultat expose profile_preview (catalogRevision, operatorRevision, profileR
 
 Tests : `python3 -m pytest -q tests/test_operational_profile_preview.py tests/test_truenas_lifecycle_ordering.py tests/test_restore_app_set_contract.py tests/test_homelab_reboot_contract.py`. Vérifier ensuite une capture privée réelle, dépendances manquantes, Apps natives et delta ressources. Interface FastAPI en lecture seule : [PR #487](https://github.com/AlbanAndrieu/fastapi-sample/pull/487).
 
+## Deuxième incrément — composition et garde TP-03 (04/12)
+
+CODED, réception NOT_RUN. Le planificateur accepte maintenant une liste séparée par virgules (par exemple `core,devsecops`). Les racines et dépendances sont dédupliquées ; aucune union implicite de CORE, aucun calcul de capacité ou d'autorisation d'exécution. DECEPTION est refusé seul ou combiné. Le résultat conserve `profile` pour compatibilité et ajoute `profiles` trié.
+
+```bash
+sudo bash scripts/truenas/restore-app-set.sh --check --profile core,devsecops
+sudo bash scripts/truenas/restore-app-set.sh --check --profile core,smart-home-security,media
+python3 scripts/truenas/operational_profile_state.py status
+```
+
+[Contrat d'état](../../scripts/truenas/operational_profile_state.py) : chemin canonique `/mnt/cpool/var/nabla/profiles/state.json`, fichier privé root 0600, schemaVersion 1, phase TRANSITION/ACTIVE/FAILED_SAFE, liste profiles non vide, planHash SHA-256 ; DECEPTION exclusif. L'absence d'état signifie LEGACY uniquement pendant ce rollout sans activation. Aucun writer ni commande d'activation n'existe. Ne pas créer manuellement le fichier. Un fichier présent invalide ou un profil géré bloque les mutations historiques couvertes, même ACTIVE. Avant activation, exiger un marqueur d'enrôlement indépendant et une vérification du pool/état persistant pour distinguer état réellement absent et perte de stockage ; ne pas déduire une frontière de sécurité de cette première garde.
+
+[Garde commune](../../scripts/truenas/operational-profile-guard.sh) : verrou partagé non bloquant sous /run, tenu pendant les opérations historiques, y compris les appels imbriqués ; future transition exclusive via même verrou. Ce verrou ne sérialise pas entre eux tous les anciens acteurs et n'est pas une barrière contre root, middleware direct ou ancien bundle. Garde raccordée à restore-app-set, restore-optional-apps (cron night-window indirect), reboot normal, recovery reboot, reconcile-reboot-resume, reconcile-custom-apps et scan ClamAV. Bundle inclut les deux helpers. L'audit de toutes les autres voies (cron RSS, sauvegardes, déploiements, auto-restart middleware/Docker, VM, restauration externe, scripts anciens) reste ouvert. Tant que couverture exhaustive, transitions atomiques, verrou exclusif, preuve de stockage et gates TP-06/07 ne sont pas reçus, interdiction d'activer DECEPTION ou tout autre profil géré.
+
+Tests ajoutés : `python3 -m pytest -q tests/test_operational_profile_state.py tests/test_operational_profile_preview.py tests/test_truenas_lifecycle_ordering.py tests/test_homelab_reboot_contract.py tests/test_restore_app_set_contract.py`. CI précédente : CodeQL, Production Security, CTEM offline et Entra réussis ; Pre-commit a signalé biome-check sans fichier détaillé. Format JSON des tableaux courts ajusté ; nouvelle CI à vérifier. Pas de test local revendiqué.
+
 ## Sous-roadmap TP (H10/H11, H04 pour sécurité)
 
 | ID | Priorité locale | Livrable / gate | État |
 | --- | --- | --- | --- |
 | TP-01 | P0 | Inventaire read-only Apps/VM/jobs/shares/datasets/encryption et coûts, mapping V2 | PLANNED |
-| TP-02 | P0 | Planificateur offline profil + fermeture transitive : preview CODED ; composition, budgets et recette restent ouverts | PARTIAL |
-| TP-03 | P0 | Garde commun des reconciliers/cron/reboot, persistance et tests de concurrence | PLANNED |
+| TP-02 | P0 | Planificateur offline profil + fermeture transitive : preview CODED ; composition CODED ; budgets et recette restent ouverts | PARTIAL |
+| TP-03 | P0 | Contrat état et garde des principaux mutateurs CODED ; inventaire complet, writer atomique, verrou exclusif et tests concurrence/reboot restent ouverts | PARTIAL |
 | TP-04 | P1 | Pilote non sensible ECO ↔ DEVSECOPS, arrêt gracieux et rollback exact ; aucun arrêt critique | PLANNED |
 | TP-05 | P1 | PRIVATE_AI, SMART_HOME_SECURITY, MEDIA, MAINTENANCE et politiques d'accès ; preuves HAOS et corpus | PLANNED |
 | TP-06 | P0 | Threat model DECEPTION, audit copies/keys, racines chiffrées indépendantes et plan restauration ; aucune migration implicite | PLANNED |
