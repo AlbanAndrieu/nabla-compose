@@ -103,6 +103,9 @@ services:
     env_file:
       - path: /mnt/cpool/secrets/runtime/openwebui/.env.secrets
         required: true
+      # Optional second scoped connection; absent preserves production settings.
+      - path: /mnt/cpool/secrets/runtime/openwebui/.env.private-models
+        required: false
     environment:
       - TZ=Europe/Paris
       - DEFAULT_LOCALE=en-US
@@ -120,6 +123,8 @@ services:
       - WEBUI_ADMIN_EMAIL=${WEBUI_ADMIN_EMAIL:-alban.andrieu@free.fr}
       - WEBUI_ADMIN_PASSWORD=${WEBUI_ADMIN_PASSWORD:?WEBUI_ADMIN_PASSWORD is required}
       - ENABLE_DIRECT_CONNECTIONS=false
+      - BYPASS_MODEL_ACCESS_CONTROL=false
+      - ENABLE_OPENAI_API_PASSTHROUGH=false
       - ENABLE_SIGNUP=false
       - ENABLE_ADMIN_EXPORT=false
       - ENABLE_COMMUNITY_SHARING=false

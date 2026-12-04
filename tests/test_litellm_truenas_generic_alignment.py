@@ -28,15 +28,35 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
         routes = dict(active_models())
         self.assertEqual(len(routes), len(set(routes)))
         gpu = {name for name, body in routes.items() if "172.17.0.57:11434" in body and name != "embedding-local"}
-        self.assertEqual(gpu, {"qwen", "qwen-think", "rr-json"})
+        self.assertEqual(gpu, {"qwen", "qwen-think", "rr-json", "bonsai-uncensored", "qwen-abliterated"})
         # The 6 GB GPU holds one chat model: another model or num_ctx reloads it.
-        for name in gpu:
+        for name in gpu - {"bonsai-uncensored", "qwen-abliterated"}:
             with self.subTest(gpu_route=name):
                 self.assertIn("model: ollama_chat/bonsai-2:9b", routes[name])
                 self.assertIn("num_ctx: 32768", routes[name])
         self.assertIn("think: false", routes["qwen"])
         self.assertIn("think: true", routes["qwen-think"])
         self.assertIn("default_fallbacks: [\"qwen\"]", SOURCE)
+
+    def test_private_bonsai_alias_is_opt_in(self):
+        import json
+        routes = dict(active_models())
+        route = routes["bonsai-uncensored"]
+        self.assertIn("ollama_chat/eriktonon/bonsai-2-uncensored:9b", route)
+        self.assertIn("num_ctx: 8192", route)
+        self.assertIn("keep_alive: 0", route)
+        self.assertIn("supports_function_calling: false", route)
+        self.assertIn('- { "bonsai-uncensored": [] }', SOURCE)
+        self.assertEqual(SOURCE.count('"bonsai-uncensored"'), 1)
+        self.assertNotIn("bonsai-uncensored", routes["auto"])
+        keys = json.loads((CONFIG.parents[2] / "config/litellm/app-keys.json").read_text())
+        for key in keys["keys"]:
+            self.assertNotIn("bonsai-uncensored", key["models"])
+            self.assertNotIn("qwen-abliterated", key["models"])
+        self.assertIn("ollama_chat/huihui_ai/qwen3.5-abliterated:4b", routes["qwen-abliterated"])
+        self.assertIn("num_ctx: 8192", routes["qwen-abliterated"])
+        self.assertIn('- { "qwen-abliterated": [] }', SOURCE)
+        self.assertNotIn("qwen-abliterated", routes["auto"])
 
     def test_critical_existing_routes_are_preserved(self):
         routes = dict(active_models())

@@ -1,7 +1,8 @@
 model_list:
   # ========== Ollama ==========
-  # The 6 GB workstation GPU holds one chat model: every route to 172.17.0.57:11434 uses
+  # The 6 GB workstation GPU holds one chat model at a time. Production routes use
   # bonsai-2:9b at num_ctx 32768, like the workstation LiteLLM, so they share one instance.
+  # The private experimental alias below intentionally swaps the resident model.
   # llama3.2 and gemma3 were removed on 14 Nov 2026: each loaded a second model.
 
   # - model_name: qwen
@@ -42,6 +43,34 @@ model_list:
       mode: chat
       supports_function_calling: true
       supports_reasoning: true
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+  # Owner-only experimental chat. Select explicitly with a dedicated model-scoped key.
+  # No automatic routing, no agent/tool capability claim, no production key grants.
+  # Start at 8k; the workstation GPU is shared with the desktop.
+  - model_name: bonsai-uncensored
+    litellm_params:
+      model: ollama_chat/eriktonon/bonsai-2-uncensored:9b
+      api_base: http://172.17.0.57:11434
+      num_ctx: 8192
+      keep_alive: 0
+    model_info:
+      mode: chat
+      supports_function_calling: false
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
+  # Private security evaluation only; tool support is a candidate, not certified.
+  - model_name: qwen-abliterated
+    litellm_params:
+      model: ollama_chat/huihui_ai/qwen3.5-abliterated:4b
+      api_base: http://172.17.0.57:11434
+      num_ctx: 8192
+      keep_alive: 0
+      think: false
+    model_info:
+      mode: chat
       input_cost_per_token: 0
       output_cost_per_token: 0
 
@@ -281,6 +310,8 @@ litellm_settings:
     # Workstation-only local inference; do not silently use paid models on failure.
     - { "qwen": [] }
     - { "qwen-think": [] }
+    - { "bonsai-uncensored": [] }
+    - { "qwen-abliterated": [] }
     - { "rr-json": [] }
     - { "embedding": [] }
     - { "embedding-local": [] }

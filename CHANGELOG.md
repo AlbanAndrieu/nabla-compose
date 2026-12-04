@@ -1,3 +1,10 @@
+# [0.143.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.142.0...0.143.0) (2026-12-04)
+
+
+### Features
+
+* **ai:** shared Open WebUI private presets and isolated model evaluator ([#496](https://github.com/AlbanAndrieu/nabla-compose/issues/496)) ([e0f1a51](https://github.com/AlbanAndrieu/nabla-compose/commit/e0f1a51627d3d7ea88e38caeeae5844c5458873f))
+
 # [0.142.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.141.2...0.142.0) (2026-12-02)
 
 

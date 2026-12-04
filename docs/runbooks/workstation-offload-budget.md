@@ -154,3 +154,141 @@ Pas de double cron. Tester le refus d'accès au home, au socket Docker hôte et
 aux secrets non autorisés, puis couper l'ancien worker après preuve de parité.
 Mettre à jour le sous-module propriétaire et les entités V2 au moment de la
 bascule ; aucun déploiement Devbox dans ce lot.
+
+## GPU model switch — private pilot (04/12/2026)
+
+Status: CODED / runtime NOT_RUN. Production aliases qwen, qwen-think and
+rr-json remain on bonsai-2:9b at 32k. No TrueNAS Ollama restart or model fallback.
+The opt-in alias `bonsai-uncensored` uses the workstation GPU at 8k and unloads
+after use (keep_alive 0); verify this with the deployed LiteLLM/Ollama versions.
+Do not run two GPU chat workloads concurrently; reserve 1 GiB for the desktop.
+Do not add this alias to existing application keys, auto routing, public
+support, agent defaults or MCP permissions.
+
+- [ ] GPU-01: during an approved idle window, check GPU headroom and the local
+  Ollama version; pull the reviewed model tags on the workstation:
+  `docker exec ollama-gpu ollama pull eriktonon/bonsai-2-uncensored:9b`
+  and `docker exec ollama-gpu ollama pull huihui_ai/qwen3.5-abliterated:4B`.
+  Record digests, license, model provenance and template; tags can change.
+- [ ] GPU-02: compare cold/warm latency, decode rate, VRAM and CPU offload at
+  8k, 16k and 32k against the official Bonsai. Stop if desktop reserve is lost.
+- [ ] GPU-03: evaluate French, Python, JSON and ordinary technical questions
+  using synthetic fixtures, no customer or personal data.
+- [ ] GPU-04: inspect Ollama /api/show capabilities and template. Test tools
+  with a synthetic read-only status function, valid JSON arguments, tool
+  result round-trip, streaming/non-streaming and no-tool cases. Never grant
+  shell, filesystem writes, secret access or real MCP execution during tests.
+  Bonsai uncensored does not advertise tool calling; Huihui Qwen3.5 4B
+  advertises tools but real compatibility remains NOT_RUN.
+- [ ] GPU-05: check existing Langfuse/Prometheus callbacks and ensure no
+  sensitive content is included in pilot traces.
+- [ ] GPU-06: after pull and local validation, deploy the config using the
+  existing procedure. In the LAN-only LiteLLM admin UI create a separate
+  short-lived virtual key restricted to `bonsai-uncensored` only; no MCP
+  object permissions. Store in the approved secret store, not Git. Use a
+  separate private client connection, not the shared Open WebUI service key.
+  Select `bonsai-uncensored` explicitly in the client or OpenAI-compatible API.
+  Verify the dedicated key cannot call qwen or paid aliases; verify existing
+  restricted application keys cannot access the pilot alias. Audit unrestricted
+  keys and DB-stored routes before deployment (store_model_in_db is enabled).
+- [ ] GPU-07: verify original qwen at 32k resumes normally; verify no fallback
+  on a missing pilot model. Rollback: revoke pilot key, remove alias from
+  config and reconcile any DB-stored deployment; preserve production tags.
+
+Candidate sources:
+- https://ollama.com/eriktonon/bonsai-2-uncensored:9b (3.2 GB; chat pilot)
+- https://ollama.com/huihui_ai/qwen3.5-abliterated:4B (3.3 GB; tool pilot)
+- https://ollama.com/huihui_ai/granite4.1-abliterated (alternative)
+- https://huggingface.co/2Beyes/Aurum-4B-Uncensored-GGUF (alternative,
+  llama.cpp tool evaluation; Ollama integration unverified)
+
+No model has been pulled or benchmarked by this change; no live deployment
+or agent permission changes are authorized by the static pilot configuration.
+
+### Shared Open WebUI and security evaluator — phase 2 (PR, NOT_RUN)
+
+Owner decision: reuse the existing Open WebUI instance and volume on port
+31028. No new container, port, GPU runtime or public tunnel. Keep site-support,
+its account and the shared production LiteLLM key unchanged. Two private
+workspace model presets, `bonsai-private-lab` and `bababou-legal-private`,
+use the same base alias `bonsai-uncensored`. Qwen Abliterated is reserved for
+the separate FastAPI security evaluator (not an Open WebUI connection).
+
+1. Audit unrestricted LiteLLM keys and DB-stored routes. Provision two distinct
+   virtual keys scoped to exactly bonsai-uncensored and qwen-abliterated,
+   respectively; no MCP grants, no paid fallback. Existing application
+   keys must not be extended. Test the scope against the gateway.
+2. Keep the optional `/mnt/cpool/secrets/runtime/openwebui/.env.private-models`
+   absent until an approved maintenance window. Render it from the secret
+   store, mode 0600, not Git. It contains the following structure (placeholder
+   keys must never be deployed):
+   ```dotenv
+   OPENAI_API_BASE_URLS=http://172.17.0.24:4000/v1;http://172.17.0.24:4000/v1
+   OPENAI_API_KEYS=<existing-scoped-key>;<bonsai-only-key>
+   OPENAI_API_CONFIGS='{"0":{"enable":true},"1":{"enable":true,"model_ids":["bonsai-uncensored"]}}'
+   ```
+   Preserve the existing RAG embedding key, URL, defaults and other settings.
+   Verify the exact deployed v0.11.0 connection parsing and separate routing
+   with synthetic requests; do not activate if duplicate URLs are merged or
+   the credential mapping is ambiguous. ENABLE_PERSISTENT_CONFIG=false, so
+   configure via the runtime file, not just the transient admin UI.
+3. Before enabling the connection, verify model ACL enforcement and disable
+   direct connections, BYPASS_MODEL_ACCESS_CONTROL and OpenAI passthrough.
+   Use an approved maintenance window; do not expose an unverified model
+   while the public support path is serving requests. Reconcile only the
+   existing app, not a second instance. Confirm support cannot list the
+   private base model even before creating its presets; otherwise remove
+   the optional file, restore prior configuration and stop.
+4. Via TrueNAS loopback or an authenticated SSH tunnel to port 31028, supply
+   OPEN_WEBUI_API_KEY (owner admin) and OPENWEBUI_SITE_SUPPORT_API_KEY from
+   the approved secret store. Run
+   `python3 scripts/truenas/test-openwebui-private-lab.py --check`, then
+   `--apply`. The script provisions owner-only model rows (empty grants),
+   with no attached knowledge or tools, only if existing ownership and
+   grants are consistent. The first pilot is admin-owner only; a non-admin
+   legal group is deferred until dedicated user ACLs are proven. No new
+   users, groups, account passwords, or support model updates.
+5. Supply OPENWEBUI_PRIVATE_LAB_API_KEY for the owner and run
+   `python3 scripts/truenas/test-openwebui-private-lab.py --live`.
+   Confirm anonymous denial, support listing and direct-call denial of the
+   base and both presets on both API paths, no catch-all passthrough,
+   no evaluator model in the UI, and synthetic owner chats. If a probe
+   returns an unexpected result, do not use the private models; roll back.
+6. Rollback: revoke the dedicated virtual key, remove the optional runtime
+   file, restore the previous app config and disable the two model presets.
+   Keep the existing app volume and all production models.
+
+#### Legal workspace privacy gate
+
+The legal preset is for factual, non-graphic analysis of sensitive legal
+topics, chronology, evidence and draft correspondence. Distinguish facts
+from allegations, preserve source/page/date and jurisdiction, avoid invented
+citations, unsupported diagnoses and conclusions of guilt. Human legal
+review is mandatory before external use. No automatic publication, sending,
+tool calls or action permissions. A reduced-refusal model is not a legal
+authority. The public website and general /run agent do not get this model.
+
+Only synthetic inputs until the following are accepted at the deployed SHA:
+- Prove local-only inference and task-model routing (including titles,
+  summaries, suggestions, search and embeddings). No external providers.
+- The shared LiteLLM config currently enables prompt storage, Langfuse
+  logging and Redis caching; these are a blocker for real confidential
+  documents. Verify version-specific per-route/key no-content logging,
+  no-cache/no-store, spend-log behavior, error logs, tracing and backups
+  with a synthetic canary. Do not rely on a system prompt or a client
+  no-log flag alone. Preserve the existing public support observability.
+- Validate Open WebUI history permissions, non-sharing, tool access, local
+  network controls and retention/deletion policy. No real corpus ingestion
+  or auto-RAG attachment. Reuse the existing owner-authenticated filtered
+  OpenRAG search only after its own ACL and synthetic retrieval acceptance
+  gates; see [private retrieval runbook](openrag-babou-ingestion-diagnostics.md).
+- Review the applicable legal confidentiality and data protection duties,
+  including minimization, access control and approved retention. Keep real
+  case content, identifiers, testimony and documents out of Git, CI and
+  shared telemetry. Only the generic preset instructions are versioned.
+
+See [FastAPI PR #486](https://github.com/AlbanAndrieu/fastapi-sample/pull/486)
+for the isolated evaluator and fixed support fixtures. Its key is distinct;
+no private legal data, no actual tool execution, and no bypass of public
+support controls. Check GPU headroom and avoid concurrent chat workloads.
+All runtime tests and confidentiality acceptance remain NOT_RUN.
