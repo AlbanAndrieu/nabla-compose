@@ -75,13 +75,31 @@ def _fixture(tmp: Path) -> dict[str, Path]:
     return paths
 
 
+# The real guard needs the root-owned TrueNAS lock and state file; it has its
+# own tests. Apply runs get a stub that records it was entered.
+_GUARD_STUB = """
+import contextlib, os, runpy, sys, types
+stub = types.ModuleType("operational_profile_state")
+@contextlib.contextmanager
+def legacy_mutation():
+    open(os.environ["NABLA_TEST_GUARD_LOG"], "a").write("entered\\n")
+    yield
+stub.legacy_mutation = legacy_mutation
+sys.modules["operational_profile_state"] = stub
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name="__main__")
+"""
+
+
 def _run(paths: dict, *extra: str) -> subprocess.CompletedProcess:
+    launcher = ["-c", _GUARD_STUB] if "--apply" in extra else []
+    env = {**os.environ, "NABLA_TEST_GUARD_LOG": str(paths["repo"].parent / "guard.log")}
     return subprocess.run(
-        [sys.executable, str(SCRIPT), "--repo-root", str(paths["repo"]),
+        [sys.executable, *launcher, str(SCRIPT), "--repo-root", str(paths["repo"]),
          "--manifest", str(paths["manifest"]), "--apps-json", str(paths["apps"]),
          "--configs-json", str(paths["configs"]), "--containers-json", str(paths["containers"]),
          *extra],
-        capture_output=True, text=True, check=False)
+        capture_output=True, text=True, check=False, env=env)
 
 
 def _rows(stdout: str) -> dict[str, tuple[str, str]]:
@@ -177,6 +195,7 @@ def test_apply_recreates_updates_starts_and_keeps_stopped_apps_stopped(tmp_path:
     assert ["call", "-j", "app.stop", "lima"] in calls  # created, then kept stopped
     assert not (tmp_path / "docker.log").exists()  # echo needs --adopt
     assert "SKIP: echo" in result.stdout
+    assert (paths["repo"].parent / "guard.log").read_text() == "entered\n"
 
 
 def test_apply_stops_below_memory_floor(tmp_path: Path) -> None:

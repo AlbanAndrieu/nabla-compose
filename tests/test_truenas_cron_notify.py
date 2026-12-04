@@ -69,6 +69,23 @@ def run(argv, env, root=False):
     return subprocess.run(argv, env=env, capture_output=True, text=True, check=False, timeout=60)
 
 
+def guarded(script: Path, tmp_path: Path) -> Path:
+    """Copy a guarded script next to a stub of the profile guard.
+
+    The real guard needs the root-owned /run lock of TrueNAS and has its own
+    tests; the stub records that the script still enters it.
+    """
+    copy_dir = tmp_path / "guarded" / "scripts" / "truenas"
+    copy_dir.mkdir(parents=True, exist_ok=True)
+    copy = copy_dir / script.name
+    copy.write_text(script.read_text(encoding="utf-8"), encoding="utf-8")
+    (copy_dir / "operational-profile-guard.sh").write_text(
+        'nabla_profile_guard_legacy_mutation() { echo entered >> "${FAKE_STATE}/guard.log"; }\n',
+        encoding="utf-8",
+    )
+    return copy
+
+
 def namespace_root_available() -> bool:
     try:
         return subprocess.run(["unshare", "--user", "--map-root-user", "true"], check=False).returncode == 0
@@ -110,7 +127,7 @@ def test_failure_sends_one_short_summary(env, tmp_path):
 def test_scan_starts_waits_and_restores_a_stopped_app(env, tmp_path):
     state = tmp_path / "state"
     (state / "scan.out").write_text("----------- SCAN SUMMARY -----------\nInfected files: 0\nTime: 12.0 sec\n")
-    result = run(["bash", str(SCAN), "exposed"], {**env, "FAKE_APP_STATE": "STOPPED"}, root=True)
+    result = run(["bash", str(guarded(SCAN, tmp_path)), "exposed"], {**env, "FAKE_APP_STATE": "STOPPED"}, root=True)
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.startswith("✅ ClamAV exposed : 0 infecté(s), 0 erreur(s)")
     assert len(result.stdout.splitlines()) == 1
@@ -118,13 +135,14 @@ def test_scan_starts_waits_and_restores_a_stopped_app(env, tmp_path):
     assert [c for c in calls if "app.st" in c] == ["call -j app.start clamav", "call -j app.stop clamav"]
     args = (state / "scan.args").read_text()
     assert "--fdpass --infected" in args and "/scandir/ftp" in args and "/scandir/openwebui" in args
+    assert (state / "guard.log").read_text() == "entered\n"
 
 
 @needs_root
 def test_infected_files_exit_1_and_running_app_stays_up(env, tmp_path):
     state = tmp_path / "state"
     (state / "scan.out").write_text("/scandir/iso/x.exe: Win.Test.EICAR_HDB-1 FOUND\nInfected files: 1\n")
-    result = run(["bash", str(SCAN), "full"], {**env, "FAKE_SCAN_RC": "1"}, root=True)
+    result = run(["bash", str(guarded(SCAN, tmp_path)), "full"], {**env, "FAKE_SCAN_RC": "1"}, root=True)
     assert result.returncode == 1
     assert result.stdout.splitlines()[0].endswith("FOUND")
     assert "🦠 ClamAV full : 1 infecté(s)" in result.stdout
@@ -142,7 +160,7 @@ def test_night_window_stop_defers_a_held_app(env, tmp_path):
             if lock.exists():
                 break
             subprocess.run(["sleep", "0.1"], check=True)
-        result = run(["bash", str(RESTORE), "--stop"], {**env, "NABLA_OPTIONAL_APPS_FILE": str(apps)}, root=True)
+        result = run(["bash", str(guarded(RESTORE, tmp_path)), "--stop"], {**env, "NABLA_OPTIONAL_APPS_FILE": str(apps)}, root=True)
     finally:
         holder.kill()
     assert result.returncode == 0, result.stdout + result.stderr
