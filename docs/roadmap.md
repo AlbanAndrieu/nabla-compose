@@ -1,40 +1,38 @@
-# Services Homelab — plan actif (28 novembre 2026)
+# Services Homelab — plan actif (2 décembre 2026)
 
-> **Une seule source de backlog** : [portefeuille H01–H21](roadmap-portfolio.md). Cette page ne répète pas les 21 fiches : elle donne la prochaine action et la preuve de clôture. Les instructions sont dans [l'index des runbooks](runbooks/README.md), les décisions dans les ADR, les observations datées dans [le journal du 28/11](runbooks/2026-11-28-roadmap-loop-state.md) et les incidents dans `docs/incidents/`. Aucun statut live n'est déduit du contenu Git.
-
-**Dagger demeure un POC expérimental**, distinct de la quality gate canonique `mise run agent-pre-push`. Les commandes, décisions et comparaisons de parité restent dans [l'archive technique du 24/10](archive/roadmap-through-2026-10-24.md) ; l'exécution conditionnelle est documentée dans le skill `local-first-quality`. Aucun résultat Dagger ne vaut preuve de réception ni autorisation de déploiement.
+> **Backlog canonique :** [portefeuille H01–H21](roadmap-portfolio.md). Ce plan ne duplique pas les 21 fiches : il affiche uniquement les prochaines **preuves de réception** et leurs dépendances. Les procédures relèvent des [runbooks](runbooks/README.md), les constats datés des [journaux d'exécution](runbooks/2026-11-30-roadmap-loop-state.md) et les incidents de `docs/incidents/`. Aucun état de production n'est déduit d'un merge GitHub.
 
 ## Règles d'acceptation
 
-`CODED` = versionné ; `TESTED` = tests associés à un SHA ; `DEPLOYED` = installation prouvée ; `ACCEPTED` = recette runtime indépendante, datée et réussie. `PARTIAL` et `NOT_VERIFIED` ne sont pas des succès. `DENIED`, `NOT_RUN`, `UNVERIFIED` ne prouvent jamais `DOWN`.
+`CODED` = code versionné ; `TESTED` = tests associés à un SHA ; `DEPLOYED` = installation prouvée ; `ACCEPTED` = recette runtime indépendante, datée et réussie. `PARTIAL` et `NOT_VERIFIED` ne sont pas des succès. `DENIED`, `NOT_RUN`, `STALE` et `UNVERIFIED` ne prouvent jamais `DOWN`. Conserver les preuves privées, hors GitHub public, avec provenance, horodatage et rollback.
 
-## Ordre opérateur et prochaine preuve
+## Priorités exécutables — au 2 décembre
 
-| Ordre | Chantier | Prochaine preuve / condition de clôture | Référence |
+| Ordre | Chantier | Prochaine action et gate | Référence |
 | --- | --- | --- | --- |
-| 1 · P0 | **H17 — Backstage/catalogue V2** | Même `catalogRevision` et `entityRef` entre Compose, Sample TrueNAS et site Alban ; `sentry-edge` associé à une seule App ; suppression V1 après audit des lecteurs et rollback | [Recette H17](runbooks/h17-catalog-runtime-acceptance.md) |
-| 2 · P0 | **H13 — CTEM / Dependency-Track** | Import d'un SBOM CycloneDX de test, sonde, métriques et refus anonyme ; Amass LAN/externe autorisé, revue avant DefectDojo ; ne pas exposer en WAN | [CTEM](runbooks/ctem-external-exposure.md) · [Dependency-Track](runbooks/ctem-dependency-track-acceptance.md) · [Preuves privées GitHub/TrueNAS](security/ctem-private-dashboard.md) |
-| 3 · P0 | **H05 — observabilité et qualité de preuve** | Vérifier les règles Gatus/Prometheus, fraîcheur et provenance, distinguer cibles `planned` de pannes avérées | [Triage](runbooks/homelab-runtime-acceptance.md) |
-| parallèle · P1 | **H18 — EnOcean/Somfy** | Inventaire USB/passerelle et pilote lecture seule ; pas d'achat/réappairage avant compatibilité | [Étude](roadmap-homeassistant-integrations.md) |
-| conditionnel | **H03/H04** | Secrets strictement nécessaires et vérification HTTPS/DNS/Access/Tunnel depuis une vantage indépendante | [Secrets](secrets-runtime-initialization.md) · [Ingress](dns-ingress-ownership.md) |
-| différé | **H08 et H09–H21** | Reprendre uniquement les reliquats détaillés dans le portefeuille après arbitrage ; IPv6 Freebox/R7000 **en dernier** | [Portefeuille](roadmap-portfolio.md) |
+| **1 · P0** | **H17 — Catalogue Backstage V2** | Recevoir 4 instantanés privés sur les **SHAs réellement déployés** Compose/Sample/Site/OWNER ; faire passer `check-h17-runtime-receipts.py`, comparer `catalogRevision` et `entityRef`, contrôler l'App unique `sentry-edge`, les refus anonymes et le rollback avant tout retrait V1 | [Recette H17](runbooks/h17-catalog-runtime-acceptance.md) |
+| **2 · P0** | **H13 — CTEM, Dependency-Track, DefectDojo et crypto** | Accepter un SBOM CycloneDX, confirmer Test/Findings et déduplication via DefectDojo, relier les reçus privés au catalogue ; un pilote SSH/TLS/PQC par cible **autorisée**. Ne pas convertir des marqueurs source en vulnérabilités | [CTEM](security/ctem-private-dashboard.md) · [D-Track](runbooks/ctem-dependency-track-acceptance.md) · [Crypto/PQC](security/homelab-crypto-agility-audit.md) |
+| **3 · P0** | **H05 — Observabilité et DNS Gatus** | Après [#493](https://github.com/AlbanAndrieu/nabla-compose/pull/493), prouver depuis TrueNAS que `hello.int` résout via Pi-hole, vérifier Traefik, la fraîcheur Gatus/Prometheus et la corrélation `app.query` / Sample ; distinguer `planned` / `on_demand` des pannes réelles | [DNS/ingress](dns-ingress-ownership.md) · [Triage](runbooks/homelab-runtime-acceptance.md) |
+| **Parallèle · P1** | **H18 — EnOcean/Somfy** | HAOS neuf (H19), Flexom/Overkiz lecture seule avant achat ; inventaire de tous actifs physiques/IoT dont workstation/NAS/Freebox/R7000/switches/Hue/Roborock/balance/TV ; HAOS + Scanopy + ntopng → NetBox/V2 ; pilote IP + radio sans doublon ni mutation d'alarme ; 4 Resource attestées intégrées au V2, corrélation des reçus Docker TESTED, NetBox/API live NOT_RUN | [Étude](roadmap-homeassistant-integrations.md) · [Actifs physiques/V2](runbooks/catalog-v2-physical-inventory.md) |
+| **Stabilisation** | **H10/H11/H21 — NAS, workstation, nuit** | Recetter l'arrêt effectif Ollama TrueNAS et la charge GPU après [#487](https://github.com/AlbanAndrieu/nabla-compose/pull/487), une nuit de publication RSS après [#488](https://github.com/AlbanAndrieu/nabla-compose/pull/488), les démarrages espacés [#492](https://github.com/AlbanAndrieu/nabla-compose/pull/492) ; préparer Devbox VM isolée, sans double cron | [Déport workstation](runbooks/workstation-offload-budget.md) |
+| **Conditionnel** | **H03/H04/H09/H16** | Secrets strictement nécessaires, TLS verify-full, WAN/Access refusé et Keycloak pré-optimisé [#494](https://github.com/AlbanAndrieu/nabla-compose/pull/494) : ne pas confondre image fusionnée et cluster récupéré | [Secrets](secrets-runtime-initialization.md) · [Ingress](dns-ingress-ownership.md) |
+| **Différé** | **H08 et autres reliquats** | Nexus/Joplin et autres Apps selon nouvel arbitrage ; H07 pfSense et H15 média/VPN suspendus | [Portefeuille](roadmap-portfolio.md) |
+| **Dernier** | **IPv6 Freebox/R7000** | RA/NDP, délégation IPv6, pare-feu, tests négatifs WAN et rollback **après** clôture des gates principales | [Décisions réseau](dns-ingress-ownership.md) |
 
 ## Acquis à ne pas rejouer sans régression démontrée
 
-- **H01 CSI NFS/Cilium** : gate RWX multi-workers, reclaim, NetworkPolicy et Falco reçue le 21/11. Évolutions SPIRE et IAM suivies séparément.
-- **H02 sauvegarde PostgreSQL** : neuf bases et trois restaurations isolées prouvées le 21/11. Rotation des identifiants et vérification de clients restant dans H03/H09.
-- **pfSense retiré** au profit Freebox/R7000 depuis le 18/11 ; anciens runbooks pfSense = historique, pas procédure de production.
-- **Vaultwarden 1.37.5** et adaptateur : dernière réception saine le 21/11. Les secrets Keycloak/Joplin/Homarr/postgres_exporter ont été matérialisés le 28/11, mais leur preuve ne clôt pas toutes les consommations applicatives.
-- **Dependency-Track 5.2.0** : API et frontend déployés et contrôlés le 25/11 ; import SBOM de bout en bout encore ouvert.
-- **Nexus 3.92.3** : caches APT/npm/PyPI déployés le 27/11 ; restent HTTPS privé, clients et restauration préalable à upgrade.
-- **ZFS** : doublons de snapshots ciblés traités le 28/11 ; garder dans le [journal](runbooks/2026-11-28-roadmap-loop-state.md) les détails et décisions résiduelles.
+- **H01/H02 (21/11)** : CSI NFS RWX multi-workers, reclaim, Cilium/Falco, neuf sauvegardes PostgreSQL et trois restaurations isolées sur le périmètre historique. Les rotations et l'extension des contrôles restent dans H03/H09/H16.
+- **H03** : Vaultwarden et les secrets matérialisés fin novembre, mais toutes les applications consommatrices et la rotation ne sont pas réceptionnées.
+- **H08/H13** : Nexus APT/npm/PyPI déployé le 27/11 ; Dependency-Track 5.2.0 et premier SBOM de test observés fin novembre. La disponibilité d'un outil ne prouve ni import complet ni restauration.
+- **H13/H17** : les PR [#480](https://github.com/AlbanAndrieu/nabla-compose/pull/480), [#481](https://github.com/AlbanAndrieu/nabla-compose/pull/481), [#482](https://github.com/AlbanAndrieu/nabla-compose/pull/482), [#485](https://github.com/AlbanAndrieu/nabla-compose/pull/485) et [#491](https://github.com/AlbanAndrieu/nabla-compose/pull/491) sont **fusionnées** ; leurs contrats hors ligne ne remplacent pas une réception runtime.
+- **Réseau** : pfSense retiré depuis le 18/11 au profit de Freebox/R7000 ; les procédures pfSense sont historiques. Gatus direct Pi-hole #493 est fusionné mais pas encore recetté sur le NAS.
+- **Support site** : backend reçu le 27/11, qualité des citations et test du widget en navigateur toujours non réceptionnés. Les limites des réponses RAG ne doivent pas être marquées `ACCEPTED`.
 
-## Discipline de réconciliation
+## Maintenance et réconciliation
 
-1. Modifier **la ligne Hxx du portefeuille** pour statut, propriétaire, blocage et preuve ; ne pas dupliquer le backlog dans des runbooks ou les agents.
-2. Actualiser ce plan seulement quand **l'ordre des priorités change** ; une correction de script n'implique pas une nouvelle page de roadmap.
-3. Déplacer les comptes rendus terminés vers `archive/` ou `incidents/` uniquement après validation des liens et du maintien des procédures de restauration. Ne jamais effacer les preuves d'acceptation.
-4. Mettre à jour le runbook canonique seulement si la procédure, la commande de contrôle ou le rollback change.
-5. Pour `site-support` v8 (PR #461), tests de prompt et évaluation live restent distincts : l'acceptation des citations RAG exige une preuve sur les réponses du site ; ne pas transformer le taux faible de citations en statut « terminé ».
+1. Un changement de statut, d'owner, de preuve ou de blocage se fait **une seule fois** dans la ligne Hxx du [portefeuille](roadmap-portfolio.md) ; ce plan n'est modifié qu'en cas de changement d'ordre/de gate.
+2. Toutes les PR doivent distinguer SHA testé, résultat GitHub Actions et preuve runtime ; si l'opérateur ou le LAN est indisponible, laisser `NOT_VERIFIED`.
+3. Déplacer les comptes rendus clôturés vers `archive/` et les incidents vers `incidents/` après vérification des liens ; conserver runbooks de restauration et décisions d'architecture.
+4. Le worklist **actuel** est produit hors réseau avec `python3 scripts/quality/check-roadmap-portfolio.py --worklist`. L'ordre du 14/11 figure uniquement comme historique, pas comme nouveau backlog.
 
-Voir aussi : [gouvernance documentaire](README.md), [instructions agents](../AGENTS.md), [journal d'exécution](runbooks/2026-11-28-roadmap-loop-state.md).
+La quality gate canonique reste `mise run agent-pre-push` ; Dagger est un POC expérimental, jamais une preuve d'acceptation. Le contexte antérieur est conservé dans [l'archive technique du 24/10](archive/roadmap-through-2026-10-24.md). Voir [gouvernance documentaire](README.md) et [instructions agents](../AGENTS.md).

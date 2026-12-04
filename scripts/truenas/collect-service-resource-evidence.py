@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 from collections import defaultdict
 from datetime import datetime, timezone
+import hashlib
 import json
 import math
 import os
@@ -57,8 +58,19 @@ def parse_size(value: str) -> int | None:
 def catalog():
     source = json.loads(ENTITIES.read_text(encoding="utf-8"))
     identity = json.loads(IDENTITIES.read_text(encoding="utf-8"))
+    entities = source["entities"]
+    # Same canonical digest as nabla_ops.catalog_exports.catalog_revision,
+    # without requiring PyYAML or project dependencies on the sampled host.
+    payload = json.dumps(sorted(entities, key=lambda item: str(item.get("entityRef") or "")),
+                         sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+    revision = "sha256:" + hashlib.sha256(payload).hexdigest()
+    if (source.get("schemaVersion") != 2 or source.get("model") != "backstage"
+            or identity.get("model") != "backstage-identity-crosswalk"
+            or source.get("catalogRevision") != revision or identity.get("catalogRevision") != revision
+            or len({entity["entityRef"] for entity in entities}) != len(entities)):
+        raise ValueError("catalog artifacts are not revision-matched V2")
     refs = {}
-    for entity in source.get("entities", []):
+    for entity in entities:
         ref = entity.get("entityRef")
         if entity.get("kind") in ("Component", "Resource") and isinstance(ref, str) and RE_REF.fullmatch(ref):
             refs[ref] = entity.get("metadata", {}).get("title") or entity.get("metadata", {}).get("name", ref)
@@ -70,7 +82,7 @@ def catalog():
         ref = record.get("entityRef")
         if match and ref in refs:
             mapped[(match.group(1), match.group(2))].add(ref)
-    return refs, mapped, source.get("catalogRevision", "unknown")
+    return refs, mapped, revision
 
 
 def docker_containers(mapped, refs):
@@ -86,20 +98,22 @@ def docker_containers(mapped, refs):
         cid, name, direct, project, service = parts
         if not RE_ID.fullmatch(cid) or not RE_NAME.fullmatch(name):
             continue
-        choices = set()
-        if direct in refs:
-            choices.add(direct)
-        if not choices:
-            logical_project = project.removeprefix("ix-")
-            choices = mapped.get((logical_project, service), set())
-        ref = next(iter(choices)) if len(choices) == 1 else None
         mapped_project = project.removeprefix("ix-")
-        mapping_issue = (
-            "MAPPED" if ref else "AMBIGUOUS_MAPPING" if len(choices) > 1
-            else "UNKNOWN_ENTITY_REF" if direct and direct not in refs
-            else "NO_COMPOSE_IDENTITY" if not project or not service
-            else "UNMAPPED_COMPOSE_SERVICE"
-        )
+        choices = mapped.get((mapped_project, service), set())
+        ref = None
+        if direct:
+            if direct not in refs:
+                mapping_issue = "UNKNOWN_ENTITY_REF"
+            elif choices and choices != {direct}:
+                mapping_issue = "CONFLICTING_MAPPING"
+            else:
+                ref, mapping_issue = direct, "MAPPED"
+        elif len(choices) == 1:
+            ref, mapping_issue = next(iter(choices)), "MAPPED"
+        elif len(choices) > 1:
+            mapping_issue = "AMBIGUOUS_MAPPING"
+        else:
+            mapping_issue = "NO_COMPOSE_IDENTITY" if not project or not service else "UNMAPPED_COMPOSE_SERVICE"
         discovered.append({
             "id": cid, "name": name, "entityRef": ref,
             "compose_project": mapped_project if RE_NAME.fullmatch(mapped_project) else None,
@@ -379,7 +393,7 @@ def main() -> int:
         snapshot = collect(args.host)
         if args.output is not None:
             write_private(args.output, snapshot)
-    except (OSError, ValueError, TypeError) as error:
+    except (OSError, ValueError, TypeError, KeyError) as error:
         print(json.dumps({"schema": "nabla-service-resources/v1",
                           "status": "unverified", "error_class": type(error).__name__}))
         return 2

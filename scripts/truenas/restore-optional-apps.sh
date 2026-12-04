@@ -22,6 +22,13 @@ if [[ "${MODE}" != "--check" && "${EUID}" -ne 0 ]]; then
   echo 'ERROR: --stop/--start require root on TrueNAS' >&2; exit 2
 fi
 
+if [[ "${MODE}" != --check ]]; then
+  guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+  # shellcheck source=operational-profile-guard.sh
+  source "${guard_dir}/operational-profile-guard.sh" || exit 2
+  nabla_profile_guard_legacy_mutation "${guard_dir}" || exit 2
+fi
+
 # Never attempt to manipulate core infrastructure even if the optional list
 # is misconfigured. Keep the allowlist explicit, not a prefix or regex.
 is_protected() {

@@ -20,6 +20,10 @@ PRIORITIES = {"P0", "P1", "P2"}
 CODE_STATES = {"CODED", "TESTED", "DEPLOYED", "PARTIAL", "PLANNED", "NOT_VERIFIED"}
 RUNTIME_STATES = {"ACCEPTED", "NOT_VERIFIED", "PARTIAL"}
 APPROVED_ORDER = ("H01", "H02", "H04", "H05", "H12", "H13", "H16")
+# Historical approved sequence above is frozen for traceability only.
+# --worklist is the *current* operator order, not the completed 14/11 gates.
+ACTIVE_ORDER = ("H17", "H13", "H05", "H18")
+EXPECTED_IDS = {f"H{item:02d}" for item in range(1, 22)}
 ROW = re.compile(r"^H[0-9]{2}$")
 LINK = re.compile(r"\[[^]]+\]\(([^)]+)\)")
 
@@ -44,10 +48,13 @@ def audit(root: Path) -> tuple[list[dict[str, str]], list[str]]:
             continue
         # A blank line between active rows terminates a Markdown table,
         # hiding subsequent work items from rendered roadmaps.
-        if previous_row is not None and any(
-            not candidate.strip() for candidate in lines[previous_row + 1:index]
-        ):
-            issues.append("active Markdown table is split by a blank line")
+        if previous_row is not None:
+            intervening = lines[previous_row + 1:index]
+            if any(not candidate.strip() for candidate in intervening):
+                issues.append("active Markdown table is split by a blank line")
+            if any(candidate.strip() and not candidate.startswith("|")
+                   for candidate in intervening):
+                issues.append("active Markdown table is interrupted by prose")
         previous_row = index
         columns = [item.strip() for item in line.strip().strip("|").split("|")]
         if len(columns) != len(FIELDS):
@@ -75,6 +82,10 @@ def audit(root: Path) -> tuple[list[dict[str, str]], list[str]]:
         rows.append(item)
     if not rows:
         issues.append("no active portfolio rows")
+    elif seen != EXPECTED_IDS:
+        missing = ",".join(sorted(EXPECTED_IDS - seen))
+        unexpected = ",".join(sorted(seen - EXPECTED_IDS))
+        issues.append(f"portfolio must keep H01–H21 (missing={missing}; unexpected={unexpected})")
     order = re.search(r"^## Séquence approuvée — (.+)$", source, re.M)
     if not order or "14 novembre 2026" not in order.group(1):
         issues.append("approved execution heading must reference 14 novembre 2026")
@@ -92,7 +103,7 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--check", action="store_true", help="validate table (default)")
     mode.add_argument("--json", action="store_true", help="emit validated active rows")
-    mode.add_argument("--worklist", action="store_true", help="emit approved work in execution order")
+    mode.add_argument("--worklist", action="store_true", help="emit current H17/H13/H05/H18 worklist (historical order remains frozen)")
     parser.add_argument("--root", type=Path, default=ROOT)
     args = parser.parse_args(argv)
     entries, errors = audit(args.root)
@@ -103,10 +114,10 @@ def main(argv: list[str] | None = None) -> int:
     if args.json or args.worklist:
         if args.worklist:
             by_id = {entry["id"]: entry for entry in entries}
-            if any(identifier not in by_id for identifier in APPROVED_ORDER):
+            if any(identifier not in by_id for identifier in ACTIVE_ORDER):
                 print("FAIL approved item missing", file=sys.stderr)
                 return 1
-            entries = [by_id[identifier] for identifier in APPROVED_ORDER]
+            entries = [by_id[identifier] for identifier in ACTIVE_ORDER]
         print(json.dumps(entries, ensure_ascii=False, indent=2))
     else:
         print(f"PASS roadmap portfolio: {len(entries)} active items")

@@ -142,6 +142,19 @@ where every legacy field moved and prevents reintroducing a parallel catalog.
 | `authenticatesVia` | Backstage dependency or rare enrichment | identity Resource/API dependency; enrich only when needed |
 | `automates` | derive or rare enrichment | automation/API relationship when standard relations are insufficient |
 
+## Inventaire physique et placement (décision opérateur 02/12/2026)
+
+Le [runbook H17/H18](runbooks/catalog-v2-physical-inventory.md) étend le
+périmètre de consolidation V2 aux actifs réseau/IoT et à leurs relations
+d'hébergement, en réutilisant Resource/Component/identity-map/hostedBy,
+NetBox DCIM/IPAM, OpenTelemetry SemConv et les labels natifs Docker/K8s.
+NetBox est l'autorité de ses objets matériels, Scanopy/ntopng les observations
+IP/flux, HAOS les registres IoT. Catalogue V2 = identité et vue consolidée.
+Les observations physiques et liens NetBox bruts restent OWNER privés ;
+le graphe de placement déclaré n'atteste pas les runtimes actifs.
+Aucun nouveau schéma publié ni fusion automatique d'actifs. Conserver
+la parité H17, la révision et le deny anonyme avant extension.
+
 ## Target repository layout
 
 ```text

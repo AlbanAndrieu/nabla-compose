@@ -13,6 +13,7 @@ CALL_TIMEOUT="${NABLA_MIDCLT_TIMEOUT_SECONDS:-180}"
 APP_JOB_TIMEOUT="${NABLA_APP_JOB_TIMEOUT_SECONDS:-900}"
 APP_WAIT="${NABLA_APP_START_WAIT_SECONDS:-600}"
 EXTRA_RESUME_APPS="${NABLA_REBOOT_RESUME_STOPPED_APPS:-}"
+PROFILE_PREVIEW="${NABLA_REBOOT_PROFILE_PREVIEW:-}"
 ALLOW_BUNDLE_HOTFIX="${NABLA_REBOOT_ALLOW_BUNDLE_HOTFIX:-false}"
 HOTFIX_NOTE="${NABLA_REBOOT_HOTFIX_NOTE:-}"
 ACCEPTANCE_DEFERRED_APPS="${NABLA_REBOOT_DEFERRED_APPS:-${2:-}}"
@@ -45,6 +46,7 @@ SERVICE_HEALTH_CHECK="${NABLA_SERVICE_HEALTH_CHECK:-${SCRIPT_DIR}/check-homelab-
 usage() {
   cat <<'EOF'
 usage:
+  sudo env NABLA_REBOOT_PROFILE_PREVIEW=devsecops bash scripts/truenas/reboot-homelab.sh --check
   sudo bash scripts/truenas/reboot-homelab.sh [--check|--prepare|--continue-prepare|--post-reboot-check|--resume|--verify]
   sudo env NABLA_REBOOT_ACCEPTANCE_NOTE="<reason>" \
     bash scripts/truenas/reboot-homelab.sh --accept-deferred <app[,app...]>
@@ -63,7 +65,16 @@ case "${MODE}" in
     ;;
 esac
 
+if [[ -n "${PROFILE_PREVIEW}" && "${MODE}" != --check ]]; then
+  fail "operational profile preview is read-only; use --check only"
+fi
+
 require_root "run as root on TrueNAS"
+if [[ "${MODE}" != --check ]]; then
+  # shellcheck source=operational-profile-guard.sh
+  source "${SCRIPT_DIR}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused reboot mutation"
+fi
 require_commands midclt jq docker python3 timeout getent awk tr sha256sum cmp stat date
 [[ -f "${PLANNER}" ]] || fail "lifecycle planner not found: ${PLANNER}"
 [[ -f "${REPO_ROOT}/catalog/generated/operator-inventory.json" ]] || fail "services catalog not found under ${REPO_ROOT}"
@@ -713,6 +724,16 @@ if [[ "${MODE}" == --check ]]; then
   trap 'rm -rf "${tmp}"' EXIT
   apps_snapshot >"${tmp}/apps-before.json"
   make_plans "${tmp}/apps-before.json" "${tmp}"
+  if [[ -n "${PROFILE_PREVIEW}" ]]; then
+    python3 "${PLANNER}" --apps "${tmp}/apps-before.json" --states __NONE__ \
+      --profile "${PROFILE_PREVIEW}" \
+      --profiles-file "${REPO_ROOT}/config/truenas/operational-profiles.json" \
+      --services "${REPO_ROOT}/catalog/generated/operator-inventory.json" \
+      --topology "${REPO_ROOT}/catalog/generated/operator-inventory.json" \
+      --pretty >"${tmp}/profile-preview.json"
+    printf "\nCandidate profile waves (preview only; not reboot resume membership):\n"
+    jq '{profile_preview,start_waves,start_wave_phases}' "${tmp}/profile-preview.json"
+  fi
   # Show the waves before the gates, so a failing gate never hides the plan review.
   print_plan_summary "${tmp}"
   vm_policy_gate

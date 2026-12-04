@@ -938,6 +938,14 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/flexom"
+    },
+    {
+      "dependsOn": [],
+      "ref": "resource:default/freebox"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/gpu-openai-compatible-inference"
     },
     {
@@ -996,11 +1004,19 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/r7000"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/redis"
     },
     {
       "dependsOn": [],
       "ref": "resource:default/sentry-clickhouse"
+    },
+    {
+      "dependsOn": [],
+      "ref": "resource:default/sonoff-zigbee"
     },
     {
       "dependsOn": [],
@@ -1023,7 +1039,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:8e8ece3668abe72a7dd703cfa198737e1165334b3d8f3efe1d671d085fe930a8"
+        "value": "sha256:a53406ca9e27225e9c5da0d2c594932f5b44951a5b28e8cf22e2532ea916973a"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1031,7 +1047,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:8e8ece36-68ab-e72a-7dd7-03cfa198737e",
+  "serialNumber": "urn:uuid:a53406ca-9e27-225e-9c5d-a0d2c594932f",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -6339,6 +6355,52 @@
       ]
     },
     {
+      "bom-ref": "resource:default/flexom",
+      "description": "Existing operator-confirmed home automation gateway; model, exposed devices and Overkiz access pending verification.",
+      "name": "Flexom gateway",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/flexom"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "iot-gateway"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/freebox",
+      "description": "Upstream edge and secondary DNS documented in DNS ingress ownership; exact model and NetBox identity pending.",
+      "name": "Freebox",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/freebox"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "firewall-router"
+        }
+      ]
+    },
+    {
       "bom-ref": "resource:default/gpu-openai-compatible-inference",
       "description": "Logical GPU inference capability consumed by AI gateways and RAG services; currently backed by the workstation and intended to gain a cloud fallback.",
       "name": "GPU OpenAI-Compatible Inference",
@@ -6656,6 +6718,29 @@
       ]
     },
     {
+      "bom-ref": "resource:default/r7000",
+      "description": "Primary LAN DHCP and DNS relay documented in DNS ingress ownership after pfSense removal; NetBox identity pending.",
+      "name": "Netgear R7000",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/r7000"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "firewall-router"
+        }
+      ]
+    },
+    {
       "bom-ref": "resource:default/redis",
       "description": "Shared homelab Redis cache and runtime-state service.",
       "name": "Redis",
@@ -6698,6 +6783,29 @@
         {
           "name": "nabla:backstage:type",
           "value": "database"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/sonoff-zigbee",
+      "description": "Zigbee 3.0 Dongle Plus V2 recorded with ZHA on 22 November 2026; HAOS USB assignment pending.",
+      "name": "Sonoff Zigbee dongle",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/sonoff-zigbee"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "radio-coordinator"
         }
       ]
     },

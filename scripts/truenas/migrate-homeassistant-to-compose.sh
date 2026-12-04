@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# HISTORICAL ONLY (decision 2026-12-02): H19 now installs HAOS from scratch.
+# Do not use this script for the active plan; see deploy-homeassistant-os.py.
 # Cut Home Assistant over from the native TrueNAS App "home-assistant" to the
 # repository-managed Custom App "homeassistant" (apps/homeassistant/compose.yml).
 #

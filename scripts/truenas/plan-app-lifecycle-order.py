@@ -339,6 +339,124 @@ def wave_phase(wave: list[str], policies: dict[str, dict]) -> str:
     return "mixed:" + "+".join(phases)
 
 
+def profile_preview(
+    name: str,
+    policy: dict,
+    services: dict,
+    topology: dict,
+    mapping: dict[str, str],
+    statuses: dict[str, str],
+    apps: list[dict],
+) -> tuple[set[str], dict]:
+    """Resolve candidate roots against V2 and close required local dependencies.
+
+    This is planning evidence only, not a security or resource acceptance gate.
+    Never use a preview to authorize an App start.
+    """
+    import hashlib
+
+    if policy.get("schemaVersion") != 1:
+        raise ValueError("unsupported operational profile policy version")
+    profiles = policy.get("profiles")
+    names = [item.strip() for item in name.split(",")]
+    if not isinstance(profiles, dict) or any(item not in profiles for item in names):
+        raise ValueError(f"unknown operational profile: {name}")
+    if len(set(names)) != len(names):
+        raise ValueError("duplicate operational profile selection")
+    root_set: set[str] = set()
+    for item in names:
+        profile = profiles[item]
+        if item == "deception" or profile.get("exclusive") or profile.get("blocked"):
+            raise ValueError("exclusive/blocked profile requires independent security gates")
+        profile_roots = profile.get("rootEntityRefs")
+        if (
+            not isinstance(profile_roots, list)
+            or not profile_roots
+            or any(not isinstance(ref, str) or not ref for ref in profile_roots)
+            or len(profile_roots) != len(set(profile_roots))
+        ):
+            raise ValueError("profile requires unique, nonempty rootEntityRefs")
+        root_set.update(profile_roots)
+    roots = sorted(root_set)
+    for field in ("catalogRevision", "operatorRevision"):
+        if not services.get(field) or services[field] != topology.get(field):
+            raise ValueError(f"profile requires revision-matched V2 inventory: {field}")
+    if services.get("schemaVersion") != 2 or topology.get("schemaVersion") != 2:
+        raise ValueError("profile requires schemaVersion 2 operator inventory")
+    bindings = services.get("identityBindings")
+    if not isinstance(bindings, dict) or bindings != topology.get("identityBindings"):
+        raise ValueError("profile requires matching V2 identityBindings")
+    selected = set()
+    for ref in roots:
+        ids = {key for key, value in bindings.items() if value == ref}
+        if not ids or any(key not in mapping for key in ids):
+            raise ValueError(f"profile root is absent or not mapped to an installed App: {ref}")
+        root_apps = {mapping[key] for key in ids}
+        if len(root_apps) != 1:
+            raise ValueError(f"profile root maps to multiple TrueNAS Apps: {ref}")
+        selected.update(root_apps)
+
+    root_apps = set(selected)
+    entries = defaultdict(list)
+    for entry in catalog_entries(services, topology):
+        entries[str(entry.get("id"))].append(entry)
+    external = set()
+    changed = True
+    while changed:
+        changed = False
+        for relation in topology.get("relations", []):
+            if relation.get("strength") != "required":
+                continue
+            kind = relation.get("type")
+            if kind in TARGET_BEFORE_SOURCE:
+                dependent, provider = relation["source"], relation["target"]
+            elif kind in SOURCE_BEFORE_TARGET:
+                dependent, provider = relation["target"], relation["source"]
+            else:
+                continue
+            if mapping.get(dependent) not in selected:
+                continue
+            provider_app = mapping.get(provider)
+            if provider_app:
+                if provider_app not in selected:
+                    selected.add(provider_app)
+                    changed = True
+            elif provider not in entries or any(
+                (entry.get("runtime") or {}).get("provider") == "truenas-app"
+                for entry in entries[provider]
+            ):
+                raise ValueError(f"profile has unresolved required App dependency: {provider}")
+            else:
+                external.add(provider)
+
+    inactive = sorted(app for app in selected if statuses.get(app) != ACTIVE_SERVICE_STATUS)
+    if inactive:
+        raise ValueError("profile requires non-active Apps: " + ", ".join(inactive))
+    observed = {
+        str(app["id"]) for app in apps
+        if str(app.get("state", "")).upper() in {"RUNNING", "DEPLOYING", "CRASHED", "ERROR", "STOPPING"}
+    }
+    policy_digest = hashlib.sha256(
+        json.dumps(policy, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    return selected, {
+        "mode": "read-only-preview",
+        "profile": name,
+        "profiles": sorted(names),
+        "catalogRevision": services["catalogRevision"],
+        "operatorRevision": services["operatorRevision"],
+        "profileRevision": "sha256:" + policy_digest,
+        "rootEntityRefs": sorted(roots),
+        "rootApps": sorted(root_apps),
+        "dependencyApps": sorted(selected - root_apps),
+        "externalDependenciesNotVerified": sorted(external),
+        "observedOutsideProfile": sorted(observed - selected),
+        "securityAccepted": False,
+        "resourceBudgetAccepted": False,
+        "applySupported": False,
+    }
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--apps", required=True, type=Path, help="app.query JSON snapshot")
@@ -355,6 +473,8 @@ def main() -> int:
     )
     parser.add_argument("--services", type=Path, default=DEFAULT_SERVICES)
     parser.add_argument("--topology", type=Path, default=DEFAULT_TOPOLOGY)
+    parser.add_argument("--profile", help="read-only candidate profile preview (comma-separated names); never apply")
+    parser.add_argument("--profiles-file", type=Path, default=ROOT / "config/truenas/operational-profiles.json")
     parser.add_argument("--pretty", action="store_true")
     args = parser.parse_args()
 
@@ -382,6 +502,13 @@ def main() -> int:
 
     mapping = catalog_to_app(services, topology, known_app_ids)
     statuses = service_statuses(services, topology, mapping)
+    preview = None
+    if args.profile is not None:
+        if states != {"__NONE__"} or forced or args.keep_inactive:
+            parser.error("--profile requires --states __NONE__ and no explicit App overrides")
+        selected, preview = profile_preview(
+            args.profile, load_json(args.profiles_file), services, topology, mapping, statuses, apps
+        )
     suppressed_by_status = {
         app: statuses.get(app, ACTIVE_SERVICE_STATUS)
         for app in sorted(selected)
@@ -483,6 +610,8 @@ def main() -> int:
         "relations_used": used_relations,
         "ignored_required_relation_types": sorted(ignored_relation_types),
     }
+    if preview is not None:
+        result["profile_preview"] = preview
     json.dump(result, sys.stdout, indent=2 if args.pretty else None, sort_keys=True)
     sys.stdout.write("\n")
     return 0

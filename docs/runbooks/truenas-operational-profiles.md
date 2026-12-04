@@ -1,0 +1,95 @@
+# TrueNAS — profils opérationnels et isolation de sécurité (04/12/2026)
+
+Statut PLANNED / NOT_VERIFIED. Proposition opérateur validée dans son principe, aucun changement runtime, stockage, réseau, secret ou horaire. Extension H10/H11 (ressources et exploitation) et H04 ([Deception Lab](../security/deception-lab.md)), sans modifier l'ordre global H17 → H13 → H05, H18 en parallèle.
+
+## Principes
+
+Le profil est une politique d'exploitation au-dessus des Apps TrueNAS et du catalogue V2, pas un remplacement de leurs manifestes. Deux axes : disponibilité/ressources (profils combinables) et frontière de confiance (DECEPTION exclusif). Le fait de stopper une App n'est pas une barrière de sécurité. Le NAS conserve son rôle stockage ; les programmes réellement malveillants restent sur hôte physique distinct. Le profil DECEPTION sur NAS ne permet que simulations bénignes/leurres et instrumentation de confiance dans VM dédiée ; aucun échantillon inconnu ni contre-exploitation active. Pour un futur mode haute assurance, étudier un hôte ou disque de boot/pool lab distinct avec données privées physiquement déconnectées ; ne pas assimiler cela à un simple profil Docker.
+
+## Profils candidats (IDs runtime à résoudre dans le catalogue V2 et app.query)
+
+| Profil | Applications / capacités candidates | Données et exclusions |
+| --- | --- | --- |
+| CORE | Administration hors bande, DNS minimal, surveillance stockage et santé, supervision légère ; Cloudflare/Traefik/CrowdSec/honeypot publics seulement selon routes approuvées | Pas de dépendance implicite à Vaultwarden pour entrer/sortir du mode lab ; secrets d'administration de secours hors NAS |
+| DEVSECOPS | sample, sentry, sentry-clickhouse, postgres, redis, nexus, grafana/pyroscope, Gatus, DefectDojo et Dependency-Track à la demande ; MCP Sentry/Gatus/Grafana autorisés selon besoin | Bases et comptes de test dédiés, pas de dump de données privées ; Sentry télémétrie expurgée et quotas |
+| PRIVATE_AI | openwebui, openrag, docling, litellm, langfuse, opensearch, clickhouse, postgres, redis, minio selon dépendances ; Ollama workstation | Corpus Bababou et index/vector stores, journaux/prompts, pièces jointes, cache ; accès privé, pas d'envoi externe de pièces sans approbation |
+| SMART_HOME_SECURITY | HAOS (migration H19), Pi-hole, Home Assistant tant que migration non reçue, Zigbee/EnOcean/Overkiz/Hue ; CrowdSec, Suricata, Wazuh/ntopng selon besoin | Segmentation IoT, alarmes indépendantes préservées ; vérifier fonctions critiques avant toute interruption ; ne pas réveiller HA natif et HAOS en double |
+| MEDIA | Jellyfin/Emby/Plex selon arbitrage, ARR et indexeurs/téléchargements selon inventaire, Recyclarr/Cleanuparr | Dataset média uniquement, accès privé ; éviter plusieurs transcodeurs ; ARR ne reçoit aucun accès aux corpus juridiques |
+| MAINTENANCE | sauvegarde PostgreSQL, snapshots/replication/scrub, ClamAV, diagnostics, mises à jour autorisées | Fenêtres dédiées, holds jobs, sauvegardes testées ; pas de scan lab vers datasets de production ; maintenance destructive exclue |
+| ECO_NIGHT | CORE et traitements nocturnes approuvés (H21 RSS, night-window existant) | Budgets CPU/RAM/disque, pas de réveil implicite d'App interdite |
+| DECEPTION | VM lab dédiée, INetSim, proxy local sans upstream, honeytokens synthétiques, capteur local, supervision de confiance minimale et export expurgé après run | Exclusif : aucune route vers LAN/WAN/host/management depuis guest, pas de Vaultwarden, données privées, NFS/SMB/iSCSI, credentials, agents MCP/LLM de production, socket Docker ou passthrough ; uniquement fixtures bénignes |
+
+CORE est un ensemble de capacités, non un allowlist universel : le noyau autorisé en DECEPTION est plus strict (management hors bande et contrôle de santé indépendant, pas d'accès depuis guest). Vérifier impact DNS, accès Internet du foyer et alarmes avant bascule ; déplacer les fonctions critiques hors NAS si nécessaire. Les listes ne sont ni exhaustives ni des ordres de démarrage. Toute App inconnue ou non classée interdit l'entrée DECEPTION. Pas de doublon HAOS/HA ou Ollama NAS/workstation.
+
+## Réutilisation des primitives existantes
+
+- [custom-apps.yml](../../config/truenas/custom-apps.yml) : état de base et identités, ne pas réécrire à chaque switch. [restore-app-set.sh](../../scripts/truenas/restore-app-set.sh) utilise le graphe généré V2, vagues et checks ; adapter pour calculer arrêt en ordre inverse et démarrage en ordre direct. [restore-optional-apps.sh](../../scripts/truenas/restore-optional-apps.sh) possède les start/stop middleware et les holds par App.
+- [reconcile-custom-apps.py](../../scripts/truenas/reconcile-custom-apps.py) peut redémarrer les Apps déclarées running ; [reconcile-night-window-cron.py](../../scripts/truenas/reconcile-night-window-cron.py) et cron RSS/ClamAV/backup/restore, reboot, mises à jour et automation doivent respecter le même verrou et profil actif. Risque : redémarrage automatique Vaultwarden ou service sensible pendant lab. Ne pas supprimer les protections existantes ; ajouter un garde commun fail closed, persistant après reboot, et audit de tous les acteurs avant apply. Aucun job de maintenance ne doit bloquer indéfiniment une transition ni être tué en plein traitement.
+- API middleware app.query/start/stop via adaptateur testé sur version installée ; éviter arrêt Docker direct et mutation de config Apps hors middleware. Compose profiles utiles dans une seule App, pas frontière de sécurité ni gestion multi-App.
+- Proposition : config/truenas/operational-profiles.yml (références d'entités V2 et groupes de capacités), planificateur scripts/truenas/plan-operational-profile.py sans réseau, contrat de preuves et tests. Ne pas créer de seconde nomenclature d'actifs ; utiliser entityRef/appId/dependsOn, enrichir catalogue seulement après validation du schéma. Projection runtime distincte (profile, expected_state, reason, timestamp, catalogRevision), non changement global operational-state/retired.
+
+## Protection données et transitions
+
+Inventorier toutes les copies : datasets personnels, corpus Bababou, Vaultwarden (base, fichiers, sauvegardes), secrets matérialisés sur disque, env et volumes de conteneurs, snapshots/clones/réplications, caches/indexes, bases partagées, logs/traces, swap et clés d'auto-unlock. Identifier encryptionroot, type de clé, key loaded, mountpoint, mounts/holders et exports. Prévoir racines ZFS chiffrées indépendantes à passphrase pour groupes sensibles (noms à décider après inventaire, aucun changement de dataset existant implicite). Les racines héritées se verrouillent avec le parent ; TrueNAS ne propose le verrouillage normal que pour les datasets chiffrés à passphrase. Une migration éventuelle exige capacité et restauration validées, clé de secours hors NAS, jamais de conversion irréversible implicite. Ne pas mettre les clés privées dans Git, logs, variables d'automatisation ou dans lab. Le dataset verrouillé ne protège pas de copies accessibles ni d'un hôte compromis qui attendrait le prochain unlock.
+
+Transition : plan read-only (inventaire live + SHA catalogue + graphe + budgets + diff start/stop + shares + VM + tâches) -> approbation explicite liée au hash -> verrou transactionnel et persistance état TRANSITION -> empêcher réactivation automatique et vérifier jobs actifs -> fermer routes/tokens et accès réseau concernés -> arrêt gracieux consommateurs puis providers -> vérifier aucun conteneur/processus/montage/export résiduel, fermer SMB/NFS/iSCSI concernés -> verrouiller racines sensibles après vérification (pas de force-unmount automatique) -> tester refus LAN/WAN/host, absence secrets et datasets -> démarrer instrumentation/VM bénigne -> profil ACTIVE uniquement si toutes preuves passent. Si une étape échoue : FAILED_SAFE, ne pas démarrer lab, ne pas restaurer automatiquement secrets/réseau. À la sortie : arrêter VM, collecter/valider preuves, détruire instance jetable, vérifier intégrité hôte ; si anomalie, quarantaine et restauration depuis environnement de confiance avant déverrouillage. Sinon déverrouillage manuel, restauration exacte du set initial autorisé et routes/jobs après healthchecks ; pas de réveil global. Pas d'auto-unlock après reboot en DECEPTION/FAILED_SAFE ; test reboot et interruption entre étapes.
+
+## Budget et observabilité
+
+Mesurer mémoire disponible, ARC, RSS/cgroups, CPU/GPU, I/O, disque et pics par App, y compris dépendances PostgreSQL/Redis/ClickHouse partagées. Calculer union des dépendances sans compter deux fois. Pas de capacité inventée ; réserver marge OS/ZFS/VM et seuil d'abort après baseline. En DECEPTION bénin POC, 4–7 GiB pour 2 VM à la demande, hors overhead/inférence, conditionné au préflight NAS. Pas de nouvelle stack de logs permanente. Profil switch n'implique pas réduction ARC garantie. Gatus/Prometheus/FastAPI OWNER affichent planned/profile_inactive séparément de DOWN, CRASHED, DENIED et STALE ; conserver preuve et historique, aucun détail sensible public. Apprise alerte transition échouée.
+
+## Premier incrément TP-02 — preview des waves V2 (04/12)
+
+CODED, tests ajoutés ; réception NOT_RUN. Le fichier [operational-profiles.json](../../config/truenas/operational-profiles.json) porte uniquement les racines candidates par entityRef Backstage, sans duplication d'App IDs ni de relations. Le planificateur existant [plan-app-lifecycle-order.py](../../scripts/truenas/plan-app-lifecycle-order.py) joint identityBindings et le graphe operator-inventory V2, ferme les dépendances required des Apps entières, ordonne les waves et refuse racine non résolue, provider TrueNAS absent, état déclaré non active, cycle ou override. Les dépendances externes restent NOT_VERIFIED. Le profil MEDIA peut être bloqué par ses workloads planned/absents ; DECEPTION est explicitement bloqué. CORE n'est pas ajouté automatiquement aux autres profils : son union et les services critiques non-App restent à arbitrer après TP-01. Composition multi-profils ajoutée dans le deuxième incrément ci-dessous.
+
+```bash
+# Hors NAS : snapshot app.query privé, minimal (id/state), obtenu séparément.
+python3 scripts/truenas/plan-app-lifecycle-order.py \
+  --apps /path/to/private-apps.json --states __NONE__ \
+  --profile devsecops --pretty
+
+# Sur TrueNAS, lecture seule ; ne démarre aucune App.
+sudo bash scripts/truenas/restore-app-set.sh --check --profile devsecops
+
+# Prévisualisation séparée du manifeste de reboot existant.
+sudo env NABLA_REBOOT_PROFILE_PREVIEW=devsecops \
+  bash scripts/truenas/reboot-homelab.sh --check
+```
+
+Le résultat expose profile_preview (catalogRevision, operatorRevision, profileRevision, rootEntityRefs, rootApps, dependencyApps, externalDependenciesNotVerified, observedOutsideProfile, securityAccepted=false, resourceBudgetAccepted=false, applySupported=false). start_waves et stop_waves décrivent uniquement le set candidat, pas une transition réelle ; observedOutsideProfile n'est pas un ordre d'arrêt. Le bundle reboot embarque la politique. Les manifests historiques shutdown/resume et la restauration effective sont inchangés. Aucun état de profil actif n'est persisté, aucun verrou de sécurité n'est installé. --apply/--prepare/--resume avec option preview refusés. TP-03 et TP-06/07 restent des prérequis, y compris toutes les voies de redémarrage automatique. Ne pas traiter la preview comme un reçu de sécurité.
+
+Tests : `python3 -m pytest -q tests/test_operational_profile_preview.py tests/test_truenas_lifecycle_ordering.py tests/test_restore_app_set_contract.py tests/test_homelab_reboot_contract.py`. Vérifier ensuite une capture privée réelle, dépendances manquantes, Apps natives et delta ressources. Interface FastAPI en lecture seule : [PR #487](https://github.com/AlbanAndrieu/fastapi-sample/pull/487).
+
+## Deuxième incrément — composition et garde TP-03 (04/12)
+
+CODED, réception NOT_RUN. Le planificateur accepte maintenant une liste séparée par virgules (par exemple `core,devsecops`). Les racines et dépendances sont dédupliquées ; aucune union implicite de CORE, aucun calcul de capacité ou d'autorisation d'exécution. DECEPTION est refusé seul ou combiné. Le résultat conserve `profile` pour compatibilité et ajoute `profiles` trié.
+
+```bash
+sudo bash scripts/truenas/restore-app-set.sh --check --profile core,devsecops
+sudo bash scripts/truenas/restore-app-set.sh --check --profile core,smart-home-security,media
+python3 scripts/truenas/operational_profile_state.py status
+```
+
+[Contrat d'état](../../scripts/truenas/operational_profile_state.py) : chemin canonique `/mnt/cpool/var/nabla/profiles/state.json`, fichier privé root 0600, schemaVersion 1, phase TRANSITION/ACTIVE/FAILED_SAFE, liste profiles non vide, planHash SHA-256 ; DECEPTION exclusif. L'absence d'état signifie LEGACY uniquement pendant ce rollout sans activation. Aucun writer ni commande d'activation n'existe. Ne pas créer manuellement le fichier. Un fichier présent invalide ou un profil géré bloque les mutations historiques couvertes, même ACTIVE. Avant activation, exiger un marqueur d'enrôlement indépendant et une vérification du pool/état persistant pour distinguer état réellement absent et perte de stockage ; ne pas déduire une frontière de sécurité de cette première garde.
+
+[Garde commune](../../scripts/truenas/operational-profile-guard.sh) : verrou partagé non bloquant sous /run, tenu pendant les opérations historiques, y compris les appels imbriqués ; future transition exclusive via même verrou. Ce verrou ne sérialise pas entre eux tous les anciens acteurs et n'est pas une barrière contre root, middleware direct ou ancien bundle. Garde raccordée à restore-app-set, restore-optional-apps (cron night-window indirect), reboot normal, recovery reboot, reconcile-reboot-resume, reconcile-custom-apps et scan ClamAV. Bundle inclut les deux helpers. L'audit de toutes les autres voies (cron RSS, sauvegardes, déploiements, auto-restart middleware/Docker, VM, restauration externe, scripts anciens) reste ouvert. Tant que couverture exhaustive, transitions atomiques, verrou exclusif, preuve de stockage et gates TP-06/07 ne sont pas reçus, interdiction d'activer DECEPTION ou tout autre profil géré.
+
+Tests ajoutés : `python3 -m pytest -q tests/test_operational_profile_state.py tests/test_operational_profile_preview.py tests/test_truenas_lifecycle_ordering.py tests/test_homelab_reboot_contract.py tests/test_restore_app_set_contract.py`. CI précédente : CodeQL, Production Security, CTEM offline et Entra réussis ; Pre-commit a signalé biome-check sans fichier détaillé. Format JSON des tableaux courts ajusté ; nouvelle CI à vérifier. Pas de test local revendiqué.
+
+## Sous-roadmap TP (H10/H11, H04 pour sécurité)
+
+| ID | Priorité locale | Livrable / gate | État |
+| --- | --- | --- | --- |
+| TP-01 | P0 | Inventaire read-only Apps/VM/jobs/shares/datasets/encryption et coûts, mapping V2 | PLANNED |
+| TP-02 | P0 | Planificateur offline profil + fermeture transitive : preview CODED ; composition CODED ; budgets et recette restent ouverts | PARTIAL |
+| TP-03 | P0 | Contrat état et garde des principaux mutateurs CODED ; inventaire complet, writer atomique, verrou exclusif et tests concurrence/reboot restent ouverts | PARTIAL |
+| TP-04 | P1 | Pilote non sensible ECO ↔ DEVSECOPS, arrêt gracieux et rollback exact ; aucun arrêt critique | PLANNED |
+| TP-05 | P1 | PRIVATE_AI, SMART_HOME_SECURITY, MEDIA, MAINTENANCE et politiques d'accès ; preuves HAOS et corpus | PLANNED |
+| TP-06 | P0 | Threat model DECEPTION, audit copies/keys, racines chiffrées indépendantes et plan restauration ; aucune migration implicite | PLANNED |
+| TP-07 | P0 | Recette négative sans exécution non fiable, vérification fail closed/reboot/kill switch ; approbation opérateur | PLANNED |
+| TP-08 | P1 | Dashboard OWNER : profil, plan, ressources, raisons d'arrêt, journal privé et alertes | PLANNED |
+| TP-09 | P2 | Étude hôte dédié / pool lab physiquement séparé pour analyse malware réelle | PLANNED |
+
+Tests offline : dépendance manquante/cycle, App inconnue, doublons, conflit DECEPTION+PRIVATE_AI, budget dépassé, job HELD, crash entre étapes, cron/reconcile refusés, fuite de secret ou dataset monté, rollback exact et reboot en FAILED_SAFE. Pas de déploiement avant réception des gates ; HP-02/HP-10 restent prerequisites de l'environnement lab.
+
+Sources : [TrueNAS 26 chiffrement](https://www.truenas.com/docs/scale/26/datasets/encryption/encryption/), [TrueNAS 26 accès NAS depuis VM](https://www.truenas.com/docs/scale/26/network/containernasbridge/), [Docker Compose profiles](https://docs.docker.com/compose/how-tos/profiles/).

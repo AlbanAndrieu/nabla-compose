@@ -9,6 +9,9 @@
 | Diagnostic read-only, `DENIED` vs `DOWN` | [Réception runtime](homelab-runtime-acceptance.md) · [Diagnostic E2E](homelab-e2e-diagnostics.md) | Source, vantage, horodatage, statut sans inférence |
 | Apps TrueNAS : état, restart, backup | [Opérations Apps](production-app-operations.md) · [cycle de vie](../truenas-app-lifecycle.md) | `check`, sauvegarde et rollback avant `apply` |
 | Migration d'Apps et V2 | [Opérateur de migration](truenas-migration-operator.md) · [recette H17](h17-catalog-runtime-acceptance.md) | Parité des consommateurs, plan, contrôle post-déploiement |
+| Placement physique et catalogue V2 (H17/H18) | [Actifs physiques / V2](catalog-v2-physical-inventory.md) | Backstage, NetBox, conventions OTel, placement déclaré vs observé, OWNER privé |
+| Inventaire réseau et IoT (H18) | [NetBox / Scanopy / HAOS](iot-network-inventory.md) | Sources privées, identité stable, pilote IP + radio, zéro doublon |
+| Home Assistant OS neuf (H19) | [Déploiement HAOS](homeassistant-os-fresh-install.md) | Image signée, zvol neuf, App legacy arrêtée, VM et USB réceptionnés |
 | Talos/CSI NFS | [Préflight CSI](../kubernetes-csi-preflight.md) | Conserver driver effectif et tests RWX ; ne pas rejouer H01 |
 | Sauvegarde/rotation PostgreSQL | [G1 restauration](postgres-g1-restore-and-secret-rotation.md) | Restauration isolée, sécurité TLS, preuve de rotation |
 | Secrets Vaultwarden / runtime | [Initialisation secrets](../secrets-runtime-initialization.md) | Permissions 0600, source cohérente, aucun secret en logs |

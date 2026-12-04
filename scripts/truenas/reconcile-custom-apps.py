@@ -426,7 +426,14 @@ def main() -> int:
     if args.acknowledge != ACK or args.expected_plan_hash != digest:
         print(f"REFUSED: --apply needs --expected-plan-hash {digest} and --acknowledge {ACK}")
         return 2
-    return apply(actions, args, runtime)
+    from operational_profile_state import legacy_mutation
+
+    try:
+        with legacy_mutation():
+            return apply(actions, args, runtime)
+    except (OSError, ValueError, RuntimeError) as exc:
+        print(f"REFUSED: profile guard or reconciliation failed ({type(exc).__name__})", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":
