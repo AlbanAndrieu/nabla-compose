@@ -38,12 +38,34 @@ Transition : plan read-only (inventaire live + SHA catalogue + graphe + budgets 
 
 Mesurer mémoire disponible, ARC, RSS/cgroups, CPU/GPU, I/O, disque et pics par App, y compris dépendances PostgreSQL/Redis/ClickHouse partagées. Calculer union des dépendances sans compter deux fois. Pas de capacité inventée ; réserver marge OS/ZFS/VM et seuil d'abort après baseline. En DECEPTION bénin POC, 4–7 GiB pour 2 VM à la demande, hors overhead/inférence, conditionné au préflight NAS. Pas de nouvelle stack de logs permanente. Profil switch n'implique pas réduction ARC garantie. Gatus/Prometheus/FastAPI OWNER affichent planned/profile_inactive séparément de DOWN, CRASHED, DENIED et STALE ; conserver preuve et historique, aucun détail sensible public. Apprise alerte transition échouée.
 
+## Premier incrément TP-02 — preview des waves V2 (04/12)
+
+CODED, tests ajoutés ; réception NOT_RUN. Le fichier [operational-profiles.json](../../config/truenas/operational-profiles.json) porte uniquement les racines candidates par entityRef Backstage, sans duplication d'App IDs ni de relations. Le planificateur existant [plan-app-lifecycle-order.py](../../scripts/truenas/plan-app-lifecycle-order.py) joint identityBindings et le graphe operator-inventory V2, ferme les dépendances required des Apps entières, ordonne les waves et refuse racine non résolue, provider TrueNAS absent, état déclaré non active, cycle ou override. Les dépendances externes restent NOT_VERIFIED. Le profil MEDIA peut être bloqué par ses workloads planned/absents ; DECEPTION est explicitement bloqué. CORE n'est pas ajouté automatiquement aux autres profils : son union et les services critiques non-App restent à arbitrer après TP-01. Pas encore de composition multi-profils.
+
+```bash
+# Hors NAS : snapshot app.query privé, minimal (id/state), obtenu séparément.
+python3 scripts/truenas/plan-app-lifecycle-order.py \
+  --apps /path/to/private-apps.json --states __NONE__ \
+  --profile devsecops --pretty
+
+# Sur TrueNAS, lecture seule ; ne démarre aucune App.
+sudo bash scripts/truenas/restore-app-set.sh --check --profile devsecops
+
+# Prévisualisation séparée du manifeste de reboot existant.
+sudo env NABLA_REBOOT_PROFILE_PREVIEW=devsecops \
+  bash scripts/truenas/reboot-homelab.sh --check
+```
+
+Le résultat expose profile_preview (catalogRevision, operatorRevision, profileRevision, rootEntityRefs, rootApps, dependencyApps, externalDependenciesNotVerified, observedOutsideProfile, securityAccepted=false, resourceBudgetAccepted=false, applySupported=false). start_waves et stop_waves décrivent uniquement le set candidat, pas une transition réelle ; observedOutsideProfile n'est pas un ordre d'arrêt. Le bundle reboot embarque la politique. Les manifests historiques shutdown/resume et la restauration effective sont inchangés. Aucun état de profil actif n'est persisté, aucun verrou de sécurité n'est installé. --apply/--prepare/--resume avec option preview refusés. TP-03 et TP-06/07 restent des prérequis, y compris toutes les voies de redémarrage automatique. Ne pas traiter la preview comme un reçu de sécurité.
+
+Tests : `python3 -m pytest -q tests/test_operational_profile_preview.py tests/test_truenas_lifecycle_ordering.py tests/test_restore_app_set_contract.py tests/test_homelab_reboot_contract.py`. Vérifier ensuite une capture privée réelle, dépendances manquantes, Apps natives et delta ressources. Interface FastAPI en lecture seule : [PR #487](https://github.com/AlbanAndrieu/fastapi-sample/pull/487).
+
 ## Sous-roadmap TP (H10/H11, H04 pour sécurité)
 
 | ID | Priorité locale | Livrable / gate | État |
 | --- | --- | --- | --- |
 | TP-01 | P0 | Inventaire read-only Apps/VM/jobs/shares/datasets/encryption et coûts, mapping V2 | PLANNED |
-| TP-02 | P0 | Planificateur offline profil + fermeture transitive dépendances, conflits et budgets | PLANNED |
+| TP-02 | P0 | Planificateur offline profil + fermeture transitive : preview CODED ; composition, budgets et recette restent ouverts | PARTIAL |
 | TP-03 | P0 | Garde commun des reconciliers/cron/reboot, persistance et tests de concurrence | PLANNED |
 | TP-04 | P1 | Pilote non sensible ECO ↔ DEVSECOPS, arrêt gracieux et rollback exact ; aucun arrêt critique | PLANNED |
 | TP-05 | P1 | PRIVATE_AI, SMART_HOME_SECURITY, MEDIA, MAINTENANCE et politiques d'accès ; preuves HAOS et corpus | PLANNED |
