@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Read-only persistent operational-profile guard; no activation or TrueNAS API."""
 from __future__ import annotations
 
@@ -43,11 +42,15 @@ def read_state(path: Path) -> dict:
         ):
             raise ValueError("invalid private profile state file")
         data = json.load(handle)
-    if not isinstance(data, dict) or data.get("schemaVersion") != 1:
+    return validate_state(data)
+
+
+def validate_state(data: object) -> dict:
+    if not isinstance(data, dict) or type(data.get("schemaVersion")) is not int or data["schemaVersion"] != 1:
         raise ValueError("unsupported profile state schema")
     phase = data.get("phase")
     profiles = data.get("profiles")
-    if phase not in PHASES or not isinstance(profiles, list) or not profiles:
+    if not isinstance(phase, str) or phase not in PHASES or not isinstance(profiles, list) or not profiles:
         raise ValueError("invalid profile phase or selection")
     if any(not isinstance(name, str) or name not in PROFILES for name in profiles):
         raise ValueError("unknown profile in persisted selection")
