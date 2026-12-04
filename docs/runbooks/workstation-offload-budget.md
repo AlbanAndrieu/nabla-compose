@@ -205,55 +205,90 @@ Candidate sources:
 No model has been pulled or benchmarked by this change; no live deployment
 or agent permission changes are authorized by the static pilot configuration.
 
-### Private Open WebUI and security evaluator — phase 2 (PR, NOT_RUN)
+### Shared Open WebUI and security evaluator — phase 2 (PR, NOT_RUN)
 
-Keep the existing shared Open WebUI and `site-support` model/key unchanged.
-A separate on-demand instance, **Nabla Private Model Lab**, has an independent
-volume, account and scoped LiteLLM key. It is bound to TrueNAS loopback
-127.0.0.1:31029, not published via the catalog, Traefik or Cloudflare Tunnel.
-This isolation is deliberate because the existing support account shares the
-main Open WebUI upstream key. Do not mount the production data volume.
+Owner decision: reuse the existing Open WebUI instance and volume on port
+31028. No new container, port, GPU runtime or public tunnel. Keep site-support,
+its account and the shared production LiteLLM key unchanged. Two private
+workspace model presets, `bonsai-private-lab` and `bababou-legal-private`,
+use the same base alias `bonsai-uncensored`. Qwen Abliterated is reserved for
+the separate FastAPI security evaluator (not an Open WebUI connection).
 
-1. Audit unrestricted LiteLLM keys and DB-stored models before deploying
-   the two experimental aliases. Issue two distinct model-only keys:
-   `bonsai-uncensored` for the private UI, `qwen-abliterated` for FastAPI.
-   Neither key grants MCP permissions or paid fallback.
-2. With the models downloaded and GPU idle, provision the private UI's
-   `/mnt/cpool/secrets/runtime/openwebui-private-lab/.env.secrets` using
-   the approved secret store (0600, not Git). Required values:
-   OPENAI_API_KEY (Bonsai-only virtual key), WEBUI_SECRET_KEY,
-   WEBUI_ADMIN_EMAIL, WEBUI_ADMIN_NAME, WEBUI_ADMIN_PASSWORD.
-   Use unique lab credentials, no shared production admin password.
-3. From the repository on TrueNAS, check memory headroom before starting:
-   `docker compose -f apps/openwebui/compose.private-lab.yml config --quiet`
-   then `docker compose -f apps/openwebui/compose.private-lab.yml up -d`.
-   Confirm loopback-only binding with docker inspect and the absence of a
-   public tunnel. Do not add to automatic custom-app reconciliation.
-4. Via an authenticated SSH tunnel to TrueNAS forwarding local 31029 to
-   remote 127.0.0.1:31029, open http://127.0.0.1:31029. Log in with
-   lab admin; create a private chat named "Bonsai — Private Lab".
-   Do not install tools, functions, connectors or attach production knowledge.
-   Confirm only bonsai-uncensored is listed; if other models appear, stop.
-5. Generate a lab user API key in Settings > Account. Run on TrueNAS
-   (or through the same SSH tunnel) with OPENWEBUI_PRIVATE_LAB_API_KEY
-   supplied by a protected environment:
+1. Audit unrestricted LiteLLM keys and DB-stored routes. Provision two distinct
+   virtual keys scoped to exactly bonsai-uncensored and qwen-abliterated,
+   respectively; no MCP grants, no paid fallback. Existing application
+   keys must not be extended. Test the scope against the gateway.
+2. Keep the optional `/mnt/cpool/secrets/runtime/openwebui/.env.private-models`
+   absent until an approved maintenance window. Render it from the secret
+   store, mode 0600, not Git. It contains the following structure (placeholder
+   keys must never be deployed):
+   ```dotenv
+   OPENAI_API_BASE_URLS=http://172.17.0.24:4000/v1;http://172.17.0.24:4000/v1
+   OPENAI_API_KEYS=<existing-scoped-key>;<bonsai-only-key>
+   OPENAI_API_CONFIGS='{"0":{"enable":true},"1":{"enable":true,"model_ids":["bonsai-uncensored"]}}'
+   ```
+   Preserve the existing RAG embedding key, URL, defaults and other settings.
+   Verify the exact deployed v0.11.0 connection parsing and separate routing
+   with synthetic requests; do not activate if duplicate URLs are merged or
+   the credential mapping is ambiguous. ENABLE_PERSISTENT_CONFIG=false, so
+   configure via the runtime file, not just the transient admin UI.
+3. Before enabling the connection, verify model ACL enforcement and disable
+   direct connections, BYPASS_MODEL_ACCESS_CONTROL and OpenAI passthrough.
+   Use an approved maintenance window; do not expose an unverified model
+   while the public support path is serving requests. Reconcile only the
+   existing app, not a second instance. Confirm support cannot list the
+   private base model even before creating its presets; otherwise remove
+   the optional file, restore prior configuration and stop.
+4. Via TrueNAS loopback or an authenticated SSH tunnel to port 31028, supply
+   OPEN_WEBUI_API_KEY (owner admin) and OPENWEBUI_SITE_SUPPORT_API_KEY from
+   the approved secret store. Run
+   `python3 scripts/truenas/test-openwebui-private-lab.py --check`, then
+   `--apply`. The script provisions owner-only model rows (empty grants),
+   with no attached knowledge or tools, only if existing ownership and
+   grants are consistent. The first pilot is admin-owner only; a non-admin
+   legal group is deferred until dedicated user ACLs are proven. No new
+   users, groups, account passwords, or support model updates.
+5. Supply OPENWEBUI_PRIVATE_LAB_API_KEY for the owner and run
    `python3 scripts/truenas/test-openwebui-private-lab.py --live`.
-   Anonymous access, exact model allowlist, chat and cross-model denial are
-   checked; no raw output or secret is printed. Treat any 5xx as failure.
-6. Stop the optional UI after use:
-   `docker compose -f apps/openwebui/compose.private-lab.yml down`.
-   Preserve its named volume; never use down -v unless explicitly authorized.
+   Confirm anonymous denial, support listing and direct-call denial of the
+   base and both presets on both API paths, no catch-all passthrough,
+   no evaluator model in the UI, and synthetic owner chats. If a probe
+   returns an unexpected result, do not use the private models; roll back.
+6. Rollback: revoke the dedicated virtual key, remove the optional runtime
+   file, restore the previous app config and disable the two model presets.
+   Keep the existing app volume and all production models.
 
-The evaluator alias `qwen-abliterated` uses Huihui Qwen3.5 4B at 8k.
-See [fastapi-sample PR #486](https://github.com/AlbanAndrieu/fastapi-sample/pull/486):
-opt-in homelab MCP/HTTP checks against the fixed site-support target, synthetic
-tool-call validation, separate model-only credential and no actual tool execution.
-Verify model digest and tool capability at runtime; do not grant the evaluator
-access to production agent tools. Semantic review is a separate opt-in after
-trace retention review. No automatic live security testing or bypass of
-Turnstile/rate limits. Production support model remains unchanged.
+#### Legal workspace privacy gate
 
-Acceptance: check both models' actual GPU residency, the private UI's
-authentication and isolation, FastAPI MCP header propagation, denied access
-from shared support keys, and synthetic evaluation output. All runtime checks
-are NOT_RUN. Stop either pilot if the desktop's VRAM reserve is lost.
+The legal preset is for factual, non-graphic analysis of sensitive legal
+topics, chronology, evidence and draft correspondence. Distinguish facts
+from allegations, preserve source/page/date and jurisdiction, avoid invented
+citations, unsupported diagnoses and conclusions of guilt. Human legal
+review is mandatory before external use. No automatic publication, sending,
+tool calls or action permissions. A reduced-refusal model is not a legal
+authority. The public website and general /run agent do not get this model.
+
+Only synthetic inputs until the following are accepted at the deployed SHA:
+- Prove local-only inference and task-model routing (including titles,
+  summaries, suggestions, search and embeddings). No external providers.
+- The shared LiteLLM config currently enables prompt storage, Langfuse
+  logging and Redis caching; these are a blocker for real confidential
+  documents. Verify version-specific per-route/key no-content logging,
+  no-cache/no-store, spend-log behavior, error logs, tracing and backups
+  with a synthetic canary. Do not rely on a system prompt or a client
+  no-log flag alone. Preserve the existing public support observability.
+- Validate Open WebUI history permissions, non-sharing, tool access, local
+  network controls and retention/deletion policy. No real corpus ingestion
+  or auto-RAG attachment. Reuse the existing owner-authenticated filtered
+  OpenRAG search only after its own ACL and synthetic retrieval acceptance
+  gates; see [private retrieval runbook](openrag-babou-ingestion-diagnostics.md).
+- Review the applicable legal confidentiality and data protection duties,
+  including minimization, access control and approved retention. Keep real
+  case content, identifiers, testimony and documents out of Git, CI and
+  shared telemetry. Only the generic preset instructions are versioned.
+
+See [FastAPI PR #486](https://github.com/AlbanAndrieu/fastapi-sample/pull/486)
+for the isolated evaluator and fixed support fixtures. Its key is distinct;
+no private legal data, no actual tool execution, and no bypass of public
+support controls. Check GPU headroom and avoid concurrent chat workloads.
+All runtime tests and confidentiality acceptance remain NOT_RUN.
