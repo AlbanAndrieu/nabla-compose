@@ -215,7 +215,7 @@ support, agent defaults or MCP permissions.
   FAILED**: `callbacks: [langfuse_otel, prometheus]` and
   `turn_off_message_logging: false` are global, so pilot prompts and answers
   would reach Langfuse in clear, and `cache: true` stores answers in the
-  shared Redis. Before any pilot key is used: create the key in a dedicated
+  shared Redis. Before a pilot key handles unreviewed or confidential material: create the key in a dedicated
   team and disable its logging (`POST /team/{team_id}/disable_logging`, admin
   only), and send `cache: {"no-store": true}` from the private client.
   LiteLLM has no per-model logging switch, and per-callback redaction is
@@ -231,8 +231,7 @@ support, agent defaults or MCP permissions.
   keys and DB-stored routes before deployment (store_model_in_db is enabled).
   **Partial 04/12**: the config with both aliases is live on TrueNAS
   (`e97c7779`, LiteLLM restarted 21:41 UTC) and the LiteLLM container reaches
-  both tags on `172.17.0.57:11434`. Pilot key, its team without logging and
-  the key-isolation checks need the admin key: owner action, NOT_RUN.
+  both tags on `172.17.0.57:11434`. Pilot key and the key-isolation checks need the admin key: owner action, NOT_RUN. The team without logging is required for unreviewed or confidential material; the publication-ready workflow is described below.
 - [ ] GPU-07: verify original qwen at 32k resumes normally; verify no fallback
   on a missing pilot model. Rollback: revoke pilot key, remove alias from
   config and reconcile any DB-stored deployment; preserve production tags.
