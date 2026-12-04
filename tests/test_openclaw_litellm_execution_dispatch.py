@@ -123,8 +123,8 @@ class ProvisionerStatusTests(unittest.TestCase):
         }
         self.main_models = ["workstation-qwen", "qwen", "gpt-4.1", "gpt-4.1-mini"]
         self.cron_models = ["workstation-qwen", "gpt-4.1-mini"]
-        self.coder_models = ["gpt-4.1"]
-        self.served = {"data": [{"id": name} for name in self.main_models]}
+        self.coder_models = ["gpt-4.1", "gpt-5.3-codex", "gpt-5.3-codex-plus", "claude-sonnet-5-5"]
+        self.served = {"data": [{"id": name} for name in self.main_models + self.coder_models[1:]]}
         import hashlib
         self.hashes = {who: hashlib.sha256(self.env[f"LITELLM_OPENCLAW_{who.upper()}_API_KEY"].encode()).hexdigest()
                        for who in ("main", "cron", "coder")}

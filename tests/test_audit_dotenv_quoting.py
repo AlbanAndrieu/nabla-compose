@@ -17,6 +17,7 @@ COPIES = (
     "scripts/truenas/provision-openclaw-litellm-keys.py",
     "scripts/truenas/ensure-openclaw-coder-key.py",
     "scripts/truenas/ensure-litellm-metrics-key.py",
+    "scripts/truenas/add-litellm-runtime-keys.py",
     "scripts/secrets/emergency_revoke.py",
 )
 

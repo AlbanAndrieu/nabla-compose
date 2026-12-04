@@ -191,6 +191,39 @@ model_list:
       mode: chat
       supports_function_calling: true
 
+  # Coding models for the OpenClaw devbox (owner, 04/12/2026), without the Workstation:
+  # gpt-5.3-codex on NABLA_FREE, then NABLA_PLUS, then Claude, then the gpt-4.1 relay
+  # (fallbacks below). Two groups, not `order` in one: on a 429 the router skipped order 2
+  # and went straight to the next fallback (Workstation LiteLLM test, 04/12/2026). api_base
+  # is pinned because the runtime OPENAI_BASE_URL points to an Azure gateway. gpt-5.3-codex
+  # only speaks the Responses API: LiteLLM bridges chat completions, tool calls included.
+  - model_name: gpt-5.3-codex
+    litellm_params:
+      model: openai/gpt-5.3-codex
+      api_base: https://api.openai.com/v1
+      api_key: os.environ/NABLA_FREE_OPENAI_API_KEY
+      request_timeout: 180
+    model_info:
+      supports_function_calling: true
+
+  - model_name: gpt-5.3-codex-plus
+    litellm_params:
+      model: openai/gpt-5.3-codex
+      api_base: https://api.openai.com/v1
+      api_key: os.environ/NABLA_PLUS_OPENAI_API_KEY
+      request_timeout: 180
+    model_info:
+      supports_function_calling: true
+
+  - model_name: claude-sonnet-5-5
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_key: os.environ/ANTHROPIC_API_KEY
+      request_timeout: 180
+    model_info:
+      mode: chat
+      supports_function_calling: true
+
   # Future proxy path for consumers that should traverse TrueNAS LiteLLM first.
   - model_name: workstation-qwen
     litellm_params:
@@ -319,6 +352,12 @@ litellm_settings:
     - { "text-embedding-ada-002": [] }
     - { "workstation-qwen": [] }
     - { "gpt-4.1-mini": ["qwen"] }
+    # Keys calling these groups need the next ones in their scope (enforce_fallback_model_access).
+    - {
+        "gpt-5.3-codex": ["gpt-5.3-codex-plus", "claude-sonnet-5-5", "gpt-4.1"],
+      }
+    - { "gpt-5.3-codex-plus": ["claude-sonnet-5-5", "gpt-4.1"] }
+    - { "claude-sonnet-5-5": ["gpt-4.1"] }
     # Explicitly no alternate paid/local model for this budget-scoped service.
     - { "fastapi-qwen": [] }
     # Strict paid-model order for Hermes (no local/random model substitution).

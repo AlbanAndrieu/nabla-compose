@@ -25,18 +25,25 @@ def source_env_name(spec: dict[str, Any]) -> str:
     return value
 
 
-def collect_values(app_spec: dict[str, Any]) -> dict[str, str]:
+def collect_values(app_spec: dict[str, Any], only: set[str] | None = None) -> dict[str, str]:
     """Collect exported values while allowing explicitly optional mappings.
 
     Missing required values remain an error. Missing allowEmpty sources are represented as
     empty values so a newly-created item receives the complete field contract. make_item()
     separately preserves such fields during an update unless their source variable was
-    explicitly exported by the operator.
+    explicitly exported by the operator. `only` restricts the import to these source names:
+    the other mappings are neither required nor written.
     """
 
+    specs = app_spec["secrets"]
+    if only is not None:
+        unknown = only - {source_env_name(spec) for spec in specs}
+        if unknown:
+            raise SecretsError(f"{app_spec['app']}: --only names not mapped: {', '.join(sorted(unknown))}")
+        specs = [spec for spec in specs if source_env_name(spec) in only]
     values: dict[str, str] = {}
     missing_count = 0
-    for spec in app_spec["secrets"]:
+    for spec in specs:
         env_name = source_env_name(spec)
         allow_empty = spec.get("allowEmpty", False)
         value = os.environ.get(env_name)
@@ -126,6 +133,8 @@ def make_item(
             # Partial updates must not erase an existing optional provider key just
             # because its source variable was not exported in this shell.
             continue
+        if existing is not None and target_env not in values:
+            continue  # left out by --only: keep the existing field untouched
 
         value = values[target_env]
         source = spec.get("source", "field")
@@ -223,6 +232,12 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="allow replacing explicitly supplied mapped values in an existing exact item",
     )
+    parser.add_argument(
+        "--only",
+        action="append",
+        metavar="IMPORT_ENV",
+        help="import only this mapped source name into an existing item; repeat for several",
+    )
     return parser.parse_args()
 
 
@@ -237,7 +252,8 @@ def main() -> int:
         raise SecretsError(f"unknown app(s): {', '.join(unknown)}")
 
     selected = [item for item in manifest["items"] if item["app"] in requested]
-    collected = {item["app"]: collect_values(item) for item in selected}
+    only = set(args.only) if args.only else None
+    collected = {item["app"]: collect_values(item, only) for item in selected}
 
     if not args.apply:
         for item in selected:
@@ -282,6 +298,8 @@ def main() -> int:
         )
 
         if existing is None:
+            if only is not None:
+                raise SecretsError(f"{app_spec['app']}: --only updates an existing item, never creates a partial one")
             create_item(client, payload)
             written_items.append(app_spec["item"])
             print(f"created Vaultwarden item: {app_spec['item']}")

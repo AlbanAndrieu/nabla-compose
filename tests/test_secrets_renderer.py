@@ -472,6 +472,27 @@ class SecretsRendererTests(TestCase):
             values = importer.collect_values(app_spec)
         self.assertEqual(values, {"OPTIONAL_TOKEN": ""})
 
+    def test_importer_only_updates_named_fields_of_existing_item(self) -> None:
+        app_spec = {
+            "app": "example",
+            "item": "example",
+            "secrets": [
+                {"env": "MASTER", "field": "MASTER"},
+                {"env": "NEW_KEY", "field": "NEW_KEY"},
+            ],
+        }
+        # MASTER is exported with another value: --only must neither require nor write it.
+        with mock.patch.dict(os.environ, {"MASTER": "other-host", "NEW_KEY": "new-value"}, clear=True):
+            values = importer.collect_values(app_spec, {"NEW_KEY"})
+            with self.assertRaises(importer.SecretsError):
+                importer.collect_values(app_spec, {"UNMAPPED"})
+        self.assertEqual(values, {"NEW_KEY": "new-value"})
+        existing = {"id": "item-id", "fields": [{"name": "MASTER", "type": 1, "value": "kept"}]}
+        item = importer.make_item(app_spec=app_spec, folder_id="folder-id", values=values,
+                                  existing=existing, supplied_source_names={"MASTER", "NEW_KEY"})
+        self.assertEqual({f["name"]: f["value"] for f in item["fields"]},
+                         {"MASTER": "kept", "NEW_KEY": "new-value"})
+
     def test_importer_builds_hidden_custom_fields(self) -> None:
         app_spec = {
             "app": "example",

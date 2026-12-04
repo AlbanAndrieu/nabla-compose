@@ -28,7 +28,10 @@ KEYS = (
     ("LITELLM_OPENCLAW_CRON_API_KEY", "openclaw-cron", ["workstation-qwen", "gpt-4.1-mini"], 2, "7d"),
     # Agent `coder` (nabla-openclaw docs/coder-agent.md): 90 USD per 7 days (owner,
     # 27/11/2026) for 80 hourly roadmap passes a day at ~0.15 USD each (measured on 27/11).
-    ("LITELLM_OPENCLAW_CODER_API_KEY", "openclaw-coder", ["gpt-4.1"], 90, "7d"),
+    # Coding models on the Nabla OpenAI keys, then Claude (owner, 04/12/2026); gpt-4.1
+    # stays as their last fallback (apps/litellm/config.yaml).
+    ("LITELLM_OPENCLAW_CODER_API_KEY", "openclaw-coder",
+     ["gpt-4.1", "gpt-5.3-codex", "gpt-5.3-codex-plus", "claude-sonnet-5-5"], 90, "7d"),
 )
 
 
