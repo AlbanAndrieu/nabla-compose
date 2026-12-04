@@ -28,9 +28,9 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
         routes = dict(active_models())
         self.assertEqual(len(routes), len(set(routes)))
         gpu = {name for name, body in routes.items() if "172.17.0.57:11434" in body and name != "embedding-local"}
-        self.assertEqual(gpu, {"qwen", "qwen-think", "rr-json", "bonsai-uncensored"})
+        self.assertEqual(gpu, {"qwen", "qwen-think", "rr-json", "bonsai-uncensored", "qwen-abliterated"})
         # The 6 GB GPU holds one chat model: another model or num_ctx reloads it.
-        for name in gpu - {"bonsai-uncensored"}:
+        for name in gpu - {"bonsai-uncensored", "qwen-abliterated"}:
             with self.subTest(gpu_route=name):
                 self.assertIn("model: ollama_chat/bonsai-2:9b", routes[name])
                 self.assertIn("num_ctx: 32768", routes[name])
@@ -52,6 +52,11 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
         keys = json.loads((CONFIG.parents[2] / "config/litellm/app-keys.json").read_text())
         for key in keys["keys"]:
             self.assertNotIn("bonsai-uncensored", key["models"])
+            self.assertNotIn("qwen-abliterated", key["models"])
+        self.assertIn("ollama_chat/huihui_ai/qwen3.5-abliterated:4b", routes["qwen-abliterated"])
+        self.assertIn("num_ctx: 8192", routes["qwen-abliterated"])
+        self.assertIn('- { "qwen-abliterated": [] }', SOURCE)
+        self.assertNotIn("qwen-abliterated", routes["auto"])
 
     def test_critical_existing_routes_are_preserved(self):
         routes = dict(active_models())
