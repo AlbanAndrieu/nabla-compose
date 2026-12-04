@@ -154,3 +154,53 @@ Pas de double cron. Tester le refus d'accès au home, au socket Docker hôte et
 aux secrets non autorisés, puis couper l'ancien worker après preuve de parité.
 Mettre à jour le sous-module propriétaire et les entités V2 au moment de la
 bascule ; aucun déploiement Devbox dans ce lot.
+
+## GPU model switch — private pilot (04/12/2026)
+
+Status: CODED / runtime NOT_RUN. Production aliases qwen, qwen-think and
+rr-json remain on bonsai-2:9b at 32k. No TrueNAS Ollama restart or model fallback.
+The opt-in alias `bonsai-uncensored` uses the workstation GPU at 8k and unloads
+after use (keep_alive 0); verify this with the deployed LiteLLM/Ollama versions.
+Do not run two GPU chat workloads concurrently; reserve 1 GiB for the desktop.
+Do not add this alias to existing application keys, auto routing, public
+support, agent defaults or MCP permissions.
+
+- [ ] GPU-01: during an approved idle window, check GPU headroom and the local
+  Ollama version; pull the reviewed model tags on the workstation:
+  `docker exec ollama-gpu ollama pull eriktonon/bonsai-2-uncensored:9b`
+  and `docker exec ollama-gpu ollama pull huihui_ai/qwen3.5-abliterated:4B`.
+  Record digests, license, model provenance and template; tags can change.
+- [ ] GPU-02: compare cold/warm latency, decode rate, VRAM and CPU offload at
+  8k, 16k and 32k against the official Bonsai. Stop if desktop reserve is lost.
+- [ ] GPU-03: evaluate French, Python, JSON and ordinary technical questions
+  using synthetic fixtures, no customer or personal data.
+- [ ] GPU-04: inspect Ollama /api/show capabilities and template. Test tools
+  with a synthetic read-only status function, valid JSON arguments, tool
+  result round-trip, streaming/non-streaming and no-tool cases. Never grant
+  shell, filesystem writes, secret access or real MCP execution during tests.
+  Bonsai uncensored does not advertise tool calling; Huihui Qwen3.5 4B
+  advertises tools but real compatibility remains NOT_RUN.
+- [ ] GPU-05: check existing Langfuse/Prometheus callbacks and ensure no
+  sensitive content is included in pilot traces.
+- [ ] GPU-06: after pull and local validation, deploy the config using the
+  existing procedure. In the LAN-only LiteLLM admin UI create a separate
+  short-lived virtual key restricted to `bonsai-uncensored` only; no MCP
+  object permissions. Store in the approved secret store, not Git. Use a
+  separate private client connection, not the shared Open WebUI service key.
+  Select `bonsai-uncensored` explicitly in the client or OpenAI-compatible API.
+  Verify the dedicated key cannot call qwen or paid aliases; verify existing
+  restricted application keys cannot access the pilot alias. Audit unrestricted
+  keys and DB-stored routes before deployment (store_model_in_db is enabled).
+- [ ] GPU-07: verify original qwen at 32k resumes normally; verify no fallback
+  on a missing pilot model. Rollback: revoke pilot key, remove alias from
+  config and reconcile any DB-stored deployment; preserve production tags.
+
+Candidate sources:
+- https://ollama.com/eriktonon/bonsai-2-uncensored:9b (3.2 GB; chat pilot)
+- https://ollama.com/huihui_ai/qwen3.5-abliterated:4B (3.3 GB; tool pilot)
+- https://ollama.com/huihui_ai/granite4.1-abliterated (alternative)
+- https://huggingface.co/2Beyes/Aurum-4B-Uncensored-GGUF (alternative,
+  llama.cpp tool evaluation; Ollama integration unverified)
+
+No model has been pulled or benchmarked by this change; no live deployment
+or agent permission changes are authorized by the static pilot configuration.
