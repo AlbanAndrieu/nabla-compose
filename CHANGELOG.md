@@ -1,3 +1,10 @@
+## [0.143.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.143.0...0.143.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **litellm:** coding models on the Nabla OpenAI keys for the OpenClaw devbox ([#500](https://github.com/AlbanAndrieu/nabla-compose/issues/500)) ([e356284](https://github.com/AlbanAndrieu/nabla-compose/commit/e356284965f7842830b70f4ae293ccc5325f7f3e))
+
 # [0.143.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.142.0...0.143.0) (2026-12-04)
 
 
