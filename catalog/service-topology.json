@@ -432,6 +432,7 @@
       "description": "Browser-based development environment for homelab repositories.",
       "presentationRole": "service",
       "criticality": "medium",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "code-server"
@@ -1813,6 +1814,7 @@
       "kind": "database",
       "category": "data",
       "sourcePath": "apps/mongo/compose.yml",
+      "status": "disabled",
       "lifecycle": {
         "phase": "primary-data",
         "priority": 20

@@ -585,7 +585,8 @@
         "containerService": "code-server",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/code/compose.yml"
+      "sourcePath": "apps/code/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -1970,7 +1971,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/mongo/compose.yml"
+      "sourcePath": "apps/mongo/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "automation",
@@ -3817,7 +3819,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:8c413ea830ab01d32af4c78d772379641ccc0094fd1b7bea37b67301d3eb172d",
+  "operatorRevision": "sha256:b12519eb02d7bf2cfaac35835b4c9bc7d2aeeee3345560079a92f6f92ebeedd9",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -8075,7 +8077,8 @@
         "containerService": "code-server",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/code/compose.yml"
+      "sourcePath": "apps/code/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -9325,7 +9328,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/mongo/compose.yml"
+      "sourcePath": "apps/mongo/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "automation",

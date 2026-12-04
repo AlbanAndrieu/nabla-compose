@@ -23,6 +23,9 @@ services:
       name: MongoDB
       kind: database
       category: data
+      # Owner decision 04/12/2026: only Graylog uses it, and Graylog is disabled
+      # for its resource use; stopped with it, data kept. Rollback: app.start mongo.
+      status: disabled
       runtime:
         provider: truenas-app
         containerService: mongo
