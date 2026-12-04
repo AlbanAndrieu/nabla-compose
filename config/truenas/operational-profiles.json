@@ -44,9 +44,7 @@
       "notes": "Candidate planned workloads; disabled/planned or absent apps block the preview; ARR inventory incomplete."
     },
     "maintenance": {
-      "rootEntityRefs": [
-        "component:default/clamav"
-      ],
+      "rootEntityRefs": ["component:default/clamav"],
       "notes": "Backups, scrub and host jobs are outside App waves."
     },
     "eco-night": {
