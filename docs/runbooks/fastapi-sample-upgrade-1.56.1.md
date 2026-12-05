@@ -39,7 +39,7 @@ Le mode `pull` **échoue fermé** si l'image de release n'est pas disponible ou 
 
 ## Recette et rollback
 
-- Attester `/health`, `/v2/version`, le SHA source `f12fc928`, digest/image ID du conteneur et `BUILD_REVISION`. Vérifier les probes depuis TrueNAS, puis Gatus/Prometheus et Cloudflare Access avec point de vue autorisé (refus anonymes attendus).
+- Attester `/health`, `/v2/version`, le SHA source `d6b7849f`, digest/image ID du conteneur et `BUILD_REVISION`. Vérifier les probes depuis TrueNAS, puis Gatus/Prometheus et Cloudflare Access avec point de vue autorisé (refus anonymes attendus).
 - Rejouer les tests des routes OWNER, API V2, RSS, quotas LiteLLM, et une UI après suspension/reconnexion. Distinguer erreurs d'autorisation `DENIED`, service `DOWN`, absence de preuve `NOT_RUN` et historique `STALE`.
 - **Rollback préparé, non lancé :** conserver l'image actuelle et la version de configuration avant application ; sur décision opérateur, utiliser `FASTAPI_SAMPLE_REF=b176a94a8e51e4082c211808c5260bb0f4f7fb3f` et le mode de déploiement préalablement éprouvé pour ce SHA, puis vérifier à nouveau l'image et le schéma DB. Ne pas restaurer des données ou réinitialiser une base sans procédure approuvée.
 - Reporter dans [la roadmap](../roadmap-portfolio.md) le **SHA du code, digest d'image, date UTC, environnement, point de vue et preuves de retour arrière**. Sans cette chaîne, `DEPLOYED/ACCEPTED = NOT_RUN`.
