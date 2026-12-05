@@ -810,7 +810,6 @@ metadata:
   description: RSS feed reader, installed as a TrueNAS catalog App.
   labels:
     albandrieu.com/operational-state: active
-    albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct

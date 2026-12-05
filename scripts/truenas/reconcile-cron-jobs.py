@@ -73,9 +73,10 @@ OWNED = [
       for disk, (device, dom) in SMART.items()),
     job("disk-temperature-guard", f"python3 {SCRIPTS}/truenas/disk-temperature-guard.py", {"minute": "*/5"},
         adopt="check-disk-temperature.sh"),
-    # Cloud expires a published RSS batch after 24 h. FreshRSS runs only in the night window
-    # (nabla-night-window-start 01:00 Mon-Sat, stop 07:00): publish inside it, off the :00 sync,
-    # so a non-zero exit alerts on a real failure, not on FreshRSS being scheduled off.
+    # Cloud expires a published RSS batch after 24 h, so publish once a day. FreshRSS now runs
+    # 24/7 (catalog label operational-schedule=night removed to validate the full RSS chain), so
+    # 01:00-06:00 is just the chosen off-peak window, off the :00 sync; any non-zero exit is a
+    # real failure, since FreshRSS is no longer scheduled off.
     job("fastapi-rss-publish", f"docker exec {RSS_PUBLISH_APPROVALS} fastapi-sample "
         "/code/.venv/bin/python -m nabla.integrations.rss_relevance_live --publish",
         {"minute": "17", "hour": "1-6", "dow": "1-6"}),
