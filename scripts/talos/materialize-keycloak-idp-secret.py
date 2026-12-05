@@ -34,8 +34,14 @@ IDPS = {
 
 def run(*args: str, stdin: str | None = None) -> str:
     # Fixed bw/gh/kubectl argv built here, no shell; secrets only travel on stdin/stdout.
-    return subprocess.run(args, input=stdin,  # noqa: S603
-                          check=True, capture_output=True, text=True).stdout.strip()
+    result = subprocess.run(args, input=stdin,  # noqa: S603
+                            check=False, capture_output=True, text=True)
+    if result.returncode:
+        # 05/12: a bare CalledProcessError hid why kubectl failed. stderr names the
+        # error (context, TLS, RBAC), never the stdin payload.
+        tail = "\n".join(result.stderr.strip().splitlines()[-5:])
+        sys.exit(f"{' '.join(args[:2])} failed (exit {result.returncode}): {tail}")
+    return result.stdout.strip()
 
 
 def item_fields(name: str) -> dict[str, str]:
@@ -88,6 +94,7 @@ def main() -> int:
                      "labels": {"app.kubernetes.io/part-of": "keycloak"}},
         "stringData": data,
     }
+    print(f"kubeconfig: {os.environ['KUBECONFIG']}")
     run("kubectl", "apply", "--server-side", "--force-conflicts",
         "--field-manager=materialize-keycloak-idp", "-f", "-", stdin=json.dumps(secret))
     print(f"Secret keycloak/keycloak-idp written ({len(data)} keys, values not shown)")

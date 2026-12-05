@@ -1,0 +1,43 @@
+# GitHub OAuth Apps of the owner account (github.com/settings/developers).
+#
+# GitHub has no API (and the integrations/github provider no resource) to create,
+# read or update an OAuth App, so they cannot be OpenTofu. This file is their
+# declared state: an app is created or changed by hand to match it, in the same
+# PR. tests/test_github_oauth_apps_inventory.py keeps the Keycloak callback in
+# step with the realm-as-code IdP. Inventory checked by hand on 05/12/2026.
+#
+# Never put a client secret here: `secret` names where it lives.
+apps:
+  - name: Nabla Keycloak
+    settings_id: 4085785
+    purpose: GitHub identity provider (alias github) of the Keycloak realm nabla
+    homepage: https://keycloak.albandrieu.com/realms/nabla/account
+    callbacks:
+      - https://keycloak.albandrieu.com/realms/nabla/broker/github/endpoint
+    device_flow: false
+    secret: vaultwarden:nabla/prod/keycloak-github-idp
+    consumer: kubernetes/keycloak/config-cli/realms/nabla.yaml (identityProviders github)
+    status: active
+
+  - name: Nabla Cloudflare
+    settings_id: 3344752
+    purpose: Former GitHub login for Cloudflare Access
+    homepage: https://albandrieu.cloudflareaccess.com
+    callbacks:
+      - https://albandrieu.cloudflareaccess.com/cdn-cgi/access/callback
+    # Enabled on GitHub but unused by Cloudflare Access; turn it off if the app is kept.
+    device_flow: true
+    secret: none known
+    consumer: none (Cloudflare Access lists no identity provider, API check 05/12/2026)
+    status: unused
+
+  - name: Nabla Terraform Cloud
+    settings_id: 1777868
+    purpose: HCP Terraform (Terraform Cloud) VCS connection to GitHub
+    homepage: https://app.terraform.io
+    callbacks:
+      - https://app.terraform.io/auth/33f70cb0-11b7-468a-8063-d01bb9f57ab5/callback
+    device_flow: false
+    secret: held by HCP Terraform (VCS provider settings)
+    consumer: HCP Terraform organization VCS provider
+    status: active
