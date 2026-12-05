@@ -18,12 +18,16 @@ nabla_resolve_talos_client_config() {
     fi
   fi
 
-  if [[ -z "${KUBECONFIG:-}" ]]; then
-    if [[ -s "${operator_dir}/kubeconfig" ]]; then
-      KUBECONFIG="${operator_dir}/kubeconfig"
-    else
-      KUBECONFIG="${repo_dir}/kubeconfig"
-    fi
+  # The ambient KUBECONFIG is the operator's general one (EKS, microk8s, often
+  # no current-context: kubectl then falls back to localhost:8080, seen 05/12).
+  # Talos scripts must never act on it: the Talos operator kubeconfig wins, and
+  # NABLA_TALOS_KUBECONFIG is the explicit override.
+  if [[ -n "${NABLA_TALOS_KUBECONFIG:-}" ]]; then
+    KUBECONFIG="${NABLA_TALOS_KUBECONFIG}"
+  elif [[ -s "${operator_dir}/kubeconfig" ]]; then
+    KUBECONFIG="${operator_dir}/kubeconfig"
+  elif [[ -z "${KUBECONFIG:-}" ]]; then
+    KUBECONFIG="${repo_dir}/kubeconfig"
   fi
 
   export TALOSCONFIG KUBECONFIG

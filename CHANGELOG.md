@@ -1,3 +1,10 @@
+## [0.150.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.150.0...0.150.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **keycloak:** GitHub IdP end to end — OAuth Apps inventory and egress to the IdPs ([#517](https://github.com/AlbanAndrieu/nabla-compose/issues/517)) ([c9e86fd](https://github.com/AlbanAndrieu/nabla-compose/commit/c9e86fd2eb36dc8578cfb377ae3d8a6db92eaa00)), closes [hi#entropy](https://github.com/hi/issues/entropy)
+
 # [0.150.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.149.0...0.150.0) (2026-12-05)
 
 
