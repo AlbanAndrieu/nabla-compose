@@ -1,0 +1,87 @@
+"""Owner decisions of 05/12: coder group for the IDEs, owner-only uncensored group."""
+
+import importlib.util
+import io
+import json
+from pathlib import Path
+from unittest import mock
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = yaml.safe_load((ROOT / "apps/litellm/config.yaml").read_text(encoding="utf-8"))
+ROUTES = {m["model_name"]: m for m in CONFIG["model_list"]}
+FALLBACKS = {k: v for entry in CONFIG["litellm_settings"]["fallbacks"] for k, v in entry.items()}
+
+
+def load(path: str, name: str):
+    spec = importlib.util.spec_from_file_location(name, ROOT / path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_coder_group_is_claude_then_gpt41_then_small_model() -> None:
+    coder, small = ROUTES["coder"], ROUTES["coder-small"]
+    assert coder["litellm_params"]["model"] == ROUTES["claude-sonnet-5-5"]["litellm_params"]["model"]
+    assert small["litellm_params"]["model"] == ROUTES["gpt-4.1-mini"]["litellm_params"]["model"]
+    assert 0 < coder["litellm_params"]["max_budget"] <= 30 and coder["litellm_params"]["budget_duration"] == "7d"
+    assert coder["model_info"]["input_cost_per_token"] > 0  # spend is counted
+    assert FALLBACKS["coder"] == ["gpt-4.1", "coder-small"] and FALLBACKS["coder-small"] == ["bonsai"]
+    assert {"code"} <= set(coder["model_info"]["access_groups"]) & set(small["model_info"]["access_groups"])
+
+
+def test_uncensored_group_is_owner_only_and_never_on_public_keys() -> None:
+    route = ROUTES["uncensored"]
+    assert route["litellm_params"]["model"] == ROUTES["qwen-abliterated"]["litellm_params"]["model"]
+    assert route["litellm_params"]["keep_alive"] == 0 and FALLBACKS["uncensored"] == []
+    assert "access_groups" not in route["model_info"]  # no group-wide grant
+    app_keys = json.loads((ROOT / "config/litellm/app-keys.json").read_text(encoding="utf-8"))["keys"]
+    assert all("uncensored" not in k["models"] for k in app_keys)
+    sample = json.loads((ROOT / "config/fastapi-sample/litellm-key-policy.json").read_text(encoding="utf-8"))
+    assert "uncensored" not in sample["keys"]["truenas"]["models"]  # public /run key
+    security = load("scripts/secrets/provision-model-security-eval.py", "security_eval")
+    assert security.MODELS == ["qwen-abliterated", "uncensored"]
+
+
+def test_security_key_widen_uses_the_shared_never_narrow_snippet() -> None:
+    security = load("scripts/secrets/provision-model-security-eval.py", "security_eval_widen")
+    seen = {}
+
+    def run(argv, **kwargs):
+        seen["input"] = kwargs["input"]
+        return mock.Mock(stdout="widened\n")
+
+    out = io.StringIO()
+    with mock.patch.object(security, "run", run), mock.patch("sys.stdout", out):
+        assert security.widen("truenas") == 0
+    assert "fastapi-sample-model-security-eval" in seen["input"].splitlines()[0]
+    assert "never narrow" in seen["input"] and "status=widened" in out.getvalue()
+
+
+def test_budgetless_chatbot_customer_gets_the_policy_budget() -> None:
+    budget = load("scripts/truenas/reconcile-site-support-budget.py", "site_budget")
+    policy = budget.policy_check()
+    bare = {"user_id": policy["endUserId"], "max_budget": None, "litellm_budget_table": None}
+    set_ = {"user_id": policy["endUserId"], "litellm_budget_table": {"max_budget": 3, "budget_duration": "30d"}}
+    assert budget.budgetless(bare) and not budget.budgetless(set_)
+    assert budget.matches(set_, policy) and not budget.matches(bare, policy)
+    other = {"user_id": policy["endUserId"], "litellm_budget_table": {"max_budget": 9, "budget_duration": "30d"}}
+    assert not budget.budgetless(other)  # an existing budget is never overwritten
+    guards = [{"guardrail_id": "i", "guardrail_name": g["guardrail_name"], "litellm_params": g["litellm_params"]}
+              for g in policy["guardrails"]]
+    infos = iter([bare, set_])
+    calls = []
+
+    def request(path, master, body=None, method=None):
+        calls.append(path)
+        if path == "/v2/guardrails/list":
+            return 200, {"guardrails": guards}
+        if path.startswith("/customer/info"):
+            return 200, next(infos)
+        return 200, {}
+
+    with mock.patch.object(budget.lib, "container_environment", return_value={"LITELLM_MASTER_KEY": "m"}), \
+            mock.patch.object(budget.lib, "request", request), mock.patch("sys.stdout", io.StringIO()):
+        assert budget.main(["--apply"]) == 0
+    assert "/customer/update" in calls

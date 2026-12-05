@@ -13,6 +13,9 @@ TrueNAS SSH ControlMaster open. Dry-run by default; values are never printed.
    ``nabla/prod/fastapisample`` item, keeping every other field;
 4. render and install the runtime file over SSH (materialize_runtime helpers).
 Fields already present are kept: rerunning never rotates them.
+
+--widen adds the owner-only ``uncensored`` group (fastapi-sample pentest route,
+owner decision 05/12) to the existing key, by hashed token; it never narrows.
 """
 from __future__ import annotations
 
@@ -36,10 +39,11 @@ ACCESS = "MODEL_SECURITY_EVAL_ACCESS_KEY"
 LITELLM = "MODEL_SECURITY_EVAL_LITELLM_KEY"
 MODEL = "qwen-abliterated"
 KEY_ALIAS = "fastapi-sample-model-security-eval"
+MODELS = [MODEL, "uncensored"]  # uncensored: owner-only pentest route of fastapi-sample
 # Runs inside the LiteLLM container; prints only the generated key.
 KEYGEN = f"""
 import json, os, urllib.request
-body = {{"models": ["{MODEL}"], "key_alias": "{KEY_ALIAS}",
+body = {{"models": {json.dumps(MODELS)}, "key_alias": "{KEY_ALIAS}",
         "metadata": {{"owner": "fastapi-sample", "purpose": "AISEC-01"}}}}
 req = urllib.request.Request("http://127.0.0.1:4000/key/generate",
     data=json.dumps(body).encode(),
@@ -84,11 +88,30 @@ def without_new_entries(app_spec: dict[str, Any]) -> dict[str, Any]:
     return {**app_spec, "secrets": [s for s in app_spec["secrets"] if s["env"] not in (ACCESS, LITELLM)]}
 
 
+def widen(host: str) -> int:
+    """Same in-container widening as the fastapi-sample key (provision-fastapi-litellm-keys.py)."""
+    import importlib.util  # noqa: PLC0415
+
+    path = HERE.parent / "workstation" / "provision-fastapi-litellm-keys.py"
+    spec = importlib.util.spec_from_file_location("fastapi_keys", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    result = run(["ssh", "-o", "BatchMode=yes", host, "sudo -n docker exec -i litellm python -"],
+                 input=f"SPEC = {json.dumps(json.dumps({'alias': KEY_ALIAS, 'models': MODELS}))}\n" + module.WIDEN,
+                 capture_output=True)
+    status = result.stdout.strip()
+    print(f"status={status} alias={KEY_ALIAS} models={','.join(MODELS)}")
+    return 0 if status in ("already", "widened") else 2
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--ssh", default="truenas", metavar="HOST")
+    parser.add_argument("--widen", action="store_true", help="add MODELS to the existing key, never narrow")
     args = parser.parse_args()
+    if args.widen:
+        return widen(args.ssh)
 
     manifest = load_manifest(HERE.parent.parent / "config" / "secrets" / "manifest.json")
     spec = next(item for item in manifest["items"] if item["app"] == APP)

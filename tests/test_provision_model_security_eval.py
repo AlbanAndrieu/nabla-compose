@@ -30,5 +30,6 @@ def test_pre_provision_verify_renders_without_the_new_entries() -> None:
 
 
 def test_litellm_key_is_scoped_to_the_evaluator_model_only() -> None:
-    assert '"models": ["qwen-abliterated"]' in module.KEYGEN
+    # 05/12: plus the owner-only uncensored group of the fastapi-sample pentest route.
+    assert '"models": ["qwen-abliterated", "uncensored"]' in module.KEYGEN
     assert "print(" in module.KEYGEN and module.KEYGEN.count("print(") == 1

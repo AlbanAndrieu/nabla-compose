@@ -3,7 +3,8 @@
 
 The OpenWebUI v0.11 account site-support@albandrieu.com sends
 X-OpenWebUI-User-Email; LiteLLM config maps it to customer/end_user.
-Apply only creates a missing customer, never overwrites an existing budget,
+Apply creates a missing customer or sets the budget of one that has none,
+never overwrites an existing budget,
 then registers the policy's missing guardrails (OpenAI moderation, then a
 gpt-4.1-mini judge, that the Open WebUI site-support model requests per call;
 never default-on) and updates a registered one whose settings drifted.
@@ -78,9 +79,20 @@ def matches(payload: object, policy: dict) -> bool:
     info = payload.get("info", payload)
     if not isinstance(info, dict):
         return False
+    # LiteLLM 1.111 keeps a customer's budget in litellm_budget_table, not at the top level.
+    budget = info.get("litellm_budget_table") or info
     return (info.get("end_user_id", info.get("user_id")) == policy["endUserId"]
-            and info.get("max_budget") == policy["budgetUsd"]
-            and info.get("budget_duration") == policy["duration"])
+            and budget.get("max_budget") == policy["budgetUsd"]
+            and budget.get("budget_duration") == policy["duration"])
+
+
+def budgetless(payload: object) -> bool:
+    """An existing customer without any budget: setting one overwrites nothing."""
+    info = payload.get("info", payload) if isinstance(payload, dict) else None
+    if not isinstance(info, dict):
+        return False
+    budget = info.get("litellm_budget_table") or {}
+    return info.get("max_budget") is None and budget.get("max_budget") is None
 
 
 def main(argv=None) -> int:
@@ -106,6 +118,12 @@ def main(argv=None) -> int:
     missing = None if drift is None else drift[0] + [guard for _, guard in drift[1]]
     print("site_support_guardrails=" + ("UNVERIFIED" if drift is None else "MISSING" if drift[0] else "STALE" if drift[1] else "VERIFIED"))
     status, record = query(master, policy["endUserId"])
+    if status == 200 and args.apply and budgetless(record):
+        # 05/12: the customer existed with no budget, so the 3 USD cap was never enforced.
+        lib.request("/customer/update", master, {"user_id": policy["endUserId"],
+                                                 "max_budget": policy["budgetUsd"],
+                                                 "budget_duration": policy["duration"]})
+        status, record = query(master, policy["endUserId"])
     if status == 200:
         valid = matches(record, policy) and missing == []
         print("site_support_budget=" + ("VERIFIED" if matches(record, policy) else "MISMATCH"))

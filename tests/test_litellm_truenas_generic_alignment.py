@@ -28,13 +28,13 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
         routes = dict(active_models())
         self.assertEqual(len(routes), len(set(routes)))
         gpu = {name for name, body in routes.items() if "172.17.0.57:11434" in body and name != "embedding-local"}
-        self.assertEqual(gpu, {"bonsai", "bonsai-think", "rr-json", "bonsai-uncensored", "qwen-abliterated", "legal-local"})
+        self.assertEqual(gpu, {"bonsai", "bonsai-think", "rr-json", "bonsai-uncensored", "qwen-abliterated", "legal-local", "uncensored"})
         # The 6 GB GPU holds one chat model: another model or num_ctx reloads it,
         # so the occasional ones unload at once and hand the GPU back to bonsai.
-        for name in {"bonsai-uncensored", "qwen-abliterated", "legal-local"}:
+        for name in {"bonsai-uncensored", "qwen-abliterated", "legal-local", "uncensored"}:
             with self.subTest(occasional_gpu_route=name):
                 self.assertIn("keep_alive: 0", routes[name])
-        for name in gpu - {"bonsai-uncensored", "qwen-abliterated", "legal-local"}:
+        for name in gpu - {"bonsai-uncensored", "qwen-abliterated", "legal-local", "uncensored"}:
             with self.subTest(gpu_route=name):
                 self.assertIn("model: ollama_chat/bonsai-2:9b", routes[name])
                 self.assertIn("num_ctx: 32768", routes[name])
