@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:117268dcb06eb9b72063d23f80139100921f54f346d4637abad44668d963380a",
+  "catalogRevision": "sha256:3cc0819d107f62e09012e94a734eec6f83bf502d510f193039084b7e5ef3f630",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -1831,7 +1831,7 @@
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/dockhand/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Docker container management UI for the homelab runtime.",
+        "description": "Read-only Docker inventory UI for the homelab runtime.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
@@ -1848,7 +1848,7 @@
       "sourcePath": "apps/dockhand/catalog-info.yaml",
       "spec": {
         "dependsOn": [
-          "resource:default/docker"
+          "component:default/docker-socket-proxy"
         ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
@@ -5839,15 +5839,14 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
-          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/openhands/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Self-hosted coding-agent environment with Docker-backed sandboxes.",
+        "description": "Retired TrueNAS OpenHands App; Talos candidate tracked separately in H11.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "openhands",
         "tags": [
@@ -5857,38 +5856,12 @@
         ],
         "title": "OpenHands"
       },
-      "sourcePath": "apps/openhands/catalog-info.yaml",
+      "sourcePath": "catalog/catalog-info.yaml",
       "spec": {
-        "dependsOn": [
-          "resource:default/docker"
-        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "ai-service"
-      },
-      "x-nabla": {
-        "exposure": [
-          {
-            "backend": {
-              "appProtocol": "http",
-              "host": "172.17.0.24",
-              "port": 3010
-            },
-            "backendPort": "web",
-            "gatewayRef": "resource:default/truenas",
-            "name": "lan",
-            "protocol": "HTTP",
-            "source": "apps/openhands/compose.yml#services/openhands",
-            "visibility": "lan"
-          }
-        ],
-        "runtime": {
-          "appId": "openhands",
-          "containerService": "openhands",
-          "provider": "truenas-app",
-          "source": "apps/openhands/compose.yml#services/openhands"
-        }
       }
     },
     {

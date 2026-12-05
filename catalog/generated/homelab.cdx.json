@@ -177,7 +177,7 @@
     },
     {
       "dependsOn": [
-        "resource:default/docker"
+        "component:default/docker-socket-proxy"
       ],
       "ref": "component:default/dockhand"
     },
@@ -499,9 +499,7 @@
       "ref": "component:default/opencre"
     },
     {
-      "dependsOn": [
-        "resource:default/docker"
-      ],
+      "dependsOn": [],
       "ref": "component:default/openhands"
     },
     {
@@ -1043,7 +1041,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:117268dcb06eb9b72063d23f80139100921f54f346d4637abad44668d963380a"
+        "value": "sha256:3cc0819d107f62e09012e94a734eec6f83bf502d510f193039084b7e5ef3f630"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1051,7 +1049,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:117268dc-b06e-b9b7-2063-d23f80139100",
+  "serialNumber": "urn:uuid:3cc0819d-107f-62e0-9012-e94a734eec6f",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -1990,7 +1988,7 @@
     },
     {
       "bom-ref": "component:default/dockhand",
-      "description": "Docker container management UI for the homelab runtime.",
+      "description": "Read-only Docker inventory UI for the homelab runtime.",
       "name": "Dockhand",
       "properties": [
         {
@@ -3923,7 +3921,7 @@
     },
     {
       "bom-ref": "component:default/openhands",
-      "description": "Self-hosted coding-agent environment with Docker-backed sandboxes.",
+      "description": "Retired TrueNAS OpenHands App; Talos candidate tracked separately in H11.",
       "name": "OpenHands",
       "properties": [
         {
@@ -3936,7 +3934,7 @@
         },
         {
           "name": "nabla:source-path",
-          "value": "apps/openhands/catalog-info.yaml"
+          "value": "catalog/catalog-info.yaml"
         },
         {
           "name": "nabla:backstage:type",

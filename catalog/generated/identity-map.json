@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:117268dcb06eb9b72063d23f80139100921f54f346d4637abad44668d963380a",
+  "catalogRevision": "sha256:3cc0819d107f62e09012e94a734eec6f83bf502d510f193039084b7e5ef3f630",
   "mappings": [
     {
       "entityRef": "component:default/2fauth",
@@ -527,12 +527,6 @@
       "entityRef": "component:default/opencre",
       "evidence": "apps/opencre/compose.yml:services.opencre.labels.com.albandrieu.nabla.entity-ref",
       "sourceId": "apps/opencre/compose.yml#services/opencre",
-      "sourceType": "compose"
-    },
-    {
-      "entityRef": "component:default/openhands",
-      "evidence": "apps/openhands/compose.yml:services.openhands.labels.com.albandrieu.nabla.entity-ref",
-      "sourceId": "apps/openhands/compose.yml#services/openhands",
       "sourceType": "compose"
     },
     {
@@ -1301,12 +1295,6 @@
       "entityRef": "component:default/ollama",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "ollama",
-      "sourceType": "gatus"
-    },
-    {
-      "entityRef": "component:default/openhands",
-      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
-      "sourceId": "openhands",
       "sourceType": "gatus"
     },
     {

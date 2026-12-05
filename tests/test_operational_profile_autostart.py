@@ -53,6 +53,26 @@ class AutostartReviewTests(unittest.TestCase):
             with self.subTest(vms=vms, containers=containers), self.assertRaises(ValueError):
                 review.audit(vms, containers)
 
+    def test_boundary_review_requires_exact_coverage_and_never_accepts(self):
+        identifier = "a" * 64
+        row = {"id": identifier, "dockerSocket": "none", **dict.fromkeys(review.BOUNDARY_FIELDS, False)}
+        row["noNewPrivileges"] = True
+        for candidate in (row, {**row, "dockerSocket": "read-only", "hostMounts": True,
+                                "privileged": None, "noNewPrivileges": False}):
+            result = review.review_boundaries([candidate], {identifier})
+            self.assertIs(result["activationAllowed"], False)
+            self.assertIs(result["runtimeVerified"], False)
+            self.assertEqual(result["coverage"], "MATCHED_INPUT_IDS_ONLY")
+        self.assertEqual(review.review_boundaries([row], {identifier})["reviewCount"], 0)
+        reasons = result["containersToReview"][0]["reviewReasons"]
+        self.assertEqual(set(reasons), {"directDockerSocket", "hostMounts", "unknown:privileged", "noNewPrivilegesMissing"})
+        self.assertEqual(review.review_boundaries([], set())["reviewCount"], 0)
+        for snapshot in ([], [row, row], [{**row, "id": "b" * 64}],
+                         [{**row, "hostPID": "false"}], [{**row, "dockerSocket": "SYNTH_SECRET"}],
+                         [{**row, "env": "SYNTH_SECRET"}], [{key: value for key, value in row.items() if key != "hostIPC"}]):
+            with self.subTest(snapshot=snapshot), self.assertRaises(ValueError):
+                review.review_boundaries(snapshot, {identifier})
+
     def test_file_bound_and_no_symlink_fifo_or_duplicate_keys(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "snapshot.json"

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import stat
 import subprocess
 import unittest
@@ -57,32 +58,19 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         self.assertIn("/mnt/cpool/secrets/runtime/bichon/.env.secrets", compose)
         self.assertIn('user: "568:568"', compose)
 
-    def test_openhands_uses_current_upstream_runtime_contract(self) -> None:
-        compose = self.read("apps/openhands/compose.yml")
-        readme = self.read("apps/openhands/README.md")
-
-        self.assertNotIn("${HOME}", compose)
-        self.assertIn("pull_policy: missing", compose)
-        self.assertIn(
-            "image: docker.openhands.dev/openhands/openhands:1.8",
-            compose,
-        )
-        self.assertIn(
-            "AGENT_SERVER_IMAGE_REPOSITORY: ghcr.io/openhands/agent-server",
-            compose,
-        )
-        self.assertIn("AGENT_SERVER_IMAGE_TAG: 1.26.0-python", compose)
-        self.assertIn(
-            "/mnt/cpool/openhands/state:/.openhands",
-            compose,
-        )
-        self.assertNotIn("SANDBOX_RUNTIME_CONTAINER_IMAGE", compose)
-        self.assertNotIn("WORKSPACE_MOUNT_PATH", compose)
-        self.assertNotIn(".openhands-state", compose)
-        self.assertIn('target: 3000\n        published: "3010"\n        host_ip: 172.17.0.24', compose)
-        self.assertIn("docker.openhands.dev/v2/", readme)
-        self.assertIn("https://ghcr.io/v2/", readme)
-        self.assertIn("pfSense/Unbound", readme)
+    def test_openhands_truenas_retired_without_removing_talos(self) -> None:
+        manifest = yaml.safe_load(self.read("config/truenas/custom-apps.yml"))
+        self.assertNotIn("openhands", {app["name"] for app in manifest["apps"]})
+        self.assertNotIn("openhands", manifest["catalog_native"])
+        self.assertFalse((ROOT / "apps/openhands/compose.yml").exists())
+        self.assertTrue((ROOT / "kubernetes/openhands/values.yaml").exists())
+        self.assertIn('"cpool/openhands"', self.read("config/truenas/snapshot-tasks.json"))
+        entities = json.loads(self.read("catalog/generated/entities.json"))["entities"]
+        entity = next(item for item in entities if item["entityRef"] == "component:default/openhands")
+        self.assertEqual(entity["metadata"]["labels"]["albandrieu.com/operational-state"], "retired")
+        inventory = json.loads(self.read("catalog/generated/operator-inventory.json"))
+        self.assertNotIn("component:default/openhands", inventory["identityBindings"].values())
+        self.assertNotIn("openhands", {item["id"] for item in inventory["services"]})
 
     def test_keycloak_uses_shared_postgres_and_private_management_port(self) -> None:
         compose = self.read("apps/keycloak/compose.yml")
@@ -128,11 +116,10 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         self.assertIn("driver/DSN construction", readme)
         self.assertIn("DNS or IP SAN", readme)
 
-    def test_runtime_recovery_fixes_crowdsec_akvorado_and_openhands(self) -> None:
+    def test_runtime_recovery_fixes_crowdsec_and_akvorado(self) -> None:
         crowdsec = self.read("apps/crowdsec/compose.yml")
         crowdsec_readme = self.read("apps/crowdsec/README.md")
         akvorado = self.read("apps/akvorado/compose.yml")
-        openhands_readme = self.read("apps/openhands/README.md")
 
         self.assertIn("required: false", crowdsec)
         self.assertIn("/mnt/cpool/secrets/runtime/crowdsec/.env.secrets", crowdsec)
@@ -145,13 +132,6 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
             akvorado,
         )
         self.assertNotIn("quay.io/akvorado/akvorado:v2026.8.1", akvorado)
-
-        self.assertIn("app.update openhands", openhands_readme)
-        self.assertIn(
-            "/mnt/cpool/compose/nabla-compose/apps/openhands/compose.yml",
-            openhands_readme,
-        )
-        self.assertIn("app.redeploy openhands", openhands_readme)
 
     def test_prometheus_does_not_require_unused_litellm_secret(self) -> None:
         compose = self.read("apps/prometheus/compose.yml")
