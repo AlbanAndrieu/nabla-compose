@@ -61,7 +61,7 @@ SENTRY_CACHE = "sentry.cache.redis.RedisCache"
 SENTRY_RATELIMITER = "sentry.ratelimits.redis.RedisRateLimiter"
 SENTRY_BUFFER = "sentry.buffer.redis.RedisBuffer"
 SENTRY_QUOTAS = "sentry.quotas.redis.RedisQuota"
-SENTRY_TSDB = "sentry.tsdb.redissnuba.RedisSnubaTSDB"
+SENTRY_TSDB = "sentry.tsdb.snuba.SnubaTSDB"
 SENTRY_DIGESTS = "sentry.digests.backends.redis.RedisBackend"
 
 # Upstream self-hosted defaults socket.timeout.ms to 1000 ms. On this

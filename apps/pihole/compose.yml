@@ -10,7 +10,7 @@ x-logging: &nabla-logging
 services:
   pihole:
     logging: *nabla-logging
-    image: docker.io/pihole/pihole:2026.07.2
+    image: docker.io/pihole/pihole:2026.11.0
     container_name: pihole
     restart: unless-stopped
     # Conservative initial cap; validate DNS and gravity refresh.

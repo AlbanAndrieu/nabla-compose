@@ -43,7 +43,7 @@ x-logging: &nabla-logging
 services:
   openwebui:
     logging: *nabla-logging
-    image: ghcr.io/open-webui/open-webui:v0.11.0 # latest or main
+    image: ghcr.io/open-webui/open-webui:v0.13.5 # latest or main
     container_name: openwebui
     restart: unless-stopped
     mem_limit: 1280m

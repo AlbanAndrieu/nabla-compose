@@ -8,7 +8,7 @@ source "${SCRIPT_DIR}/../lib/common.sh"
 MODE="${1:---check}"
 LEGACY_FILE="${SENTRY_SECRET_FILE:-/mnt/cpool/sentry/.env.secrets}"
 CANONICAL_FILE="${SENTRY_CANONICAL_SECRET_FILE:-/mnt/cpool/secrets/runtime/sentry/.env.secrets}"
-RELAY_IMAGE="${SENTRY_RELAY_IMAGE:-ghcr.io/getsentry/relay:26.8.0}"
+RELAY_IMAGE="${SENTRY_RELAY_IMAGE:-ghcr.io/getsentry/relay:26.11.0}"
 
 case "${MODE}" in
   --check | --apply) ;;
