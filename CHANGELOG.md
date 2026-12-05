@@ -1,3 +1,10 @@
+## [0.154.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.154.1...0.154.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **litellm:** widen app keys even when they hold an undeclared model ([#533](https://github.com/AlbanAndrieu/nabla-compose/issues/533)) ([a2869f8](https://github.com/AlbanAndrieu/nabla-compose/commit/a2869f8d69327e510edf0de64040680edc2e3531)), closes [#487](https://github.com/AlbanAndrieu/nabla-compose/issues/487) [#487](https://github.com/AlbanAndrieu/nabla-compose/issues/487)
+
 ## [0.154.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.154.0...0.154.1) (2026-12-05)
 
 
