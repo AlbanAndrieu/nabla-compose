@@ -1,3 +1,10 @@
+## [0.147.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.147.1...0.147.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **litellm:** plafond hebdo de claude-sonnet-5-5 porté à 50 USD ([#511](https://github.com/AlbanAndrieu/nabla-compose/issues/511)) ([0ce3fc8](https://github.com/AlbanAndrieu/nabla-compose/commit/0ce3fc88323abdd81dd97843667b2d25caa72104))
+
 ## [0.147.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.147.0...0.147.1) (2026-12-05)
 
 
