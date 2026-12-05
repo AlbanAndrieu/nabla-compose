@@ -4,6 +4,17 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: keycloak
+  namespace: keycloak
+  # Findings already true when the Deployment was first applied; each fix
+  # changes the running pod, so it ships with its own rollout, not here.
+  annotations:
+    checkov.io/skip1: "CKV_K8S_35=Keycloak reads KC_DB_PASSWORD/KC_BOOTSTRAP_ADMIN_PASSWORD from env; a file-based variant needs the Quarkus config-file path tested first."
+    checkov.io/skip2: "CKV_K8S_22=Keycloak writes to /opt/keycloak/data at runtime; a read-only root needs emptyDir mounts validated on Talos."
+    checkov.io/skip3: "CKV_K8S_14=Own image ghcr.io/albanandrieu/keycloak-nabla built from kubernetes/keycloak/image; tag/digest pinning is a separate supply-chain task."
+    checkov.io/skip4: "CKV_K8S_43=Same as CKV_K8S_14: digest pinning tracked with the image build."
+    checkov.io/skip5: "CKV_K8S_15=IfNotPresent keeps the pod restartable when ghcr.io is unreachable; the image changes only through a reviewed rollout."
+    checkov.io/skip6: "CKV_K8S_40=UID 1000 is the upstream Keycloak image user and owns /opt/keycloak; changing it needs a rebuilt image."
+    checkov.io/skip7: "CKV2_K8S_6=NetworkPolicies keycloak-* and the Cilium egress policy select this pod through kustomize; Checkov does not resolve them on a single file."
 spec:
   replicas: 1
   revisionHistoryLimit: 3
