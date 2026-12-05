@@ -1,0 +1,34 @@
+# Keycloak brokers GitHub and Entra ID: the server exchanges the login code and
+# reads the profile over HTTPS (github.com, api.github.com,
+# login.microsoftonline.com). keycloak-egress only allows DNS and PostgreSQL, so
+# the broker hung until its timeout (05/12). A Kubernetes NetworkPolicy cannot
+# name hosts; Cilium can: the DNS proxy learns the IPs of exactly these names.
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: keycloak-egress-identity-providers
+spec:
+  endpointSelector:
+    matchLabels:
+      app.kubernetes.io/name: keycloak
+  egress:
+    # DNS through the Cilium proxy, which is what makes toFQDNs work.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s:k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchPattern: "*"
+    - toFQDNs:
+        - matchName: github.com
+        - matchName: api.github.com
+        - matchName: login.microsoftonline.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP

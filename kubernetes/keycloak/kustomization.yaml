@@ -19,6 +19,7 @@ resources:
   - deployment.yaml
   - service.yaml
   - networkpolicy.yaml
+  - cilium-egress-identity-providers.yaml
 
 labels:
   - pairs:

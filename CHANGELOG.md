@@ -1,3 +1,24 @@
+# [0.151.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.150.1...0.151.0) (2026-12-05)
+
+
+### Features
+
+* **model-eval:** budgeted eval keys for gpt-5.3-codex and Claude Opus 5.5 ([#519](https://github.com/AlbanAndrieu/nabla-compose/issues/519)) ([67856d1](https://github.com/AlbanAndrieu/nabla-compose/commit/67856d1dac29d4550b33342c38f47ffac6aa3490))
+
+## [0.150.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.150.0...0.150.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **keycloak:** GitHub IdP end to end — OAuth Apps inventory and egress to the IdPs ([#517](https://github.com/AlbanAndrieu/nabla-compose/issues/517)) ([c9e86fd](https://github.com/AlbanAndrieu/nabla-compose/commit/c9e86fd2eb36dc8578cfb377ae3d8a6db92eaa00)), closes [hi#entropy](https://github.com/hi/issues/entropy)
+
+# [0.150.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.149.0...0.150.0) (2026-12-05)
+
+
+### Features
+
+* **prometheus:** catalogue-driven metric and alert relevance ([#518](https://github.com/AlbanAndrieu/nabla-compose/issues/518)) ([61e2e94](https://github.com/AlbanAndrieu/nabla-compose/commit/61e2e94d929ce38856970e002a30bf2584e98ffe))
+
 # [0.149.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.148.2...0.149.0) (2026-12-05)
 
 
