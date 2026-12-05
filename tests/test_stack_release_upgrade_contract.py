@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+import subprocess
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,13 +53,25 @@ class StackUpgradeContractTest(unittest.TestCase):
             with self.subTest(app=app):
                 self.assertNotRegex(source(app), r"(?m)^\s*image:\s*[^\s]+:latest\s*$")
 
+    def test_fastapi_sample_gitlink_matches_reviewed_release(self):
+        """The staged Compose submodule must point to the immutable 1.57.0 tag."""
+        row = subprocess.run(
+            ["git", "ls-tree", "HEAD", "apps/fastapi-sample"],
+            cwd=ROOT, capture_output=True, text=True, check=True,
+        ).stdout.strip()
+        self.assertEqual(
+            row.split()[:3],
+            ["160000", "commit", "fee00665de630ac6467f55ca1d971a5d3b0ca4a1"],
+        )
+
     def test_runbook_requires_per_wave_live_acceptance(self):
         runbook = (ROOT / "docs/runbooks/stack-release-upgrades-2026-12-05.md").read_text(encoding="utf-8")
         for marker in ("Traefik", "CrowdSec", "Dependency-Track", "Grafana",
-                       "rollback", "NOT_RUN", "minimumReleaseAge", "1.56.1"):
+                       "rollback", "NOT_RUN", "minimumReleaseAge", "1.56.1", "1.57.0"):
             with self.subTest(marker=marker):
                 self.assertIn(marker, runbook)
         self.assertIn("Les quatre versions", runbook)
+        self.assertIn("fastapi-sample-upgrade-1.57.0.md", runbook)
 
 
 if __name__ == "__main__":
