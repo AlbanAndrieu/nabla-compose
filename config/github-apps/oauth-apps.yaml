@@ -21,15 +21,18 @@ apps:
 
   - name: Nabla Cloudflare
     settings_id: 3344752
-    purpose: Former GitHub login for Cloudflare Access
+    purpose: GitHub login of Cloudflare Access (team albandrieu.cloudflareaccess.com)
     homepage: https://albandrieu.cloudflareaccess.com
     callbacks:
       - https://albandrieu.cloudflareaccess.com/cdn-cgi/access/callback
-    # Enabled on GitHub but unused by Cloudflare Access; turn it off if the app is kept.
+    # Enabled on GitHub, but Cloudflare Access only uses the browser redirect flow.
     device_flow: true
-    secret: none known
-    consumer: none (Cloudflare Access lists no identity provider, API check 05/12/2026)
-    status: unused
+    secret: held by Cloudflare Access (Zero Trust > Settings > Authentication > GitHub)
+    # The Access login page offers GitHub (checked 05/12/2026). The IdP is managed
+    # in the dashboard, not in terraform/cloudflare; the OpenTofu API token cannot
+    # even list identity providers (empty result), so never conclude from it.
+    consumer: Cloudflare Access GitHub identity provider (dashboard)
+    status: active
 
   - name: Nabla Terraform Cloud
     settings_id: 1777868
