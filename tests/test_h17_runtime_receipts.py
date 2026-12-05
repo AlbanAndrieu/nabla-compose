@@ -111,3 +111,50 @@ def test_private_receipts_require_private_regular_files():
         symlink.symlink_to(path)
         with pytest.raises(ValueError, match="invalid receipt"):
             gate.read_receipt(symlink)
+
+
+@pytest.mark.parametrize("mutate, message", [
+    (lambda c, s, n: s["runtime"].update(stale=True), "stale"),
+    (lambda c, s, n: s["services"][0].update(matchingApps=["sentry", "other"]), "uniquely"),
+    (lambda c, s, n: s["services"].append(dict(s["services"][0])), "not unique"),
+    (lambda c, s, n: s.update(checkedAt=(n.replace(tzinfo=None)).isoformat()), "invalid|stale"),
+    (lambda c, s, n: s.update(checkedAt=(n + gate.timedelta(minutes=10)).isoformat()), "future"),
+    (lambda c, s, n: s.update(checkedAt="not-a-date"), "invalid"),
+    (lambda c, s, n: s.pop("checkedAt"), "timestamp missing"),
+    (lambda c, s, n: s.update(services="nope"), "inventory missing"),
+])
+def test_runtime_receipt_edge_cases_fail_closed(mutate, message):
+    catalog, status, now = fixtures()
+    mutate(catalog, status, now)
+    with pytest.raises(ValueError, match=message):
+        gate.verify(catalog, catalog, catalog, status, now=now)
+
+
+def test_source_digest_tampering_and_missing_sentry_edge_are_rejected():
+    catalog, status, now = fixtures()
+    tampered = json.loads(json.dumps(catalog))
+    tampered["entities"][1]["metadata"]["name"] = "changed"
+    with pytest.raises(ValueError, match="digest mismatch"):
+        gate.verify(tampered, tampered, tampered, status, now=now)
+    with pytest.raises(ValueError, match="timezone-aware"):
+        gate.verify(catalog, catalog, catalog, status, now=now.replace(tzinfo=None))
+
+
+def test_cli_prints_only_a_generic_failure_and_never_leaks_details(tmp_path, capsys, monkeypatch):
+    catalog, status, _ = fixtures()
+    files = {}
+    for name, payload in (("compose", catalog), ("fastapi", catalog), ("site", catalog), ("status", status)):
+        path = tmp_path / f"{name}.json"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        path.chmod(0o600)
+        files[name] = path
+    argv = ["gate", "--compose", str(files["compose"]), "--fastapi", str(files["fastapi"]),
+            "--site", str(files["site"]), "--status", str(files["status"])]
+    monkeypatch.setattr("sys.argv", argv)
+    assert gate.main() == 0
+    assert json.loads(capsys.readouterr().out)["result"] == "CONTRACT_PASS"
+    files["status"].chmod(0o644)
+    assert gate.main() == 2
+    out = capsys.readouterr().out
+    assert json.loads(out) == {"result": "CONTRACT_FAIL", "runtimeAcceptance": "NOT_VERIFIED"}
+    assert "permissions" not in out
