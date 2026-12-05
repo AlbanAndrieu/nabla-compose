@@ -42,10 +42,10 @@ def test_tenant_subscription_and_backend_are_pinned() -> None:
     assert src.count('== "6391d770-8956-47ab-8696-18ad1d52ecc5"') == 1
 
 
-def test_premium_entra_logs_are_opt_in_and_email_is_not_committed() -> None:
+def test_entra_export_is_switchable_and_email_is_not_committed() -> None:
     src = _source()
     # Azure refuses any Entra diagnostic setting without a P1/P2 license (05/12).
-    assert re.search(r'variable "entra_log_export" \{[^}]*default\s+=\s+false', src, re.S)
+    assert re.search(r'variable "entra_log_export" \{[^}]*default\s+=\s+(true|false)', src, re.S)
     assert "count                      = var.entra_log_export ? 1 : 0" in src
     assert re.search(r'variable "budget_contact_email" \{[^}]*sensitive\s+=\s+true', src, re.S)
     assert "default" not in re.search(r'variable "budget_contact_email" \{.*?\n\}', src, re.S).group(0)

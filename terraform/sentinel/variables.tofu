@@ -57,7 +57,7 @@ variable "budget_start_date" {
 }
 
 variable "entra_log_export" {
-  description = "Stream Entra logs to the workspace. Needs an active Entra ID P1/P2 (trial) license: without one, Azure refuses any Entra diagnostic setting (05/12: 409 InvalidAuthenticationToken as Global Administrator)."
+  description = "Stream Entra logs to the workspace. Needs an active Entra ID P1/P2 (trial) license: without one, Azure refuses any Entra diagnostic setting (05/12: 409 InvalidAuthenticationToken as Global Administrator). P2 trial active in this tenant since 06/12: set false if it lapses."
   type        = bool
-  default     = false
+  default     = true
 }

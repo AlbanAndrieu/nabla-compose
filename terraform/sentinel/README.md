@@ -1,6 +1,7 @@
 # Microsoft Sentinel pilot — personal Nabla subscription
 
-Owner decision 05/12/2026: use the Azure free-trial credit on **Sentinel +
+Owner decisions 05–06/12/2026 (tenant `441414ec` kept; the Entra Suite trial
+started by mistake in the other tenant `b3671f18` is not used): use the Azure free-trial credit on **Sentinel +
 Entra ID P2 trials** rather than Defender for Cloud (no Azure workload to
 protect) or VMs. Tenant `441414ec-…`, subscription `6391d770-…` (offer
 `FreeTrial`, spending limit **on**: Azure stops instead of billing).
@@ -34,6 +35,12 @@ tofu -chdir=terraform/sentinel plan
 ```
 
 ## Entra ID P2 trial (owner, portal)
+
+Active since 06/12/2026 (`AAD_PREMIUM_P2`, assigned to the native admin
+`admin@albanandrieuhotmail.onmicrosoft.com`; the invited personal account
+cannot manage licenses in the Microsoft 365 admin center). A license needs a
+usage location on the user.
+
 
 A license trial cannot be bought with Azure credit nor through OpenTofu:
 Entra admin center → **Billing → Licenses → All products → Try / Buy →
