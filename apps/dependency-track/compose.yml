@@ -10,7 +10,7 @@ x-logging: &nabla-logging
 services:
   dependency-track-api:
     logging: *nabla-logging
-    image: ghcr.io/dependencytrack/apiserver:5.2.0
+    image: ghcr.io/dependencytrack/apiserver:5.2.2
     container_name: dependency-track-api
     restart: unless-stopped
     # Bound the previously uncapped API; validate a vulnerability mirror and SBOM analysis.
@@ -74,7 +74,7 @@ services:
 
   dependency-track:
     logging: *nabla-logging
-    image: ghcr.io/dependencytrack/frontend:5.2.0
+    image: ghcr.io/dependencytrack/frontend:5.2.2
     container_name: dependency-track
     restart: unless-stopped
     mem_limit: 256m
