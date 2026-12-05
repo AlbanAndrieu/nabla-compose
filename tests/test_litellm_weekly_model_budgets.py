@@ -24,3 +24,10 @@ def test_capped_routes_fall_back_to_a_cheaper_route():
 
 def test_budget_counters_survive_restarts():
     assert CONFIG["router_settings"]["redis_url"] == "os.environ/REDIS_URL"
+
+
+def test_claude_marks_its_prompt_cache_points():
+    # Without cache_control, Anthropic bills every agent turn's full context (05/12: 1.5 M tokens, 0 cached).
+    points = ROUTES["claude-sonnet-5-5"]["litellm_params"]["cache_control_injection_points"]
+    assert {"location": "message", "role": "system"} in points
+    assert {"location": "message", "index": -1} in points
