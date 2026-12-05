@@ -1,0 +1,17 @@
+---
+# Catalogue-toggled scrape job. Managed by
+# scripts/truenas/reconcile-prometheus-relevance.py: enabled only while keycloak
+# is monitored (custom-apps.yml state running and catalogue status active).
+# Renamed to keycloak.scrape.disabled.yml otherwise; the prometheus.yml glob
+# /etc/prometheus/scrape/*.scrape.yml then skips it.
+scrape_configs:
+  - job_name: keycloak
+    metrics_path: /metrics
+    scrape_interval: 30s
+    static_configs:
+      - targets:
+          - 172.17.0.24:30239
+        labels:
+          platform: truenas
+          operational_state: planned
+          role: identity-provider

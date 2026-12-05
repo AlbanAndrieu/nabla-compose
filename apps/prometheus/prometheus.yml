@@ -15,6 +15,12 @@ alerting:
 rule_files:
   - /etc/prometheus/rules/*.rules.yml
 
+# Catalogue-toggled per-service scrape jobs live under scrape/. The reconciler
+# reconcile-prometheus-relevance.py renames one to *.scrape.disabled.yml when its
+# service is not monitored, so this glob then skips it. Always-on jobs stay inline.
+scrape_config_files:
+  - /etc/prometheus/scrape/*.scrape.yml
+
 scrape_configs:
   - job_name: prometheus
     static_configs:
@@ -263,17 +269,6 @@ scrape_configs:
     static_configs:
       - targets:
           - 172.17.0.24:8085
-
-  - job_name: keycloak
-    metrics_path: /metrics
-    scrape_interval: 30s
-    static_configs:
-      - targets:
-          - 172.17.0.24:30239
-        labels:
-          platform: truenas
-          operational_state: planned
-          role: identity-provider
 
   # Dependency-Track v5 management metrics: private Docker DNS, no LAN port.
   # The public-facing API on :31083 is not the metrics listener.
