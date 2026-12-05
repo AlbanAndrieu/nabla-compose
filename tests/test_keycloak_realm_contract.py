@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+from urllib.parse import urlparse
 
 import yaml
 
@@ -165,5 +166,10 @@ def test_keycloak_may_reach_exactly_its_identity_providers() -> None:
     providers = {i["providerId"] for i in realm["identityProviders"]}
     if "github" in providers:
         assert {"github.com", "api.github.com"} <= names
-    if any(i["providerId"] == "oidc" and "microsoftonline" in i["config"]["issuer"] for i in realm["identityProviders"]):
-        assert "login.microsoftonline.com" in names
+    # Every OIDC IdP host (exact hostname, not a substring) must be reachable.
+    oidc_hosts = {
+        urlparse(i["config"]["issuer"]).hostname
+        for i in realm["identityProviders"]
+        if i["providerId"] == "oidc"
+    }
+    assert oidc_hosts <= names, oidc_hosts - names
