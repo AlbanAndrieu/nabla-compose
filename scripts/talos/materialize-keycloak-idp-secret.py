@@ -6,7 +6,7 @@ Sources (Vaultwarden, through `bw-session run`):
                                     (scripts/entra/mint-keycloak-broker-secret.py)
   nabla/prod/keycloak-github-idp    KEYCLOAK_GITHUB_{CLIENT_ID,CLIENT_SECRET}
                                     (GitHub OAuth App, created by the owner)
-and the owner's verified primary GitHub e-mail (`gh api user/emails`), which the
+and the owner's GitHub e-mail (public profile, else verified primary), which the
 realm user albanandrieu needs so a brokered login links to it.
 
 An IdP whose item is missing stays disabled. Values go to `kubectl apply
@@ -48,11 +48,16 @@ def item_fields(name: str) -> dict[str, str]:
 def collect() -> tuple[dict[str, str], list[str]]:
     data: dict[str, str] = {}
     report = []
-    emails = json.loads(run("gh", "api", "user/emails"))
-    primary = [e["email"] for e in emails if e.get("primary") and e.get("verified")]
-    if len(primary) != 1:
-        sys.exit("no single verified primary GitHub e-mail: cannot bind the owner user")
-    data["KEYCLOAK_OWNER_EMAIL"] = primary[0]
+    # Keycloak's GitHub provider uses the public profile e-mail first, and only
+    # calls /user/emails (verified primary) when it is empty: mirror that order.
+    email = json.loads(run("gh", "api", "user")).get("email")
+    if not email:
+        primary = [e["email"] for e in json.loads(run("gh", "api", "user/emails"))
+                   if e.get("primary") and e.get("verified")]
+        email = primary[0] if len(primary) == 1 else ""
+    if not email:
+        sys.exit("no GitHub e-mail: cannot bind the owner user")
+    data["KEYCLOAK_OWNER_EMAIL"] = email
     for idp, (item, keys) in IDPS.items():
         fields = item_fields(item)
         values = {f"KEYCLOAK_{idp}_{k}": fields.get(f"KEYCLOAK_{idp}_{k}", "") for k in keys}
