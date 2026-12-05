@@ -5,9 +5,15 @@ The caller must separately verify monitor identity and runtime uniqueness.
 """
 from __future__ import annotations
 
+import re
 from datetime import datetime
 
 MAX_AGE_SECONDS = 180
+_ENDPOINT = re.compile(r"[\w.\-\[\]:]*\d:\d{1,5}\b")
+_HTTP_401 = re.compile(r"\b401\b")
+_HTTP_403 = re.compile(r"\b403\b")
+_HTTP_404 = re.compile(r"\b404\b")
+_TLS = re.compile(r"\btls\b")
 
 
 def fresh_observation(result: dict, now: datetime, max_age: float = MAX_AGE_SECONDS) -> bool:
@@ -31,19 +37,21 @@ def failure_category(result: dict) -> str:
         str(result.get(field, ""))[:256]
         for field in ("error", "errors", "message")
     ).lower()
-    if "401" in raw or "unauthorized" in raw:
+    # Addresses and ports (dial tcp 10.0.0.1:4030) must never read as HTTP codes.
+    raw = _ENDPOINT.sub("<endpoint>", raw)
+    if _HTTP_401.search(raw) or "unauthorized" in raw:
         return "authentication_401"
-    if "403" in raw or "forbidden" in raw:
+    if _HTTP_403.search(raw) or "forbidden" in raw:
         return "authorization_403"
     if "no such host" in raw or "lookup " in raw:
         return "dns_failure"
-    if "certificate" in raw or "x509" in raw or "tls" in raw:
+    if "certificate" in raw or "x509" in raw or _TLS.search(raw):
         return "tls_failure"
     if "connection refused" in raw:
         return "tcp_refused"
     if "timed out" in raw or "timeout" in raw or "deadline exceeded" in raw:
         return "timeout"
-    if "404" in raw:
+    if _HTTP_404.search(raw):
         return "http_404"
     return "condition_or_endpoint_failed"
 
