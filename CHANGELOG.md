@@ -1,3 +1,10 @@
+## [0.144.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.144.0...0.144.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **litellm:** plafonds hebdo des routes de code et alertes de budget des clés ([#504](https://github.com/AlbanAndrieu/nabla-compose/issues/504)) ([46fbf12](https://github.com/AlbanAndrieu/nabla-compose/commit/46fbf125d1e6a7f4e0e128b595ba37c6c43b1527))
+
 # [0.144.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.143.1...0.144.0) (2026-12-04)
 
 
