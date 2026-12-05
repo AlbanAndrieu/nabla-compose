@@ -531,7 +531,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         config = self.read("apps/sentry-clickhouse/config.xml")
 
         self.assertIn(
-            "altinity/clickhouse-server:25.3.6.10034.altinitystable",
+            "clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7",
             compose,
         )
         self.assertIn("/mnt/cpool/sentry-clickhouse/data:/var/lib/clickhouse", compose)
@@ -557,17 +557,17 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         self.assertIn("Sentry is one consumer", readme)
         self.assertIn("SASL/TLS", readme)
 
-    def test_sentry_uses_pinned_26_8_errors_only_stack(self) -> None:
+    def test_sentry_uses_pinned_26_11_errors_only_stack(self) -> None:
         compose = self.read("apps/sentry/compose.yml")
         sentry_conf = self.read("apps/sentry/config/sentry.conf.py")
         nginx = self.read("apps/sentry/config/nginx.conf")
         taskbroker = self.read("apps/sentry/config/taskbroker.yml")
         readme = self.read("apps/sentry/README.md")
 
-        self.assertIn("ghcr.io/getsentry/sentry:26.8.0", compose)
-        self.assertIn("ghcr.io/getsentry/snuba:26.8.0", compose)
-        self.assertIn("ghcr.io/getsentry/relay:26.8.0", compose)
-        self.assertIn("ghcr.io/getsentry/taskbroker:26.8.0", compose)
+        self.assertIn("ghcr.io/getsentry/sentry:26.11.0", compose)
+        self.assertIn("ghcr.io/getsentry/snuba:26.11.0", compose)
+        self.assertIn("ghcr.io/getsentry/relay:26.11.0", compose)
+        self.assertIn("ghcr.io/getsentry/taskbroker:26.11.0", compose)
         self.assertNotIn("getsentry/sentry:latest", compose)
         self.assertNotIn("/mnt/cpool/compose/nabla-compose/sentry/", compose)
         self.assertIn("COMPOSE_PROFILES: errors-only", compose)
@@ -1291,8 +1291,8 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         mode = path.stat().st_mode
 
         self.assertIn("SCRUTINY_WORKSTATION_EXPECTED_VERSION", script)
-        self.assertIn("0.9.3", script)
-        self.assertIn("ghcr.io/analogj/scrutiny:v0.9.3-collector", script)
+        self.assertIn("0.10.0", script)
+        self.assertIn("ghcr.io/analogj/scrutiny:v0.10.0-collector", script)
         self.assertIn("scrutiny-collector-metrics --version", script)
         self.assertIn("Collecting smartctl results for", script)
         self.assertIn("/api/summary", script)

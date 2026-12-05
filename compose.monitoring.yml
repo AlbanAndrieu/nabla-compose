@@ -1,7 +1,7 @@
 ---
 services:
   prometheus:
-    image: prom/prometheus:v3.5.0
+    image: prom/prometheus:v3.16.0
     container_name: prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -84,7 +84,7 @@ services:
   # Workstation-side spoke only. The Scrutiny Web/API hub runs on TrueNAS.
   # docker-compose-albandrieu.yml includes this file for the workstation project.
   scrutiny-collector:
-    image: ghcr.io/analogj/scrutiny:v0.9.3-collector
+    image: ghcr.io/analogj/scrutiny:v0.10.0-collector
     container_name: scrutiny
     restart: unless-stopped
     cap_add: [SYS_RAWIO]
@@ -101,7 +101,7 @@ services:
     networks: [intranet]
 
   dozzle-agent:
-    image: amir20/dozzle:v8.14.4
+    image: amir20/dozzle:v11.6.1
     container_name: dozzle-agent
     command: agent
     healthcheck:

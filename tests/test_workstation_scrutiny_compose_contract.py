@@ -20,7 +20,7 @@ def test_workstation_scrutiny_collector_is_declaratively_managed() -> None:
     compose = read("compose.monitoring.yml")
 
     assert "scrutiny-collector:" in compose
-    assert "ghcr.io/analogj/scrutiny:v0.9.3-collector" in compose
+    assert "ghcr.io/analogj/scrutiny:v0.10.0-collector" in compose
     assert "container_name: scrutiny" in compose
     assert "COLLECTOR_API_ENDPOINT: http://172.17.0.24:31054/" in compose
     assert "COLLECTOR_HOST_ID: albandrieu" in compose
