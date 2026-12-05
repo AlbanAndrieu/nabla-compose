@@ -16,14 +16,12 @@ source "${ROOT}/scripts/lib/common.sh"
 MODE="${1:---check}"
 KUSTOMIZATION="${ROOT}/kubernetes/keycloak/config-cli"
 NAMESPACE=keycloak
-# NodePort on the Talos node: the public route only serves /realms/ through Cloudflare.
-KEYCLOAK_LAN_URL="${KEYCLOAK_LAN_URL:-http://172.17.0.50:30238}"
 
 case "${MODE}" in
   --check | --apply) ;;
   *) fail "usage: bash $0 [--check|--apply]" ;;
 esac
-require_commands kubectl curl
+require_commands kubectl
 
 for file in "${KUSTOMIZATION}"/realms/*.yaml; do
   grep -Eq '^realm: [a-z0-9-]+$' "${file}" || fail "${file##*/}: missing top-level realm"
@@ -72,8 +70,9 @@ kubectl -n "${NAMESPACE}" logs "job/${JOB}" --tail=20
 
 mapfile -t realms < <(sed -n 's/^realm: //p' "${KUSTOMIZATION}"/realms/*.yaml)
 for realm in "${realms[@]}"; do
-  status="$(curl -sS -o /dev/null -m 10 -w '%{http_code}' \
-    "${KEYCLOAK_LAN_URL}/realms/${realm}/.well-known/openid-configuration" || true)"
-  [[ "${status}" == "200" ]] || fail "realm ${realm} not served after import (HTTP ${status:-none})"
+  # Through the API server proxy: the NodePort is not reachable from every LAN host
+  # and the Cloudflare route still answers 404 for /realms/.
+  kubectl get --raw "/api/v1/namespaces/${NAMESPACE}/services/keycloak:8080/proxy/realms/${realm}/.well-known/openid-configuration" |
+    grep -q "\"issuer\":\"[^\"]*/realms/${realm}\"" || fail "realm ${realm} not served after import"
   ok "realm ${realm} imported and served"
 done
