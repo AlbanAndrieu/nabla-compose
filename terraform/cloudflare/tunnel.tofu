@@ -70,14 +70,15 @@ locals {
       origin_request = {}
       service        = "http_status:404"
     },
-    # No Keycloak App listens on :30238 (16/11) while keycloak-oidc bypasses
-    # Access on /realms/nabla: refuse until Keycloak runs (H01), then restore
-    # http://172.17.0.24:30238 here.
+    # Keycloak runs on Talos (taloscp01, NodePort 30238, externalTrafficPolicy
+    # Local). Only the application realm nabla and its assets are published,
+    # matching the keycloak-oidc Access bypass (/realms/nabla, /resources):
+    # OIDC endpoints, login page, device flow and the IdP broker callbacks.
     {
       hostname       = "keycloak.albandrieu.com"
-      path           = "^/(realms|resources|\\.well-known)/"
+      path           = "^/(realms/nabla|resources)/"
       origin_request = {}
-      service        = "http_status:404"
+      service        = "http://172.17.0.50:30238"
     },
     {
       hostname       = "keycloak.albandrieu.com"

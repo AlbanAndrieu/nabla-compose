@@ -14,7 +14,7 @@ mock_provider "azuread" {
     }] }
   }
   mock_resource "azuread_application_registration" {
-    defaults = { client_id = "00000000-0000-0000-0000-000000000002" }
+    defaults = { client_id = "00000000-0000-0000-0000-000000000002", id = "/applications/00000000-0000-0000-0000-000000000003" }
   }
 }
 
@@ -67,5 +67,32 @@ run "user_gets_a_one_time_password_in_the_initial_domain" {
   assert {
     condition     = azuread_user.test[0].force_password_change
     error_message = "the initial password must be replaced at first sign-in"
+  }
+}
+
+run "keycloak_broker_is_opt_in" {
+  command = plan
+
+  assert {
+    condition     = length(azuread_application_registration.keycloak_broker) == 0
+    error_message = "The Keycloak broker app must default to OFF."
+  }
+}
+
+run "keycloak_broker_is_single_tenant_with_one_https_redirect" {
+  command = plan
+  variables {
+    enable_keycloak_broker = true
+  }
+
+  assert {
+    condition = (
+      azuread_application_registration.keycloak_broker["0"].sign_in_audience == "AzureADMyOrg" &&
+      azuread_application_registration.keycloak_broker["0"].display_name == "nabla-iam-keycloak-broker" &&
+      azuread_application_redirect_uris.keycloak_broker["0"].type == "Web" &&
+      length(azuread_application_redirect_uris.keycloak_broker["0"].redirect_uris) == 1 &&
+      contains(azuread_application_redirect_uris.keycloak_broker["0"].redirect_uris, "https://keycloak.albandrieu.com/realms/nabla/broker/entra/endpoint")
+    )
+    error_message = "Keycloak broker app must be single-tenant with exactly the realm nabla broker endpoint."
   }
 }
