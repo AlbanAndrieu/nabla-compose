@@ -3,14 +3,24 @@
   "endUserId": "site-support@albandrieu.com",
   "budgetUsd": 3,
   "duration": "30d",
-  "notes": "Dedicated LiteLLM customer budget for OpenWebUI user site-support; enforce only with DB-backed accounting and forwarded identity. Guardrail: a GPT-4.1 pre_call judge requested per call by the Open WebUI site-support model (custom_params), never default-on. No post_call judge: on streaming it took a reply from 1.5 s to 34 s (05/12), past the site's 45 s stream budget with the knowledge.",
+  "notes": "Dedicated LiteLLM customer budget for OpenWebUI user site-support; enforce only with DB-backed accounting and forwarded identity. Guardrails requested per call by the Open WebUI site-support model (custom_params), never default-on, in order: OpenAI omni-moderation (free endpoint, ~0.9 s, owner decision 05/12) then a gpt-4.1-mini pre_call judge for instruction overrides (was gpt-4.1; mini cuts its cost). No post_call judge: on streaming it took a reply from 1.5 s to 34 s (05/12), past the site's 45 s stream budget with the knowledge.",
   "guardrails": [
+    {
+      "guardrail_name": "site-support-moderation",
+      "litellm_params": {
+        "guardrail": "openai_moderation",
+        "mode": "pre_call",
+        "model": "omni-moderation-latest",
+        "api_key": "os.environ/NABLA_FREE_OPENAI_API_KEY",
+        "default_on": false
+      }
+    },
     {
       "guardrail_name": "site-support-request",
       "litellm_params": {
         "guardrail": "llm_as_a_judge",
         "mode": "pre_call",
-        "judge_model": "gpt-4.1",
+        "judge_model": "gpt-4.1-mini",
         "criteria": [
           {
             "name": "no_abuse",

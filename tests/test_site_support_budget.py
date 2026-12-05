@@ -29,22 +29,46 @@ class BudgetTests(unittest.TestCase):
             self.assertEqual(module.main(["--check"]), 0)
             remote.assert_not_called()
 
-    def test_guardrails_are_gpt41_judges_registered_when_absent(self):
+    def test_guardrails_are_moderation_then_mini_judge_and_reconciled(self):
         from unittest.mock import patch
         policy = module.policy_check()
-        names = [(g["guardrail_name"], g["litellm_params"]["mode"]) for g in policy["guardrails"]]
-        self.assertEqual(names, [("site-support-request", "pre_call")])
-        for guard in policy["guardrails"]:
-            params = guard["litellm_params"]
-            self.assertEqual((params["guardrail"], params["judge_model"], params["on_failure"]), ("llm_as_a_judge", "gpt-4.1", "block"))
-            self.assertEqual(sum(c["weight"] for c in params["criteria"]), 100)
-        listed = {"guardrails": [{"guardrail_name": "site-support-request"}]}
-        with patch.object(module.lib, "request", return_value=(200, listed)):
-            self.assertEqual(module.missing_guardrails("m", policy), [])
-        with patch.object(module.lib, "request", return_value=(200, {"guardrails": []})):
-            self.assertEqual(module.missing_guardrails("m", policy), policy["guardrails"])
+        names = [(g["guardrail_name"], g["litellm_params"]["guardrail"], g["litellm_params"]["mode"]) for g in policy["guardrails"]]
+        self.assertEqual(names, [("site-support-moderation", "openai_moderation", "pre_call"), ("site-support-request", "llm_as_a_judge", "pre_call")])
+        moderation, judge = (g["litellm_params"] for g in policy["guardrails"])
+        self.assertEqual(moderation["api_key"], "os.environ/NABLA_FREE_OPENAI_API_KEY")  # a reference, never a value
+        self.assertEqual((judge["judge_model"], judge["on_failure"]), ("gpt-4.1-mini", "block"))
+        self.assertEqual(sum(c["weight"] for c in judge["criteria"]), 100)
+        current = [{"guardrail_id": g["guardrail_name"] + "-id", "guardrail_name": g["guardrail_name"],
+                    "litellm_params": {**g["litellm_params"], "api_key": "masked"}} for g in policy["guardrails"]]
+        with patch.object(module.lib, "request", return_value=(200, {"guardrails": current})):
+            self.assertEqual(module.guardrail_drift("m", policy), ([], []))
+        old_judge = {**current[1], "litellm_params": {**current[1]["litellm_params"], "judge_model": "gpt-4.1"}}
+        with patch.object(module.lib, "request", return_value=(200, {"guardrails": [old_judge]})) as remote:
+            self.assertEqual(module.guardrail_drift("m", policy), ([policy["guardrails"][0]], [("site-support-request-id", policy["guardrails"][1])]))
+            self.assertEqual(remote.call_args.args[0], "/v2/guardrails/list")
         with patch.object(module.lib, "request", return_value=(0, None)):
-            self.assertIsNone(module.missing_guardrails("m", policy))
+            self.assertIsNone(module.guardrail_drift("m", policy))
+
+    def test_apply_creates_missing_and_puts_stale_guardrails(self):
+        from unittest.mock import patch
+        policy = module.policy_check()
+        calls = []
+        stale = {"guardrail_id": "g/1", "guardrail_name": "site-support-request", "litellm_params": {"judge_model": "gpt-4.1"}}
+        lists = iter([{"guardrails": [stale]}, {"guardrails": [
+            {"guardrail_id": "m", "guardrail_name": g["guardrail_name"], "litellm_params": g["litellm_params"]} for g in policy["guardrails"]]}])
+
+        def request(path, master, body=None, method=None):
+            calls.append((path, method))
+            if path == "/v2/guardrails/list":
+                return 200, next(lists)
+            if path.startswith("/customer/info"):
+                return 200, {"end_user_id": policy["endUserId"], "max_budget": policy["budgetUsd"], "budget_duration": policy["duration"]}
+            return 200, {}
+
+        with patch.object(module.lib, "container_environment", return_value={"LITELLM_MASTER_KEY": "m"}), patch.object(module.lib, "request", request):
+            self.assertEqual(module.main(["--apply"]), 0)
+        self.assertIn(("/guardrails", None), calls)
+        self.assertIn(("/guardrails/g%2F1", "PUT"), calls)
 
 
 if __name__ == "__main__":

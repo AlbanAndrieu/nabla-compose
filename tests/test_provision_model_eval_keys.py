@@ -148,3 +148,16 @@ def test_eval_guardrails_are_gpt41_judges_never_default_on() -> None:
             pass
         else:
             raise AssertionError("a default-on guardrail must be refused")
+
+
+def test_ide_policy_reuses_the_layout_with_its_own_vault_item() -> None:
+    ide = json.loads((ROOT / "config/litellm/workstation-ide-keys.json").read_text(encoding="utf-8"))
+    assert ide["vaultItem"] == "nabla/workstation/opencode" and ide["teamAlias"] == "workstation-ide"
+    assert not ide.get("evalModels") and not ide.get("evalGuardrails")
+    keys = module.free_keys(ide, paid=True)
+    assert set(keys) == {"LITELLM_OPENCODE_API_KEY"} and module.free_keys(ide) == {}
+    proposal = keys["LITELLM_OPENCODE_API_KEY"]
+    # coder (Claude) falls back to gpt-4.1, then coder-small, then bonsai: the key holds the chain.
+    assert proposal["key_alias"] == "opencode-nabla"
+    assert proposal["models"] == ["coder", "coder-small", "gpt-4.1", "bonsai"]
+    assert 0 < proposal["max_budget"] <= 20 and proposal["budget_duration"] == "7d"
