@@ -272,8 +272,14 @@ class ObservabilityContractTests(unittest.TestCase):
         self.assertNotIn("172.17.0.24:9113", prometheus)
         self.assertIn("- job_name: clickhouse", prometheus)
         self.assertIn("172.17.0.24:9363", prometheus)
-        self.assertIn("- job_name: keycloak", prometheus)
-        self.assertIn("172.17.0.24:30239", prometheus)
+        # keycloak's scrape moved to a catalogue-toggled include; it is stopped,
+        # so the definition lives disabled under scrape/, not inline.
+        self.assertNotIn("- job_name: keycloak", prometheus)
+        keycloak_scrape = (
+            ROOT / "apps" / "prometheus" / "scrape" / "keycloak.scrape.disabled.yml"
+        ).read_text(encoding="utf-8")
+        self.assertIn("- job_name: keycloak", keycloak_scrape)
+        self.assertIn("172.17.0.24:30239", keycloak_scrape)
         self.assertIn("- job_name: crowdsec", prometheus)
         self.assertIn("172.17.0.24:6060", prometheus)
         self.assertIn("- job_name: truenas_node", prometheus)

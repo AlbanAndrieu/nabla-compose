@@ -562,6 +562,15 @@ repos:
         files: >-
           ^(apps/prometheus/(?:prometheus[.]yml|compose[.]yml|rules/.*[.]ya?ml)|scripts/prometheus/check-config[.]sh|tests/test_prometheus_quality_gate_contract[.]py)$
 
+      - id: prometheus-relevance-sync
+        name: "📈 prometheus · Catalogue-driven metric/alert relevance"
+        language: python
+        entry: python scripts/truenas/reconcile-prometheus-relevance.py --check
+        additional_dependencies: ["PyYAML==6.0.3"]
+        pass_filenames: false
+        files: >-
+          ^(config/monitoring/prometheus-relevance[.]yml|config/truenas/custom-apps[.]yml|catalog/services[.]json|scripts/truenas/reconcile-prometheus-relevance[.]py|tests/test_prometheus_relevance[.]py|apps/prometheus/(?:rules|scrape)/.*[.]ya?ml)$
+
       - id: compose-config
         name: "🐳 compose · Validate Compose configuration"
         language: system

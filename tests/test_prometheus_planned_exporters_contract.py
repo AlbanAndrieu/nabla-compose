@@ -50,14 +50,19 @@ def _operational_state(relative: str, name: str) -> str:
 
 
 def _target_states() -> dict[str, set[str]]:
-    config = yaml.safe_load(PROMETHEUS.read_text(encoding="utf-8"))
+    # Scrape jobs live inline in prometheus.yml and in catalogue-toggled includes
+    # under scrape/ (enabled *.scrape.yml and disabled *.scrape.disabled.yml).
+    scrape_dir = ROOT / "apps" / "prometheus" / "scrape"
+    sources = [PROMETHEUS, *sorted(scrape_dir.glob("*.scrape*.yml"))]
     states: dict[str, set[str]] = {}
-    for job in config["scrape_configs"]:
-        for static in job.get("static_configs") or []:
-            labels = static.get("labels") or {}
-            states.setdefault(job["job_name"], set()).add(
-                labels.get("operational_state", "active")
-            )
+    for path in sources:
+        config = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+        for job in config.get("scrape_configs") or []:
+            for static in job.get("static_configs") or []:
+                labels = static.get("labels") or {}
+                states.setdefault(job["job_name"], set()).add(
+                    labels.get("operational_state", "active")
+                )
     return states
 
 

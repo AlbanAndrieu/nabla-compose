@@ -1,0 +1,34 @@
+---
+# Catalogue-driven Prometheus relevance: which services' metrics (scrape jobs)
+# and alerts (rule files) are active, so an intentionally stopped service stops
+# scraping and paging.
+#
+# A listed service's rule files and scrape include files are enabled only while
+# the service is "monitored" (intended to run). Relevance precedence:
+#   1. explicit `monitored:` below, for intentional drift the deployment state
+#      does not capture (e.g. Sentry stopped by the owner, kept declared running);
+#   2. config/truenas/custom-apps.yml `state` (running -> monitored, stopped -> not);
+#   3. catalog/services.json `status` (disabled / planned -> not monitored);
+#   4. otherwise monitored.
+#
+# Only services listed here are toggled. Everything else is always-on, including
+# core infrastructure (prometheus, node-exporter, alertmanager, grafana, loki,
+# mimir, tempo, alloy). Toggle the committed state with
+#   python scripts/truenas/reconcile-prometheus-relevance.py --apply
+# and keep it consistent in the gate with --check. The hourly TrueNAS cron
+# reloads Prometheus after a rules change (reload-prometheus-rules.sh).
+#
+# `rules`   : basenames under apps/prometheus/rules/ (<name>.rules.yml).
+# `scrapes` : basenames under apps/prometheus/scrape/ (<name>.scrape.yml).
+#
+# Extension point (operational profiles): add per-profile membership so that a
+# non-active profile's services are treated as not monitored at runtime, via the
+# same reconciler invoked with the active profile on the host.
+services:
+  sentry:
+    monitored: false # owner stopped it 2026-12-03 (NAS resources); data kept
+    rules:
+      - sentry-kafka
+  keycloak:
+    scrapes:
+      - keycloak # relevance derived from custom-apps.yml state (stopped/planned)
