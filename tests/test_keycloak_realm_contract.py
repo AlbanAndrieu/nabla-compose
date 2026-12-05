@@ -150,6 +150,12 @@ def test_idps_are_off_by_default_and_never_create_users() -> None:
     # No idp-create-user-if-unique / review-profile: an unknown account is refused.
     assert steps == [("idp-detect-existing-broker-user", "REQUIRED"), ("idp-auto-link", "REQUIRED")]
     assert all("credentials" not in u for u in realm["users"])
+    # Every IdP reaches the owner only through an explicit link, never by e-mail
+    # detection (05/12: detection failed for both), and no personal e-mail in git.
+    (owner,) = [u for u in realm["users"] if u["username"] == "albanandrieu"]
+    links = {f["identityProvider"]: f for f in owner["federatedIdentities"]}
+    assert set(links) == set(idps)
+    assert all(f["userId"] and "@" not in f["userName"] for f in links.values())
 
 
 def test_keycloak_may_reach_exactly_its_identity_providers() -> None:
