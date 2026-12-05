@@ -120,9 +120,12 @@ def main(argv=None) -> int:
     status, record = query(master, policy["endUserId"])
     if status == 200 and args.apply and budgetless(record):
         # 05/12: the customer existed with no budget, so the 3 USD cap was never enforced.
-        lib.request("/customer/update", master, {"user_id": policy["endUserId"],
-                                                 "max_budget": policy["budgetUsd"],
-                                                 "budget_duration": policy["duration"]})
+        # LiteLLM 1.111 keeps it in a budget object linked by budget_id (/customer/update
+        # rejects budget_duration); an existing object of that id is reused, never changed.
+        budget_id = "site-support-%susd-%s" % (policy["budgetUsd"], policy["duration"])
+        lib.request("/budget/new", master, {"budget_id": budget_id, "max_budget": policy["budgetUsd"],
+                                            "budget_duration": policy["duration"]})
+        lib.request("/customer/update", master, {"user_id": policy["endUserId"], "budget_id": budget_id})
         status, record = query(master, policy["endUserId"])
     if status == 200:
         valid = matches(record, policy) and missing == []

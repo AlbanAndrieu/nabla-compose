@@ -74,7 +74,7 @@ def test_budgetless_chatbot_customer_gets_the_policy_budget() -> None:
     calls = []
 
     def request(path, master, body=None, method=None):
-        calls.append(path)
+        calls.append((path, body))
         if path == "/v2/guardrails/list":
             return 200, {"guardrails": guards}
         if path.startswith("/customer/info"):
@@ -84,4 +84,8 @@ def test_budgetless_chatbot_customer_gets_the_policy_budget() -> None:
     with mock.patch.object(budget.lib, "container_environment", return_value={"LITELLM_MASTER_KEY": "m"}), \
             mock.patch.object(budget.lib, "request", request), mock.patch("sys.stdout", io.StringIO()):
         assert budget.main(["--apply"]) == 0
-    assert "/customer/update" in calls
+    paths = [path for path, _ in calls]
+    assert paths.index("/budget/new") < paths.index("/customer/update")
+    new = dict(calls)["/budget/new"]
+    assert (new["max_budget"], new["budget_duration"]) == (3, "30d")
+    assert dict(calls)["/customer/update"] == {"user_id": policy["endUserId"], "budget_id": new["budget_id"]}
