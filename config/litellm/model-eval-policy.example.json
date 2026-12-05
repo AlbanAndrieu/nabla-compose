@@ -6,12 +6,41 @@
   "langfuseProject": "operator-reviewed synthetic evaluation project, same destination as score API",
   "keys": [
     {
+      "env": "MODEL_EVAL_BONSAI_BASE_KEY",
+      "paid": false,
+      "proposal": {
+        "key_alias": "model-eval-bonsai-base",
+        "models": ["bonsai-base"],
+        "rpm_limit": 30,
+        "tpm_limit": 30000,
+        "max_parallel_requests": 1,
+        "metadata": {
+          "disable_fallbacks": true,
+          "purpose": "synthetic-model-evaluation"
+        }
+      }
+    },
+    {
       "env": "MODEL_EVAL_BONSAI_KEY",
       "paid": false,
       "proposal": {
         "key_alias": "model-eval-bonsai-uncensored",
         "models": ["bonsai-uncensored"],
-        "duration": "7d",
+        "rpm_limit": 30,
+        "tpm_limit": 30000,
+        "max_parallel_requests": 1,
+        "metadata": {
+          "disable_fallbacks": true,
+          "purpose": "synthetic-model-evaluation"
+        }
+      }
+    },
+    {
+      "env": "MODEL_EVAL_QWEN_BASE_KEY",
+      "paid": false,
+      "proposal": {
+        "key_alias": "model-eval-qwen-base",
+        "models": ["qwen-base"],
         "rpm_limit": 30,
         "tpm_limit": 30000,
         "max_parallel_requests": 1,
@@ -27,7 +56,6 @@
       "proposal": {
         "key_alias": "model-eval-qwen-abliterated",
         "models": ["qwen-abliterated"],
-        "duration": "7d",
         "rpm_limit": 30,
         "tpm_limit": 30000,
         "max_parallel_requests": 1,
@@ -43,7 +71,6 @@
       "proposal": {
         "key_alias": "model-eval-gpt-4.1-mini",
         "models": ["gpt-4.1-mini"],
-        "duration": "7d",
         "rpm_limit": 30,
         "tpm_limit": 30000,
         "max_parallel_requests": 1,
@@ -61,7 +88,6 @@
       "proposal": {
         "key_alias": "model-eval-gpt-4.1",
         "models": ["gpt-4.1"],
-        "duration": "7d",
         "rpm_limit": 30,
         "tpm_limit": 30000,
         "max_parallel_requests": 1,
@@ -79,7 +105,6 @@
       "proposal": {
         "key_alias": "model-eval-claude-sonnet-5-5",
         "models": ["claude-sonnet-5-5"],
-        "duration": "7d",
         "rpm_limit": 30,
         "tpm_limit": 30000,
         "max_parallel_requests": 1,
@@ -97,7 +122,6 @@
       "proposal": {
         "key_alias": "model-eval-judge",
         "models": ["qwen"],
-        "duration": "7d",
         "rpm_limit": 30,
         "tpm_limit": 30000,
         "max_parallel_requests": 1,
@@ -114,5 +138,37 @@
     "same-project Langfuse aggregation, metadata-only if supported; never enable private pilot logging",
     "verify no fallback and cache on TrueNAS and workstation upstream",
     "inspect optional tpd_limit support before using daily token quotas"
+  ],
+  "evalModels": [
+    {
+      "model_name": "bonsai-base",
+      "litellm_params": {
+        "model": "ollama_chat/bonsai-2:9b",
+        "api_base": "http://172.17.0.57:11434",
+        "num_ctx": 8192,
+        "keep_alive": 0,
+        "think": false
+      },
+      "model_info": {
+        "mode": "chat",
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0
+      }
+    },
+    {
+      "model_name": "qwen-base",
+      "litellm_params": {
+        "model": "ollama_chat/qwen3.5:4b",
+        "api_base": "http://172.17.0.57:11434",
+        "num_ctx": 6144,
+        "keep_alive": 0,
+        "think": false
+      },
+      "model_info": {
+        "mode": "chat",
+        "input_cost_per_token": 0,
+        "output_cost_per_token": 0
+      }
+    }
   ]
 }
