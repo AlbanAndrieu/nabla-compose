@@ -139,7 +139,7 @@ def test_eval_guardrails_are_gpt41_judges_never_default_on() -> None:
     with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}), mock.patch("sys.stdout", out):
         exec(f"SPEC = {json.dumps(guards)!r}\n" + module.REGISTER_GUARDRAILS, {})
     assert out.getvalue().strip() == "1"
-    assert calls == [("/guardrails/list", None), ("/guardrails", {"guardrail": guards[1]})]
+    assert calls == [("/v2/guardrails/list", None), ("/guardrails", {"guardrail": guards[1]})]
     default_on = [{**guards[0], "litellm_params": {**guards[0]["litellm_params"], "default_on": True}}]
     with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}):
         try:
