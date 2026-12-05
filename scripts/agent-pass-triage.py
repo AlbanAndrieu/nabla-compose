@@ -22,7 +22,7 @@ PROJECTS = {
     "nabla-compose": {
         "gate": (("uv", "sync", "--frozen"), ("just", "offline")),
         "roadmaps": ("docs/roadmap-portfolio.md", "docs/roadmap.md"),
-        "priorities": ("H17", "H13", "H05", "H18"),
+        "priorities": ("H17", "H05", "H13", "H10", "H04", "H19", "H18"),
     },
     "fastapi-sample": {
         "gate": (("uv", "sync", "--frozen"), ("just", "test-local-first")),
