@@ -116,6 +116,34 @@ class TalosOperatorClientContractTest(unittest.TestCase):
                 result.stdout.strip().splitlines(),
             )
 
+    def test_ambient_kubeconfig_never_wins_over_the_talos_operator_one(self) -> None:
+        # 05/12: the owner shell exports ~/.kube/config (EKS, microk8s, no
+        # current-context): Talos scripts fell back to localhost:8080.
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            home = base / "home"
+            operator_dir = home / ".config/nabla/talos"
+            operator_dir.mkdir(parents=True)
+            (operator_dir / "kubeconfig").write_text("operator-kube\n")
+            ambient = base / "ambient-kube"
+            ambient.write_text("other clusters\n")
+            script = (
+                f'source "{LIB}"; nabla_resolve_talos_client_config "{base / "repo"}"; '
+                'printf "%s\\n" "$KUBECONFIG"'
+            )
+            env = {**os.environ, "HOME": str(home), "KUBECONFIG": str(ambient)}
+            env.pop("NABLA_TALOS_KUBECONFIG", None)
+            env.pop("NABLA_TALOS_CONFIG_DIR", None)
+
+            default = subprocess.run(["bash", "-c", script], capture_output=True, text=True, env=env, check=False)
+            override = subprocess.run(
+                ["bash", "-c", script], capture_output=True, text=True,
+                env={**env, "NABLA_TALOS_KUBECONFIG": str(ambient)}, check=False,
+            )
+
+            self.assertEqual(str(operator_dir / "kubeconfig"), default.stdout.strip())
+            self.assertEqual(str(ambient), override.stdout.strip())
+
     def test_talos_operational_scripts_share_same_config_resolution(self) -> None:
         scripts = (
             "validate-cluster.sh",

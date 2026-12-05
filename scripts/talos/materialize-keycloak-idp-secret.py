@@ -76,8 +76,11 @@ def collect() -> tuple[dict[str, str], list[str]]:
 
 
 def main() -> int:
-    # Same default as scripts/talos/lib/client-config.sh.
-    os.environ.setdefault("KUBECONFIG", str(Path.home() / ".config/nabla/talos/kubeconfig"))
+    # Same precedence as scripts/talos/lib/client-config.sh: never the ambient
+    # KUBECONFIG (05/12: ~/.kube/config without context -> localhost:8080).
+    operator = Path(os.environ.get("NABLA_TALOS_CONFIG_DIR", Path.home() / ".config/nabla/talos")) / "kubeconfig"
+    os.environ["KUBECONFIG"] = os.environ.get("NABLA_TALOS_KUBECONFIG") or (
+        str(operator) if operator.is_file() and operator.stat().st_size else os.environ.get("KUBECONFIG", ""))
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--apply", action="store_true", help="write the Secret")
     args = parser.parse_args()
