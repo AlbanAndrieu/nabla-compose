@@ -10,5 +10,5 @@ output "workspace_customer_id" {
 
 output "entra_logs_exported" {
   description = "Entra log categories streamed to the workspace."
-  value       = local.entra_logs
+  value       = var.entra_log_export ? local.entra_logs : []
 }

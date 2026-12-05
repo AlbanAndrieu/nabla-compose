@@ -56,8 +56,8 @@ variable "budget_start_date" {
   default     = "2026-12-01T00:00:00Z"
 }
 
-variable "entra_premium_logs" {
-  description = "Also export the Entra sign-in and risk logs. Needs an active Entra ID P1/P2 (trial) license, else Azure refuses the setting."
+variable "entra_log_export" {
+  description = "Stream Entra logs to the workspace. Needs an active Entra ID P1/P2 (trial) license: without one, Azure refuses any Entra diagnostic setting (05/12: 409 InvalidAuthenticationToken as Global Administrator)."
   type        = bool
   default     = false
 }

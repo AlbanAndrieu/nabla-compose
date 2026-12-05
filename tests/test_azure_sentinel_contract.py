@@ -44,8 +44,9 @@ def test_tenant_subscription_and_backend_are_pinned() -> None:
 
 def test_premium_entra_logs_are_opt_in_and_email_is_not_committed() -> None:
     src = _source()
-    assert re.search(r'variable "entra_premium_logs" \{[^}]*default\s+=\s+false', src, re.S)
-    assert re.search(r'local\.entra_free_logs\s+=|entra_free_logs\s+=\s+\["AuditLogs"\]', src)
+    # Azure refuses any Entra diagnostic setting without a P1/P2 license (05/12).
+    assert re.search(r'variable "entra_log_export" \{[^}]*default\s+=\s+false', src, re.S)
+    assert "count                      = var.entra_log_export ? 1 : 0" in src
     assert re.search(r'variable "budget_contact_email" \{[^}]*sensitive\s+=\s+true', src, re.S)
     assert "default" not in re.search(r'variable "budget_contact_email" \{.*?\n\}', src, re.S).group(0)
     # The only "@" allowed is the address-format validation regex.

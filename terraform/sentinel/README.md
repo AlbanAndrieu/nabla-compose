@@ -12,7 +12,7 @@ protect) or VMs. Tenant `441414ec-…`, subscription `6391d770-…` (offer
 | `rg-nabla-sentinel` (francecentral) | container | — |
 | `law-nabla-sentinel` (PerGB2018) | Log Analytics workspace | `daily_quota_gb = 1`, retention 30 days |
 | Sentinel onboarding | SIEM on the workspace | 31-day trial: 10 GB/day free |
-| Entra diagnostic setting `nabla-sentinel` | Entra `AuditLogs`; sign-in and risk logs with `entra_premium_logs = true` | under the daily cap |
+| Entra diagnostic setting `nabla-sentinel` (`entra_log_export = true`) | Entra audit, sign-in and risk logs | under the daily cap |
 | Budget `nabla-sentinel-pilot` | e-mail at 50 % actual and 90 % forecast of 30 €/month | alerts only |
 
 It never changes the spending limit, buys a license, or enables a paid
@@ -38,8 +38,10 @@ tofu -chdir=terraform/sentinel plan
 A license trial cannot be bought with Azure credit nor through OpenTofu:
 Entra admin center → **Billing → Licenses → All products → Try / Buy →
 Microsoft Entra ID P2 → Free trial → Activate**, then assign the license to
-the owner account. Afterwards set `entra_premium_logs = true` and apply again
-to stream the sign-in and risk logs.
+the owner account. Afterwards set `entra_log_export = true` and apply again.
+Without a P1/P2 license Azure refuses every Entra diagnostic setting, even
+the audit logs, even for a Global Administrator (05/12: HTTP 409
+`InvalidAuthenticationToken`, empty message).
 
 ## Trial end
 

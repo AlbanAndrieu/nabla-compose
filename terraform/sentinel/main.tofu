@@ -4,10 +4,7 @@
 # trial's spending limit, which this unit never touches.
 
 locals {
-  # Entra audit logs export without a premium license; the others need P1/P2.
-  entra_free_logs    = ["AuditLogs"]
-  entra_premium_logs = ["SignInLogs", "NonInteractiveUserSignInLogs", "ServicePrincipalSignInLogs", "ManagedIdentitySignInLogs", "RiskyUsers", "UserRiskEvents"]
-  entra_logs         = concat(local.entra_free_logs, var.entra_premium_logs ? local.entra_premium_logs : [])
+  entra_logs = ["AuditLogs", "SignInLogs", "NonInteractiveUserSignInLogs", "ServicePrincipalSignInLogs", "ManagedIdentitySignInLogs", "RiskyUsers", "UserRiskEvents"]
 }
 
 resource "azurerm_resource_group" "sentinel" {
@@ -30,6 +27,7 @@ resource "azurerm_sentinel_log_analytics_workspace_onboarding" "sentinel" {
 
 # Tenant-level setting: stream Entra logs to the workspace.
 resource "azurerm_monitor_aad_diagnostic_setting" "entra" {
+  count                      = var.entra_log_export ? 1 : 0
   name                       = "nabla-sentinel"
   log_analytics_workspace_id = azurerm_log_analytics_workspace.sentinel.id
 
