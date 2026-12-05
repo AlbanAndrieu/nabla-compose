@@ -77,5 +77,24 @@ class RegisterAppKeysTests(unittest.TestCase):
             self.assertTrue(key["runtimeFile"].startswith("/mnt/cpool/secrets/runtime/"))
 
 
+    def test_apply_widens_a_subset_scope_and_never_narrows(self):
+        import hashlib
+        key_id = hashlib.sha256(VALUE.encode()).hexdigest()
+        with patch.object(module, "CONFIG", module.CONFIG):
+            spec = json.loads(module.CONFIG.read_text())
+            spec["keys"][0]["models"] = ["qwen", "bonsai"]
+            module.CONFIG.write_text(json.dumps(spec))
+        code, output, request = self.run_main([(200, {"info": {"models": ["qwen"]}})])
+        self.assertEqual(code, 2)
+        self.assertIn("homarr_assistant_model_scope=widen_planned", output)
+        code, output, request = self.run_main([(200, {"info": {"models": ["qwen"]}}), (200, {})], "--apply")
+        self.assertEqual(code, 0)
+        self.assertEqual(request.call_args_list[1].args[2], {"key": key_id, "models": ["qwen", "bonsai"]})
+        code, output, request = self.run_main([(200, {"info": {"models": ["qwen", "other"]}})], "--apply")
+        self.assertEqual(code, 2)
+        self.assertIn("homarr_assistant_model_scope=mismatch", output)
+        self.assertEqual(request.call_count, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
