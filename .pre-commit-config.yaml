@@ -181,6 +181,14 @@ repos:
         files: >-
           ^([.]pre-commit-config[.]yaml|[.]gitleaks[.]toml|[.]mega-linter[.]yml|[.]ruff[.]toml|mise[.]toml|mise[.]lock|justfile|Makefile|tests/test_dev_tooling_contract[.]py)$
 
+      - id: stack-release-upgrade-contract
+        name: "🐳 stack · Validate reviewed image versions and safety guards"
+        language: system
+        entry: python3 -m unittest -q tests.test_stack_release_upgrade_contract
+        pass_filenames: false
+        files: >-
+          ^(apps/(?:traefik|grafana|crowdsec|dependency-track)/compose[.]yml|docs/runbooks/stack-release-upgrades-2026-12-05[.]md|tests/test_stack_release_upgrade_contract[.]py)$
+
       - id: roadmap-portfolio-contract
         name: "📋 roadmap · Validate the canonical worklist"
         language: python

@@ -20,13 +20,16 @@ class CrowdSecCutoverContractTest(unittest.TestCase):
     def test_central_engine_uses_current_pinned_image_and_disables_spin_scenario(self) -> None:
         compose = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))
         service = compose["services"]["crowdsec"]
-        self.assertEqual("crowdsecurity/crowdsec:v1.8.1", service["image"])
+        self.assertEqual("crowdsecurity/crowdsec:v1.8.2", service["image"])
         self.assertEqual("firewallservices/pf-scan-multi_ports", service["environment"]["DISABLE_SCENARIOS"])
         self.assertEqual(
             "crowdsecurity/pfsense crowdsecurity/suricata crowdsecurity/traefik"
             " crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules",
             service["environment"]["COLLECTIONS"],
         )
+        # A reviewed engine upgrade must also update the two fail-closed operator gates.
+        self.assertIn("crowdsecurity/crowdsec:v1.8.2", DEPLOY.read_text(encoding="utf-8"))
+        self.assertIn("crowdsecurity/crowdsec:v1.8.2", DIAGNOSE.read_text(encoding="utf-8"))
         self.assertIn("healthcheck", service)
         self.assertIn("cscli lapi status", " ".join(service["healthcheck"]["test"]))
 

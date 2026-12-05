@@ -11,7 +11,7 @@ x-logging: &nabla-logging
 services:
   traefik:
     logging: *nabla-logging
-    image: docker.io/traefik:v3.7.0
+    image: docker.io/traefik:v3.7.20
     container_name: traefik
     restart: unless-stopped
     # Keep headroom for TLS/routing bursts; the previous cap was reached.
