@@ -40,6 +40,11 @@ field() { jq -r "$1" <<<"${ROW}"; }
 if [[ "${APPLY}" == true && "${NABLA_RUNTIME_CHANGE_APPROVED:-}" != "yes" ]]; then
   fail "set NABLA_RUNTIME_CHANGE_APPROVED=yes after reviewing the read-only output"
 fi
+if [[ "${APPLY}" == true ]]; then
+  # shellcheck source=operational-profile-guard.sh
+  source "${SCRIPT_DIR}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused App operation"
+fi
 require_approval() { [[ "${APPLY}" == true ]]; }
 
 plan_only() {

@@ -1,6 +1,6 @@
 # TrueNAS — profils opérationnels et isolation de sécurité (04/12/2026)
 
-Statut PLANNED / NOT_VERIFIED. Proposition opérateur validée dans son principe, aucun changement runtime, stockage, réseau, secret ou horaire. Extension H10/H11 (ressources et exploitation) et H04 ([Deception Lab](../security/deception-lab.md)), sans modifier l'ordre global H17 → H13 → H05, H18 en parallèle.
+Statut PARTIAL / NOT_VERIFIED. Proposition opérateur validée dans son principe, aucun changement runtime, stockage, réseau, secret ou horaire. Extension H10/H11 (ressources et exploitation) et H04 ([Deception Lab](../security/deception-lab.md)), sans modifier l'ordre global H17 → H13 → H05, H18 en parallèle.
 
 ## Principes
 
@@ -13,7 +13,7 @@ Le profil est une politique d'exploitation au-dessus des Apps TrueNAS et du cata
 | CORE | Administration hors bande, DNS minimal, surveillance stockage et santé, supervision légère ; Cloudflare/Traefik/CrowdSec/honeypot publics seulement selon routes approuvées | Pas de dépendance implicite à Vaultwarden pour entrer/sortir du mode lab ; secrets d'administration de secours hors NAS |
 | DEVSECOPS | sample, sentry, sentry-clickhouse, postgres, redis, nexus, grafana/pyroscope, Gatus, DefectDojo et Dependency-Track à la demande ; MCP Sentry/Gatus/Grafana autorisés selon besoin | Bases et comptes de test dédiés, pas de dump de données privées ; Sentry télémétrie expurgée et quotas |
 | PRIVATE_AI | openwebui, openrag, docling, litellm, langfuse, opensearch, clickhouse, postgres, redis, minio selon dépendances ; Ollama workstation | Corpus Bababou et index/vector stores, journaux/prompts, pièces jointes, cache ; accès privé, pas d'envoi externe de pièces sans approbation |
-| SMART_HOME_SECURITY | HAOS (migration H19), Pi-hole, Home Assistant tant que migration non reçue, Zigbee/EnOcean/Overkiz/Hue ; CrowdSec, Suricata, Wazuh/ntopng selon besoin | Segmentation IoT, alarmes indépendantes préservées ; vérifier fonctions critiques avant toute interruption ; ne pas réveiller HA natif et HAOS en double |
+| SMART_HOME_SECURITY | HAOS VM (déployée H19 ; ancienne App désactivée), Pi-hole, Zigbee/EnOcean/Overkiz/Hue ; CrowdSec, Suricata, Wazuh/ntopng selon besoin | Segmentation IoT, alarmes indépendantes préservées ; vérifier fonctions critiques avant toute interruption ; ne pas réveiller HA natif et HAOS en double |
 | MEDIA | Jellyfin/Emby/Plex selon arbitrage, ARR et indexeurs/téléchargements selon inventaire, Recyclarr/Cleanuparr | Dataset média uniquement, accès privé ; éviter plusieurs transcodeurs ; ARR ne reçoit aucun accès aux corpus juridiques |
 | MAINTENANCE | sauvegarde PostgreSQL, snapshots/replication/scrub, ClamAV, diagnostics, mises à jour autorisées | Fenêtres dédiées, holds jobs, sauvegardes testées ; pas de scan lab vers datasets de production ; maintenance destructive exclue |
 | ECO_NIGHT | CORE et traitements nocturnes approuvés (H21 RSS, night-window existant) | Budgets CPU/RAM/disque, pas de réveil implicite d'App interdite |
@@ -70,24 +70,113 @@ sudo bash scripts/truenas/restore-app-set.sh --check --profile core,smart-home-s
 python3 scripts/truenas/operational_profile_state.py status
 ```
 
-[Contrat d'état](../../scripts/truenas/operational_profile_state.py) : chemin canonique `/mnt/cpool/var/nabla/profiles/state.json`, fichier privé root 0600, schemaVersion 1, phase TRANSITION/ACTIVE/FAILED_SAFE, liste profiles non vide, planHash SHA-256 ; DECEPTION exclusif. L'absence d'état signifie LEGACY uniquement pendant ce rollout sans activation. Aucun writer ni commande d'activation n'existe. Ne pas créer manuellement le fichier. Un fichier présent invalide ou un profil géré bloque les mutations historiques couvertes, même ACTIVE. Avant activation, exiger un marqueur d'enrôlement indépendant et une vérification du pool/état persistant pour distinguer état réellement absent et perte de stockage ; ne pas déduire une frontière de sécurité de cette première garde.
+[Contrat d'état](../../scripts/truenas/operational_profile_state.py) : chemin canonique `/mnt/cpool/var/nabla/profiles/state.json`, fichier privé root 0600, schemaVersion 1, phase TRANSITION/ACTIVE/FAILED_SAFE, liste profiles non vide, planHash SHA-256 ; DECEPTION exclusif. L'absence d'état signifie LEGACY uniquement pendant ce rollout sans activation et sans marqueur d'enrôlement. Aucun writer ni commande d'activation n'existe. Ne pas créer manuellement le fichier. Un fichier présent invalide ou un profil géré bloque les mutations historiques couvertes, même ACTIVE. Le troisième incrément vérifie un marqueur indépendant ; avant activation, qualifier sa persistance et vérifier la disponibilité et l'identité du pool/état ; ne pas déduire une frontière de sécurité de cette première garde.
 
-[Garde commune](../../scripts/truenas/operational-profile-guard.sh) : verrou partagé non bloquant sous /run, tenu pendant les opérations historiques, y compris les appels imbriqués ; future transition exclusive via même verrou. Ce verrou ne sérialise pas entre eux tous les anciens acteurs et n'est pas une barrière contre root, middleware direct ou ancien bundle. Garde raccordée à restore-app-set, restore-optional-apps (cron night-window indirect), reboot normal, recovery reboot, reconcile-reboot-resume, reconcile-custom-apps et scan ClamAV. Bundle inclut les deux helpers. L'audit de toutes les autres voies (cron RSS, sauvegardes, déploiements, auto-restart middleware/Docker, VM, restauration externe, scripts anciens) reste ouvert. Tant que couverture exhaustive, transitions atomiques, verrou exclusif, preuve de stockage et gates TP-06/07 ne sont pas reçus, interdiction d'activer DECEPTION ou tout autre profil géré.
+[Garde commune](../../scripts/truenas/operational-profile-guard.sh) : verrou partagé non bloquant sous /run, tenu pendant les opérations historiques, y compris les appels imbriqués ; future transition exclusive via même verrou. Ce verrou ne sérialise pas entre eux tous les anciens acteurs et n'est pas une barrière contre root, middleware direct ou ancien bundle. Garde raccordée à restore-app-set, restore-optional-apps (cron night-window indirect), reboot normal, recovery reboot, reconcile-reboot-resume, reconcile-custom-apps et scan ClamAV. Bundle inclut les deux helpers. Le troisième incrément étend la couverture à des chemins RSS, sauvegardes et déploiement ; l'audit exhaustif (auto-restart middleware/Docker, VM, restaurations externes, scripts anciens) reste ouvert. Tant que couverture exhaustive, transitions atomiques, verrou exclusif, preuve de stockage et gates TP-06/07 ne sont pas reçus, interdiction d'activer DECEPTION ou tout autre profil géré.
 
-Tests ajoutés : `python3 -m pytest -q tests/test_operational_profile_state.py tests/test_operational_profile_preview.py tests/test_truenas_lifecycle_ordering.py tests/test_homelab_reboot_contract.py tests/test_restore_app_set_contract.py`. CI précédente : CodeQL, Production Security, CTEM offline et Entra réussis ; Pre-commit a signalé biome-check sans fichier détaillé. Format JSON des tableaux courts ajusté ; nouvelle CI à vérifier. Pas de test local revendiqué.
+Tests ajoutés : `python3 -m pytest -q tests/test_operational_profile_state.py tests/test_operational_profile_preview.py tests/test_truenas_lifecycle_ordering.py tests/test_homelab_reboot_contract.py tests/test_restore_app_set_contract.py`. Historique #495 : CodeQL, Production Security, CTEM offline et Entra réussis sur un HEAD précédent ; Pre-commit avait signalé biome-check. Ne pas réutiliser cette CI comme preuve sur master courant.
+
+
+## Troisième incrément — réconciliation et garde DECEPTION (04/12)
+
+Base inspectée : `0eff77873911f8326acfe7a084178386ccbe6f5e` ; [journal opérateur 04/12](2026-12-04-roadmap-loop-state.md) et [portefeuille](../roadmap-portfolio.md) font foi pour les observations datées. Inventaire V2 déclaré sur cette base : `schemaVersion=2`, catalogRevision `sha256:de6ffa21e8df22ddffba195c738fd01ed1d443b19cc177cd87dd0a49a607a0d3`, operatorRevision `sha256:9551ed15b6a7dd85365474f3c7d59df1d6694d5a920d3aa91afe0591ea57baf0`. 185 nœuds, 145 liaisons d'identité, 145 services et 385 relations ; 98 active (défaut inclus), 32 planned, 15 disabled. Pas de nouvelle projection ni de compteur live dérivé de ces déclarations.
+
+- TP-01/05 : #498/#501 ont aligné les états déclarés code, mongo, HA et Ollama ; graphe IA vers GPU workstation, HAOS hors du planificateur Apps. Sentry arrêté volontairement selon journal, mais déclaré active : préserver cette dérive intentionnelle, ne pas déduire une autorisation de start d'une preview. `mcpentra` est planned, pas DEPLOYED. Recette HAOS, alarme/DNS, ressources et jointure NetBox restent ouvertes.
+- TP-03 : le marqueur de refus indépendant `/etc/nabla-operational-profile-enrolled` (toute présence, y compris symlink cassé) empêche le retour LEGACY si le fichier d'état est perdu. État/lock root:root 0600, fichier régulier à lien unique, lecture bornée, refus FIFO et clés JSON dupliquées. Aucune écriture d'enrôlement, transition ou activation ; absence simultanée du marqueur et de l'état reste LEGACY en phase pré-enrôlement. **La perte du marqueur lors d'un rollback de boot environment ou d'une réinstallation reste un blocage** : qualifier le stockage du marqueur indépendamment de cpool, la vérification d'intégrité et l'ordre d'écriture avant tout passage au mode géré.
+- TP-03 : garde étendue à `update-fastapi-sample.sh` (appel cron), `app-ops.sh --apply`, `rollout-pending-apps.sh --apply`, mutations FreshRSS et aux quatre noms canoniques de tâches root RSS/backup via `cron-notify.sh`. Le refus du cron survient avant exécution, écriture de journal ou lecture du secret de notification. Vérifier les commandes et utilisateurs réellement installés (ancien cron/bundle ou appel direct contournent encore ces guards).
+- Test ciblé : `python3 -m unittest -v tests.test_deception_guard_contract` (14 tests passés dans un sandbox hors réseau, montage source lecture seule, fixtures temporaires et identité root mappée) ; syntaxe Bash/Python et diff vérifiés. L2/L3 et TrueNAS NOT_RUN ; pytest/mise indisponibles ici.
+
+Les contrôles suivants restent des **portes cumulatives** : [matrice de sécurité DECEPTION](../security/deception-lab.md#matrice-de-réception-sécurité--0412). Ne pas installer le marqueur à la main. Aucun changement de réseau, secret, VM ou dataset. `deception` reste bloqué dans le planificateur ; aucune dérogation par flag, ni déploiement implicite.
+
+
+## Quatrième incrément — inventaire des crons et delta de profil (05/12)
+
+Base PR #503 : `f4ecb945`. Deux sorties JSON privées, hors ligne et sans pouvoir d'exécution :
+
+- `profile_preview.delta` (schemaVersion 1) compare l'ensemble candidat fermé par le graphe à une capture App id/state. `keptRunning`, `stoppedTargetReview`, `targetStateReview`, `runningOutsideTargetReview`, `outsideStateReview`, `outsideStopped`, `unmappedObservedApps`, `nonActiveCatalogRunning`. Aucun arrêt ni démarrage proposé automatiquement ; STOPPED dans le profil cible inclut les arrêts volontairement décidés (Sentry, etc.). Les états absents/inconnus restent UNKNOWN ; les IDs invalides ou dupliqués refusent la preview. `snapshotRevision` identifie uniquement la projection normalisée id/state (ordre indépendant), pas une preuve d'authenticité ou de fraîcheur. `currentProfileVerified=false`, `snapshotState=UNVERIFIED`, `applySupported=false`. Les waves historiques, dépendances et manifests reboot restent inchangés.
+- [Audit cron](../../scripts/truenas/audit-operational-profile-crons.py) : réutilise les specs des réconciliateurs existants (OWNED, borrowed, refresh Apprise optionnel), sans catalogue parallèle. 17 contrats déclarés : 10 avec garde précoce dans le code, 1 garde de sécurité thermique à préserver, 6 nécessitant une revue. Compare utilisateur, commande, schedule, stdout/stderr exacts ; enabled vient exclusivement de la capture. Refus des IDs invalides/dupliqués, clés JSON dupliquées et snapshots trop grands. `MATCH`, `DRIFT`, `DUPLICATE`, `ABSENT_FROM_SNAPSHOT` distinguent conformité et absence ; les crons inconnus restent identifiés par ID numérique + enabled uniquement. Aucune commande, valeur de secret, utilisateur ou description inconnue n'est exportée. `contractRevision` est une empreinte des contrats déclarés, pas du runtime ; `runtimeVerified=false`, `activationAllowed=false`, observation non authentifiée. Aucune requête middleware dans l'auditeur.
+- Garde `cron-notify.sh` étendue en amont à night-window start/stop, ClamAV full/exposed, prune Docker et collecte DefectDojo (en plus de RSS et sauvegardes). Elle refuse avant travail et lecture du secret de notification. Ne pas neutraliser le garde de température ; traiter les SMART long tests, cron horaire non-root, refresh Apprise et alertes de sécurité dans la revue de continuité. Les réconciliateurs, timers OS, vieux bundles, appels direct middleware/Docker, HAOS/Talos autostart, réplication/restauration et DISARM restent des surfaces distinctes.
+
+Sur TrueNAS autorisé seulement, capture locale privée et éphémère, sans imprimer le JSON brut :
+
+```bash
+umask 077
+snapshot=$(mktemp)
+trap 'rm -f -- "$snapshot"' EXIT
+sudo midclt call cronjob.query >"$snapshot" &&
+  python3 scripts/truenas/audit-operational-profile-crons.py --cron-json "$snapshot"
+```
+
+Ne pas transmettre le snapshot brut à FastAPI, Git, Slack ou Cloud. **Frontière inter-dépôts :** TrueNAS/`nabla-compose` garde l'exécution, le graphe et l'audit ; FastAPI Sample OWNER consommera uniquement les projections minimales versionnées via un collecteur privé de confiance avec provenance, horodatage/fraîcheur, révisions et accès OWNER/no-store. Aucune lecture des fichiers root, socket Docker ou API middleware depuis FastAPI, aucun endpoint apply ; ne pas assimiler un rapport offline à un état actif ou à une attestation d'isolation. La roadmap FastAPI #487 est fusionnée ; ne pas modifier les PR pilote GPU pour ce chantier.
+
+Tests ciblés : `python3 -m unittest -v tests.test_deception_guard_contract tests.test_operational_profile_cron_review tests.test_operational_profile_delta` — 26 tests réussis dans sandbox sans réseau (incluant parité de chaque contrat cron avec le wrapper et refus planner DECEPTION). Les 11 tests unittest historiques de lifecycle ordering passent également. Suites pytest / L2 / L3 et runtime NOT_RUN, dépendances indisponibles. TP-01/02/03 restent PARTIAL : comparaison d'inventaire et delta CODED/TESTED offline, pas de transaction, limite de ressources, plan de rollback accepté ou preuve d'isolation.
+
+## Cinquième incrément — remise à l’agent connecté (05/12)
+
+**TESTED hors ligne, activation toujours BLOCKED.** Les CLI de redéploiement d'Apps impactées, démarrage/arrêt Talos, création/démarrage/park HAOS, réconciliation des crons communs et inscription night-window/Apprise, inscription/activation PostgreSQL et DefectDojo tiennent maintenant le verrou partagé avant mutation. Les modes `--check` restent inchangés ; `--disable` des deux crons à approbation reste une voie manuelle d'arrêt, pas une autorisation de transition. ARM d'urgence non modifié, DISARM toujours à encadrer. Les tests simulent refus avant opération ; ils ne prouvent pas que le bundle est installé. Un cron déjà en cours, une VM autostart, un processus hors wrapper ou un autre client middleware ne participent pas forcément au verrou.
+
+Nouvel [audit autostart](../../scripts/truenas/audit-operational-profile-autostart.py) : deux projections privées (VM id/state/autostart, conteneur id/state/restartPolicy), sans identités réseau, nom, montages, image, env ou secrets. Identifiants uniques, enums normalisés, tailles bornées, fichier régulier privé ; policy inconnue et toute policy différente de `no` nécessitent une revue. Une VM `STOPPED` avec autostart=true reste un acteur. Empreinte déterministe de la projection, aucun verdict d'isolement ni inférence de fraîcheur/complétude. `activationAllowed=false`, `runtimeVerified=false` même avec inventaire vide.
+
+### Recette initiale exclusivement read-only (workstation autorisée)
+
+1. Vérifier PR #503, SHA réellement testé et SHA/boot environment installé. Examiner les différences ; `mise run agent-context`, gates L2/L3 sur le HEAD exact. Ne pas installer le marqueur ni écrire l'état. Observer d'abord FastAPI Sample sur TrueNAS (`scripts/truenas/read-sample-observer.sh` avec privilèges approuvés), puis `/sickz` Cloud indépendamment ; `DENIED/STALE/NOT_RUN` ≠ DOWN. Aucun redémarrage, renouvellement automatique ou réveil global.
+2. Sur TrueNAS, agent local autorisé, préparer les projections suivantes. Une commande échouée, un changement concurrent, un inventaire partiel ou une version de middleware non compatible invalide le relevé. Conserver les preuves dans un dossier privé hors Git et supprimer les captures brutes après revue ; joindre uniquement un résumé expurgé au rapport opérateur.
+
+```bash
+# Bash, depuis le checkout revu sur TrueNAS, sans set -x.
+set -euo pipefail
+umask 077
+proof=$(mktemp -d)
+trap 'rm -rf -- "$proof"' EXIT
+# Date UTC, SHA de code et boot environment doivent être consignés séparément.
+git rev-parse HEAD >"$proof/source-sha"
+date -u +%FT%TZ >"$proof/captured-start"
+sudo timeout 30s midclt call app.query | jq -e 'map({id,state})' >"$proof/apps.json"
+sudo timeout 30s midclt call cronjob.query >"$proof/crons.json"
+sudo timeout 30s midclt call vm.query | jq -e 'map({id,autostart,state:.status.state})' >"$proof/vms.json"
+sudo timeout 30s docker ps -aq --no-trunc >"$proof/container-ids"
+mapfile -t ids <"$proof/container-ids"
+if (( ${#ids[@]} > 4096 )); then exit 2; fi
+for id in "${ids[@]}"; do [[ $id =~ ^[0-9a-f]{64}$ ]] || exit 2; done
+if (( ${#ids[@]} == 0 )); then
+  printf '[]\n' >"$proof/containers.json"
+else
+  sudo timeout 60s docker inspect --type container \
+    --format '{"id":{{json .Id}},"state":{{json .State.Status}},"restartPolicy":{{json .HostConfig.RestartPolicy.Name}}}' \
+    "${ids[@]}" | jq -s . >"$proof/containers.json"
+fi
+date -u +%FT%TZ >"$proof/captured-end"
+python3 scripts/truenas/audit-operational-profile-crons.py --cron-json "$proof/crons.json" >"$proof/cron-review.json"
+python3 scripts/truenas/audit-operational-profile-autostart.py \
+  --vm-json "$proof/vms.json" --containers-json "$proof/containers.json" >"$proof/autostart-review.json"
+python3 scripts/truenas/plan-app-lifecycle-order.py \
+  --apps "$proof/apps.json" --states __NONE__ --profile core,devsecops --pretty >"$proof/preview.json"
+# Examiner uniquement les projections; ne pas transmettre les captures brutes.
+```
+
+3. Compléter l'inventaire des **acteurs indépendants** : jobs middleware actifs et programmés, autres instances VM/containers (selon version TrueNAS), réplication/cloud sync/scrub/restauration, OS timers et crontabs (dont non-root), Doco-CD, scripts de convergence/boot/rollback, accès API/SSH/Docker et tokens associés ; confirmer par empreintes que les scripts appelés sont ceux du HEAD revu. Lier chaque acteur à propriétaire, périmètre, version, état observé, contrôle de blocage/exception et preuve de préservation des fonctions critiques. Une exception non classée reste un blocage. Ne pas mettre hors service le garde thermique, les alarmes, HAOS/radios, DNS, stockage et accès hors bande.
+4. **Avant tout pilote** : inventaire exhaustif ZFS des datasets/zvols/racines de chiffrement, état des clés (jamais les valeurs), mounts/holders, SMB/NFS/iSCSI, snapshots/clones/réplication, caches et toutes copies de données/secrets ; sauvegarde restaurée depuis environnement indépendant. Mesurer RAM disponible/ARC, pics CPU/cgroups/disque/I/O/GPU et dépendances externes. Le profil MEDIA est encore refusé sur l'inventaire synthétique déclaratif (`jellyfin`, `lidarr`, `media-acquisition` non actifs) : revue opérateur, pas de réactivation implicite. Ne pas modifier le catalogue pour faire passer une preview.
+5. TP-03/07 : écrire et tester le **futur** orchestrateur transactionnel (état atomique, verrou exclusif, marqueur/pool vérifiés, hash du plan approuvé, DISARM indépendant, interruption et reboot) sur fixture et cible non sensible ; prouver que perte d'état/pool, rollback du boot environment et acteur concurrent ne restaurent pas d'accès. Aucun writer ni apply de profil n'est livré ici ; ne jamais contourner le refus. Si la persistance du marqueur ne peut pas être démontrée, ne pas enrôler.
+6. HP-02/HP-10 : seulement sur segment de test avec fixtures bénignes, preuve négative indépendante IPv4/IPv6, LAN/WAN/host/management, DNS et UDP, proxy sans upstream, pas de réutilisation d'identités ou montages/hyperviseur non fiables ; journal de capteur de confiance, arrêt indépendant, absence de flux/processus résiduels et restauration contrôlée. Pour les vrais échantillons malveillants : hôte physiquement dédié, hors NAS et poste contenant les données privées. Aucun test destructif ni activité externe.
+
+**Critère de clôture :** dossier privé par gate TP/HP, SHA de code et d'installation, site/vantage, début/fin UTC, commande de lecture/fixture, résultat et limite ; joindre un résumé sans secrets et pointer la preuve privée. `NOT_RUN`, `DENIED`, `STALE`, résultat incertain ou écart non traité bloquent le gate. Après toutes les preuves seulement, solliciter une décision opérateur sur la recette d'activation ; aucune activation de DECEPTION dans cette PR.
+
+**Contrat FastAPI :** `profile_preview.schemaVersion=1` ; module DTO de lecture dans le dépôt `fastapi-sample` (branche `feat/operational-profile-preview-20261205`), validation stricte des révisions attendues séparément, groupes et waves, projection sans provenance ou profil courant inventés. Le collecteur authentifié, ses bornes d'entrée/horodatage, route OWNER/no-store sans Cloud et UI restent conditionnés par recette dédiée. Pas de nouveau socket, montage root, HTTP public ni route de mutation.
+
+Validation locale : 75 tests unittest ciblés Compose (gardes, delta, cron/autostart, lifecycle, Talos/cron) réussis en sandbox sans réseau ; le DTO FastAPI a 5 tests unitaires dédiés. Jointure synthétique depuis V2 déclaré, sans `app.query` live : CORE, DEVSECOPS, PRIVATE_AI, SMART_HOME_SECURITY, MAINTENANCE, ECO_NIGHT et CORE+DEVSECOPS valides en lecture seule ; MEDIA/DECEPTION refusés. Pytest complet, L2/L3, navigateur et runtime NOT_RUN.
 
 ## Sous-roadmap TP (H10/H11, H04 pour sécurité)
 
 | ID | Priorité locale | Livrable / gate | État |
 | --- | --- | --- | --- |
-| TP-01 | P0 | Inventaire read-only Apps/VM/jobs/shares/datasets/encryption et coûts, mapping V2 | PLANNED |
-| TP-02 | P0 | Planificateur offline profil + fermeture transitive : preview CODED ; composition CODED ; budgets et recette restent ouverts | PARTIAL |
-| TP-03 | P0 | Contrat état et garde des principaux mutateurs CODED ; inventaire complet, writer atomique, verrou exclusif et tests concurrence/reboot restent ouverts | PARTIAL |
+| TP-01 | P0 | Inventaire read-only Apps/VM/jobs/shares/datasets/encryption et coûts, mapping V2 ; inventaire déclaré réconcilié, audits cron/autostart offline TESTED, preuves runtime exhaustives ouvertes | PARTIAL |
+| TP-02 | P0 | Planificateur offline profil + fermeture transitive : preview CODED ; composition et delta observation/cible TESTED offline ; budgets et recette restent ouverts | PARTIAL |
+| TP-03 | P0 | Contrat état et garde des principaux mutateurs CODED ; marqueur de refus, garde précoce de 10 contrats cron, 8 CLI Python et tests de refus/contention offline ajoutés ; inventaire exhaustif, writer atomique, verrou exclusif de transition, persistance du marqueur et recette reboot restent ouverts | PARTIAL |
 | TP-04 | P1 | Pilote non sensible ECO ↔ DEVSECOPS, arrêt gracieux et rollback exact ; aucun arrêt critique | PLANNED |
-| TP-05 | P1 | PRIVATE_AI, SMART_HOME_SECURITY, MEDIA, MAINTENANCE et politiques d'accès ; preuves HAOS et corpus | PLANNED |
-| TP-06 | P0 | Threat model DECEPTION, audit copies/keys, racines chiffrées indépendantes et plan restauration ; aucune migration implicite | PLANNED |
-| TP-07 | P0 | Recette négative sans exécution non fiable, vérification fail closed/reboot/kill switch ; approbation opérateur | PLANNED |
-| TP-08 | P1 | Dashboard OWNER : profil, plan, ressources, raisons d'arrêt, journal privé et alertes | PLANNED |
+| TP-05 | P1 | PRIVATE_AI, SMART_HOME_SECURITY, MEDIA, MAINTENANCE et politiques d'accès ; previews IA/smart-home corrigées (#501), preuves HAOS et corpus ouvertes | PARTIAL |
+| TP-06 | P0 | Threat model et matrice des preuves DECEPTION ; audit copies/keys, racines chiffrées indépendantes et restauration NOT_RUN | PARTIAL |
+| TP-07 | P0 | Tests de refus offline TESTED ; recette négative sur cible, reboot/kill switch, approbation opérateur NOT_RUN | PARTIAL |
+| TP-08 | P1 | Dashboard OWNER : profil, plan, ressources, raisons d'arrêt, journal privé et alertes ; DTO de preview CODED/TESTED offline, collecteur/API/UI/recette NOT_RUN | PARTIAL |
 | TP-09 | P2 | Étude hôte dédié / pool lab physiquement séparé pour analyse malware réelle | PLANNED |
 
 Tests offline : dépendance manquante/cycle, App inconnue, doublons, conflit DECEPTION+PRIVATE_AI, budget dépassé, job HELD, crash entre étapes, cron/reconcile refusés, fuite de secret ou dataset monté, rollback exact et reboot en FAILED_SAFE. Pas de déploiement avant réception des gates ; HP-02/HP-10 restent prerequisites de l'environnement lab.

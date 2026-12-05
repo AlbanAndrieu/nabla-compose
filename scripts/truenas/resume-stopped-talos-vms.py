@@ -146,6 +146,18 @@ def main(argv: list[str] | None = None) -> int:
         parser.error("--acknowledge is only valid with --start or --stop")
     if not args.check and hasattr(os, "geteuid") and os.geteuid() != 0:
         parser.error("--start/--stop require root on TrueNAS")
+    if not args.check:
+        from operational_profile_state import legacy_mutation
+        try:
+            with legacy_mutation():
+                return run(args)
+        except (OSError, ValueError, RuntimeError) as exc:
+            print(f"REFUSED: VM operation failed ({type(exc).__name__})", file=sys.stderr)
+            return 2
+    return run(args)
+
+
+def run(args: argparse.Namespace) -> int:
     try:
         raw = args.query_json.read_text() if args.query_json else midclt("vm.query")
         vms = inventory(json.loads(raw))

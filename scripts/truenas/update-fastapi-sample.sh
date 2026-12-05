@@ -27,6 +27,10 @@ source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/common.sh"
 # shellcheck source=../lib/diagnostic-ui.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/diagnostic-ui.sh"
 diag_ui_init "${FASTAPI_SAMPLE_COLOR:-auto}" "${FASTAPI_SAMPLE_ICONS:-auto}"
+guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=operational-profile-guard.sh
+source "${guard_dir}/operational-profile-guard.sh"
+nabla_profile_guard_legacy_mutation "${guard_dir}" || fail "profile guard refused Sample update"
 
 for command in git docker jq curl sudo midclt stat awk grep mktemp tee cmp; do
     command -v "${command}" >/dev/null 2>&1 ||

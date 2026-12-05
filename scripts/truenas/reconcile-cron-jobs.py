@@ -164,7 +164,9 @@ def main() -> int:
         return 0
     if os.geteuid() != 0 or CHECKOUT.is_symlink() or not (CHECKOUT / "scripts/truenas/cron-notify.sh").is_file():
         raise RuntimeError("run as root on the canonical TrueNAS checkout that holds cron-notify.sh")
-    apply()
+    from operational_profile_state import legacy_mutation
+    with legacy_mutation():
+        apply()
     return 0
 
 

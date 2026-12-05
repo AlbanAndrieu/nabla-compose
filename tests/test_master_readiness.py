@@ -12,6 +12,15 @@ from pathlib import Path
 import subprocess
 import sys
 
+import pytest
+
+# app-ops.sh --apply sources operational-profile-guard.sh, whose legacy-mutation
+# latch requires EUID 0 (root flock on /run); the approved-apply paths can only be
+# exercised as root, like the other root-gated contracts in this suite.
+_requires_root = pytest.mark.skipif(
+    os.geteuid() != 0, reason="operational-profile guard requires root (EUID 0)"
+)
+
 ROOT = Path(__file__).resolve().parents[1]
 AUDIT = ROOT / "scripts" / "truenas" / "audit-master-readiness.py"
 OPS = ROOT / "scripts" / "truenas" / "app-ops.sh"
@@ -85,6 +94,7 @@ def test_app_ops_apply_requires_approval_before_any_step(tmp_path: Path) -> None
     assert mutations(tmp_path) == []
 
 
+@_requires_root
 def test_app_ops_approved_backup_snapshots_and_dumps_only_the_app(tmp_path: Path) -> None:
     result = run_ops("backup", "defectdojo", "--apply", approved=True, tmp_path=tmp_path)
     assert result.returncode == 0, result.stderr
@@ -94,6 +104,7 @@ def test_app_ops_approved_backup_snapshots_and_dumps_only_the_app(tmp_path: Path
     assert len(calls) == 2
 
 
+@_requires_root
 def test_app_ops_skips_datasets_excluded_from_snapshots(tmp_path: Path) -> None:
     result = run_ops("backup", "jellyfin", "--apply", approved=True, tmp_path=tmp_path)
     assert result.returncode == 0, result.stderr

@@ -361,6 +361,14 @@ repos:
         files: >-
           ^(apps/(?:bichon|gatus|graylog|influxdb|langflow|mongo|openrag|opensearch)/|scripts/(?:generate-service-consumers[.]py|truenas/audit-app-lifecycle[.]sh)|docs/(?:truenas-app-lifecycle|roadmap)[.]md|tests/test_truenas_app_lifecycle_contract[.]py)$
 
+      - id: deception-guard-contract
+        name: "🛡️ truenas · Validate DECEPTION deny latch and guarded jobs"
+        language: system
+        entry: python -m unittest -v tests.test_deception_guard_contract tests.test_operational_profile_cron_review tests.test_operational_profile_delta
+        pass_filenames: false
+        files: >-
+          ^(config/truenas/operational-profiles[.]json|scripts/truenas/(?:operational_profile_state[.]py|operational-profile-guard[.]sh|plan-app-lifecycle-order[.]py|audit-operational-profile-crons[.]py|reconcile-(?:cron-jobs|night-window-cron|postgresbackup-cron|defectdojo-artifact-cron|fastapi-apprise-alert-cron)[.]py|(?:app-ops|cron-notify|freshrss-ops|rollout-pending-apps|update-fastapi-sample)[.]sh)|tests/test_(?:deception_guard_contract|operational_profile_cron_review|operational_profile_delta)[.]py)$
+
       - id: agent-quality-gate-contract
         name: "✅ quality · Validate agent-first gate contract"
         language: python
