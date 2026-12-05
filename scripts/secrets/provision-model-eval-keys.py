@@ -85,7 +85,8 @@ def api(path, body=None):
         headers={"Authorization": "Bearer " + os.environ["LITELLM_MASTER_KEY"],
                  "Content-Type": "application/json"})
     return json.load(urllib.request.urlopen(req, timeout=30))
-known = {entry.get("guardrail_name") for entry in api("/guardrails/list")["guardrails"]}
+# v1 /guardrails/list stopped listing database guardrails (main-stable, 05/12): POST then 500s.
+known = {entry.get("guardrail_name") for entry in api("/v2/guardrails/list")["guardrails"]}
 added = 0
 for entry in json.loads(SPEC):
     if entry["litellm_params"].get("default_on") is not False:
