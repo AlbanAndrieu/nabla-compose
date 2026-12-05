@@ -36,7 +36,8 @@ def load_policy() -> dict:
         "rpm_limit": 5, "tpm_limit": 15000, "max_parallel_requests": 1,
     }
     assert data["keys"]["workstation"]["models"] == ["qwen"]
-    assert data["keys"]["truenas"]["models"] == ["fastapi-qwen"]
+    assert data["keys"]["truenas"]["models"][0] == "fastapi-qwen"  # the default model, never removed
+    assert not any("uncensored" in m or "abliterated" in m for m in data["keys"]["truenas"]["models"])  # /run is public
     assert data["keys"]["workstation"]["endpoint"] == "http://127.0.0.1:4000"
     assert data["keys"]["truenas"]["endpoint"] == "http://127.0.0.1:14000"
     return data
@@ -231,11 +232,52 @@ def provision(policy: dict, target: str, output: Path, *,
             output.unlink(missing_ok=True)
 
 
+# Runs in the TrueNAS LiteLLM container after a `SPEC = <json>` line; prints one status word.
+WIDEN = """
+import json, os, urllib.parse, urllib.request
+spec = json.loads(SPEC)
+def api(path, body=None):
+    req = urllib.request.Request("http://127.0.0.1:4000" + path,
+        data=None if body is None else json.dumps(body).encode(),
+        headers={"Authorization": "Bearer " + os.environ["LITELLM_MASTER_KEY"], "Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req, timeout=30))
+query = urllib.parse.urlencode({"key_alias": spec["alias"], "return_full_object": "true"})
+keys = [k for k in api("/key/list?" + query).get("keys", []) if k.get("key_alias") == spec["alias"]]
+if len(keys) != 1:
+    print("missing" if not keys else "ambiguous")
+else:
+    current, wanted = set(keys[0].get("models") or []), set(spec["models"])
+    if current == wanted:
+        print("already")
+    elif current < wanted:
+        api("/key/update", {"key": keys[0]["token"], "models": spec["models"]})
+        print("widened")
+    else:
+        print("mismatch")  # never narrow: an operator decides
+"""
+
+
+def widen(policy: dict, host: str = "truenas") -> int:
+    """Add the policy models to the existing TrueNAS key, addressed by hashed token only."""
+    entry = policy["keys"]["truenas"]
+    spec = {"alias": entry["key_alias"], "models": entry["models"]}
+    result = subprocess.run(
+        ["ssh", "-o", "BatchMode=yes", host, "sudo -n docker exec -i litellm python -"],
+        input=f"SPEC = {json.dumps(json.dumps(spec))}\n" + WIDEN,
+        capture_output=True, text=True, timeout=60, check=False,
+    )
+    status = result.stdout.strip() if result.returncode == 0 else "failed"
+    print(f"status={status} alias={entry['key_alias']} models={','.join(entry['models'])}")
+    return 0 if status in ("already", "widened") else 2
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     modes = parser.add_mutually_exclusive_group(required=True)
     modes.add_argument("--check", action="store_true")
     modes.add_argument("--apply", action="store_true")
+    modes.add_argument("--widen", action="store_true",
+                       help="truenas only: add the policy models missing from the existing key, never narrow")
     parser.add_argument("--target", choices=TARGETS, required=True)
     parser.add_argument(
         "--native-truenas", action="store_true",
@@ -243,6 +285,10 @@ def main(argv: list[str] | None = None) -> int:
              "instead of the workstation SSH tunnel on 127.0.0.1:14000",
     )
     args = parser.parse_args(argv)
+    if args.widen:
+        if args.target != "truenas":
+            parser.error("--widen applies to the truenas key")
+        return widen(load_policy())
     try:
         policy = load_policy()
         endpoint_override = None

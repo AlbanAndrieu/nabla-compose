@@ -6,6 +6,9 @@ TrueNAS SSH ControlMaster open. Dry-run by default; key values are never printed
 
 Unpaid keys of config/litellm/model-eval-policy.example.json by default;
 --paid adds the budgeted GPT/Claude keys (owner approval of their caps, 05/12).
+--policy selects another workstation key policy with the same layout, e.g.
+config/litellm/workstation-ide-keys.json (OpenCode); its "vaultItem" names the
+Vaultwarden item.
 
 --apply, stopping at the first failure:
 0. register the policy's evaluation-only aliases (``evalModels``: base models of
@@ -85,7 +88,8 @@ def api(path, body=None):
         headers={"Authorization": "Bearer " + os.environ["LITELLM_MASTER_KEY"],
                  "Content-Type": "application/json"})
     return json.load(urllib.request.urlopen(req, timeout=30))
-known = {entry.get("guardrail_name") for entry in api("/guardrails/list")["guardrails"]}
+# v1 /guardrails/list stopped listing database guardrails (main-stable, 05/12): POST then 500s.
+known = {entry.get("guardrail_name") for entry in api("/v2/guardrails/list")["guardrails"]}
 added = 0
 for entry in json.loads(SPEC):
     if entry["litellm_params"].get("default_on") is not False:
@@ -137,6 +141,7 @@ def with_fields(item: dict[str, Any], values: dict[str, str]) -> dict[str, Any]:
 
 
 def find_item(client: BitwardenClient, folder_id: str) -> dict[str, Any] | None:
+    # ITEM follows --policy (vaultItem); every caller reads the module global.
     try:
         return client.get_exact_item(ITEM, folder_id)
     except SecretsError:
@@ -151,9 +156,12 @@ def main() -> int:
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--ssh", default="truenas", metavar="HOST")
     parser.add_argument("--paid", action="store_true", help="also create the budgeted GPT/Claude keys")
+    parser.add_argument("--policy", type=Path, default=POLICY, help="workstation key policy (default: model evaluation)")
     args = parser.parse_args()
 
-    policy = json.loads(POLICY.read_text(encoding="utf-8"))
+    global ITEM
+    policy = json.loads(args.policy.read_text(encoding="utf-8"))
+    ITEM = policy.get("vaultItem", ITEM)
     wanted = free_keys(policy, paid=args.paid)
     manifest = load_manifest(HERE.parent.parent / "config" / "secrets" / "manifest.json")
     folder = manifest["folder"]["id"]

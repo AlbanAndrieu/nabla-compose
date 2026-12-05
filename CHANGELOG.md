@@ -1,3 +1,17 @@
+# [0.152.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.151.0...0.152.0) (2026-12-05)
+
+
+### Features
+
+* **litellm:** per-use-case routing — chatbot moderation, legal group, fastapi skills ([#520](https://github.com/AlbanAndrieu/nabla-compose/issues/520)) ([6b54319](https://github.com/AlbanAndrieu/nabla-compose/commit/6b543191b77b8a4589dc4db2d8306a84c92261b6))
+
+# [0.151.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.150.1...0.151.0) (2026-12-05)
+
+
+### Features
+
+* **model-eval:** budgeted eval keys for gpt-5.3-codex and Claude Opus 5.5 ([#519](https://github.com/AlbanAndrieu/nabla-compose/issues/519)) ([67856d1](https://github.com/AlbanAndrieu/nabla-compose/commit/67856d1dac29d4550b33342c38f47ffac6aa3490))
+
 ## [0.150.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.150.0...0.150.1) (2026-12-05)
 
 

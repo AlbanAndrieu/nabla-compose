@@ -25,7 +25,7 @@ def test_only_unpaid_keys_are_provisioned() -> None:
     }
     assert all("max_budget" not in proposal and len(proposal["models"]) == 1 for proposal in keys.values())
     paid = set(module.free_keys(POLICY, paid=True)) - set(keys)
-    assert paid == {"MODEL_EVAL_GPT41_MINI_KEY", "MODEL_EVAL_GPT41_KEY", "MODEL_EVAL_CLAUDE_KEY"}
+    assert paid == {"MODEL_EVAL_GPT41_MINI_KEY", "MODEL_EVAL_GPT41_KEY", "MODEL_EVAL_CLAUDE_KEY", "MODEL_EVAL_CODEX_KEY", "MODEL_EVAL_OPUS_KEY"}
     assert all(0 < module.free_keys(POLICY, paid=True)[env]["max_budget"] <= 1 for env in paid)
 
 
@@ -139,7 +139,7 @@ def test_eval_guardrails_are_gpt41_judges_never_default_on() -> None:
     with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}), mock.patch("sys.stdout", out):
         exec(f"SPEC = {json.dumps(guards)!r}\n" + module.REGISTER_GUARDRAILS, {})
     assert out.getvalue().strip() == "1"
-    assert calls == [("/guardrails/list", None), ("/guardrails", {"guardrail": guards[1]})]
+    assert calls == [("/v2/guardrails/list", None), ("/guardrails", {"guardrail": guards[1]})]
     default_on = [{**guards[0], "litellm_params": {**guards[0]["litellm_params"], "default_on": True}}]
     with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}):
         try:
@@ -148,3 +148,16 @@ def test_eval_guardrails_are_gpt41_judges_never_default_on() -> None:
             pass
         else:
             raise AssertionError("a default-on guardrail must be refused")
+
+
+def test_ide_policy_reuses_the_layout_with_its_own_vault_item() -> None:
+    ide = json.loads((ROOT / "config/litellm/workstation-ide-keys.json").read_text(encoding="utf-8"))
+    assert ide["vaultItem"] == "nabla/workstation/opencode" and ide["teamAlias"] == "workstation-ide"
+    assert not ide.get("evalModels") and not ide.get("evalGuardrails")
+    keys = module.free_keys(ide, paid=True)
+    assert set(keys) == {"LITELLM_OPENCODE_API_KEY"} and module.free_keys(ide) == {}
+    proposal = keys["LITELLM_OPENCODE_API_KEY"]
+    # coder (Claude) falls back to gpt-4.1, then coder-small, then bonsai: the key holds the chain.
+    assert proposal["key_alias"] == "opencode-nabla"
+    assert proposal["models"] == ["coder", "coder-small", "gpt-4.1", "bonsai"]
+    assert 0 < proposal["max_budget"] <= 20 and proposal["budget_duration"] == "7d"
