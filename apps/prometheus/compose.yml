@@ -16,7 +16,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/prometheus
-    image: prom/prometheus:${PROMETHEUS_IMG:-v3.13.2}
+    image: prom/prometheus:${PROMETHEUS_IMG:-v3.16.0}
     container_name: prometheus
     restart: unless-stopped
     mem_limit: 896m
