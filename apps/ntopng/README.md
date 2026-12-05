@@ -39,8 +39,15 @@ filled it in 13 minutes (27/11). Flow scores and host alerts remain.
   well as RRD. When `NTOPNG_INFLUXDB_PASSWORD` is in the secret, the entrypoint
   sets the driver to InfluxDB (`http://127.0.0.1:31055`, database `ntopng`, v1
   user `ntopng`). The bucket keeps 30 days and the charts survive restarts.
-  Without the password, the RRD tmpfs stays in use. The historical flow explorer
-  needs ClickHouse and Enterprise M: it is not available.
+  Without the password, the RRD tmpfs stays in use. Set the non-secret
+  Compose variable `NTOPNG_TIMESERIES_BACKEND=rrd` to **force RRD even while
+  the InfluxDB password remains in Vaultwarden**; the entrypoint clears stale
+  InfluxDB credentials from the local Redis preferences. `auto` (default)
+  preserves existing behavior, while explicit `influxdb` refuses startup if
+  the credential is missing. RRD runs in tmpfs, so its history is lost on
+  restart; preserve the InfluxDB dataset for rollback and do not enable
+  the switch without accepting that loss. The historical flow explorer needs
+  ClickHouse and Enterprise M: it is not available.
 - **Slack alerts**: `scripts/ntopng/control.sh apply` creates the Slack
   endpoint `nabla-slack` (same webhook as Alertmanager) and the recipient
   `nabla-slack-alerts`. It covers severity error and above, for interface,
@@ -58,6 +65,9 @@ python3 scripts/secrets/materialize_runtime.py --app ntopng --install --ssh true
 # on TrueNAS, with the InfluxDB operator token exported:
 sudo INFLUXDB_ADMIN_TOKEN=... bash scripts/truenas/bootstrap-ntopng-influxdb.sh --apply
 # then restart the ntopng App so the entrypoint switches the driver
+# For an RRD-only pilot after validating Grafana/Prometheus needs:
+# set NTOPNG_TIMESERIES_BACKEND=rrd in the TrueNAS app's declared Compose env,
+# keep the original InfluxDB bucket for rollback, and verify ntopng charts.
 ```
 
 ## abuse.ch malware lists (29/11/2026)

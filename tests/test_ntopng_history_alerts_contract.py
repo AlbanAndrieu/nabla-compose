@@ -23,6 +23,14 @@ def test_entrypoint_switches_to_influxdb_only_with_a_password() -> None:
     assert "| redis-cli -x SET ntopng.prefs.influx_password" in branch
     assert '"http://127.0.0.1:31055"' in branch
     assert script.index("dhcp_ranges") < script.index("exec ntopng")
+    # Explicit RRD must override the presence of an old secret without
+    # exposing it or requiring Vaultwarden rotation.
+    assert 'backend="${NTOPNG_TIMESERIES_BACKEND:-auto}"' in script
+    assert 'rrd) influx_password=' in script
+    assert "redis-cli DEL ntopng.prefs.ts_post_data_url" in script
+    assert "NTOPNG_TIMESERIES_BACKEND=influxdb requires" in script
+    compose = (ROOT / "apps/ntopng/compose.yml").read_text(encoding="utf-8")
+    assert 'NTOPNG_TIMESERIES_BACKEND: ${NTOPNG_TIMESERIES_BACKEND:-auto}' in compose
 
 
 def test_influx_password_is_an_optional_field_of_the_ntopng_item() -> None:
