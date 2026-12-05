@@ -10,6 +10,7 @@ on:
       - tests/test_entra_*.py
       - .pre-commit-config.yaml
       - .github/workflows/entra.yml
+  # checkov:skip=CKV_GHA_7:Inputs only choose validate/plan/apply, pin the exact master SHA and point at the FIDO2-signed plan; they never change what is planned.
   workflow_dispatch:
     inputs:
       operation:

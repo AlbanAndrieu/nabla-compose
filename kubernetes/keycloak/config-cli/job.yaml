@@ -2,6 +2,7 @@ apiVersion: batch/v1
 kind: Job
 metadata:
   name: keycloak-config-cli
+  namespace: keycloak
 spec:
   backoffLimit: 1
   activeDeadlineSeconds: 600
@@ -15,8 +16,10 @@ spec:
       automountServiceAccountToken: false
       securityContext:
         runAsNonRoot: true
-        runAsUser: 1000
-        runAsGroup: 1000
+        # High UID/GID: no overlap with host accounts (the image's own user is 1000).
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
         seccompProfile:
           type: RuntimeDefault
       containers:
@@ -29,11 +32,10 @@ spec:
               value: http://keycloak:8080
             - name: KEYCLOAK_USER
               value: admin
-            - name: KEYCLOAK_PASSWORD
-              valueFrom:
-                secretKeyRef:
-                  name: keycloak-runtime
-                  key: KC_BOOTSTRAP_ADMIN_PASSWORD
+            # The admin password is a file, not an env variable: Spring Boot's
+            # configtree maps /run/secrets/keycloak/keycloak.password to keycloak.password.
+            - name: SPRING_CONFIG_IMPORT
+              value: configtree:/run/secrets/keycloak/
             - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
               value: "true"
             - name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT
@@ -48,6 +50,7 @@ spec:
               cpu: 100m
               memory: 256Mi
             limits:
+              cpu: "1"
               memory: 512Mi
           securityContext:
             allowPrivilegeEscalation: false
@@ -60,7 +63,17 @@ spec:
               readOnly: true
             - name: tmp
               mountPath: /tmp
+            - name: admin-password
+              mountPath: /run/secrets/keycloak
+              readOnly: true
       volumes:
+        - name: admin-password
+          secret:
+            secretName: keycloak-runtime
+            defaultMode: 288 # 0440
+            items:
+              - key: KC_BOOTSTRAP_ADMIN_PASSWORD
+                path: keycloak.password
         - name: realms
           configMap:
             name: keycloak-realms

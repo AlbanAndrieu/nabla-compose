@@ -35,7 +35,7 @@ def test_master_realm_is_refused_before_production_paths() -> None:
 
     assert rules == [
         ("^/realms/master(/|$)", "http_status:404"),
-        ("^/(realms|resources|\\\\.well-known)/", "http_status:404"),
+        ("^/(realms/nabla|resources)/", "http://172.17.0.50:30238"),
         (None, "http_status:404"),
     ]
 
@@ -90,11 +90,17 @@ def test_talos_job_reads_the_admin_secret_from_the_cluster_and_is_locked_down() 
     (container,) = pod["containers"]
     env = {e["name"]: e for e in container["env"]}
 
-    assert env["KEYCLOAK_PASSWORD"]["valueFrom"]["secretKeyRef"] == {
-        "name": "keycloak-runtime",
-        "key": "KC_BOOTSTRAP_ADMIN_PASSWORD",
-    }
-    assert "value" not in env["KEYCLOAK_PASSWORD"]
+    # Checkov CKV_K8S_35: the admin password is a mounted file (Spring configtree),
+    # never an environment variable.
+    assert "KEYCLOAK_PASSWORD" not in env
+    assert not any("valueFrom" in e for e in container["env"])
+    assert env["SPRING_CONFIG_IMPORT"]["value"] == "configtree:/run/secrets/keycloak/"
+    (secret,) = [v["secret"] for v in pod["volumes"] if "secret" in v]
+    assert secret["secretName"] == "keycloak-runtime"
+    assert secret["items"] == [{"key": "KC_BOOTSTRAP_ADMIN_PASSWORD", "path": "keycloak.password"}]
+    assert job["metadata"]["namespace"] == "keycloak"
+    assert pod["securityContext"]["runAsUser"] >= 10000
+    assert container["resources"]["limits"]["cpu"]
     assert pod["automountServiceAccountToken"] is False
     assert container["securityContext"]["readOnlyRootFilesystem"] is True
     assert container["securityContext"]["capabilities"]["drop"] == ["ALL"]

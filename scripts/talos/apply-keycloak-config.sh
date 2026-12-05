@@ -32,13 +32,13 @@ done
 
 kubectl -n "${NAMESPACE}" get secret keycloak-runtime -o jsonpath='{.data.KC_BOOTSTRAP_ADMIN_PASSWORD}' |
   grep -q . || fail "Secret keycloak-runtime has no KC_BOOTSTRAP_ADMIN_PASSWORD"
-# A Job is immutable: name it after the realm ConfigMap hash so a changed realm
-# gets a new Job and the server dry-run never collides with a finished one.
+# A Job is immutable: name it after a hash of the whole render (realm ConfigMap
+# and Job spec) so any change gets a new Job and the server dry-run never
+# collides with a finished one.
 rendered="${TMPDIR:-/tmp}/keycloak-config-cli.$$.yaml"
 trap 'rm -f "${rendered}"' EXIT
 kubectl kustomize "${KUSTOMIZATION}" >"${rendered}"
-hash="$(sed -n 's/^  name: keycloak-realms-\([a-z0-9]*\)$/\1/p' "${rendered}" | head -1)"
-[[ -n "${hash}" ]] || fail "no generated keycloak-realms ConfigMap in the render"
+hash="$(sha256sum "${rendered}" | cut -c1-10)"
 JOB="keycloak-config-cli-${hash}"
 sed -i "s/^  name: keycloak-config-cli\$/  name: ${JOB}/" "${rendered}"
 grep -q "^  name: ${JOB}\$" "${rendered}" || fail "Job name not rewritten"
