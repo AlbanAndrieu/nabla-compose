@@ -121,6 +121,7 @@ def test_apply_creates_objects_readable_by_the_support_user_only(tmp_path):
     model = next(c[2] for c in api.posts() if c[1] == "/api/v1/models/create")
     assert model["access_grants"] == site.only("u1") and model["base_model_id"] == "gpt-4.1-mini"
     assert model["meta"]["knowledge"][0]["id"] == "k1" and model["params"]["function_calling"] == "legacy"
+    assert model["params"]["custom_params"] == {"guardrails": ["site-support-request", "site-support-response"]}
     assert api.calls[-1][:2] == ("GET", "/api/models")  # model cache refreshed after the create
     # read on the chained base model, existing grants kept (the API replaces the list)
     assert api.base["access_grants"] == [{"principal_type": "group", "principal_id": "staff", "permission": "read"}, *site.only("u1")]

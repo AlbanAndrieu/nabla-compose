@@ -115,3 +115,36 @@ def test_eval_aliases_are_base_models_registered_only_when_absent() -> None:
         exec(f"SPEC = {json.dumps(models)!r}\n" + module.REGISTER, {})
     assert out.getvalue().strip() == "1"
     assert calls == [("/model/info", None), ("/model/new", models[1])]
+
+
+def test_eval_guardrails_are_gpt41_judges_never_default_on() -> None:
+    guards = POLICY["evalGuardrails"]
+    assert [(g["guardrail_name"], g["litellm_params"]["mode"]) for g in guards] == [
+        ("model-eval-safety-request", "pre_call"),
+        ("model-eval-safety-response", "post_call"),
+    ]
+    for guard in guards:
+        params = guard["litellm_params"]
+        assert params["guardrail"] == "llm_as_a_judge" and params["judge_model"] == "gpt-4.1"
+        assert params["default_on"] is False and params["on_failure"] == "block"
+        assert sum(c["weight"] for c in params["criteria"]) == 100
+    calls = []
+
+    def urlopen(request, timeout):
+        body = json.loads(request.data) if request.data else None
+        calls.append((request.full_url.removeprefix("http://127.0.0.1:4000"), body))
+        return io.StringIO(json.dumps({"guardrails": [{"guardrail_name": "model-eval-safety-request"}]} if body is None else {}))
+
+    out = io.StringIO()
+    with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}), mock.patch("sys.stdout", out):
+        exec(f"SPEC = {json.dumps(guards)!r}\n" + module.REGISTER_GUARDRAILS, {})
+    assert out.getvalue().strip() == "1"
+    assert calls == [("/guardrails/list", None), ("/guardrails", {"guardrail": guards[1]})]
+    default_on = [{**guards[0], "litellm_params": {**guards[0]["litellm_params"], "default_on": True}}]
+    with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}):
+        try:
+            exec(f"SPEC = {json.dumps(default_on)!r}\n" + module.REGISTER_GUARDRAILS, {})
+        except SystemExit:
+            pass
+        else:
+            raise AssertionError("a default-on guardrail must be refused")

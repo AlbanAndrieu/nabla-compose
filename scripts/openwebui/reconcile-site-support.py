@@ -8,7 +8,10 @@
   Markdown files of --knowledge-dir (uploaded when missing or changed);
 - model `site-support`: --base-model, the support system prompt, the knowledge
   base attached, readable by that user only; the user also gets read access
-  on the base model, which Open WebUI 0.11 checks along the chain.
+  on the base model, which Open WebUI 0.11 checks along the chain. Its
+  custom_params ask LiteLLM for the guardrails of
+  config/litellm/site-support-budget.json on every call (defense in depth
+  behind the prompt; registered by reconcile-site-support-budget.py).
 
 --check is read-only and lists the base models. --apply converges. With
 --api-key-out FILE, --apply also gives the user a fresh API key (the admin sets
@@ -35,6 +38,8 @@ NAME = "site-support"
 EMAIL = "site-support@albandrieu.com"
 KNOWLEDGE = "support-site"
 DEFAULT_URL = "http://172.17.0.24:31028"
+POLICY = Path(__file__).resolve().parents[2] / "config/litellm/site-support-budget.json"
+GUARDRAILS = [g["guardrail_name"] for g in json.loads(POLICY.read_text(encoding="utf-8")).get("guardrails", [])]
 # Scope, confidentiality, refusal language and citations checked live with a
 # 20-question eval (28/11, v8: 20/20). The site renders [label](https://...) links.
 SYSTEM_PROMPT = """Role: support assistant of www.albanandrieu.com, the professional site of Alban Andrieu, an independent DevSecOps engineer and cloud architect.
@@ -194,7 +199,9 @@ def ensure_model(api: Api, user: dict, knowledge: dict, base_model: str) -> None
         "id": NAME, "name": "Support du site", "base_model_id": base_model, "is_active": True,
         # legacy: Open WebUI 0.11 injects model knowledge into API calls only in this mode
         # (native mode reaches it through builtin tools, which only UI sessions get).
-        "params": {"system": SYSTEM_PROMPT, "temperature": 0.2, "max_tokens": 600, "function_calling": "legacy"},
+        "params": {"system": SYSTEM_PROMPT, "temperature": 0.2, "max_tokens": 600, "function_calling": "legacy",
+                   # Open WebUI 0.11 merges custom_params into the LiteLLM request body.
+                   "custom_params": {"guardrails": GUARDRAILS}},
         "meta": {"description": "Public support chat of www.albanandrieu.com.",
                  "tags": ["site-support", "prompt:site-support-v8", "skill:site-faq-v1"],
                  # "full": inject the whole collection, not TOP_K=3 extracts, which missed

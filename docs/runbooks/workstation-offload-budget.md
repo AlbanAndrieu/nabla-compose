@@ -392,7 +392,14 @@ budgeted GPT/Claude keys (USD 1 per key over 7 days, owner-approved 05/12).
 The policy's `evalModels` (`bonsai-base` = `bonsai-2:9b`, `qwen-base` =
 `qwen3.5:4b`, the base weights of the two derived candidates) are registered
 in the LiteLLM database by the same `--apply`, never in `config.yaml`: they
-serve only the evaluation keys, with `keep_alive: 0` like the candidates. Keys never expire (owner decision 05/12):
+serve only the evaluation keys, with `keep_alive: 0` like the candidates.
+The policy's `evalGuardrails` are two LiteLLM `llm_as_a_judge` guardrails with
+GPT-4.1 as judge: `model-eval-safety-request` (`pre_call`, scores the request)
+and `model-eval-safety-response` (`post_call`, scores the answer); below 50/100
+the gateway blocks the call. They are never default-on: the fastapi-sample
+runner requests them per call (`--classifier`), so no production route is
+filtered. Each judged call adds one GPT-4.1 request and sends the judged text to
+Azure: keep the inputs synthetic. Keys never expire (owner decision 05/12):
 `--apply` also clears the expiry of keys created earlier with one. Revoke
 them by alias when the evaluation campaign ends.
 
