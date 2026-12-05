@@ -48,9 +48,16 @@ fi
 # A Job is immutable: replace it so the new ConfigMap hash is mounted.
 kubectl -n "${NAMESPACE}" delete job "${JOB}" --ignore-not-found --wait=true
 kubectl apply -k "${KUSTOMIZATION}"
-if ! kubectl -n "${NAMESPACE}" wait --for=condition=complete "job/${JOB}" --timeout=600s; then
-  kubectl -n "${NAMESPACE}" logs "job/${JOB}" --tail=80 || true
-  fail "keycloak-config-cli did not complete"
+# Stop at the first terminal condition: `kubectl wait` would sit out the timeout on a failure.
+state=""
+for _ in $(seq 120); do
+  state="$(kubectl -n "${NAMESPACE}" get job "${JOB}" -o jsonpath='{.status.conditions[?(@.status=="True")].type}')"
+  [[ "${state}" == *Complete* || "${state}" == *Failed* ]] && break
+  sleep 5
+done
+if [[ "${state}" != *Complete* ]]; then
+  kubectl -n "${NAMESPACE}" logs "job/${JOB}" --tail=80 | grep -E 'ERROR|Caused by' || true
+  fail "keycloak-config-cli did not complete (${state:-timeout})"
 fi
 kubectl -n "${NAMESPACE}" logs "job/${JOB}" --tail=20
 

@@ -51,6 +51,9 @@ def test_nabla_realm_is_hardened_and_secret_free() -> None:
     assert realm["accessTokenLifespan"] <= 300
     serialized = REALM.read_text(encoding="utf-8").lower()
     assert "secret:" not in serialized and "password:" not in serialized
+    # 05/12: keycloak-config-cli substitutes variables in comments too; an
+    # undefined one aborts the whole import.
+    assert "$(env:" not in serialized
 
 
 def test_apply_script_is_read_only_by_default_and_keeps_secret_out_of_argv() -> None:

@@ -5,7 +5,9 @@
 # no application client may be created in it.
 #
 # Keep this file free of secrets: client secrets and identity-provider
-# credentials are injected at import time with $(env:NAME) substitution.
+# credentials are injected at import time from the Job environment
+# (keycloak-config-cli variable substitution, which also reads comments: never
+# write its dollar-paren syntax here unless the variable exists).
 realm: nabla
 enabled: true
 displayName: Nabla
