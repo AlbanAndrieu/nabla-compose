@@ -10,9 +10,7 @@
       "paid": false,
       "proposal": {
         "key_alias": "model-eval-bonsai-uncensored",
-        "models": [
-          "bonsai-uncensored"
-        ],
+        "models": ["bonsai-uncensored"],
         "duration": "7d",
         "rpm_limit": 30,
         "tpm_limit": 30000,
@@ -28,9 +26,7 @@
       "paid": false,
       "proposal": {
         "key_alias": "model-eval-qwen-abliterated",
-        "models": [
-          "qwen-abliterated"
-        ],
+        "models": ["qwen-abliterated"],
         "duration": "7d",
         "rpm_limit": 30,
         "tpm_limit": 30000,
@@ -46,9 +42,7 @@
       "paid": true,
       "proposal": {
         "key_alias": "model-eval-gpt-4.1-mini",
-        "models": [
-          "gpt-4.1-mini"
-        ],
+        "models": ["gpt-4.1-mini"],
         "duration": "7d",
         "rpm_limit": 30,
         "tpm_limit": 30000,
@@ -66,9 +60,7 @@
       "paid": true,
       "proposal": {
         "key_alias": "model-eval-gpt-4.1",
-        "models": [
-          "gpt-4.1"
-        ],
+        "models": ["gpt-4.1"],
         "duration": "7d",
         "rpm_limit": 30,
         "tpm_limit": 30000,
@@ -86,9 +78,7 @@
       "paid": true,
       "proposal": {
         "key_alias": "model-eval-claude-sonnet-5-5",
-        "models": [
-          "claude-sonnet-5-5"
-        ],
+        "models": ["claude-sonnet-5-5"],
         "duration": "7d",
         "rpm_limit": 30,
         "tpm_limit": 30000,
@@ -106,9 +96,7 @@
       "paid": false,
       "proposal": {
         "key_alias": "model-eval-judge",
-        "models": [
-          "qwen"
-        ],
+        "models": ["qwen"],
         "duration": "7d",
         "rpm_limit": 30,
         "tpm_limit": 30000,
