@@ -9,7 +9,7 @@
 - model `site-support`: --base-model, the support system prompt, the knowledge
   base attached, readable by that user only; the user also gets read access
   on the base model, which Open WebUI 0.11 checks along the chain. Its
-  custom_params ask LiteLLM for the guardrails of
+  custom_params ask LiteLLM for the pre_call guardrail of
   config/litellm/site-support-budget.json on every call (defense in depth
   behind the prompt; registered by reconcile-site-support-budget.py).
 
