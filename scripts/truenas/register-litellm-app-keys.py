@@ -5,8 +5,10 @@ Run with sudo on TrueNAS from the canonical checkout. Each value is read from th
 consumer's runtime file, so its Vaultwarden item stays the only source; LiteLLM
 stores the key once. Default is a read-only plan; --apply registers only the keys
 LiteLLM answers 404 for and never regenerates one. --apply also widens the scope of
-an existing key to the declared models when it only lacks some (a renamed route,
-05/12 qwen -> bonsai); it never removes a model. Never prints credentials.
+an existing key to the declared models when it lacks some (a renamed route,
+05/12 qwen -> bonsai). It never removes a model: undeclared live models are kept
+and reported as `_model_scope_extra`, unless --prune (with --apply) narrows the key
+to exactly the declared models. Never prints credentials.
 """
 import argparse
 import hashlib
@@ -36,7 +38,7 @@ def runtime_value(path, variable):
     return value or None
 
 
-def register(spec, master, apply):
+def register(spec, master, apply, prune=False):
     label = spec["alias"].replace("-", "_")
     value = runtime_value(spec["runtimeFile"], spec["variable"])
     if not value:
@@ -54,10 +56,17 @@ def register(spec, master, apply):
         if current == set(spec["models"]):
             print(label + "_model_scope=verified")
             return 0
-        if not (apply and current < set(spec["models"])):
-            print(label + "_model_scope=" + ("widen_planned" if current < set(spec["models"]) else "mismatch"))
+        extra = sorted(current - set(spec["models"]))
+        if extra:  # model names only; the owner decides whether to drop them
+            print(label + "_model_scope_extra=" + ",".join(extra))
+        if apply and prune and extra:  # owner-approved narrowing to exactly the declared models
+            code, _ = lib.request("/key/update", master, {"key": key_id, "models": spec["models"]})
+            print(label + "_model_scope_pruned_http=" + str(code or "unavailable"))
+            return 0 if code == 200 else 2
+        if not (apply and set(spec["models"]) - current):
+            print(label + "_model_scope=" + ("widen_planned" if set(spec["models"]) - current else "mismatch"))
             return 2
-        code, _ = lib.request("/key/update", master, {"key": key_id, "models": spec["models"]})
+        code, _ = lib.request("/key/update", master, {"key": key_id, "models": spec["models"] + extra})
         print(label + "_model_scope_widened_http=" + str(code or "unavailable"))
         return 0 if code == 200 else 2
     if status != 404:
@@ -83,6 +92,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--alias", help="only this alias")
+    parser.add_argument("--prune", action="store_true",
+                        help="with --apply, also drop undeclared models (owner decision, e.g. retired routes)")
     args = parser.parse_args(argv)
     specs = [spec for spec in json.loads(CONFIG.read_text(encoding="utf-8"))["keys"]
              if args.alias in (None, spec["alias"])]
@@ -93,7 +104,7 @@ def main(argv=None):
     if not master:
         print("litellm_master_key=unavailable")
         return 2
-    return max(register(spec, master, args.apply) for spec in specs)
+    return max(register(spec, master, args.apply, args.prune) for spec in specs)
 
 
 if __name__ == "__main__":
