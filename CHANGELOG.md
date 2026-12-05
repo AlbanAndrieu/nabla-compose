@@ -1,3 +1,10 @@
+# [0.153.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.152.0...0.153.0) (2026-12-05)
+
+
+### Features
+
+* **agent:** deterministic roadmap pass triage across GPT, Codex and Claude ([#516](https://github.com/AlbanAndrieu/nabla-compose/issues/516)) ([7346944](https://github.com/AlbanAndrieu/nabla-compose/commit/7346944b80dc24342d87faf029fc2ed3a04e97a5))
+
 # [0.152.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.151.0...0.152.0) (2026-12-05)
 
 
