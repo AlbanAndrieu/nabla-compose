@@ -16,7 +16,6 @@ source "${ROOT}/scripts/lib/common.sh"
 MODE="${1:---check}"
 KUSTOMIZATION="${ROOT}/kubernetes/keycloak/config-cli"
 NAMESPACE=keycloak
-JOB=keycloak-config-cli
 # NodePort on the Talos node: the public route only serves /realms/ through Cloudflare.
 KEYCLOAK_LAN_URL="${KEYCLOAK_LAN_URL:-http://172.17.0.50:30238}"
 
@@ -35,7 +34,17 @@ done
 
 kubectl -n "${NAMESPACE}" get secret keycloak-runtime -o jsonpath='{.data.KC_BOOTSTRAP_ADMIN_PASSWORD}' |
   grep -q . || fail "Secret keycloak-runtime has no KC_BOOTSTRAP_ADMIN_PASSWORD"
-kubectl apply -k "${KUSTOMIZATION}" --dry-run=server >/dev/null
+# A Job is immutable: name it after the realm ConfigMap hash so a changed realm
+# gets a new Job and the server dry-run never collides with a finished one.
+rendered="${TMPDIR:-/tmp}/keycloak-config-cli.$$.yaml"
+trap 'rm -f "${rendered}"' EXIT
+kubectl kustomize "${KUSTOMIZATION}" >"${rendered}"
+hash="$(sed -n 's/^  name: keycloak-realms-\([a-z0-9]*\)$/\1/p' "${rendered}" | head -1)"
+[[ -n "${hash}" ]] || fail "no generated keycloak-realms ConfigMap in the render"
+JOB="keycloak-config-cli-${hash}"
+sed -i "s/^  name: keycloak-config-cli\$/  name: ${JOB}/" "${rendered}"
+grep -q "^  name: ${JOB}\$" "${rendered}" || fail "Job name not rewritten"
+kubectl apply -f "${rendered}" --dry-run=server >/dev/null
 ok "realm files valid, admin secret present (value not shown), server dry-run accepted"
 
 if [[ "${MODE}" == "--check" ]]; then
@@ -45,9 +54,9 @@ fi
 [[ "${NABLA_RUNTIME_CHANGE_APPROVED:-}" == "yes" ]] ||
   fail "set NABLA_RUNTIME_CHANGE_APPROVED=yes after reviewing the realm files"
 
-# A Job is immutable: replace it so the new ConfigMap hash is mounted.
-kubectl -n "${NAMESPACE}" delete job "${JOB}" --ignore-not-found --wait=true
-kubectl apply -k "${KUSTOMIZATION}"
+# Always re-import, even for an unchanged realm: it reverts admin-console drift.
+kubectl -n "${NAMESPACE}" delete job -l app.kubernetes.io/managed-by=nabla-compose --ignore-not-found --wait=true
+kubectl apply -f "${rendered}"
 # Stop at the first terminal condition: `kubectl wait` would sit out the timeout on a failure.
 state=""
 for _ in $(seq 120); do
