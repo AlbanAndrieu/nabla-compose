@@ -78,6 +78,7 @@ class TriageTests(unittest.TestCase):
                 return v
             time.sleep(.04)
         self.fail("worker did not produce bounded result")
+        return None
 
     def test_long_job_is_idempotent_and_same_command_resumes(self):
         self.env["FAKE_UV_SLEEP"] = ".6"
