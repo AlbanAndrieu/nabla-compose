@@ -9,8 +9,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 TUNNEL = ROOT / "terraform" / "cloudflare" / "tunnel.tofu"
-REALM = ROOT / "apps" / "keycloak" / "config" / "realms" / "nabla.yaml"
+CONFIG_CLI = ROOT / "kubernetes" / "keycloak" / "config-cli"
+REALM = CONFIG_CLI / "realms" / "nabla.yaml"
 SCRIPT = ROOT / "scripts" / "truenas" / "apply-keycloak-config.sh"
+TALOS_SCRIPT = ROOT / "scripts" / "talos" / "apply-keycloak-config.sh"
 
 
 def _keycloak_rules() -> list[tuple[str | None, str]]:
@@ -60,3 +62,57 @@ def test_apply_script_is_read_only_by_default_and_keeps_secret_out_of_argv() -> 
     assert "KEYCLOAK_PASSWORD=${" not in script.replace('printf \'KEYCLOAK_PASSWORD=%s\\n\'', "")
     assert re.search(r"keycloak-config-cli:[0-9.]+-[0-9.]+@sha256:[0-9a-f]{64}", script)
     assert "realm: master" in script  # the script refuses to manage master
+
+
+def test_cli_client_is_public_device_flow_only() -> None:
+    realm = yaml.safe_load(REALM.read_text(encoding="utf-8"))
+    (client,) = [c for c in realm["clients"] if c["clientId"] == "fastapi-sample-cli"]
+
+    assert client["publicClient"] is True
+    assert client["attributes"]["oauth2.device.authorization.grant.enabled"] == "true"
+    # No browser redirect, no implicit flow, no password grant (ROPC).
+    for flow in ("standardFlowEnabled", "implicitFlowEnabled", "directAccessGrantsEnabled"):
+        assert client[flow] is False, flow
+    assert client["redirectUris"] == [] and client["webOrigins"] == []
+
+
+def test_talos_job_reads_the_admin_secret_from_the_cluster_and_is_locked_down() -> None:
+    docs = [
+        d
+        for f in ("job.yaml", "networkpolicy.yaml")
+        for d in yaml.safe_load_all((CONFIG_CLI / f).read_text(encoding="utf-8"))
+    ]
+    job = next(d for d in docs if d["kind"] == "Job")
+    pod = job["spec"]["template"]["spec"]
+    (container,) = pod["containers"]
+    env = {e["name"]: e for e in container["env"]}
+
+    assert env["KEYCLOAK_PASSWORD"]["valueFrom"]["secretKeyRef"] == {
+        "name": "keycloak-runtime",
+        "key": "KC_BOOTSTRAP_ADMIN_PASSWORD",
+    }
+    assert "value" not in env["KEYCLOAK_PASSWORD"]
+    assert pod["automountServiceAccountToken"] is False
+    assert container["securityContext"]["readOnlyRootFilesystem"] is True
+    assert container["securityContext"]["capabilities"]["drop"] == ["ALL"]
+    # Same pinned image as the TrueNAS script.
+    pin = re.search(r"keycloak-config-cli:[^\s\"]+", SCRIPT.read_text(encoding="utf-8"))
+    assert pin and container["image"].endswith(pin.group(0))
+    # The default-deny namespace only opens Job -> Keycloak :8080.
+    policies = {d["metadata"]["name"]: d for d in docs if d["kind"] == "NetworkPolicy"}
+    ingress = policies["keycloak-ingress-config-cli"]["spec"]["ingress"]
+    assert ingress == [
+        {
+            "from": [{"podSelector": {"matchLabels": {"app.kubernetes.io/name": "keycloak-config-cli"}}}],
+            "ports": [{"protocol": "TCP", "port": 8080}],
+        },
+    ]
+
+
+def test_talos_apply_script_is_read_only_by_default() -> None:
+    script = TALOS_SCRIPT.read_text(encoding="utf-8")
+
+    assert 'MODE="${1:---check}"' in script
+    assert 'NABLA_RUNTIME_CHANGE_APPROVED:-}" == "yes"' in script
+    assert "--dry-run=server" in script
+    assert "realm: master" in script

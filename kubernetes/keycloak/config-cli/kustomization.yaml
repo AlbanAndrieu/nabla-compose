@@ -1,0 +1,25 @@
+# Realm-as-code for Keycloak on Talos: a one-shot keycloak-config-cli Job
+# imports realms/*.yaml into the running Keycloak. Kept apart from
+# kubernetes/keycloak because a Job is immutable: each import deletes the
+# previous Job first. Run it with scripts/talos/apply-keycloak-config.sh
+# (--check by default, --apply with NABLA_RUNTIME_CHANGE_APPROVED=yes).
+#
+# Uses the existing out-of-band Secret keycloak-runtime (KC_BOOTSTRAP_ADMIN_PASSWORD).
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: keycloak
+
+resources:
+  - job.yaml
+  - networkpolicy.yaml
+
+configMapGenerator:
+  - name: keycloak-realms
+    files:
+      - realms/nabla.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: keycloak
+      app.kubernetes.io/managed-by: nabla-compose
+    includeSelectors: false

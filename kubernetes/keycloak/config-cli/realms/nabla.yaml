@@ -1,5 +1,6 @@
-# Application realm managed by keycloak-config-cli
-# (scripts/truenas/apply-keycloak-config.sh). The `master` realm stays an
+# Application realm managed by keycloak-config-cli: the Job in
+# kubernetes/keycloak/config-cli (scripts/talos/apply-keycloak-config.sh).
+# Any change made in the admin console is overwritten on the next import. The `master` realm stays an
 # administration-only realm: it is not published by the Cloudflare Tunnel and
 # no application client may be created in it.
 #
@@ -44,3 +45,24 @@ browserSecurityHeaders:
 eventsEnabled: true
 adminEventsEnabled: true
 adminEventsDetailsEnabled: false
+# RFC 8628 device flow for command-line clients (fastapi-sample ADR 0001).
+oauth2DeviceCodeLifespan: 600
+oauth2DevicePollingInterval: 5
+clients:
+  # Public client for scripts/auth/oidc_device_token.py in fastapi-sample: no
+  # secret, no browser redirect, no password grant (ROPC). fastapi-sample checks
+  # the token with userinfo, so the default `openid` scope is enough.
+  - clientId: fastapi-sample-cli
+    name: fastapi-sample CLI (device flow)
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    frontchannelLogout: false
+    redirectUris: []
+    webOrigins: []
+    attributes:
+      oauth2.device.authorization.grant.enabled: "true"
