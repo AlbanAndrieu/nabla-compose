@@ -97,3 +97,8 @@ not enforce this priority itself). Load skills on demand. Start non-trivial
 work with `mise run agent-context` and change one logical unit at a time.
 
 Consult [the conditional playbook](docs/agent-execution-playbook.md) for agent/hook recovery, shell UX, GitHub CI, service migrations and local environment setup. `CLAUDE.md` and `.claude/CLAUDE.md` are thin adapters only.
+
+## Pass-triage integration
+
+For agent passes, use the reviewed [canonical engine](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/scripts/coder/devbox-pass-triage.py); [extension roadmap and contract](https://github.com/AlbanAndrieu/nabla-openclaw/pull/57). Retain the native `scripts/agent-pass-triage.py` while migrating, without duplicating its facts into agent prose.
+Target: the common `pass-triage start --root /absolute/worktree` then `check` and `report` with that same root, with Compose catalog/infrastructure checks and existing offline/pre-push gates as a registered extension if needed; never a second autonomous engine. Keep existing checks and workflows until parity at the exact SHA is proven. Do not fetch or install extension code automatically; local repo policy remains authoritative. See the roadmap; plugin implementation and runtime reception are `NOT_RUN` until proven.
