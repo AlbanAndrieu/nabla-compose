@@ -6,7 +6,8 @@
 # PR. tests/test_github_oauth_apps_inventory.py keeps the Keycloak callback in
 # step with the realm-as-code IdP. Inventory checked by hand on 05/12/2026.
 #
-# Never put a client secret here: `secret` names where it lives.
+# Never put a client secret here: `credentials_in` names where it lives
+# (a location, not a value; a `secret:` key trips the CKV_SECRET_6 scanner).
 apps:
   - name: Nabla Keycloak
     settings_id: 4085785
@@ -15,7 +16,7 @@ apps:
     callbacks:
       - https://keycloak.albandrieu.com/realms/nabla/broker/github/endpoint
     device_flow: false
-    secret: vaultwarden:nabla/prod/keycloak-github-idp
+    credentials_in: vaultwarden:nabla/prod/keycloak-github-idp
     consumer: kubernetes/keycloak/config-cli/realms/nabla.yaml (identityProviders github)
     status: active
 
@@ -27,7 +28,7 @@ apps:
       - https://albandrieu.cloudflareaccess.com/cdn-cgi/access/callback
     # Enabled on GitHub, but Cloudflare Access only uses the browser redirect flow.
     device_flow: true
-    secret: held by Cloudflare Access (Zero Trust > Settings > Authentication > GitHub)
+    credentials_in: held by Cloudflare Access (Zero Trust > Settings > Authentication > GitHub)
     # The Access login page offers GitHub (checked 05/12/2026). The IdP is managed
     # in the dashboard, not in terraform/cloudflare; the OpenTofu API token cannot
     # even list identity providers (empty result), so never conclude from it.
@@ -41,6 +42,6 @@ apps:
     callbacks:
       - https://app.terraform.io/auth/33f70cb0-11b7-468a-8063-d01bb9f57ab5/callback
     device_flow: false
-    secret: held by HCP Terraform (VCS provider settings)
+    credentials_in: held by HCP Terraform (VCS provider settings)
     consumer: HCP Terraform organization VCS provider
     status: active

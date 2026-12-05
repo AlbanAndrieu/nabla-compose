@@ -23,7 +23,7 @@ def test_every_app_is_fully_declared_without_secret_values() -> None:
     assert len({a["name"] for a in apps}) == len(apps)
     for app in apps:
         assert {"name", "settings_id", "purpose", "homepage", "callbacks", "device_flow",
-                "secret", "consumer", "status"} <= set(app), app["name"]
+                "credentials_in", "consumer", "status"} <= set(app), app["name"]
         assert app["status"] in {"active", "unused"}, app["name"]
         assert all(cb.startswith("https://") for cb in app["callbacks"]), app["name"]
     # GitHub client secrets start with a 40-hex value: none may land here.
@@ -47,4 +47,4 @@ def test_keycloak_app_is_dedicated_and_has_no_device_flow() -> None:
     # One app per consumer: its secret rotates without touching another service.
     assert len(app["callbacks"]) == 1
     assert app["device_flow"] is False
-    assert app["secret"] == "vaultwarden:nabla/prod/keycloak-github-idp"
+    assert app["credentials_in"] == "vaultwarden:nabla/prod/keycloak-github-idp"
