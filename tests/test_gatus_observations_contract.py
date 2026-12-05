@@ -57,3 +57,17 @@ def test_probe_verdicts_describe_evidence_not_service_availability():
     assert probe_verdict("down", "tcp_refused") == "FAIL"
     assert probe_verdict("unverified", "no_latest_result") == "NOT_RUN"
     assert probe_verdict("unverified", "stale_or_invalid_timestamp") == "UNVERIFIED"
+
+
+def test_ports_and_addresses_never_become_http_denials():
+    cases = {
+        "dial tcp 172.17.0.24:8401: connect: connection refused": "tcp_refused",
+        "dial tcp 10.0.0.1:4030: i/o timeout": "timeout",
+        "dial tcp 10.0.0.1:4040: connection refused": "tcp_refused",
+        "handshake failure in settlsx": "condition_or_endpoint_failed",
+        "[STATUS] (403) == 200": "authorization_403",
+        "Get x: status 401": "authentication_401",
+        "x509: certificate signed by unknown authority": "tls_failure",
+    }
+    for error, expected in cases.items():
+        assert failure_category({"error": error}) == expected, error
