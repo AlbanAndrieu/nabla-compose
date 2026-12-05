@@ -38,7 +38,7 @@ class OpenWebUiPgvectorConvergenceContract(unittest.TestCase):
 
     def test_runbook_requires_no_truenas_package_manager(self):
         doc = source("docs/runbooks/openwebui-pgvector-convergence-2026-12-05.md")
-        for marker in ("NOT_RUN", "pgvector", "sslmode=verify-full", "0600", "bootstrap-app-postgres.sh", "pg_restore"):
+        for marker in ("NOT_RUN", "pgvector", "sslmode=verify-full", "0600", "bootstrap-app-postgres.sh", "pg_restore", "reconcile-site-support.py", "SQLite/Chroma"):
             with self.subTest(marker=marker):
                 self.assertIn(marker, doc)
 
