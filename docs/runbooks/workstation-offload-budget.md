@@ -381,6 +381,15 @@ Verify DB-backed accounting, no MCP/object grants and no fallback or cache
 on both gateway hops; test limits using only the dedicated synthetic key.
 No automatic budget increase or retry on 429.
 
+The three **unpaid** keys (two local candidates and the `qwen` judge) are
+created by `scripts/secrets/provision-model-eval-keys.py` (dry-run by default,
+`--apply` on the workstation with Vaultwarden unlocked and the TrueNAS SSH
+master open). It reuses or creates the `model-eval-synthetic` team and stores
+the keys in the `nabla/workstation/model-eval` item, outside every runtime
+manifest; existing fields are never rotated. Paid keys stay unprovisioned
+until their budgets are approved. Keys expire after seven days: delete the
+expired fields (and revoke the keys) before rerunning `--apply`.
+
 Prometheus already has the LiteLLM callback and budget metrics enabled;
 filter dashboards on fixed evaluation key aliases (not unique session IDs),
 and check request rate, latency p50/p95, tokens, spend, throttles, callback
