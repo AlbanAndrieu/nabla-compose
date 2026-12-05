@@ -4,6 +4,17 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: keycloak
+  namespace: keycloak
+  # Findings already true when the Deployment was first applied; each fix
+  # changes the running pod, so it ships with its own rollout, not here.
+  annotations:
+    checkov.io/skip1: "CKV_K8S_35=Keycloak reads KC_DB_PASSWORD/KC_BOOTSTRAP_ADMIN_PASSWORD from env; a file-based variant needs the Quarkus config-file path tested first."
+    checkov.io/skip2: "CKV_K8S_22=Keycloak writes to /opt/keycloak/data at runtime; a read-only root needs emptyDir mounts validated on Talos."
+    checkov.io/skip3: "CKV_K8S_14=Own image ghcr.io/albanandrieu/keycloak-nabla built from kubernetes/keycloak/image; tag/digest pinning is a separate supply-chain task."
+    checkov.io/skip4: "CKV_K8S_43=Same as CKV_K8S_14: digest pinning tracked with the image build."
+    checkov.io/skip5: "CKV_K8S_15=IfNotPresent keeps the pod restartable when ghcr.io is unreachable; the image changes only through a reviewed rollout."
+    checkov.io/skip6: "CKV_K8S_40=UID 1000 is the upstream Keycloak image user and owns /opt/keycloak; changing it needs a rebuilt image."
+    checkov.io/skip7: "CKV2_K8S_6=NetworkPolicies keycloak-* and the Cilium egress policy select this pod through kustomize; Checkov does not resolve them on a single file."
 spec:
   replicas: 1
   revisionHistoryLimit: 3
@@ -61,6 +72,11 @@ spec:
                   key: KC_BOOTSTRAP_ADMIN_PASSWORD
             - name: KC_HOSTNAME
               value: https://keycloak.albandrieu.com
+            # Admin console only through `kubectl -n keycloak port-forward svc/keycloak
+            # 8080:8080` (cluster credentials required, nothing on the LAN or the
+            # Internet; /admin and /realms/master stay blocked by Cloudflare).
+            - name: KC_HOSTNAME_ADMIN
+              value: http://localhost:8080
             - name: KC_HTTP_ENABLED
               value: "true"
             - name: KC_HTTP_PORT
@@ -80,6 +96,8 @@ spec:
               cpu: 250m
               memory: 768Mi
             limits:
+              # Set on the cluster by hand before 05/12, now declared.
+              cpu: "2"
               memory: 1536Mi
           startupProbe:
             httpGet:

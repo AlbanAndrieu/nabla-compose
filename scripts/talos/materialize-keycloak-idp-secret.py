@@ -34,8 +34,14 @@ IDPS = {
 
 def run(*args: str, stdin: str | None = None) -> str:
     # Fixed bw/gh/kubectl argv built here, no shell; secrets only travel on stdin/stdout.
-    return subprocess.run(args, input=stdin,  # noqa: S603
-                          check=True, capture_output=True, text=True).stdout.strip()
+    result = subprocess.run(args, input=stdin,  # noqa: S603
+                            check=False, capture_output=True, text=True)
+    if result.returncode:
+        # 05/12: a bare CalledProcessError hid why kubectl failed. stderr names the
+        # error (context, TLS, RBAC), never the stdin payload.
+        tail = "\n".join(result.stderr.strip().splitlines()[-5:])
+        sys.exit(f"{' '.join(args[:2])} failed (exit {result.returncode}): {tail}")
+    return result.stdout.strip()
 
 
 def item_fields(name: str) -> dict[str, str]:
@@ -70,8 +76,11 @@ def collect() -> tuple[dict[str, str], list[str]]:
 
 
 def main() -> int:
-    # Same default as scripts/talos/lib/client-config.sh.
-    os.environ.setdefault("KUBECONFIG", str(Path.home() / ".config/nabla/talos/kubeconfig"))
+    # Same precedence as scripts/talos/lib/client-config.sh: never the ambient
+    # KUBECONFIG (05/12: ~/.kube/config without context -> localhost:8080).
+    operator = Path(os.environ.get("NABLA_TALOS_CONFIG_DIR", Path.home() / ".config/nabla/talos")) / "kubeconfig"
+    os.environ["KUBECONFIG"] = os.environ.get("NABLA_TALOS_KUBECONFIG") or (
+        str(operator) if operator.is_file() and operator.stat().st_size else os.environ.get("KUBECONFIG", ""))
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--apply", action="store_true", help="write the Secret")
     args = parser.parse_args()
@@ -88,6 +97,7 @@ def main() -> int:
                      "labels": {"app.kubernetes.io/part-of": "keycloak"}},
         "stringData": data,
     }
+    print(f"kubeconfig: {os.environ['KUBECONFIG']}")
     run("kubectl", "apply", "--server-side", "--force-conflicts",
         "--field-manager=materialize-keycloak-idp", "-f", "-", stdin=json.dumps(secret))
     print(f"Secret keycloak/keycloak-idp written ({len(data)} keys, values not shown)")
