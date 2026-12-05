@@ -1,3 +1,10 @@
+# [0.150.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.149.0...0.150.0) (2026-12-05)
+
+
+### Features
+
+* **prometheus:** catalogue-driven metric and alert relevance ([#518](https://github.com/AlbanAndrieu/nabla-compose/issues/518)) ([61e2e94](https://github.com/AlbanAndrieu/nabla-compose/commit/61e2e94d929ce38856970e002a30bf2584e98ffe))
+
 # [0.149.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.148.2...0.149.0) (2026-12-05)
 
 
