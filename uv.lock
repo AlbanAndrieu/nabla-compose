@@ -809,7 +809,7 @@ test = [
 [package.metadata.requires-dev]
 ansible = [
     { name = "ansible-builder", specifier = ">=1.1.0" },
-    { name = "ansible-core", specifier = ">=2.16.8" },
+    { name = "ansible-core", specifier = ">=2.16.8,<2.18.3" },
     { name = "ansible-lint", specifier = ">=25.8.2" },
     { name = "ansible-navigator", specifier = ">=1.1.0" },
     { name = "ansible-playbook-grapher", specifier = ">=1.2.0" },
