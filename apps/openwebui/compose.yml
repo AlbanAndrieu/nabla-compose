@@ -71,6 +71,12 @@ services:
           access:
             required: true
       relations:
+        - target: postgresql
+          type: storesIn
+          strength: required
+          description: Open WebUI uses shared PostgreSQL with an app-specific role and pgvector extension.
+          evidence:
+            - apps/openwebui/compose.yml:DATABASE_URL
         - target: litellm
           type: consumesApi
           strength: required
@@ -88,7 +94,9 @@ services:
           description: Open WebUI agents can invoke the Open Terminal tool API.
     volumes:
       # - open-webui:/app/backend/data
+      # Uploads/cache remain local; database rows and embeddings live in shared PostgreSQL.
       - /mnt/cpool/openwebui/data:/app/backend/data
+      - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
       # - ./data:/app/backend/data/import:ro
     # depends_on:
     #   - ollama
@@ -111,6 +119,9 @@ services:
       - DEFAULT_LOCALE=en-US
       - OPENAI_API_BASE_URL=http://172.17.0.24:4000/v1
       - ENABLE_OPENAI_API=true
+      # Required Compose-interpolated secret; fail instead of silently starting SQLite/Chroma.
+      - DATABASE_URL=${OPENWEBUI_DATABASE_URL:?OPENWEBUI_DATABASE_URL_required}
+      - VECTOR_DB=pgvector
       # To use litellm
       - ENABLE_OLLAMA_API=false
       # v0.11 reads ENABLE_API_KEYS; the former ENABLE_API_KEY(_AUTH) names are ignored.

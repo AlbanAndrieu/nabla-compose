@@ -61,7 +61,7 @@ services:
       # Space-separated databases; the pgbackup role must have CONNECT on each
       # (scripts/truenas/bootstrap-postgresbackup-role.sh).
       # Databases not created yet are reported SKIP (BACKUP_REQUIRE_ALL=true to fail).
-      BACKUP_DATABASES: keycloak joplin homeassistant netbox dependencytrack scanopy jobs defectdojo langfuse n8n sonarqube fastapisample
+      BACKUP_DATABASES: keycloak joplin homeassistant netbox dependencytrack scanopy jobs defectdojo langfuse n8n openwebui sonarqube fastapisample
       # Local retention; the dataset is snapshotted daily/14d and weekly/8w
       # (config/truenas/snapshot-tasks.json, class backup-targets).
       BACKUP_KEEP_DAYS: "14"

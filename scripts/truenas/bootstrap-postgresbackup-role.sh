@@ -20,7 +20,7 @@ MODE="${1:---check}"
 SECRETS_FILE="${POSTGRES_BACKUP_SECRETS_FILE:-/mnt/cpool/secrets/runtime/postgresbackup/.env.secrets}"
 BACKUP_ROLE="${POSTGRES_BACKUP_USER:-pgbackup}"
 # Space-separated databases the job may dump (keep in sync with apps/postgresbackup/compose.yml).
-BACKUP_DATABASES="${POSTGRES_BACKUP_DATABASES:-keycloak joplin homeassistant netbox dependencytrack scanopy jobs defectdojo langfuse n8n sonarqube fastapisample}"
+BACKUP_DATABASES="${POSTGRES_BACKUP_DATABASES:-keycloak joplin homeassistant netbox dependencytrack scanopy jobs defectdojo langfuse n8n openwebui sonarqube fastapisample}"
 # Databases dumped only by the monthly/yearly archive jobs
 # (scripts/truenas/reconcile-postgresbackup-cron.py); they also need CONNECT.
 ARCHIVE_DATABASES="${POSTGRES_BACKUP_ARCHIVE_DATABASES:-sentry}"
