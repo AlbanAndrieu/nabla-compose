@@ -1,3 +1,10 @@
+# [0.147.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.146.0...0.147.0) (2026-12-05)
+
+
+### Features
+
+* **litellm:** GPT-4.1 judge guardrails for model evaluation ([#508](https://github.com/AlbanAndrieu/nabla-compose/issues/508)) ([d5cb6ac](https://github.com/AlbanAndrieu/nabla-compose/commit/d5cb6aca7c31f0444cf8d1b0e10c4140c4bfd460))
+
 # [0.146.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.145.0...0.146.0) (2026-12-05)
 
 
