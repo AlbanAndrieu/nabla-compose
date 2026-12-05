@@ -149,3 +149,21 @@ def test_idps_are_off_by_default_and_never_create_users() -> None:
     # No idp-create-user-if-unique / review-profile: an unknown account is refused.
     assert steps == [("idp-detect-existing-broker-user", "REQUIRED"), ("idp-auto-link", "REQUIRED")]
     assert all("credentials" not in u for u in realm["users"])
+
+
+def test_keycloak_may_reach_exactly_its_identity_providers() -> None:
+    policy = yaml.safe_load(
+        (ROOT / "kubernetes" / "keycloak" / "cilium-egress-identity-providers.yaml").read_text(encoding="utf-8"),
+    )
+    realm = yaml.safe_load(REALM.read_text(encoding="utf-8"))
+    rule = next(r for r in policy["spec"]["egress"] if "toFQDNs" in r)
+    names = {f["matchName"] for f in rule["toFQDNs"]}
+
+    # 05/12: without this egress the GitHub broker hung until its timeout.
+    assert "matchPattern" not in str(rule["toFQDNs"])  # exact hosts only, no wildcard
+    assert rule["toPorts"] == [{"ports": [{"port": "443", "protocol": "TCP"}]}]
+    providers = {i["providerId"] for i in realm["identityProviders"]}
+    if "github" in providers:
+        assert {"github.com", "api.github.com"} <= names
+    if any(i["providerId"] == "oidc" and "microsoftonline" in i["config"]["issuer"] for i in realm["identityProviders"]):
+        assert "login.microsoftonline.com" in names
