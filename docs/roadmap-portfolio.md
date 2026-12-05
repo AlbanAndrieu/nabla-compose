@@ -1,6 +1,6 @@
 # Portefeuille Homelab — arbitrage inter-dépôts
 
-> Réconciliation mise à jour le 5 décembre 2026 (master 9d6301c0)
+> Réconciliation documentaire mise à jour le 5 décembre 2026 (master 9d1f97e0 ; runtime non sondé dans cette passe)
 >
 > **Situation documentaire arrêtée au 5 décembre 2026** : un seul portefeuille H01–H21 ; H17 (parité V2), H13 (preuves CTEM), H05 (qualité des observations) sont les trois gates prioritaires, H18 EnOcean/Somfy progresse en parallèle. L'ordre historique du 14/11 reste archivé ci-dessous mais n'est plus le plan d'exécution. H01/H02 sont reçus sur leurs gates principales, avec reliquats dans les autres items. Aucune fusion Git n'atteste à elle seule une recette TrueNAS.
 
