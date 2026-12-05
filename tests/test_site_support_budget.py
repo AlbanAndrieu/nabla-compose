@@ -33,14 +33,16 @@ class BudgetTests(unittest.TestCase):
         from unittest.mock import patch
         policy = module.policy_check()
         names = [(g["guardrail_name"], g["litellm_params"]["mode"]) for g in policy["guardrails"]]
-        self.assertEqual(names, [("site-support-request", "pre_call"), ("site-support-response", "post_call")])
+        self.assertEqual(names, [("site-support-request", "pre_call")])
         for guard in policy["guardrails"]:
             params = guard["litellm_params"]
             self.assertEqual((params["guardrail"], params["judge_model"], params["on_failure"]), ("llm_as_a_judge", "gpt-4.1", "block"))
             self.assertEqual(sum(c["weight"] for c in params["criteria"]), 100)
         listed = {"guardrails": [{"guardrail_name": "site-support-request"}]}
         with patch.object(module.lib, "request", return_value=(200, listed)):
-            self.assertEqual(module.missing_guardrails("m", policy), [policy["guardrails"][1]])
+            self.assertEqual(module.missing_guardrails("m", policy), [])
+        with patch.object(module.lib, "request", return_value=(200, {"guardrails": []})):
+            self.assertEqual(module.missing_guardrails("m", policy), policy["guardrails"])
         with patch.object(module.lib, "request", return_value=(0, None)):
             self.assertIsNone(module.missing_guardrails("m", policy))
 
