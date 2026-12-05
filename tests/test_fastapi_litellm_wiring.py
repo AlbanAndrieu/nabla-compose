@@ -17,7 +17,7 @@ def test_scoped_lifetime_key_policy():
     assert p["budget"]["requested_eur_max"] == 10
     assert p["budget"]["litellm_usd_lifetime_cap"] == 8
     assert p["budget"]["budget_duration"] is None
-    assert module.payload(p, "truenas")["models"] == ["fastapi-qwen"]
+    assert module.payload(p, "truenas")["models"] == ["fastapi-qwen", "gpt-4.1-mini", "bonsai", "legal", "legal-local"]
     assert module.payload(p, "workstation")["models"] == ["qwen"]
     for target in ("truenas", "workstation"):
         data = module.payload(p, target)
@@ -69,3 +69,36 @@ def test_litellm_secret_item_is_consolidated_and_runtime_is_authoritative():
     assert "      - .env\n" not in compose
     assert "LITELLM_MASTER_KEY: ${LITELLM_MASTER_KEY}" not in compose
     assert "LITELLM_SALT_KEY: ${LITELLM_SALT_KEY}" not in compose
+
+
+def test_widen_never_narrows_and_needs_the_truenas_target():
+    import io
+    import subprocess
+    from contextlib import redirect_stdout
+    from unittest import mock
+    p = module.load_policy()
+    seen = {}
+
+    def run(cmd, input, **_):
+        seen["spec"] = input.splitlines()[0]
+        return subprocess.CompletedProcess(cmd, 0, stdout="mismatch\n")
+
+    out = io.StringIO()
+    with mock.patch.object(module.subprocess, "run", run), redirect_stdout(out):
+        assert module.widen(p) == 2
+    assert "status=mismatch" in out.getvalue() and "fastapi-sample-staging" in seen["spec"]
+    with mock.patch.object(module.subprocess, "run", lambda cmd, **_: subprocess.CompletedProcess(cmd, 0, stdout="widened\n")):
+        with redirect_stdout(io.StringIO()):
+            assert module.widen(p) == 0
+    namespace = {"SPEC": json.dumps({"alias": "a", "models": ["x", "y"]})}
+    calls = []
+
+    def api_open(request, timeout):
+        calls.append((request.full_url.removeprefix("http://127.0.0.1:4000"), request.data))
+        listed = {"keys": [{"key_alias": "a", "token": "hash", "models": ["x"]}]}
+        return io.StringIO(json.dumps(listed if request.data is None else {}))
+
+    with mock.patch("urllib.request.urlopen", api_open), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "m"}), redirect_stdout(out := io.StringIO()):
+        exec(module.WIDEN, namespace)
+    assert out.getvalue().strip() == "widened"
+    assert json.loads(calls[-1][1]) == {"key": "hash", "models": ["x", "y"]}
