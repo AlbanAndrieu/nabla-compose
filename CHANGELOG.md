@@ -1,3 +1,10 @@
+# [0.146.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.145.0...0.146.0) (2026-12-05)
+
+
+### Features
+
+* **catalog:** FreshRSS 24/7 for the RSS chain + roadmap pass-1 acceptance ([#507](https://github.com/AlbanAndrieu/nabla-compose/issues/507)) ([8557f48](https://github.com/AlbanAndrieu/nabla-compose/commit/8557f48ba55120348149621e1e831444ec5c6289)), closes [#503](https://github.com/AlbanAndrieu/nabla-compose/issues/503)
+
 # [0.145.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.144.1...0.145.0) (2026-12-05)
 
 
