@@ -4,7 +4,7 @@
 The OpenWebUI v0.11 account site-support@albandrieu.com sends
 X-OpenWebUI-User-Email; LiteLLM config maps it to customer/end_user.
 Apply only creates a missing customer, never overwrites an existing budget,
-then registers the policy's missing guardrails (GPT-4.1 judges that the
+then registers the policy's missing guardrails (a GPT-4.1 judge that the
 Open WebUI site-support model requests per call; never default-on, never
 overwritten).
 """
