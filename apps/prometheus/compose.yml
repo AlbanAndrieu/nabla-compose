@@ -115,7 +115,10 @@ services:
       - /sys:/host/sys:ro
       - /:/rootfs:ro
       - /:/host:ro,rslave
+      # Host smartctl JSON is parsed into textfile metrics by an approved cron.
+      - /mnt/cpool/prometheus/textfile:/var/lib/node_exporter/textfile:ro
     command:
+      - "--collector.textfile.directory=/var/lib/node_exporter/textfile"
       - "--path.rootfs=/host"
       - "--path.procfs=/host/proc"
       - "--path.sysfs=/host/sys"
