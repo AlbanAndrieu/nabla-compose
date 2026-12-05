@@ -90,7 +90,12 @@ class RegisterAppKeysTests(unittest.TestCase):
         code, output, request = self.run_main([(200, {"info": {"models": ["qwen"]}}), (200, {})], "--apply")
         self.assertEqual(code, 0)
         self.assertEqual(request.call_args_list[1].args[2], {"key": key_id, "models": ["qwen", "bonsai"]})
-        code, output, request = self.run_main([(200, {"info": {"models": ["qwen", "other"]}})], "--apply")
+        # An undeclared live model (a retired route, 05/12 qwen-cpu) never blocks the widening and is kept.
+        code, output, request = self.run_main([(200, {"info": {"models": ["other"]}}), (200, {})], "--apply")
+        self.assertEqual(code, 0)
+        self.assertIn("homarr_assistant_model_scope_extra=other", output)
+        self.assertEqual(request.call_args_list[1].args[2], {"key": key_id, "models": ["qwen", "bonsai", "other"]})
+        code, output, request = self.run_main([(200, {"info": {"models": ["qwen", "bonsai", "other"]}})], "--apply")
         self.assertEqual(code, 2)
         self.assertIn("homarr_assistant_model_scope=mismatch", output)
         self.assertEqual(request.call_count, 1)
