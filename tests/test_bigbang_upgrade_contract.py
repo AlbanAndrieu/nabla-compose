@@ -51,6 +51,12 @@ class BigBangUpgradeContractTest(unittest.TestCase):
                 self.assertRegex(source(f"apps/{app}/compose.yml"),
                                  rf"(?m)^\s*image:\s*{re.escape(target)}(?:\s|$)")
 
+    def test_netbox_web_and_worker_match_upstream_docker_release(self):
+        netbox = source("apps/netbox/compose.yml")
+        approved = "docker.io/netboxcommunity/netbox:v4.7.6-5.1.2"
+        self.assertEqual(netbox.count("image: ${NETBOX_IMAGE:-" + approved + "}"), 2)
+        self.assertNotIn("docker.io/netboxcommunity/netbox:v4.7-5.1.1", netbox)
+
     def test_sentry_release_is_coupled_and_matches_upstream_clickhouse(self):
         sentry = source("apps/sentry/compose.yml")
         self.assertIn("image: ghcr.io/getsentry/sentry:26.11.0", sentry)

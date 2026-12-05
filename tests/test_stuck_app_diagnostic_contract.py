@@ -234,7 +234,7 @@ def test_sentry_system_secret_reconcile_is_bounded() -> None:
     assert "RELAY_ID" in script
     assert "RELAY_PUBLIC_KEY" in script
     assert "RELAY_SECRET_KEY" in script
-    assert "ghcr.io/getsentry/relay:26.8.0" in script
+    assert "ghcr.io/getsentry/relay:26.11.0" in script
     assert "credentials generate --stdout" in script
     assert "--network none" in script
     assert "openssl rand -hex 32" in script

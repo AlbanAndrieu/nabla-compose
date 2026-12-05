@@ -9,7 +9,7 @@
 | Domaine | Ancien → préparé | Risque spécifique |
 | --- | --- | --- |
 | Observabilité | Gatus 5.36.0→5.38.0 ; Prometheus 3.13.2→3.16.0 ; Loki 3.7.6→3.7.11 | Ne pas perdre config Gatus/Pi-hole, règles PromQL, TSDB/WAL, ingestion Loki/CrowdSec ; CI promtool doit utiliser exactement la version cible |
-| DNS | Pi-hole 2026.07.2→2026.11.0 | Préserver DNS LAN et config, valider Freebox/routeur et *.int avant reprise des sondes |
+| Inventaire | NetBox Docker v4.7-5.1.1→**v4.7.6-5.1.2**, UI et worker ensemble | [NetBox Docker 5.1.2](https://github.com/netbox-community/netbox-docker/releases/tag/5.1.2) et [NetBox 4.7.6](https://github.com/netbox-community/netbox/releases/tag/v4.7.6) ; vérifier image OCI, migrations DB et restore, ne pas réinitialiser inventaire |\n| DNS | Pi-hole 2026.07.2→2026.11.0 | Préserver DNS LAN et config, valider Freebox/routeur et *.int avant reprise des sondes |
 | EDR | Wazuh manager+indexer+dashboard 4.14.7→4.14.11 | Versions identiques ; sauvegarder indexer, certs, users/keystore, tester TLS et agent enrollment |
 | Stockage/SMART | Scrutiny web+collector 0.9.3→0.10.0 | Historique SMART, WWN/UUID, influx ; ne pas effacer de données en cas d'erreur de migration |
 | Core | Redis 8.8.0→8.12.1 | Persistence ACL et compatibilité clients, snapshot/backup RDB/AOF ; ne pas réutiliser l'identité Redis pour des workloads non autorisés |
