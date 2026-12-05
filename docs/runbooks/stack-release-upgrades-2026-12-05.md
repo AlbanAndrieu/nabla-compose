@@ -41,3 +41,5 @@ mise run agent-pre-push
 ```
 
 Le rendu Compose est une validation syntaxique et de références ; certains fichiers `env_file` TrueNAS n'existent que sur le NAS et nécessitent une recette dédiée. **Ne pas remplacer** des variables manquantes par des secrets artificiels ni désactiver les exigences TLS. Les revalidations CI sur les PR **Draft** peuvent être `skipped`; ne pas les déclarer vertes.
+
+**Réception non exécutée au 5 décembre 2026 : `NOT_RUN`.** Les tests complets sur la Workstation, la résolution des digests dans les registres, la disponibilité des fichiers/secrets TrueNAS, les validations Compose avec l'environnement de production, le déploiement, les smokes et les exercices de rollback sont **NOT_RUN**. Un tag de release et des contrats Git ne valent pas une validation runtime.
