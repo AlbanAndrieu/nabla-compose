@@ -17,7 +17,7 @@ quand ce dépôt change. Source Git pour les tailles : `master` du 05/12.
 | `.agents/skills/nabla-roadmap-loop/SKILL.md` | 10 511 | 3 175 | GPT-4.1, Codex, Claude selon job roadmap |
 | `.agents/skills/local-first-quality/SKILL.md` | 6 088 | inchangé | familles, CI sur demande |
 | `docs/agent-execution-playbook.md` | 6 109 | inchangé | familles, en référence conditionnelle |
-| `docs/agent-pass-job.message.md` | absent | 2 175 | gabarit pour le scheduler OpenClaw (proposé) |
+| `docs/agent-pass-job.message.md` | absent | 2 316 | gabarit pour le scheduler OpenClaw (proposé) |
 | `policies/cron/roadmap-pass.message.md` (nabla-openclaw #55) | 5 043 | hors dépôt | job gpt-5.3-codex, puis Claude et gpt-4.1 en fallback |
 | `workspaces/coder/skills/nabla-roadmap-pass/SKILL.md` (nabla-openclaw #55) | 17 858 | hors dépôt | trois familles, skill externe au clone |
 | `pr-body.md` (template interne skill OpenClaw) | variable | hors dépôt | tous, généré par la session |
