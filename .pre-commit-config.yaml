@@ -181,6 +181,15 @@ repos:
         files: >-
           ^([.]pre-commit-config[.]yaml|[.]gitleaks[.]toml|[.]mega-linter[.]yml|[.]ruff[.]toml|mise[.]toml|mise[.]lock|justfile|Makefile|tests/test_dev_tooling_contract[.]py)$
 
+      - id: bigbang-upgrade-contract
+        name: "🚀 homelab · Validate operator-approved mass upgrade invariants"
+        language: python
+        entry: python -m pytest -q tests/test_bigbang_upgrade_contract.py tests/test_bigbang_tooling_stage_contract.py
+        additional_dependencies: ["pytest==9.1.1"]
+        pass_filenames: false
+        files: >-
+          ^(apps/(?:pihole|wazuh|scrutiny|redis|uptimekuma|homarr|dozzle|openwebui|sentry|sentry-clickhouse|litellm|n8n|langfuse|homeassistant)/.*|scripts/(?:truenas/reconcile-sentry-system-secret[.]sh|maintenance/stage-bigbang-tooling[.]py)|docs/(?:roadmap(?:-portfolio)?[.]md|runbooks/big-bang-upgrades-2026-12-05[.]md)|tests/test_bigbang_.*[.]py|[.]pre-commit-config[.]yaml)$
+
       - id: stack-release-upgrade-contract
         name: "🐳 stack · Validate reviewed image versions and safety guards"
         language: system
