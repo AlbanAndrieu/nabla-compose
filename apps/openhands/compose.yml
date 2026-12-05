@@ -23,6 +23,9 @@ services:
       presentationRole: service
       criticality: medium
       description: Self-hosted coding-agent environment with Docker-backed sandboxes.
+      # Audit 2026-12-05: declared active but stopped; RW docker socket, keep out
+      # of init/reboot expectations. Rollback: app.start openhands.
+      status: disabled
       runtime:
         provider: truenas-app
         appId: openhands

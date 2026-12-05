@@ -21,6 +21,9 @@ services:
       presentationRole: service
       criticality: low
       description: Self-hosted diagrams.net editor.
+      # Audit 2026-12-05: declared active but stopped; keep out of init/reboot
+      # expectations. Rollback: app.start drawio.
+      status: disabled
       runtime:
         provider: truenas-app
         appId: drawio
