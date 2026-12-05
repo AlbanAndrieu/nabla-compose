@@ -1,3 +1,10 @@
+# [0.148.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.147.2...0.148.0) (2026-12-05)
+
+
+### Features
+
+* **keycloak:** realm nabla as code on Talos + Entra broker app ([#509](https://github.com/AlbanAndrieu/nabla-compose/issues/509)) ([bb862c6](https://github.com/AlbanAndrieu/nabla-compose/commit/bb862c6b8e664bb4310785716a49fceb3ce64b74))
+
 ## [0.147.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.147.1...0.147.2) (2026-12-05)
 
 
