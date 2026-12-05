@@ -80,3 +80,28 @@ or delete. Its workload pilot remains disabled.
 Bootstrap procedure, exact CLI and release gates:
 [Entra Nabla runbook](../../docs/runbooks/entra-tenant-and-test-user.md).
 The GitHub static tests do **not** authenticate or create cloud objects.
+
+## Keycloak broker app (CODED 05/12, NOT_APPLIED)
+
+[keycloak-broker.tofu](keycloak-broker.tofu) declares `nabla-iam-keycloak-broker`,
+the upstream OIDC IdP of the Keycloak realm `nabla` (fastapi-sample ADR 0001):
+single-tenant, one `Web` redirect URI
+`https://keycloak.albandrieu.com/realms/nabla/broker/entra/endpoint`, an
+enterprise service principal, and **no Graph API permission** (sign-in only:
+`openid profile email` by dynamic consent). Opt-in with
+`enable_keycloak_broker` (default `false`; `true` in the CI workflow).
+`check-plan.py` only lets it be created with exactly that name, audience and
+redirect URI.
+
+The client secret is deliberately **not** an OpenTofu resource, so it never
+reaches the HCP state. After the CI apply, the operator mints it with their own
+`az` session and stores it straight in Vaultwarden (`nabla/prod/keycloak-entra-broker`):
+
+```bash
+bw-session run python3 scripts/entra/mint-keycloak-broker-secret.py           # check
+bw-session run python3 scripts/entra/mint-keycloak-broker-secret.py --apply   # mint + store
+```
+
+The secret expires after one year: rotate with `--apply --rotate`. The realm
+side (IdP `entra` in `kubernetes/keycloak/config-cli/realms/nabla.yaml`, secret
+injected into the config-cli Job) follows once the app and secret exist.

@@ -1,0 +1,134 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: keycloak-config-cli
+  namespace: keycloak
+  annotations:
+    # config-cli substitutes $(env:NAME) only: the IdP client secrets must be
+    # env variables (optional Secret keys). The admin password stays a file.
+    checkov.io/skip1: CKV_K8S_35=IdP secrets feed keycloak-config-cli env substitution
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 600
+  ttlSecondsAfterFinished: 86400
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: keycloak-config-cli
+    spec:
+      restartPolicy: Never
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        # High UID/GID: no overlap with host accounts (the image's own user is 1000).
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: keycloak-config-cli
+          # keycloak-config-cli 6.5.1 built for Keycloak 26.5.5; the Admin REST API
+          # is stable within 26.x (server 26.8.2). Same pin as the TrueNAS script.
+          image: docker.io/adorsys/keycloak-config-cli:6.5.1-26.5.5@sha256:0955d98c8a341898b7aa177477edf8a1e90569ae50bbe7598141c1270b773274
+          env:
+            - name: KEYCLOAK_URL
+              value: http://keycloak:8080
+            - name: KEYCLOAK_USER
+              value: admin
+            # The admin password is a file, not an env variable: Spring Boot's
+            # configtree maps /run/secrets/keycloak/keycloak.password to keycloak.password.
+            - name: SPRING_CONFIG_IMPORT
+              value: configtree:/run/secrets/keycloak/
+            - name: KEYCLOAK_AVAILABILITYCHECK_ENABLED
+              value: "true"
+            - name: KEYCLOAK_AVAILABILITYCHECK_TIMEOUT
+              value: 120s
+            - name: IMPORT_FILES_LOCATIONS
+              value: /config/*.yaml
+            - name: IMPORT_VARSUBSTITUTION_ENABLED
+              value: "true"
+            # IdP credentials (Secret keycloak-idp, optional): absent keys keep the IdP disabled.
+            - name: KEYCLOAK_OWNER_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_OWNER_EMAIL
+                  optional: true
+            - name: KEYCLOAK_ENTRA_ENABLED
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_ENTRA_ENABLED
+                  optional: true
+            - name: KEYCLOAK_ENTRA_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_ENTRA_TENANT_ID
+                  optional: true
+            - name: KEYCLOAK_ENTRA_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_ENTRA_CLIENT_ID
+                  optional: true
+            - name: KEYCLOAK_ENTRA_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_ENTRA_CLIENT_SECRET
+                  optional: true
+            - name: KEYCLOAK_GITHUB_ENABLED
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_GITHUB_ENABLED
+                  optional: true
+            - name: KEYCLOAK_GITHUB_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_GITHUB_CLIENT_ID
+                  optional: true
+            - name: KEYCLOAK_GITHUB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_GITHUB_CLIENT_SECRET
+                  optional: true
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: "1"
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: realms
+              mountPath: /config
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+            - name: admin-password
+              mountPath: /run/secrets/keycloak
+              readOnly: true
+      volumes:
+        - name: admin-password
+          secret:
+            secretName: keycloak-runtime
+            defaultMode: 288 # 0440
+            items:
+              - key: KC_BOOTSTRAP_ADMIN_PASSWORD
+                path: keycloak.password
+        - name: realms
+          configMap:
+            name: keycloak-realms
+        - name: tmp
+          emptyDir:
+            sizeLimit: 64Mi

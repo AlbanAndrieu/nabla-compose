@@ -69,5 +69,33 @@ class PlanPolicyTests(unittest.TestCase):
         ]})[1])
 
 
+class KeycloakBrokerPolicyTests(unittest.TestCase):
+    APP = 'azuread_application_registration.keycloak_broker["0"]'
+    URIS = 'azuread_application_redirect_uris.keycloak_broker["0"]'
+    SP = 'azuread_service_principal.keycloak_broker["0"]'
+    ENDPOINT = "https://keycloak.albandrieu.com/realms/nabla/broker/entra/endpoint"
+
+    def test_allows_the_single_tenant_broker(self):
+        self.assertEqual(POLICY.evaluate({"resource_changes": [
+            change(self.APP, ["create"], {"display_name": "nabla-iam-keycloak-broker",
+                                          "sign_in_audience": "AzureADMyOrg"}),
+            change(self.URIS, ["create"], {"type": "Web", "redirect_uris": [self.ENDPOINT]}),
+            change(self.SP, ["create"]),
+        ]}), (3, []))
+
+    def test_blocks_multi_tenant_or_renamed_broker(self):
+        for after in ({"display_name": "nabla-iam-keycloak-broker", "sign_in_audience": "AzureADMultipleOrgs"},
+                      {"display_name": "other", "sign_in_audience": "AzureADMyOrg"}):
+            with self.subTest(after=after):
+                self.assertTrue(POLICY.evaluate({"resource_changes": [
+                    change(self.APP, ["create"], after)]})[1])
+
+    def test_blocks_any_extra_or_foreign_redirect_uri(self):
+        for uris in ([self.ENDPOINT, "https://evil.example/cb"], ["http://keycloak.albandrieu.com/x"]):
+            with self.subTest(uris=uris):
+                self.assertTrue(POLICY.evaluate({"resource_changes": [
+                    change(self.URIS, ["create"], {"type": "Web", "redirect_uris": uris})]})[1])
+
+
 if __name__ == "__main__":
     unittest.main()

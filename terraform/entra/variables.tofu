@@ -80,3 +80,19 @@ variable "enable_workload_pilot" {
   type        = bool
   default     = false
 }
+
+variable "enable_keycloak_broker" {
+  description = "Opt-in to the Entra app registration used by Keycloak realm nabla as an upstream OIDC IdP."
+  type        = bool
+  default     = false
+}
+
+variable "keycloak_broker_redirect_uri" {
+  description = "Keycloak broker endpoint for the `entra` IdP alias of realm nabla."
+  type        = string
+  default     = "https://keycloak.albandrieu.com/realms/nabla/broker/entra/endpoint"
+  validation {
+    condition     = can(regex("^https://[a-z0-9.-]+/realms/[a-z0-9-]+/broker/[a-z0-9-]+/endpoint$", var.keycloak_broker_redirect_uri))
+    error_message = "Use the HTTPS Keycloak broker endpoint .../realms/<realm>/broker/<alias>/endpoint."
+  }
+}

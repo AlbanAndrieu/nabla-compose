@@ -236,8 +236,8 @@ model_list:
       api_base: https://api.anthropic.com
       api_key: os.environ/ANTHROPIC_API_KEY
       request_timeout: 180
-      # Owner cap (05/12): past 10 USD in 7 days the router skips Claude and falls back to gpt-4.1.
-      max_budget: 10
+      # Owner cap (05/12, raised from 10): past 50 USD in 7 days the router skips Claude and falls back to gpt-4.1.
+      max_budget: 50
       budget_duration: 7d
     model_info:
       mode: chat

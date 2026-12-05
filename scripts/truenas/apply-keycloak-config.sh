@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Import the declarative Keycloak realm configuration (apps/keycloak/config/realms)
+# Import the declarative Keycloak realm configuration (kubernetes/keycloak/config-cli/realms, shared with the Talos Job)
 # with keycloak-config-cli. --check (default) is read-only: it validates the
 # files, the admin secret contract and Keycloak reachability, and changes
 # nothing. --apply needs NABLA_RUNTIME_CHANGE_APPROVED=yes and runs the pinned
@@ -15,7 +15,7 @@ source "${SCRIPT_DIR}/../lib/secrets.sh"
 
 MODE="${1:---check}"
 ROOT="$(cd -- "${SCRIPT_DIR}/../.." && pwd)"
-CONFIG_DIR="${ROOT}/apps/keycloak/config/realms"
+CONFIG_DIR="${ROOT}/kubernetes/keycloak/config-cli/realms"
 SECRETS_FILE="${KEYCLOAK_SECRETS_FILE:-/mnt/cpool/secrets/runtime/keycloak/.env.secrets}"
 KEYCLOAK_LAN_URL="${KEYCLOAK_LAN_URL:-http://172.17.0.24:30238}"
 KEYCLOAK_NETWORK_URL="${KEYCLOAK_NETWORK_URL:-http://keycloak:8080}"

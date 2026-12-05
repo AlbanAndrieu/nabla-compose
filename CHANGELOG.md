@@ -1,3 +1,17 @@
+# [0.148.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.147.2...0.148.0) (2026-12-05)
+
+
+### Features
+
+* **keycloak:** realm nabla as code on Talos + Entra broker app ([#509](https://github.com/AlbanAndrieu/nabla-compose/issues/509)) ([bb862c6](https://github.com/AlbanAndrieu/nabla-compose/commit/bb862c6b8e664bb4310785716a49fceb3ce64b74))
+
+## [0.147.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.147.1...0.147.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **litellm:** plafond hebdo de claude-sonnet-5-5 porté à 50 USD ([#511](https://github.com/AlbanAndrieu/nabla-compose/issues/511)) ([0ce3fc8](https://github.com/AlbanAndrieu/nabla-compose/commit/0ce3fc88323abdd81dd97843667b2d25caa72104))
+
 ## [0.147.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.147.0...0.147.1) (2026-12-05)
 
 

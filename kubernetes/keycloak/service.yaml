@@ -6,6 +6,10 @@ metadata:
   name: keycloak
 spec:
   type: NodePort
+  # Keep the LAN client IP: with the default Cluster policy Cilium SNATs NodePort
+  # traffic to the node router IP (10.244.x), which keycloak-ingress (172.17.0.0/24)
+  # then drops (seen 05/12). Single-node cluster, so Local loses nothing.
+  externalTrafficPolicy: Local
   selector:
     app.kubernetes.io/name: keycloak
   ports:
