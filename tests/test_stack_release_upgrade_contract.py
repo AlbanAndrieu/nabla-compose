@@ -55,10 +55,11 @@ class StackUpgradeContractTest(unittest.TestCase):
     def test_runbook_requires_per_wave_live_acceptance(self):
         runbook = (ROOT / "docs/runbooks/stack-release-upgrades-2026-12-05.md").read_text(encoding="utf-8")
         for marker in ("Traefik", "CrowdSec", "Dependency-Track", "Grafana",
-                       "rollback", "NOT_RUN", "minimumReleaseAge", "1.56.1"):
+                       "rollback", "NOT_RUN", "minimumReleaseAge", "1.56.1", "1.57.0"):
             with self.subTest(marker=marker):
                 self.assertIn(marker, runbook)
         self.assertIn("Les quatre versions", runbook)
+        self.assertIn("fastapi-sample-upgrade-1.57.0.md", runbook)
 
 
 if __name__ == "__main__":
