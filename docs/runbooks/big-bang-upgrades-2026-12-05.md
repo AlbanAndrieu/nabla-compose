@@ -2,6 +2,8 @@
 
 **Décision expresse** : le propriétaire autorise une mise à niveau **massive et rapide** du homelab, y compris une interruption des services. Il ne demande pas un blue/green systématique ni un accord renouvelé pour chaque App. Cette autorisation **ne permet pas** de supprimer des données, d'affaiblir l'authentification, de publier de nouveaux ports ni de supprimer une sauvegarde/les secrets. Le périmètre est celui des images et outils versionnés ci-dessous. **Langfuse et Home Assistant/HAOS sont exclus des mutations de ce lot.** La réception H17 → H05 → H13 → H10 → H04 → H19 → H18 reste inchangée.
 
+**Audit de compatibilité et de mutualisation :** [Convergence Big Bang — risques et intégrations](big-bang-convergence-2026-12-05.md). **Deux blocages sources à examiner avant une migration :** n8n déclare des identifiants PostgreSQL mais pas `DB_TYPE=postgresdb` ni `/home/node/.n8n` persistant ; son Traefik déclare le backend HTTPS alors que l'origin du Compose est HTTP. Sentry exige ses propres gates AVX2/ClickHouse. La mise à jour Redis partagé exige de vérifier l'effet sur **Langfuse exclu**. Ne pas appliquer ces services sans constater le runtime réel.
+
 **État source : CODED** ; Workstation, validation des digests OCI sur la plateforme, installation TrueNAS, tests de restauration et réception runtime **NOT_RUN** depuis l'API GitHub. Les anciennes déclarations d'état et logs ne représentent pas la version effectivement en exécution.
 
 ## Périmètre du lot Git — revue 5 décembre 2026
