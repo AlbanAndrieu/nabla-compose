@@ -1,3 +1,10 @@
+# [0.145.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.144.1...0.145.0) (2026-12-05)
+
+
+### Features
+
+* **litellm:** provision the unpaid AISEC-02/03 evaluation keys ([#506](https://github.com/AlbanAndrieu/nabla-compose/issues/506)) ([ea55cce](https://github.com/AlbanAndrieu/nabla-compose/commit/ea55cce7837c221084ecc7077b18c75ab05746f5)), closes [fastapi-sample#492](https://github.com/fastapi-sample/issues/492)
+
 ## [0.144.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.144.0...0.144.1) (2026-12-05)
 
 
