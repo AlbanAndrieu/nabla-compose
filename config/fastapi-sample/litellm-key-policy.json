@@ -16,9 +16,7 @@
   "keys": {
     "workstation": {
       "key_alias": "fastapi-sample-upstream",
-      "models": [
-        "qwen"
-      ],
+      "models": ["qwen"],
       "endpoint": "http://127.0.0.1:4000",
       "master_env": "LITELLM_MASTER_KEY",
       "consume_env": "LITELLM_FASTAPI_WORKSTATION_API_KEY"
@@ -26,11 +24,16 @@
     "truenas": {
       "key_alias": "fastapi-sample-staging",
       "models": [
-        "fastapi-qwen"
+        "fastapi-qwen",
+        "gpt-4.1-mini",
+        "bonsai",
+        "legal",
+        "legal-local"
       ],
       "endpoint": "http://127.0.0.1:14000",
       "master_env": "LITELLM_TRUENAS_MASTER_KEY",
-      "consume_env": "LITELLM_API_KEY"
+      "consume_env": "LITELLM_API_KEY",
+      "model_routing": "Owner decision 05/12: /run skills rss-triage and profile-research and the RSS relevance use gpt-4.1-mini (bonsai is its fallback); bababou-lawyer uses legal (gpt-4.1, fallback legal-local qwen3.5:4b); everything else stays on fastapi-qwen. No uncensored model: /run is public."
     }
   }
 }

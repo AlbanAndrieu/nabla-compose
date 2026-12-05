@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "status": "owner-approved-05-12",
+  "purpose": "Workstation IDE (OpenCode) on the TrueNAS LiteLLM coder group: coder (Claude Sonnet 5.5), coder-small (gpt-4.1-mini)",
+  "teamAlias": "workstation-ide",
+  "vaultItem": "nabla/workstation/opencode",
+  "keys": [
+    {
+      "env": "LITELLM_OPENCODE_API_KEY",
+      "paid": true,
+      "proposal": {
+        "key_alias": "opencode-nabla",
+        "models": ["coder", "coder-small", "gpt-4.1", "bonsai"],
+        "rpm_limit": 60,
+        "tpm_limit": 400000,
+        "max_parallel_requests": 4,
+        "max_budget": 20,
+        "budget_duration": "7d",
+        "metadata": {
+          "purpose": "workstation-ide-opencode"
+        }
+      }
+    }
+  ]
+}

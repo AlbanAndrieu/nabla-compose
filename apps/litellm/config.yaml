@@ -78,6 +78,22 @@ model_list:
       input_cost_per_token: 0
       output_cost_per_token: 0
 
+  # Owner-only pentest group (owner decision 05/12): fastapi-sample /private/ops/ai/pentest, through
+  # its own security-eval key only. Same model as qwen-abliterated (tool contract PASS 04/12);
+  # no fallback: bonsai-uncensored has no tool calling and a censored model would distort results.
+  - model_name: uncensored
+    litellm_params:
+      model: ollama_chat/huihui_ai/qwen3.5-abliterated:4b
+      api_base: http://172.17.0.57:11434
+      num_ctx: 6144
+      keep_alive: 0
+      think: false
+    model_info:
+      mode: chat
+      supports_function_calling: true
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+
   # Primary embedding route: proxy the request to the GPU workstation LiteLLM.
   # The upstream workstation must expose the model alias "embedding".
   - model_name: embedding
@@ -210,6 +226,67 @@ model_list:
       mode: chat
       supports_function_calling: true
       access_groups: [chat]
+
+  # Legal documents (owner decision 05/12): gpt-4.1 answered 6/6 cited BGB/ECHR/Hague
+  # questions in the fastapi-sample use-case suite; qwen3.5:4b, 6/6 locally, is its only
+  # fallback (bonsai missed the false-premise cases). A separate group, so the fallback does
+  # not change other gpt-4.1 callers. Used by the Open WebUI "Documents juridiques" model.
+  - model_name: legal
+    litellm_params:
+      model: openai/gpt-4.1
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 180
+    model_info:
+      mode: chat
+      access_groups: [chat]
+
+  # 8k holds the statutes (~4.5k tokens) and the answer: 3.2 GB, 61 tok/s on the 6 GB GPU.
+  # It only runs when gpt-4.1 fails; keep_alive 0 hands the GPU back to bonsai right after.
+  - model_name: legal-local
+    litellm_params:
+      model: ollama_chat/qwen3.5:4b
+      api_base: http://172.17.0.57:11434 # using RTX 2060
+      num_ctx: 8192
+      think: false
+      keep_alive: 0
+    model_info:
+      mode: chat
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      access_groups: [chat]
+
+  # One group for every IDE and coding agent (owner decision 05/12): OpenCode, the OpenClaw
+  # devbox, code-server on TrueNAS, Warp. Each tool gets its own key on [coder, coder-small] plus
+  # the fallbacks. Claude Sonnet 5.5 caught 2/3 seeded mutants with no failing test
+  # (fastapi-sample use-case suite); its own 30 USD/7 days cap is separate from the 50 of the
+  # claude-sonnet-5-5 group, past which the router skips to gpt-4.1.
+  - model_name: coder
+    litellm_params:
+      model: anthropic/claude-sonnet-5-5
+      api_base: https://api.anthropic.com
+      api_key: os.environ/ANTHROPIC_API_KEY
+      request_timeout: 180
+      max_budget: 30
+      budget_duration: 7d
+    model_info:
+      mode: chat
+      input_cost_per_token: 2.0e-06
+      output_cost_per_token: 1.0e-05
+      supports_function_calling: true
+      access_groups: [code]
+
+  # Small/fast model of the IDEs (titles, summaries, quick edits): 0.85 s p50 in the scope suite.
+  - model_name: coder-small
+    litellm_params:
+      model: openai/gpt-4.1-mini
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 180
+    model_info:
+      mode: chat
+      supports_function_calling: true
+      access_groups: [code]
 
   # Coding models for the OpenClaw devbox (owner, 04/12/2026), without the Workstation:
   # gpt-5.3-codex on NABLA_FREE, then NABLA_PLUS, then Claude, then the gpt-4.1 relay
@@ -387,6 +464,7 @@ litellm_settings:
     - { "bonsai-think": [] }
     - { "bonsai-uncensored": [] }
     - { "qwen-abliterated": [] }
+    - { "uncensored": [] }
     - { "rr-json": [] }
     - { "embedding": [] }
     - { "embedding-local": [] }
@@ -396,12 +474,18 @@ litellm_settings:
     # chat profile: Azure gpt-4.1, Azure gpt-4.1-mini, then the local bonsai.
     - { "gpt-4.1": ["gpt-4.1-mini", "bonsai"] }
     - { "gpt-4.1-mini": ["bonsai"] }
+    # Legal: local qwen3.5:4b only, never bonsai (missed the false-premise cases).
+    - { "legal": ["legal-local"] }
+    - { "legal-local": [] }
     # Keys calling these groups need the next ones in their scope (enforce_fallback_model_access).
     - {
         "gpt-5.3-codex": ["gpt-5.3-codex-plus", "claude-sonnet-5-5", "gpt-4.1"],
       }
     - { "gpt-5.3-codex-plus": ["claude-sonnet-5-5", "gpt-4.1"] }
     - { "claude-sonnet-5-5": ["gpt-4.1"] }
+    # IDE group: Claude, then gpt-4.1, then the small model; keys need all three (and bonsai).
+    - { "coder": ["gpt-4.1", "coder-small"] }
+    - { "coder-small": ["bonsai"] }
     # Explicitly no alternate paid/local model for this budget-scoped service.
     - { "fastapi-qwen": [] }
     # Strict paid-model order for Hermes (no local/random model substitution).

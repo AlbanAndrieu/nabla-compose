@@ -21,6 +21,8 @@
         "workstation-qwen",
         "gpt-4.1-mini",
         "gpt-4.1",
+        "legal",
+        "legal-local",
         "embedding"
       ],
       "maxBudgetUsd": 10,
