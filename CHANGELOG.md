@@ -1,3 +1,10 @@
+# [0.152.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.151.0...0.152.0) (2026-12-05)
+
+
+### Features
+
+* **litellm:** per-use-case routing — chatbot moderation, legal group, fastapi skills ([#520](https://github.com/AlbanAndrieu/nabla-compose/issues/520)) ([6b54319](https://github.com/AlbanAndrieu/nabla-compose/commit/6b543191b77b8a4589dc4db2d8306a84c92261b6))
+
 # [0.151.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.150.1...0.151.0) (2026-12-05)
 
 
