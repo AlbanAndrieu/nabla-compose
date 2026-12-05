@@ -11,7 +11,11 @@ import stat
 from pathlib import Path
 
 STATE = Path("/mnt/cpool/var/nabla/profiles/state.json")
+# Independent, host-side deny latch: never store it on cpool or under /run.
+# Its persistence across TrueNAS boot environments must be qualified before enrollment.
+ENROLLMENT = Path("/etc/nabla-operational-profile-enrolled")
 LOCK = Path("/run/nabla-operational-profile.lock")
+MAX_STATE_BYTES = 65536
 PHASES = {"TRANSITION", "ACTIVE", "FAILED_SAFE"}
 PROFILES = {
     "core", "devsecops", "private-ai", "smart-home-security",
@@ -19,30 +23,62 @@ PROFILES = {
 }
 
 
-def read_state(path: Path) -> dict:
-    """An absent state is legacy only during the pre-activation rollout.
+def private_regular(info: os.stat_result) -> bool:
+    return (
+        stat.S_ISREG(info.st_mode)
+        and info.st_uid == info.st_gid == 0
+        and stat.S_IMODE(info.st_mode) == 0o600
+        and info.st_nlink == 1
+    )
 
-    A present, invalid, inaccessible or symlink state must never be treated
-    as legacy. No writer/activation command is provided in this increment.
+
+def reject_duplicate_keys(pairs: list[tuple[str, object]]) -> dict:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate key in profile state")
+        result[key] = value
+    return result
+
+
+def read_state(path: Path, *, enrollment: Path | None = None) -> dict:
+    """A missing runtime state is LEGACY only while not enrolled.
+
+    Any object at the independent enrollment path is a deny latch, including
+    malformed files, directories and dangling symlinks. No enrollment writer
+    or activation command exists. Fixture paths never implicitly read the host.
     """
+    if enrollment is None and path == STATE:
+        enrollment = ENROLLMENT
+    enrolled = False
+    if enrollment is not None:
+        try:
+            enrollment.lstat()
+            enrolled = True
+        except FileNotFoundError:
+            pass  # no enrolment marker on disk -> host not enrolled (enrolled stays False)
     try:
         info = path.lstat()
     except FileNotFoundError:
+        if enrolled:
+            raise RuntimeError("enrolled host has no profile state; legacy mutation blocked")
         return {"schemaVersion": 1, "phase": "LEGACY", "profiles": []}
-    if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o077:
-        raise ValueError("profile state must be a root-owned private regular file")
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW)
-    with os.fdopen(fd, "r", encoding="utf-8") as handle:
+    if not private_regular(info) or info.st_size > MAX_STATE_BYTES:
+        raise ValueError("profile state must be a bounded root:root 0600 regular file")
+    # NONBLOCK prevents a swapped FIFO from hanging the guard before fstat.
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as handle:
         current = os.fstat(handle.fileno())
         if (
-            current.st_uid != 0
-            or current.st_mode & 0o077
-            or not stat.S_ISREG(current.st_mode)
-            or current.st_size > 65536
+            not private_regular(current)
+            or current.st_size > MAX_STATE_BYTES
+            or (current.st_dev, current.st_ino) != (info.st_dev, info.st_ino)
         ):
             raise ValueError("invalid private profile state file")
-        data = json.load(handle)
-    return validate_state(data)
+        raw = handle.read(MAX_STATE_BYTES + 1)
+        if len(raw) != current.st_size or len(raw) > MAX_STATE_BYTES:
+            raise ValueError("profile state changed or exceeded its size bound")
+    return validate_state(json.loads(raw, object_pairs_hook=reject_duplicate_keys))
 
 
 def validate_state(data: object) -> dict:
@@ -80,10 +116,10 @@ def legacy_mutation():
     Shared locks permit existing nested recovery helpers; this does not
     serialize legacy actors with one another or cover direct middleware calls.
     """
-    fd = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW, 0o600)
+    fd = os.open(LOCK, os.O_RDWR | os.O_CREAT | os.O_NOFOLLOW | os.O_NONBLOCK, 0o600)
     try:
         info = os.fstat(fd)
-        if not stat.S_ISREG(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o077:
+        if not private_regular(info):
             raise RuntimeError("invalid operational profile lock")
         fcntl.flock(fd, fcntl.LOCK_SH | fcntl.LOCK_NB)
         require_legacy()

@@ -215,6 +215,14 @@ def main() -> int:
     if args.check_live:
         audit_live(selected)
         return 0
+    if args.apply or args.enable:
+        from operational_profile_state import legacy_mutation
+        with legacy_mutation():
+            return reconcile_selected(args, selected)
+    return reconcile_selected(args, selected)  # manual disable remains available
+
+
+def reconcile_selected(args: argparse.Namespace, selected: list[dict]) -> int:
     if args.enable and os.environ.get("POSTGRES_BACKUP_CRON_APPROVED") != "YES":
         raise RuntimeError("explicit POSTGRES_BACKUP_CRON_APPROVED=YES required (after a manual run and a restore test)")
     if args.enable:
