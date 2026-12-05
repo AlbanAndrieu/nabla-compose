@@ -1,4 +1,5 @@
 """Contrats statiques du candidat Helm : ni rendu Helm ni appel au cluster."""
+
 import json
 from pathlib import Path
 import unittest
@@ -17,8 +18,9 @@ class OpenHandsTalosCandidate(unittest.TestCase):
     def test_revision_and_inactive_state(self):
         self.assertRegex(self.lock["commit"], r"^[0-9a-f]{40}$")
         self.assertEqual(self.lock["chart"], "helm/agent-canvas")
-        self.assertEqual(self.lock["image"], self.values["image"]["repository"] + ":" + self.values["image"]["tag"])
-        self.assertIsNone(self.lock["image_digest"])
+        self.assertEqual(self.lock["image"], self.values["image"]["repository"] + ":" + self.values["image"]["tag"].split("@")[0])
+        self.assertRegex(self.lock["image_digest"], r"^sha256:[0-9a-f]{64}$")
+        self.assertEqual(self.values["image"]["tag"].split("@")[1], self.lock["image_digest"])
         self.assertEqual(self.lock["activation"], "NOT_RUN")
 
     def test_private_single_user(self):
