@@ -54,7 +54,7 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
             self.assertNotIn("bonsai-uncensored", key["models"])
             self.assertNotIn("qwen-abliterated", key["models"])
         self.assertIn("ollama_chat/huihui_ai/qwen3.5-abliterated:4b", routes["qwen-abliterated"])
-        self.assertIn("num_ctx: 8192", routes["qwen-abliterated"])
+        self.assertIn("num_ctx: 6144", routes["qwen-abliterated"])
         self.assertIn('- { "qwen-abliterated": [] }', SOURCE)
         self.assertNotIn("qwen-abliterated", routes["auto"])
 
