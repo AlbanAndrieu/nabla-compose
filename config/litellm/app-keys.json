@@ -5,7 +5,7 @@
       "alias": "homarr-assistant",
       "runtimeFile": "/mnt/cpool/secrets/runtime/homarr/.env.secrets",
       "variable": "HOMARR_ASSISTANT_API_KEY",
-      "models": ["qwen"],
+      "models": ["qwen", "bonsai"],
       "maxBudgetUsd": 5,
       "budgetDuration": "30d"
     },
@@ -15,7 +15,9 @@
       "variable": "OPENAI_API_KEY",
       "models": [
         "qwen",
+        "bonsai",
         "qwen-think",
+        "bonsai-think",
         "workstation-qwen",
         "gpt-4.1-mini",
         "gpt-4.1",
@@ -28,7 +30,7 @@
       "alias": "langfuse",
       "runtimeFile": "/mnt/cpool/secrets/runtime/langfuse/.env.secrets",
       "variable": "LANGFUSE_AI_API_KEY",
-      "models": ["gpt-4.1-mini", "gpt-4.1", "qwen"],
+      "models": ["gpt-4.1-mini", "gpt-4.1", "qwen", "bonsai"],
       "maxBudgetUsd": 5,
       "budgetDuration": "30d"
     },
@@ -44,7 +46,7 @@
       "alias": "freshrss-dailydigest",
       "runtimeFile": "/mnt/cpool/secrets/runtime/freshrss/.env.secrets",
       "variable": "FRESHRSS_DAILYDIGEST_LITELLM_KEY",
-      "models": ["qwen", "gpt-4.1-mini"],
+      "models": ["qwen", "bonsai", "gpt-4.1-mini"],
       "maxBudgetUsd": 2,
       "budgetDuration": "30d"
     }
