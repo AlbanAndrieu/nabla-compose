@@ -117,6 +117,40 @@
       }
     },
     {
+      "env": "MODEL_EVAL_CODEX_KEY",
+      "paid": true,
+      "proposal": {
+        "key_alias": "model-eval-gpt-5.3-codex",
+        "models": ["gpt-5.3-codex"],
+        "rpm_limit": 30,
+        "tpm_limit": 30000,
+        "max_parallel_requests": 1,
+        "max_budget": 1,
+        "budget_duration": "7d",
+        "metadata": {
+          "disable_fallbacks": true,
+          "purpose": "synthetic-model-evaluation"
+        }
+      }
+    },
+    {
+      "env": "MODEL_EVAL_OPUS_KEY",
+      "paid": true,
+      "proposal": {
+        "key_alias": "model-eval-claude-opus-5-5",
+        "models": ["hermes-opus-5-5"],
+        "rpm_limit": 30,
+        "tpm_limit": 30000,
+        "max_parallel_requests": 1,
+        "max_budget": 1,
+        "budget_duration": "7d",
+        "metadata": {
+          "disable_fallbacks": true,
+          "purpose": "synthetic-model-evaluation"
+        }
+      }
+    },
+    {
       "env": "MODEL_EVAL_JUDGE_KEY",
       "paid": false,
       "proposal": {

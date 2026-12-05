@@ -25,7 +25,7 @@ def test_only_unpaid_keys_are_provisioned() -> None:
     }
     assert all("max_budget" not in proposal and len(proposal["models"]) == 1 for proposal in keys.values())
     paid = set(module.free_keys(POLICY, paid=True)) - set(keys)
-    assert paid == {"MODEL_EVAL_GPT41_MINI_KEY", "MODEL_EVAL_GPT41_KEY", "MODEL_EVAL_CLAUDE_KEY"}
+    assert paid == {"MODEL_EVAL_GPT41_MINI_KEY", "MODEL_EVAL_GPT41_KEY", "MODEL_EVAL_CLAUDE_KEY", "MODEL_EVAL_CODEX_KEY", "MODEL_EVAL_OPUS_KEY"}
     assert all(0 < module.free_keys(POLICY, paid=True)[env]["max_budget"] <= 1 for env in paid)
 
 
