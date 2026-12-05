@@ -869,7 +869,8 @@
         "containerService": "dockhand",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/dockhand/compose.yml"
+      "sourcePath": "apps/dockhand/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "ai",
@@ -970,7 +971,8 @@
         "containerService": "drawio",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/drawio/compose.yml"
+      "sourcePath": "apps/drawio/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -2353,7 +2355,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/openhands/compose.yml"
+      "sourcePath": "apps/openhands/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "ai",
@@ -3843,7 +3846,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:9551ed15b6a7dd85365474f3c7d59df1d6694d5a920d3aa91afe0591ea57baf0",
+  "operatorRevision": "sha256:fc3bd630b4629fe9cfcf2a31fd84eb75734574201c69a39ac68adcf2e68d1a8d",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -8396,7 +8399,8 @@
         "containerService": "dockhand",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/dockhand/compose.yml"
+      "sourcePath": "apps/dockhand/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "ai",
@@ -8501,7 +8505,8 @@
         "containerService": "drawio",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/drawio/compose.yml"
+      "sourcePath": "apps/drawio/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -9706,7 +9711,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/openhands/compose.yml"
+      "sourcePath": "apps/openhands/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "ai",
