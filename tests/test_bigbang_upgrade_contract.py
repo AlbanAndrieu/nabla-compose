@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+import xml.etree.ElementTree as ET
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -68,6 +69,12 @@ class BigBangUpgradeContractTest(unittest.TestCase):
         secret = source("scripts/truenas/reconcile-sentry-system-secret.sh")
         self.assertIn("ghcr.io/getsentry/relay:26.11.0", secret)
         self.assertIn("SENTRY_SYSTEM_SECRET_KEY", secret)
+
+    def test_sentry_clickhouse_migration_config_matches_upstream_merge_tree_scope(self):
+        config = ET.fromstring(source("apps/sentry-clickhouse/config.xml"))
+        self.assertEqual(config.findtext("./merge_tree/allow_nullable_key"), "1")
+        self.assertEqual(config.findtext("./merge_tree/enable_mixed_granularity_parts"), "1")
+        self.assertEqual(config.findtext("./merge_tree/max_suspicious_broken_parts"), "100")
 
     def test_langfuse_both_images_and_homeassistant_remain_unmodified(self):
         # This is intentionally a pinned baseline; it is not an approval to upgrade Langfuse.
