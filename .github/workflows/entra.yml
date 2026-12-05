@@ -141,6 +141,8 @@ jobs:
       # check-plan.py refuses these application and FIC resource addresses.
       TF_VAR_enable_ci_identity_bootstrap: "true"
       TF_VAR_enable_workload_pilot: "false"
+      # Keycloak realm nabla upstream IdP; check-plan.py pins its name and redirect URI.
+      TF_VAR_enable_keycloak_broker: "true"
       TF_VAR_ci_bootstrap_operator_object_id: "${{ vars.ENTRA_NABLA_OPERATOR_OBJECT_ID }}"
       TF_VAR_tenant_id: "${{ vars.ENTRA_NABLA_TENANT_ID }}"
       TF_VAR_ci_graph_client_id: "${{ vars.ENTRA_GRAPH_CLIENT_ID }}"
