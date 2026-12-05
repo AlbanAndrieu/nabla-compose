@@ -166,7 +166,8 @@ def resume(root: Path, state: Path, repo: str, sha: str) -> dict | None:
                 status = Path(f"/proc/{pid}/stat")
                 live = not (status.is_file() and status.read_text().split()[2] == "Z")
             except OSError:
-                pass
+                # Process is gone or inaccessible; treat as not live and allow restart.
+                live = False
         if not live:
             proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()),
                                      "_worker", "--repo-root", str(root), "--sha", sha],
