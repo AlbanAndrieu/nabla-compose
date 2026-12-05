@@ -27,6 +27,9 @@ class CrowdSecCutoverContractTest(unittest.TestCase):
             " crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules",
             service["environment"]["COLLECTIONS"],
         )
+        # A reviewed engine upgrade must also update the two fail-closed operator gates.
+        self.assertIn("crowdsecurity/crowdsec:v1.8.2", DEPLOY.read_text(encoding="utf-8"))
+        self.assertIn("crowdsecurity/crowdsec:v1.8.2", DIAGNOSE.read_text(encoding="utf-8"))
         self.assertIn("healthcheck", service)
         self.assertIn("cscli lapi status", " ".join(service["healthcheck"]["test"]))
 
