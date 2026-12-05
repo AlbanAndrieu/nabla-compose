@@ -147,6 +147,11 @@ fi
 # --check / --apply: TrueNAS canonical checkout required.
 # ---------------------------------------------------------------------------
 require_root "run with sudo on TrueNAS"
+if [[ "${MODE}" == "--apply" ]]; then
+  # shellcheck source=operational-profile-guard.sh
+  source "${SCRIPT_DIR}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused rollout"
+fi
 require_commands docker git jq midclt python3
 ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
 [[ "${ROOT}" == "${CANONICAL_ROOT}" ]] ||

@@ -74,6 +74,12 @@ def main() -> int:
         return 0 if ok else 1
     if os.geteuid() != 0 or CHECKOUT.is_symlink() or not (CHECKOUT / "config/truenas/custom-apps.yml").is_file():
         raise RuntimeError("run as root on the canonical TrueNAS checkout")
+    from operational_profile_state import legacy_mutation
+    with legacy_mutation():
+        return register_job()
+
+
+def register_job() -> int:
     existing = _midclt("cronjob.query")
     if not isinstance(existing, list):
         raise RuntimeError("invalid TrueNAS cron inventory")
