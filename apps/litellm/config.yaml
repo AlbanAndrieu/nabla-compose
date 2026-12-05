@@ -222,6 +222,9 @@ model_list:
       api_base: https://api.openai.com/v1
       api_key: os.environ/NABLA_PLUS_OPENAI_API_KEY
       request_timeout: 180
+      # Owner cap (05/12): past 20 USD in 7 days the router skips PLUS (paid) and falls back.
+      max_budget: 20
+      budget_duration: 7d
     model_info:
       supports_function_calling: true
       access_groups: [code]
@@ -233,6 +236,9 @@ model_list:
       api_base: https://api.anthropic.com
       api_key: os.environ/ANTHROPIC_API_KEY
       request_timeout: 180
+      # Owner cap (05/12): past 10 USD in 7 days the router skips Claude and falls back to gpt-4.1.
+      max_budget: 10
+      budget_duration: 7d
     model_info:
       mode: chat
       supports_function_calling: true
@@ -421,6 +427,8 @@ litellm_settings:
 router_settings:
   # Prefer the least-busy deployment when multiple backends share an alias.
   routing_strategy: least-busy
+  # Keeps the per-model budget counters (max_budget above) across restarts; in memory otherwise.
+  redis_url: os.environ/REDIS_URL
   allowed_fails: 1
   cooldown_time: 30
   timeout: 120
