@@ -1,3 +1,10 @@
+# [0.154.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.153.0...0.154.0) (2026-12-05)
+
+
+### Features
+
+* **factory:** vérifier le chart OpenHands et préparer son stockage local ([#529](https://github.com/AlbanAndrieu/nabla-compose/issues/529)) ([005cba4](https://github.com/AlbanAndrieu/nabla-compose/commit/005cba482afc1da641eecc4ce91603c02109f511))
+
 # [0.153.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.152.0...0.153.0) (2026-12-05)
 
 
