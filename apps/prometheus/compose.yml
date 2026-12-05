@@ -129,7 +129,8 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/prometheus-alertmanager
-    network_mode: bridge
+    # Shared private DNS is required for apprise:8000; no additional public port.
+    networks: [intranet]
     image: prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c
     restart: unless-stopped
     mem_limit: 128m
@@ -141,6 +142,13 @@ services:
       runtime:
         provider: truenas-app
         containerService: alertmanager
+      relations:
+        - target: apprise
+          type: consumesApi
+          strength: required
+          description: Alertmanager forwards deduplicated alerts to the shared Apprise API.
+          evidence:
+            - apps/prometheus/alertmanager.yml:webhook_configs
       monitoring:
         type: http
         target: http://172.17.0.24:9093/-/ready
@@ -154,21 +162,8 @@ services:
         target: /etc/alertmanager/config.yml
         read_only: true
     # networks: ["traefik_network"]
-    # Optional so a missing webhook never blocks the Prometheus redeploy.
-    env_file:
-      - path: /mnt/cpool/secrets/runtime/prometheus/.env.secrets
-        required: false
-    # Alertmanager reads secrets only from files: the wrapper writes the webhook to /tmp, mode 600.
-    entrypoint:
-      - /bin/sh
-      - -c
-      - |
-        umask 077
-        printf '%s' "$$ALERTMANAGER_SLACK_WEBHOOK_URL" > /tmp/slack-webhook.url
-        unset ALERTMANAGER_SLACK_WEBHOOK_URL
-        [ -s /tmp/slack-webhook.url ] || echo "ALERTMANAGER_SLACK_WEBHOOK_URL is empty: Slack notifications will fail" >&2
-        exec /bin/alertmanager "$$@"
-      - alertmanager
+    # Destination secrets are owned by the existing Apprise App, not Alertmanager.
+    # No local webhook-token file or direct Slack credentials required.
     command:
       - "--config.file=/etc/alertmanager/config.yml"
       - "--storage.path=/alertmanager"
