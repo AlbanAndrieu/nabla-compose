@@ -211,6 +211,35 @@ model_list:
       supports_function_calling: true
       access_groups: [chat]
 
+  # Legal documents (owner decision 05/12): gpt-4.1 answered 6/6 cited BGB/ECHR/Hague
+  # questions in the fastapi-sample use-case suite; qwen3.5:4b, 6/6 locally, is its only
+  # fallback (bonsai missed the false-premise cases). A separate group, so the fallback does
+  # not change other gpt-4.1 callers. Used by the Open WebUI "Documents juridiques" model.
+  - model_name: legal
+    litellm_params:
+      model: openai/gpt-4.1
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 180
+    model_info:
+      mode: chat
+      access_groups: [chat]
+
+  # 8k holds the statutes (~4.5k tokens) and the answer: 3.2 GB, 61 tok/s on the 6 GB GPU.
+  # It only runs when gpt-4.1 fails; keep_alive 0 hands the GPU back to bonsai right after.
+  - model_name: legal-local
+    litellm_params:
+      model: ollama_chat/qwen3.5:4b
+      api_base: http://172.17.0.57:11434 # using RTX 2060
+      num_ctx: 8192
+      think: false
+      keep_alive: 0
+    model_info:
+      mode: chat
+      input_cost_per_token: 0
+      output_cost_per_token: 0
+      access_groups: [chat]
+
   # Coding models for the OpenClaw devbox (owner, 04/12/2026), without the Workstation:
   # gpt-5.3-codex on NABLA_FREE, then NABLA_PLUS, then Claude, then the gpt-4.1 relay
   # (fallbacks below). Two groups, not `order` in one: on a 429 the router skipped order 2
@@ -396,6 +425,9 @@ litellm_settings:
     # chat profile: Azure gpt-4.1, Azure gpt-4.1-mini, then the local bonsai.
     - { "gpt-4.1": ["gpt-4.1-mini", "bonsai"] }
     - { "gpt-4.1-mini": ["bonsai"] }
+    # Legal: local qwen3.5:4b only, never bonsai (missed the false-premise cases).
+    - { "legal": ["legal-local"] }
+    - { "legal-local": [] }
     # Keys calling these groups need the next ones in their scope (enforce_fallback_model_access).
     - {
         "gpt-5.3-codex": ["gpt-5.3-codex-plus", "claude-sonnet-5-5", "gpt-4.1"],
