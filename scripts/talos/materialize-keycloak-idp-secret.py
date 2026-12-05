@@ -1,0 +1,93 @@
+#!/usr/bin/env python3
+"""Fill the Secret keycloak/keycloak-idp read by the keycloak-config-cli Job.
+
+Sources (Vaultwarden, through `bw-session run`):
+  nabla/prod/keycloak-entra-broker  KEYCLOAK_ENTRA_{TENANT_ID,CLIENT_ID,CLIENT_SECRET}
+                                    (scripts/entra/mint-keycloak-broker-secret.py)
+  nabla/prod/keycloak-github-idp    KEYCLOAK_GITHUB_{CLIENT_ID,CLIENT_SECRET}
+                                    (GitHub OAuth App, created by the owner)
+and the owner's verified primary GitHub e-mail (`gh api user/emails`), which the
+realm user albanandrieu needs so a brokered login links to it.
+
+An IdP whose item is missing stays disabled. Values go to `kubectl apply
+--server-side` on stdin: never argv, output or a last-applied annotation.
+
+  bw-session run python3 scripts/talos/materialize-keycloak-idp-secret.py          # check
+  bw-session run python3 scripts/talos/materialize-keycloak-idp-secret.py --apply
+Then re-import the realm: scripts/talos/apply-keycloak-config.sh --apply
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+
+IDPS = {
+    "ENTRA": ("nabla/prod/keycloak-entra-broker", ("TENANT_ID", "CLIENT_ID", "CLIENT_SECRET")),
+    "GITHUB": ("nabla/prod/keycloak-github-idp", ("CLIENT_ID", "CLIENT_SECRET")),
+}
+
+
+def run(*args: str, stdin: str | None = None) -> str:
+    # Fixed bw/gh/kubectl argv built here, no shell; secrets only travel on stdin/stdout.
+    return subprocess.run(args, input=stdin,  # noqa: S603
+                          check=True, capture_output=True, text=True).stdout.strip()
+
+
+def item_fields(name: str) -> dict[str, str]:
+    items = [i for i in json.loads(run("bw", "list", "items", "--search", name)) if i["name"] == name]
+    if not items:
+        return {}
+    return {f["name"]: f["value"] for f in items[0].get("fields") or [] if f.get("value")}
+
+
+def collect() -> tuple[dict[str, str], list[str]]:
+    data: dict[str, str] = {}
+    report = []
+    emails = json.loads(run("gh", "api", "user/emails"))
+    primary = [e["email"] for e in emails if e.get("primary") and e.get("verified")]
+    if len(primary) != 1:
+        sys.exit("no single verified primary GitHub e-mail: cannot bind the owner user")
+    data["KEYCLOAK_OWNER_EMAIL"] = primary[0]
+    for idp, (item, keys) in IDPS.items():
+        fields = item_fields(item)
+        values = {f"KEYCLOAK_{idp}_{k}": fields.get(f"KEYCLOAK_{idp}_{k}", "") for k in keys}
+        ready = all(values.values())
+        data[f"KEYCLOAK_{idp}_ENABLED"] = "true" if ready else "false"
+        if ready:
+            data.update(values)
+        report.append(f"{idp.lower()}: {'enabled' if ready else 'disabled (item ' + item + ' missing or incomplete)'}")
+    return data, report
+
+
+def main() -> int:
+    # Same default as scripts/talos/lib/client-config.sh.
+    os.environ.setdefault("KUBECONFIG", str(Path.home() / ".config/nabla/talos/kubeconfig"))
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--apply", action="store_true", help="write the Secret")
+    args = parser.parse_args()
+    data, report = collect()
+    print("\n".join(report))
+    if not args.apply:
+        print("CHECK ONLY: Secret keycloak-idp not written. Re-run with --apply.")
+        return 0
+    secret = {
+        "apiVersion": "v1",
+        "kind": "Secret",
+        "type": "Opaque",
+        "metadata": {"name": "keycloak-idp", "namespace": "keycloak",
+                     "labels": {"app.kubernetes.io/part-of": "keycloak"}},
+        "stringData": data,
+    }
+    run("kubectl", "apply", "--server-side", "--force-conflicts",
+        "--field-manager=materialize-keycloak-idp", "-f", "-", stdin=json.dumps(secret))
+    print(f"Secret keycloak/keycloak-idp written ({len(data)} keys, values not shown)")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

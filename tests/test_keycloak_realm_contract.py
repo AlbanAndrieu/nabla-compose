@@ -50,10 +50,13 @@ def test_nabla_realm_is_hardened_and_secret_free() -> None:
     assert realm["bruteForceProtected"] is True
     assert realm["accessTokenLifespan"] <= 300
     serialized = REALM.read_text(encoding="utf-8").lower()
-    assert "secret:" not in serialized and "password:" not in serialized
+    # Secrets only as config-cli references, never literal values.
+    for line in serialized.splitlines():
+        if "secret:" in line or "password:" in line:
+            assert "$(env:" in line, line
     # 05/12: keycloak-config-cli substitutes variables in comments too; an
     # undefined one aborts the whole import.
-    assert "$(env:" not in serialized
+    assert not [line for line in serialized.splitlines() if line.lstrip().startswith("#") and "$(env:" in line]
 
 
 def test_apply_script_is_read_only_by_default_and_keeps_secret_out_of_argv() -> None:
@@ -93,7 +96,9 @@ def test_talos_job_reads_the_admin_secret_from_the_cluster_and_is_locked_down() 
     # Checkov CKV_K8S_35: the admin password is a mounted file (Spring configtree),
     # never an environment variable.
     assert "KEYCLOAK_PASSWORD" not in env
-    assert not any("valueFrom" in e for e in container["env"])
+    # Only the optional IdP keys of keycloak-idp are env variables (config-cli substitution).
+    refs = [e["valueFrom"]["secretKeyRef"] for e in container["env"] if "valueFrom" in e]
+    assert refs and all(r["name"] == "keycloak-idp" and r["optional"] is True for r in refs)
     assert env["SPRING_CONFIG_IMPORT"]["value"] == "configtree:/run/secrets/keycloak/"
     (secret,) = [v["secret"] for v in pod["volumes"] if "secret" in v]
     assert secret["secretName"] == "keycloak-runtime"
@@ -125,3 +130,22 @@ def test_talos_apply_script_is_read_only_by_default() -> None:
     assert 'NABLA_RUNTIME_CHANGE_APPROVED:-}" == "yes"' in script
     assert "--dry-run=server" in script
     assert "realm: master" in script
+
+
+def test_idps_are_off_by_default_and_never_create_users() -> None:
+    realm = yaml.safe_load(REALM.read_text(encoding="utf-8"))
+    idps = {i["alias"]: i for i in realm["identityProviders"]}
+
+    assert set(idps) == {"entra", "github"}
+    flow = "nabla link existing user only"
+    for alias, idp in idps.items():
+        # The default after substitution with no Secret key is disabled.
+        assert idp["enabled"] == f"$(env:KEYCLOAK_{alias.upper()}_ENABLED:-false)", alias
+        assert idp["firstBrokerLoginFlowAlias"] == flow, alias
+        assert idp["trustEmail"] is False and idp["storeToken"] is False, alias
+    assert "login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID" in idps["entra"]["config"]["issuer"]
+    (link_only,) = [f for f in realm["authenticationFlows"] if f["alias"] == flow]
+    steps = [(e["authenticator"], e["requirement"]) for e in link_only["authenticationExecutions"]]
+    # No idp-create-user-if-unique / review-profile: an unknown account is refused.
+    assert steps == [("idp-detect-existing-broker-user", "REQUIRED"), ("idp-auto-link", "REQUIRED")]
+    assert all("credentials" not in u for u in realm["users"])

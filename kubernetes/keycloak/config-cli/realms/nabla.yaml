@@ -68,3 +68,72 @@ clients:
     webOrigins: []
     attributes:
       oauth2.device.authorization.grant.enabled: "true"
+# Upstream identity providers (brokering). Keycloak stays the only issuer
+# fastapi-sample trusts. Each IdP stays disabled until
+# scripts/talos/materialize-keycloak-idp-secret.py has put its client
+# credentials in the Secret keycloak-idp (Job env, with safe defaults here).
+identityProviders:
+  - alias: entra
+    displayName: Microsoft
+    providerId: oidc
+    enabled: $(env:KEYCLOAK_ENTRA_ENABLED:-false)
+    trustEmail: false
+    storeToken: false
+    linkOnly: false
+    firstBrokerLoginFlowAlias: nabla link existing user only
+    config:
+      # Single tenant: only accounts of the personal Entra tenant.
+      issuer: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/v2.0
+      authorizationUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/oauth2/v2.0/authorize
+      tokenUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/oauth2/v2.0/token
+      jwksUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/discovery/v2.0/keys
+      useJwksUrl: "true"
+      validateSignature: "true"
+      clientAuthMethod: client_secret_post
+      clientId: $(env:KEYCLOAK_ENTRA_CLIENT_ID:-unset)
+      clientSecret: $(env:KEYCLOAK_ENTRA_CLIENT_SECRET:-unset)
+      defaultScope: openid profile email
+      pkceEnabled: "true"
+      pkceMethod: S256
+      syncMode: FORCE
+  - alias: github
+    displayName: GitHub
+    providerId: github
+    enabled: $(env:KEYCLOAK_GITHUB_ENABLED:-false)
+    trustEmail: false
+    storeToken: false
+    linkOnly: false
+    firstBrokerLoginFlowAlias: nabla link existing user only
+    config:
+      clientId: $(env:KEYCLOAK_GITHUB_CLIENT_ID:-unset)
+      clientSecret: $(env:KEYCLOAK_GITHUB_CLIENT_SECRET:-unset)
+      # GitHub only returns a verified primary e-mail with user:email.
+      defaultScope: read:user user:email
+      syncMode: FORCE
+# No just-in-time accounts: a brokered login only links to a user declared
+# below (same e-mail, or same username: the owner's GitHub login), otherwise
+# Keycloak refuses it. Anyone else's GitHub or Entra account gets no access.
+authenticationFlows:
+  - alias: nabla link existing user only
+    description: First broker login that never creates users, it only links declared ones.
+    providerId: basic-flow
+    topLevel: true
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: idp-detect-existing-broker-user
+        authenticatorFlow: false
+        requirement: REQUIRED
+        priority: 10
+        userSetupAllowed: false
+      - authenticator: idp-auto-link
+        authenticatorFlow: false
+        requirement: REQUIRED
+        priority: 20
+        userSetupAllowed: false
+# Users are code too (instead of SCIM): adding or disabling one is a commit.
+# No local credential: the owner signs in through Entra or GitHub only.
+users:
+  - username: albanandrieu
+    enabled: true
+    email: $(env:KEYCLOAK_OWNER_EMAIL:-owner@nabla.invalid)
+    emailVerified: true

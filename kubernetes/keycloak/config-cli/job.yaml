@@ -3,6 +3,10 @@ kind: Job
 metadata:
   name: keycloak-config-cli
   namespace: keycloak
+  annotations:
+    # config-cli substitutes $(env:NAME) only: the IdP client secrets must be
+    # env variables (optional Secret keys). The admin password stays a file.
+    checkov.io/skip1: CKV_K8S_35=IdP secrets feed keycloak-config-cli env substitution
 spec:
   backoffLimit: 1
   activeDeadlineSeconds: 600
@@ -42,9 +46,57 @@ spec:
               value: 120s
             - name: IMPORT_FILES_LOCATIONS
               value: /config/*.yaml
-            # Future identity-provider secrets come from env as $(env:NAME).
             - name: IMPORT_VARSUBSTITUTION_ENABLED
               value: "true"
+            # IdP credentials (Secret keycloak-idp, optional): absent keys keep the IdP disabled.
+            - name: KEYCLOAK_OWNER_EMAIL
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_OWNER_EMAIL
+                  optional: true
+            - name: KEYCLOAK_ENTRA_ENABLED
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_ENTRA_ENABLED
+                  optional: true
+            - name: KEYCLOAK_ENTRA_TENANT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_ENTRA_TENANT_ID
+                  optional: true
+            - name: KEYCLOAK_ENTRA_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_ENTRA_CLIENT_ID
+                  optional: true
+            - name: KEYCLOAK_ENTRA_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_ENTRA_CLIENT_SECRET
+                  optional: true
+            - name: KEYCLOAK_GITHUB_ENABLED
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_GITHUB_ENABLED
+                  optional: true
+            - name: KEYCLOAK_GITHUB_CLIENT_ID
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_GITHUB_CLIENT_ID
+                  optional: true
+            - name: KEYCLOAK_GITHUB_CLIENT_SECRET
+              valueFrom:
+                secretKeyRef:
+                  name: keycloak-idp
+                  key: KEYCLOAK_GITHUB_CLIENT_SECRET
+                  optional: true
           resources:
             requests:
               cpu: 100m
