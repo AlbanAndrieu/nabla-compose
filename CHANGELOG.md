@@ -1,3 +1,10 @@
+## [0.147.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.147.0...0.147.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **site-support:** keep only the pre_call judge on the support chat ([#510](https://github.com/AlbanAndrieu/nabla-compose/issues/510)) ([537cc28](https://github.com/AlbanAndrieu/nabla-compose/commit/537cc282fcf5913e105adf2aea5d1f4795b5e349))
+
 # [0.147.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.146.0...0.147.0) (2026-12-05)
 
 
