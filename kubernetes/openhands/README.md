@@ -13,8 +13,15 @@ expérimental : UI, Agent Server et Automation Server dans un StatefulSet,
 sans isolation par exécution. Le PVC conserve état SQLite, clés générées
 et espace de travail. Aucun secret réel, dépôt de production ni exécution
 autonome sur cette instance tant que la séparation des runners n'est pas
-prouvée. Le tag n'est pas un digest ; l'empreinte doit être vérifiée et
-enregistrée avant tout déploiement.
+prouvée. Le registre GHCR est interrogé le 05/12 : le tag de release `1.49.0`
+répond `MANIFEST_UNKNOWN`, mais le build `sha-4788dd6` existe. L'index OCI,
+les deux manifestes et configurations Linux amd64/arm64 ont été vérifiés
+par SHA-256 ; leurs labels OCI source/révision/version correspondent au
+commit et à 1.49.0. Ce build exact est épinglé par digest dans les valeurs
+et le lock ; ce n'est pas une release signée vérifiée ni une preuve de
+démarrage. Vérifier la provenance/signature selon la politique du homelab
+et accepter explicitement le build par commit avant installation. Aucun
+fallback sur latest ou sur un ancien tag.
 
 - Nœud CPU permanent Talos, label explicite `node-role.nabla/factory-control=true`
   seulement après mesure et validation opérateur. Pas de GPU requis.
@@ -35,20 +42,88 @@ enregistrée avant tout déploiement.
 
 ## Vérification hors ligne avant recette
 
-À exécuter sur un clone amont revu et épinglé, sans accès cluster.
+Le script refuse les fichiers amont modifiés (y compris les fichiers
+additionnels dans le chart), une variante de révision, un rendu non
+conforme ou une image sans digest. Il exécute uniquement `helm lint` et
+`helm template` sur un clone local préalablement revu, sans appel au cluster.
+
 ```bash
-git -C /chemin/OpenHands rev-parse HEAD
-helm lint /chemin/OpenHands/helm/agent-canvas -f kubernetes/openhands/values.yaml
-helm template openhands /chemin/OpenHands/helm/agent-canvas \
-  --namespace openhands -f kubernetes/openhands/values.yaml > /tmp/openhands-rendered.yaml
+python3 scripts/talos/prepare-openhands.py --chart-root /chemin/OpenHands
 ```
-Contrôler la révision, le StatefulSet mono-réplique, l'absence de RBAC,
-de volumes hôte, de privilèges et d'exposition publique dans **le rendu**.
-Vérifier la provenance du conteneur et épingler `image.tag` au format
-`1.49.0@sha256:...` (et le digest dans le lock) avant installation.
-Le rendu, le digest, l'admission PSA, la persistance et la recette réseau
-sont des gates distinctes **NOT_RUN**. Un candidat statiquement valide
-ne prouve pas le démarrage.
+
+**05/12, vérifié hors ligne :** Helm 3.19.5, checksum de l'archive vérifié,
+chart 0.1.0, les quatre objets rendus (ServiceAccount, deux Services,
+StatefulSet), digest OCI et garde réseau statique PASS. Le rendu réellement
+testé est conservé comme fixture dans `tests/fixtures/openhands/rendered.yaml`,
+pas comme déploiement. L'admission PSA, la persistance, le CNI, les ressources
+et les workers restent **NOT_RUN**. Un candidat statiquement valide ne
+prouve pas le démarrage.
+
+### Stockage : deux options, aucun nouveau pilote CSI implicite
+
+Les classes du dépôt `nabla-truenas-nfs` et `nabla-truenas-nfs-retain`
+utilisent toutes deux NFS. Leur présence ne prouve pas une classe bloc
+connectée. Ne pas utiliser la classe par défaut, ne pas modifier NFS/Hermes.
+
+- Si une classe bloc RWO avec système de fichiers et locking POSIX est
+  effectivement disponible, faire vérifier le **provisioner**, les paramètres,
+  le mode de binding, la rétention, la capacité et la restauration avant
+  de générer un PVC avec cette classe.
+- Sinon, option locale Talos : sur un nœud CPU permanent, réserver un
+  volume dédié de 20 Gio minimum, monté en écriture sous
+  `/var/mnt/openhands` et accessible au kubelet. Vérifier la capacité,
+  le périphérique et le montage depuis la Workstation autorisée via
+  `talosctl get volumestatus` et `talosctl get mountstatus`. Ne pas
+  provisionner/formater un disque existant depuis cette procédure.
+  Le plan génère une StorageClass non-default sans provisioner, un PV
+  local enregistré en `Retain` avec affinité sur le nœud et le label
+  factory-control, et le PVC dédié. Voir [volumes locaux Kubernetes](https://kubernetes.io/docs/concepts/storage/volumes/#local).
+  Le volume local n'est **pas hautement disponible** : prévoir une
+  sauvegarde cohérente hors nœud vers TrueNAS et un test de restauration.
+
+Génération d'un lot **hors GitOps**, dans un nouveau dossier, avec une
+seule stratégie. Ces exemples ne sont pas des commandes d'installation.
+
+```bash
+# Option A : classe bloc déjà vérifiée par l'opérateur.
+python3 scripts/talos/prepare-openhands.py --chart-root /chemin/OpenHands \
+  --storage-class NOM_CLASSE_BLOC --output-dir /tmp/openhands-plan
+
+# Option B : volume dédié déjà monté sur le nœud CPU vérifié.
+python3 scripts/talos/prepare-openhands.py --chart-root /chemin/OpenHands \
+  --local-node NOM_NOEUD_CPU --output-dir /tmp/openhands-local-plan
+```
+
+Le reçu JSON contient le digest du rendu, des statuts séparés et
+`runtime: NOT_RUN`. Le script n'atteste ni l'existence ni le type de
+la classe réelle ; le refus du mot NFS seul ne remplace pas la vérification
+du provisioner et de ses paramètres. L'option locale suppose un disque
+déjà préparé et monté : aucun partitionnement, formatage ou apply Talos.
+Confirmer que l'affinité correspond à un unique nœud Ready, CPU permanent,
+sans taint non toléré, avec les ressources nécessaires.
+
+### Recette Workstation avant installation (lecture seule)
+
+- Depuis un clone à jour, mode workstation et contexte Kubernetes/Talos
+  explicitement sélectionné : inventaire `kubectl get nodes` et
+  `kubectl get storageclass` ; vérifier label, ressources libres, classe,
+  rétention et accès kubelet au volume si local. Ne pas publier les secrets
+  ni les paramètres privés dans la PR.
+- Vérifier l'absence de namespace/release OpenHands inattendus, l'absence
+  de route publique et l'effectivité de NetworkPolicy avec le
+  [smoke réseau existant](../../scripts/talos/smoke-networkpolicy-enforcement.sh)
+  selon son propre périmètre et autorisation. La policy initiale interdit
+  tout flux de pod ; pas de LLM, GitHub ni automatisation en pilote.
+- Après accord du propriétaire sur stockage, image et rollback : valider
+  les manifests côté serveur, installer uniquement ce lot privé dans
+  l'ordre Namespace/deny-all → stockage retenu et PVC → chart épinglé.
+  Ne pas attendre Bound avant la création du pod si la classe est
+  WaitForFirstConsumer. La suppression de la release ne doit ni supprimer
+  le PVC ni le namespace. Interdire toute suppression de PV/PVC/données.
+- Vérifier Pod Ready, accès port-forward localhost et /alive, refus des
+  flux non approuvés, arrêt/redémarrage et restauration d'un état de
+  fixture sans secret. Noter SHA, date et observateur. Ne pas déclarer
+  ACCEPTED sur l'unique base du rendu.
 
 Une fois le pilote installé et validé par l'opérateur, accès privé :
 ```bash

@@ -1,0 +1,166 @@
+---
+# Source: agent-canvas/templates/serviceaccount.yaml
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: openhands
+  namespace: openhands
+  labels:
+    helm.sh/chart: agent-canvas-0.1.0
+    app.kubernetes.io/name: agent-canvas
+    app.kubernetes.io/instance: openhands
+    app.kubernetes.io/version: "1.49.0"
+    app.kubernetes.io/managed-by: Helm
+automountServiceAccountToken: false
+---
+# Source: agent-canvas/templates/service.yaml
+apiVersion: v1
+kind: Service
+metadata:
+  name: openhands
+  namespace: openhands
+  labels:
+    helm.sh/chart: agent-canvas-0.1.0
+    app.kubernetes.io/name: agent-canvas
+    app.kubernetes.io/instance: openhands
+    app.kubernetes.io/version: "1.49.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: agent-canvas
+    app.kubernetes.io/instance: openhands
+---
+# Source: agent-canvas/templates/service.yaml
+# Headless service required by the StatefulSet for stable network IDs.
+apiVersion: v1
+kind: Service
+metadata:
+  name: openhands-headless
+  namespace: openhands
+  labels:
+    helm.sh/chart: agent-canvas-0.1.0
+    app.kubernetes.io/name: agent-canvas
+    app.kubernetes.io/instance: openhands
+    app.kubernetes.io/version: "1.49.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  type: ClusterIP
+  clusterIP: None
+  publishNotReadyAddresses: true
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+      protocol: TCP
+  selector:
+    app.kubernetes.io/name: agent-canvas
+    app.kubernetes.io/instance: openhands
+---
+# Source: agent-canvas/templates/statefulset.yaml
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: openhands
+  namespace: openhands
+  labels:
+    helm.sh/chart: agent-canvas-0.1.0
+    app.kubernetes.io/name: agent-canvas
+    app.kubernetes.io/instance: openhands
+    app.kubernetes.io/version: "1.49.0"
+    app.kubernetes.io/managed-by: Helm
+spec:
+  serviceName: openhands-headless
+  replicas: 1
+  podManagementPolicy: OrderedReady
+  updateStrategy:
+    type: RollingUpdate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: agent-canvas
+      app.kubernetes.io/instance: openhands
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: agent-canvas
+        app.kubernetes.io/instance: openhands
+    spec:
+      serviceAccountName: openhands
+      automountServiceAccountToken: false
+      securityContext:
+        fsGroup: 10001
+        runAsGroup: 10001
+        runAsNonRoot: true
+        runAsUser: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: agent-canvas
+          image: ghcr.io/openhands/agent-canvas:sha-4788dd6@sha256:fb39e55672ed39a8d783fc960be696e0954499081b1216aaf0df51bb8efcf428
+          imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            privileged: false
+            readOnlyRootFilesystem: false
+          ports:
+            - name: http
+              containerPort: 8000
+              protocol: TCP
+          env:
+            - name: PORT
+              value: "8000"
+            - name: AGENT_SERVER_PORT
+              value: "18000"
+            - name: AUTOMATION_PORT
+              value: "18001"
+          startupProbe:
+            httpGet:
+              path: /alive
+              port: http
+            periodSeconds: 5
+            timeoutSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet:
+              path: /alive
+              port: http
+            initialDelaySeconds: 30
+            periodSeconds: 30
+            timeoutSeconds: 5
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /alive
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 3
+          resources:
+            limits:
+              cpu: "2"
+              memory: 4Gi
+            requests:
+              cpu: 500m
+              memory: 1Gi
+          volumeMounts:
+            - name: openhands-state
+              mountPath: /home/openhands/.openhands
+              subPath: openhands
+            - name: openhands-state
+              mountPath: /home/openhands/workspace
+              subPath: workspace
+      nodeSelector:
+        node-role.nabla/factory-control: "true"
+      volumes:
+        - name: openhands-state
+          persistentVolumeClaim:
+            claimName: openhands-state

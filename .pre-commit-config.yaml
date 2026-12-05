@@ -113,8 +113,10 @@ repos:
         entry: prettier --write --ignore-unknown
         types_or: [yaml, html, scss]
         additional_dependencies: ["prettier@3.4.2"]
-        # Gatus runtime YAML is deterministically emitted from native source.
-        exclude: '^(\.pre-commit-config\.yaml|apps/gatus/config/config\.yml|apps/n8n/.*)$'
+        # Gatus config and OpenHands Helm render fixture are deterministic generated YAML.
+        # The OpenHands fixture must stay byte-for-byte identical to helm template;
+        # tests/test_openhands_talos_render.py validates this separately.
+        exclude: '^(\.pre-commit-config\.yaml|apps/gatus/config/config\.yml|apps/n8n/.*|tests/fixtures/openhands/rendered\.yaml)$'
 
   - repo: https://github.com/adrienverge/yamllint.git
     rev: v1.38.0
