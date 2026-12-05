@@ -4,6 +4,7 @@ from __future__ import annotations
 import ast
 import importlib.util
 import json
+import re
 from pathlib import Path
 import subprocess
 import sys
@@ -160,7 +161,7 @@ def test_approved_order_table_rejects_swapped_chantiers(tmp_path: Path) -> None:
     _, issues = module.audit(tmp_path)
     assert any("approved execution table" in issue for issue in issues)
 
-def test_priority_review_is_proposed_and_does_not_duplicate_backlog() -> None:
+def test_priority_review_records_owner_decision_without_duplicate_backlog() -> None:
     """Owner decision note must not silently replace the single H01–H21 portfolio."""
     review = (ROOT / "docs/roadmap-priorities-review-2026-12-05.md").read_text(encoding="utf-8")
     active = (ROOT / "docs/roadmap.md").read_text(encoding="utf-8")
@@ -195,3 +196,14 @@ def test_owner_priority_table_rejects_reordering(tmp_path: Path) -> None:
     (docs / "roadmap-portfolio.md").write_text(swapped, encoding="utf-8")
     _, issues = module.audit(tmp_path)
     assert any("current operator priority order" in issue for issue in issues)
+
+def test_short_execution_index_has_exactly_the_approved_gate_order() -> None:
+    """The short roadmap must not reintroduce H18 as a parallel priority."""
+    module = load_module()
+    active = (ROOT / "docs/roadmap.md").read_text(encoding="utf-8")
+    ranks = re.findall(
+        r"^\| \*\*([1-7])\*\* \| \*\*(H[0-9]{2}) —", active, re.M
+    )
+    assert ranks == [(str(rank), item) for rank, item in enumerate(module.ACTIVE_ORDER, 1)]
+    assert "H19" == ranks[-2][1]
+    assert "H18" == ranks[-1][1]
