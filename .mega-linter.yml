@@ -17,7 +17,8 @@ ENABLE_LINTERS:
 # Exclude ONLY this fixture, not deployable IaC or security rules.
 # In MegaLinter 10, project lint mode ignores per-file regex filters.
 REPOSITORY_CHECKOV_CLI_LINT_MODE: list_of_files
-REPOSITORY_CHECKOV_FILTER_REGEX_EXCLUDE: '^tests/fixtures/openhands/rendered[.]yamlDISABLE:
+REPOSITORY_CHECKOV_FILTER_REGEX_EXCLUDE: '^tests/fixtures/openhands/rendered[.]yaml$'
+DISABLE:
   - CLOUDFORMATION
   - MARKDOWN
   - TEKTON
