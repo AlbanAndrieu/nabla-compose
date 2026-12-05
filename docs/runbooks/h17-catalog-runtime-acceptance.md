@@ -112,3 +112,45 @@ révision Git non déployée et ne pas changer de secrets dans ce diagnostic.
 Après la recette, renseigner la ligne **H17** de
 [`roadmap-portfolio.md`](../roadmap-portfolio.md) avec le verdict, la date
 et la référence privée de preuve **sans recopier les données sensibles**.
+
+## 7. Lot de réception prioritaire — décision du 5 décembre 2026
+
+Cette gate **H17 est la première** de la nouvelle séquence
+H17 → H05 → H13 → H10 → H04 → H19 → H18. L'objectif est de **fermer la
+recette des trois consommateurs**, pas de supprimer les anciennes données ni
+de relancer une migration. Aucun accès privé n'est supposé depuis une session
+GitHub distante ; la preuve du poste autorisé demeure `NOT_RUN` ici.
+
+Sur la **Workstation**, depuis un clone vérifié de `nabla-compose`,
+lancer les contrôles sans réseau ni droits d'administration :
+
+```bash
+cd /chemin/absolu/nabla-compose
+git rev-parse HEAD
+python3 scripts/generate-catalog-v2-artifacts.py --check
+python3 -m pytest -q tests/test_h17_runtime_receipts.py
+python3 scripts/quality/check-roadmap-portfolio.py --worklist
+```
+
+Sur la même Workstation autorisée ayant déjà reçu les quatre pièces H17
+dans un emplacement **privé** appartenant à l'opérateur (fichiers réguliers,
+permissions 0600, aucune copie dans Git), réutiliser le validateur existant :
+
+```bash
+cd /chemin/absolu/nabla-compose
+umask 077
+: "${H17_RECEIPTS_DIR:?définir le répertoire privé des quatre reçus H17}"
+python3 scripts/quality/check-h17-runtime-receipts.py \
+  --compose "$H17_RECEIPTS_DIR/compose.json" \
+  --fastapi "$H17_RECEIPTS_DIR/sample.json" \
+  --site "$H17_RECEIPTS_DIR/site.json" \
+  --status "$H17_RECEIPTS_DIR/status.json"
+```
+
+Le reçu produit automatiquement reste `runtimeAcceptance=NOT_VERIFIED`
+jusqu'à **vérification indépendante** des SHAs d'image réellement déployés,
+des refus anonymes, de `sentry-edge`, d'un exemple `on_demand`, de la
+fraîcheur et du rollback. Écrire `ACCEPTED` seulement après ces signatures
+de recette, sans intégrer les documents bruts au dépôt. Sinon conserver H17
+`PARTIAL/NOT_VERIFIED` ; ne pas avancer la gate suivante H05 au seul motif
+que le fichier JSON indique `CONTRACT_PASS`.
