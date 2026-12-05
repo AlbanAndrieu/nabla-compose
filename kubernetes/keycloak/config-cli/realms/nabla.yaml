@@ -137,3 +137,10 @@ users:
     enabled: true
     email: $(env:KEYCLOAK_OWNER_EMAIL:-owner@nabla.invalid)
     emailVerified: true
+    # Explicit link to the owner's GitHub account (public, immutable numeric id
+    # from `gh api user`): login skips the first broker flow, no e-mail or
+    # username matching involved. 05/12: the link-by-detection flow refused it.
+    federatedIdentities:
+      - identityProvider: github
+        userId: "7859836"
+        userName: albanandrieu
