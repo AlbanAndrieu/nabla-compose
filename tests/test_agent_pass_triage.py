@@ -134,6 +134,7 @@ class TriageTests(unittest.TestCase):
         self.assertEqual(self.counter.read_text().splitlines(), ["uv", "just", "uv", "just"])
 
     def test_report_silence_only_after_same_run_start_and_no_pr(self):
+        self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "CI", "conclusion": "success"}])
         self.finished(run_id="scheduled-123")
         self.assertIn("NO_REPLY : permis", self.triage("report", "scheduled-123").stdout)
         self.assertIn("NO_REPLY : interdit", self.triage("report", "other-run").stdout)
@@ -143,6 +144,8 @@ class TriageTests(unittest.TestCase):
         self.cmd(["git", "add", "fix.py"], self.clone)
         self.cmd(["git", "commit", "-qm", "fix: test"], self.clone)
         self.finished(action="check")
+        self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "CI", "conclusion": "success"}])
+        self.env["FAKE_GH_PRS"] = json.dumps([{"number": 42, "headRefName": "feat/triage-work", "mergeable": "MERGEABLE", "statusCheckRollup": [{"conclusion": "SUCCESS"}]}])
         report = self.triage("report")
         self.assertIn("ICONE : ✅", report.stdout)
         self.env["FAKE_GH_PRS"] = json.dumps([{"number": 42, "headRefName": "feat/triage-work", "mergeable": "MERGEABLE", "statusCheckRollup": [{"conclusion": "FAILURE"}]}])

@@ -75,7 +75,7 @@ def gh(root: Path, *args: str) -> list[dict] | None:
 
 
 def atomic(path: Path, data: dict) -> None:
-    tmp = path.with_suffix(".tmp")
+    tmp = path.with_name(path.name + f".{os.getpid()}.tmp")
     with tmp.open("w", encoding="utf-8") as fp:
         os.fchmod(fp.fileno(), 0o600)
         json.dump(data, fp, ensure_ascii=False)
@@ -162,7 +162,8 @@ def resume(root: Path, state: Path, repo: str, sha: str) -> dict | None:
         if isinstance(pid, int) and pid > 0:
             try:
                 os.kill(pid, 0)
-                live = True
+                status = Path(f"/proc/{pid}/stat")
+                live = not (status.is_file() and status.read_text().split()[2] == "Z")
             except OSError:
                 pass
         if not live:
@@ -247,8 +248,17 @@ def report(root: Path, state: Path, repo: str, branch: str, sha: str,
     started = read(state / ("run-" + safe_id(run_id) + ".json")) if run_id else {}
     prs, runs = observe(root)
     incomplete = prs is None or runs is None
-    red_ci = bool(runs and any(x.get("conclusion") in RED for x in runs))
+    latest = {}
+    for r in runs or []:
+        latest.setdefault(r.get("workflowName", "?"), r)
+    red_ci = any(x.get("conclusion") in RED for x in latest.values())
+    ci_verified = bool(latest) and all(x.get("conclusion") == "success" for x in latest.values())
     bad_pr = bool(prs and any(pr_status(x) != "OK" for x in prs))
+    ours = [p for p in (prs or []) if p.get("headRefName") == branch]
+    pr_verified = bool(ours) and any(
+        any(x.get("conclusion") == "SUCCESS" for x in (p.get("statusCheckRollup") or []))
+        for p in ours
+    )
     branch_ok = branch not in {"master", "main"}
     clean = not dirty(root)
     same_sha = result.get("sha") == sha
@@ -256,17 +266,17 @@ def report(root: Path, state: Path, repo: str, branch: str, sha: str,
     code_changed = rc == 0 and any(p and not p.startswith(("docs/", ".github/"))
                                    and not p.endswith(".md") for p in changed.splitlines())
     success = (branch_ok and clean and same_sha and result.get("status") == "PASS"
-               and not incomplete and not red_ci and not bad_pr and code_changed)
+               and not incomplete and ci_verified and pr_verified and not red_ci and not bad_pr and code_changed)
     # Silence is impossible without start and report in the same explicitly bound run.
     silence = (bool(run_id) and started.get("sha") == sha and not incomplete
-               and not bad_pr and not red_ci and not code_changed and not prs
+               and not bad_pr and ci_verified and not red_ci and not code_changed and not prs
                and same_sha and result.get("status") == "PASS" and clean and branch_ok)
     icon = "✅" if success else "⚠️" if same_sha else "AUTOMATION_FAILED"
     label = "permis" if silence else "interdit"
     gate_status = result.get("status", "NOT_RUN") if same_sha else "NOT_RUN"
     return (f"ICONE : {icon}\nNO_REPLY : {label}\n"
             f"SHA : {sha}\nBranche : {branch}\nPorte : {gate_status} ({result.get('summary', 'non exécutée')})\n"
-            f"CI master : {'INCONNU' if runs is None else 'ROUGE' if red_ci else 'sans échec observé'}\n"
+            f"CI master : {'INCONNU' if not ci_verified and not red_ci else 'ROUGE' if red_ci else 'VERT (derniers workflows)'}\n"
             f"PR : {'INCONNU' if prs is None else 'rouge/conflit' if bad_pr else f'{len(prs)} ouvertes'}\n"
             f"CODED : {'oui' if code_changed else 'non'} ; TESTED : {'oui' if gate_status == 'PASS' else 'NOT_RUN'}\n"
             "DEPLOYED : NOT_RUN ; ACCEPTED : NOT_RUN\n"
@@ -322,7 +332,7 @@ def main(argv: list[str] | None = None) -> int:
         if a.action == "report":
             print(report(root, state, repo, branch, sha, a.run_id))
             return 0
-        if a.run_id:
+        if a.run_id and a.action == "start":
             state.mkdir(parents=True, mode=0o700, exist_ok=True)
             atomic(state / ("run-" + safe_id(a.run_id) + ".json"), {"sha": sha})
         gate = resume(root, state, repo, sha)
