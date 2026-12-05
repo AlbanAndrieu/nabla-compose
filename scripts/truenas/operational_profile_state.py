@@ -56,7 +56,7 @@ def read_state(path: Path, *, enrollment: Path | None = None) -> dict:
             enrollment.lstat()
             enrolled = True
         except FileNotFoundError:
-            pass
+            pass  # no enrolment marker on disk -> host not enrolled (enrolled stays False)
     try:
         info = path.lstat()
     except FileNotFoundError:

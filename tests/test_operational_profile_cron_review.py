@@ -55,13 +55,13 @@ class CronReviewTests(unittest.TestCase):
         self.assertEqual(absent["contractStatus"], "ABSENT_FROM_SNAPSHOT")
 
     def test_drift_and_unknown_redact_all_untrusted_strings(self):
-        secret = "PRIVATE_SYNTHETIC_SECRET_SHOULD_NOT_APPEAR"
-        drift = self.row("fastapi-rss-publish", command="echo " + secret, user=secret)
+        canary = "PRIVATE_SYNTHETIC_CANARY_SHOULD_NOT_APPEAR"
+        drift = self.row("fastapi-rss-publish", command="echo " + canary, user=canary)
         unknown = self.row(
-            "nabla-hourly-sync", 2, description=secret, command=secret, user=secret
+            "nabla-hourly-sync", 2, description=canary, command=canary, user=canary
         )
         result = self.report([drift, unknown])
-        self.assertNotIn(secret, json.dumps(result))
+        self.assertNotIn(canary, json.dumps(result))
         found = self.by_name(result, "fastapi-rss-publish")
         self.assertEqual(found["contractStatus"], "DRIFT")
         self.assertEqual(found["driftFields"], ["user", "command"])
@@ -90,8 +90,8 @@ class CronReviewTests(unittest.TestCase):
 
     def test_cli_rejects_duplicate_keys_and_invalid_snapshot_without_echo(self):
         path = self.directory / "snapshot.json"
-        secret = "PRIVATE_SYNTHETIC_SECRET_SHOULD_NOT_APPEAR"
-        for bad in (f'[{{"id":1,"id":2,"command":"{secret}"}}]', f'["{secret}"]', "{"):
+        canary = "PRIVATE_SYNTHETIC_CANARY_SHOULD_NOT_APPEAR"
+        for bad in (f'[{{"id":1,"id":2,"command":"{canary}"}}]', f'["{canary}"]', "{"):
             path.write_text(bad)
             result = subprocess.run(
                 [sys.executable, str(SCRIPT), "--cron-json", str(path)],
@@ -99,7 +99,7 @@ class CronReviewTests(unittest.TestCase):
             )
             self.assertEqual(result.returncode, 2)
             self.assertEqual(result.stdout, "")
-            self.assertNotIn(secret, result.stderr)
+            self.assertNotIn(canary, result.stderr)
 
     def test_cli_emits_only_json_report(self):
         path = self.directory / "snapshot.json"

@@ -5,10 +5,10 @@ import importlib.util
 import os
 import sys
 import unittest
+import unittest.mock as mock
 from contextlib import contextmanager, redirect_stdout, redirect_stderr
 from io import StringIO
 from pathlib import Path
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "scripts/truenas"
