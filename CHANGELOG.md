@@ -1,3 +1,10 @@
+## [0.148.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.148.0...0.148.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** unblock dependabot ansible resolution ([#513](https://github.com/AlbanAndrieu/nabla-compose/issues/513)) ([bdcd47c](https://github.com/AlbanAndrieu/nabla-compose/commit/bdcd47cc3e31d504ff3f1cd0b1e36ac6bb2ef3e0))
+
 # [0.148.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.147.2...0.148.0) (2026-12-05)
 
 
