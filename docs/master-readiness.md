@@ -5,7 +5,7 @@
 > [`scripts/truenas/app-ops.sh`](../scripts/truenas/app-ops.sh) ; procédure :
 > [runbook](runbooks/production-app-operations.md).
 
-Apps : 96 ; actives : 62 ; planifiées : 24.
+Apps : 97 ; actives : 62 ; planifiées : 25.
 
 ## Écarts par type
 
@@ -15,7 +15,7 @@ Apps : 96 ; actives : 62 ; planifiées : 24.
 | `NO_AVAILABILITY_PROBE` | 25 |
 | `NO_DEPLOY_PATH` | 16 |
 | `SECRETS_LEGACY_PATH` | 8 |
-| `SERVICE_WITHOUT_HEALTHCHECK` | 49 |
+| `SERVICE_WITHOUT_HEALTHCHECK` | 50 |
 | `SNAPSHOT_UNCLASSIFIED` | 1 |
 
 ## Matrice
@@ -69,6 +69,7 @@ Apps : 96 ; actives : 62 ; planifiées : 24.
 | `mcp-gatus` | active | custom-apps.yml | — | manifest | ✅ | — | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `mcp-grafana` | active | custom-apps.yml | — | manifest | ✅ | — | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `mcp-sentry` | active | custom-apps.yml | — | manifest | ✅ | — | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
+| `mcpentra` | planned | custom-apps.yml | — | manifest | ✅ | — | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `media-acquisition` | planned | deploy-media-stack.sh | `cpool/media` (none (noSnapshot))<br>`cpool/qbittorrent` (app-state) | manifest | ✅ | qbittorrent | — | générique | config/media/settings.yml<br>terraform/media | ✅ |
 | `minio` | active | custom-apps.yml | `cpool/minio` (app-state) | n/a | ❌ | — | — | générique | — | `NO_AVAILABILITY_PROBE` |
 | `mongo` | disabled | custom-apps.yml | `cpool/mongo` (databases) | manifest | — | — | — | générique | — | ✅ |

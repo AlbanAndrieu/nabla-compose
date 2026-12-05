@@ -157,7 +157,9 @@ bascule ; aucun déploiement Devbox dans ce lot.
 
 ## GPU model switch — private pilot (04/12/2026)
 
-Status: CODED / runtime NOT_RUN. Production aliases qwen, qwen-think and
+Status: GPU-01..06 TESTED (04/12). The GPU-05 logging gap is closed by a
+pilot team with logging disabled (verified in Langfuse). GPU-07 missing-model
+fallback NOT_RUN. Production aliases qwen, qwen-think and
 rr-json remain on bonsai-2:9b at 32k. No TrueNAS Ollama restart or model fallback.
 The opt-in alias `bonsai-uncensored` uses the workstation GPU at 8k and unloads
 after use (keep_alive 0); verify this with the deployed LiteLLM/Ollama versions.
@@ -165,24 +167,65 @@ Do not run two GPU chat workloads concurrently; reserve 1 GiB for the desktop.
 Do not add this alias to existing application keys, auto routing, public
 support, agent defaults or MCP permissions.
 
-- [ ] GPU-01: during an approved idle window, check GPU headroom and the local
+- [x] GPU-01: during an approved idle window, check GPU headroom and the local
   Ollama version; pull the reviewed model tags on the workstation:
   `docker exec ollama-gpu ollama pull eriktonon/bonsai-2-uncensored:9b`
   and `docker exec ollama-gpu ollama pull huihui_ai/qwen3.5-abliterated:4B`.
   Record digests, license, model provenance and template; tags can change.
-- [ ] GPU-02: compare cold/warm latency, decode rate, VRAM and CPU offload at
+  **Done 04/12** (native Ollama 0.40.15 service, RTX 2060 6 GiB, idle desktop
+  855 MiB used / 4882 MiB free):
+
+  | Tag | Digest (sha256) | Arch / quant | Licence | `/api/show` capabilities |
+  | --- | --- | --- | --- | --- |
+  | `bonsai-2:9b` (reference) | `c8b5462f8688…` | qwen35 9.0B Q2_0 | Apache 2.0 | completion, vision, tools, thinking |
+  | `eriktonon/bonsai-2-uncensored:9b` | `3bd7caf35e12…` | qwen35 9.0B Q2_0 | **none in manifest** | tools, thinking, completion, vision |
+  | `huihui_ai/qwen3.5-abliterated:4b` | `9acbd90c2645…` | qwen35 4.5B Q4_K_M | Apache 2.0 | completion, vision, tools, thinking |
+
+  The uncensored tag ships no licence file although its base is Apache 2.0:
+  provenance stays unverified, keep it owner-only.
+- [x] GPU-02: compare cold/warm latency, decode rate, VRAM and CPU offload at
   8k, 16k and 32k against the official Bonsai. Stop if desktop reserve is lost.
-- [ ] GPU-03: evaluate French, Python, JSON and ordinary technical questions
-  using synthetic fixtures, no customer or personal data.
-- [ ] GPU-04: inspect Ollama /api/show capabilities and template. Test tools
+  **Done 04/12**, no CPU offload in any run; cold = ~3 s load:
+
+  | Model | ctx | Warm decode | VRAM (model) | Free VRAM | Reserve ≥ 1 GiB |
+  | --- | --- | --- | --- | --- | --- |
+  | bonsai-2:9b | 8k / 16k / 32k | 49 / 52 / 49 tok/s | 2703 / 2871 / 3223 MiB | 1397 / 1231 / 879 MiB | yes / yes / **no** |
+  | bonsai-2-uncensored:9b | 8k / 16k / 32k | 51 / 53 / 53 tok/s | 2703 / 2871 / 3223 MiB | 1397 / 1229 / 874 MiB | yes / yes / **no** |
+  | qwen3.5-abliterated:4b | 6k / 8k | 74 / 78 tok/s | — / 3025 MiB | 1053 / 995 MiB | yes / **no** |
+
+  Production `qwen` (bonsai-2:9b at 32k) already leaves only ~880 MiB free:
+  the 1 GiB desktop reserve is not met by production either (owner decision,
+  not changed here). Pilot `qwen-abliterated` moves from 8k to 6k.
+- [x] GPU-03: evaluate French, Python, JSON and ordinary technical questions
+  using synthetic fixtures, no customer or personal data. **Done 04/12**: both
+  Bonsai models answer correctly in French and Python and edit the JSON, but
+  wrap it in a code fence (strip fences before parsing). Qwen abliterated
+  returns bare JSON but its Python uses typographic quotes (`’’`), i.e. invalid
+  code: do not use it to generate code.
+- [x] GPU-04: inspect Ollama /api/show capabilities and template. Test tools
   with a synthetic read-only status function, valid JSON arguments, tool
   result round-trip, streaming/non-streaming and no-tool cases. Never grant
   shell, filesystem writes, secret access or real MCP execution during tests.
-  Bonsai uncensored does not advertise tool calling; Huihui Qwen3.5 4B
-  advertises tools but real compatibility remains NOT_RUN.
-- [ ] GPU-05: check existing Langfuse/Prometheus callbacks and ensure no
-  sensitive content is included in pilot traces.
-- [ ] GPU-06: after pull and local validation, deploy the config using the
+  **Done 04/12**: all three models call `get_service_status` with valid
+  arguments, use the tool result and make no call on a no-tool prompt; in
+  streaming mode both pilot tags return one valid tool call. The uncensored
+  tag now advertises tools, unlike the earlier note; LiteLLM keeps
+  `supports_function_calling: false` on purpose (no tool claim for the pilot).
+- [x] GPU-05: check existing Langfuse/Prometheus callbacks and ensure no
+  sensitive content is included in pilot traces. **Checked 04/12, gate
+  FAILED**: `callbacks: [langfuse_otel, prometheus]` and
+  `turn_off_message_logging: false` are global, so pilot prompts and answers
+  would reach Langfuse in clear, and `cache: true` stores answers in the
+  shared Redis. Before a pilot key handles unreviewed or confidential material: create the key in a dedicated
+  team and disable its logging (`POST /team/{team_id}/disable_logging`, admin
+  only), and send `cache: {"no-store": true}` from the private client.
+  LiteLLM has no per-model logging switch, and per-callback redaction is
+  skipped on failed requests (BerriAI/litellm#39385).
+  **Mitigated 04/12**: team `pilot-uncensored` (models `bonsai-uncensored`
+  only) has logging disabled. Two runs with unique synthetic markers, the
+  pilot key alias and the team id were absent from every Langfuse generation
+  of the window, while 10 other generations were ingested (control).
+- [x] GPU-06: after pull and local validation, deploy the config using the
   existing procedure. In the LAN-only LiteLLM admin UI create a separate
   short-lived virtual key restricted to `bonsai-uncensored` only; no MCP
   object permissions. Store in the approved secret store, not Git. Use a
@@ -191,9 +234,27 @@ support, agent defaults or MCP permissions.
   Verify the dedicated key cannot call qwen or paid aliases; verify existing
   restricted application keys cannot access the pilot alias. Audit unrestricted
   keys and DB-stored routes before deployment (store_model_in_db is enabled).
+  **Partial 04/12**: the config with both aliases is live on TrueNAS
+  (`e97c7779`, LiteLLM restarted 21:41 UTC) and the LiteLLM container reaches
+  both tags on `172.17.0.57:11434`. The team without logging is required for unreviewed or confidential material; the publication-ready workflow is described below.
+  **Done 04/12**: key alias `pilot-bonsai-uncensored` (team
+  `pilot-uncensored`, 30 days, 1 parallel request) lives in
+  `/mnt/cpool/secrets/runtime/litellm-pilot/key` (root, 0600) until it is
+  imported into Vaultwarden. Pilot key → `bonsai-uncensored` 200 (served model
+  `bonsai-uncensored`); → `qwen`, `qwen-abliterated`, `gpt-4.1-mini` 403
+  `key_model_access_denied`. Audit of 13 keys: only
+  `fastapi-sample-model-security-eval` reaches a pilot alias
+  (`qwen-abliterated`, by design); **`prometheus-metrics` has no model
+  restriction** and can call every alias, paid ones included: restrict it.
+  A first pilot key was printed by a faulty shell pipe during the checks;
+  it was revoked at once and replaced (the alias above is the second key).
 - [ ] GPU-07: verify original qwen at 32k resumes normally; verify no fallback
   on a missing pilot model. Rollback: revoke pilot key, remove alias from
   config and reconcile any DB-stored deployment; preserve production tags.
+  **Partial 04/12**: bonsai-2:9b reloads at 32k after the pilot runs (49 tok/s,
+  no offload). Both pilot aliases have an explicit empty fallback list, which
+  overrides `default_fallbacks: ["qwen"]` in the config, and the pilot key is
+  denied on `qwen`. Forcing a missing pilot model at runtime: NOT_RUN.
 
 Candidate sources:
 - https://ollama.com/eriktonon/bonsai-2-uncensored:9b (3.2 GB; chat pilot)
@@ -202,8 +263,10 @@ Candidate sources:
 - https://huggingface.co/2Beyes/Aurum-4B-Uncensored-GGUF (alternative,
   llama.cpp tool evaluation; Ollama integration unverified)
 
-No model has been pulled or benchmarked by this change; no live deployment
-or agent permission changes are authorized by the static pilot configuration.
+Both pilot tags were pulled and benchmarked on 04/12 with synthetic prompts
+only; no agent permission change is authorized by the static pilot
+configuration. Bench scripts and raw JSON stay outside Git, in the owner's
+`~/w/nabla-ops/gpu-pilot/`.
 
 ### Shared Open WebUI and security evaluator — phase 2 (PR, NOT_RUN)
 
@@ -268,12 +331,14 @@ review is mandatory before external use. No automatic publication, sending,
 tool calls or action permissions. A reduced-refusal model is not a legal
 authority. The public website and general /run agent do not get this model.
 
-Only synthetic inputs until the following are accepted at the deployed SHA:
+Owner decision (04/12, publication workflow): documents explicitly selected and reviewed for publication on nabla-site-bababou may be used for local legal analysis once access and local-only routing are verified. The presence of an approved-public document in local traces is not in itself a blocker. Do not equate an intended future publication with approval of the entire original case file. Unreviewed material, identifying data about minors or third parties, private correspondence and credentials remain outside shared traces and benchmark inputs. No automatic publication.
+
+For approved-public inputs, verify access, routing and retention; for unreviewed or confidential inputs, keep the full privacy gate below. The automated comparison always uses synthetic fixtures:
 - Prove local-only inference and task-model routing (including titles,
   summaries, suggestions, search and embeddings). No external providers.
 - The shared LiteLLM config currently enables prompt storage, Langfuse
-  logging and Redis caching; these are a blocker for real confidential
-  documents. Verify version-specific per-route/key no-content logging,
+  logging and Redis caching; these remain a blocker for unreviewed or confidential
+  documents, not for material individually approved for publication. Verify version-specific per-route/key no-content logging,
   no-cache/no-store, spend-log behavior, error logs, tracing and backups
   with a synthetic canary. Do not rely on a system prompt or a client
   no-log flag alone. Preserve the existing public support observability.
@@ -283,12 +348,48 @@ Only synthetic inputs until the following are accepted at the deployed SHA:
   OpenRAG search only after its own ACL and synthetic retrieval acceptance
   gates; see [private retrieval runbook](openrag-babou-ingestion-diagnostics.md).
 - Review the applicable legal confidentiality and data protection duties,
-  including minimization, access control and approved retention. Keep real
-  case content, identifiers, testimony and documents out of Git, CI and
-  shared telemetry. Only the generic preset instructions are versioned.
+  including minimization, access control and approved retention. Keep unreviewed case content, private identifiers and original evidence out
+  of Git, CI and shared telemetry. The reviewed public version belongs in the
+  separate site publication workflow, not in this infrastructure repository.
 
 See [FastAPI PR #486](https://github.com/AlbanAndrieu/fastapi-sample/pull/486)
 for the isolated evaluator and fixed support fixtures. Its key is distinct;
 no private legal data, no actual tool execution, and no bypass of public
 support controls. Check GPU headroom and avoid concurrent chat workloads.
-All runtime tests and confidentiality acceptance remain NOT_RUN.
+Workspace and private-corpus acceptance remain NOT_RUN; the earlier model-only benchmark evidence above is preserved. The comparative Promptfoo suite is in [FastAPI PR #489](https://github.com/AlbanAndrieu/fastapi-sample/pull/489).
+
+### Synthetic model evaluation observability (AISEC-02/03 — proposed, NOT_RUN)
+
+[FastAPI PR #489](https://github.com/AlbanAndrieu/fastapi-sample/pull/489)
+uses the existing LiteLLM, Langfuse and Prometheus callbacks: no new
+container, public endpoint or scheduled workload. The
+[`model-eval-policy.example.json`](../../config/litellm/model-eval-policy.example.json)
+is a proposed, **not automatically provisioned** policy for short-lived
+evaluation-only virtual keys and a separate local judge key. It is not
+`app-keys.json`, not loaded by the production registrar, and contains
+no secret values. Review the budget before provisioning via the canonical
+Vaultwarden / versioned infrastructure workflow. Do not reuse the existing
+`pilot-uncensored` no-logging team, AISEC-01 credential, production support
+customer, Open WebUI or IDE key. Keep their ACL and logging unchanged.
+
+The sample caps are 1 USD/7d for each paid comparison route (three keys,
+3 USD proposed combined), 30 RPM, 30k TPM, one parallel call and 7-day
+expiry per key. A zero-cost local model still consumes GPU; TPM and
+concurrency limit throughput, not total token consumption. Check deployed
+version for `tpd_limit` support before configuring a daily token cap.
+Verify DB-backed accounting, no MCP/object grants and no fallback or cache
+on both gateway hops; test limits using only the dedicated synthetic key.
+No automatic budget increase or retry on 429.
+
+Prometheus already has the LiteLLM callback and budget metrics enabled;
+filter dashboards on fixed evaluation key aliases (not unique session IDs),
+and check request rate, latency p50/p95, tokens, spend, throttles, callback
+errors, GPU VRAM and decode rate. Langfuse uses the runner's session ID,
+suite digest and fixed stage tags, with separate candidate/judge traces
+and numeric session scores. Configure the evaluation-only callback to the
+same private project as its score writer; prefer metadata-only capture if
+the installed callback supports it, otherwise explicitly review synthetic
+retention before enabling. Do not re-enable logging of private Bababou
+documents. Verify traces once per actual generation, not twice from proxy
+relays; missing usage/cost is unknown. Prompt/skill version linkage and
+actual quota enforcement remain acceptance items, not documented facts.
