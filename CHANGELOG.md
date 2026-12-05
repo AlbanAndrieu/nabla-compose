@@ -1,3 +1,10 @@
+## [0.154.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.154.2...0.154.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **keycloak:** declare the owner's Entra federated identity ([#534](https://github.com/AlbanAndrieu/nabla-compose/issues/534)) ([db1888a](https://github.com/AlbanAndrieu/nabla-compose/commit/db1888adcfbbc99102852d7393c57564837b8d11))
+
 ## [0.154.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.154.1...0.154.2) (2026-12-05)
 
 
