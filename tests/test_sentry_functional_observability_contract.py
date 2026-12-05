@@ -60,7 +60,13 @@ class SentryFunctionalObservabilityContractTest(unittest.TestCase):
         self.assertEqual(monitor["type"], "http")
 
     def test_alerts_detect_process_green_pipeline_dead(self) -> None:
-        rules = self.read("apps/prometheus/rules/sentry-kafka.rules.yml")
+        # Sentry is catalogue-disabled (owner stopped it), so these rules live
+        # under the .disabled name; their definition must stay correct either way.
+        enabled = ROOT / "apps/prometheus/rules/sentry-kafka.rules.yml"
+        rules = self.read(
+            "apps/prometheus/rules/sentry-kafka.rules.yml" if enabled.exists()
+            else "apps/prometheus/rules/sentry-kafka.rules.disabled.yml"
+        )
         self.assertIn("alert: SentryTaskbrokerConsumerMissing", rules)
         self.assertIn('consumergroup="taskworker"', rules)
         self.assertIn("kafka_consumergroup_members", rules)
