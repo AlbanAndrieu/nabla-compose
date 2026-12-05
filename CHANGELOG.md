@@ -1,3 +1,10 @@
+## [0.148.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.148.1...0.148.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **litellm:** points de cache Anthropic pour claude-sonnet-5-5 ([#515](https://github.com/AlbanAndrieu/nabla-compose/issues/515)) ([9643567](https://github.com/AlbanAndrieu/nabla-compose/commit/964356703c10b3dbbc9f85cdd73fdb80f3b0dbb0))
+
 ## [0.148.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.148.0...0.148.1) (2026-12-05)
 
 
