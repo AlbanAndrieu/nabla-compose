@@ -1,3 +1,17 @@
+## [0.154.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.154.1...0.154.2) (2026-12-05)
+
+
+### Bug Fixes
+
+* **litellm:** widen app keys even when they hold an undeclared model ([#533](https://github.com/AlbanAndrieu/nabla-compose/issues/533)) ([a2869f8](https://github.com/AlbanAndrieu/nabla-compose/commit/a2869f8d69327e510edf0de64040680edc2e3531)), closes [#487](https://github.com/AlbanAndrieu/nabla-compose/issues/487) [#487](https://github.com/AlbanAndrieu/nabla-compose/issues/487)
+
+## [0.154.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.154.0...0.154.1) (2026-12-05)
+
+
+### Bug Fixes
+
+* **gatus:** stop ports and addresses being read as HTTP 401/403 denials ([#531](https://github.com/AlbanAndrieu/nabla-compose/issues/531)) ([2a74911](https://github.com/AlbanAndrieu/nabla-compose/commit/2a749118f43a6f8882dd2f7c219dc804379db1d4))
+
 # [0.154.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.153.0...0.154.0) (2026-12-05)
 
 
