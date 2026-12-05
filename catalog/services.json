@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:9551ed15b6a7dd85365474f3c7d59df1d6694d5a920d3aa91afe0591ea57baf0",
+  "catalogRevision": "sha256:fc3bd630b4629fe9cfcf2a31fd84eb75734574201c69a39ac68adcf2e68d1a8d",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -689,6 +689,7 @@
       "description": "Docker container management UI.",
       "presentationRole": "service",
       "criticality": "medium",
+      "status": "disabled",
       "monitoring": {
         "type": "port",
         "host": "172.17.0.24",
@@ -794,6 +795,7 @@
       "description": "Self-hosted diagrams.net editor.",
       "presentationRole": "service",
       "criticality": "low",
+      "status": "disabled",
       "monitoring": {
         "type": "port",
         "host": "172.17.0.24",
@@ -1996,6 +1998,7 @@
       "description": "Self-hosted coding-agent environment with Docker-backed sandboxes.",
       "presentationRole": "service",
       "criticality": "medium",
+      "status": "disabled",
       "monitoring": {
         "type": "port",
         "host": "172.17.0.24",

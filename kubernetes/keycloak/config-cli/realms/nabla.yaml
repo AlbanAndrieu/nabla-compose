@@ -1,0 +1,139 @@
+# Application realm managed by keycloak-config-cli: the Job in
+# kubernetes/keycloak/config-cli (scripts/talos/apply-keycloak-config.sh).
+# Any change made in the admin console is overwritten on the next import. The `master` realm stays an
+# administration-only realm: it is not published by the Cloudflare Tunnel and
+# no application client may be created in it.
+#
+# Keep this file free of secrets: client secrets and identity-provider
+# credentials are injected at import time from the Job environment
+# (keycloak-config-cli variable substitution, which also reads comments: never
+# write its dollar-paren syntax here unless the variable exists).
+realm: nabla
+enabled: true
+displayName: Nabla
+# HTTPS is required for every client that is not on a private network.
+sslRequired: external
+registrationAllowed: false
+registrationEmailAsUsername: false
+resetPasswordAllowed: false
+rememberMe: false
+editUsernameAllowed: false
+loginWithEmailAllowed: true
+duplicateEmailsAllowed: false
+verifyEmail: false
+# Brute-force detection with temporary lockout (no permanent lockout to avoid
+# a trivial denial of service on known usernames).
+bruteForceProtected: true
+permanentLockout: false
+failureFactor: 5
+waitIncrementSeconds: 60
+maxFailureWaitSeconds: 900
+maxDeltaTimeSeconds: 43200
+# Short-lived tokens and bounded SSO sessions.
+accessTokenLifespan: 300
+ssoSessionIdleTimeout: 1800
+ssoSessionMaxLifespan: 36000
+offlineSessionIdleTimeout: 2592000
+revokeRefreshToken: true
+refreshTokenMaxReuse: 0
+passwordPolicy: "length(14) and notUsername and notEmail and passwordHistory(5)"
+# Browser security headers served on realm pages.
+browserSecurityHeaders:
+  contentSecurityPolicy: "frame-src 'self'; frame-ancestors 'self'; object-src 'none';"
+  xFrameOptions: SAMEORIGIN
+  xContentTypeOptions: nosniff
+  strictTransportSecurity: "max-age=31536000; includeSubDomains"
+  referrerPolicy: no-referrer
+eventsEnabled: true
+adminEventsEnabled: true
+adminEventsDetailsEnabled: false
+# RFC 8628 device flow for command-line clients (fastapi-sample ADR 0001).
+oauth2DeviceCodeLifespan: 600
+oauth2DevicePollingInterval: 5
+clients:
+  # Public client for scripts/auth/oidc_device_token.py in fastapi-sample: no
+  # secret, no browser redirect, no password grant (ROPC). fastapi-sample checks
+  # the token with userinfo, so the default `openid` scope is enough.
+  - clientId: fastapi-sample-cli
+    name: fastapi-sample CLI (device flow)
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: false
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    frontchannelLogout: false
+    redirectUris: []
+    webOrigins: []
+    attributes:
+      oauth2.device.authorization.grant.enabled: "true"
+# Upstream identity providers (brokering). Keycloak stays the only issuer
+# fastapi-sample trusts. Each IdP stays disabled until
+# scripts/talos/materialize-keycloak-idp-secret.py has put its client
+# credentials in the Secret keycloak-idp (Job env, with safe defaults here).
+identityProviders:
+  - alias: entra
+    displayName: Microsoft
+    providerId: oidc
+    enabled: $(env:KEYCLOAK_ENTRA_ENABLED:-false)
+    trustEmail: false
+    storeToken: false
+    linkOnly: false
+    firstBrokerLoginFlowAlias: nabla link existing user only
+    config:
+      # Single tenant: only accounts of the personal Entra tenant.
+      issuer: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/v2.0
+      authorizationUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/oauth2/v2.0/authorize
+      tokenUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/oauth2/v2.0/token
+      jwksUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/discovery/v2.0/keys
+      useJwksUrl: "true"
+      validateSignature: "true"
+      clientAuthMethod: client_secret_post
+      clientId: $(env:KEYCLOAK_ENTRA_CLIENT_ID:-unset)
+      clientSecret: $(env:KEYCLOAK_ENTRA_CLIENT_SECRET:-unset)
+      defaultScope: openid profile email
+      pkceEnabled: "true"
+      pkceMethod: S256
+      syncMode: FORCE
+  - alias: github
+    displayName: GitHub
+    providerId: github
+    enabled: $(env:KEYCLOAK_GITHUB_ENABLED:-false)
+    trustEmail: false
+    storeToken: false
+    linkOnly: false
+    firstBrokerLoginFlowAlias: nabla link existing user only
+    config:
+      clientId: $(env:KEYCLOAK_GITHUB_CLIENT_ID:-unset)
+      clientSecret: $(env:KEYCLOAK_GITHUB_CLIENT_SECRET:-unset)
+      # GitHub only returns a verified primary e-mail with user:email.
+      defaultScope: read:user user:email
+      syncMode: FORCE
+# No just-in-time accounts: a brokered login only links to a user declared
+# below (same e-mail, or same username: the owner's GitHub login), otherwise
+# Keycloak refuses it. Anyone else's GitHub or Entra account gets no access.
+authenticationFlows:
+  - alias: nabla link existing user only
+    description: First broker login that never creates users, it only links declared ones.
+    providerId: basic-flow
+    topLevel: true
+    builtIn: false
+    authenticationExecutions:
+      - authenticator: idp-detect-existing-broker-user
+        authenticatorFlow: false
+        requirement: REQUIRED
+        priority: 10
+        userSetupAllowed: false
+      - authenticator: idp-auto-link
+        authenticatorFlow: false
+        requirement: REQUIRED
+        priority: 20
+        userSetupAllowed: false
+# Users are code too (instead of SCIM): adding or disabling one is a commit.
+# No local credential: the owner signs in through Entra or GitHub only.
+users:
+  - username: albanandrieu
+    enabled: true
+    email: $(env:KEYCLOAK_OWNER_EMAIL:-owner@nabla.invalid)
+    emailVerified: true

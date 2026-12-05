@@ -20,6 +20,9 @@ services:
       presentationRole: service
       criticality: medium
       description: Docker container management UI.
+      # Audit 2026-12-05: declared active but stopped; RW docker socket, keep out
+      # of init/reboot expectations. Rollback: app.start dockhand.
+      status: disabled
       runtime:
         provider: truenas-app
         appId: dockhand

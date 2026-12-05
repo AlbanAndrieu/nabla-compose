@@ -11,7 +11,7 @@ leur preuve d'acceptation.
 
 Constat : **aucun** service ne déclare de relation vers `keycloak` ; chaque
 application garde ses comptes locaux. Le realm `nabla` est prêt
-(`apps/keycloak/config/realms/nabla.yaml`), Keycloak doit d'abord être démarré.
+(`kubernetes/keycloak/config-cli/realms/nabla.yaml`), Keycloak doit d'abord être démarré.
 
 | Service | Mécanisme | Statut |
 | --- | --- | --- |

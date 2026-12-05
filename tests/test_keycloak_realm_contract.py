@@ -9,8 +9,10 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 TUNNEL = ROOT / "terraform" / "cloudflare" / "tunnel.tofu"
-REALM = ROOT / "apps" / "keycloak" / "config" / "realms" / "nabla.yaml"
+CONFIG_CLI = ROOT / "kubernetes" / "keycloak" / "config-cli"
+REALM = CONFIG_CLI / "realms" / "nabla.yaml"
 SCRIPT = ROOT / "scripts" / "truenas" / "apply-keycloak-config.sh"
+TALOS_SCRIPT = ROOT / "scripts" / "talos" / "apply-keycloak-config.sh"
 
 
 def _keycloak_rules() -> list[tuple[str | None, str]]:
@@ -33,7 +35,7 @@ def test_master_realm_is_refused_before_production_paths() -> None:
 
     assert rules == [
         ("^/realms/master(/|$)", "http_status:404"),
-        ("^/(realms|resources|\\\\.well-known)/", "http_status:404"),
+        ("^/(realms/nabla|resources)/", "http://172.17.0.50:30238"),
         (None, "http_status:404"),
     ]
 
@@ -48,7 +50,13 @@ def test_nabla_realm_is_hardened_and_secret_free() -> None:
     assert realm["bruteForceProtected"] is True
     assert realm["accessTokenLifespan"] <= 300
     serialized = REALM.read_text(encoding="utf-8").lower()
-    assert "secret:" not in serialized and "password:" not in serialized
+    # Secrets only as config-cli references, never literal values.
+    for line in serialized.splitlines():
+        if "secret:" in line or "password:" in line:
+            assert "$(env:" in line, line
+    # 05/12: keycloak-config-cli substitutes variables in comments too; an
+    # undefined one aborts the whole import.
+    assert not [line for line in serialized.splitlines() if line.lstrip().startswith("#") and "$(env:" in line]
 
 
 def test_apply_script_is_read_only_by_default_and_keeps_secret_out_of_argv() -> None:
@@ -60,3 +68,84 @@ def test_apply_script_is_read_only_by_default_and_keeps_secret_out_of_argv() -> 
     assert "KEYCLOAK_PASSWORD=${" not in script.replace('printf \'KEYCLOAK_PASSWORD=%s\\n\'', "")
     assert re.search(r"keycloak-config-cli:[0-9.]+-[0-9.]+@sha256:[0-9a-f]{64}", script)
     assert "realm: master" in script  # the script refuses to manage master
+
+
+def test_cli_client_is_public_device_flow_only() -> None:
+    realm = yaml.safe_load(REALM.read_text(encoding="utf-8"))
+    (client,) = [c for c in realm["clients"] if c["clientId"] == "fastapi-sample-cli"]
+
+    assert client["publicClient"] is True
+    assert client["attributes"]["oauth2.device.authorization.grant.enabled"] == "true"
+    # No browser redirect, no implicit flow, no password grant (ROPC).
+    for flow in ("standardFlowEnabled", "implicitFlowEnabled", "directAccessGrantsEnabled"):
+        assert client[flow] is False, flow
+    assert client["redirectUris"] == [] and client["webOrigins"] == []
+
+
+def test_talos_job_reads_the_admin_secret_from_the_cluster_and_is_locked_down() -> None:
+    docs = [
+        d
+        for f in ("job.yaml", "networkpolicy.yaml")
+        for d in yaml.safe_load_all((CONFIG_CLI / f).read_text(encoding="utf-8"))
+    ]
+    job = next(d for d in docs if d["kind"] == "Job")
+    pod = job["spec"]["template"]["spec"]
+    (container,) = pod["containers"]
+    env = {e["name"]: e for e in container["env"]}
+
+    # Checkov CKV_K8S_35: the admin password is a mounted file (Spring configtree),
+    # never an environment variable.
+    assert "KEYCLOAK_PASSWORD" not in env
+    # Only the optional IdP keys of keycloak-idp are env variables (config-cli substitution).
+    refs = [e["valueFrom"]["secretKeyRef"] for e in container["env"] if "valueFrom" in e]
+    assert refs and all(r["name"] == "keycloak-idp" and r["optional"] is True for r in refs)
+    assert env["SPRING_CONFIG_IMPORT"]["value"] == "configtree:/run/secrets/keycloak/"
+    (secret,) = [v["secret"] for v in pod["volumes"] if "secret" in v]
+    assert secret["secretName"] == "keycloak-runtime"
+    assert secret["items"] == [{"key": "KC_BOOTSTRAP_ADMIN_PASSWORD", "path": "keycloak.password"}]
+    assert job["metadata"]["namespace"] == "keycloak"
+    assert pod["securityContext"]["runAsUser"] >= 10000
+    assert container["resources"]["limits"]["cpu"]
+    assert pod["automountServiceAccountToken"] is False
+    assert container["securityContext"]["readOnlyRootFilesystem"] is True
+    assert container["securityContext"]["capabilities"]["drop"] == ["ALL"]
+    # Same pinned image as the TrueNAS script.
+    pin = re.search(r"keycloak-config-cli:[^\s\"]+", SCRIPT.read_text(encoding="utf-8"))
+    assert pin and container["image"].endswith(pin.group(0))
+    # The default-deny namespace only opens Job -> Keycloak :8080.
+    policies = {d["metadata"]["name"]: d for d in docs if d["kind"] == "NetworkPolicy"}
+    ingress = policies["keycloak-ingress-config-cli"]["spec"]["ingress"]
+    assert ingress == [
+        {
+            "from": [{"podSelector": {"matchLabels": {"app.kubernetes.io/name": "keycloak-config-cli"}}}],
+            "ports": [{"protocol": "TCP", "port": 8080}],
+        },
+    ]
+
+
+def test_talos_apply_script_is_read_only_by_default() -> None:
+    script = TALOS_SCRIPT.read_text(encoding="utf-8")
+
+    assert 'MODE="${1:---check}"' in script
+    assert 'NABLA_RUNTIME_CHANGE_APPROVED:-}" == "yes"' in script
+    assert "--dry-run=server" in script
+    assert "realm: master" in script
+
+
+def test_idps_are_off_by_default_and_never_create_users() -> None:
+    realm = yaml.safe_load(REALM.read_text(encoding="utf-8"))
+    idps = {i["alias"]: i for i in realm["identityProviders"]}
+
+    assert set(idps) == {"entra", "github"}
+    flow = "nabla link existing user only"
+    for alias, idp in idps.items():
+        # The default after substitution with no Secret key is disabled.
+        assert idp["enabled"] == f"$(env:KEYCLOAK_{alias.upper()}_ENABLED:-false)", alias
+        assert idp["firstBrokerLoginFlowAlias"] == flow, alias
+        assert idp["trustEmail"] is False and idp["storeToken"] is False, alias
+    assert "login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID" in idps["entra"]["config"]["issuer"]
+    (link_only,) = [f for f in realm["authenticationFlows"] if f["alias"] == flow]
+    steps = [(e["authenticator"], e["requirement"]) for e in link_only["authenticationExecutions"]]
+    # No idp-create-user-if-unique / review-profile: an unknown account is refused.
+    assert steps == [("idp-detect-existing-broker-user", "REQUIRED"), ("idp-auto-link", "REQUIRED")]
+    assert all("credentials" not in u for u in realm["users"])
