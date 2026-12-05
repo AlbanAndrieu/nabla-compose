@@ -46,7 +46,7 @@ jobs:
 
       - name: Validate observability shell scripts
         shell: bash
-        run: bash -n scripts/observability/*.sh
+        run: bash -n scripts/observability/*.sh scripts/prometheus/check-config.sh
 
       - name: Validate observability shell style
         shell: bash

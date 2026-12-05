@@ -59,6 +59,27 @@ class ObservabilityWave2VersionsTest(unittest.TestCase):
             with self.subTest(marker=marker):
                 self.assertIn(marker, ci)
 
+    def test_prometheus_validator_is_shell_checked_in_observability_ci(self) -> None:
+        ci = text(WORKFLOW)
+        self.assertIn(
+            "bash -n scripts/observability/*.sh scripts/prometheus/check-config.sh",
+            ci,
+        )
+        self.assertIn("scripts/prometheus/check-config.sh", ci)
+
+    def test_retired_image_defaults_are_not_left_in_operational_sources(self) -> None:
+        # The runbook retains old tags for comparison; only runtime/CI matter.
+        for path, retired in (
+            (GATUS, "ghcr.io/twin/gatus:v5.36.0"),
+            (PROM, "${PROMETHEUS_IMG:-v3.13.2}"),
+            (PROMTOOL, "${PROMETHEUS_IMG:-v3.13.2}"),
+            (LOKI, "grafana/loki:3.7.6"),
+            (WORKFLOW, "prom/prometheus:v3.13.2"),
+            (WORKFLOW, "grafana/loki:3.7.6"),
+        ):
+            with self.subTest(path=path, image=retired):
+                self.assertNotIn(retired, text(path))
+
     def test_prometheus_deprecated_remote_write_series_not_in_rules(self) -> None:
         # Prometheus 3.16 removed the four v2 remote-write metadata counters.
         forbidden = r"prometheus_remote_storage_metadata_(?:total|failed_total|retried_total|bytes_total)"
