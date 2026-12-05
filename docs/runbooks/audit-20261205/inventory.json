@@ -1,0 +1,309 @@
+{
+  "collected_at": "2026-12-05",
+  "source": "TrueNAS host 172.17.0.24 via YubiKey SSH ControlMaster + midclt; read-only",
+  "host": {
+    "model": "MS-7D73",
+    "cpu": "AMD Ryzen 7 7700 (16 threads)",
+    "ram_mib": 63452,
+    "ram_used_mib": 54812,
+    "ram_avail_mib": 8640,
+    "arc_bytes": 9211230520,
+    "truenas": "27.0.0-RC.1"
+  },
+  "apps": {
+    "total": 103,
+    "running": 65,
+    "stopped": 38,
+    "states": {
+      "adguard-home": "RUNNING",
+      "akvorado": "STOPPED",
+      "apprise": "RUNNING",
+      "autokuma": "STOPPED",
+      "autoxpose": "RUNNING",
+      "bichon": "RUNNING",
+      "bitcoind": "STOPPED",
+      "clamav": "STOPPED",
+      "cleanuparr": "STOPPED",
+      "clickhouse": "RUNNING",
+      "cloudflared": "RUNNING",
+      "code": "STOPPED",
+      "convertx": "STOPPED",
+      "crowdsec": "RUNNING",
+      "cyberbro": "RUNNING",
+      "ddns-updater": "STOPPED",
+      "defectdojo": "RUNNING",
+      "dependency-track": "RUNNING",
+      "docker-socket-proxy": "RUNNING",
+      "dockhand": "STOPPED",
+      "docling": "RUNNING",
+      "domain-watchdog": "STOPPED",
+      "dozzle": "RUNNING",
+      "drawio": "STOPPED",
+      "dsomm": "RUNNING",
+      "emby": "STOPPED",
+      "freshrss": "RUNNING",
+      "garage": "RUNNING",
+      "gatus": "RUNNING",
+      "glances": "STOPPED",
+      "grafana": "RUNNING",
+      "graylog": "STOPPED",
+      "heimdall": "RUNNING",
+      "hermes-agent": "STOPPED",
+      "homarr": "RUNNING",
+      "home-assistant": "STOPPED",
+      "honeypot": "RUNNING",
+      "immich": "STOPPED",
+      "influxdb": "RUNNING",
+      "it-tools": "RUNNING",
+      "kafka": "RUNNING",
+      "karakeep": "RUNNING",
+      "kasm-workspaces": "STOPPED",
+      "langflow": "RUNNING",
+      "langfuse": "RUNNING",
+      "languagetool": "RUNNING",
+      "lidarr": "STOPPED",
+      "litellm": "RUNNING",
+      "localai": "STOPPED",
+      "mcp-defectdojo": "RUNNING",
+      "mcp-gatus": "RUNNING",
+      "mcp-grafana": "RUNNING",
+      "mcp-sentry": "RUNNING",
+      "memos": "STOPPED",
+      "minio": "RUNNING",
+      "mongo": "STOPPED",
+      "n8n": "RUNNING",
+      "netbox": "RUNNING",
+      "netdata": "STOPPED",
+      "nexus": "RUNNING",
+      "nginx": "RUNNING",
+      "ntopng": "RUNNING",
+      "obsidian": "RUNNING",
+      "ollama": "STOPPED",
+      "open-speed-test": "STOPPED",
+      "open-terminal": "RUNNING",
+      "openclaw-devbox": "RUNNING",
+      "openclaw-gateway": "RUNNING",
+      "openhands": "STOPPED",
+      "openrag": "RUNNING",
+      "opensearch": "RUNNING",
+      "openwebui": "RUNNING",
+      "paperless-ai": "STOPPED",
+      "paperless-ngx": "STOPPED",
+      "pgadmin": "STOPPED",
+      "pihole": "RUNNING",
+      "plumber": "RUNNING",
+      "portracker": "RUNNING",
+      "postgres": "RUNNING",
+      "postgres-exporter": "RUNNING",
+      "prometheus": "RUNNING",
+      "pyroscope": "RUNNING",
+      "reactive-resume": "RUNNING",
+      "redis": "RUNNING",
+      "sample": "RUNNING",
+      "scanopy": "RUNNING",
+      "scrutiny": "RUNNING",
+      "searxng": "RUNNING",
+      "sentry": "STOPPED",
+      "sentry-clickhouse": "STOPPED",
+      "speedtest-tracker": "STOPPED",
+      "squid": "RUNNING",
+      "stirling-pdf": "STOPPED",
+      "suricata": "RUNNING",
+      "tailscale": "STOPPED",
+      "three-proxy": "STOPPED",
+      "tracearr": "STOPPED",
+      "traefik": "RUNNING",
+      "twofactor-auth": "RUNNING",
+      "vaultwarden": "RUNNING",
+      "wazuh": "RUNNING",
+      "wizarr": "STOPPED",
+      "zabbix": "STOPPED"
+    }
+  },
+  "vms": [
+    {
+      "name": "taloswk02",
+      "state": "STOPPED",
+      "autostart": false,
+      "vcpus": 1,
+      "memory_mib": 2048
+    },
+    {
+      "name": "taloscp01",
+      "state": "RUNNING",
+      "autostart": false,
+      "vcpus": 1,
+      "memory_mib": 6144
+    },
+    {
+      "name": "taloswk01",
+      "state": "STOPPED",
+      "autostart": false,
+      "vcpus": 1,
+      "memory_mib": 2048
+    },
+    {
+      "name": "haos",
+      "state": "RUNNING",
+      "autostart": true,
+      "vcpus": 1,
+      "memory_mib": 4096
+    }
+  ],
+  "cron": [
+    {
+      "schedule": "30 1 1 * *",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh clamav-scan -- bash /"
+    },
+    {
+      "schedule": "0 * * * *",
+      "user": "albandrieu",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh nabla-hourly-sync -- "
+    },
+    {
+      "schedule": "*/5 * * * *",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh disk-temperature-guar"
+    },
+    {
+      "schedule": "37 4 * * 0",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh nabla-docker-image-pr"
+    },
+    {
+      "schedule": "0 8 7 * *",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh smart-long-sda -- sma"
+    },
+    {
+      "schedule": "0 8 14 * *",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh smart-long-sdb -- sma"
+    },
+    {
+      "schedule": "0 8 21 * *",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh smart-long-sdc -- sma"
+    },
+    {
+      "schedule": "0 8 28 * *",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh smart-long-sdd -- sma"
+    },
+    {
+      "schedule": "00 01 * * 1-6",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh nabla-night-window-st"
+    },
+    {
+      "schedule": "00 07 * * *",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh nabla-night-window-st"
+    },
+    {
+      "schedule": "20 03 * * *",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh nabla-postgresbackup "
+    },
+    {
+      "schedule": "20 04 1 * *",
+      "user": "root",
+      "enabled": false,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh nabla-postgresbackup-"
+    },
+    {
+      "schedule": "20 05 2 1 *",
+      "user": "root",
+      "enabled": false,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh nabla-postgresbackup-"
+    },
+    {
+      "schedule": "30 1 * * 6",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh clamav-scan-exposed -"
+    },
+    {
+      "schedule": "17 1-6 * * 1-6",
+      "user": "root",
+      "enabled": true,
+      "cmd": "bash /mnt/cpool/compose/nabla-compose/scripts/truenas/cron-notify.sh fastapi-rss-publish -"
+    }
+  ],
+  "docker_networks": [
+    "bridge",
+    "docker-proxy",
+    "host",
+    "intranet",
+    "ix-adguard-home_default",
+    "ix-cloudflared_default",
+    "ix-crowdsec_default",
+    "ix-grafana_default",
+    "ix-heimdall_default",
+    "ix-honeypot_default",
+    "ix-internal-freshrss-freshrss-net",
+    "ix-internal-karakeep-karakeep-net",
+    "ix-internal-n8n-n8n-net",
+    "ix-internal-reactive-resume-reactive-resume-net",
+    "ix-internal-searxng-searxng-net",
+    "ix-it-tools_default",
+    "ix-languagetool_default",
+    "ix-litellm_default",
+    "ix-mcp-defectdojo_default",
+    "ix-mcp-gatus_default",
+    "ix-mcp-grafana_default",
+    "ix-mcp-sentry_default",
+    "ix-obsidian_default",
+    "ix-open-terminal_default",
+    "ix-openwebui_default",
+    "ix-portracker_default",
+    "ix-postgres-exporter_default",
+    "ix-postgres_default",
+    "ix-pyroscope_default",
+    "ix-traefik_default",
+    "ix-twofactor-auth_default",
+    "ix-vaultwarden_default",
+    "ix-wazuh_default",
+    "nabla-security",
+    "none",
+    "openclaw-devbox",
+    "openclaw-devbox-egress",
+    "sample-observer",
+    "secrets-backend",
+    "traefik_network"
+  ],
+  "storage": {
+    "boot_pool": {
+      "size": "222G",
+      "cap": "14%",
+      "health": "ONLINE"
+    },
+    "cpool": {
+      "size": "10.9T",
+      "cap": "27%",
+      "frag": "43%",
+      "health": "ONLINE",
+      "avail": "7.87T"
+    }
+  },
+  "night_window_apps": [
+    "bitcoind",
+    "clamav",
+    "domain-watchdog",
+    "paperless-ai",
+    "paperless-ngx",
+    "speedtest-tracker"
+  ]
+}
