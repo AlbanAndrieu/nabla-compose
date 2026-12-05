@@ -21,9 +21,16 @@ class AppriseConvergenceContract(unittest.TestCase):
         webhook = data["receivers"][0]["webhook_configs"][0]
         self.assertEqual(webhook["url"], "http://apprise:8000/notify")
         self.assertTrue(webhook["send_resolved"])
-        self.assertIn(".CommonLabels.alertname | toJson", webhook["payload"])
-        self.assertIn(".CommonLabels.instance | toJson", webhook["payload"])
-        self.assertNotIn(".CommonAnnotations", webhook["payload"])
+        payload = webhook["payload"]
+        # Alertmanager 0.35 expects map[string]string, NOT a JSON string.
+        # JSON encoding/escaping is performed by Alertmanager after templating.
+        self.assertIsInstance(payload, dict)
+        self.assertEqual(set(payload), {"title", "body", "type"})
+        self.assertIn(".CommonLabels.alertname", payload["title"])
+        self.assertIn(".CommonLabels.instance", payload["body"])
+        self.assertIn('eq .Status "firing"', payload["type"])
+        self.assertNotIn("toJson", str(payload))
+        self.assertNotIn(".CommonAnnotations", str(payload))
 
     def test_no_direct_slack_secret_remains_in_alertmanager(self):
         config = source("apps/prometheus/compose.yml")

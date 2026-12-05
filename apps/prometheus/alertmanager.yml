@@ -16,9 +16,10 @@ receivers:
     webhook_configs:
       - url: http://apprise:8000/notify
         send_resolved: true
-        # Supported in Alertmanager 0.35: payload is a Go template.
-        # toJson safely quotes dynamic values; avoid raw alert annotations.
-        payload: >-
-          {"title": {{ .CommonLabels.alertname | toJson }},
-           "body": {{ printf "[%s] %d alert(s) on %s" .Status (len .Alerts) .CommonLabels.instance | toJson }},
-           "type": {{ if eq .Status "firing" }}"failure"{{ else }}"success"{{ end }}}
+        # Alertmanager 0.35 requires a mapping of templated values, not a JSON
+        # string. Its webhook encoder escapes values when serializing to JSON.
+        # Never pass free-form annotations or sensitive labels.
+        payload:
+          title: '{{ .CommonLabels.alertname }}'
+          body: '{{ printf "[%s] %d alert(s) on %s" .Status (len .Alerts) .CommonLabels.instance }}'
+          type: '{{ if eq .Status "firing" }}failure{{ else }}success{{ end }}'
