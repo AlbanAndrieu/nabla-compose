@@ -88,7 +88,10 @@ services:
       - "traefik.http.routers.n8n.entrypoints=websecure"
       - "traefik.http.routers.n8n.tls.certresolver=letsencrypt"
       - "traefik.http.routers.n8n.service=n8n"
-      - "traefik.http.services.n8n.loadbalancer.server.scheme=https"
+      # TLS terminates at the private Traefik ingress; the 5678 origin is HTTP.
+      - "traefik.http.services.n8n.loadbalancer.server.scheme=http"
+      - "traefik.http.services.n8n.loadbalancer.server.port=5678"
+      - "traefik.docker.network=intranet"
       - prometheus.scrape=true
       - prometheus.port=5678
     ports:
@@ -97,7 +100,21 @@ services:
         published: "30109"
         protocol: tcp
         app_protocol: http
+    # PostgreSQL/credentials are durable; do not rely on the image's SQLite.
+    volumes:
+      - /mnt/cpool/n8n:/home/node/.n8n
+      - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
+    networks:
+      - intranet
     environment:
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_DATABASE: n8n
+      DB_POSTGRESDB_HOST: ${N8N_POSTGRES_HOST:-172.17.0.24}
+      DB_POSTGRESDB_PORT: "5432"
+      DB_POSTGRESDB_SSL_ENABLED: "true"
+      DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED: "true"
+      DB_POSTGRESDB_SSL_CA_FILE: /etc/nabla/pki/postgres-ca.crt
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?N8N_ENCRYPTION_KEY_required}
       DOMAIN_NAME: albandrieu.com
       SUBDOMAIN: n8n
       WEBHOOK_TUNNEL_URL: "https://n8n.albandrieu.com"
@@ -122,3 +139,8 @@ services:
       DB_POSTGRESDB_USER: ${N8N_POSTGRES_USER}
       DB_POSTGRESDB_PASSWORD: ${N8N_POSTGRES_PASSWORD}
       N8N_REDIS_PASSWORD: ${REDIS_AUTH}
+
+networks:
+  intranet:
+    external: true
+    name: intranet
