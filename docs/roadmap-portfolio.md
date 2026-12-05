@@ -2,7 +2,7 @@
 
 > Réconciliation documentaire mise à jour le 5 décembre 2026 (master 9d1f97e0 ; runtime non sondé dans cette passe)
 >
-> **Situation documentaire arrêtée au 5 décembre 2026** : un seul portefeuille H01–H21 ; H17 (parité V2), H13 (preuves CTEM), H05 (qualité des observations) sont les trois gates prioritaires, H18 EnOcean/Somfy progresse en parallèle. L'ordre historique du 14/11 reste archivé ci-dessous mais n'est plus le plan d'exécution. H01/H02 sont reçus sur leurs gates principales, avec reliquats dans les autres items. Aucune fusion Git n'atteste à elle seule une recette TrueNAS.
+> **Décision opérateur du 5 décembre 2026** : un seul portefeuille H01–H21 ; ordre d'exécution H17 → H05 → H13 → H10 → H04 → H19 → H18 (grandes recettes, fiabilité des observations, CTEM, isolation/Deception Lab, puis Home Assistant). Le précédent ordre H17/H13/H05 et H18 en parallèle est remplacé, sans changer l'historique du 14 novembre. H01/H02 sont reçus sur leurs gates principales, avec reliquats dans les autres items. Aucune fusion Git n'atteste à elle seule une recette TrueNAS.
 
 ## État consolidé au 5 décembre 2026
 
@@ -11,7 +11,7 @@
 - **H05/H04** : contrôle de fraîcheur et distinction `DENIED/NOT_RUN` #482 fusionné ; Gatus utilise directement Pi-hole `172.17.0.24` depuis #493 (fusionnée le 02/12) ; absence de preuve runtime de disparition des échecs DNS. La validation WAN/Access/CrowdSec reste distincte.
 - **H10/H11/H21** : #487 (Ollama workstation, NAS déclaré stopped), #488 (cron RSS nocturne), #492 (démarrages des Apps espacés) sont fusionnées. L'arrêt réel de l'App Ollama NAS et le service GPU workstation sont observés au 05/12 ; persistance post-reboot, budgets, chronologie RSS et rollback restent à recetter. #437 OpenClaw est fusionnée, mais la Devbox n'est pas réceptionnée.
 - **Talos/identité** : #489 prépare un worker libvirt workstation **désactivé par défaut** ; #494 prépare l'image Keycloak pré-optimisée GHCR pour éviter les builds au démarrage. Aucun déploiement Keycloak ou worker Talos ne découle de ces merges.
-- **H18/H08** : étude EnOcean/Somfy en parallèle ; Nexus/Joplin et autres Apps différés. IPv6 Freebox/R7000 **en toute dernière phase**.
+- **H18/H19/H08** : HAOS est déjà déployé, mais sa recette finale puis EnOcean/Somfy/NetBox passent après les gates sécurité et isolation ; Nexus/Joplin et autres Apps restent différés. IPv6 Freebox/R7000 reste hors séquence et différé.
 
 Les faits datés sont conservés dans les runbooks et journaux ; le statut des services en fonctionnement ne peut pas être déduit de ces commits.
 
@@ -23,21 +23,24 @@ Les faits datés sont conservés dans les runbooks et journaux ; le statut des s
 - **CODED**, **TESTED**, **DEPLOYED** et **ACCEPTED (runtime)** ne sont jamais interchangeables. `NOT_VERIFIED` : aucune nouvelle preuve de réception datée. `PARTIAL` : plusieurs éléments, mais pas de réception bout-en-bout. Aucun statut inféré d'un simple merge.
 - Les indisponibilités réversibles sont acceptées dans ce homelab ; une perte de données, une exposition WAN ou une mutation de clé matérielle réclame une approbation explicite.
 
-## Ordre opérateur — 22 novembre 2026
+## Ordre opérateur — 5 décembre 2026
 
-**Reconduit et précisé le 2 décembre.** Le classement reste décidé ; chaque gate dispose d'un seul livrable suivant. Le code fusionné ne remplace pas la preuve runtime.
+**Décision explicite du propriétaire (5 décembre)** : terminer les grandes recettes, fiabiliser les observations, terminer CTEM, puis traiter l'isolation et le Deception Lab ; Home Assistant vient **en dernier parmi les chantiers actifs**. L'ordre des portes d'exécution prime sur les étiquettes de criticité P0/P1. Les contrôles de sauvegarde/sécurité d'urgence restent autorisés en maintenance, sans avancer un chantier non reçu.
 
 | Rang | Chantier | Prochaine preuve requise | Condition de clôture |
 | --- | --- | --- | --- |
-| **1** | **H17 — Backstage V2** | Recevoir les 4 instantanés privés et exécuter `check-h17-runtime-receipts.py` sur les SHAs déployés, y compris `sentry-edge` | `catalogRevision` et `entityRef` cohérents Compose/Sample/Site, OWNER refus anonyme, rollback et consommateurs legacy audités |
-| **2** | **H13 — Dependency-Track / CTEM / crypto** | Confirmer SBOM CycloneDX/metric, vérifier les Tests/Findings DefectDojo après import puis réimport, lancer un pilote SSH/TLS approuvé et sa jointure catalogue | Déduplication et provenance validées, aucun scan automatique non autorisé, aucune route WAN nouvelle |
-| **3** | **H05 — observabilité et DNS Gatus** | Depuis TrueNAS, vérifier la résolution Pi-hole/Traefik de `hello.int` et l'état Gatus, les timestamps et la jointure `app.query` / Sample | Pas de faux `DOWN` pour `DENIED`, service `planned` ou donnée obsolète ; contrôles DNS post-#493 datés |
-| **Parallèle · P1** | **H18 — EnOcean/Somfy** | Inventaire USB/radio et réseau ; Flexom/Overkiz d’abord, HAOS neuf (H19) ; export HAOS étendu et rapprochement NetBox/Scanopy/ntopng via V2 | Compatibilité avant achat, deux actifs pilotes (IP + radio), zéro doublon ni mutation d’alarme |
-| **Stabilisation ciblée** | **H10/H11/H21 — RAM, Ollama, cron RSS, Devbox** | Vérifier les démarrages de nuit, le chargement GPU et le statut réel `ollama` NAS ; préparer l'isolation Devbox | App/NAS réellement observés et rollback testé, pas de double cron ni de fallback payant |
-| **Conditionnel** | **H03/H04/H09/H16** | Secrets strictement nécessaires, TLS verify-full, refus WAN/Access et pilote identité Keycloak | Recettes négatives, approbation avant tout `apply` |
-| **Différé** | **H08 et autres reliquats H06–H21** | Repriorisation explicite dans ce portefeuille avant nouveau déploiement | Pas de dette historique présentée comme chantier actif |
-| **Suspendu** | **H07/H15** | pfSense retiré ; média/VPN non activés | Décision opérateur nouvelle avant reprise |
-| **Dernier** | **IPv6 — Freebox/R7000** | Délégation préfixe, firewall/RA/NDP et tests d'absence d'exposition WAN | Aucun changement IPv6 tant que les gates prioritaires ne sont pas acceptées |
+| **1** | **H17 — Grandes recettes Backstage V2** | Capturer quatre reçus privés sur SHAs déployés et exécuter `check-h17-runtime-receipts.py` ; vérifier `sentry-edge`, `on_demand`, refus anonyme et inventaire des lecteurs V1 | Parité Compose/FastAPI/Site/OWNER, `catalogRevision` et `entityRef` cohérents, SHA de déploiement, tests négatifs et rollback étayés ; un CONTRACT_PASS seul n'est pas ACCEPTED |
+| **2** | **H05 — Fiabilité des observations** | Rapprocher `app.query`, Gatus, Prometheus, Pi-hole et les réponses FastAPI Cloud/TrueNAS sur une même fenêtre UTC ; recetter FastAPI #500 et contrôler l'écart de planification FreshRSS H21 | `DENIED/STALE/NOT_RUN/scheduled/profile_inactive` distincts de `DOWN`, absence de doublons et fraîcheur vérifiée sur les versions réellement servies |
+| **3** | **H13 — Terminer CTEM et crypto** | Sur périmètre autorisé : CycloneDX → Dependency-Track → Test/Findings DefectDojo → réimport dédupliqué ; pilote SSH/TLS/PQC et preuve V2 | Import asynchrone confirmé, findings qualifiés et corrélés à une identité/catalogRevision, absence de fuite et refus WAN, restauration/rollback conservés |
+| **4** | **H10 — Isolation et profils TrueNAS** | Inventaire exhaustif des Apps, crons, VM, auto-restarts, partages ZFS, dépendances, RAM/CPU et chemins de reprise ; exercer TP-06/TP-07 en simulation bénigne | Preuves négatives de non-réactivation, restauration contrôlée, barrières `FAILED_SAFE` et `DECEPTION` exclusif ; aucun changement de profil actif sans nouvelle autorisation |
+| **5** | **H04 — Deception Lab** | Revoir HP-01–HP-12 après H10, H03/H09/H16 si nécessaires ; isoler guest, egress, données privées et Vaultwarden, sans exposition WAN | Tests indépendants de refus et de non-accès aux datasets/identités, rollback et audit ; `DECEPTION BLOCKED` tant que les garanties manquent |
+| **6** | **H19 — HAOS : recette finale** | Terminer onboarding, sauvegarde neuve restaurable, reboot et identité VM/NetBox, sans remettre en route l'App Home Assistant héritée | État Core/OS/Supervisor sur SHA/version déployée, sauvegarde/restore et absence de doublon après reboot ; ne pas relancer une migration déjà effectuée |
+| **7** | **H18 — Home Assistant : inventaire et intégrations** | Inventorier IP/radio via NetBox/Scanopy/ntopng et HAOS ; Flexom/Overkiz avant achat USB300, pilotes IP et radio non critiques | IDs/EEP/relations V2 sans doublon, lecture d'état réelle, aucun changement de volets ou d'alarme sans approbation |
+| **Prérequis conditionnels** | **H03/H09/H16 — secrets, TLS et identité** | Débloquer uniquement les tests requis par la gate active, sans élargir le périmètre | Contrôles négatifs, pas de rotation ni nouvelle exposition implicite |
+| **Maintenance sans repriorisation** | **H11/H21 — agents, RSS et finances GPU** | Vérifier les anomalies bloquant la collecte ou les preuves ; corrections de sécurité réversibles | Pas de double cron, de faux `DOWN` ou de validation runtime inférée d'un commit |
+| **Suspendus/différés** | **H07/H08/H15, IPv6 Freebox/R7000** | Reprendre uniquement après décision distincte ; IPv6 reste après les recettes principales, hors `--worklist` | Pas de nouvelle mutation réseau ou VPN non autorisée |
+
+**Dépendances bloquantes :** H17 produit l'identité et les reçus de base ; H05 fiabilise leur observation ; H13 s'appuie sur ces identifiants et observations ; H10 fournit les garanties de confinement exigées par H04 ; H19 est la dernière recette de plateforme avant l'inventaire/pilote H18. Une panne de sécurité critique peut être corrigée immédiatement sans renverser cet ordre, mais ne rend pas les gates acceptées.
 
 **Règle de lecture** : la colonne `Code/préparation` décrit la livraison, `Réception runtime` décrit uniquement des preuves datées. `NOT_VERIFIED` n'est pas un verdict d'indisponibilité.
 
@@ -86,7 +89,7 @@ Les anciens chiffres de sondes, SHAs déployés et incidents restent dans les jo
 
 ## Séquence approuvée — 14 novembre 2026
 
-> **Historique figé** : cet ordre a été approuvé le 14/11, mais le plan courant est H17 → H13 → H05 (H18 en parallèle). Le validateur conserve cette séquence pour la traçabilité ; `--worklist` renvoie les priorités actuelles.
+> **Historique figé** : cette séquence du 14/11 ne correspond plus au plan opérationnel approuvé le 05/12 (H17 → H05 → H13 → H10 → H04 → H19 → H18). Le validateur conserve l'historique pour la traçabilité ; `--worklist` renvoie uniquement l'ordre actuel.
 
 | Rang | Chantier | Premier livrable vérifiable | Gate de réception |
 | --- | --- | --- | --- |
@@ -98,7 +101,7 @@ Les anciens chiffres de sondes, SHAs déployés et incidents restent dans les jo
 | 6 | **H13 — DefectDojo** | Test import asynchrone, RBAC minimal et déduplication | Réimport idempotent et route WAN non accessible |
 | 7 | **H16 — Vault PKI / OAuth / OIDC** | Pilote de certificats/identité séparé avec matrice des accès | Break-glass, révocation et RBAC négatif exercés |
 
-**Conduite** : commencer les préparations de PR dès disponibilité du checkout ; séquencer les migrations runtime dans cet ordre. Reprendre une PR existante seulement si son périmètre correspond. Toujours relever SHA, quality gate locale, dépendances et test négatif. Sans accès LAN, marquer `NOT_VERIFIED` plutôt que `ACCEPTED`.
+**Conduite historique (14/11 uniquement)** : à ne pas rejouer comme ordre runtime courant ; préparer la prochaine PR selon la décision du 05/12. Reprendre une PR existante seulement si son périmètre correspond. Toujours relever SHA, quality gate locale, dépendances et test négatif. Sans accès LAN, marquer `NOT_VERIFIED` plutôt que `ACCEPTED`.
 
 **Hors séquence** : H03/H06/H07/H08/H09/H10/H11/H14/H15/H17/H18/H19 restent au portefeuille. Les risques bloquants de secrets, H09 TLS ou H17 identités catalogue sont traités comme dépendances nécessaires sans changer l'ordre approuvé.
 

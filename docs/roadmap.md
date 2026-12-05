@@ -1,25 +1,28 @@
-# Services Homelab — plan actif (4 décembre 2026)
+# Services Homelab — plan actif (5 décembre 2026)
 
 > **Backlog canonique :** [portefeuille H01–H21](roadmap-portfolio.md). Ce plan ne duplique pas les 21 fiches : il affiche uniquement les prochaines **preuves de réception** et leurs dépendances. Les procédures relèvent des [runbooks](runbooks/README.md), les constats datés des [journaux d'exécution](runbooks/2026-12-04-roadmap-loop-state.md) et les incidents de `docs/incidents/`. Aucun état de production n'est déduit d'un merge GitHub.
 
-> **Arbitrage à valider :** [revue de priorités du 5 décembre](roadmap-priorities-review-2026-12-05.md). Proposition indépendante : l'ordre actuellement approuvé H17 → H13 → H05, H18 en parallèle, reste inchangé.
+> **Décision opérateur validée le 5 décembre :** [ordre et dépendances](roadmap-priorities-review-2026-12-05.md) — H17 → H05 → H13 → H10 → H04 → H19 → H18. Les recettes Home Assistant sont les derniers chantiers actifs. IPv6 et média/VPN demeurent différés hors séquence.
 
 ## Règles d'acceptation
 
 `CODED` = code versionné ; `TESTED` = tests associés à un SHA ; `DEPLOYED` = installation prouvée ; `ACCEPTED` = recette runtime indépendante, datée et réussie. `PARTIAL` et `NOT_VERIFIED` ne sont pas des succès. `DENIED`, `NOT_RUN`, `STALE` et `UNVERIFIED` ne prouvent jamais `DOWN`. Conserver les preuves privées, hors GitHub public, avec provenance, horodatage et rollback.
 
-## Priorités exécutables — au 4 décembre
+## Priorités exécutables — décision du 5 décembre
 
 | Ordre | Chantier | Prochaine action et gate | Référence |
 | --- | --- | --- | --- |
-| **1 · P0** | **H17 — Catalogue Backstage V2** | Recevoir 4 instantanés privés sur les **SHAs réellement déployés** Compose/Sample/Site/OWNER ; faire passer `check-h17-runtime-receipts.py`, comparer `catalogRevision` et `entityRef`, contrôler l'App unique `sentry-edge`, les refus anonymes et le rollback avant tout retrait V1 | [Recette H17](runbooks/h17-catalog-runtime-acceptance.md) |
-| **2 · P0** | **H13 — CTEM, Dependency-Track, DefectDojo et crypto** | Accepter un SBOM CycloneDX, confirmer Test/Findings et déduplication via DefectDojo, relier les reçus privés au catalogue ; un pilote SSH/TLS/PQC par cible **autorisée**. Ne pas convertir des marqueurs source en vulnérabilités | [CTEM](security/ctem-private-dashboard.md) · [D-Track](runbooks/ctem-dependency-track-acceptance.md) · [Crypto/PQC](security/homelab-crypto-agility-audit.md) |
-| **3 · P0** | **H05 — Observabilité et DNS Gatus** | Après [#493](https://github.com/AlbanAndrieu/nabla-compose/pull/493), actualiser les preuves datées du 04/12 (Gatus via Pi-hole confirmé, isolation DNS public non reçue) ; vérifier Traefik, fraîcheur Gatus/Prometheus et corrélation `app.query` / Sample, arrêts opérateur inclus | [DNS/ingress](dns-ingress-ownership.md) · [Triage](runbooks/homelab-runtime-acceptance.md) |
-| **Parallèle · P1** | **H18 — EnOcean/Somfy** | HAOS neuf (H19), Flexom/Overkiz lecture seule avant achat ; inventaire de tous actifs physiques/IoT dont workstation/NAS/Freebox/R7000/switches/Hue/Roborock/balance/TV ; HAOS + Scanopy + ntopng → NetBox/V2 ; pilote IP + radio sans doublon ni mutation d'alarme ; 4 Resource attestées intégrées au V2, corrélation des reçus Docker TESTED, NetBox/API live NOT_RUN | [Étude](roadmap-homeassistant-integrations.md) · [Actifs physiques/V2](runbooks/catalog-v2-physical-inventory.md) |
-| **Stabilisation** | **H10/H11/H21 — NAS, workstation, nuit** | Recetter la persistance post-reboot de l'arrêt Ollama TrueNAS observé le 04/12 et la charge GPU après [#487](https://github.com/AlbanAndrieu/nabla-compose/pull/487), une nuit de publication RSS après [#488](https://github.com/AlbanAndrieu/nabla-compose/pull/488), les démarrages espacés [#492](https://github.com/AlbanAndrieu/nabla-compose/pull/492) ; préparer Devbox VM isolée, sans double cron ; profils TP-01–TP-07 : inventaire exhaustif et garde avant transition | [Déport workstation](runbooks/workstation-offload-budget.md) · [Profils](runbooks/truenas-operational-profiles.md) |
-| **Conditionnel** | **H03/H04/H09/H16** | Secrets strictement nécessaires, TLS verify-full, WAN/Access refusé et Keycloak pré-optimisé [#494](https://github.com/AlbanAndrieu/nabla-compose/pull/494) : ne pas confondre image fusionnée et cluster récupéré ; DECEPTION bloqué jusqu'aux preuves TP-06/07 et HP-02/10 | [Secrets](secrets-runtime-initialization.md) · [Ingress](dns-ingress-ownership.md) · [Deception Lab](security/deception-lab.md) |
-| **Différé** | **H08 et autres reliquats** | Nexus/Joplin et autres Apps selon nouvel arbitrage ; H07 pfSense et H15 média/VPN suspendus | [Portefeuille](roadmap-portfolio.md) |
-| **Dernier** | **IPv6 Freebox/R7000** | RA/NDP, délégation IPv6, pare-feu, tests négatifs WAN et rollback **après** clôture des gates principales | [Décisions réseau](dns-ingress-ownership.md) |
+| **1** | **H17 — Fermer les grandes recettes V2** | Recevoir quatre documents privés du même déploiement (Compose/Sample/Site/OWNER), vérifier SHA/`catalogRevision`/`entityRef`, `sentry-edge`, refus anonyme et rollback. Sans preuve runtime : `NOT_VERIFIED` et aucune suppression V1. | [Recette H17](runbooks/h17-catalog-runtime-acceptance.md) |
+| **2** | **H05 — Fiabiliser les observations** | Relever `app.query`, Gatus, Prometheus et API Cloud/TrueNAS, traiter doublons, fraîcheur et états refusés ; valider FastAPI #500. Contrôler le drift FreshRSS H21 en lecture seule. | [Triage](runbooks/homelab-runtime-acceptance.md) · [DNS](dns-ingress-ownership.md) |
+| **3** | **H13 — Terminer CTEM** | CycloneDX → Dependency-Track → DefectDojo (import + réimport), findings qualifiés et jointure V2 ; pilote SSH/TLS/PQC autorisé, sans scan non approuvé. | [CTEM](security/ctem-private-dashboard.md) · [D-Track](runbooks/ctem-dependency-track-acceptance.md) · [Crypto/PQC](security/homelab-crypto-agility-audit.md) |
+| **4** | **H10 — Garde des profils TrueNAS** | Inventorier crons, VM, auto-restarts, datasets et services critiques ; budgets et TP-06/07, tests de reprise après reboot et non-réactivation ; `DECEPTION` reste bloqué. | [Profils](runbooks/truenas-operational-profiles.md) · [Budget](runbooks/workstation-offload-budget.md) |
+| **5** | **H04 — Isolation / Deception Lab** | Après les barrières H10, vérifier HP-01–12, refus LAN/WAN, accès aux datasets/secrets et rollback sur simulation bénigne ; aucune activation ni échantillon réel. | [Deception Lab](security/deception-lab.md) |
+| **6** | **H19 — Recette finale HAOS** | Terminer onboarding, sauvegardes neuves restaurables et reboot de la VM déjà déployée ; conserver l'App legacy arrêtée. | [HAOS](runbooks/homeassistant-os-fresh-install.md) |
+| **7** | **H18 — Inventaire/IoT Home Assistant** | Flexom/Overkiz et Scanopy/NetBox/ntopng ; pilotes IP/radio, aucune mutation d'alarme ni achat non justifié. | [Étude](roadmap-homeassistant-integrations.md) · [Actifs V2](runbooks/catalog-v2-physical-inventory.md) |
+| **Prérequis** | **H03/H09/H16** | Secrets, TLS verify-full et identité uniquement quand une gate active en dépend ; tester les refus. | [Secrets](secrets-runtime-initialization.md) |
+| **Maintenance/différé** | **H11/H21/H08/H07/H15 et IPv6** | Ne pas bloquer les corrections de sécurité urgentes ou les preuves RSS nécessaires à H05 ; pas de déploiement du média/VPN ni d'IPv6 avant nouvelle décision. | [Portefeuille](roadmap-portfolio.md) |
+
+**La gate suivante n'est ouverte qu'après réception documentée de la précédente.** Un `CONTRACT_PASS` offline, une CI verte et un merge sont des preuves techniques, jamais une acceptation runtime. Les tests de sûreté urgents sont autorisés hors séquence sans modifier ces priorités.
 
 ## Acquis à ne pas rejouer sans régression démontrée
 

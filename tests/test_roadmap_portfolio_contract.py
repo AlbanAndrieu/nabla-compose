@@ -1,6 +1,7 @@
 """Offline contracts for the inter-repository active portfolio."""
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 from pathlib import Path
@@ -39,7 +40,7 @@ def test_active_roadmap_has_a_single_canonical_worklist() -> None:
     assert len(active) < 20_000
     assert "## Backlog arbitrable" not in active
     assert "[portefeuille H01–H21](roadmap-portfolio.md)" in active
-    assert "## Ordre opérateur — 22 novembre 2026" in portfolio
+    assert "## Ordre opérateur — 5 décembre 2026" in portfolio
     assert "| H17 | P0 |" in portfolio
     assert "| H13 | P0 |" in portfolio
     assert "| H18 | P1 |" in portfolio
@@ -83,7 +84,7 @@ def test_cli_json_and_check_are_read_only() -> None:
         elif option == "--json":
             assert [item["id"] for item in json.loads(result.stdout)] == [f"H{i:02d}" for i in range(1, 22)]
         else:
-            assert [item["id"] for item in json.loads(result.stdout)] == ["H17", "H13", "H05", "H18"]
+            assert [item["id"] for item in json.loads(result.stdout)] == ["H17", "H05", "H13", "H10", "H04", "H19", "H18"]
         assert portfolio.read_bytes() == before
 
 
@@ -163,8 +164,34 @@ def test_priority_review_is_proposed_and_does_not_duplicate_backlog() -> None:
     """Owner decision note must not silently replace the single H01–H21 portfolio."""
     review = (ROOT / "docs/roadmap-priorities-review-2026-12-05.md").read_text(encoding="utf-8")
     active = (ROOT / "docs/roadmap.md").read_text(encoding="utf-8")
-    assert "PROPOSITION" in review
-    assert "H17 → H13 → H05" in review
+    assert "DÉCISION PROPRIÉTAIRE VALIDÉE" in review
+    assert "H17 → H05 → H13 → H10 → H04 → H19 → H18" in review
     assert "24/7" in review and "NOT_RUN" in review
     assert all(not line.startswith("| H") for line in review.splitlines())
     assert "roadmap-priorities-review-2026-12-05.md" in active
+
+def test_owner_order_and_triage_priority_never_diverge() -> None:
+    """Agent item selection must not silently run the old pre-decision order."""
+    module = load_module()
+    tree = ast.parse((ROOT / "scripts/agent-pass-triage.py").read_text(encoding="utf-8"))
+    assignment = next(node for node in tree.body
+                      if isinstance(node, ast.Assign)
+                      and any(isinstance(target, ast.Name) and target.id == "PROJECTS"
+                              for target in node.targets))
+    projects = ast.literal_eval(assignment.value)
+    assert projects["nabla-compose"]["priorities"] == module.ACTIVE_ORDER
+    assert module.ACTIVE_ORDER == ("H17", "H05", "H13", "H10", "H04", "H19", "H18")
+
+
+def test_owner_priority_table_rejects_reordering(tmp_path: Path) -> None:
+    """A Markdown reorder must fail before an agent silently chooses an outdated task."""
+    module = load_module()
+    source = (ROOT / "docs/roadmap-portfolio.md").read_text(encoding="utf-8")
+    swapped = source.replace("| **2** | **H05 —", "| **2** | **H13 —", 1)
+    swapped = swapped.replace("| **3** | **H13 —", "| **3** | **H05 —", 1)
+    assert swapped != source
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "roadmap-portfolio.md").write_text(swapped, encoding="utf-8")
+    _, issues = module.audit(tmp_path)
+    assert any("current operator priority order" in issue for issue in issues)
