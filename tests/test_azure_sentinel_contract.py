@@ -1,0 +1,52 @@
+"""Offline Sentinel pilot guardrails: no Azure account, billing or network calls."""
+
+from __future__ import annotations
+
+from pathlib import Path
+import re
+
+TF = Path(__file__).resolve().parents[1] / "terraform/sentinel"
+
+
+def _source() -> str:
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(TF.glob("*.tofu")))
+
+
+def test_workspace_ingestion_is_capped_and_retention_short() -> None:
+    src = _source()
+    assert re.search(r"daily_quota_gb\s+=\s+var\.daily_quota_gb", src)
+    assert re.search(r"default\s+=\s+1\n", src)
+    assert "var.daily_quota_gb <= 5" in src  # never -1 (unlimited)
+    assert re.search(r"retention_in_days\s+=\s+30\b", src)
+
+
+def test_no_paid_switch_or_spending_limit_change() -> None:
+    src = _source()
+    for forbidden in (
+        "azurerm_security_center_subscription_pricing",
+        "azurerm_subscription",
+        "azurerm_role_assignment",
+        "azurerm_virtual_machine",
+        "azurerm_linux_virtual_machine",
+        "spending_limit",
+    ):
+        assert forbidden not in src, forbidden
+
+
+def test_tenant_subscription_and_backend_are_pinned() -> None:
+    src = _source()
+    assert 'backend "remote" {}' in src
+    assert "use_oidc        = false" in src  # workstation only, never CI
+    assert 'resource_provider_registrations = "none"' in src
+    assert src.count('== "441414ec-960f-4d6a-a00c-d0d14955a7f1"') == 1
+    assert src.count('== "6391d770-8956-47ab-8696-18ad1d52ecc5"') == 1
+
+
+def test_premium_entra_logs_are_opt_in_and_email_is_not_committed() -> None:
+    src = _source()
+    assert re.search(r'variable "entra_premium_logs" \{[^}]*default\s+=\s+false', src, re.S)
+    assert re.search(r'local\.entra_free_logs\s+=|entra_free_logs\s+=\s+\["AuditLogs"\]', src)
+    assert re.search(r'variable "budget_contact_email" \{[^}]*sensitive\s+=\s+true', src, re.S)
+    assert "default" not in re.search(r'variable "budget_contact_email" \{.*?\n\}', src, re.S).group(0)
+    # The only "@" allowed is the address-format validation regex.
+    assert all("regex(" in line for line in src.splitlines() if "@" in line)
