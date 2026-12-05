@@ -33,6 +33,10 @@
 - **Réseau** : pfSense retiré depuis le 18/11 au profit de Freebox/R7000 ; les procédures pfSense sont historiques. Gatus direct Pi-hole #493 est fusionné mais pas encore recetté sur le NAS.
 - **Support site** : backend reçu le 27/11, qualité des citations et test du widget en navigateur toujours non réceptionnés. Les limites des réponses RAG ne doivent pas être marquées `ACCEPTED`.
 
+## Autorisation opérateur — upgrade Big Bang (5 décembre 2026)
+
+**Décision validée :** préparer un upgrade rapide et massif des applications TrueNAS et outils de développement, **coupure de service acceptée**, sans ajouter de déploiement implicite ni promouvoir les gates H17/H05/H13. Les sauvegardes et snapshots restaurables, la conservation des identités/TLS/Cloudflare Access, l'inventaire des versions/digests et le rollback font partie de l'autorisation et restent obligatoires. **Langfuse reste exclu** ; Home Assistant/HAOS restent les derniers chantiers. [Runbook d'opération Big Bang](runbooks/big-bang-upgrades-2026-12-05.md).
+
 ## Maintenance et réconciliation
 
 1. Un changement de statut, d'owner, de preuve ou de blocage se fait **une seule fois** dans la ligne Hxx du [portefeuille](roadmap-portfolio.md) ; ce plan n'est modifié qu'en cas de changement d'ordre/de gate.
