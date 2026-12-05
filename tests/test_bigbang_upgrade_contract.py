@@ -100,6 +100,13 @@ class BigBangUpgradeContractTest(unittest.TestCase):
         self.assertIn("Autorisation opérateur — upgrade Big Bang", active)
         self.assertIn("H17 → H05 → H13 → H10 → H04 → H19 → H18", active)
 
+    def test_megalinter_major_upgrade_preserves_pinned_actions(self):
+        required = "oxsecurity/megalinter@f2fe8c1cba37091848df3e524066c8c23ef353ed # v10.2.0"
+        for path in (".github/workflows/pre-commit.yml", ".github/workflows/mega-linter.yml"):
+            self.assertIn(required, source(path))
+        self.assertIn("MEGALINTER_OUTCOME", source(".github/workflows/pre-commit.yml"))
+        self.assertIn("megalinter-reports", source(".github/workflows/mega-linter.yml"))
+
     def test_bigbang_runbook_never_treats_code_as_runtime(self):
         runbook = source("docs/runbooks/big-bang-upgrades-2026-12-05.md")
         for marker in ("Langfuse", "Home Assistant", "AVX2", "SENTRY_TSDB",

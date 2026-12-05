@@ -21,7 +21,7 @@
 | Outillage Workstation | Just 1.58.0→1.59.0 ; Dagger 0.21.10→0.21.12 ; uv 0.13.0→0.13.13 ; Terragrunt 0.97.0→1.2.4 ; Biome 2.4.12→2.6.10 | **À générer avec `mise lock` et `npm install --package-lock-only`** sur la Workstation. `mise.lock` et `package-lock.json` sont des fichiers générés, ne pas inventer les checksums ; Terragrunt 1.x implique revue des changements majeurs |
 | **Langfuse** | **4.30.0, inchangé** | Exclusion explicite ; ne pas mettre à jour les images worker/UI, migrations ou bases |
 | **Scanopy** | 0.19.5, **inchangé pour l'instant** | Cible 0.20.2 connue mais tags `daemon/server` dotés de SHA256 immuables : récupérer les **deux nouveaux digests réels** avant de toucher le Compose. Ne pas supprimer le pin ni inventer un digest |
-| **Autres reports** | MegaLinter v9.6.0→v10.2.0, OpenSearch 2.x/3.x, Home Assistant | Migration majeure/outillage SHA GitHub Actions à vérifier ; OpenSearch dashboards non alignés, HAOS suit sa roadmap en **dernier**. Aucune promotion de ces systèmes par ce lot |
+| **Autres reports** | MegaLinter v9.6.0→v10.2.0 **préparé via SHA GitHub Actions officiel f2fe8c1c** dans les deux workflows, OpenSearch 2.x/3.x, Home Assistant | Migration majeure/outillage SHA GitHub Actions à vérifier ; OpenSearch dashboards non alignés, HAOS suit sa roadmap en **dernier**. Aucune promotion de ces systèmes par ce lot |
 
 **Les tags Docker ne sont pas des preuves d'image disponible.** Avant application, l'opérateur résout les manifestes/digests multi-architecture et confirme qu'aucune régression majeure TLS/ACL/profils n'est introduite. La dérogation au `minimumReleaseAge=7 days` est limitée au lot explicitement autorisé (versions récentes n8n/LiteLLM/Homarr/Kuma/Redis) ; elle ne désactive pas Renovate globalement.
 
@@ -36,7 +36,7 @@
 
 ## Workstation — outils verrouillés
 
-La commande préparatoire hors runtime est `python3 scripts/maintenance/stage-bigbang-tooling.py --check`, puis explicitement `--apply` sur une branche/worktree propre. L'application régénère `mise.lock` via `mise lock` et `package-lock.json` via `npm install --package-lock-only` ; elle prépare la convergence Biome/Dagger/Just/uv/Terragrunt sans créer des checksums factices. Exécuter `mise run agent-pre-push` puis committer **ensemble** tous les fichiers générés après revue du diff. L'upgrade MegaLinter majeur attend le SHA GitHub Actions vérifié et un test séparé, sans supprimer les garde-fous CI.
+La commande préparatoire hors runtime est `python3 scripts/maintenance/stage-bigbang-tooling.py --check`, puis explicitement `--apply` sur une branche/worktree propre. L'application régénère `mise.lock` via `mise lock` et `package-lock.json` via `npm install --package-lock-only` ; elle prépare la convergence Biome/Dagger/Just/uv/Terragrunt sans créer des checksums factices. Exécuter `mise run agent-pre-push` puis committer **ensemble** tous les fichiers générés après revue du diff. Le SHA officiel de MegaLinter v10.2.0 a été vérifié et épinglé dans les deux workflows. Sa migration majeure exige un essai CI avec rapport SARIF/artifacts et comparaison des seuils, sans désactiver les garde-fous. Les autres lockfiles n'ont pas été fabriqués.
 
 ## Evidence contract
 
