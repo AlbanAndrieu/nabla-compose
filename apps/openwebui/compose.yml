@@ -116,8 +116,8 @@ services:
       # v0.11 reads ENABLE_API_KEYS; the former ENABLE_API_KEY(_AUTH) names are ignored.
       - ENABLE_API_KEYS=true
       # qwen3.5:2b
-      - DEFAULT_MODELS=qwen
-      - DEFAULT_PINNED_MODELS=qwen
+      - DEFAULT_MODELS=bonsai
+      - DEFAULT_PINNED_MODELS=bonsai
       - WEBUI_SECRET_KEY=${WEBUI_SECRET_KEY}
       - WEBUI_ADMIN_NAME=${WEBUI_ADMIN_NAME:-Nabla}
       - WEBUI_ADMIN_EMAIL=${WEBUI_ADMIN_EMAIL:-alban.andrieu@free.fr}
