@@ -216,7 +216,6 @@ def select(root: Path, state: Path, repo: str, branch: str, gate: dict, prs: lis
         for p in ordered:
             if pr_status(p) == s:
                 n = p.get("number")
-                base = p.get("baseRefName", "master")
                 return f"PR_{s}_#{n}", f"gh pr view {int(n)} --json mergeable,headRefName,baseRefName,statusCheckRollup"
     latest = {}
     for r in runs:
