@@ -1,3 +1,10 @@
+# [0.149.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.148.2...0.149.0) (2026-12-05)
+
+
+### Features
+
+* **litellm:** name the Bonsai routes bonsai and price Claude ([#514](https://github.com/AlbanAndrieu/nabla-compose/issues/514)) ([9d63c8b](https://github.com/AlbanAndrieu/nabla-compose/commit/9d63c8b3d6e79668a6f0b172ae44e4037852bd3b))
+
 ## [0.148.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.148.1...0.148.2) (2026-12-05)
 
 
