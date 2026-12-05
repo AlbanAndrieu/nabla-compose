@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
-"""Provision the free AISEC-02/03 synthetic evaluation keys (fastapi-sample#489).
+"""Provision the AISEC-02/03 synthetic evaluation keys (fastapi-sample#489).
 
 Run on the operator workstation with Vaultwarden unlocked (BW_SESSION) and the
 TrueNAS SSH ControlMaster open. Dry-run by default; key values are never printed.
 
-Only the unpaid keys of config/litellm/model-eval-policy.example.json are
-created: paid keys need a separate owner approval of their budgets.
+Unpaid keys of config/litellm/model-eval-policy.example.json by default;
+--paid adds the budgeted GPT/Claude keys (owner approval of their caps, 05/12).
 
 --apply, stopping at the first failure:
+0. register the policy's evaluation-only aliases (``evalModels``: base models of
+   the derived candidates) in the LiteLLM database when absent, never in the
+   production config.yaml;
 1. inside the TrueNAS LiteLLM container (its own master key), find or create the
    ``model-eval-synthetic`` team and generate each missing key from its policy
    proposal (one model, no expiry, RPM/TPM caps, one parallel request);
@@ -52,6 +55,24 @@ team = teams[0]["team_id"] if teams else api("/team/new", {"team_alias": spec["t
 print(json.dumps({env: api("/key/generate", {**body, "team_id": team})["key"]
                   for env, body in spec["keys"].items()}))
 """
+# Same container, after a `SPEC = <json list of model entries>` line: adds the
+# missing aliases through /model/new and prints how many were added.
+REGISTER = """
+import json, os, urllib.request
+def api(path, body=None):
+    req = urllib.request.Request("http://127.0.0.1:4000" + path,
+        data=None if body is None else json.dumps(body).encode(),
+        headers={"Authorization": "Bearer " + os.environ["LITELLM_MASTER_KEY"],
+                 "Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req, timeout=30))
+known = {entry["model_name"] for entry in api("/model/info")["data"]}
+added = 0
+for entry in json.loads(SPEC):
+    if entry["model_name"] not in known:
+        api("/model/new", entry)
+        added += 1
+print(added)
+"""
 # Same container, after a `SPEC = <json list of aliases>` line: clears the expiry
 # of every key with one of these aliases, addressed by hashed token only.
 UNEXPIRE = """
@@ -73,9 +94,9 @@ print(done)
 """
 
 
-def free_keys(policy: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """Unpaid key proposals by environment variable name."""
-    return {key["env"]: key["proposal"] for key in policy["keys"] if not key["paid"]}
+def free_keys(policy: dict[str, Any], paid: bool = False) -> dict[str, dict[str, Any]]:
+    """Key proposals by environment variable name; paid ones only on request."""
+    return {key["env"]: key["proposal"] for key in policy["keys"] if paid or not key["paid"]}
 
 
 def missing_fields(item: dict[str, Any] | None, wanted: dict[str, Any]) -> list[str]:
@@ -107,10 +128,11 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--ssh", default="truenas", metavar="HOST")
+    parser.add_argument("--paid", action="store_true", help="also create the budgeted GPT/Claude keys")
     args = parser.parse_args()
 
     policy = json.loads(POLICY.read_text(encoding="utf-8"))
-    wanted = free_keys(policy)
+    wanted = free_keys(policy, paid=args.paid)
     manifest = load_manifest(HERE.parent.parent / "config" / "secrets" / "manifest.json")
     folder = manifest["folder"]["id"]
     client = BitwardenClient(session=os.environ.get("BW_SESSION", ""), server=manifest["server"])
@@ -121,6 +143,8 @@ def main() -> int:
     if not args.apply:
         print("dry-run: rerun with --apply to create the missing keys and clear key expiry")
         return 0
+    added = in_litellm(args.ssh, REGISTER, policy.get("evalModels", [])).strip()
+    print(f"evaluation aliases added: {added}")
     if missing:
         create_keys(client, folder, item, policy, {env: wanted[env] for env in missing}, args.ssh)
     aliases = [proposal["key_alias"] for proposal in wanted.values()]

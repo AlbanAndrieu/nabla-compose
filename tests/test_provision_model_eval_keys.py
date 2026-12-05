@@ -16,14 +16,23 @@ POLICY = json.loads(module.POLICY.read_text(encoding="utf-8"))
 
 def test_only_unpaid_keys_are_provisioned() -> None:
     keys = module.free_keys(POLICY)
-    assert set(keys) == {"MODEL_EVAL_BONSAI_KEY", "MODEL_EVAL_QWEN_ABLITERATED_KEY", "MODEL_EVAL_JUDGE_KEY"}
+    assert set(keys) == {
+        "MODEL_EVAL_BONSAI_BASE_KEY",
+        "MODEL_EVAL_BONSAI_KEY",
+        "MODEL_EVAL_QWEN_BASE_KEY",
+        "MODEL_EVAL_QWEN_ABLITERATED_KEY",
+        "MODEL_EVAL_JUDGE_KEY",
+    }
     assert all("max_budget" not in proposal and len(proposal["models"]) == 1 for proposal in keys.values())
+    paid = set(module.free_keys(POLICY, paid=True)) - set(keys)
+    assert paid == {"MODEL_EVAL_GPT41_MINI_KEY", "MODEL_EVAL_GPT41_KEY", "MODEL_EVAL_CLAUDE_KEY"}
+    assert all(0 < module.free_keys(POLICY, paid=True)[env]["max_budget"] <= 1 for env in paid)
 
 
 def test_existing_fields_are_kept_and_never_rotated() -> None:
     item = {"fields": [{"name": "MODEL_EVAL_BONSAI_KEY", "value": "old", "type": 1}]}
     wanted = module.free_keys(POLICY)
-    assert module.missing_fields(item, wanted) == ["MODEL_EVAL_QWEN_ABLITERATED_KEY", "MODEL_EVAL_JUDGE_KEY"]
+    assert module.missing_fields(item, wanted) == [env for env in wanted if env != "MODEL_EVAL_BONSAI_KEY"]
     assert module.missing_fields(None, wanted) == list(wanted)
     updated = module.with_fields(item, {"MODEL_EVAL_BONSAI_KEY": "new", "MODEL_EVAL_JUDGE_KEY": "sk-1"})
     assert {f["name"]: f["value"] for f in updated["fields"]} == {"MODEL_EVAL_BONSAI_KEY": "old", "MODEL_EVAL_JUDGE_KEY": "sk-1"}
@@ -85,3 +94,24 @@ def test_unexpire_clears_only_matching_keys_by_hashed_token() -> None:
     assert calls[0][0].startswith("/key/list?key_alias=model-eval-judge&")
     assert calls[1] == ("/key/update", {"key": "hash-1", "duration": None})
     assert len(calls) == 2
+
+
+def test_eval_aliases_are_base_models_registered_only_when_absent() -> None:
+    models = POLICY["evalModels"]
+    assert [m["model_name"] for m in models] == ["bonsai-base", "qwen-base"]
+    assert {m["litellm_params"]["model"] for m in models} == {"ollama_chat/bonsai-2:9b", "ollama_chat/qwen3.5:4b"}
+    assert all(m["litellm_params"]["keep_alive"] == 0 for m in models)  # one GPU model at a time
+    production = (ROOT / "apps/litellm/config.yaml").read_text(encoding="utf-8")
+    assert all(f"model_name: {m['model_name']}" not in production for m in models)
+    calls = []
+
+    def urlopen(request, timeout):
+        body = json.loads(request.data) if request.data else None
+        calls.append((request.full_url.removeprefix("http://127.0.0.1:4000"), body))
+        return io.StringIO(json.dumps({"data": [{"model_name": "bonsai-base"}]} if body is None else {}))
+
+    out = io.StringIO()
+    with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}), mock.patch("sys.stdout", out):
+        exec(f"SPEC = {json.dumps(models)!r}\n" + module.REGISTER, {})
+    assert out.getvalue().strip() == "1"
+    assert calls == [("/model/info", None), ("/model/new", models[1])]
