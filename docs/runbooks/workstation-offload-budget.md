@@ -244,8 +244,9 @@ support, agent defaults or MCP permissions.
   `bonsai-uncensored`); → `qwen`, `qwen-abliterated`, `gpt-4.1-mini` 403
   `key_model_access_denied`. Audit of 13 keys: only
   `fastapi-sample-model-security-eval` reaches a pilot alias
-  (`qwen-abliterated`, by design); **`prometheus-metrics` has no model
-  restriction** and can call every alias, paid ones included: restrict it.
+  (`qwen-abliterated`, by design). `prometheus-metrics` has an empty model
+  list but `allowed_routes: ["/metrics"]`, so it cannot call any model
+  (checked on the live key): no action.
   A first pilot key was printed by a faulty shell pipe during the checks;
   it was revoked at once and replaced (the alias above is the second key).
 - [ ] GPU-07: verify original qwen at 32k resumes normally; verify no fallback
