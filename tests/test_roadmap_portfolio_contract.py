@@ -158,3 +158,13 @@ def test_approved_order_table_rejects_swapped_chantiers(tmp_path: Path) -> None:
     )
     _, issues = module.audit(tmp_path)
     assert any("approved execution table" in issue for issue in issues)
+
+def test_priority_review_is_proposed_and_does_not_duplicate_backlog() -> None:
+    """Owner decision note must not silently replace the single H01–H21 portfolio."""
+    review = (ROOT / "docs/roadmap-priorities-review-2026-12-05.md").read_text(encoding="utf-8")
+    active = (ROOT / "docs/roadmap.md").read_text(encoding="utf-8")
+    assert "PROPOSITION" in review
+    assert "H17 → H13 → H05" in review
+    assert "24/7" in review and "NOT_RUN" in review
+    assert all(not line.startswith("| H") for line in review.splitlines())
+    assert "roadmap-priorities-review-2026-12-05.md" in active
