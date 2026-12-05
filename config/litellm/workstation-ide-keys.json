@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "status": "owner-approved-05-12",
+  "purpose": "Workstation IDE (OpenCode) access to TrueNAS LiteLLM: Claude Sonnet 5.5 by default, gpt-4.1-mini as small model",
+  "teamAlias": "workstation-ide",
+  "vaultItem": "nabla/workstation/opencode",
+  "keys": [
+    {
+      "env": "LITELLM_OPENCODE_API_KEY",
+      "paid": true,
+      "proposal": {
+        "key_alias": "opencode-ide",
+        "models": ["claude-sonnet-5-5", "gpt-4.1", "gpt-4.1-mini", "bonsai"],
+        "rpm_limit": 60,
+        "tpm_limit": 400000,
+        "max_parallel_requests": 4,
+        "max_budget": 20,
+        "budget_duration": "7d",
+        "metadata": {
+          "purpose": "workstation-ide-opencode"
+        }
+      }
+    }
+  ]
+}
