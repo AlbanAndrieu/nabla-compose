@@ -4,7 +4,20 @@
   "chart": "helm/agent-canvas",
   "chart_version": "0.1.0",
   "app_version": "1.49.0",
-  "image": "ghcr.io/openhands/agent-canvas:1.49.0",
-  "image_digest": null,
-  "activation": "NOT_RUN"
+  "image": "ghcr.io/openhands/agent-canvas:sha-4788dd6",
+  "image_digest": "sha256:fb39e55672ed39a8d783fc960be696e0954499081b1216aaf0df51bb8efcf428",
+  "activation": "NOT_RUN",
+  "image_platforms": {
+    "linux/amd64": "sha256:f6798c065907d99e18bed30dfecd9672f860a17c16fdacc78da5ee8531d64466",
+    "linux/arm64": "sha256:96e1f2675dbd8dce6588e26861d27322041f1201c281ee3070bc2f041445773e"
+  },
+  "image_config_digests": {
+    "linux/amd64": "sha256:7eb8d909f1c5fcf2a35f942e0ec4ae58087b9ed0e6672a4c62be074450027435",
+    "linux/arm64": "sha256:ea4dcbc4aa20d115794d7b43e0c9d9e4fb5bd490578e387a1c88e0df92e7da00"
+  },
+  "image_verification": {
+    "date": "2026-12-05",
+    "release_tag_status": "MANIFEST_UNKNOWN",
+    "verification": "OCI index, manifest and config SHA-256; OCI source/revision/version labels matched for both Linux platforms; no signature or runtime verification"
+  }
 }
