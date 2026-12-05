@@ -162,6 +162,11 @@ class DeveloperToolingContractTests(unittest.TestCase):
             "v1.9.0",
         )
 
+    def test_ansible_group_caps_core_for_dependabot_resolution(self) -> None:
+        pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        ansible_group = pyproject["dependency-groups"]["ansible"]
+        self.assertIn("ansible-core>=2.16.8,<2.18.3", ansible_group)
+
     def test_ruff_config_is_standalone(self) -> None:
         config = tomllib.loads((ROOT / ".ruff.toml").read_text(encoding="utf-8"))
 
