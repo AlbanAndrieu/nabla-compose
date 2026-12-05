@@ -10,9 +10,11 @@ created: paid keys need a separate owner approval of their budgets.
 --apply, stopping at the first failure:
 1. inside the TrueNAS LiteLLM container (its own master key), find or create the
    ``model-eval-synthetic`` team and generate each missing key from its policy
-   proposal (one model, 7-day expiry, RPM/TPM caps, one parallel request);
+   proposal (one model, no expiry, RPM/TPM caps, one parallel request);
 2. store the keys as hidden fields of the ``nabla/workstation/model-eval`` item,
-   outside any runtime manifest: only the workstation runner reads them.
+   outside any runtime manifest: only the workstation runner reads them;
+3. remove the expiry of keys created earlier with one, found by key alias
+   (owner decision 05/12: evaluation keys do not expire).
 Fields already present are kept: rerunning never rotates them.
 """
 
@@ -49,6 +51,25 @@ if len(teams) > 1:
 team = teams[0]["team_id"] if teams else api("/team/new", {"team_alias": spec["team"]})["team_id"]
 print(json.dumps({env: api("/key/generate", {**body, "team_id": team})["key"]
                   for env, body in spec["keys"].items()}))
+"""
+# Same container, after a `SPEC = <json list of aliases>` line: clears the expiry
+# of every key with one of these aliases, addressed by hashed token only.
+UNEXPIRE = """
+import json, os, urllib.parse, urllib.request
+def api(path, body=None):
+    req = urllib.request.Request("http://127.0.0.1:4000" + path,
+        data=None if body is None else json.dumps(body).encode(),
+        headers={"Authorization": "Bearer " + os.environ["LITELLM_MASTER_KEY"],
+                 "Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req, timeout=30))
+done = 0
+for alias in json.loads(SPEC):
+    query = urllib.parse.urlencode({"key_alias": alias, "return_full_object": "true"})
+    for key in api("/key/list?" + query)["keys"]:
+        if key.get("key_alias") == alias and key.get("expires"):
+            api("/key/update", {"key": key["token"], "duration": None})
+            done += 1
+print(done)
 """
 
 
@@ -97,20 +118,32 @@ def main() -> int:
     item = find_item(client, folder)
     missing = missing_fields(item, wanted)
     print(f"{ITEM}: {'absent' if item is None else 'present'}; missing fields {missing or 'none'}")
-    if not args.apply or not missing:
-        print("dry-run: rerun with --apply to create the missing keys" if missing else "nothing to do")
+    if not args.apply:
+        print("dry-run: rerun with --apply to create the missing keys and clear key expiry")
         return 0
+    if missing:
+        create_keys(client, folder, item, policy, {env: wanted[env] for env in missing}, args.ssh)
+    aliases = [proposal["key_alias"] for proposal in wanted.values()]
+    cleared = in_litellm(args.ssh, UNEXPIRE, aliases).strip()
+    print(f"expiry cleared on {cleared} key(s)")
+    return 0
 
-    request = json.dumps({"team": policy["teamAlias"], "keys": {env: wanted[env] for env in missing}})
-    output = subprocess.run(
-        ["ssh", "-o", "BatchMode=yes", args.ssh, "sudo -n docker exec -i litellm python -"],
-        input=f"SPEC = {request!r}\n" + KEYGEN,
+
+def in_litellm(host: str, source: str, spec: Any) -> str:
+    """Run source in the TrueNAS LiteLLM container with SPEC bound to spec's JSON."""
+    return subprocess.run(
+        ["ssh", "-o", "BatchMode=yes", host, "sudo -n docker exec -i litellm python -"],
+        input=f"SPEC = {json.dumps(spec)!r}\n" + source,
         capture_output=True,
         text=True,
         check=True,
     ).stdout
-    values = json.loads(output)
-    if set(values) != set(missing) or not all(str(value).startswith("sk-") for value in values.values()):
+
+
+def create_keys(client: BitwardenClient, folder: str, item: dict[str, Any] | None, policy: dict[str, Any], requested: dict[str, Any], host: str) -> None:
+
+    values = json.loads(in_litellm(host, KEYGEN, {"team": policy["teamAlias"], "keys": requested}))
+    if set(values) != set(requested) or not all(str(value).startswith("sk-") for value in values.values()):
         raise SystemExit("LiteLLM did not return one virtual key per requested field")
     if item is None:
         payload = {
@@ -118,7 +151,7 @@ def main() -> int:
             "secureNote": {"type": 0},
             "name": ITEM,
             "folderId": folder,
-            "notes": "AISEC-02/03 synthetic evaluation keys; 7-day expiry, never production. See provision-model-eval-keys.py.",
+            "notes": "AISEC-02/03 synthetic evaluation keys; no expiry, never production. See provision-model-eval-keys.py.",
             "fields": [],
         }
         client._run("create", "item", with_session=True, input_text=client._run("encode", input_text=json.dumps(with_fields(payload, values))))
@@ -126,7 +159,6 @@ def main() -> int:
         client._run("edit", "item", item["id"], with_session=True, input_text=client._run("encode", input_text=json.dumps(with_fields(item, values))))
     client._run("sync", with_session=True)
     print(f"added {sorted(values)} to {ITEM}")
-    return 0
 
 
 if __name__ == "__main__":

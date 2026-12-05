@@ -1,4 +1,5 @@
 """Offline contract of the AISEC-02/03 synthetic evaluation key helper."""
+
 import importlib.util
 import io
 import json
@@ -58,3 +59,29 @@ def test_keygen_creates_the_team_when_absent() -> None:
     _, calls = run_keygen([])
     assert calls[1] == ("/team/new", {"team_alias": "model-eval-synthetic"})
     assert calls[2][1]["team_id"] == "t-new"
+
+
+def test_policy_keys_never_expire() -> None:
+    assert all("duration" not in proposal for proposal in module.free_keys(POLICY).values())
+
+
+def test_unexpire_clears_only_matching_keys_by_hashed_token() -> None:
+    calls = []
+    listed = [
+        {"key_alias": "model-eval-judge", "token": "hash-1", "expires": "2026-12-12T10:00:00Z"},
+        {"key_alias": "model-eval-judge", "token": "hash-2", "expires": None},
+        {"key_alias": "model-eval-judge-other", "token": "hash-3", "expires": "2026-12-12T10:00:00Z"},
+    ]
+
+    def urlopen(request, timeout):
+        body = json.loads(request.data) if request.data else None
+        calls.append((request.full_url.removeprefix("http://127.0.0.1:4000"), body))
+        return io.StringIO(json.dumps({"keys": listed} if body is None else {}))
+
+    out = io.StringIO()
+    with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}), mock.patch("sys.stdout", out):
+        exec(f"SPEC = {json.dumps(['model-eval-judge'])!r}\n" + module.UNEXPIRE, {})
+    assert out.getvalue().strip() == "1"
+    assert calls[0][0].startswith("/key/list?key_alias=model-eval-judge&")
+    assert calls[1] == ("/key/update", {"key": "hash-1", "duration": None})
+    assert len(calls) == 2

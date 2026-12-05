@@ -373,8 +373,8 @@ Vaultwarden / versioned infrastructure workflow. Do not reuse the existing
 customer, Open WebUI or IDE key. Keep their ACL and logging unchanged.
 
 The sample caps are 1 USD/7d for each paid comparison route (three keys,
-3 USD proposed combined), 30 RPM, 30k TPM, one parallel call and 7-day
-expiry per key. A zero-cost local model still consumes GPU; TPM and
+3 USD proposed combined), 30 RPM, 30k TPM and one parallel call per key,
+without expiry. A zero-cost local model still consumes GPU; TPM and
 concurrency limit throughput, not total token consumption. Check deployed
 version for `tpd_limit` support before configuring a daily token cap.
 Verify DB-backed accounting, no MCP/object grants and no fallback or cache
@@ -387,8 +387,9 @@ created by `scripts/secrets/provision-model-eval-keys.py` (dry-run by default,
 master open). It reuses or creates the `model-eval-synthetic` team and stores
 the keys in the `nabla/workstation/model-eval` item, outside every runtime
 manifest; existing fields are never rotated. Paid keys stay unprovisioned
-until their budgets are approved. Keys expire after seven days: delete the
-expired fields (and revoke the keys) before rerunning `--apply`.
+until their budgets are approved. Keys never expire (owner decision 05/12):
+`--apply` also clears the expiry of keys created earlier with one. Revoke
+them by alias when the evaluation campaign ends.
 
 Prometheus already has the LiteLLM callback and budget metrics enabled;
 filter dashboards on fixed evaluation key aliases (not unique session IDs),
