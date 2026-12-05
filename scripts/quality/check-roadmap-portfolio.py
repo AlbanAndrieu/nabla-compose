@@ -90,9 +90,9 @@ def audit(root: Path) -> tuple[list[dict[str, str]], list[str]]:
     if CURRENT_ORDER_HEADER not in source:
         issues.append("current operator priority table missing")
     else:
-        section = source.split(CURRENT_ORDER_HEADER, 1)[1].split("\\n## ", 1)[0]
+        section = source.split(CURRENT_ORDER_HEADER, 1)[1].split("\n## ", 1)[0]
         ranked = tuple(re.findall(
-            r"^\\|\\s*\\*\\*([1-7])\\*\\*\\s*\\|\\s*\\*\\*(H[0-9]{2})\\s+—", section, re.M
+            r"^\|\s*\*\*([1-7])\*\*\s*\|\s*\*\*(H[0-9]{2})\s+—", section, re.M
         ))
         expected = tuple((str(i), identifier) for i, identifier in enumerate(ACTIVE_ORDER, 1))
         if ranked != expected:
