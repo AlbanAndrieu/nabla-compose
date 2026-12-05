@@ -3,7 +3,10 @@
 
 The OpenWebUI v0.11 account site-support@albandrieu.com sends
 X-OpenWebUI-User-Email; LiteLLM config maps it to customer/end_user.
-Apply only creates a missing customer, never overwrites an existing budget.
+Apply only creates a missing customer, never overwrites an existing budget,
+then registers the policy's missing guardrails (GPT-4.1 judges that the
+Open WebUI site-support model requests per call; never default-on, never
+overwritten).
 """
 import argparse
 import importlib.util
@@ -36,7 +39,18 @@ def policy_check() -> dict:
             and policy["budgetUsd"] <= 3
             and policy["duration"] == "30d"):
         raise ValueError("Unexpected site-support budget policy")
+    if any(g["litellm_params"].get("default_on") is not False for g in policy.get("guardrails", [])):
+        raise ValueError("site-support guardrails must not be default-on")
     return policy
+
+
+def missing_guardrails(master: str, policy: dict) -> list[dict] | None:
+    """Policy guardrails absent from LiteLLM; None when the list is unreadable."""
+    status, payload = lib.request("/guardrails/list", master)
+    if status != 200 or not isinstance(payload, dict):
+        return None
+    known = {g.get("guardrail_name") for g in payload.get("guardrails") or []}
+    return [g for g in policy.get("guardrails", []) if g["guardrail_name"] not in known]
 
 
 def query(master: str, end_user_id: str) -> tuple[int, object]:
@@ -68,10 +82,16 @@ def main(argv=None) -> int:
     if not master:
         print("site_support_budget=UNVERIFIED; reason=master_unavailable")
         return 2
+    missing = missing_guardrails(master, policy)
+    if args.apply and missing:
+        for guard in missing:
+            lib.request("/guardrails", master, {"guardrail": guard})
+        missing = missing_guardrails(master, policy)
+    print("site_support_guardrails=" + ("UNVERIFIED" if missing is None else "MISSING" if missing else "VERIFIED"))
     status, record = query(master, policy["endUserId"])
     if status == 200:
-        valid = matches(record, policy)
-        print("site_support_budget=" + ("VERIFIED" if valid else "MISMATCH"))
+        valid = matches(record, policy) and missing == []
+        print("site_support_budget=" + ("VERIFIED" if matches(record, policy) else "MISMATCH"))
         return 0 if valid else 2
     if status != 404 or not args.apply:
         print("site_support_budget=" + ("MISSING" if status == 404 else "UNVERIFIED"))
