@@ -41,7 +41,8 @@ Voir [l'ADR Kubara / Cilium / TrueNAS CSI / Traefik](architecture/kubara-talos-d
 | **Ingress Talos** (Traefik via Kubara, exposition bare-metal explicite), puis smoke FastAPI en image immuable via `test.int.albandrieu.com` (`scripts/talos/smoke-fastapi-sample.sh`) | Aucun Ingress | Route interne seulement, smoke PASS sur digest |
 | **Migrations Hermes, Keycloak et Vault/OpenBao sur Talos** (H03/H16) : le blocage « NetworkPolicy non prouvée » est levé depuis le 21/11 ; secrets machine longue durée dans Vault seulement après preuve de persistance et de restauration | Manifestes `kubernetes/hermes`, `hermes-sandbox`, `keycloak` et `platform-tools/vault-values.yaml` CODED, non appliqués ; Apps TrueNAS arrêtées | Un service à la fois, PSA + default-deny, puis retrait de l'App TrueNAS ([ADR Hermes](security/hermes-talos-migration.md)) |
 | **Site Alban sur Talos par Helm** (P2) : image OCI non-root signée (SBOM CycloneDX, provenance SLSA, cosign) côté `nabla-site-alban` ; chart + Helmfile, Ingress interne, gate local-first `helm lint --strict`, `kubeconform` sur la version du cluster, `ct lint`, `trivy config` côté Compose | `scripts/talos/deploy-site-alban.sh` existe, rien de déployé | Gate verte sur le chart, déploiement interne, Vercel reste le service public |
-| **Fédération Karmada / GPU** (P3) | Différée, hors chemin critique | — |
+| **Fédération Karmada** (P3) | Différée, hors chemin critique | — |
+| **GPU Workstation / nœud Talos** (H11) | Pilote OpenHands privé autorisé ; GPU et workers isolés à recetter, pas de Karmada requis | [Candidat Helm](../kubernetes/openhands/README.md) ; passthrough, pilote, device plugin, rollback Ollama hôte, aucune exposition publique |
 
 ## Services de sécurité (rattachement H13, sauf mention)
 

@@ -20,7 +20,8 @@
 | **6** | **H19 — Recette finale HAOS** | Terminer onboarding, sauvegardes neuves restaurables et reboot de la VM déjà déployée ; conserver l'App legacy arrêtée. | [HAOS](runbooks/homeassistant-os-fresh-install.md) |
 | **7** | **H18 — Inventaire/IoT Home Assistant** | Flexom/Overkiz et Scanopy/NetBox/ntopng ; pilotes IP/radio, aucune mutation d'alarme ni achat non justifié. | [Étude](roadmap-homeassistant-integrations.md) · [Actifs V2](runbooks/catalog-v2-physical-inventory.md) |
 | **Prérequis** | **H03/H09/H16** | Secrets, TLS verify-full et identité uniquement quand une gate active en dépend ; tester les refus. | [Secrets](secrets-runtime-initialization.md) |
-| **Maintenance/différé** | **H11/H21/H08/H07/H15 et IPv6** | Ne pas bloquer les corrections de sécurité urgentes ou les preuves RSS nécessaires à H05 ; pas de déploiement du média/VPN ni d'IPv6 avant nouvelle décision. | [Portefeuille](roadmap-portfolio.md) |
+| **Pilote factory autorisé en parallèle** | **H11 — SF-04/SF-05** | Préparer [OpenHands Community privé sur Talos](../kubernetes/openhands/README.md) et workers isolés Workstation ; activation NOT_RUN jusqu’à recette. Garder H17/H05 et la séquence de sécurité inchangés. | [Portefeuille](roadmap-portfolio.md) |
+| **Maintenance/différé** | **H21/H08/H07/H15 et IPv6** | Ne pas bloquer les corrections de sécurité urgentes ou les preuves RSS nécessaires à H05 ; pas de déploiement du média/VPN ni d'IPv6 avant nouvelle décision. | [Portefeuille](roadmap-portfolio.md) |
 
 **La gate suivante n'est ouverte qu'après réception documentée de la précédente.** Un `CONTRACT_PASS` offline, une CI verte et un merge sont des preuves techniques, jamais une acceptation runtime. Les tests de sûreté urgents sont autorisés hors séquence sans modifier ces priorités.
 

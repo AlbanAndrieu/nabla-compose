@@ -1,0 +1,64 @@
+# Candidat non raccordé à GitOps ; installation après recette et digest vérifié.
+replicaCount: 1
+image:
+  repository: ghcr.io/openhands/agent-canvas
+  tag: "1.49.0"
+  pullPolicy: IfNotPresent
+fullnameOverride: openhands
+serviceAccount:
+  create: true
+  automountServiceAccountToken: false
+rbac:
+  enabled: false
+  namespaces: []
+  clusterAdmin: false
+service:
+  type: ClusterIP
+  port: 8000
+  annotations: {}
+ingress:
+  enabled: false
+  hosts: []
+  tls: []
+persistence:
+  enabled: true
+  # PVC préexistant explicite, bloc/local RWO, jamais le NFS par défaut.
+  existingClaim: openhands-state
+  accessModes: [ReadWriteOnce]
+  mounts:
+    - mountPath: /home/openhands/.openhands
+      subPath: openhands
+    - mountPath: /home/openhands/workspace
+      subPath: workspace
+config:
+  automationDbUrl: ""
+  extraEnv: []
+secrets:
+  ohSecretKey:
+    existingSecret: ""
+  sessionApiKey:
+    existingSecret: ""
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  seccompProfile:
+    type: RuntimeDefault
+securityContext:
+  privileged: false
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop: [ALL]
+  # HOME et workspace doivent rester accessibles en écriture pour le pilote.
+  readOnlyRootFilesystem: false
+resources:
+  requests:
+    cpu: 500m
+    memory: 1Gi
+  limits:
+    cpu: "2"
+    memory: 4Gi
+nodeSelector:
+  node-role.nabla/factory-control: "true"
+tolerations: []
