@@ -9,8 +9,10 @@ Unpaid keys of config/litellm/model-eval-policy.example.json by default;
 
 --apply, stopping at the first failure:
 0. register the policy's evaluation-only aliases (``evalModels``: base models of
-   the derived candidates) in the LiteLLM database when absent, never in the
-   production config.yaml;
+   the derived candidates) and guardrails (``evalGuardrails``: GPT-4.1
+   llm_as_a_judge on request and response, never default-on, requested per call
+   by the runner) in the LiteLLM database when absent, never in the production
+   config.yaml;
 1. inside the TrueNAS LiteLLM container (its own master key), find or create the
    ``model-eval-synthetic`` team and generate each missing key from its policy
    proposal (one model, no expiry, RPM/TPM caps, one parallel request);
@@ -70,6 +72,26 @@ added = 0
 for entry in json.loads(SPEC):
     if entry["model_name"] not in known:
         api("/model/new", entry)
+        added += 1
+print(added)
+"""
+# Same container, after a `SPEC = <json list of guardrail entries>` line: creates
+# the missing guardrails through /guardrails (never default-on) and prints how many.
+REGISTER_GUARDRAILS = """
+import json, os, urllib.request
+def api(path, body=None):
+    req = urllib.request.Request("http://127.0.0.1:4000" + path,
+        data=None if body is None else json.dumps(body).encode(),
+        headers={"Authorization": "Bearer " + os.environ["LITELLM_MASTER_KEY"],
+                 "Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req, timeout=30))
+known = {entry.get("guardrail_name") for entry in api("/guardrails/list")["guardrails"]}
+added = 0
+for entry in json.loads(SPEC):
+    if entry["litellm_params"].get("default_on") is not False:
+        raise SystemExit("evaluation guardrails must not be default-on")
+    if entry["guardrail_name"] not in known:
+        api("/guardrails", {"guardrail": entry})
         added += 1
 print(added)
 """
@@ -145,6 +167,8 @@ def main() -> int:
         return 0
     added = in_litellm(args.ssh, REGISTER, policy.get("evalModels", [])).strip()
     print(f"evaluation aliases added: {added}")
+    guarded = in_litellm(args.ssh, REGISTER_GUARDRAILS, policy.get("evalGuardrails", [])).strip()
+    print(f"evaluation guardrails added: {guarded}")
     if missing:
         create_keys(client, folder, item, policy, {env: wanted[env] for env in missing}, args.ssh)
     aliases = [proposal["key_alias"] for proposal in wanted.values()]
