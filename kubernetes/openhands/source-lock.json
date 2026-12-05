@@ -1,0 +1,10 @@
+{
+  "repository": "https://github.com/OpenHands/OpenHands",
+  "commit": "4788dd6fe6d58d6964a4f1c065f65113ef96f59b",
+  "chart": "helm/agent-canvas",
+  "chart_version": "0.1.0",
+  "app_version": "1.49.0",
+  "image": "ghcr.io/openhands/agent-canvas:1.49.0",
+  "image_digest": null,
+  "activation": "NOT_RUN"
+}

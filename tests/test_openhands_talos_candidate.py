@@ -1,0 +1,55 @@
+"""Contrats statiques du candidat Helm : ni rendu Helm ni appel au cluster."""
+import json
+from pathlib import Path
+import unittest
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1] / "kubernetes" / "openhands"
+
+
+class OpenHandsTalosCandidate(unittest.TestCase):
+    def setUp(self):
+        self.values = yaml.safe_load((ROOT / "values.yaml").read_text())
+        self.lock = json.loads((ROOT / "source-lock.json").read_text())
+        self.ns, self.net = yaml.safe_load_all((ROOT / "namespace-policy.yaml").read_text())
+
+    def test_revision_and_inactive_state(self):
+        self.assertRegex(self.lock["commit"], r"^[0-9a-f]{40}$")
+        self.assertEqual(self.lock["chart"], "helm/agent-canvas")
+        self.assertEqual(self.lock["image"], self.values["image"]["repository"] + ":" + self.values["image"]["tag"])
+        self.assertIsNone(self.lock["image_digest"])
+        self.assertEqual(self.lock["activation"], "NOT_RUN")
+
+    def test_private_single_user(self):
+        self.assertEqual(self.values["replicaCount"], 1)
+        self.assertEqual(self.values["service"]["type"], "ClusterIP")
+        self.assertFalse(self.values["ingress"]["enabled"])
+        self.assertFalse(self.values["serviceAccount"]["automountServiceAccountToken"])
+        self.assertEqual(self.values["rbac"], {"enabled": False, "namespaces": [], "clusterAdmin": False})
+
+    def test_no_privileged_or_gpu_control_pod(self):
+        sec = self.values["securityContext"]
+        self.assertFalse(sec["privileged"])
+        self.assertFalse(sec["allowPrivilegeEscalation"])
+        self.assertEqual(sec["capabilities"]["drop"], ["ALL"])
+        pod = self.values["podSecurityContext"]
+        self.assertTrue(pod["runAsNonRoot"])
+        self.assertEqual(pod["seccompProfile"]["type"], "RuntimeDefault")
+        self.assertEqual(self.values["nodeSelector"], {"node-role.nabla/factory-control": "true"})
+        self.assertEqual(self.values["tolerations"], [])
+        self.assertNotIn("nvidia.com/gpu", self.values["resources"]["limits"])
+
+    def test_explicit_state_no_real_credentials(self):
+        self.assertEqual(self.values["persistence"]["existingClaim"], "openhands-state")
+        self.assertEqual(self.values["persistence"]["accessModes"], ["ReadWriteOnce"])
+        self.assertTrue(self.values["persistence"]["enabled"])
+        self.assertEqual(self.values["config"]["automationDbUrl"], "")
+        self.assertEqual(self.values["config"]["extraEnv"], [])
+        self.assertTrue(all(not v["existingSecret"] for v in self.values["secrets"].values()))
+
+    def test_namespace_restricted_and_default_deny(self):
+        self.assertEqual(self.ns["metadata"]["name"], "openhands")
+        self.assertEqual(self.ns["metadata"]["labels"]["pod-security.kubernetes.io/enforce"], "restricted")
+        self.assertEqual(self.net["metadata"]["namespace"], "openhands")
+        self.assertEqual(self.net["spec"], {"podSelector": {}, "policyTypes": ["Ingress", "Egress"], "ingress": [], "egress": []})
