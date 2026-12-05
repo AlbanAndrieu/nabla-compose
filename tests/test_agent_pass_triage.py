@@ -1,0 +1,163 @@
+"""Hermetic agent-pass-triage regression tests; never touch GitHub or NAS."""
+from __future__ import annotations
+
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+import unittest
+
+SCRIPT = Path(__file__).resolve().parents[1] / "scripts/agent-pass-triage.py"
+
+
+class TriageTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.work = Path(self.temp.name)
+        self.origin = self.work / "origin.git"
+        self.clone = self.work / "nabla-compose"
+        self.bin = self.work / "bin"
+        self.bin.mkdir()
+        self.counter = self.work / "count.txt"
+        self.global_config = self.work / "empty.gitconfig"
+        self.global_config.write_text("")
+        self.env = {**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}",
+                    "GIT_CONFIG_GLOBAL": str(self.global_config), "GIT_CONFIG_NOSYSTEM": "1",
+                    "AGENT_PASS_WAIT": "0.06", "AGENT_PASS_GATE_TIMEOUT": "7",
+                    "FAKE_GH_PRS": "[]", "FAKE_GH_RUNS": "[]", "FAKE_COUNTER": str(self.counter),
+                    "FAKE_UV_RC": "0", "FAKE_UV_SLEEP": "0"}
+        self.cmd(["git", "init", "--bare", "--initial-branch=master", str(self.origin)], self.work)
+        self.cmd(["git", "clone", str(self.origin), str(self.clone)], self.work)
+        self.cmd(["git", "config", "user.name", "Triage Test"], self.clone)
+        self.cmd(["git", "config", "user.email", "triage@example.invalid"], self.clone)
+        (self.clone / "scripts").mkdir()
+        shutil.copyfile(SCRIPT, self.clone / "scripts/agent-pass-triage.py")
+        (self.clone / "AGENTS.md").write_text("# authoritative\n")
+        (self.clone / "docs").mkdir()
+        (self.clone / "docs/roadmap.md").write_text("# roadmap\n")
+        (self.clone / "docs/roadmap-portfolio.md").write_text("| H17 | P0 | TESTED | NOT_VERIFIED | proof |\n")
+        self.cmd(["git", "add", "."], self.clone)
+        self.cmd(["git", "commit", "-qm", "initial"], self.clone)
+        self.cmd(["git", "push", "-q", "origin", "master"], self.clone)
+        self.cmd(["git", "switch", "-qc", "feat/triage-work"], self.clone)
+        self.fake("gh", "import json,os,sys\n"
+             "print(os.environ['FAKE_GH_PRS'] if sys.argv[1:3]==['pr','list'] "
+             "else os.environ['FAKE_GH_RUNS'])\n")
+        self.fake("uv", "import os,sys,time,pathlib\n"
+             "time.sleep(float(os.environ.get('FAKE_UV_SLEEP','0')))\n"
+             "with open(os.environ['FAKE_COUNTER'],'a') as f: f.write('uv\\n')\n"
+             "sys.exit(int(os.environ.get('FAKE_UV_RC','0')))\n")
+        self.fake("just", "import os,sys\n"
+             "with open(os.environ['FAKE_COUNTER'],'a') as f: f.write('just\\n')\n"
+             "print('files=4')\n")
+
+    def fake(self, name, body):
+        p = self.bin / name
+        p.write_text("#!" + sys.executable + "\n" + body)
+        p.chmod(0o755)
+
+    def cmd(self, cmd, cwd=None, timeout=15):
+        return subprocess.run(cmd, cwd=cwd or self.clone, env=self.env,
+                              capture_output=True, text=True, timeout=timeout, check=True).stdout
+
+    def triage(self, action, run_id="run-1"):
+        return subprocess.run([sys.executable, str(SCRIPT), action,
+                               "--repo-root", str(self.clone), "--run-id", run_id],
+                              cwd=self.work, env=self.env, capture_output=True,
+                              text=True, timeout=5)
+
+    def finished(self, action="start", run_id="run-1"):
+        for _ in range(35):
+            v = self.triage(action, run_id)
+            if "EN_COURS" not in v.stdout:
+                return v
+            time.sleep(.04)
+        self.fail("worker did not produce bounded result")
+
+    def test_long_job_is_idempotent_and_same_command_resumes(self):
+        self.env["FAKE_UV_SLEEP"] = ".6"
+        first = self.triage("start")
+        self.assertIn("EN_COURS", first.stdout)
+        second = self.finished("start")
+        self.assertEqual(second.returncode, 0, second.stderr)
+        self.assertEqual(second.stdout.count("ITEM :"), 1)
+        self.assertIn("ITEM : ROADMAP_H17", second.stdout)
+        self.assertEqual(self.counter.read_text().splitlines(), ["uv", "just"])
+        self.assertIn("Porte : PASS", self.triage("check").stdout)
+        self.assertEqual(self.counter.read_text().splitlines(), ["uv", "just"])
+
+    def test_master_is_refused_even_when_ci_red(self):
+        self.cmd(["git", "switch", "-q", "master"], self.clone)
+        v = self.triage("start")
+        self.assertEqual(v.returncode, 2)
+        self.assertIn("PROTECTED_BRANCH", v.stdout)
+        self.assertFalse(self.counter.exists())
+
+    def test_red_gate_dominates_and_never_green_report(self):
+        self.env["FAKE_UV_RC"] = "1"
+        v = self.finished()
+        self.assertIn("ITEM : GATE_FAIL", v.stdout)
+        self.assertIn("Porte : FAIL", self.triage("report").stdout)
+        self.assertNotIn("ICONE : ✅", self.triage("report").stdout)
+        self.assertIn("NO_REPLY : interdit", self.triage("report").stdout)
+
+    def test_red_master_ci_is_item_not_a_proposal(self):
+        self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "test", "conclusion": "failure", "databaseId": 123}])
+        self.assertIn("ITEM : MASTER_CI_RED", self.finished().stdout)
+        self.assertIn("gh run view 123 --log-failed", self.triage("start").stdout)
+        self.assertIn("CI master : ROUGE", self.triage("report").stdout)
+        self.assertIn("NO_REPLY : interdit", self.triage("report").stdout)
+
+    def test_pr_conflict_outranks_red_master(self):
+        self.env["FAKE_GH_PRS"] = json.dumps([{"number": 513, "headRefName": "feature", "baseRefName": "master", "mergeable": "CONFLICTING", "statusCheckRollup": []}])
+        self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "test", "conclusion": "failure", "databaseId": 1}])
+        self.assertIn("ITEM : PR_CONFLICT_#513", self.finished().stdout)
+
+    def test_dirty_worktree_is_rejected_without_gate(self):
+        (self.clone / "untracked.txt").write_text("unsafe")
+        v = self.triage("start")
+        self.assertEqual(v.returncode, 2)
+        self.assertIn("ARBRE_NON_COMMITÉ", v.stdout)
+        self.assertFalse(self.counter.exists())
+
+    def test_cache_scoped_to_commit_sha(self):
+        self.finished()
+        (self.clone / "src.py").write_text("x = 1\n")
+        self.cmd(["git", "add", "src.py"], self.clone)
+        self.cmd(["git", "commit", "-qm", "feat: logic"], self.clone)
+        self.finished(action="check")
+        self.assertEqual(self.counter.read_text().splitlines(), ["uv", "just", "uv", "just"])
+
+    def test_report_silence_only_after_same_run_start_and_no_pr(self):
+        self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "CI", "conclusion": "success"}])
+        self.finished(run_id="scheduled-123")
+        self.assertIn("NO_REPLY : permis", self.triage("report", "scheduled-123").stdout)
+        self.assertIn("NO_REPLY : interdit", self.triage("report", "other-run").stdout)
+
+    def test_report_success_requires_code_commit_and_green_evidence(self):
+        (self.clone / "fix.py").write_text("x = 1\n")
+        self.cmd(["git", "add", "fix.py"], self.clone)
+        self.cmd(["git", "commit", "-qm", "fix: test"], self.clone)
+        self.finished(action="check")
+        self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "CI", "conclusion": "success"}])
+        self.env["FAKE_GH_PRS"] = json.dumps([{"number": 42, "headRefName": "feat/triage-work", "mergeable": "MERGEABLE", "statusCheckRollup": [{"conclusion": "SUCCESS"}]}])
+        report = self.triage("report")
+        self.assertIn("ICONE : ✅", report.stdout)
+        self.env["FAKE_GH_PRS"] = json.dumps([{"number": 42, "headRefName": "feat/triage-work", "mergeable": "MERGEABLE", "statusCheckRollup": [{"conclusion": "FAILURE"}]}])
+        self.assertNotIn("ICONE : ✅", self.triage("report").stdout)
+
+    def test_inventory_lists_sizes_and_execution_family(self):
+        v = self.triage("inventory")
+        self.assertEqual(v.returncode, 0, v.stderr)
+        self.assertIn("AGENTS.md |", v.stdout)
+        self.assertIn("all / mandatory", v.stdout)
+        self.assertIn("external:nabla-openclaw", v.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
