@@ -1,6 +1,6 @@
 # Wazuh
 
-Wazuh 4.14.7 runs with its native manager/indexer/dashboard stack. This is
+Wazuh 4.14.11 is staged with its native manager/indexer/dashboard stack (runtime NOT_RUN on this branch). This is
 intentional: the Wazuh dashboard/indexer lifecycle is version-coupled and must
 not be pointed at the OpenRAG OpenSearch 3.x instance.
 

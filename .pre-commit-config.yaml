@@ -112,7 +112,7 @@ repos:
         language: node
         entry: prettier --write --ignore-unknown
         types_or: [yaml, html, scss]
-        additional_dependencies: ["prettier@3.4.2"]
+        additional_dependencies: ["prettier@3.10.2"]
         # Gatus runtime YAML is deterministically emitted from native source.
         exclude: '^(\.pre-commit-config\.yaml|apps/gatus/config/config\.yml|apps/n8n/.*)$'
 
@@ -155,7 +155,7 @@ repos:
         name: "⚙️ actions · Lint GitHub workflows with actionlint"
 
   - repo: https://github.com/zizmorcore/zizmor-pre-commit
-    rev: v1.31.1
+    rev: v1.33.1
     hooks:
       - id: zizmor
         name: "🛡️ actions · Audit GitHub workflows with zizmor"

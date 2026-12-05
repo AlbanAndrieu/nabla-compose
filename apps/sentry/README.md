@@ -1,3 +1,5 @@
+> **BIG BANG UPGRADE, pending TrueNAS acceptance (5 Dec 2026):** Sentry, Snuba, Relay and Taskbroker must upgrade together to 26.11.0; `apps/sentry-clickhouse` changes to the exact upstream [26.11.0](https://github.com/getsentry/self-hosted/releases/tag/26.11.0) ClickHouse 26.8.36.3 image/digest and `SENTRY_TSDB` to Snuba. Check CPU AVX2, DB/ClickHouse snapshots and Postgres 18 compatibility; preserve Relay credentials and existing data. The older 26.8 details below are historical acceptance evidence, not an instruction to downgrade. **No runtime apply is performed in this PR.** See [big-bang runbook](../../docs/runbooks/big-bang-upgrades-2026-12-05.md).
+
 # Sentry on TrueNAS
 
 `apps/sentry/compose.yml` is the runtime source of truth for the TrueNAS
@@ -6,7 +8,7 @@ Custom App named `sentry`. Do not deploy the repository submodule
 
 ## Runtime profile
 
-The stack is pinned to Sentry self-hosted 26.8.0 and intentionally starts with
+The staged stack targets Sentry self-hosted **26.11.0** (source upgrade only; actual migration NOT_RUN) and intentionally starts with
 the `errors-only` profile. It keeps the Sentry ingestion/query path intact:
 
 ```text
@@ -28,7 +30,7 @@ configuration:
 
 - PostgreSQL: `172.17.0.24:5432`, dedicated database/role `sentry`;
 - Redis: `redis:6379` on the external `intranet` network, dedicated DB 3;
-- ClickHouse: dedicated `sentry-clickhouse:9000` instance from `apps/sentry-clickhouse/compose.yml`, pinned to the Sentry 26.8.0 upstream-supported Altinity 25.3 line;
+- ClickHouse: dedicated `sentry-clickhouse:9000` instance from `apps/sentry-clickhouse/compose.yml`, staged at upstream self-hosted 26.11.0 ClickHouse 26.8.36.3 (requires CPU AVX2, secure snapshot and fresh migration smoke); the former 25.3 Altinity line is historical;
 - Kafka: shared `kafka:9092` broker from `apps/kafka/compose.yml`.
 
 Memcached, Snuba, Relay, Taskbroker, and NGINX remain scoped to the Sentry

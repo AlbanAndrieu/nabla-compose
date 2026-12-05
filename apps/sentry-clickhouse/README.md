@@ -1,3 +1,5 @@
+> **2026-12-05 — Planned move to upstream 26.11:** the image now tracks `clickhouse/clickhouse-server:26.8.36.3` with the exact upstream release digest; the dedicated data and log paths remain unchanged. CPU AVX2 check, backups/snapshot of `/mnt/cpool/sentry-clickhouse/data`, migration/rollback rehearsal and `SnubaTSDB` are mandatory before any TrueNAS apply. The 25.3 Altinity bridge discussion below documents the **old 26.8 experience**, not the new image. Do not silently attach this instance to the shared Langfuse ClickHouse.
+
 # Sentry ClickHouse compatibility bridge
 
 This TrueNAS Custom App is a **temporary compatibility bridge** for Sentry

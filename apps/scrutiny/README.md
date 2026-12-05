@@ -1,3 +1,5 @@
+> **05/12 — upgrade staged:** Scrutiny web+collector are prepared at v0.10.0. The v0.9.3 migration observations below remain historical; verify database schema, SMART devices, device UUID/WWN and external InfluxDB before runtime deployment. No dataset deletion or reinitialization is allowed; backup and rollback first.
+
 # Scrutiny migration
 
 The target deployment replaces the stopped native TrueNAS Scrutiny omnibus app with two repository-managed Scrutiny workloads backed by the independent `apps/influxdb` service.
