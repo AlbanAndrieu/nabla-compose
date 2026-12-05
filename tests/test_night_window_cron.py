@@ -20,6 +20,12 @@ SPEC.loader.exec_module(cron)
 
 
 class NightWindowCron(TestCase):
+    def setUp(self):
+        guard = mock.Mock(legacy_mutation=contextlib.nullcontext)
+        context = mock.patch.dict(sys.modules, {"operational_profile_state": guard})
+        context.start()
+        self.addCleanup(context.stop)
+
     def test_start_skips_sunday_and_stop_runs_daily(self):
         start, stop = cron.JOBS
         self.assertEqual((start["schedule"]["hour"], start["schedule"]["dow"]), ("01", "1-6"))

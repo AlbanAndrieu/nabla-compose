@@ -98,10 +98,10 @@ REQUIRED: dict[str, tuple[str | None, tuple[str, ...]]] = {
             # current 02/12 contract without pinning superseded headings.
             # The unique H01-H21 backlog remains in roadmap-portfolio.md.
             "## Règles d'acceptation",
-            "## Priorités exécutables — au 2 décembre",
+            "## Priorités exécutables — au 4 décembre",
             "## Maintenance et réconciliation",
             "roadmap-portfolio.md",
-            "runbooks/2026-11-30-roadmap-loop-state.md",
+            "runbooks/2026-12-04-roadmap-loop-state.md",
             "CODED",
             "ACCEPTED",
             "NOT_VERIFIED",

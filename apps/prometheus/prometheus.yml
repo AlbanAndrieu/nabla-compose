@@ -232,6 +232,31 @@ scrape_configs:
       - action: labeldrop
         regex: "hashed_api_key|user_email|client_ip|user|end_user|user_agent|team|team_alias"
 
+  # Virtual-key budgets (05/12/2026): openclaw-coder hit its cap on 03/12 and the coder
+  # passes failed silently for a day. Only the two budget gauges, per key alias.
+  - job_name: litellm_budgets
+    scrape_interval: 60s
+    scrape_timeout: 10s
+    metrics_path: /metrics
+    authorization:
+      type: Bearer
+      credentials_file: /run/secrets/litellm-metrics.key
+    static_configs:
+      - targets:
+          - 172.17.0.24:4000
+        labels:
+          platform: truenas
+          service: litellm
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: "litellm_(remaining_api_key_budget_metric|api_key_max_budget_metric)"
+        action: keep
+      - source_labels: [api_key_alias]
+        regex: ".+"
+        action: keep
+      - action: labeldrop
+        regex: "hashed_api_key|user_email|client_ip|user|end_user|user_agent|team|team_alias"
+
   - job_name: gatus
     metrics_path: /metrics
     scrape_interval: 30s

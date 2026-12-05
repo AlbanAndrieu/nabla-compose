@@ -23,6 +23,12 @@ case "${MODE}" in
   --check|--apply|--import-opml|--enable-api|--trusted-proxy) ;;
   *) fail "usage: bash scripts/truenas/freshrss-ops.sh [--check|--apply|--import-opml|--enable-api|--trusted-proxy]" ;;
 esac
+if [[ "${MODE}" != --check ]]; then
+  guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+  # shellcheck source=operational-profile-guard.sh
+  source "${guard_dir}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${guard_dir}" || fail "profile guard refused FreshRSS mutation"
+fi
 if [[ "${MODE}" == --trusted-proxy ]]; then
   [[ "${EUID}" == 0 ]] || fail "trusted-proxy must be run as root on TrueNAS"
   [[ "${FRESHRSS_APPROVE_APPLY:-}" == YES ]] || fail "explicit approval required: FRESHRSS_APPROVE_APPLY=YES"

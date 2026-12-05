@@ -57,6 +57,7 @@ def run_apply(records):
         return {}
 
     with (
+        mock.patch.dict(sys.modules, {"operational_profile_state": mock.Mock(legacy_mutation=contextlib.nullcontext)}),
         mock.patch.object(sys, "argv", ["cron", "--apply"]),
         mock.patch.object(cron.os, "geteuid", return_value=0),
         mock.patch.object(cron, "CHECKOUT", ROOT),

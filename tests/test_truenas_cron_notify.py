@@ -108,7 +108,7 @@ def test_success_is_silent(env, tmp_path):
 def test_failure_sends_one_short_summary(env, tmp_path):
     (tmp_path / "notify.env").write_text("NABLA_CRON_SLACK_WEBHOOK_URL='https://hooks.slack.com/services/T/B/x'\n")
     script = f"cat <<'EOF'\n{BROKEN_SCAN}\nEOF\nexit 2"
-    result = run(["bash", str(NOTIFY), "clamav-scan-exposed", "--", "bash", "-c", script], env)
+    result = run(["bash", str(guarded(NOTIFY, tmp_path)), "clamav-scan-exposed", "--", "bash", "-c", script], env)
     assert result.returncode == 2
     mail = json.loads((tmp_path / "state" / "mail.json").read_text(encoding="utf-8"))
     assert mail["to"] == ["openclaw@albandrieu.com"]

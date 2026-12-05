@@ -1,0 +1,30 @@
+groups:
+  - name: litellm-budgets
+    interval: 60s
+    rules:
+      # 03/12: openclaw-coder reached 90/90 USD; every coder pass failed until a manual reset
+      # and OpenClaw disabled the roadmap passes after 10 errors. Alert before and at the cap.
+      - alert: LiteLLMKeyBudgetLow
+        expr: |
+          max by (api_key_alias) (litellm_remaining_api_key_budget_metric{job="litellm_budgets"})
+            / max by (api_key_alias) (litellm_api_key_max_budget_metric{job="litellm_budgets"} > 0)
+            < 0.2
+        for: 15m
+        labels:
+          severity: warning
+          owner: nabla-platform
+        annotations:
+          summary: "LiteLLM key {{ $labels.api_key_alias }}: less than 20 % of its budget left"
+          description: Check the key spend in LiteLLM before its passes start failing (budget_duration resets the spend).
+      - alert: LiteLLMKeyBudgetExhausted
+        expr: |
+          max by (api_key_alias) (litellm_remaining_api_key_budget_metric{job="litellm_budgets"}) <= 0
+            and on (api_key_alias)
+          max by (api_key_alias) (litellm_api_key_max_budget_metric{job="litellm_budgets"}) > 0
+        for: 5m
+        labels:
+          severity: critical
+          owner: nabla-platform
+        annotations:
+          summary: "LiteLLM key {{ $labels.api_key_alias }}: budget exhausted, requests rejected"
+          description: Every request on this key gets HTTP 422 until the budget resets; OpenClaw disables a cron job after 10 failed runs.

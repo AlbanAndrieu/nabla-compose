@@ -397,15 +397,17 @@ def main() -> int:
             require(os.getenv("NABLA_RUNTIME_CHANGE_APPROVED") == "yes",
                     "set NABLA_RUNTIME_CHANGE_APPROVED=yes after reviewed --check")
         if args.apply or args.park:
-            # Serialize our own write operations; no lock creation in --check.
-            fd = os.open("/run/lock/nabla-haos.lock",
-                         os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
-            with os.fdopen(fd, "w") as lock:
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-                if args.apply:
-                    apply(args.bridge, args.usb, args.image, args.sha256)
-                else:
-                    park(args.bridge)
+            from operational_profile_state import legacy_mutation
+            with legacy_mutation():
+                # Serialize our own write operations; no lock creation in --check.
+                fd = os.open("/run/lock/nabla-haos.lock",
+                             os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+                with os.fdopen(fd, "w") as lock:
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    if args.apply:
+                        apply(args.bridge, args.usb, args.image, args.sha256)
+                    else:
+                        park(args.bridge)
         else:
             vm, states, radios = preflight(args.bridge, args.usb)
             print(f"HAOS: {vm_state(vm) if vm else 'ABSENT'}; legacy={states}; USB pending={len(radios)}")

@@ -92,6 +92,14 @@ def main() -> int:
         print("CHECK: only outbound GitHub Actions fetch, no GitHub runner or Dojo API mutation")
         return 0
     require_environment()
+    if args.apply or args.enable:
+        from operational_profile_state import legacy_mutation
+        with legacy_mutation():
+            return reconcile(args)
+    return reconcile(args)  # manual disable remains available
+
+
+def reconcile(args: argparse.Namespace) -> int:
     old = existing_job()
     if old is not None and not same_contract(old):
         raise RuntimeError("existing owned cron configuration drift: refuse mutation")

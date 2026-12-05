@@ -17,6 +17,12 @@ SPEC.loader.exec_module(cron)
 
 
 class NativeCronContract(TestCase):
+    def setUp(self):
+        guard = mock.Mock(legacy_mutation=contextlib.nullcontext)
+        context = mock.patch.dict(sys.modules, {"operational_profile_state": guard})
+        context.start()
+        self.addCleanup(context.stop)
+
     def test_cron_is_disabled_and_not_an_importer(self):
         self.assertFalse(cron.JOB["enabled"])
         self.assertIn("run-nabla-github-app-cron.py --run", cron.JOB["command"])

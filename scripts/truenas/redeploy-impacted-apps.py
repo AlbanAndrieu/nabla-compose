@@ -234,6 +234,21 @@ def main() -> int:
     parser.add_argument("--timeout", type=int, default=600, help="seconds for each App to converge")
     args = parser.parse_args()
 
+    if args.apply:
+        if os.geteuid() != 0 or os.environ.get(ACK) != "yes":
+            print(f"ERROR: --apply requires root and {ACK}=yes", file=sys.stderr)
+            return 2
+        from operational_profile_state import legacy_mutation
+        try:
+            with legacy_mutation():
+                return run(args)
+        except (OSError, ValueError, RuntimeError) as exc:
+            print(f"REFUSED: redeploy failed ({type(exc).__name__})", file=sys.stderr)
+            return 2
+    return run(args)
+
+
+def run(args: argparse.Namespace) -> int:
     base, head = git("rev-parse", args.base), git("rev-parse", args.head)
     changed = changed_app_dirs(git("diff", "--no-renames", "--name-only", base, head).splitlines())
     print(f"Impacted TrueNAS Apps for {base[:12]}..{head[:12]}:")
@@ -258,9 +273,6 @@ def main() -> int:
                   f"--from {base[:12]} --to {head[:12]} --apply")
         return 0
 
-    if os.geteuid() != 0 or os.environ.get(ACK) != "yes":
-        print(f"ERROR: --apply requires root and {ACK}=yes", file=sys.stderr)
-        return 2
     if head != git("rev-parse", "HEAD") or git("status", "--porcelain", "--untracked-files=no",
                                                "--ignore-submodules=all"):
         print("ERROR: --apply requires a clean checkout at --to: Apps include the files on disk",
