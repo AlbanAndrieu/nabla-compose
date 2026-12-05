@@ -22,8 +22,11 @@ ne peut pas prouver.
 | H19 / App Compose HA legacy | DEPLOYED (cohérent) | App `home-assistant` **STOPPED** (05/12), données conservées ; la VM HAOS (H19) est un objet séparé hors App planner. Cohérent avec le `status: disabled` du compose |
 | Dérive Sentry volontaire | cohérent | `sentry` et `sentry-clickhouse` **STOPPED** (05/12), attendu (mémoire `sentry-stopped-intentional-drift`). `clickhouse` partagé reste RUNNING |
 | H21 / fenêtre de nuit FreshRSS | clarifié (pas une panne) | `freshrss` **STOPPED** en journée est **attendu** : `reconcile-cron-jobs.py` documente que FreshRSS ne tourne que dans la fenêtre de nuit (`nabla-night-window-start` 01:00 Lun-Sam, stop 07:00) et que le cron `fastapi-rss-publish` (`17 1-6 * * 1-6`) publie *dans* cette fenêtre, décalé du sync `:00`, pour qu'un exit non nul n'alerte que sur un vrai échec, pas sur FreshRSS planifié off. Le publish s'exécute via `docker exec … fastapi-sample … rss_relevance_live --publish` : sa sortie va au cron, pas aux logs du conteneur `sample`. **Preuve « nuit complète » (published, flux renouvelé, pas d'alerte parasite) NON FAITE** : le module `rss_relevance_live` vit dans fastapi-sample ; sa trace est côté Langfuse `nabla-homelab-rss-relevance` ou log cron/conteneur de la nuit 05/12 01:17–06:17, non lus cette passe |
+| H16 / H04 Keycloak IAM (session IAM, passe 1) | DEPLOYED + ACCEPTED (GitHub) | Talos `keycloak` 1/1, image `26.8.2-optimized@sha256:69033bda…` ; Job `keycloak-config-cli-c2ab6201cf` réussi ; connexion GitHub du propriétaire acceptée (05/12). WAN via Cloudflare : `/realms/nabla` 200, `/realms/master`, `/admin/`, `/` 403. Entra : CODED, apply YubiKey NOT_RUN (parqué) |
 
 ## Questions parquées
+
+- **H16 / IdP Entra (propriétaire)** : lancer `entra.yml` (plan puis apply YubiKey), puis `scripts/entra/mint-keycloak-broker-secret.py --apply`, `materialize-keycloak-idp-secret.py --apply` et `apply-keycloak-config.sh --apply` ; prévoir le lien fédéré explicite comme pour GitHub.
 
 - **H21 / preuve de la nuit complète** : lire les traces Langfuse
   `nabla-homelab-rss-relevance` datées du 05/12 (fenêtre 01:17–06:17) ou le log
