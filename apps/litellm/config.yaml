@@ -19,7 +19,9 @@ model_list:
   # Same model and num_ctx as the workstation LiteLLM "qwen": another num_ctx reloads the model on
   # the 6 GB GPU; think false skips the reasoning trace. Qwen3.5 9B ternary, 100% GPU at 32k
   # (ansible-workstation docs/gpu-llm-workstation.md).
-  - model_name: qwen
+  # Named after the model it serves (owner decision 05/12): "qwen" stays a hidden
+  # router alias (router_settings.model_group_alias) for keys and clients not migrated yet.
+  - model_name: bonsai
     litellm_params:
       model: ollama_chat/bonsai-2:9b
       api_base: http://172.17.0.57:11434 # using RTX 2060
@@ -34,7 +36,7 @@ model_list:
       access_groups: [chat]
 
   # Same GPU instance with the reasoning trace (about 3x slower): think does not reload the model.
-  - model_name: qwen-think
+  - model_name: bonsai-think
     litellm_params:
       model: ollama_chat/bonsai-2:9b
       api_base: http://172.17.0.57:11434 # using RTX 2060
@@ -140,6 +142,9 @@ model_list:
       request_timeout: 180
     model_info:
       mode: chat
+      # Anthropic list price (USD/token): LiteLLM has none for this model, spend read 0 before 05/12.
+      input_cost_per_token: 4.0e-06
+      output_cost_per_token: 2.0e-05
       supports_function_calling: true
 
   - model_name: hermes-opus-5
@@ -149,6 +154,9 @@ model_list:
       request_timeout: 180
     model_info:
       mode: chat
+      # Anthropic list price (USD/token): LiteLLM has none for this model, spend read 0 before 05/12.
+      input_cost_per_token: 5.0e-06
+      output_cost_per_token: 2.5e-05
       supports_function_calling: true
 
   - model_name: hermes-opus-4-8
@@ -158,6 +166,9 @@ model_list:
       request_timeout: 180
     model_info:
       mode: chat
+      # Anthropic list price (USD/token): LiteLLM has none for this model, spend read 0 before 05/12.
+      input_cost_per_token: 5.0e-06
+      output_cost_per_token: 2.5e-05
       supports_function_calling: true
 
   # Explicitly last in Hermes' failover chain, never a random load-balancer.
@@ -241,6 +252,9 @@ model_list:
       budget_duration: 7d
     model_info:
       mode: chat
+      # Anthropic list price (USD/token): LiteLLM has none for this model, spend read 0 before 05/12.
+      input_cost_per_token: 2.0e-06
+      output_cost_per_token: 1.0e-05
       supports_function_calling: true
       access_groups: [code]
 
@@ -271,7 +285,7 @@ model_list:
       input_cost_per_token: 0.000001
       output_cost_per_token: 0.000002
 
-  # Reactive Resume: same model and num_ctx as "qwen", so both routes share one GPU instance.
+  # Reactive Resume: same model and num_ctx as "bonsai", so both routes share one GPU instance.
   # Its chat sends the whole resume JSON and a patch_resume tool (3/3 edits vs 2/3 for qwen2.5:3b).
   - model_name: rr-json
     litellm_params:
@@ -282,18 +296,18 @@ model_list:
       think: false
 
   # Task-based routing with LiteLLM's local complexity scorer (no external call, <1 ms):
-  # short questions stay on the free local qwen; code and multi-step reasoning go to
+  # short questions stay on the free local bonsai; code and multi-step reasoning go to
   # gpt-4.1-mini (owner decision 28/11: paid tier allowed, budgets stay per key).
   - model_name: auto
     litellm_params:
       model: auto_router/complexity_router
       complexity_router_config:
         tiers:
-          SIMPLE: qwen
-          MEDIUM: qwen
+          SIMPLE: bonsai
+          MEDIUM: bonsai
           COMPLEX: gpt-4.1-mini
           REASONING: gpt-4.1-mini
-      complexity_router_default_model: qwen
+      complexity_router_default_model: bonsai
 
   # Optional generic external providers: do not enable until the matching
   # private runtime credentials and model availability have been validated.
@@ -361,8 +375,8 @@ litellm_settings:
     # Only use aliases configured on this TrueNAS proxy.
     # Private paid upstream routes remain outside this deployment.
     # Workstation-only local inference; do not silently use paid models on failure.
-    - { "qwen": [] }
-    - { "qwen-think": [] }
+    - { "bonsai": [] }
+    - { "bonsai-think": [] }
     - { "bonsai-uncensored": [] }
     - { "qwen-abliterated": [] }
     - { "rr-json": [] }
@@ -371,9 +385,9 @@ litellm_settings:
     - { "text-embedding-3-large": [] }
     - { "text-embedding-ada-002": [] }
     - { "workstation-qwen": [] }
-    # chat profile: Azure gpt-4.1, Azure gpt-4.1-mini, then the local qwen.
-    - { "gpt-4.1": ["gpt-4.1-mini", "qwen"] }
-    - { "gpt-4.1-mini": ["qwen"] }
+    # chat profile: Azure gpt-4.1, Azure gpt-4.1-mini, then the local bonsai.
+    - { "gpt-4.1": ["gpt-4.1-mini", "bonsai"] }
+    - { "gpt-4.1-mini": ["bonsai"] }
     # Keys calling these groups need the next ones in their scope (enforce_fallback_model_access).
     - {
         "gpt-5.3-codex": ["gpt-5.3-codex-plus", "claude-sonnet-5-5", "gpt-4.1"],
@@ -392,11 +406,11 @@ litellm_settings:
     - { "hermes-opus-5": ["hermes-opus-4-8", "hermes-openai"] }
     - { "hermes-opus-4-8": ["hermes-openai"] }
     - { "hermes-openai": [] }
-  default_fallbacks: ["qwen"]
+  default_fallbacks: ["bonsai"]
   # The provider output filter blocked one site-support answer (28/11): retry it on
   # the local model, which gets the same system prompt from Open WebUI.
   content_policy_fallbacks:
-    - { "gpt-4.1-mini": ["qwen"] }
+    - { "gpt-4.1-mini": ["bonsai"] }
   cache: true
   cache_params:
     type: redis
@@ -435,3 +449,7 @@ router_settings:
   enable_pre_call_checks: true
   # Do not copy the Workstation's five retries: repeated requests amplify 429s.
   num_retries: 1
+  # Former names of the Bonsai routes (renamed 05/12), hidden from /models.
+  model_group_alias:
+    qwen: { model: bonsai, hidden: true }
+    qwen-think: { model: bonsai-think, hidden: true }

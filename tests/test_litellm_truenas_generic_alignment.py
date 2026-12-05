@@ -28,15 +28,15 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
         routes = dict(active_models())
         self.assertEqual(len(routes), len(set(routes)))
         gpu = {name for name, body in routes.items() if "172.17.0.57:11434" in body and name != "embedding-local"}
-        self.assertEqual(gpu, {"qwen", "qwen-think", "rr-json", "bonsai-uncensored", "qwen-abliterated"})
+        self.assertEqual(gpu, {"bonsai", "bonsai-think", "rr-json", "bonsai-uncensored", "qwen-abliterated"})
         # The 6 GB GPU holds one chat model: another model or num_ctx reloads it.
         for name in gpu - {"bonsai-uncensored", "qwen-abliterated"}:
             with self.subTest(gpu_route=name):
                 self.assertIn("model: ollama_chat/bonsai-2:9b", routes[name])
                 self.assertIn("num_ctx: 32768", routes[name])
-        self.assertIn("think: false", routes["qwen"])
-        self.assertIn("think: true", routes["qwen-think"])
-        self.assertIn("default_fallbacks: [\"qwen\"]", SOURCE)
+        self.assertIn("think: false", routes["bonsai"])
+        self.assertIn("think: true", routes["bonsai-think"])
+        self.assertIn("default_fallbacks: [\"bonsai\"]", SOURCE)
 
     def test_private_bonsai_alias_is_opt_in(self):
         import json
@@ -89,7 +89,7 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
         routes = dict(active_models())
         self.assertNotIn("qwen-cpu", routes)
         self.assertNotIn("172.17.0.24:30068", SOURCE)
-        for name in ("qwen", "qwen-think", "rr-json", "embedding",
+        for name in ("bonsai", "bonsai-think", "rr-json", "embedding",
                      "embedding-local", "text-embedding-3-large",
                      "text-embedding-ada-002", "workstation-qwen"):
             self.assertIn('- { "%s": [] }' % name, SOURCE)
@@ -101,10 +101,10 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
         # Simple prompts stay free and local; only harder tiers use the paid mini model.
         self.assertIn("model: auto_router/complexity_router", routes["auto"])
         tiers = dict(re.findall(r"(?m)^          ([A-Z]+): (\S+)$", routes["auto"]))
-        self.assertEqual(tiers["SIMPLE"], "qwen")
-        self.assertEqual(set(tiers.values()), {"qwen", "gpt-4.1-mini"})
+        self.assertEqual(tiers["SIMPLE"], "bonsai")
+        self.assertEqual(set(tiers.values()), {"bonsai", "gpt-4.1-mini"})
         # The paid tier degrades to local models, also on provider content filters.
-        self.assertEqual(SOURCE.count('- { "gpt-4.1-mini": ["qwen"] }'), 2)
+        self.assertEqual(SOURCE.count('- { "gpt-4.1-mini": ["bonsai"] }'), 2)
         self.assertIn("content_policy_fallbacks:", SOURCE)
 
     def test_langfuse_logged_once(self):
@@ -117,6 +117,17 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
         routes = dict(active_models())
         for alias in ("gpt-image", "claude-3-5-sonnet-20241022", "deepseek-chat"):
             self.assertNotIn(alias, routes)
+
+
+    def test_bonsai_rename_keeps_hidden_qwen_aliases_and_prices_claude(self):
+        """05/12: routes named after bonsai-2:9b; old names stay callable, Claude spend is priced."""
+        self.assertIn("    qwen: { model: bonsai, hidden: true }", SOURCE)
+        self.assertIn("    qwen-think: { model: bonsai-think, hidden: true }", SOURCE)
+        self.assertNotIn("  - model_name: qwen\n", SOURCE)
+        routes = dict(re.findall(r"  - model_name: (\S+)\n((?:    .*\n|\s*\n)*)", SOURCE))
+        for name, price in (("claude-sonnet-5-5", "input_cost_per_token: 2.0e-06"),
+                            ("hermes-opus-5-5", "input_cost_per_token: 4.0e-06")):
+            self.assertIn(price, routes[name])
 
 
 if __name__ == "__main__":

@@ -4,7 +4,9 @@
 Run with sudo on TrueNAS from the canonical checkout. Each value is read from the
 consumer's runtime file, so its Vaultwarden item stays the only source; LiteLLM
 stores the key once. Default is a read-only plan; --apply registers only the keys
-LiteLLM answers 404 for and never regenerates one. Never prints credentials.
+LiteLLM answers 404 for and never regenerates one. --apply also widens the scope of
+an existing key to the declared models when it only lacks some (a renamed route,
+05/12 qwen -> bonsai); it never removes a model. Never prints credentials.
 """
 import argparse
 import hashlib
@@ -47,10 +49,17 @@ def register(spec, master, apply):
     status, payload = lib.request("/key/info?key=" + key_id, master)
     info = payload.get("info") if isinstance(payload, dict) else None
     if status == 200 and isinstance(info, dict):
-        scoped = set(info.get("models") or []) == set(spec["models"])
+        current = set(info.get("models") or [])
         print(label + "_presence=existing")
-        print(label + "_model_scope=" + ("verified" if scoped else "mismatch"))
-        return 0 if scoped else 2
+        if current == set(spec["models"]):
+            print(label + "_model_scope=verified")
+            return 0
+        if not (apply and current < set(spec["models"])):
+            print(label + "_model_scope=" + ("widen_planned" if current < set(spec["models"]) else "mismatch"))
+            return 2
+        code, _ = lib.request("/key/update", master, {"key": key_id, "models": spec["models"]})
+        print(label + "_model_scope_widened_http=" + str(code or "unavailable"))
+        return 0 if code == 200 else 2
     if status != 404:
         print(label + "_presence=unverified")
         return 2
