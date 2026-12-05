@@ -4,9 +4,9 @@
 The OpenWebUI v0.11 account site-support@albandrieu.com sends
 X-OpenWebUI-User-Email; LiteLLM config maps it to customer/end_user.
 Apply only creates a missing customer, never overwrites an existing budget,
-then registers the policy's missing guardrails (a GPT-4.1 judge that the
-Open WebUI site-support model requests per call; never default-on, never
-overwritten).
+then registers the policy's missing guardrails (OpenAI moderation, then a
+gpt-4.1-mini judge, that the Open WebUI site-support model requests per call;
+never default-on) and updates a registered one whose settings drifted.
 """
 import argparse
 import importlib.util
@@ -44,13 +44,27 @@ def policy_check() -> dict:
     return policy
 
 
-def missing_guardrails(master: str, policy: dict) -> list[dict] | None:
-    """Policy guardrails absent from LiteLLM; None when the list is unreadable."""
-    status, payload = lib.request("/guardrails/list", master)
+def guardrail_drift(master: str, policy: dict) -> tuple[list[dict], list[tuple[str, dict]]] | None:
+    """(missing, stale) policy guardrails; None when the list is unreadable.
+
+    The v2 list is used because v1 /guardrails/list stopped returning database
+    guardrails on LiteLLM 1.111 (05/12). Stale means a policy setting differs;
+    the stored API key is not compared since LiteLLM may resolve or mask it.
+    """
+    status, payload = lib.request("/v2/guardrails/list", master)
     if status != 200 or not isinstance(payload, dict):
         return None
-    known = {g.get("guardrail_name") for g in payload.get("guardrails") or []}
-    return [g for g in policy.get("guardrails", []) if g["guardrail_name"] not in known]
+    known = {g.get("guardrail_name"): g for g in payload.get("guardrails") or []}
+    missing, stale = [], []
+    for guard in policy.get("guardrails", []):
+        current = known.get(guard["guardrail_name"])
+        if current is None:
+            missing.append(guard)
+            continue
+        params = current.get("litellm_params") or {}
+        if any(params.get(k) != v for k, v in guard["litellm_params"].items() if k != "api_key"):
+            stale.append((current.get("guardrail_id"), guard))
+    return missing, stale
 
 
 def query(master: str, end_user_id: str) -> tuple[int, object]:
@@ -82,12 +96,15 @@ def main(argv=None) -> int:
     if not master:
         print("site_support_budget=UNVERIFIED; reason=master_unavailable")
         return 2
-    missing = missing_guardrails(master, policy)
-    if args.apply and missing:
-        for guard in missing:
+    drift = guardrail_drift(master, policy)
+    if args.apply and drift and (drift[0] or drift[1]):
+        for guard in drift[0]:
             lib.request("/guardrails", master, {"guardrail": guard})
-        missing = missing_guardrails(master, policy)
-    print("site_support_guardrails=" + ("UNVERIFIED" if missing is None else "MISSING" if missing else "VERIFIED"))
+        for guardrail_id, guard in drift[1]:
+            lib.request("/guardrails/" + urllib.parse.quote(str(guardrail_id), safe=""), master, {"guardrail": guard}, method="PUT")
+        drift = guardrail_drift(master, policy)
+    missing = None if drift is None else drift[0] + [guard for _, guard in drift[1]]
+    print("site_support_guardrails=" + ("UNVERIFIED" if drift is None else "MISSING" if drift[0] else "STALE" if drift[1] else "VERIFIED"))
     status, record = query(master, policy["endUserId"])
     if status == 200:
         valid = matches(record, policy) and missing == []

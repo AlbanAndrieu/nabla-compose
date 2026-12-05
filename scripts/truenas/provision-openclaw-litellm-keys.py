@@ -38,12 +38,12 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def request(path, master, body=None):
+def request(path, master, body=None, method=None):
     headers = {"Authorization": "Bearer " + master, "Accept": "application/json"}
     if body is not None:
         headers["Content-Type"] = "application/json"
     req = Request(BASE + path, data=(json.dumps(body).encode() if body is not None else None),
-                  headers=headers, method="POST" if body is not None else "GET")
+                  headers=headers, method=method or ("POST" if body is not None else "GET"))
     try:
         with build_opener(ProxyHandler({}), NoRedirect()).open(req, timeout=12) as response:
             raw = response.read(256 * 1024 + 1)
