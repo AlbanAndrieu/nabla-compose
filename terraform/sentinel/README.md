@@ -46,9 +46,10 @@ A license trial cannot be bought with Azure credit nor through OpenTofu:
 Entra admin center → **Billing → Licenses → All products → Try / Buy →
 Microsoft Entra ID P2 → Free trial → Activate**, then assign the license to
 the owner account. Afterwards set `entra_log_export = true` and apply again.
-Without a P1/P2 license Azure refuses every Entra diagnostic setting, even
-the audit logs, even for a Global Administrator (05/12: HTTP 409
-`InvalidAuthenticationToken`, empty message).
+The 409 `InvalidAuthenticationToken` (empty message) seen on 05–06/12 came
+from the unregistered resource providers `microsoft.aadiam` and
+`Microsoft.Insights`, not from the account or the license: the provider block
+now registers them.
 
 ## Trial end
 

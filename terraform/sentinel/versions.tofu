@@ -19,7 +19,10 @@ provider "azurerm" {
   use_oidc        = false
   # Register only what this unit uses, not the provider's broad "core" set.
   resource_provider_registrations = "none"
+  # microsoft.aadiam backs the Entra diagnostic setting: unregistered, Azure
+  # answers 409 InvalidAuthenticationToken with an empty message (06/12).
   resource_providers_to_register = [
+    "microsoft.aadiam",
     "Microsoft.Consumption",
     "Microsoft.Insights",
     "Microsoft.OperationalInsights",
