@@ -26,7 +26,7 @@ APP="${2:-}"
 RUNTIME_SECRETS_ROOT="${NABLA_RUNTIME_ENV_ROOT:-/mnt/cpool/secrets/runtime}"
 EXPECTED_HOST="${NABLA_POSTGRES_HOST:-172.17.0.24}"
 EXPECTED_PORT="${NABLA_POSTGRES_PORT:-5432}"
-SUPPORTED_APPS="homeassistant joplin scanopy plumber netbox dependency-track defectdojo keycloak sample openwebui"
+SUPPORTED_APPS="homeassistant joplin scanopy plumber netbox dependency-track defectdojo keycloak sample"
 
 usage() {
   printf 'usage: %s [--check|--apply|--describe] <%s>\n' "$0" "${SUPPORTED_APPS// /|}" >&2
@@ -65,13 +65,6 @@ dependency-track)
   SECRET_KEY="DT_DATASOURCE_PASSWORD"
   DB_USER="dependencytrack"
   DB_NAME="dependencytrack"
-  ;;
-openwebui)
-  # URL is stored in the dedicated Vaultwarden secret; no password in Git.
-  SECRET_KEY="OPENWEBUI_DATABASE_URL"
-  PASSWORD_SOURCE="url"
-  DB_USER="openwebui"
-  DB_NAME="openwebui"
   ;;
 defectdojo)
   SECRET_KEY="DD_DATABASE_URL"
@@ -164,20 +157,6 @@ state="$(postgres_role_database_state "${POSTGRES_CONTAINER}" "${POSTGRES_ADMIN}
 PGPASSWORD="${db_password}" postgres_assert_login "${POSTGRES_CONTAINER}" "${DB_USER}" "${DB_NAME}" ||
   fail "${APP}: dedicated role cannot authenticate to the shared PostgreSQL database"
 unset db_password
-
-# pgvector is a PostgreSQL server extension, not a package in Open WebUI.
-# The shared TrueNAS PostgreSQL image must already include vector.control.
-if [[ "${APP}" == "openwebui" ]]; then
-  if [[ "${MODE}" == "--apply" ]]; then
-    docker exec "${POSTGRES_CONTAINER}" psql -v ON_ERROR_STOP=1 -U "${POSTGRES_ADMIN}" -d "${DB_NAME}" \
-      -c 'CREATE EXTENSION IF NOT EXISTS vector;' >/dev/null ||
-      fail "openwebui: pgvector extension unavailable; change managed PostgreSQL image, never TrueNAS host apt"
-  fi
-  vector_extension="$(docker exec "${POSTGRES_CONTAINER}" psql -v ON_ERROR_STOP=1 -U "${POSTGRES_ADMIN}" -d "${DB_NAME}" \
-    -Atqc "SELECT 1 FROM pg_extension WHERE extname='vector'")" ||
-    fail "openwebui: failed to inspect pgvector"
-  [[ "${vector_extension}" == "1" ]] || fail "openwebui: pgvector extension missing; refuse SQLite fallback"
-fi
 
 [[ "${MODE}" != "--check" ]] || printf '%s\n' "${APP}_postgres_mutations=0"
 ok "shared PostgreSQL ready app=${APP} role=${DB_USER} database=${DB_NAME} host=${EXPECTED_HOST} port=${EXPECTED_PORT}"
