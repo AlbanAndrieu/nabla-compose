@@ -1,3 +1,10 @@
+## [0.156.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.156.0...0.156.1) (2026-12-06)
+
+
+### Bug Fixes
+
+* **defectdojo:** accept Trivy multi-branch FixedVersion in the compose handoff ([#538](https://github.com/AlbanAndrieu/nabla-compose/issues/538)) ([f44e02a](https://github.com/AlbanAndrieu/nabla-compose/commit/f44e02a4f08a4738d81523cb32f35f15c0a5c126))
+
 # [0.156.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.155.0...0.156.0) (2026-12-06)
 
 
