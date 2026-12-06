@@ -90,11 +90,27 @@ class RegisterAppKeysTests(unittest.TestCase):
         code, output, request = self.run_main([(200, {"info": {"models": ["qwen"]}}), (200, {})], "--apply")
         self.assertEqual(code, 0)
         self.assertEqual(request.call_args_list[1].args[2], {"key": key_id, "models": ["qwen", "bonsai"]})
-        code, output, request = self.run_main([(200, {"info": {"models": ["qwen", "other"]}})], "--apply")
+        # An undeclared live model (a retired route, 05/12 qwen-cpu) never blocks the widening and is kept.
+        code, output, request = self.run_main([(200, {"info": {"models": ["other"]}}), (200, {})], "--apply")
+        self.assertEqual(code, 0)
+        self.assertIn("homarr_assistant_model_scope_extra=other", output)
+        self.assertEqual(request.call_args_list[1].args[2], {"key": key_id, "models": ["qwen", "bonsai", "other"]})
+        code, output, request = self.run_main([(200, {"info": {"models": ["qwen", "bonsai", "other"]}})], "--apply")
         self.assertEqual(code, 2)
         self.assertIn("homarr_assistant_model_scope=mismatch", output)
         self.assertEqual(request.call_count, 1)
 
+    def test_prune_drops_undeclared_models_only_when_asked(self):
+        import hashlib
+        key_id = hashlib.sha256(VALUE.encode()).hexdigest()
+        declared = json.loads(module.CONFIG.read_text())["keys"][0]["models"]
+        live = {"info": {"models": declared + ["qwen-cpu"]}}
+        code, output, request = self.run_main([(200, live)], "--prune")
+        self.assertEqual((code, request.call_count), (2, 1))  # --prune alone stays read-only
+        code, output, request = self.run_main([(200, live), (200, {})], "--apply", "--prune")
+        self.assertEqual(code, 0)
+        self.assertIn("homarr_assistant_model_scope_pruned_http=200", output)
+        self.assertEqual(request.call_args_list[1].args[2], {"key": key_id, "models": declared})
 
 if __name__ == "__main__":
     unittest.main()

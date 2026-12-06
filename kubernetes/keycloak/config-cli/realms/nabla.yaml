@@ -143,7 +143,12 @@ users:
     # keycloak-config-cli only sets this when it creates the user; on an existing
     # user add it once: kcadm.sh create users/<id>/federated-identity/github -r nabla
     # -s identityProvider=github -s userId=7859836 -s userName=albanandrieu (done 05/12).
+    # entra: the subject is pairwise per Entra app, known only after a first login,
+    # so it was linked from Account console > Linked accounts (05/12), then copied here.
     federatedIdentities:
       - identityProvider: github
         userId: "7859836"
         userName: albanandrieu
+      - identityProvider: entra
+        userId: "wdvVkWZjBdefCjzvibmXdX8GSBcXgJI5U9KLlJYKMmM"
+        userName: albanandrieu # display only; the personal e-mail stays out of git

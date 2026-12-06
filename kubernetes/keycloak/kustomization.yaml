@@ -28,7 +28,7 @@ labels:
     includeSelectors: false
 
 images:
-  # Fail closed: replace with the verified immutable digest of 26.8.2 before any apply.
+  # Verified digest of 26.8.2-optimized, the one running on Talos since 05/12.
   - name: ghcr.io/albanandrieu/keycloak-nabla
     newTag: 26.8.2-optimized
     digest: sha256:69033bdad74dec06963cfe852161d3ecc6c4eae0eb518d5a7d14d1b08a201c43
