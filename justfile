@@ -747,6 +747,14 @@ talos-node-network-check:
 talos-node-network-apply:
     for node in taloswk01:172.17.0.51 taloswk02:172.17.0.52 taloscp01:172.17.0.50; do talosctl -n "${node#*:}" patch machineconfig --patch "@config/talos/nodes/${node%%:*}.yaml"; done
 
+# OpenHands factory worker (taloswk01): label + whole-disk user volume, dry run.
+talos-factory-worker-check:
+    talosctl -n 172.17.0.51 patch machineconfig --dry-run --patch @config/talos/nodes/taloswk01-factory.yaml
+
+# Refuses rather than reboot; the zvol comes from scripts/truenas/prepare-talos-factory-worker.py.
+talos-factory-worker-apply:
+    talosctl -n 172.17.0.51 patch machineconfig --mode=no-reboot --patch @config/talos/nodes/taloswk01-factory.yaml
+
 # Read-only audit of ALL canonical runtime secrets and directory modes.
 runtime-secret-modes-check:
     sudo -n python3 scripts/truenas/audit-runtime-secret-permissions.py --check

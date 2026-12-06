@@ -1,0 +1,18 @@
+# OpenHands control plane (H11 / SF-05): node label for kubernetes/openhands and
+# the dedicated 20 GiB zvol (scripts/truenas/prepare-talos-factory-worker.py) as
+# a whole-disk user volume, mounted at /var/mnt/openhands and visible to kubelet.
+# Never the NFS class: SQLite needs local POSIX locking.
+# Removing the document unmounts the volume but keeps its data.
+machine:
+  nodeLabels:
+    node-role.nabla/factory-control: "true"
+---
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: openhands
+volumeType: disk
+provisioning:
+  diskSelector:
+    match: '!system_disk && disk.transport == "virtio"'
+filesystem:
+  type: xfs
