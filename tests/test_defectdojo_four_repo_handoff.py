@@ -65,6 +65,41 @@ class AllRepositoriesContracts(unittest.TestCase):
         self.assertEqual(saved["Results"][0]["Target"], "package-lock.json")
         self.assertEqual(len(saved["Results"][0]["Vulnerabilities"]), 1)
 
+    def test_scanner_keeps_finding_but_drops_freeform_version_details(self):
+        # Trivy FixedVersion is often a comma-separated list of fix releases; a cosmetic
+        # version string must not fail the whole master handoff (regression: scheduled
+        # run 47657718331 aborted on "unsafe finding metadata").
+        raw = {
+            "Results": [{
+                "Target": "package-lock.json",
+                "Class": "lang-pkgs",
+                "Type": "npm",
+                "Vulnerabilities": [{
+                    "VulnerabilityID": "CVE-2026-3333", "PkgName": "demo",
+                    "Severity": "CRITICAL", "InstalledVersion": "1.0.0",
+                    "FixedVersion": "1.2.3, 2.0.0",
+                }],
+            }],
+        }
+        finding = producer.sanitize(raw)["Results"][0]["Vulnerabilities"][0]
+        self.assertEqual(finding["VulnerabilityID"], "CVE-2026-3333")
+        self.assertEqual(finding["Severity"], "CRITICAL")
+        self.assertEqual(finding["InstalledVersion"], "1.0.0")
+        self.assertNotIn("FixedVersion", finding)  # comma+space dropped, not fatal
+
+    def test_scanner_still_fails_closed_on_malformed_required_field(self):
+        raw = {
+            "Results": [{
+                "Target": "uv.lock", "Class": "lang-pkgs", "Type": "python-pkg",
+                "Vulnerabilities": [{
+                    "VulnerabilityID": "CVE-2026 bad id", "PkgName": "demo",
+                    "Severity": "HIGH",
+                }],
+            }],
+        }
+        with self.assertRaises(ValueError):
+            producer.sanitize(raw)
+
     def test_producer_manifest_proves_source_sha_and_hash(self):
         with tempfile.TemporaryDirectory() as tmp:
             location = Path(tmp)

@@ -44,12 +44,20 @@ def sanitize(payload: object) -> dict:
             if item.get("Severity") not in ("HIGH", "CRITICAL"):
                 continue
             minimal = {k: v for k, v in item.items() if k in FIELDS}
+            # Required identifiers come from controlled vocabularies (CVE/GHSA ids,
+            # package names, HIGH/CRITICAL): a malformed one is suspicious, fail closed.
             if not REQUIRED.issubset(minimal) or any(
-                not isinstance(v, str) or not SAFE_FIELD.fullmatch(v)
-                for v in minimal.values()
+                not isinstance(minimal[k], str) or not SAFE_FIELD.fullmatch(minimal[k])
+                for k in REQUIRED
             ):
                 raise ValueError("unsafe finding metadata")
-            findings.append(minimal)
+            # Version details are free-form upstream strings (comma-separated fixes,
+            # ranges, tildes): drop a non-conforming value, keep the finding, never
+            # fail the whole handoff on cosmetic version formatting.
+            findings.append({
+                k: v for k, v in minimal.items()
+                if k in REQUIRED or (isinstance(v, str) and SAFE_FIELD.fullmatch(v))
+            })
         if findings:
             out.append({
                 "Target": target.split("/")[-1],
