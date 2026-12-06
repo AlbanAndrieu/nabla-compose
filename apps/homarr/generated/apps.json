@@ -379,7 +379,7 @@
       "dockerManaged": true,
       "href": "http://172.17.0.24:3050",
       "syncEligible": false,
-      "description": "Docker container management UI for the homelab runtime."
+      "description": "Read-only Docker inventory UI for the homelab runtime."
     },
     {
       "id": "docling",
@@ -1049,18 +1049,6 @@
       "href": null,
       "syncEligible": false,
       "description": "Planned internal service for correlating common security requirements across standards."
-    },
-    {
-      "id": "openhands",
-      "entityRef": "component:default/openhands",
-      "name": "OpenHands",
-      "group": "ai",
-      "sourcePath": "apps/openhands/compose.yml",
-      "composeService": "openhands",
-      "dockerManaged": true,
-      "href": "http://172.17.0.24:3010",
-      "syncEligible": false,
-      "description": "Self-hosted coding-agent environment with Docker-backed sandboxes."
     },
     {
       "id": "openrag-backend",

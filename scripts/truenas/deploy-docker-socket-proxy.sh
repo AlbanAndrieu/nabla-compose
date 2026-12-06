@@ -73,6 +73,9 @@ if [[ "${MODE}" == "--check" ]]; then
   exit 0
 fi
 
+# shellcheck source=operational-profile-guard.sh
+source "${SCRIPT_DIR}/operational-profile-guard.sh"
+nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused Docker proxy mutation"
 section "Apply"
 if ! docker network inspect "${NETWORK}" >/dev/null 2>&1; then
   docker network create --internal --label com.nabla.role=docker-api-boundary "${NETWORK}" >/dev/null

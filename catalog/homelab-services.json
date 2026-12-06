@@ -731,15 +731,6 @@
       "healthNote": "Gateway listens on 127.0.0.1:18789 only (nabla-openclaw); LAN route :30325 removed 16/11."
     },
     {
-      "id": "openhands",
-      "name": "OpenHands",
-      "description": "Self-hosted coding-agent environment with Docker-backed sandboxes.",
-      "external": false,
-      "internalHost": "172.17.0.24",
-      "internalPort": 3010,
-      "internalSecure": false
-    },
-    {
       "id": "openrag",
       "name": "OpenRAG",
       "description": "OpenRAG retrieval front end",

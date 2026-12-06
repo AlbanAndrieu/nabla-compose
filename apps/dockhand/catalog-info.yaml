@@ -4,7 +4,7 @@ kind: Component
 metadata:
   name: dockhand
   title: Dockhand
-  description: Docker container management UI for the homelab runtime.
+  description: Read-only Docker inventory UI for the homelab runtime.
   labels:
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
@@ -36,4 +36,4 @@ spec:
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
   dependsOn:
-    - resource:default/docker
+    - component:default/docker-socket-proxy

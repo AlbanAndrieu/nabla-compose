@@ -710,14 +710,18 @@
       "kind": "container-management",
       "category": "operations",
       "sourcePath": "apps/dockhand/compose.yml",
-      "description": "Docker container management UI.",
+      "description": "Docker inventory UI with a restricted read-only API intermediary.",
       "presentationRole": "service",
       "criticality": "medium",
       "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "appId": "dockhand",
-        "containerService": "dockhand"
+        "containerService": "dockhand",
+        "networks": [
+          "observer",
+          "ui"
+        ]
       },
       "monitoring": {
         "type": "port",
@@ -2188,30 +2192,6 @@
       "monitoring": {
         "type": "http",
         "url": "http://172.17.0.24:31089/rest/v1/health"
-      }
-    },
-    {
-      "id": "openhands",
-      "name": "OpenHands",
-      "kind": "ai-coding-agent",
-      "category": "ai",
-      "sourcePath": "apps/openhands/compose.yml",
-      "description": "Self-hosted coding-agent environment with Docker-backed sandboxes.",
-      "presentationRole": "service",
-      "criticality": "medium",
-      "status": "disabled",
-      "runtime": {
-        "provider": "truenas-app",
-        "appId": "openhands",
-        "containerService": "openhands",
-        "networks": [
-          "intranet"
-        ]
-      },
-      "monitoring": {
-        "type": "port",
-        "host": "172.17.0.24",
-        "port": 3010
       }
     },
     {
@@ -4353,6 +4333,15 @@
       ]
     },
     {
+      "source": "dockhand",
+      "target": "docker-socket-proxy",
+      "type": "consumesApi",
+      "strength": "required",
+      "evidence": [
+        "apps/dockhand/docker-api.cfg"
+      ]
+    },
+    {
       "source": "docling",
       "target": "docker",
       "type": "hostedBy",
@@ -5967,16 +5956,6 @@
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
       "evidence": [
         "apps/opencre/compose.yml:opencre.x-nabla.runtime.containerService"
-      ]
-    },
-    {
-      "source": "openhands",
-      "target": "docker",
-      "type": "hostedBy",
-      "strength": "required",
-      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
-      "evidence": [
-        "apps/openhands/compose.yml:openhands.x-nabla.runtime.containerService"
       ]
     },
     {

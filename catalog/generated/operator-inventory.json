@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:117268dcb06eb9b72063d23f80139100921f54f346d4637abad44668d963380a",
+  "catalogRevision": "sha256:3cc0819d107f62e09012e94a734eec6f83bf502d510f193039084b7e5ef3f630",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -88,7 +88,6 @@
     "op-connect-api": "component:default/op-connect-api",
     "op-connect-sync": "component:default/op-connect-sync",
     "opencre": "component:default/opencre",
-    "openhands": "component:default/openhands",
     "openrag-backend": "component:default/openrag-backend",
     "openrag-frontend": "component:default/openrag-frontend",
     "opensearch": "resource:default/opensearch",
@@ -854,7 +853,7 @@
     {
       "category": "operations",
       "criticality": "medium",
-      "description": "Docker container management UI.",
+      "description": "Docker inventory UI with a restricted read-only API intermediary.",
       "id": "dockhand",
       "kind": "container-management",
       "monitoring": {
@@ -867,6 +866,10 @@
       "runtime": {
         "appId": "dockhand",
         "containerService": "dockhand",
+        "networks": [
+          "observer",
+          "ui"
+        ],
         "provider": "truenas-app"
       },
       "sourcePath": "apps/dockhand/compose.yml",
@@ -2336,30 +2339,6 @@
       "sourcePath": "apps/opencre/compose.yml",
       "status": "planned",
       "url": "http://172.17.0.24:31089"
-    },
-    {
-      "category": "ai",
-      "criticality": "medium",
-      "description": "Self-hosted coding-agent environment with Docker-backed sandboxes.",
-      "id": "openhands",
-      "kind": "ai-coding-agent",
-      "monitoring": {
-        "host": "172.17.0.24",
-        "port": 3010,
-        "type": "port"
-      },
-      "name": "OpenHands",
-      "presentationRole": "service",
-      "runtime": {
-        "appId": "openhands",
-        "containerService": "openhands",
-        "networks": [
-          "intranet"
-        ],
-        "provider": "truenas-app"
-      },
-      "sourcePath": "apps/openhands/compose.yml",
-      "status": "disabled"
     },
     {
       "category": "ai",
@@ -3852,7 +3831,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:49b1d9d17d0efebad0f3fe2ffbe6bf0c0c6b280fff0cc691dcc24421d0342f61",
+  "operatorRevision": "sha256:593ebc79dd7bcaa7d86ddd64535033de4b523bf0540ba39b9367c5d29b5f8a10",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -4541,6 +4520,15 @@
       "strength": "required",
       "target": "docker",
       "type": "hostedBy"
+    },
+    {
+      "evidence": [
+        "apps/dockhand/docker-api.cfg"
+      ],
+      "source": "dockhand",
+      "strength": "required",
+      "target": "docker-socket-proxy",
+      "type": "consumesApi"
     },
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -6155,16 +6143,6 @@
         "apps/opencre/compose.yml:opencre.x-nabla.runtime.containerService"
       ],
       "source": "opencre",
-      "strength": "required",
-      "target": "docker",
-      "type": "hostedBy"
-    },
-    {
-      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
-      "evidence": [
-        "apps/openhands/compose.yml:openhands.x-nabla.runtime.containerService"
-      ],
-      "source": "openhands",
       "strength": "required",
       "target": "docker",
       "type": "hostedBy"
@@ -8400,7 +8378,7 @@
       "category": "operations",
       "composeService": "dockhand",
       "criticality": "medium",
-      "description": "Docker container management UI.",
+      "description": "Docker inventory UI with a restricted read-only API intermediary.",
       "id": "dockhand",
       "kind": "container-management",
       "monitoring": {
@@ -8413,6 +8391,10 @@
       "runtime": {
         "appId": "dockhand",
         "containerService": "dockhand",
+        "networks": [
+          "observer",
+          "ui"
+        ],
         "provider": "truenas-app"
       },
       "sourcePath": "apps/dockhand/compose.yml",
@@ -9707,31 +9689,6 @@
       "sourcePath": "apps/opencre/compose.yml",
       "status": "planned",
       "url": "http://172.17.0.24:31089"
-    },
-    {
-      "category": "ai",
-      "composeService": "openhands",
-      "criticality": "medium",
-      "description": "Self-hosted coding-agent environment with Docker-backed sandboxes.",
-      "id": "openhands",
-      "kind": "ai-coding-agent",
-      "monitoring": {
-        "host": "172.17.0.24",
-        "port": 3010,
-        "type": "port"
-      },
-      "name": "OpenHands",
-      "presentationRole": "service",
-      "runtime": {
-        "appId": "openhands",
-        "containerService": "openhands",
-        "networks": [
-          "intranet"
-        ],
-        "provider": "truenas-app"
-      },
-      "sourcePath": "apps/openhands/compose.yml",
-      "status": "disabled"
     },
     {
       "category": "ai",

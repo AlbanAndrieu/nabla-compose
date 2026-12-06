@@ -19,14 +19,19 @@ services:
       category: operations
       presentationRole: service
       criticality: medium
-      description: Docker container management UI.
-      # Audit 2026-12-05: declared active but stopped; RW docker socket, keep out
-      # of init/reboot expectations. Rollback: app.start dockhand.
+      description: Docker inventory UI with a restricted read-only API intermediary.
+      # Remain disabled until the restricted API and runtime isolation are accepted.
       status: disabled
       runtime:
         provider: truenas-app
         appId: dockhand
         containerService: dockhand
+      relations:
+        - target: docker-socket-proxy
+          type: consumesApi
+          strength: required
+          evidence:
+            - apps/dockhand/docker-api.cfg
       monitoring:
         type: port
         host: 172.17.0.24
@@ -37,7 +42,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: web
-    restart: unless-stopped
+    restart: "no"
     security_opt:
       - no-new-privileges:true
     labels:
@@ -51,11 +56,37 @@ services:
         protocol: tcp
         app_protocol: http
     volumes:
-      # Accepted high-risk exception: Dockhand starts, stops and deploys
-      # containers, so it needs Docker API write access. The shared
-      # docker-socket-proxy is read-only (POST=0) and cannot serve it. This
-      # mount is root-equivalent on TrueNAS: keep the UI LAN-bound, keep
-      # Dockhand authentication enabled and never route it through Traefik or
-      # a Cloudflare tunnel. See README.md.
-      - /var/run/docker.sock:/var/run/docker.sock
       - /mnt/cpool/dockhand:/app/data
+    networks:
+      - ui
+      - observer
+    depends_on:
+      - dockhand-api
+
+  # Internal implementation of Dockhand, not a second TrueNAS App. Reuse
+  # the existing proxy; do not mount another host socket or widen its ACL.
+  dockhand-api:
+    image: tecnativa/docker-socket-proxy:0.3.0
+    logging: *nabla-logging
+    entrypoint: ["haproxy", "-db", "-f", "/etc/dockhand-api.cfg"]
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 64m
+    pids_limit: 32
+    volumes:
+      - ./docker-api.cfg:/etc/dockhand-api.cfg:ro
+    networks:
+      observer:
+        aliases: [dockhand-api]
+      docker-proxy: {}
+
+networks:
+  ui: {}
+  observer:
+    internal: true
+  docker-proxy:
+    external: true
+    name: docker-proxy

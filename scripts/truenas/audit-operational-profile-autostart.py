@@ -15,6 +15,12 @@ import re
 import stat
 import sys
 
+BOUNDARY_FIELDS = (
+    "privileged", "hostNetwork", "hostPID", "hostIPC", "hostMounts",
+    "extraDevices", "addedCapabilities", "noNewPrivileges",
+)
+SOCKET_STATES = frozenset({"none", "read-only", "read-write", "unknown"})
+
 MAX_BYTES = 4 * 1024 * 1024
 MAX_ROWS = 4096
 VM_STATES = frozenset({"RUNNING", "STOPPED", "SUSPENDED", "ERROR"})
@@ -35,13 +41,14 @@ def read_snapshot(path: Path) -> object:
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as handle:
         info = os.fstat(handle.fileno())
-        if (not stat.S_ISREG(info.st_mode) or info.st_size > MAX_BYTES
+        if (not stat.S_ISREG(info.st_mode) or info.st_nlink != 1 or info.st_size > MAX_BYTES
                 or stat.S_IMODE(info.st_mode) & 0o077):
             raise ValueError("snapshot must be a bounded private regular file")
         data = handle.read(MAX_BYTES + 1)
         current = os.fstat(handle.fileno())
         if (len(data) != info.st_size or len(data) > MAX_BYTES
-                or current.st_size != info.st_size or current.st_mtime_ns != info.st_mtime_ns):
+                or current.st_nlink != 1 or current.st_size != info.st_size
+                or current.st_mtime_ns != info.st_mtime_ns):
             raise ValueError("snapshot changed")
     return json.loads(data, object_pairs_hook=unique_keys)
 
@@ -89,6 +96,60 @@ def review_containers(payload: object) -> list[dict]:
     return [normalized[key] for key in sorted(normalized)]
 
 
+def boundary_reasons(row: dict) -> list[str]:
+    findings = [key for key in BOUNDARY_FIELDS[:-1] if row[key] is True]
+    if row["noNewPrivileges"] is False:
+        findings.append("noNewPrivilegesMissing")
+    if row["dockerSocket"] in {"read-only", "read-write"}:
+        findings.append("directDockerSocket")
+    unknown = [key for key in BOUNDARY_FIELDS if row[key] is None]
+    if row["dockerSocket"] == "unknown":
+        unknown.append("dockerSocket")
+    return sorted(findings + [f"unknown:{key}" for key in unknown])
+
+
+def validate_boundary(row: dict) -> None:
+    if set(row) != {"id", "dockerSocket", *BOUNDARY_FIELDS}:
+        raise ValueError("boundary projection fields must match the contract")
+    socket = row["dockerSocket"]
+    if not isinstance(socket, str) or socket not in SOCKET_STATES:
+        raise ValueError("invalid socket classification")
+    if any(row[key] is not None and type(row[key]) is not bool for key in BOUNDARY_FIELDS):
+        raise ValueError("boundary flags must be booleans or null")
+
+
+def review_boundaries(payload: object, container_ids: set[str]) -> dict:
+    """Review a private, explicitly projected boundary inventory (not Docker inspect).
+
+    Compare identities to the restart snapshot to detect partial collections.
+    Null flags mean unknown, not false. Even a matching clean snapshot cannot
+    prove absence of indirect socket access, host paths or deployed isolation.
+    """
+    normalized: dict[str, dict] = {}
+    for row in rows(payload):
+        identifier = row.get("id")
+        if not isinstance(identifier, str) or identifier not in container_ids or identifier in normalized:
+            raise ValueError("unexpected or duplicate container boundary id")
+        validate_boundary(row)
+        normalized[identifier] = {key: row[key] for key in sorted(row)}
+    if set(normalized) != container_ids:
+        raise ValueError("boundary snapshot does not cover the same container ids")
+
+    records = [{"id": key, "reviewReasons": boundary_reasons(row)} for key, row in sorted(normalized.items())]
+    canonical = json.dumps(normalized, sort_keys=True, separators=(",", ":")).encode()
+    return {
+        "schemaVersion": 1,
+        "kind": "container-boundary-review",
+        "snapshotRevision": "sha256:" + hashlib.sha256(canonical).hexdigest(),
+        "containerCount": len(records),
+        "reviewCount": sum(bool(record["reviewReasons"]) for record in records),
+        "containersToReview": [record for record in records if record["reviewReasons"]],
+        "coverage": "MATCHED_INPUT_IDS_ONLY",
+        "runtimeVerified": False,
+        "activationAllowed": False,
+    }
+
+
 def audit(vm_snapshot: object, container_snapshot: object) -> dict:
     vms = review_vms(vm_snapshot)
     containers = review_containers(container_snapshot)
@@ -120,9 +181,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vm-json", required=True, type=Path)
     parser.add_argument("--containers-json", required=True, type=Path)
+    parser.add_argument("--boundaries-json", type=Path, help="optional private Docker boundary projection")
     args = parser.parse_args()
     try:
         report = audit(read_snapshot(args.vm_json), read_snapshot(args.containers_json))
+        if args.boundaries_json is not None:
+            report["containerBoundaryReview"] = review_boundaries(
+                read_snapshot(args.boundaries_json), {row["id"] for row in report["containers"]}
+            )
     except (OSError, ValueError, RecursionError) as exc:
         parser.exit(2, f"REFUSED: invalid autostart snapshot ({type(exc).__name__})\n")
     json.dump(report, sys.stdout, indent=2, sort_keys=True)

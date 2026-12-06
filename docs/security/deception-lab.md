@@ -89,3 +89,39 @@ Références : [politique de sécurité Squid](https://github.com/squid-cache/sq
 - [OpenCanary](https://github.com/thinkst/opencanary), [Canarytokens](https://github.com/thinkst/canarytokens-docker), [INetSim](https://www.inetsim.org/), [CAPE](https://capev2.readthedocs.io/en/latest/introduction/what.html)
 - [Squid HTTPS](https://wiki.squid-cache.org/Features/HTTPS), [mitmproxy](https://docs.mitmproxy.org/stable/), [Zeek](https://docs.zeek.org/en/current/reference/zeekscript/log-files.html), [Falco](https://falco.org/docs/rules/controlling-rules/), [Pipelock](https://github.com/pipelab-org/pipelock), [ModelScan](https://github.com/protectai/modelscan)
 - [ATT&CK Exfiltration TA0010](https://attack.mitre.org/tactics/TA0010/), [MITRE ATLAS](https://atlas.mitre.org/), [OWASP AI Agent Security](https://cheatsheetseries.owasp.org/cheatsheets/AI_Agent_Security_Cheat_Sheet.html)
+
+## Incrément sécurité G4 / HP-02 / TP-06 — 05/12 (après #512)
+
+L'audit connecté [#512](https://github.com/AlbanAndrieu/nabla-compose/pull/512)
+a recensé les deux Apps arrêtées avec montage socket RW. Décision propriétaire :
+retirer **l'App TrueNAS OpenHands** (pas le candidat Talos H11), conserver les
+snapshots/données ; Dockhand devient un observateur avec façade GET/HEAD à
+liste exacte devant le Docker Socket Proxy partagé, sans socket direct et sans
+accès direct au réseau proxy. Les `GET /containers/{id}/json`, archives, logs,
+exports, événements et écritures ne sont pas autorisés. Ne pas élargir pour
+rétablir les boutons de gestion. Voir [Dockhand](../../apps/dockhand/README.md).
+Le retrait et la nouvelle configuration sont CODED, la réception locale reste
+NOT_RUN. La façade n'est pas une barrière contre un guest malveillant et le
+proxy partagé n'est pas une frontière DECEPTION. Aucun composant lab ne doit
+avoir accès au socket, direct ou via un proxy (même en lecture seule).
+
+Le contrôle hors ligne `audit-operational-profile-autostart.py` accepte désormais
+une projection privée optionnelle `--boundaries-json` (contrat et exemple dans
+[la recette complémentaire](../runbooks/deception-boundary-review.md)). Il
+refuse les identités discordantes, les champs inconnus ou les types ambigus ;
+signale accès socket direct, privilèges, namespaces host, montages, devices,
+capabilities ajoutées et no-new-privileges absent/inconnu. La concordance des
+identifiants ne prouve ni exhaustivité de la collecte, ni authenticité, ni
+absence de voies indirectes (montage parent, API réseau, etc.). Les reçus
+restent privés ; seuls les compteurs/verdicts agrégés sortent du homelab.
+
+| Garantie | Incrément | Réception |
+| --- | --- | --- |
+| G4 — socket | Retrait OpenHands TrueNAS, Dockhand sans socket, proxy sans nouvelle permission ; garde TP-03 sur déploiement proxy et retrait App | NOT_RUN runtime ; G4 homelab reste non accepté (Traefik/Portracker, autres consommateurs et voies indirectes à inventorier) |
+| G5 — privilèges | Projections strictes et revue de flags/namespaces | NOT_RUN runtime ; une analyse statique des Compose ne prouve pas la politique installée |
+| G8 — arrêt d'urgence | Le kill switch général existant ne vaut pas recette du périmètre lab | NOT_RUN lab |
+| G1–3, G6–7, G9–10 | Aucun lab déployé ; tests négatifs indépendants et preuves du stockage, identité, reboot et continuité toujours exigés | NOT_RUN/UNKNOWN |
+
+**DECEPTION BLOCKED.** Aucun apply, aucun marqueur d'enrôlement installé,
+aucune activation ou nouvelle exposition. Les tests de la façade utilisent
+uniquement une fixture HTTP inerte, jamais une requête d'écriture sur Docker.
