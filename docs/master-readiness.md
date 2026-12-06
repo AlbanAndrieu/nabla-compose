@@ -5,7 +5,7 @@
 > [`scripts/truenas/app-ops.sh`](../scripts/truenas/app-ops.sh) ; procédure :
 > [runbook](runbooks/production-app-operations.md).
 
-Apps : 97 ; actives : 59 ; planifiées : 25.
+Apps : 96 ; actives : 59 ; planifiées : 25.
 
 ## Écarts par type
 
@@ -15,8 +15,8 @@ Apps : 97 ; actives : 59 ; planifiées : 25.
 | `NO_AVAILABILITY_PROBE` | 25 |
 | `NO_DEPLOY_PATH` | 16 |
 | `SECRETS_LEGACY_PATH` | 8 |
-| `SERVICE_WITHOUT_HEALTHCHECK` | 50 |
-| `SNAPSHOT_UNCLASSIFIED` | 1 |
+| `SERVICE_WITHOUT_HEALTHCHECK` | 48 |
+| `SNAPSHOT_UNCLASSIFIED` | 2 |
 
 ## Matrice
 
@@ -41,7 +41,7 @@ Apps : 97 ; actives : 59 ; planifiées : 25.
 | `defectdojo` | active | custom-apps.yml | `cpool/defectdojo` (app-state) | manifest | ✅ | — | ✅ defectdojo | diagnose-defectdojo-deploying.py<br>diagnose-defectdojo-https-route.py<br>diagnose-defectdojo-memory-pressure.py<br>diagnose-defectdojo-postgres-waits.py<br>diagnose-defectdojo.sh | reconcile-defectdojo-admin-password.py<br>reconcile-defectdojo-artifact-cron.py | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `dependency-track` | active | custom-apps.yml | `cpool/dependency-track` (app-state)<br>`cpool/secrets` (critical) | manifest | ✅ | dependency-track-api | ✅ dependencytrack | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `docker-socket-proxy` | active | custom-apps.yml | — | n/a | ❌ | — | — | générique | — | `NO_AVAILABILITY_PROBE` |
-| `dockhand` | disabled | custom-apps.yml | `cpool/dockhand` (app-state) | n/a | ✅ | — | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
+| `dockhand` | disabled | custom-apps.yml | `cpool/dockhand` (app-state) | n/a | ✅ | — | — | générique | — | ✅ |
 | `docling` | active | custom-apps.yml | — | n/a | ✅ | docling | — | diagnose-docling-readiness.py | — | ✅ |
 | `dozzle` | active | custom-apps.yml | `cpool/dozzle` (app-state) | legacy | ✅ | — | — | générique | — | `SECRETS_LEGACY_PATH`, `SERVICE_WITHOUT_HEALTHCHECK` |
 | `drawio` | disabled | custom-apps.yml | — | n/a | ✅ | — | — | générique | — | ✅ |
@@ -73,7 +73,7 @@ Apps : 97 ; actives : 59 ; planifiées : 25.
 | `media-acquisition` | planned | deploy-media-stack.sh | `cpool/media` (none (noSnapshot))<br>`cpool/qbittorrent` (app-state) | manifest | ✅ | qbittorrent | — | générique | config/media/settings.yml<br>terraform/media | ✅ |
 | `minio` | active | custom-apps.yml | `cpool/minio` (app-state) | n/a | ❌ | — | — | générique | — | `NO_AVAILABILITY_PROBE` |
 | `mongo` | disabled | custom-apps.yml | `cpool/mongo` (databases) | manifest | — | — | — | générique | — | ✅ |
-| `n8n` | active | native App | — | n/a | ❌ | n8n | ✅ n8n | générique | — | `NO_AVAILABILITY_PROBE` |
+| `n8n` | active | native App | `cpool/n8n` (❌)<br>`cpool/secrets` (critical) | n/a | ❌ | n8n | ✅ n8n | générique | — | `SNAPSHOT_UNCLASSIFIED`, `NO_AVAILABILITY_PROBE` |
 | `neo4j` | planned | ❌ | `cpool/neo4j` (databases) | manifest | ✅ | — | — | générique | — | `NO_DEPLOY_PATH` |
 | `netbox` | active | custom-apps.yml | `cpool/netbox` (app-state) | manifest | ✅ | netbox | ✅ netbox | générique | — | ✅ |
 | `nexus` | active | custom-apps.yml | `cpool/nexus3` (recreatable) | manifest | ✅ | — | — | générique | terraform/nexus | `SERVICE_WITHOUT_HEALTHCHECK` |
@@ -86,7 +86,6 @@ Apps : 97 ; actives : 59 ; planifiées : 25.
 | `ollama` | disabled | custom-apps.yml | `cpool/model` (none (noSnapshot))<br>`cpool/ollama` (none (noSnapshot)) | manifest | — | ollama | — | générique | — | ✅ |
 | `opconnect` | disabled | ❌ | `cpool/opconnect` (app-state) | n/a | ✅ | — | — | générique | — | `NO_DEPLOY_PATH`, `SERVICE_WITHOUT_HEALTHCHECK` |
 | `opencre` | planned | deploy-opencre.sh | `cpool/opencre` (app-state) | n/a | ✅ | — | — | générique | — | ✅ |
-| `openhands` | disabled | custom-apps.yml | `cpool/openhands` (app-state) | n/a | ✅ | — | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `openrag` | active | custom-apps.yml | — | manifest | ❌ | — | — | diagnose-openrag-dependencies.sh<br>diagnose-openrag-startup.sh | apps/openrag/config/<br>bootstrap-openrag-langflow-key.sh<br>reconcile-openrag-opensearch-secret.sh | `NO_AVAILABILITY_PROBE` |
 | `opensearch` | active | custom-apps.yml | `cpool/opensearch` (databases)<br>`cpool/opensearch-security` (databases) | legacy | ❌ | opensearch, opensearch-security | — | générique | reconcile-openrag-opensearch-secret.sh | `SECRETS_LEGACY_PATH`, `NO_AVAILABILITY_PROBE`, `SERVICE_WITHOUT_HEALTHCHECK` |
 | `opensearch-exporter` | planned | ❌ | — | n/a | — | opensearch-exporter, opensearch-security-exporter | — | générique | — | `NO_DEPLOY_PATH`, `SERVICE_WITHOUT_HEALTHCHECK` |
@@ -96,7 +95,7 @@ Apps : 97 ; actives : 59 ; planifiées : 25.
 | `portracker` | active | native App | `cpool/portracker` (app-state) | n/a | ✅ | — | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `postgres-exporter` | active | custom-apps.yml | — | manifest | ✅ | postgres_exporter | ❌ | diagnose-postgres-exporter.sh | — | `DB_NOT_IN_LOGICAL_BACKUP`, `SERVICE_WITHOUT_HEALTHCHECK` |
 | `postgresbackup` | active | ❌ | `cpool/backup` (backup-targets)<br>`cpool/secrets` (critical) | manifest | ❌ | — | — | générique | bootstrap-postgresbackup-role.sh<br>reconcile-postgresbackup-cron.py | `NO_AVAILABILITY_PROBE`, `NO_DEPLOY_PATH` |
-| `prometheus` | active | custom-apps.yml | `cpool/prometheus` (none (noSnapshot)) | manifest | ✅ | alertmanager, pfsense-exporter, prometheus | — | diagnose-prometheus-targets.sh | reconcile-prometheus-relevance.py | `SERVICE_WITHOUT_HEALTHCHECK` |
+| `prometheus` | active | custom-apps.yml | `cpool/prometheus` (none (noSnapshot)) | n/a | ✅ | alertmanager, pfsense-exporter, prometheus | — | diagnose-prometheus-targets.sh | reconcile-prometheus-relevance.py | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `prowlarr` | planned | deploy-media-stack.sh | `cpool/prowlarr` (app-state) | manifest | ✅ | prowlarr-exporter | — | générique | config/media/settings.yml<br>terraform/media | ✅ |
 | `pyroscope` | active | custom-apps.yml | `cpool/pyroscope` (none (noSnapshot)) | n/a | ✅ | pyroscope | — | diagnose-pyroscope.sh | — | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `qbittorrent-exporter` | planned | deploy-media-stack.sh | — | manifest | — | qbittorrent-exporter | — | générique | — | ✅ |

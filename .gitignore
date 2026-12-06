@@ -2,6 +2,7 @@
 
 env/scripts/jenkins/*.nse
 env/scripts/jenkins/tls.lua
+n8n/docker-compose/withPostgresAndWorker/.env.secrets
 
 *-SAV
 

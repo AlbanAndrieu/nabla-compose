@@ -24,7 +24,7 @@ def test_dependency_track_v5_is_version_pinned_and_private() -> None:
     ):
         service = services[name]
         # A floating tag might still point to v4; require pinned v5.
-        assert f"ghcr.io/dependencytrack/{source}:5.2.0" in service["image"]
+        assert f"ghcr.io/dependencytrack/{source}:5.2.2" in service["image"]
         assert ":latest" not in service["image"]
         # Deployed on 25/11/2026 (rollout-pending-apps --apply dependency-track).
         assert service["x-nabla"]["status"] == "active"
