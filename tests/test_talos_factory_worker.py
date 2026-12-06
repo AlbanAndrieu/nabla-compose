@@ -53,7 +53,10 @@ class FactoryWorkerTalosPatch(unittest.TestCase):
         self.assertEqual(machine["machine"]["nodeLabels"], {"node-role.nabla/factory-control": "true"})
         self.assertEqual((volume["kind"], volume["name"], volume["volumeType"]),
                          ("UserVolumeConfig", "openhands", "disk"))
-        self.assertIn("!system_disk", volume["provisioning"]["diskSelector"]["match"])
+        match = volume["provisioning"]["diskSelector"]["match"]
+        self.assertIn('disk.dev_path == "/dev/vdb"', match)
+        self.assertNotIn("vda", match)
+        self.assertNotIn("system_disk", match)  # not a Talos 1.13 CEL attribute
 
     def test_recipes_dry_run_before_apply_on_the_worker_only(self):
         justfile = (ROOT / "justfile").read_text(encoding="utf-8")

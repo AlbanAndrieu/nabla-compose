@@ -749,7 +749,8 @@ talos-node-network-apply:
 
 # OpenHands factory worker (taloswk01): label + whole-disk user volume, dry run.
 talos-factory-worker-check:
-    talosctl -n 172.17.0.51 patch machineconfig --dry-run --patch @config/talos/nodes/taloswk01-factory.yaml
+    # The diff context carries cluster secrets: print only the summary and added/removed lines.
+    talosctl -n 172.17.0.51 patch machineconfig --dry-run --patch @config/talos/nodes/taloswk01-factory.yaml 2>&1 | grep -E '^(Dry run|Applied|[+-] )'
 
 # Refuses rather than reboot; the zvol comes from scripts/truenas/prepare-talos-factory-worker.py.
 talos-factory-worker-apply:

@@ -13,6 +13,8 @@ name: openhands
 volumeType: disk
 provisioning:
   diskSelector:
-    match: '!system_disk && disk.transport == "virtio"'
+    # Talos 1.13 CEL has no system_disk attribute (seen 06/12): vda is the system
+    # disk (vm.device order 1000), the zvol is the second VIRTIO disk (order 1003).
+    match: 'disk.transport == "virtio" && disk.dev_path == "/dev/vdb"'
 filesystem:
   type: xfs
