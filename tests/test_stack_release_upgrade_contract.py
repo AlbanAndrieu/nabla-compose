@@ -54,20 +54,20 @@ class StackUpgradeContractTest(unittest.TestCase):
                 self.assertNotRegex(source(app), r"(?m)^\s*image:\s*[^\s]+:latest\s*$")
 
     def test_fastapi_sample_gitlink_matches_reviewed_release(self):
-        """The staged Compose submodule must point to the immutable 1.57.0 tag."""
+        """The staged Compose submodule must point to the immutable 1.58.0 tag."""
         row = subprocess.run(
             ["git", "ls-tree", "HEAD", "apps/fastapi-sample"],
             cwd=ROOT, capture_output=True, text=True, check=True,
         ).stdout.strip()
         self.assertEqual(
             row.split()[:3],
-            ["160000", "commit", "fee00665de630ac6467f55ca1d971a5d3b0ca4a1"],
+            ["160000", "commit", "e6ae81a3e4a492b47d415a558702f555c6de2e65"],
         )
 
     def test_runbook_requires_per_wave_live_acceptance(self):
         runbook = (ROOT / "docs/runbooks/stack-release-upgrades-2026-12-05.md").read_text(encoding="utf-8")
         for marker in ("Traefik", "CrowdSec", "Dependency-Track", "Grafana",
-                       "rollback", "NOT_RUN", "minimumReleaseAge", "1.56.1", "1.57.0"):
+                       "rollback", "NOT_RUN", "minimumReleaseAge", "1.56.1", "1.57.0", "1.58.0"):
             with self.subTest(marker=marker):
                 self.assertIn(marker, runbook)
         self.assertIn("Les quatre versions", runbook)
