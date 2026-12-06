@@ -1,3 +1,5 @@
+> **Big Bang source change (5 December 2026):** Workstation Scrutiny collector target is now v0.10.0, matching the TrueNAS hub candidate. Earlier v0.9.3 samples below are historical and do not confirm the new version is installed. Other workstation monitoring images (Prometheus and Dozzle) are staged with the same targets as TrueNAS; local Compose configuration and runtime reception remain NOT_RUN.
+
 # Workstation Compose runtime
 
 The workstation runtime at `172.17.0.57` uses the repository checkout at `/workspace/users/albandrieu30/nabla-compose`.
@@ -12,7 +14,7 @@ docker-compose-albandrieu.yml
      -> scrutiny-collector
 ```
 
-The Scrutiny workstation component is a collector-only spoke. The Web/API hub runs on TrueNAS at `http://172.17.0.24:31054`. The workstation collector must use `COLLECTOR_HOST_ID=albandrieu` and the same Scrutiny release as the hub, currently `ghcr.io/analogj/scrutiny:v0.9.3-collector`.
+The Scrutiny workstation component is a collector-only spoke. The Web/API hub runs on TrueNAS at `http://172.17.0.24:31054`. The workstation collector must use `COLLECTOR_HOST_ID=albandrieu` and the same Scrutiny release as the hub, staged to `ghcr.io/analogj/scrutiny:v0.10.0-collector` (runtime NOT_RUN).
 
 The old running container was created from `compose.monitoring.yml` but its service definition had later been removed from that file. Docker Compose labels therefore still pointed to `compose.monitoring.yml` even though the current YAML no longer contained the service. This is an orphan-container state and can persist when Compose is reconciled without orphan cleanup.
 

@@ -34,6 +34,22 @@
 - **Réseau** : pfSense retiré depuis le 18/11 au profit de Freebox/R7000 ; les procédures pfSense sont historiques. Gatus direct Pi-hole #493 est fusionné mais pas encore recetté sur le NAS.
 - **Support site** : backend reçu le 27/11, qualité des citations et test du widget en navigateur toujours non réceptionnés. Les limites des réponses RAG ne doivent pas être marquées `ACCEPTED`.
 
+## Autorisation opérateur — upgrade Big Bang (5 décembre 2026)
+
+**Décision validée :** préparer un upgrade rapide et massif des applications TrueNAS et outils de développement, **coupure de service acceptée**, sans ajouter de déploiement implicite ni promouvoir les gates H17/H05/H13. Les sauvegardes et snapshots restaurables, la conservation des identités/TLS/Cloudflare Access, l'inventaire des versions/digests et le rollback font partie de l'autorisation et restent obligatoires. **Langfuse reste exclu** ; Home Assistant/HAOS restent les derniers chantiers. [Runbook d'opération Big Bang](runbooks/big-bang-upgrades-2026-12-05.md).
+
+## Convergence des services et optimisations ressources — CODED / NOT_RUN
+
+**P0 (PR #527, code préparé) :** n8n `DB_TYPE=postgresdb`, clé de chiffrement conservée et volume ZFS `/mnt/cpool/n8n` ; HTTPS terminé par Traefik, origine HTTP 5678. Alertmanager → **Apprise** via le réseau privé, sans secret Slack sur Alertmanager. **Open WebUI inchangé : ni upgrade, ni nouvelle base, ni pgvector dans cette PR.** Les migrations n8n restent `NOT_RUN` sans sauvegarde et vérification TLS/rollback. [n8n](runbooks/n8n-postgres-traefik-convergence-2026-12-05.md) · [Apprise](runbooks/apprise-alertmanager-convergence-2026-12-05.md).
+
+**P1 observabilité :** **InfluxDB conservé**, car `ntopng` exploite son historique persistant. Scrutiny reste sur son backend actuel ; aucun switch forcé vers RRD, aucune suppression de dataset et aucune migration SMART dans cette PR. Les mises à niveau d'images restent soumises aux recettes de sauvegarde et de rollback. **NOT_RUN** sur TrueNAS.
+
+**P1 sécurité / RAM (pilote à tester) :** réutiliser le forwarder **Logstash** existant (`wazuh-forwarder`, profil `forwarding`) pour lire `alerts.json` du Wazuh Manager 4.14 et répliquer dans `opensearch-security` 2.19.5, profil `security`, sans remplacement immédiat de Wazuh Indexer/Dashboard. Préparer un test `--check`, puis réception privée de la livraison d'alertes, des index/mappings, de la sécurité réseau et de la consommation mémoire réelle ; la configuration OpenSearch générique désactive encore son plugin de sécurité : **NO GO production** sans TLS/RBAC. [Runbook](runbooks/wazuh-opensearch-resource-convergence-2026-12-05.md).
+
+**P1 en attente :** durcir Alloy/Loki/OTLP ingress non authentifiés (CIDR/ACL/quotas), retirer les labels de l'ancien pfSense conjointement avec les acquisitions CrowdSec, et unifier `service.name` / `entityRef` / preuves Backstage V2, Gatus, FastAPI Cloud et Prometheus ; réduire les notifications et sondes redondantes sans effacer leur vantage distincte. [Audit](runbooks/big-bang-convergence-2026-12-05.md).
+
+**P2 en attente :** intégrations inventaire physique Scanopy → NetBox (DCIM/IPAM) → Backstage V2, ntopng/HAOS ; CTEM SBOM → Dependency-Track → DefectDojo et alertes Wazuh/CrowdSec avec enrichissement sans nouveaux stocks ; OpenSearch `OPENRAG_VERSION:-latest` et version Dashboards à rendre compatibles, digests réels Scanopy 0.20.2 à résoudre, outils `mise.lock` sur Workstation. **Langfuse reste exclu des upgrades**, mais il faut tester son Redis/BullMQ après une mise à niveau Redis partagée. Aucune nouvelle exposition WAN.
+
 ## Maintenance et réconciliation
 
 1. Un changement de statut, d'owner, de preuve ou de blocage se fait **une seule fois** dans la ligne Hxx du [portefeuille](roadmap-portfolio.md) ; ce plan n'est modifié qu'en cas de changement d'ordre/de gate.

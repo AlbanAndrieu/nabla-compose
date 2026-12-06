@@ -10,7 +10,7 @@ x-logging: &nabla-logging
 services:
   netbox:
     logging: *nabla-logging
-    image: ${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7-5.1.1}
+    image: ${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.6-5.1.2}
     container_name: netbox
     restart: unless-stopped
     mem_limit: 1792m
@@ -98,7 +98,7 @@ services:
 
   netbox-worker:
     logging: *nabla-logging
-    image: ${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7-5.1.1}
+    image: ${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.6-5.1.2}
     container_name: netbox-worker
     restart: unless-stopped
     mem_limit: 448m

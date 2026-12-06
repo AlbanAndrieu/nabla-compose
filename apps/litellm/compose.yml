@@ -12,7 +12,7 @@ services:
     logging: *nabla-logging
     # image: docker.litellm.ai/berriai/litellm:main-latest # Buggy v1.82.x # main-stable
     # image: ghcr.io/berriai/litellm:main-stable
-    image: ghcr.io/berriai/litellm:main-stable # v1.84.8-stable
+    image: ghcr.io/berriai/litellm:v1.112.2 # stable release, registry digest required before runtime apply
     container_name: litellm
     # 17 zombies under scanopy, litellm and ntopng on 16/11: tini reaps them.
     init: true

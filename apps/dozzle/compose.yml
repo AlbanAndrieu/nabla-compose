@@ -19,7 +19,7 @@ services:
   dozzle:
     logging: *nabla-logging
     container_name: dozzle
-    image: amir20/dozzle:v10.6.3 # amir20/dozzle:latest
+    image: amir20/dozzle:v11.6.1 # amir20/dozzle:latest
     x-nabla:
       id: dozzle
       name: Dozzle

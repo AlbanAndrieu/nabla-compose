@@ -37,7 +37,7 @@ x-logging: &nabla-logging
 services:
   homarr:
     logging: *nabla-logging
-    image: ghcr.io/homarr-labs/homarr:v2.6.0
+    image: ghcr.io/homarr-labs/homarr:v2.16.0
     container_name: homarr
     labels:
       com.albandrieu.nabla.entity-ref: component:default/homarr

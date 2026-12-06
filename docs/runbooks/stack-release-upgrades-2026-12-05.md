@@ -43,3 +43,7 @@ mise run agent-pre-push
 Le rendu Compose est une validation syntaxique et de références ; certains fichiers `env_file` TrueNAS n'existent que sur le NAS et nécessitent une recette dédiée. **Ne pas remplacer** des variables manquantes par des secrets artificiels ni désactiver les exigences TLS. Les revalidations CI sur les PR **Draft** peuvent être `skipped`; ne pas les déclarer vertes.
 
 **Réception non exécutée au 5 décembre 2026 : `NOT_RUN`.** Les tests complets sur la Workstation, la résolution des digests dans les registres, la disponibilité des fichiers/secrets TrueNAS, les validations Compose avec l'environnement de production, le déploiement, les smokes et les exercices de rollback sont **NOT_RUN**. Un tag de release et des contrats Git ne valent pas une validation runtime.
+
+## Avancement gitlink vers FastAPI Sample 1.58.0 (06/12)
+
+Le submodule `apps/fastapi-sample` pointe maintenant sur le commit `e6ae81a3e4a492b47d415a558702f555c6de2e65`, correspondant au tag Git immuable **1.58.0** vérifié dans `AlbanAndrieu/fastapi-sample` ; l'ancien jalon **1.57.0** reste documenté ci-dessus. Ce relevé est une **preuve du gitlink déclaré**, pas une preuve `DEPLOYED` ni `ACCEPTED` sur TrueNAS. L'alignement du test doit suivre le tag réellement versionné sans revenir à une version antérieure.

@@ -185,6 +185,10 @@ print_compact_log() {
       }
       next
     }
+    /^ M / {
+      if (count++ < limit) print "  formatter changed path: " substr($0, 4)
+      next
+    }
     /^FAILED tests\// || /^ERROR tests\// || /^FAIL: / || /^ERROR: / ||
     /^❌ QG_/ || /^- hook id:/ ||
     /^stale catalog-v2 artifacts:/ || /^ - catalog\/generated\// ||

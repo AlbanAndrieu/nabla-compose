@@ -35,7 +35,7 @@ x-snuba-env: &snuba-env
   SENTRY_KAFKA_MAX_POLL_INTERVAL_MS: "300000"
 
 x-sentry-service: &sentry-service
-  image: ghcr.io/getsentry/sentry:26.8.0
+  image: ghcr.io/getsentry/sentry:26.11.0
   restart: unless-stopped
   env_file:
     - /mnt/cpool/secrets/runtime/sentry/.env.secrets
@@ -50,7 +50,7 @@ x-sentry-service: &sentry-service
     - intranet
 
 x-snuba-service: &snuba-service
-  image: ghcr.io/getsentry/snuba:26.8.0
+  image: ghcr.io/getsentry/snuba:26.11.0
   restart: unless-stopped
   env_file:
     - /mnt/cpool/secrets/runtime/sentry/.env.secrets
@@ -500,7 +500,7 @@ services:
 
   taskbroker:
     logging: *nabla-logging
-    image: ghcr.io/getsentry/taskbroker:26.8.0
+    image: ghcr.io/getsentry/taskbroker:26.11.0
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-taskbroker
     x-nabla:
@@ -585,7 +585,7 @@ services:
 
   relay:
     logging: *nabla-logging
-    image: ghcr.io/getsentry/relay:26.8.0
+    image: ghcr.io/getsentry/relay:26.11.0
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-relay
     x-nabla:

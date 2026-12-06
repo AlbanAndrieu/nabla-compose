@@ -1,0 +1,100 @@
+"""Offline regression for reviewed H05 observability image patches.
+
+This contract validates source parity; it does not prove a running TrueNAS App.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+import re
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+GATUS = ROOT / "apps/gatus/compose.yml"
+PROM = ROOT / "apps/prometheus/compose.yml"
+LOKI = ROOT / "apps/grafana/compose.yml"
+PROMTOOL = ROOT / "scripts/prometheus/check-config.sh"
+WORKFLOW = ROOT / ".github/workflows/observability-ci.yml"
+
+
+def text(path: Path) -> str:
+    return path.read_text(encoding="utf-8")
+
+
+class ObservabilityWave2VersionsTest(unittest.TestCase):
+    def test_gatus_patch_and_lan_resolver_are_preserved(self) -> None:
+        source = text(GATUS)
+        self.assertIn("image: ghcr.io/twin/gatus:v5.38.0", source)
+        self.assertIn("- 172.17.0.24", source)
+        self.assertIn("/mnt/cpool/gatus:/data", source)
+        self.assertIn("/mnt/cpool/secrets/runtime/gatus/.env.secrets", source)
+        self.assertIn("no-new-privileges:true", source)
+
+    def test_prometheus_image_is_identical_in_compose_promtool_and_ci(self) -> None:
+        compose, validation, ci = map(text, (PROM, PROMTOOL, WORKFLOW))
+        self.assertIn("prom/prometheus:${PROMETHEUS_IMG:-v3.16.0}", compose)
+        self.assertIn("prom/prometheus:${PROMETHEUS_IMG:-v3.16.0}", validation)
+        self.assertIn("prom/prometheus:v3.16.0", ci)
+        self.assertIn("/mnt/cpool/prometheus/data:/prometheus", compose)
+        self.assertIn("check config /etc/prometheus/prometheus.yml", validation)
+        self.assertIn("synthetic-ci-only-token", ci)
+
+    def test_loki_image_is_identical_in_compose_and_ci(self) -> None:
+        source, ci = text(LOKI), text(WORKFLOW)
+        self.assertIn("image: grafana/loki:3.7.11", source)
+        self.assertIn("grafana/loki:3.7.11", ci)
+        self.assertIn("/mnt/cpool/loki:/loki", source)
+        self.assertIn("-verify-config=true", ci)
+
+    def test_observability_ci_runs_on_all_image_and_validator_changes(self) -> None:
+        ci = text(WORKFLOW)
+        for marker in (
+            "apps/gatus/**",
+            "apps/grafana/**",
+            "apps/prometheus/**",
+            "scripts/prometheus/check-config.sh",
+            "tests/test_observability_wave2_versions.py",
+            "tests.test_observability_wave2_versions",
+        ):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, ci)
+
+    def test_prometheus_validator_is_shell_checked_in_observability_ci(self) -> None:
+        ci = text(WORKFLOW)
+        self.assertIn(
+            "bash -n scripts/observability/*.sh scripts/prometheus/check-config.sh",
+            ci,
+        )
+        self.assertIn("scripts/prometheus/check-config.sh", ci)
+
+    def test_retired_image_defaults_are_not_left_in_operational_sources(self) -> None:
+        # The runbook retains old tags for comparison; only runtime/CI matter.
+        for path, retired in (
+            (GATUS, "ghcr.io/twin/gatus:v5.36.0"),
+            (PROM, "${PROMETHEUS_IMG:-v3.13.2}"),
+            (PROMTOOL, "${PROMETHEUS_IMG:-v3.13.2}"),
+            (LOKI, "grafana/loki:3.7.6"),
+            (WORKFLOW, "prom/prometheus:v3.13.2"),
+            (WORKFLOW, "grafana/loki:3.7.6"),
+        ):
+            with self.subTest(path=path, image=retired):
+                self.assertNotIn(retired, text(path))
+
+    def test_prometheus_deprecated_remote_write_series_not_in_rules(self) -> None:
+        # Prometheus 3.16 removed the four v2 remote-write metadata counters.
+        forbidden = r"prometheus_remote_storage_metadata_(?:total|failed_total|retried_total|bytes_total)"
+        rules = ROOT / "apps/prometheus/rules"
+        for path in rules.glob("*.yml"):
+            with self.subTest(path=path.name):
+                self.assertIsNone(re.search(forbidden, text(path)))
+
+    def test_runbook_requires_recovery_proof_before_runtime_acceptance(self) -> None:
+        runbook = text(ROOT / "docs/runbooks/observability-wave2-2026-12-05.md")
+        for marker in ("NOT_RUN", "rollback", "Gatus", "Prometheus", "Loki",
+                       "3.16.0", "3.7.11", "5.38.0", "H17", "H05"):
+            with self.subTest(marker=marker):
+                self.assertIn(marker, runbook)
+
+
+if __name__ == "__main__":
+    unittest.main()

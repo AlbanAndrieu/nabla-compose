@@ -14,7 +14,7 @@ x-logging: &nabla-logging
 services:
   sentry-clickhouse:
     logging: *nabla-logging
-    image: altinity/clickhouse-server:25.3.6.10034.altinitystable
+    image: clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7
     labels:
       com.albandrieu.nabla.entity-ref: resource:default/sentry-clickhouse
     x-nabla:

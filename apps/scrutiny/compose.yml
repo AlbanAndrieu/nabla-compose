@@ -10,7 +10,7 @@ x-logging: &nabla-logging
 services:
   scrutiny:
     logging: *nabla-logging
-    image: ghcr.io/analogj/scrutiny:v0.9.3-web
+    image: ghcr.io/analogj/scrutiny:v0.10.0-web
     container_name: scrutiny
     restart: unless-stopped
     mem_limit: 128m
@@ -84,7 +84,7 @@ services:
 
   scrutiny-collector:
     logging: *nabla-logging
-    image: ghcr.io/analogj/scrutiny:v0.9.3-collector
+    image: ghcr.io/analogj/scrutiny:v0.10.0-collector
     container_name: scrutiny-collector
     restart: unless-stopped
     mem_limit: 128m

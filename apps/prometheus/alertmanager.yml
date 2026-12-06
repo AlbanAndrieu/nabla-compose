@@ -1,6 +1,9 @@
 ---
+# Prometheus and Loki preserve rules, grouping, dedup and silences.
+# Apprise is ONLY the transport to Slack/Telegram/mail, with destination
+# secrets in /mnt/cpool/secrets/runtime/apprise/.env.secrets (0600).
 route:
-  receiver: slack
+  receiver: apprise
   group_by:
     - alertname
     - instance
@@ -9,9 +12,14 @@ route:
   repeat_interval: 4h
 
 receivers:
-  # Incoming webhook rather than a bot token: it can only post to its own channel.
-  - name: slack
-    slack_configs:
-      # Written from ALERTMANAGER_SLACK_WEBHOOK_URL by the compose entrypoint.
-      - api_url_file: /tmp/slack-webhook.url
+  - name: apprise
+    webhook_configs:
+      - url: http://apprise:8000/notify
         send_resolved: true
+        # Alertmanager 0.35 requires a mapping of templated values, not a JSON
+        # string. Its webhook encoder escapes values when serializing to JSON.
+        # Never pass free-form annotations or sensitive labels.
+        payload:
+          title: "{{ .CommonLabels.alertname }}"
+          body: '{{ printf "[%s] %d alert(s) on %s" .Status (len .Alerts) .CommonLabels.instance }}'
+          type: '{{ if eq .Status "firing" }}failure{{ else }}success{{ end }}'

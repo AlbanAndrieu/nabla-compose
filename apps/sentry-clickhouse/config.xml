@@ -19,8 +19,6 @@
     <error_log remove="remove"/>
     <latency_log remove="remove"/>
 
-    <allow_nullable_key>1</allow_nullable_key>
-
     <profiles>
         <default>
             <log_queries>0</log_queries>
@@ -29,6 +27,7 @@
     </profiles>
 
     <merge_tree>
+        <allow_nullable_key>1</allow_nullable_key>
         <enable_mixed_granularity_parts>1</enable_mixed_granularity_parts>
         <max_suspicious_broken_parts>100</max_suspicious_broken_parts>
     </merge_tree>
