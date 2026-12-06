@@ -1,3 +1,10 @@
+# [0.156.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.155.0...0.156.0) (2026-12-06)
+
+
+### Features
+
+* **azure:** Sentinel rules for the Keycloak Entra broker ([#536](https://github.com/AlbanAndrieu/nabla-compose/issues/536)) ([df07268](https://github.com/AlbanAndrieu/nabla-compose/commit/df07268482b2c5684fc468f6bc1819f50202fecf))
+
 # [0.155.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.154.3...0.155.0) (2026-12-06)
 
 
