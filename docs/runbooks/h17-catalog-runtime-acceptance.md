@@ -65,6 +65,14 @@ preuves HTTP portent des permissions `0600`. La recette ne doit ni envoyer les
 réponses dans un log public ni publier d'artefact GitHub ; les secrets restent
 uniquement dans les variables du shell et jamais dans le nom des fichiers.
 
+**Harnais automatisé** : `scripts/truenas/capture-h17-receipts.sh <dir-privé>` enchaîne
+les quatre captures ci-dessus (umask 077, reçus `0600`) puis lance le validateur. À
+exécuter **en root sur l'hôte TrueNAS**, depuis le checkout déployé. La clé diagnostics
+Sample reste lue localement par `read-sample-observer.sh` (jamais le coffre) ; le jeton
+Cloudflare Access du Site et son URL sont fournis par l'OWNER via l'environnement
+(`CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, `NABLA_SITE_CATALOG_URL`), jamais en
+argv. La capture manuelle équivalente reste :
+
 ```bash
 umask 077
 python3 scripts/quality/check-h17-runtime-receipts.py \\
