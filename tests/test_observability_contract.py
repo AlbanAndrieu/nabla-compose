@@ -102,20 +102,26 @@ class ObservabilityContractTests(unittest.TestCase):
         self.assertIn("retention_enabled: true", loki)
         self.assertIn("delete_request_store: filesystem", loki)
 
-    def test_alertmanager_notifies_slack_from_the_runtime_secret(self) -> None:
+    def test_alertmanager_routes_to_private_apprise_not_direct_slack(self) -> None:
         prometheus = ROOT / "apps" / "prometheus"
-        config = (prometheus / "alertmanager.yml").read_text(encoding="utf-8")
-        compose = (prometheus / "compose.yml").read_text(encoding="utf-8")
-        manifest = json.loads((ROOT / "config" / "secrets" / "manifest.json").read_text(encoding="utf-8"))
-        item = next(i for i in manifest["items"] if i["app"] == "prometheus")
-
-        self.assertIn("receiver: slack", config)
-        self.assertIn("api_url_file: /tmp/slack-webhook.url", config)
-        self.assertNotIn("hooks.slack.com", config + compose)
-        self.assertIn("path: /mnt/cpool/secrets/runtime/prometheus/.env.secrets", compose)
-        self.assertIn("umask 077", compose)
-        self.assertIn('"$$ALERTMANAGER_SLACK_WEBHOOK_URL" > /tmp/slack-webhook.url', compose)
-        self.assertEqual([s["env"] for s in item["secrets"]], ["ALERTMANAGER_SLACK_WEBHOOK_URL"])
+        config = yaml.safe_load(
+            (prometheus / "alertmanager.yml").read_text(encoding="utf-8")
+        )
+        compose = yaml.safe_load(
+            (prometheus / "compose.yml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(config["route"]["receiver"], "apprise")
+        self.assertEqual(len(config["receivers"]), 1)
+        receiver = config["receivers"][0]
+        self.assertEqual(receiver["name"], "apprise")
+        webhook = receiver["webhook_configs"][0]
+        self.assertEqual(webhook["url"], "http://apprise:8000/notify")
+        self.assertTrue(webhook["send_resolved"])
+        self.assertEqual(set(webhook["payload"]), {"title", "body", "type"})
+        self.assertEqual(compose["services"]["alertmanager"]["networks"], ["intranet"])
+        self.assertNotIn("slack_configs", receiver)
+        self.assertNotIn("ALERTMANAGER_SLACK_WEBHOOK_URL", str(compose["services"]["alertmanager"]))
+        self.assertNotIn("hooks.slack.com", str(config) + str(compose))
 
     def test_pfsense_dashboards_are_provisioned_for_existing_backends(self) -> None:
         provider = (GRAFANA / "config" / "grafana-dashboards.yml").read_text(
