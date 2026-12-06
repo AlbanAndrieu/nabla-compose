@@ -57,8 +57,6 @@ services:
         mode: "0400"
     environment:
       TZ: ${TZ:-Europe/Paris}
-      # Explicitly set rrd after verifying the migration; auto preserves InfluxDB when configured.
-      NTOPNG_TIMESERIES_BACKEND: ${NTOPNG_TIMESERIES_BACKEND:-auto}
     entrypoint:
       - /bin/sh
       - /usr/local/bin/nabla-ntopng-entrypoint.sh
