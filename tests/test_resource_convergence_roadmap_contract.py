@@ -24,7 +24,7 @@ class ResourceConvergenceRoadmapContract(unittest.TestCase):
         doc=(ROOT/"docs/roadmap-portfolio.md").read_text()
         rows=[x for x in doc.splitlines() if x.startswith("| H") and x[3:5].isdigit()]
         self.assertEqual(len(rows),21)
-        for marker in ("Convergence 05/12", "Convergence H05", "Wazuh allégé"):
+        for marker in ("Convergence 06/12", "Convergence H05", "Wazuh POC Logstash/OpenSearch"):
             self.assertIn(marker,doc)
         plan=(ROOT/"docs/roadmap.md").read_text()
         self.assertIn("H17 → H05 → H13 → H10 → H04 → H19 → H18",plan)
