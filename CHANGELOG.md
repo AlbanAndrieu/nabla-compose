@@ -1,3 +1,10 @@
+# [0.155.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.154.3...0.155.0) (2026-12-06)
+
+
+### Features
+
+* **azure:** Sentinel pilot with Entra log export and budget alerts ([#535](https://github.com/AlbanAndrieu/nabla-compose/issues/535)) ([bb0b718](https://github.com/AlbanAndrieu/nabla-compose/commit/bb0b7183346076303e39148611eb664139fe2715))
+
 ## [0.154.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.154.2...0.154.3) (2026-12-05)
 
 
