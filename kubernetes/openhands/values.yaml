@@ -32,12 +32,23 @@ persistence:
       subPath: workspace
 config:
   automationDbUrl: ""
-  extraEnv: []
+  # Télémétrie PostHog coupée (navigateur, agent-server, LiteLLM) ; le deny-all
+  # réseau ne couvre pas l'interface, qui s'exécute dans le navigateur.
+  extraEnv:
+    - { name: DO_NOT_TRACK, value: "1" }
+    - { name: VITE_DO_NOT_TRACK, value: "1" }
+    - { name: AGENT_CANVAS_DISABLE_TELEMETRY, value: "1" }
+    - { name: OH_TELEMETRY_EXPORTER, value: "none" }
+    - { name: LITELLM_LOCAL_MODEL_COST_MAP, value: "True" }
+# Clés générées à l'installation (scripts/talos/install-openhands.sh), jamais
+# affichées ni versionnées ; OH_SECRET_KEY chiffre les réglages : la conserver.
 secrets:
   ohSecretKey:
-    existingSecret: ""
+    existingSecret: openhands-keys
+    key: ohSecretKey
   sessionApiKey:
-    existingSecret: ""
+    existingSecret: openhands-keys
+    key: sessionApiKey
 podSecurityContext:
   runAsNonRoot: true
   runAsUser: 10001

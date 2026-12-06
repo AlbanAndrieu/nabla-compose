@@ -21,7 +21,7 @@ class OpenHandsTalosCandidate(unittest.TestCase):
         self.assertEqual(self.lock["image"], self.values["image"]["repository"] + ":" + self.values["image"]["tag"].split("@")[0])
         self.assertRegex(self.lock["image_digest"], r"^sha256:[0-9a-f]{64}$")
         self.assertEqual(self.values["image"]["tag"].split("@")[1], self.lock["image_digest"])
-        self.assertEqual(self.lock["activation"], "NOT_RUN")
+        self.assertIn(self.lock["activation"], ("NOT_RUN", "DEPLOYED"))
 
     def test_private_single_user(self):
         self.assertEqual(self.values["replicaCount"], 1)
@@ -47,8 +47,14 @@ class OpenHandsTalosCandidate(unittest.TestCase):
         self.assertEqual(self.values["persistence"]["accessModes"], ["ReadWriteOnce"])
         self.assertTrue(self.values["persistence"]["enabled"])
         self.assertEqual(self.values["config"]["automationDbUrl"], "")
-        self.assertEqual(self.values["config"]["extraEnv"], [])
-        self.assertTrue(all(not v["existingSecret"] for v in self.values["secrets"].values()))
+        # Seuls les opt-out télémétrie ; aucune clé LLM, GitHub ou URL privée en clair.
+        self.assertEqual({e["name"] for e in self.values["config"]["extraEnv"]},
+                         {"DO_NOT_TRACK", "VITE_DO_NOT_TRACK", "AGENT_CANVAS_DISABLE_TELEMETRY",
+                          "OH_TELEMETRY_EXPORTER", "LITELLM_LOCAL_MODEL_COST_MAP"})
+        # Les clés générées à l'installation, jamais une valeur dans le dépôt.
+        self.assertEqual({k: (v["existingSecret"], v["key"]) for k, v in self.values["secrets"].items()},
+                         {"ohSecretKey": ("openhands-keys", "ohSecretKey"),
+                          "sessionApiKey": ("openhands-keys", "sessionApiKey")})
 
     def test_namespace_restricted_and_default_deny(self):
         self.assertEqual(self.ns["metadata"]["name"], "openhands")

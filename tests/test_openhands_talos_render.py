@@ -71,6 +71,34 @@ class OpenHandsRender(unittest.TestCase):
         self.cont["env"].append({"name": "TOKEN", "valueFrom": {"secretKeyRef": {"name": "bad", "key": "token"}}})
         self.refuse()
 
+    def test_generated_key_from_another_secret_refused(self):
+        env = next(e for e in self.cont["env"] if e["name"] == "OH_SECRET_KEY")
+        env["valueFrom"]["secretKeyRef"]["name"] = "other"
+        self.refuse()
+
+    def test_telemetry_opt_out_cannot_be_dropped(self):
+        self.cont["env"] = [e for e in self.cont["env"] if e["name"] != "DO_NOT_TRACK"]
+        self.refuse()
+
+    def test_agent_servers_pinned_without_token_or_host_volume(self):
+        raw = (prepare.CANDIDATE / "agent-servers.yaml").read_text()
+        self.assertEqual(prepare.validate_agent_servers(raw), ["taloswk02"])
+        docs = list(yaml.safe_load_all(raw))
+        pod = docs[0]["spec"]["template"]["spec"]
+        for mutate in (lambda p: p.update(automountServiceAccountToken=True),
+                       lambda p: p["volumes"].append({"name": "host", "hostPath": {"path": "/"}}),
+                       lambda p: p.update(nodeSelector={}),
+                       lambda p: p["containers"][0].update(image="ghcr.io/openhands/agent-server:latest-python"),
+                       lambda p: p["containers"][0]["env"].append({"name": "GITHUB_TOKEN", "value": "x"})):
+            broken = yaml.safe_load(yaml.safe_dump(docs[0]))
+            mutate(broken["spec"]["template"]["spec"])
+            with self.subTest(mutate=mutate), self.assertRaises(prepare.Refused):
+                prepare.validate_agent_servers(yaml.safe_dump_all([broken, docs[1]]))
+        public = yaml.safe_load(yaml.safe_dump(docs[1]))
+        public["spec"]["type"] = "NodePort"
+        with self.assertRaises(prepare.Refused):
+            prepare.validate_agent_servers(yaml.safe_dump_all([docs[0], public]))
+
     def test_other_image_refused(self):
         self.cont["image"] = self.lock["image"]
         self.refuse()
@@ -112,7 +140,7 @@ class OpenHandsRender(unittest.TestCase):
             self.assertEqual(receipt["render"], "PASS")
             self.assertEqual(receipt["runtime"], "NOT_RUN")
             self.assertEqual(receipt, json.loads((output / "receipt.json").read_text()))
-            self.assertEqual({p.name for p in output.iterdir()}, {"namespace-policy.yaml", "local-storage.yaml", "pvc.yaml", "rendered.yaml", "receipt.json"})
+            self.assertEqual({p.name for p in output.iterdir()}, {"namespace-policy.yaml", "local-storage.yaml", "pvc.yaml", "rendered.yaml", "agent-servers.yaml", "receipt.json"})
             with self.assertRaises(prepare.Refused):
                 prepare.prepare(Path(tmp), "helm", None, "block")
             with patch.object(prepare, "command", side_effect=["", RENDER]), self.assertRaises(FileExistsError):

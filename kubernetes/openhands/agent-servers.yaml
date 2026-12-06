@@ -1,0 +1,83 @@
+# Workers OpenHands : un agent-server par nœud worker, ajouté dans le canvas via
+# « Manage backends » (le navigateur s'y connecte directement, par port-forward).
+# Le chart Agent Canvas n'a pas de sandbox Kubernetes : ces pods sont les seules
+# exécutions hors du canvas. Sans jeton Kubernetes, sans état durable (emptyDir),
+# clé de session générée à l'installation (Secret openhands-agent-servers).
+# Vérifiés par scripts/talos/prepare-openhands.py (validate_agent_servers).
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-server-taloswk02
+  namespace: openhands
+  labels: &labels
+    app.kubernetes.io/name: agent-server
+    nabla.io/worker: taloswk02
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: *labels
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/hostname: taloswk02
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: agent-server
+          image: ghcr.io/openhands/agent-server:1.66.0-python@sha256:a68ad4aca451bbc2b8fd39ef5003b47957347475d0356d2db479750378ddad46
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8000, protocol: TCP }
+          env:
+            - name: OH_SESSION_API_KEYS_0
+              valueFrom:
+                secretKeyRef: { name: openhands-agent-servers, key: taloswk02 }
+            - { name: OH_CONVERSATION_RUNTIME, value: local }
+            - { name: DO_NOT_TRACK, value: "1" }
+            - { name: OH_TELEMETRY_EXPORTER, value: none }
+            - { name: LITELLM_LOCAL_MODEL_COST_MAP, value: "True" }
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+            readOnlyRootFilesystem: false
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: 1500m, memory: 1536Mi }
+          startupProbe:
+            httpGet: { path: /alive, port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 10
+          volumeMounts:
+            - { name: workspace, mountPath: /workspace }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: workspace
+          emptyDir: { sizeLimit: 8Gi }
+        - name: tmp
+          emptyDir: { sizeLimit: 2Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-server-taloswk02
+  namespace: openhands
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: agent-server
+    nabla.io/worker: taloswk02
+  ports:
+    - { name: http, port: 8000, targetPort: http, protocol: TCP }
