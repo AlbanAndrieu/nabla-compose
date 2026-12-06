@@ -91,7 +91,7 @@ flowchart LR
 - **NO GO OpenSearch consolidation** sans version backend et plugins ; **NO GO Wazuh indexer fusion** ; **NO GO Scanopy 0.20.2** sans deux digests OCI valides.
 - **NO GO suppression Mimir/Kuma/Gatus** sans mesure des rôles et absence de perte des points de vue ; les statuts du catalogue V2 ne sont jamais recalculés d'après un tag Compose.
 
-**Preuves minimales opérateur :** manifestes d'image/digests, `app.query`, origine des datas/zvol ZFS, sauvegardes testées, traces/PromQL/LogQL, chronologie UTC, vérification des refus et post-reboot ; stockage privé `0600`. Prochaine action : relever la configuration *effective* des quatre infrastructures fondamentales et résoudre les deux anomalies n8n avant un `--apply`. 
+**Preuves minimales opérateur :** manifestes d'image/digests, `app.query`, origine des datas/zvol ZFS, sauvegardes testées, traces/PromQL/LogQL, chronologie UTC, vérification des refus et post-reboot ; stockage privé `0600`. Prochaine action : relever la configuration *effective* des quatre infrastructures fondamentales et résoudre les deux anomalies n8n avant un `--apply`.
 
 ## Décisions ultérieures du propriétaire : convergence maximale (05/12)
 
