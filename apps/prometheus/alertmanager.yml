@@ -20,6 +20,6 @@ receivers:
         # string. Its webhook encoder escapes values when serializing to JSON.
         # Never pass free-form annotations or sensitive labels.
         payload:
-          title: '{{ .CommonLabels.alertname }}'
+          title: "{{ .CommonLabels.alertname }}"
           body: '{{ printf "[%s] %d alert(s) on %s" .Status (len .Alerts) .CommonLabels.instance }}'
           type: '{{ if eq .Status "firing" }}failure{{ else }}success{{ end }}'
