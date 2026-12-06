@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:fc3bd630b4629fe9cfcf2a31fd84eb75734574201c69a39ac68adcf2e68d1a8d",
+  "catalogRevision": "sha256:49b1d9d17d0efebad0f3fe2ffbe6bf0c0c6b280fff0cc691dcc24421d0342f61",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -1703,7 +1703,10 @@
       "status": "active",
       "runtime": {
         "provider": "truenas-app",
-        "containerService": "n8n"
+        "containerService": "n8n",
+        "networks": [
+          "intranet"
+        ]
       },
       "icon": "⚙️"
     },
@@ -2434,7 +2437,10 @@
       },
       "runtime": {
         "provider": "truenas-app",
-        "containerService": "alertmanager"
+        "containerService": "alertmanager",
+        "networks": [
+          "intranet"
+        ]
       }
     },
     {

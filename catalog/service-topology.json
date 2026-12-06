@@ -1862,7 +1862,10 @@
       "status": "active",
       "runtime": {
         "provider": "truenas-app",
-        "containerService": "n8n"
+        "containerService": "n8n",
+        "networks": [
+          "intranet"
+        ]
       },
       "icon": "⚙️"
     },
@@ -2660,7 +2663,10 @@
       "sourcePath": "apps/prometheus/compose.yml",
       "runtime": {
         "provider": "truenas-app",
-        "containerService": "alertmanager"
+        "containerService": "alertmanager",
+        "networks": [
+          "intranet"
+        ]
       },
       "monitoring": {
         "type": "http",
@@ -6429,6 +6435,16 @@
       "description": "Prometheus remote-writes collected metrics to Mimir for durable storage.",
       "evidence": [
         "apps/prometheus/prometheus.yml:remote_write"
+      ]
+    },
+    {
+      "source": "prometheus-alertmanager",
+      "target": "apprise",
+      "type": "consumesApi",
+      "strength": "required",
+      "description": "Alertmanager forwards deduplicated alerts to the shared Apprise API.",
+      "evidence": [
+        "apps/prometheus/alertmanager.yml:webhook_configs"
       ]
     },
     {
