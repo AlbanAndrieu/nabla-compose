@@ -14,6 +14,7 @@ protect) or VMs. Tenant `441414ec-…`, subscription `6391d770-…` (offer
 | `law-nabla-sentinel` (PerGB2018) | Log Analytics workspace | `daily_quota_gb = 1`, retention 30 days |
 | Sentinel onboarding | SIEM on the workspace | 31-day trial: 10 GB/day free |
 | Entra diagnostic setting `nabla-sentinel` (`entra_log_export = true`) | Entra audit, sign-in and risk logs | under the daily cap |
+| 6 analytics rules `kc01`…`kc06` (`keycloak-rules.tofu`) | Keycloak broker app as Entra sees it: failure bursts, non-allowed account, other-tenant account, unexpected country, risky sign-in (P2), app credential/consent change | incidents only |
 | Budget `nabla-sentinel-pilot` | e-mail at 50 % actual and 90 % forecast of 30 €/month | alerts only |
 
 It never changes the spending limit, buys a license, or enables a paid
@@ -33,6 +34,13 @@ printf 'hostname = "app.terraform.io"\norganization = "nabla"\nworkspaces { name
 tofu -chdir=terraform/sentinel init -lockfile=readonly -backend-config="$HOME/.local/state/nabla-entra/bootstrap/sentinel.tfbackend"
 tofu -chdir=terraform/sentinel plan
 ```
+
+## Keycloak rules: scope
+
+They read Entra `SigninLogs`/`AuditLogs` for `nabla-iam-keycloak-broker`.
+Keycloak's own events (GitHub logins, `LOGIN_ERROR`, admin events) stay on
+Talos until a shipper sends them to the workspace (Logs Ingestion API, custom
+table): not done yet.
 
 ## Entra ID P2 trial (owner, portal)
 

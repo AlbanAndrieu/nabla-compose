@@ -61,3 +61,21 @@ variable "entra_log_export" {
   type        = bool
   default     = true
 }
+
+variable "keycloak_broker_app_id" {
+  description = "Client ID of the Entra app nabla-iam-keycloak-broker (terraform/entra)."
+  type        = string
+  default     = "61aa33b4-811d-45b4-854f-ff34e80f68a3"
+}
+
+variable "keycloak_allowed_user_object_ids" {
+  description = "Entra object IDs allowed to sign in through the Keycloak broker: the owner's invited account and the native admin."
+  type        = list(string)
+  default     = ["8a4ce920-3933-4cc5-b2a2-fda286c03f9f", "7624d7d3-b5f4-4106-8dfd-5778542c0815"]
+}
+
+variable "keycloak_allowed_countries" {
+  description = "Countries (ISO 3166-1 alpha-2) where a successful broker sign-in is expected."
+  type        = list(string)
+  default     = ["FR"]
+}
