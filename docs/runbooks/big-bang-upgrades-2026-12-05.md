@@ -17,7 +17,7 @@
 | Stockage/SMART | Scrutiny web+collector 0.9.3→0.10.0 | Historique SMART, WWN/UUID, influx ; ne pas effacer de données en cas d'erreur de migration |
 | Core | Redis 8.8.0→8.12.1 | Persistence ACL et compatibilité clients, snapshot/backup RDB/AOF ; ne pas réutiliser l'identité Redis pour des workloads non autorisés |
 | Disponibilité/portails | Uptime Kuma 2.5.10-rootless→2.5.13-rootless ; Homarr 2.6.0→2.16.0 ; Dozzle 10.6.3→11.6.1 | Dozzle **version majeure**, exige revue des droits au Docker Socket Proxy et de l'authentification ; sauvegarde Kuma/Homarr |
-| UI IA | Open WebUI 0.11.0→0.13.5 ; LiteLLM main-stable→v1.112.2 | Migrations de base Open WebUI, politiques d'accès modèles ; contrôler le budget/rate limit, Langfuse tracing uniquement comme **consommateur non muté** |
+| UI IA | LiteLLM main-stable→v1.112.2 ; **Open WebUI inchangé** (image et stockage) | Contrôler budget/rate limit ; Langfuse tracing uniquement comme **consommateur non muté**. Aucune migration PostgreSQL/pgvector Open WebUI dans cette PR. |
 | Automatisation | n8n latest→3.4.4 | Tag flottant d'origine : relever la version réellement déployée avant une migration, sauvegarder workflows, credentials chiffrés et clé N8N_ENCRYPTION_KEY ; v3 peut introduire des ruptures |
 | Sentry self-hosted | Sentry/Snuba/Taskbroker/Relay 26.8.0→26.11.0 ; ClickHouse dédié Altinity 25.3→ClickHouse 26.8.36.3 | Migration coordonnée **critique** : l'amont exige `SENTRY_TSDB = "sentry.tsdb.snuba.SnubaTSDB"` et **AVX2** pour ClickHouse 26.8 ; [release self-hosted](https://github.com/getsentry/self-hosted/releases/tag/26.11.0) |
 | Outillage immédiat | Prettier 3.4.2→3.10.2 ; Zizmor 1.31.1→1.33.1 | Contrôle formatter + analyse Actions, pas de désactivation des hooks |

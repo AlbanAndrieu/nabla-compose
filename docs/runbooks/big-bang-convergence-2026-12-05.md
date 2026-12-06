@@ -100,3 +100,10 @@ flowchart LR
 - n8n utilise `DB_TYPE=postgresdb`, TLS vérifié, montage persistant et origine HTTP Traefik. La migration des credentials et clé `N8N_ENCRYPTION_KEY` est fail-closed. [Runbook](n8n-postgres-traefik-convergence-2026-12-05.md).
 - Une destination **Apprise** centralise l'envoi Slack et canaux alternatifs, mais Alertmanager conserve sa déduplication et les règles. [Runbook](apprise-alertmanager-convergence-2026-12-05.md).
 - **Wazuh** : un pilote manager-only via Alloy→Loki→Grafana peut remplacer la fonction indexer/dashboard et économiser leur RAM, au prix des fonctionnalités Wazuh Dashboard natif. L'ancien indexer ne peut pas être remplacé en direct par OpenSearch générique comme une image compatible. [Arbitrage](wazuh-opensearch-resource-convergence-2026-12-05.md).
+
+## Arbitrage opérateur 06/12/2026 — remplace les propositions antérieures
+
+- **Open WebUI inchangé** : ni mise à jour d'image ni migration PostgreSQL/pgvector ; préserver SQLite/Chroma, fichiers et compte de service actuels.
+- **InfluxDB conservé** : ntopng le consomme ; Scrutiny conserve son stockage et son historique. Pas d'activation RRD ou d'export SMART de remplacement.
+- **Wazuh** : priorité au test privé du forwarder Logstash existant vers OpenSearch Security, sans extinction de l'indexer/dashboard Wazuh. L'analyse Manager-only/Alloy antérieure reste une alternative non retenue pour ce pilote.
+- Les propositions de migration présentes plus haut sont des constats historiques de l'audit et ne constituent plus des actions autorisées dans #527.

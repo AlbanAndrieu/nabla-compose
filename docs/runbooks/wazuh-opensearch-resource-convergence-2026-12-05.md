@@ -37,7 +37,7 @@ flowchart LR
 
 **Pilote proposé, non implémenté/réceptionné :** ajouter un input JSON de `/var/ossec/logs/alerts/alerts.json` à Alloy, labels faibles cardinalités (`rule.level`, `agent.id`, `entity_ref` si correspondance prouvée), filtrage PII/sensitive avant transmission et retentions Loki actuelles (30 j). Définir les tableaux de bord/règles LogQL nécessaires, tester parité des alertes Manager, intégrité des agents/enrollments et taux d'ingestion. **Il faut prouver que Wazuh Manager continue de détecter et d'accepter les agents si la sortie indexer/Filebeat est indisponible** ; si non, conserver l'indexer et réduire sa heap/retention à partir des metrics effectives.
 
-**Deux voies exclusives** : (A) conserver l'intégration Wazuh officielle et son indexer (support et Dashboard natifs), (B) manager-only + Alloy/Loki/Grafana (moins de containers, fonctionnalités Wazuh Dashboard perdues). Ne pas activer en parallèle `wazuh-forwarder` + generic `opensearch-security` + Wazuh Indexer : c'est l'inverse de l'optimisation.
+**Décision opérateur 06/12** : tester d'abord le forwarder Logstash déjà déclaré dans `apps/wazuh/compose.yml` (profil `forwarding`) vers `opensearch-security` (profil `security`). L'indexer/dashboard Wazuh sont **conservés pendant le pilote** : le flux double est transitoire et ne constitue pas un gain RAM. La piste Manager-only → Alloy/Loki n'est pas la voie de test retenue.
 
 ## Critères GO/NO GO
 
@@ -47,3 +47,24 @@ flowchart LR
 - Intégrer au catalogue Backstage V2 les relations effectivement déployées et marquer `disabled` seulement après reçu runtime. **Langfuse exclu**, aucune suppression de données ou de secrets autorisée.
 
 **Statut :** analyse `CODED`, POC `NOT_RUN`, pas d'économie RAM mesurée.
+
+## Pilote prioritaire : Wazuh Manager → Logstash → OpenSearch Security (06/12)
+
+```mermaid
+flowchart LR
+  A[Wazuh agents] --> M[Manager 4.14.11]
+  M --> I[Wazuh Indexer et Dashboard conservés]
+  M -->|alerts.json RO| L[Logstash, profile forwarding]
+  L --> S[OpenSearch Security 2.19.5, profile security]
+  S --> V[Comparaison index et RAM]
+```
+
+La [documentation officielle Wazuh](https://documentation.wazuh.com/current/integrations-guide/opensearch/index.html) décrit un input Logstash `file` sur `/var/ossec/logs/alerts/alerts.json`, un output `logstash-output-opensearch` et un index `wazuh-alerts-4.x-*`. Le dépôt dispose déjà de `apps/wazuh/Dockerfile.logstash`, `config/logstash/wazuh-opensearch.conf` et du volume `wazuh_logs` monté en **lecture seule**.
+
+1. **Préflight offline** : `python3 scripts/wazuh/check-logstash-opensearch-pilot.py --check` ; garde les profils opt-in et la séparation d'OpenRAG.
+2. **NO GO sécurité par défaut** : `opensearch-security` est en HTTP et `DISABLE_SECURITY_PLUGIN=true`, le forwarder est actuellement UID 0. Pilote uniquement en laboratoire privé, sans logs sensibles ou exposition nouvelle ; avant production, TLS, authentification/RBAC, UID non-root et gestion des secrets Vaultwarden sont obligatoires.
+3. **Réception TrueNAS après approbation** : prouver la stabilité de Wazuh Manager/Indexer/Dashboard avant activation ; versionner l'activation des deux profils et capturer `app.query`, sauvegardes, ports réellement publiés et rollback. Aucun `docker compose up` automatique depuis la CI.
+4. **Lecture seule des index après activation intentionnelle** : `NABLA_WAZUH_PILOT_RUNTIME_APPROVED=YES python3 scripts/wazuh/check-logstash-opensearch-pilot.py --runtime`. La sonde interroge uniquement `http://127.0.0.1:9201` et rapporte état cluster + compteur `wazuh-alerts-4.x-*`. Un compteur non nul n'établit pas à lui seul la parité, la fraîcheur ni la complétude.
+5. **GO/NO GO** : comparer sur une fenêtre bornée les alertes et identifiants générés par Manager avec les index Logstash ; contrôler dédoublonnage, perte, retard, mapping/template Wazuh, redémarrage Logstash (sincedb), règles, enrollment agents, dashboards et RAM/RSS en MiB de chaque JVM sur `docker stats --no-stream`. Aucune dépublication du backend natif avant démonstration de parité **et** d'économie nette de RAM. Préserver données historiques et rollback.
+
+**Statut : CODED ; tests offline, activation, performances et récupération : NOT_RUN.**
