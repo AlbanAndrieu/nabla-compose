@@ -43,7 +43,6 @@ class BigBangUpgradeContractTest(unittest.TestCase):
         for app, target in {
             "homarr": "ghcr.io/homarr-labs/homarr:v2.16.0",
             "dozzle": "amir20/dozzle:v11.6.1",
-            "openwebui": "ghcr.io/open-webui/open-webui:v0.13.5",
             "litellm": "ghcr.io/berriai/litellm:v1.112.2",
             "n8n": "n8nio/n8n:3.4.4",
         }.items():

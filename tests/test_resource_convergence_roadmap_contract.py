@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 class ResourceConvergenceRoadmapContract(unittest.TestCase):
     def test_secret_keys_are_declared_but_values_never_materialized_in_git(self):
         manifest = json.loads((ROOT / "config/secrets/manifest.json").read_text())
-        for app,key in (("openwebui","OPENWEBUI_DATABASE_URL"),("n8n","N8N_ENCRYPTION_KEY")):
+        for app,key in (("n8n","N8N_ENCRYPTION_KEY"),):
             matches=[x for x in manifest["items"] if x.get("app")==app]
             self.assertEqual(len(matches),1)
             fields=[x for x in matches[0]["secrets"] if x["env"]==key]
@@ -28,12 +28,12 @@ class ResourceConvergenceRoadmapContract(unittest.TestCase):
             self.assertIn(marker,doc)
         plan=(ROOT/"docs/roadmap.md").read_text()
         self.assertIn("H17 → H05 → H13 → H10 → H04 → H19 → H18",plan)
-        for marker in ("smart-prometheus-retire-scrutiny-influxdb", "openwebui-pgvector-convergence", "wazuh-opensearch-resource-convergence"):
+        for marker in ("wazuh-opensearch-resource-convergence", "Open WebUI inchangé", "InfluxDB conservé"):
             self.assertIn(marker,plan)
 
     def test_wazuh_decision_is_an_option_not_an_unverified_cutover(self):
         doc=(ROOT/"docs/runbooks/wazuh-opensearch-resource-convergence-2026-12-05.md").read_text()
-        for marker in ("NOT_RUN","Wazuh Indexer","OpenSearch Security","Alloy","Loki","Grafana","Apprise","2 Gio","GO/NO GO"):
+        for marker in ("NOT_RUN","Wazuh Indexer","OpenSearch Security","Logstash","forwarding","2 Gio","GO/NO GO"):
             self.assertIn(marker,doc)
 
 
