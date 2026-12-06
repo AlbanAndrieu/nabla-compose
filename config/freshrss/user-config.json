@@ -5,7 +5,7 @@
     "nabla": {
       "extensions_enabled": {
         "Daily Digest": true,
-        "Webhook": true,
+        "Webhook": false,
         "AutoTTL": true
       },
       "extensions": {
