@@ -55,25 +55,6 @@ case "${influx_password}" in
   \'*\') influx_password=${influx_password#\'} influx_password=${influx_password%\'} ;;
   \"*\") influx_password=${influx_password#\"} influx_password=${influx_password%\"} ;;
 esac
-# No secret rotation is needed to move to RRD; a non-sensitive Compose setting
-# may explicitly disable InfluxDB while the old bucket is retained for rollback.
-# auto preserves historical behavior. Explicit influxdb fails closed if the
-# legacy password has not been provisioned.
-backend="${NTOPNG_TIMESERIES_BACKEND:-auto}"
-case "${backend}" in
-  auto) ;;
-  rrd) influx_password= ;;
-  influxdb)
-    if [ -z "${influx_password}" ]; then
-      printf '%s\n' "NTOPNG_TIMESERIES_BACKEND=influxdb requires NTOPNG_INFLUXDB_PASSWORD" >&2
-      exit 1
-    fi
-    ;;
-  *)
-    printf '%s\n' "Invalid NTOPNG_TIMESERIES_BACKEND (allowed: auto, rrd, influxdb)" >&2
-    exit 1
-    ;;
-esac
 if [ -n "${influx_password}" ]; then
   # InfluxDB publishes 127.0.0.1:31055 only; ntopng shares the host network.
   redis-cli SET ntopng.prefs.ts_post_data_url "http://127.0.0.1:31055" >/dev/null
@@ -85,12 +66,8 @@ if [ -n "${influx_password}" ]; then
   redis-cli SET ntopng.prefs.timeseries_driver influxdb >/dev/null
 else
   redis-cli SET ntopng.prefs.timeseries_driver rrd >/dev/null
-  # Prevent credentials or a stale URL surviving an InfluxDB -> RRD cutover.
-  redis-cli DEL ntopng.prefs.ts_post_data_url ntopng.prefs.influx_password \
-    ntopng.prefs.influx_username ntopng.prefs.influx_auth_enabled \
-    ntopng.prefs.influx_dbname >/dev/null
 fi
-unset influx_password backend
+unset influx_password
 
 # abuse.ch serves the URLhaus and ThreatFox host files only with an Auth-Key in the URL path
 # since 21/10/2026: the builtin URLs answer 410. A custom list with the builtin name replaces
