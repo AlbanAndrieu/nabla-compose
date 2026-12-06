@@ -2008,6 +2008,9 @@
       "name": "n8n",
       "runtime": {
         "containerService": "n8n",
+        "networks": [
+          "intranet"
+        ],
         "provider": "truenas-app"
       },
       "sourcePath": "apps/n8n/compose.yml",
@@ -2813,6 +2816,9 @@
       "name": "Alertmanager",
       "runtime": {
         "containerService": "alertmanager",
+        "networks": [
+          "intranet"
+        ],
         "provider": "truenas-app"
       },
       "sourcePath": "apps/prometheus/compose.yml"
@@ -3846,7 +3852,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:fc3bd630b4629fe9cfcf2a31fd84eb75734574201c69a39ac68adcf2e68d1a8d",
+  "operatorRevision": "sha256:49b1d9d17d0efebad0f3fe2ffbe6bf0c0c6b280fff0cc691dcc24421d0342f61",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -6620,6 +6626,16 @@
       "strength": "required",
       "target": "mimir",
       "type": "storesIn"
+    },
+    {
+      "description": "Alertmanager forwards deduplicated alerts to the shared Apprise API.",
+      "evidence": [
+        "apps/prometheus/alertmanager.yml:webhook_configs"
+      ],
+      "source": "prometheus-alertmanager",
+      "strength": "required",
+      "target": "apprise",
+      "type": "consumesApi"
     },
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -9403,6 +9419,9 @@
       "name": "n8n",
       "runtime": {
         "containerService": "n8n",
+        "networks": [
+          "intranet"
+        ],
         "provider": "truenas-app"
       },
       "sourcePath": "apps/n8n/compose.yml",
@@ -10134,6 +10153,9 @@
       "name": "Alertmanager",
       "runtime": {
         "containerService": "alertmanager",
+        "networks": [
+          "intranet"
+        ],
         "provider": "truenas-app"
       },
       "sourcePath": "apps/prometheus/compose.yml"
