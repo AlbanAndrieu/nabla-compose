@@ -65,6 +65,22 @@ class AllRepositoriesContracts(unittest.TestCase):
         self.assertEqual(saved["Results"][0]["Target"], "package-lock.json")
         self.assertEqual(len(saved["Results"][0]["Vulnerabilities"]), 1)
 
+    def test_scanner_keeps_trivy_multi_branch_fixed_version(self):
+        row = {"Target": "package-lock.json", "Class": "lang-pkgs", "Type": "npm",
+               "Vulnerabilities": [{"VulnerabilityID": "CVE-2026-3333", "PkgName": "demo",
+                                    "InstalledVersion": "6.0.0", "Severity": "HIGH",
+                                    "FixedVersion": "6.24.0, 7.24.0"}]}
+        saved = producer.sanitize({"Results": [row]})
+        self.assertEqual(saved["Results"][0]["Vulnerabilities"][0]["FixedVersion"], "6.24.0, 7.24.0")
+        for unsafe in ("6.24.0, <script>", "6.24.0,7.24.0 ", "6.24.0, ", "6.24.0 7.24.0"):
+            row["Vulnerabilities"][0]["FixedVersion"] = unsafe
+            with self.assertRaises(ValueError, msg=unsafe):
+                producer.sanitize({"Results": [row]})
+        row["Vulnerabilities"][0]["FixedVersion"] = "6.24.0"
+        row["Vulnerabilities"][0]["PkgName"] = "demo, other"
+        with self.assertRaises(ValueError):
+            producer.sanitize({"Results": [row]})
+
     def test_producer_manifest_proves_source_sha_and_hash(self):
         with tempfile.TemporaryDirectory() as tmp:
             location = Path(tmp)

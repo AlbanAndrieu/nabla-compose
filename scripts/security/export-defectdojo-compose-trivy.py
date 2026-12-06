@@ -21,6 +21,8 @@ LOCK = re.compile(
     r"(?:[A-Za-z0-9._-]+/)*(?:uv[.]lock|poetry[.]lock|Pipfile[.]lock|"
     r"package-lock[.]json|pnpm-lock[.]yaml|requirements[A-Za-z0-9._-]*[.]txt)\Z"
 )
+# Trivy lists one fixed version per release branch: "6.24.0, 7.24.0".
+FIXED_LIST = re.compile(r"[A-Za-z0-9_.:+!@/-]{1,128}(?:, [A-Za-z0-9_.:+!@/-]{1,128}){0,15}\Z")
 MAX_BYTES = 10_000_000
 MAX_ROWS = 120
 
@@ -45,8 +47,9 @@ def sanitize(payload: object) -> dict:
                 continue
             minimal = {k: v for k, v in item.items() if k in FIELDS}
             if not REQUIRED.issubset(minimal) or any(
-                not isinstance(v, str) or not SAFE_FIELD.fullmatch(v)
-                for v in minimal.values()
+                not isinstance(v, str)
+                or not (FIXED_LIST if k == "FixedVersion" else SAFE_FIELD).fullmatch(v)
+                for k, v in minimal.items()
             ):
                 raise ValueError("unsafe finding metadata")
             findings.append(minimal)
