@@ -82,7 +82,7 @@ locals {
       severity     = "High"
       frequency    = "PT1H"
       period       = "PT1H"
-      tactics      = ["CredentialAccess"]
+      tactics      = ["InitialAccess"]
       techniques   = ["T1078"]
       query        = <<-KQL
         union isfuzzy=true SigninLogs
