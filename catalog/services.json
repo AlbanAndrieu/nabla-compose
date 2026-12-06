@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:fc3bd630b4629fe9cfcf2a31fd84eb75734574201c69a39ac68adcf2e68d1a8d",
+  "catalogRevision": "sha256:411c9e0de0e764921cae601854d224aad934c299205716f6eb34bffeedc0e1a8",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -686,7 +686,7 @@
       "category": "operations",
       "sourcePath": "apps/dockhand/compose.yml",
       "composeService": "dockhand",
-      "description": "Docker container management UI.",
+      "description": "Docker inventory UI with a restricted read-only API intermediary.",
       "presentationRole": "service",
       "criticality": "medium",
       "status": "disabled",
@@ -698,7 +698,11 @@
       "runtime": {
         "provider": "truenas-app",
         "appId": "dockhand",
-        "containerService": "dockhand"
+        "containerService": "dockhand",
+        "networks": [
+          "observer",
+          "ui"
+        ]
       }
     },
     {
@@ -1983,31 +1987,6 @@
       "runtime": {
         "provider": "truenas-app",
         "containerService": "opencre",
-        "networks": [
-          "intranet"
-        ]
-      }
-    },
-    {
-      "id": "openhands",
-      "name": "OpenHands",
-      "kind": "ai-coding-agent",
-      "category": "ai",
-      "sourcePath": "apps/openhands/compose.yml",
-      "composeService": "openhands",
-      "description": "Self-hosted coding-agent environment with Docker-backed sandboxes.",
-      "presentationRole": "service",
-      "criticality": "medium",
-      "status": "disabled",
-      "monitoring": {
-        "type": "port",
-        "host": "172.17.0.24",
-        "port": 3010
-      },
-      "runtime": {
-        "provider": "truenas-app",
-        "appId": "openhands",
-        "containerService": "openhands",
         "networks": [
           "intranet"
         ]

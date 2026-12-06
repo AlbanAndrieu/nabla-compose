@@ -7,7 +7,6 @@ bazarr
 bitcoind
 cleanuparr
 convertx
-dockhand
 domain-watchdog
 emby
 glances

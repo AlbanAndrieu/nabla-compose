@@ -497,15 +497,6 @@ endpoints:
     url: tcp://172.17.0.24:30068
     conditions:
       - "[CONNECTED] == true"
-  - name: OpenHands
-    group: ai
-    interval: 60s
-    extra-labels:
-      nabla_monitor_id: openhands
-      nabla_service_id: openhands
-    url: tcp://172.17.0.24:3010
-    conditions:
-      - "[CONNECTED] == true"
   - name: OpenRAG Frontend
     group: ai
     interval: 60s
