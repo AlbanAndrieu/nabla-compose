@@ -1,3 +1,10 @@
+## [0.156.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.156.1...0.156.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **freshrss:** keep digests only, disable the per-article Slack webhook ([#539](https://github.com/AlbanAndrieu/nabla-compose/issues/539)) ([9d55ef9](https://github.com/AlbanAndrieu/nabla-compose/commit/9d55ef97068749e678f5da1f049c2e3832f70284))
+
 ## [0.156.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.156.0...0.156.1) (2026-12-06)
 
 
