@@ -55,6 +55,24 @@ class KubaraTalosIntegrationContract(unittest.TestCase):
         for value in c["clusters"][0]["services"].values():
             self.assertIn(value["status"], ("enabled", "disabled"))
 
+    def test_observability_is_loki_and_metrics_server_on_truenas_nfs_only(self) -> None:
+        services = yaml.safe_load((ROOT / FILES[1]).read_text())["clusters"][0]["services"]
+        self.assertEqual(services["loki"], {"status": "enabled", "storage": {"className": "nabla-truenas-nfs"}})
+        self.assertEqual(services["metrics-server"], {"status": "enabled"})
+        self.assertEqual(services["kube-prometheus-stack"], {"status": "disabled"})
+        with tempfile.TemporaryDirectory() as temp:
+            root = self.copy_fixture(temp)
+            config = root / FILES[1]
+            original = config.read_text()
+            config.write_text(original.replace("className: nabla-truenas-nfs", "className: longhorn"))
+            with self.assertRaisesRegex(ValueError, "KUBARA_SERVICE_DRIFT_loki"):
+                MOD["static_check"](root)
+            config.write_text(original.replace(
+                "kube-prometheus-stack:\n        status: disabled",
+                "kube-prometheus-stack:\n        status: enabled"))
+            with self.assertRaisesRegex(ValueError, "KUBARA_SERVICE_DRIFT_kube-prometheus-stack"):
+                MOD["static_check"](root)
+
     def test_rejects_replacement_of_cilium_or_truenas_nfs(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = self.copy_fixture(temp)
