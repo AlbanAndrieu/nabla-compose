@@ -65,7 +65,7 @@ class CloudflareContract(unittest.TestCase):
             for name in (
                 "keycloak_oidc", "joplin", "vaultwarden_admin",
                 "affine", "freshrss", "plumber_api", "immich", "ha", "famp_albandrieu",
-                "fastapi_github_webhook", "honeypot_login", "truenas_admin",
+                "fastapi_github_webhook", "honeypot_login", "truenas_admin", "mta_sts",
             )
         } | {"cloudflare_zero_trust_access_policy.freshrss_site",
              "cloudflare_zero_trust_access_policy.site_support",
@@ -216,6 +216,18 @@ class CloudflareContract(unittest.TestCase):
             len(re.findall(r'^resource "', source, re.MULTILINE)),
             source.count("prevent_destroy = true"),
         )
+
+    def test_mta_sts_bypass_covers_only_the_policy_path_of_every_worker_domain(self):
+        # Default-Deny answered 1050 instead of the MTA-STS Worker (CI 30/11-07/12).
+        access = (TF / "access.tofu").read_text(encoding="utf-8")
+        block = access.split('"cloudflare_zero_trust_access_application" "mta_sts"', 1)[1].split("\nresource ", 1)[0]
+        self.assertIn("access_policy_everyone_bypass_id", block)
+        self.assertIn("for domain in sort(keys(local.mta_sts_mx))", block)
+        self.assertIn('uri  = "mta-sts.${domain}/.well-known/mta-sts.txt"', block)
+        self.assertNotRegex(block, r'uri\s+= "mta-sts\.\$\{domain\}"\n')
+        self.assertNotIn("local.access_policy_nabla_id", block)
+        mail = (TF / "mail.tofu").read_text(encoding="utf-8")
+        self.assertIn("for_each = local.mta_sts_mx", mail.split('"cloudflare_workers_custom_domain" "mta_sts"', 1)[1])
 
     def test_keycloak_bypass_never_covers_the_master_realm(self):
         source = (TF / "access.tofu").read_text(encoding="utf-8")
