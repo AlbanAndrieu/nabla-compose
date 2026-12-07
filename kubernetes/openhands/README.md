@@ -14,7 +14,7 @@ Pas de GitOps : installation par `scripts/talos/install-openhands.sh`.
 | Plan de contrôle | `openhands-0` sur `taloswk01` (label `node-role.nabla/factory-control`, 4 Gio fixes) |
 | Stockage | zvol dédié 20 Gio → volume Talos `openhands` (xfs, `/var/mnt/openhands`) → PV local `Retain` + PVC `openhands-state` Bound |
 | Clés | `openhands-keys` (OH_SECRET_KEY, clé de session) et `openhands-agent-servers` générées sans affichage, jamais régénérées |
-| Workers | `agent-server-taloswk02` (agent-server 1.66.0, digest épinglé), rootfs en lecture seule, sans jeton ni état durable ; clé de session en fichier de config (401 sans clé, 200 avec) |
+| Workers | `agent-server-taloswk02` et `agent-server-taloswkws` (VM Workstation, tolérance du taint `node-role.nabla/test` seule ; 07/12) (agent-server 1.66.0, digest épinglé), rootfs en lecture seule, sans jeton ni état durable ; clé de session en fichier de config (401 sans clé, 200 avec) |
 | Réseau | deny-all effectif sur Cilium (07/12), puis `lan-access.yaml` : entrée du canvas depuis le seul Traefik TrueNAS (172.17.0.24 → NodePort 30800, `externalTrafficPolicy: Local`), sortie vers le seul LiteLLM `172.17.0.24:4000` ; internet et DNS restent bloqués |
 | LiteLLM | clé `openhands` (Vaultwarden `nabla/prod/openhands`, `OPENHANDS_LITELLM_API_KEY`) sur `coder`, `coder-small`, `gpt-4.1`, `bonsai`, 10 USD / 7 jours |
 | Analyse | Checkov (config du dépôt) sur `agent-servers.yaml` + `namespace-policy.yaml` : 90 PASS, 0 FAIL, sans exclusion |
@@ -37,9 +37,7 @@ puis « Manage backends → Add a backend » avec `http://127.0.0.1:8101` et la 
 `kubectl -n openhands get secret openhands-agent-servers -o jsonpath='{.data.taloswk02\.json}' | base64 -d | jq -r '.session_api_keys[0]' | wl-copy`. Le navigateur parle directement au worker ;
 l'automation planifiée reste sur l'agent-server du canvas (limite amont).
 
-Suite, chacune avec sa recette : worker Workstation
-`taloswkws` ([runbook](../../docs/runbooks/talos-workstation-worker-node.md)) ;
-sauvegarde du PV vers TrueNAS ; GitHub en lecture seule, jamais de writer avant
+Suite, chacune avec sa recette : sauvegarde du PV vers TrueNAS ; GitHub en lecture seule, jamais de writer avant
 la séparation worker/publication de SF-04.
 Rollback : `kubectl delete -f <plan>/lan-access.yaml -f <plan>/agent-servers.yaml -f <plan>/rendered.yaml`
 (namespace, PV/PVC, données et clés conservés), puis

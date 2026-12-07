@@ -3515,14 +3515,14 @@
     {
       "category": "infrastructure",
       "criticality": "low",
-      "description": "Planned Talos worker VM on the GPU workstation (172.17.0.57) to add schedulable RAM/CPU for test workloads, isolated from the GPU inference stack. LAN-only, no WAN exposure.",
+      "description": "Talos worker VM taloswkws (172.17.0.53, libvirt macvtap on eno1) on the GPU workstation (172.17.0.57): 8 GiB, 4 vCPU of schedulable capacity for test workloads (taint node-role.nabla/test), isolated from the GPU inference stack. LAN-only, no WAN exposure.",
       "icon": "🔷",
       "id": "talos-worker-ws",
       "kind": "kubernetes-os",
       "name": "Talos worker (workstation)",
       "presentationRole": "support",
       "sourcePath": "docs/runbooks/talos-workstation-worker-node.md",
-      "status": "planned"
+      "status": "active"
     },
     {
       "category": "observability",
@@ -3831,7 +3831,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:593ebc79dd7bcaa7d86ddd64535033de4b523bf0540ba39b9367c5d29b5f8a10",
+  "operatorRevision": "sha256:0abef74cce57315f9f7acbd37770fb56b8c2c4ac57a28625028125882c60e061",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -7468,7 +7468,7 @@
       "type": "hostedBy"
     },
     {
-      "description": "A planned Talos worker VM on the GPU workstation joins the nabla-talos cluster to add schedulable RAM/CPU for test workloads.",
+      "description": "The Talos worker VM taloswkws on the GPU workstation is a node of the nabla-talos cluster (Ready 07/12/2026) for test workloads.",
       "evidence": [
         "docs/runbooks/talos-workstation-worker-node.md"
       ],
