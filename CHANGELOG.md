@@ -1,3 +1,10 @@
+# [0.157.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.156.2...0.157.0) (2026-12-07)
+
+
+### Features
+
+* **security:** extend crypto inventory and opt-in enforcement profiles ([#542](https://github.com/AlbanAndrieu/nabla-compose/issues/542)) ([14f9b5b](https://github.com/AlbanAndrieu/nabla-compose/commit/14f9b5b340eca2b503d58a6e1eee4daaf12ef860))
+
 ## [0.156.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.156.1...0.156.2) (2026-12-07)
 
 
