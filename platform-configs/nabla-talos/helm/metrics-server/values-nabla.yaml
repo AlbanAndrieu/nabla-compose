@@ -1,0 +1,4 @@
+# No Prometheus Operator in the cluster: no ServiceMonitor.
+metrics-server:
+  serviceMonitor:
+    enabled: false
