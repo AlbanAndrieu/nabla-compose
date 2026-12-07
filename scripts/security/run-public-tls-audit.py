@@ -41,6 +41,27 @@ def project_report(raw: Path) -> list[dict[str, str]]:
     return findings
 
 
+LEGACY_PROTOCOL_IDS = {"sslv2", "sslv3", "tls1", "tls1_1"}
+
+
+def legacy_protocol_policy(findings: list[dict[str, str]]) -> str:
+    """Conservative triage of testssl protocol checks; never claim certification.
+
+    testssl's severity is not a negotiated cipher or a PQC attestation.
+    Missing/ambiguous checks cannot establish that legacy protocols are absent.
+    """
+    observed: dict[str, set[str]] = {}
+    for row in findings:
+        code = row["id"].lower()
+        if code in LEGACY_PROTOCOL_IDS:
+            observed.setdefault(code, set()).add(row["severity"])
+    if any(levels & {"LOW", "MEDIUM", "HIGH", "CRITICAL"} for levels in observed.values()):
+        return "REVIEW_LEGACY_PROTOCOL"
+    if set(observed) == LEGACY_PROTOCOL_IDS and all(levels == {"OK"} for levels in observed.values()):
+        return "NO_LEGACY_PROTOCOL_INDICATED"
+    return "UNKNOWN"
+
+
 def audit(scanner: Path) -> dict:
     results = []
     with tempfile.TemporaryDirectory(prefix="ctem-tls-") as folder:
@@ -59,8 +80,12 @@ def audit(scanner: Path) -> dict:
                     if not any(row["severity"] == "FATAL" for row in result["findings"]):
                         result["status"] = "OBSERVED_NOT_CERTIFIED"
             except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
-                result["error"] = f"{type(exc).__name__}: {exc}" if str(exc) else type(exc).__name__
-            results.append(result)
+                result["error"] = type(exc).__name__
+            result["legacy_protocol_policy"] = (
+            legacy_protocol_policy(result["findings"])
+            if result["status"] == "OBSERVED_NOT_CERTIFIED" else "UNKNOWN"
+        )
+        results.append(result)
     incomplete = any(row["status"] == "INCOMPLETE" for row in results)
     return {"vantage": "external-runner-required",
             "result": "INCOMPLETE" if incomplete else "OBSERVED_NOT_CERTIFIED",
