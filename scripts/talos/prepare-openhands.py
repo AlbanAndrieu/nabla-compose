@@ -22,7 +22,17 @@ DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
 NODE_SELECTOR = {"node-role.nabla/factory-control": "true"}
 SCHEDULER_FIELDS = {"serviceAccountName", "automountServiceAccountToken", "securityContext", "containers", "nodeSelector", "volumes"}
 CONTAINER_FIELDS = {"name", "image", "imagePullPolicy", "securityContext", "ports", "env", "startupProbe", "livenessProbe", "readinessProbe", "resources", "volumeMounts"}
-EXPECTED_ENV = {"PORT": "8000", "AGENT_SERVER_PORT": "18000", "AUTOMATION_PORT": "18001"}
+EXPECTED_ENV = {
+    "PORT": "8000", "AGENT_SERVER_PORT": "18000", "AUTOMATION_PORT": "18001",
+    # Opt-out télémétrie complet (navigateur, agent-server, carte de coûts LiteLLM).
+    "DO_NOT_TRACK": "1", "VITE_DO_NOT_TRACK": "1", "AGENT_CANVAS_DISABLE_TELEMETRY": "1",
+    "OH_TELEMETRY_EXPORTER": "none", "LITELLM_LOCAL_MODEL_COST_MAP": "True",
+}
+# Seuls secrets admis : les deux clés générées à l'installation, jamais une valeur.
+EXPECTED_SECRET_ENV = {
+    "OH_SECRET_KEY": {"secretKeyRef": {"name": "openhands-keys", "key": "ohSecretKey"}},
+    "OH_SESSION_API_KEYS_0": {"secretKeyRef": {"name": "openhands-keys", "key": "sessionApiKey"}},
+}
 EXPECTED_VOLUME = {"name": "openhands-state", "persistentVolumeClaim": {"claimName": "openhands-state"}}
 EXPECTED_MOUNTS = [
     {"name": "openhands-state", "mountPath": "/home/openhands/.openhands", "subPath": "openhands"},
@@ -60,7 +70,8 @@ def load_lock() -> dict:
     require(DIGEST.fullmatch(lock.get("image_digest") or "") is not None, "digest OCI manquant/invalide")
     require(set(lock["image_platforms"]) == set(lock["image_config_digests"]) == {"linux/amd64", "linux/arm64"}, "plateformes OCI inattendues")
     require(all(DIGEST.fullmatch(v) for group in ("image_platforms", "image_config_digests") for v in lock[group].values()), "digest de plateforme invalide")
-    require(lock["activation"] == "NOT_RUN", "ce candidat doit rester inactif")
+    # DEPLOYED après l'installation autorisée du 06/12 ; toute autre valeur est refusée.
+    require(lock["activation"] in ("NOT_RUN", "DEPLOYED"), "activation inattendue")
     return lock
 
 
@@ -118,8 +129,12 @@ def validate_container(cont: dict, lock: dict) -> None:
     require(cont["imagePullPolicy"] == "IfNotPresent", "politique image inattendue")
     require(cont["securityContext"] == EXPECTED_CONTAINER_SECURITY, "sécurité conteneur non conforme")
     require(cont["ports"] == [{"name": "http", "containerPort": 8000, "protocol": "TCP"}], "port conteneur inattendu")
+    plain = [e for e in cont["env"] if set(e) == {"name", "value"}]
+    secret = [e for e in cont["env"] if set(e) == {"name", "valueFrom"}]
     require(
-        len(cont["env"]) == 3 and all(set(e) == {"name", "value"} for e in cont["env"]) and {e["name"]: e["value"] for e in cont["env"]} == EXPECTED_ENV,
+        len(plain) + len(secret) == len(cont["env"]) == len(EXPECTED_ENV) + len(EXPECTED_SECRET_ENV)
+        and {e["name"]: e["value"] for e in plain} == EXPECTED_ENV
+        and {e["name"]: e["valueFrom"] for e in secret} == EXPECTED_SECRET_ENV,
         "variables ou secrets inattendus",
     )
     require(cont["volumeMounts"] == EXPECTED_MOUNTS, "montages inattendus")
@@ -164,6 +179,42 @@ def validate_render(raw: str, lock: dict) -> None:
     validate_service(by_key[("Service", NAMESPACE)], False)
     validate_service(by_key[("Service", "openhands-headless")], True)
     validate_statefulset(by_key[("StatefulSet", NAMESPACE)], lock)
+
+
+AGENT_IMAGE = re.compile(r"ghcr\.io/openhands/agent-server:[0-9.]+-python@sha256:[0-9a-f]{64}")
+AGENT_ENV_VALUES = {
+    "OPENHANDS_AGENT_SERVER_CONFIG_PATH": "/run/secrets/agent-server/config.json",
+    "OH_CONVERSATION_RUNTIME": "local", "DO_NOT_TRACK": "1", "OH_TELEMETRY_EXPORTER": "none", "LITELLM_LOCAL_MODEL_COST_MAP": "True",
+}
+# Plus strict que le canvas : rootfs en lecture seule (écritures en emptyDir).
+AGENT_CONTAINER_SECURITY = {**EXPECTED_CONTAINER_SECURITY, "readOnlyRootFilesystem": True}
+
+
+def validate_agent_servers(raw: str) -> list[str]:
+    """Workers agent-server : épinglés à un nœud, sans jeton, hôte ni secret autre que leur clé."""
+    docs = [d for d in yaml.safe_load_all(raw) if d is not None]
+    workers = []
+    for doc in docs:
+        require(doc["metadata"].get("namespace") == NAMESPACE, "objet hors namespace")
+        if doc["kind"] == "Service":
+            require(doc["spec"]["type"] == "ClusterIP" and set(doc["spec"]) == {"type", "selector", "ports"}, "Service worker non privé")
+            continue
+        require(doc["kind"] == "Deployment" and doc["spec"]["replicas"] == 1, "objet worker inattendu")
+        pod = doc["spec"]["template"]["spec"]
+        require(set(pod) == {"automountServiceAccountToken", "enableServiceLinks", "nodeSelector", "securityContext", "containers", "volumes"}, "champs pod worker additionnels")
+        require(pod["automountServiceAccountToken"] is False and pod["securityContext"] == EXPECTED_POD_SECURITY, "sécurité pod worker non conforme")
+        worker = pod["nodeSelector"].get("kubernetes.io/hostname", "")
+        require(list(pod["nodeSelector"]) == ["kubernetes.io/hostname"] and worker, "worker non épinglé à un nœud")
+        session = {"name": "session", "secret": {"secretName": "openhands-agent-servers", "defaultMode": 0o440, "items": [{"key": f"{worker}.json", "path": "config.json"}]}}
+        others = [v for v in pod["volumes"] if v != session]
+        require(len(others) == len(pod["volumes"]) - 1 and all(set(v) == {"name", "emptyDir"} for v in others), "volume hôte, PVC ou secret inattendu sur un worker")
+        [cont] = pod["containers"]
+        require(AGENT_IMAGE.fullmatch(cont["image"]) is not None, "image agent-server non épinglée au digest")
+        require(cont["securityContext"] == AGENT_CONTAINER_SECURITY, "sécurité conteneur worker non conforme")
+        require(all(set(e) == {"name", "value"} for e in cont["env"]) and {e["name"]: e["value"] for e in cont["env"]} == AGENT_ENV_VALUES, "variables ou secret worker inattendus")
+        workers.append(worker)
+    require(workers and len(workers) == len(set(workers)), "un seul agent-server par worker")
+    return workers
 
 
 def pvc_manifest(storage_class: str) -> str:
@@ -237,6 +288,7 @@ def prepare(checkout: Path, helm: str, output: Path | None, storage_class: str |
         command(helm, "lint", str(chart), "-f", values, cwd=Path(tmp))
         rendered = command(helm, "template", NAMESPACE, str(chart), "--namespace", NAMESPACE, "-f", values, cwd=Path(tmp))
     validate_render(rendered, lock)
+    workers = validate_agent_servers((CANDIDATE / "agent-servers.yaml").read_text())
     receipt = {
         "chart_commit": lock["commit"],
         "image": image_ref(lock),
@@ -246,6 +298,7 @@ def prepare(checkout: Path, helm: str, output: Path | None, storage_class: str |
         "storage": "NOT_RUN",
         "network": "NOT_RUN",
         "worker_isolation": "NOT_RUN",
+        "agent_servers": workers,
     }
     if output is not None:
         # Un nouveau dossier explicite, sans écrasement ni application automatique.
@@ -255,6 +308,7 @@ def prepare(checkout: Path, helm: str, output: Path | None, storage_class: str |
         if local is not None:
             (output / "local-storage.yaml").write_text(local)
         (output / "rendered.yaml").write_text(rendered)
+        (output / "agent-servers.yaml").write_text((CANDIDATE / "agent-servers.yaml").read_text())
         (output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
     return receipt
 

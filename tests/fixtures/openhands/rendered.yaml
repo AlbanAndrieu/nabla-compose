@@ -12,6 +12,7 @@ metadata:
     app.kubernetes.io/version: "1.49.0"
     app.kubernetes.io/managed-by: Helm
 automountServiceAccountToken: false
+
 ---
 # Source: agent-canvas/templates/service.yaml
 apiVersion: v1
@@ -35,6 +36,7 @@ spec:
   selector:
     app.kubernetes.io/name: agent-canvas
     app.kubernetes.io/instance: openhands
+
 ---
 # Source: agent-canvas/templates/service.yaml
 # Headless service required by the StatefulSet for stable network IDs.
@@ -61,6 +63,7 @@ spec:
   selector:
     app.kubernetes.io/name: agent-canvas
     app.kubernetes.io/instance: openhands
+
 ---
 # Source: agent-canvas/templates/statefulset.yaml
 apiVersion: apps/v1
@@ -121,6 +124,26 @@ spec:
               value: "18000"
             - name: AUTOMATION_PORT
               value: "18001"
+            - name: OH_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: openhands-keys
+                  key: ohSecretKey
+            - name: OH_SESSION_API_KEYS_0
+              valueFrom:
+                secretKeyRef:
+                  name: openhands-keys
+                  key: sessionApiKey
+            - name: DO_NOT_TRACK
+              value: "1"
+            - name: VITE_DO_NOT_TRACK
+              value: "1"
+            - name: AGENT_CANVAS_DISABLE_TELEMETRY
+              value: "1"
+            - name: OH_TELEMETRY_EXPORTER
+              value: none
+            - name: LITELLM_LOCAL_MODEL_COST_MAP
+              value: "True"
           startupProbe:
             httpGet:
               path: /alive

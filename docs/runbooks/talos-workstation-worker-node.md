@@ -1,6 +1,6 @@
 # Runbook — add the workstation as a Talos worker node (planned)
 
-Status: **planned** (2026-11-29). Goal: give the single-node `nabla-talos`
+Status: **CODED** (2026-12-07), VM not created. Goal: give the single-node `nabla-talos`
 cluster more schedulable RAM/CPU for **test** workloads, isolated from the GPU
 inference stack, by joining the GPU workstation (`172.17.0.57`) as an extra
 Talos **worker**.
@@ -53,30 +53,51 @@ Service, or add a second, dedicated GPU first.
 - `config/talos/nodes/taloswkws.yaml`: `172.17.0.53/24` static, hostname,
   label + taint `node-role.nabla/test=true:NoSchedule`. Contract in
   `tests/test_talos_node_network_contract.py`.
-- **Prerequisite, not done**: the workstation has no LAN bridge (`eno1` holds
-  `172.17.0.57` directly). Creating `br0` on `eno1` is a host network change
-  owned by `ansible-workstation`. The libvirt NAT networks are deliberately
-  not used.
-- Plan from the workstation (`WORKSTATION_TALOS_ENABLED=true`,
-  `WORKSTATION_TALOS_ISO_PATH=<iso>`); locally checked with `tofu validate` and a
-  backend-less plan (2 to add) on 30/11.
+- The workstation has no LAN bridge (`eno1` holds `172.17.0.57` directly);
+  `br0` is a host network change owned by `ansible-workstation`. Since 07/12 the
+  module also takes a macvtap attachment, which needs no host change (see the
+  join procedure). The libvirt NAT networks are deliberately not used.
+- 07/12: nocloud base image + copy-on-write system disk + uploaded `cidata`
+  volume replace the installer ISO; `tofu validate` passes without a backend.
 
-## Join procedure (outline)
+## Join procedure (nocloud + macvtap, CODED 07/12/2026, not applied)
 
-1. **Image**: build the Talos worker image from `config/talos/image-factory.yaml`
-   (same schematic as the TrueNAS VMs); pin `config/talos/VERSION` (v1.14.4) and
-   `config/talos/KUBERNETES_VERSION`.
-2. **VM**: `terragrunt plan` then `apply` in `infrastructure/workstation/`
-   (NOT `terraform/truenas/` — different host/provider), once `br0` exists.
-3. **Machine config**: patch the existing `.talos/generated/worker.yaml` (same
-   cluster CA/token as cp01) with `config/talos/nodes/taloswkws.yaml`, e.g.
-   `talosctl machineconfig patch worker.yaml --patch @config/talos/nodes/taloswkws.yaml -o <private path>`,
-   so it never DHCPs an outside lease. Keep the result out of Git.
-4. **Apply**: the VM boots in maintenance mode on a DHCP address; find it in the
-   console, then `talosctl apply-config --insecure -n <maintenance-ip> --file <patched worker.yaml>`.
-   It reboots on `172.17.0.53`; `kubectl get nodes` shows `taloswkws` `Ready`.
-5. **Guard**: confirm it only has a LAN address (no WAN), label/taint it for
-   tests, and verify the workstation host keeps enough RAM for the GPU stack.
+The installer-ISO path needed a LAN bridge and a maintenance-mode boot on DHCP
+(the 14/11 lease risk), then an `apply-config --insecure` from the workstation.
+It is replaced by the nocloud image: the node reads its machine config from a
+local `cidata` volume at first boot and comes up on `172.17.0.53` directly.
+
+- **Network**: `WORKSTATION_LAN_MACVTAP=eno1` attaches the VM by macvtap (bridge
+  mode), with no host network change. Known limit: the workstation itself cannot
+  reach the VM (macvtap isolates host and guest). talosctl goes through cp01
+  (`talosctl -e 172.17.0.50 -n 172.17.0.53`). Pods on this node cannot reach
+  services on the workstation host (host Ollama). A `br0` owned by
+  ansible-workstation remains the target and lifts both limits
+  (`WORKSTATION_LAN_BRIDGE=br0`, macvtap unset).
+- **Version**: the cluster runs Talos v1.13.9 (`worker.yaml` installer and kubelet
+  v1.36.3), not `config/talos/VERSION` (v1.14.4, the upgrade target). Use the
+  nocloud image of the cluster version and the existing schematic `ce4c9805…`
+  (qemu-guest-agent only, same as the TrueNAS ISO).
+
+1. Image: `https://factory.talos.dev/image/<schematic>/v1.13.9/nocloud-amd64.raw.xz`,
+   checksum noted, decompressed to a workstation path (`WORKSTATION_TALOS_IMAGE_PATH`).
+2. Seed: `scripts/talos/build-workstation-worker-seed.sh` patches
+   `.talos/generated/worker.yaml` with `config/talos/nodes/taloswkws.yaml` into a
+   private `cidata` ISO (0600, `~/.config/nabla/talos/seed/`), label checked by
+   the contract test. Its path goes in `WORKSTATION_TALOS_SEED_ISO_PATH`.
+3. VM: from `infrastructure/workstation/`, with the Garage state credentials
+   (`bw-session run`), `WORKSTATION_TALOS_ENABLED=true` `terragrunt plan`, then
+   `apply`. The seed is uploaded to the libvirt pool; its content never enters
+   the OpenTofu state (no `libvirt_cloudinit_disk`).
+4. Join: `kubectl get nodes` shows `taloswkws` Ready, with label and taint
+   `node-role.nabla/test`. Then delete the seed volume and file (Talos keeps the
+   config in STATE).
+5. OpenHands worker: add an `agent-server-taloswkws` Deployment to
+   `kubernetes/openhands/agent-servers.yaml` (toleration of the test taint,
+   `kubernetes.io/hostname: taloswkws`), then `install-openhands.sh apply`.
+
+**Blocked 07/12**: OpenTofu state on Garage needs the Vaultwarden session
+(locked overnight). No other prerequisite remains on the cluster side.
 
 ## Catalogue
 
