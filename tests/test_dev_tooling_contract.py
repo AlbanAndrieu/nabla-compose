@@ -165,7 +165,10 @@ class DeveloperToolingContractTests(unittest.TestCase):
     def test_ansible_group_caps_core_for_dependabot_resolution(self) -> None:
         pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
         ansible_group = pyproject["dependency-groups"]["ansible"]
-        self.assertIn("ansible-core>=2.16.8,<2.18.3", ansible_group)
+        # #541: advisory floor 2.18.18 and minor cap; ansible-playbook-grapher capped
+        # core below 2.18.3 and blocked the Dependabot security update, so it stays out.
+        self.assertIn("ansible-core>=2.18.18,<2.19", ansible_group)
+        self.assertFalse(any(dep.startswith("ansible-playbook-grapher") for dep in ansible_group))
 
     def test_ruff_config_is_standalone(self) -> None:
         config = tomllib.loads((ROOT / ".ruff.toml").read_text(encoding="utf-8"))
