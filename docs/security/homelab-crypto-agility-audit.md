@@ -392,3 +392,75 @@ Recette opérateur : liste autorisée de cibles, captures positives TLS1.3/SSH
 moderne et négatives legacy sur canari, scan externe manuel TLS et scan LAN
 ssh-audit --skip-rate-test. Vérifier que les sauvegardes et accès SFTP/FIDO2
 fonctionnent ; rollback avant d'étendre. Aucun outil n'est installé par ce lot.
+
+## 10. CRYPTO-02 — consolidation des preuves et pilote réseau
+
+Le rapport CTEM privé assemble désormais CI (run et SHA), reçus crypto locaux
+par segment (LAN/WAN SSH, inventaire de clés publiques, PQC, CBOM), et
+le rapport TLS externe de la dernière vraie tentative du job manuel
+`tls-deep` sur master. Les profils sans TLS sont ignorés dans les dix
+derniers runs ; un job TLS échoué, incomplet, périmé ou non identifiable
+n'autorise pas de récupération d'un ancien résultat vert. L'artefact ZIP
+est lu en mémoire avec l'API GitHub App existante (Actions:read, aucune
+extension de privilèges), et seul le comptage des indications de protocoles
+legacy est conservé. Pas de nouvelle exécution testssl, de scan WAN SSH,
+ni d'import DefectDojo. Le rapport externe n'atteste pas l'origine derrière
+Cloudflare/Vercel ni le rattachement au catalogue des services. Le même
+rafraîchissement écrit les synthèses JSON/HTML privées en 0600.
+
+Sur workstation connectée (scope explicitement autorisé, pas de DNS/CIDR,
+pas de rate-test, une adresse RFC1918 et un port seulement, binaire installé
+et contrôlé par l'opérateur) :
+
+```bash
+umask 077
+mkdir -p "$HOME/.local/state/nabla/crypto"
+chmod 700 "$HOME/.local/state/nabla/crypto"
+AGENT_EXECUTION_MODE=workstation CTEM_LAN_SSH_APPROVED=YES \
+  python3 scripts/security/run-lan-ssh-audit.py --run \
+  --scanner "$(command -v ssh-audit)" --target "$APPROVED_LAN_IP" \
+  --port "$APPROVED_SSH_PORT" --entity-ref "$APPROVED_ENTITY_REF" \
+  --evidence-dir "$HOME/.local/state/nabla/crypto"
+```
+
+Le code de sortie non nul reste INCOMPLETE (et peut signaler une offre
+faible) ; les indications legacy des reçus incomplets sont comptées
+séparément, jamais comme couverture. La collecte est à effectuer par
+l'opérateur, puis transférer uniquement les reçus privés après revue
+des ACL et de la révision du catalogue sur TrueNAS. L'association
+IP/entityRef est une déclaration opérateur et non une preuve runtime.
+L'inventaire public workstation peut être staged via
+`--stage ssh-key-inventory --segment workstation` avec le schéma
+`nabla.ssh-public-inventory.v1` (sans `--include-fingerprints`).
+Préserver la date originale, aucun message ne contient de clé.
+Un reçu antérieur ne remplace pas une observation plus récente.
+
+### Détection et blocage
+
+| Contrôle | Fonction | Limite / preuve requise |
+| --- | --- | --- |
+| OpenSSH / Traefik / Cloudflare | PROTECT, refus des négociations legacy | Tests positifs/négatifs sur canari, vérifier les deux liaisons TLS |
+| Suricata 8.0.6 (TrueNAS) | DETECT, versions TLS 1.0/1.1 négociées | `br0` en IDS, pas inline ; pas de couverture Freebox/LAN complète |
+| Alloy/Loki | DETECT, corrélation EVE avec SID et timestamps | Absence d'alerte != absence de trafic faible |
+| Wazuh / CrowdSec | RESPOND, corrélation et ticket | Ne jamais bloquer IP seule sur algorithme ancien ; CDN/NAT et faux positifs |
+| Zeek (candidat) | DETECT, SSH KEX/host key/cipher et TLS | Positionnement miroir nécessaire ; aucun déploiement décidé |
+| NGFW/IPS inline (candidat) | PROTECT, refus réseau selon protocole | Nécessite point de passage routé, tests perte/fail-open/rollback ; pas de MITM par défaut |
+
+Candidat `config/security/ctem/suricata-crypto-alerts.rules` : deux règles
+**alert** seulement, non chargées, sur version négociée (`tls.version`,
+pas le record TLS). Vérifier collisions SID, syntaxe avec la version
+installée (`suricata -T` en configuration de test), PCAP synthétique
+TLS 1.0/1.1 vs 1.2/1.3, visibilité bidirectionnelle et egress/ingress.
+Mesurer SIDs 9901301/9901302 dans Loki et produire des alertes privées ;
+ne pas faire de remédiation CrowdSec/Wazuh automatique pour ces SIDs.
+Ne pas mettre de règles DROP sur le NAS ni activer NFQUEUE sur Freebox.
+Un futur segment IPS Talos/VM dédié nécessite une décision d'architecture,
+canari et rollback. Le cas TLS 1.3 et SSH ne permet pas de déduire une
+taille de clé utilisateur ou une signature d'authentification du réseau.
+
+Sources : [Suricata TLS](https://docs.suricata.io/en/suricata-8.0.6/rules/tls-keywords.html),
+[Suricata inline](https://docs.suricata.io/en/suricata-8.0.6/ips/setting-up-ipsinline-for-linux.html),
+[Zeek SSH](https://docs.zeek.org/en/v8.1.0/logs/ssh.html),
+[Wazuh Active Response](https://documentation.wazuh.com/current/user-manual/capabilities/active-response/index.html).
+Contrats offline TESTED ; analyse réelle, chargement règles, ingestion EVE,
+preuves refus et réception FastAPI Owner restent NOT_RUN.

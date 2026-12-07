@@ -26,6 +26,13 @@ def evidence(execution="CI_SUCCESS", run_id=123, artifact="AVAILABLE", imported=
 
 
 class DashboardTests(unittest.TestCase):
+    def test_stale_ci_remains_historical_not_current(self):
+        gh, private = evidence()
+        gh["controls"][0]["freshness"] = "STALE"
+        row = module.build(gh, private, NOW)["controls"][0]
+        self.assertEqual(row["freshness"], "STALE")
+        self.assertNotEqual(row["coverage"], "STAGED_NOT_VALIDATED")
+
     def test_api_ack_never_means_live_or_scan_pass(self):
         gh, private = evidence()
         report = module.build(gh, private, NOW)

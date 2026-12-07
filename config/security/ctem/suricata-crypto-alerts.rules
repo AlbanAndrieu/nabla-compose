@@ -1,0 +1,4 @@
+# Candidate only: not installed or loaded. Negotiate, not TLS record version.
+# Reserve these local SIDs after collision check against installed rules.
+alert tls any any -> any any (msg:"NABLA CRYPTO-01 negotiated TLS 1.0"; flow:established; tls.version:1.0; sid:9901301; rev:1;)
+alert tls any any -> any any (msg:"NABLA CRYPTO-01 negotiated TLS 1.1"; flow:established; tls.version:1.1; sid:9901302; rev:1;)
