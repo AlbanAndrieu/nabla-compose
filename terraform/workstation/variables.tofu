@@ -17,19 +17,36 @@ variable "storage_pool" {
 }
 
 variable "lan_bridge" {
-  description = "Host Linux bridge enslaving the LAN NIC (eno1). Must exist before apply: the workstation has none yet, and it is owned by ansible-workstation, not this repository."
+  description = "Host Linux bridge enslaving the LAN NIC (eno1), owned by ansible-workstation. Ignored when lan_macvtap is set."
   type        = string
   default     = "br0"
 }
 
-variable "talos_iso_path" {
-  description = "Workstation-local Talos ISO built from config/talos/image-factory.yaml at config/talos/VERSION."
+variable "lan_macvtap" {
+  description = "Host NIC for a macvtap (bridge mode) attachment instead of a Linux bridge: no host network change, but the workstation itself cannot reach the VM (talosctl goes through taloscp01, -e 172.17.0.50)."
+  type        = string
+  default     = ""
+}
+
+variable "talos_image_path" {
+  description = "Workstation-local, decompressed Talos nocloud raw image from config/talos/image-factory.yaml at the cluster version. Uploaded to the pool as the base of the system disk."
   type        = string
   default     = ""
 
   validation {
-    condition     = var.talos_iso_path == "" || startswith(var.talos_iso_path, "/")
-    error_message = "talos_iso_path must be empty or an absolute workstation-local path."
+    condition     = var.talos_image_path == "" || startswith(var.talos_image_path, "/")
+    error_message = "talos_image_path must be empty or an absolute workstation-local path."
+  }
+}
+
+variable "talos_seed_iso_path" {
+  description = "nocloud cidata ISO built by scripts/talos/build-workstation-worker-seed.sh (user-data = patched worker.yaml). Uploaded to the pool: its content never reaches the OpenTofu state. Static address from the first boot, no maintenance mode, no DHCP lease."
+  type        = string
+  default     = ""
+
+  validation {
+    condition     = var.talos_seed_iso_path == "" || startswith(var.talos_seed_iso_path, "/")
+    error_message = "talos_seed_iso_path must be empty or an absolute workstation-local path."
   }
 }
 

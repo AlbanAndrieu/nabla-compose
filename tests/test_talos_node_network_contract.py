@@ -48,3 +48,16 @@ def test_workstation_worker_patch_is_static_and_tainted_for_tests():
     assert hostname["hostname"] == "taloswkws"
     # The libvirt module must pin the same MAC, or the static address never binds.
     assert '"02:00:00:00:20:03"' in (ROOT / "terraform/workstation/variables.tofu").read_text(encoding="utf-8")
+
+
+def test_workstation_worker_boots_nocloud_without_config_in_state():
+    module = (ROOT / "terraform/workstation/talos-worker.tofu").read_text(encoding="utf-8")
+    # The machine config carries the cluster CA and join token: uploaded as a
+    # pool volume, never a cloudinit resource whose user_data lands in the state.
+    assert "libvirt_cloudinit_disk" not in module and "user_data" not in module
+    assert "source = var.talos_seed_iso_path" in module
+    assert "talos_iso_path" not in module  # no installer ISO, no maintenance mode
+    assert "macvtap = var.lan_macvtap" in module
+    seed = (ROOT / "scripts/talos/build-workstation-worker-seed.sh").read_text(encoding="utf-8")
+    assert "umask 077" in seed and "-V cidata" in seed
+    assert 'config/talos/nodes/${NODE}.yaml' in seed and 'NODE="taloswkws"' in seed

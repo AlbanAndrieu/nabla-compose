@@ -4,18 +4,42 @@ locals {
 
 check "enabled_configuration" {
   assert {
-    condition     = !var.enabled || (var.talos_iso_path != "" && length(trimspace(var.lan_bridge)) > 0)
-    error_message = "When enabled=true, set talos_iso_path and an existing LAN bridge before planning."
+    condition = !var.enabled || (var.talos_image_path != "" && var.talos_seed_iso_path != "" &&
+    length(trimspace(var.lan_macvtap != "" ? var.lan_macvtap : var.lan_bridge)) > 0)
+    error_message = "When enabled=true, set talos_image_path, talos_seed_iso_path and lan_macvtap (or an existing LAN bridge)."
   }
+}
+
+# nocloud image (no installer, no maintenance mode): the base is read-only, the
+# system disk is a copy-on-write overlay that Talos grows to disk_size_gib.
+resource "libvirt_volume" "talos_base" {
+  for_each = local.worker
+
+  name   = "${each.key}-nocloud-base.raw"
+  pool   = var.storage_pool
+  source = var.talos_image_path
+  format = "raw"
 }
 
 resource "libvirt_volume" "talos_disk" {
   for_each = local.worker
 
-  name   = "${each.key}-disk0.qcow2"
+  name           = "${each.key}-disk0.qcow2"
+  pool           = var.storage_pool
+  format         = "qcow2"
+  base_volume_id = libvirt_volume.talos_base[each.key].id
+  size           = each.value.disk_size_gib * 1024 * 1024 * 1024
+}
+
+# cidata volume (label cidata, user-data = machine config): uploaded content is
+# not stored in the state. Delete it once Talos has saved the config to STATE.
+resource "libvirt_volume" "talos_seed" {
+  for_each = local.worker
+
+  name   = "${each.key}-cidata.iso"
   pool   = var.storage_pool
-  format = "qcow2"
-  size   = each.value.disk_size_gib * 1024 * 1024 * 1024
+  source = var.talos_seed_iso_path
+  format = "raw"
 }
 
 resource "libvirt_domain" "talos_worker" {
@@ -38,20 +62,20 @@ resource "libvirt_domain" "talos_worker" {
     volume_id = libvirt_volume.talos_disk[each.key].id
   }
 
-  # Install media; harmless once Talos is on /dev/vda (disk boots first).
   disk {
-    file = var.talos_iso_path
+    volume_id = libvirt_volume.talos_seed[each.key].id
   }
 
   boot_device {
-    dev = ["hd", "cdrom"]
+    dev = ["hd"]
   }
 
-  # Bridged on the LAN with a static Talos address (config/talos/nodes); never
-  # a NAT libvirt network, so the node cannot pick up a foreign lease.
+  # On the LAN with the static Talos address of config/talos/nodes/taloswkws.yaml;
+  # never a NAT libvirt network, so the node cannot pick up a foreign lease.
   network_interface {
-    bridge = var.lan_bridge
-    mac    = each.value.mac
+    bridge  = var.lan_macvtap == "" ? var.lan_bridge : null
+    macvtap = var.lan_macvtap != "" ? var.lan_macvtap : null
+    mac     = each.value.mac
   }
 
   # No GPU hostdev: the RTX 2060 is the host's only display GPU and serves
