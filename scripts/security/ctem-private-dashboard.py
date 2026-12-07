@@ -13,6 +13,8 @@ import json
 import os
 from pathlib import Path
 import stat
+import re
+import runpy
 import tempfile
 
 # Exactly the workflows that have an approved private DefectDojo artifact collector.
@@ -57,7 +59,96 @@ def load_private_json(path: Path) -> dict:
     return value
 
 
-def build(github: dict, private: dict, now: datetime) -> dict:
+CRYPTO = runpy.run_path(str(Path(__file__).with_name("crypto-scan-evidence.py")))
+COVERAGE = {"INVALID_EVIDENCE", "CATALOG_DRIFT", "ENTITY_UNBOUND", "INCOMPLETE",
+            "STALE_OR_MISSING_REPORT", "STAGED_NOT_VALIDATED", "NOT_RUN",
+            "OBSERVED_NOT_CERTIFIED", "UNVERIFIED"}
+
+
+def crypto_section(internal: dict | None, external: dict | None, now: datetime) -> dict:
+    """Whitelist aggregate fields, never echo report targets or keys."""
+    expected = {(scanner, segment) for scanner, segments in CRYPTO["SEGMENTS"].items()
+                for segment in segments}
+    rows = [{"id": name, "segment": segment, "coverage": "NOT_RUN"}
+            for name, segment in sorted(expected)]
+    groups = None
+    adverse = None
+    if internal is not None:
+        try:
+            if (internal.get("schema") != "nabla.crypto-status.v1"
+                    or not timestamp(internal.get("generated_at"), now)
+                    or internal.get("scan_validated") is not False
+                    or internal.get("runtime_binding_verified") is not False
+                    or not isinstance(internal.get("segments"), list)
+                    or len(internal["segments"]) != len(expected)):
+                raise ValueError("invalid or stale internal report")
+            by_key = {}
+            for row in internal["segments"]:
+                key = (row["id"], row["segment"])
+                if key not in expected or key in by_key or row["coverage"] not in COVERAGE:
+                    raise ValueError("invalid segment")
+                by_key[key] = {"id": key[0], "segment": key[1], "coverage": row["coverage"]}
+            policy = internal["policy"]
+            counts = policy["counts"]
+            if (policy["revision"] != CRYPTO["POLICY_REVISION"]
+                    or policy["compliance_verified"] is not False
+                    or type(internal["invalid_receipts"]) is not int
+                    or internal["invalid_receipts"] < 0
+                    or counts is not None and (not isinstance(counts, dict)
+                    or any(k not in CRYPTO["POLICY_CLASSES"] or type(v) is not int
+                           or not 1 <= v <= 102_400_000 for k, v in counts.items()))):
+                raise ValueError("invalid policy summary")
+            review = policy.get("incomplete_review_counts")
+            if review is not None and (not isinstance(review, dict)
+                    or any(k not in {"LEGACY_REVIEW", "MODE_REVIEW", "UNKNOWN_REVIEW"}
+                           or type(v) is not int or not 1 <= v <= 102_400_000
+                           for k, v in review.items())):
+                raise ValueError("invalid incomplete review summary")
+            rows = [by_key[key] for key in sorted(expected)]
+            adverse = review if not internal["invalid_receipts"] else None
+            groups = counts if not internal["invalid_receipts"] else None
+        except (ValueError, KeyError, TypeError, AttributeError):
+            for row in rows:
+                row["coverage"] = "UNVERIFIED"
+    wan = {"id": "testssl", "segment": "wan-edge", "coverage": "NOT_RUN",
+           "policy_counts": None, "run_id": None, "head_sha": None}
+    if external is not None:
+        wan["coverage"] = "UNVERIFIED"
+        try:
+            if (external.get("schema") != "nabla.external-tls-status.v1"
+                    or not timestamp(external.get("generated_at"), now)
+                    or external.get("vantage") != "github-hosted-external"
+                    or external.get("scan_validated") is not False
+                    or external.get("negotiation_verified") is not False
+                    or external.get("compliance_verified") is not False
+                    or external.get("coverage") not in COVERAGE):
+                raise ValueError("invalid external summary")
+            status = external["coverage"]
+            if status == "OBSERVED_NOT_CERTIFIED":
+                counts = external["policy_counts"]
+                if (not timestamp(external.get("observed_at"), now)
+                        or not isinstance(counts, dict)
+                        or set(counts) != {"REVIEW_LEGACY_PROTOCOL",
+                                           "NO_LEGACY_PROTOCOL_INDICATED", "UNKNOWN"}
+                        or any(type(v) is not int or v < 0 for v in counts.values())
+                        or type(external.get("targets_expected")) is not int
+                        or not 0 < sum(counts.values()) == external["targets_expected"] <= 100
+                        or type(external.get("run_id")) is not int or external["run_id"] <= 0
+                        or not isinstance(external.get("head_sha"), str)
+                        or not re.fullmatch(r"[a-f0-9]{40}", external["head_sha"])):
+                    raise ValueError("invalid external counts")
+                wan.update(policy_counts=counts, run_id=external["run_id"],
+                           head_sha=external["head_sha"])
+            wan["coverage"] = status
+        except (ValueError, KeyError, TypeError, AttributeError):
+            pass
+    return {"segments": rows + [wan], "inventory_policy_counts": groups,
+            "incomplete_review_counts": adverse,
+            "compliance_verified": False, "enforcement_verified": False}
+
+
+def build(github: dict, private: dict, now: datetime,
+          crypto: dict | None = None, external_tls: dict | None = None) -> dict:
     """Match source, scanner AND exact run; stale/failed CI never becomes PASS."""
     if now.tzinfo is None:
         raise ValueError("timezone-aware clock required")
@@ -91,7 +182,10 @@ def build(github: dict, private: dict, now: datetime) -> dict:
                 else "PRIVATE" if identity in {"prowler", "trivy-k8s", "defectdojo-import", "dependency-track"}
                 else "CI"), "execution": execution if public_fresh else "UNVERIFIED",
                "artifact": artifact if public_fresh else "UNVERIFIED",
-               "run_id": run_id, "coverage": "UNVERIFIED", "import": "NOT_VERIFIED",
+               "run_id": run_id, "head_sha": (control["head_sha"]
+                   if isinstance(control.get("head_sha"), str)
+                   and re.fullmatch(r"[a-f0-9]{40}", control["head_sha"]) else None),
+               "coverage": "UNVERIFIED", "import": "NOT_VERIFIED",
                "findings": None, "scan_validated": False}
         eligible = (mapping is not None and public_fresh and private_fresh
                     and execution == "CI_SUCCESS" and artifact == "AVAILABLE"
@@ -130,7 +224,7 @@ def build(github: dict, private: dict, now: datetime) -> dict:
             "github_report_fresh": public_fresh, "private_report_fresh": private_fresh,
             "findings": None,
             "totals": dict(sorted(Counter(r["coverage"] for r in rows).items())),
-            "controls": rows}
+            "controls": rows, "crypto": crypto_section(crypto, external_tls, now)}
 
 
 def html_view(report: dict) -> str:
@@ -145,6 +239,14 @@ def html_view(report: dict) -> str:
                   item["artifact"], item["coverage"], item["import"])
         cells.append("<tr>" + "".join("<td>" + escape(str(v)) + "</td>"
                                          for v in values) + "</tr>")
+    crypto_rows = "".join("<tr>" + "".join("<td>" + escape(str(item[k])) + "</td>"
+                                        for k in ("id", "segment", "coverage")) + "</tr>"
+                          for item in report["crypto"]["segments"])
+    policy_rows = "".join(
+        "<li>" + escape(str(label)) + " : " + escape(json.dumps(report["crypto"][key])) + "</li>"
+        for label, key in (("Inventaire (reçus complets)", "inventory_policy_counts"),
+                           ("Revue des reçus incomplets", "incomplete_review_counts")))
+    wan_counts = report["crypto"]["segments"][-1]["policy_counts"]
     return ("<!doctype html><html lang='fr'><meta charset='utf-8'>"
             "<meta name='viewport' content='width=device-width, initial-scale=1'>"
             "<title>CTEM · preuve privée</title><style>" + css + "</style><main>"
@@ -154,7 +256,13 @@ def html_view(report: dict) -> str:
             + " · TrueNAS à jour : " + str(report["private_report_fresh"]).lower()
             + "</p><table><thead><tr><th>Contrôle</th><th>Type</th><th>CI</th>"
             "<th>Artefact</th><th>Couverture</th><th>DefectDojo</th>"
-            "</tr></thead><tbody>" + "".join(cells) + "</tbody></table></main></html>\n")
+            "</tr></thead><tbody>" + "".join(cells) + "</tbody></table><h2>Crypto · inventaire par point d’observation</h2>"
+            "<p>Offres, clés publiques et protocoles observés : aucune attestation de blocage "
+            "ou de conformité. Les compteurs de politique ne sont pas des vulnérabilités.</p>"
+            "<table><thead><tr><th>Scanner</th><th>Segment</th><th>Évidence</th>"
+            "</tr></thead><tbody>" + crypto_rows + "</tbody></table><ul>" + policy_rows
+            + "<li>TLS externe : " + escape(json.dumps(wan_counts))
+            + "</li></ul></main></html>\n")
 
 
 def write_private(path: Path, contents: str) -> None:
@@ -184,6 +292,8 @@ def main() -> int:
     mode.add_argument("--render", action="store_true")
     p.add_argument("--github-json", type=Path)
     p.add_argument("--private-json", type=Path)
+    p.add_argument("--crypto-json", type=Path)
+    p.add_argument("--external-tls-json", type=Path)
     p.add_argument("--output-dir", type=Path)
     opts = p.parse_args()
     if opts.check:
@@ -194,7 +304,9 @@ def main() -> int:
         p.error("--render requires --github-json, --private-json and --output-dir")
     gh = load_private_json(opts.github_json)
     internal = load_private_json(opts.private_json)
-    result = build(gh, internal, datetime.now(timezone.utc))
+    result = build(gh, internal, datetime.now(timezone.utc),
+                   load_private_json(opts.crypto_json) if opts.crypto_json else None,
+                   load_private_json(opts.external_tls_json) if opts.external_tls_json else None)
     target = opts.output_dir
     if target.is_symlink():
         raise ValueError("unsafe output directory")
