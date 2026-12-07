@@ -4,9 +4,9 @@ locals {
 
 check "enabled_configuration" {
   assert {
-    condition = !var.enabled || (var.talos_image_path != "" && var.talos_seed_iso_path != "" &&
+    condition = !var.enabled || (var.talos_image_path != "" &&
     length(trimspace(var.lan_macvtap != "" ? var.lan_macvtap : var.lan_bridge)) > 0)
-    error_message = "When enabled=true, set talos_image_path, talos_seed_iso_path and lan_macvtap (or an existing LAN bridge)."
+    error_message = "When enabled=true, set talos_image_path and lan_macvtap (or an existing LAN bridge); talos_seed_iso_path for the first boot only."
   }
 }
 
@@ -32,9 +32,10 @@ resource "libvirt_volume" "talos_disk" {
 }
 
 # cidata volume (label cidata, user-data = machine config): uploaded content is
-# not stored in the state. Delete it once Talos has saved the config to STATE.
+# not stored in the state. First boot only: once Talos has saved the config to
+# STATE, apply with an empty talos_seed_iso_path (and -replace the domain) to drop it.
 resource "libvirt_volume" "talos_seed" {
-  for_each = local.worker
+  for_each = var.talos_seed_iso_path != "" ? local.worker : {}
 
   name   = "${each.key}-cidata.img" # .img: a virtio disk; an .iso file became an IDE CD-ROM Talos did not read (07/12)
   pool   = var.storage_pool
@@ -66,8 +67,11 @@ resource "libvirt_domain" "talos_worker" {
   }
 
   # Raw virtio disk holding the iso9660 cidata filesystem; Talos nocloud finds it by label.
-  disk {
-    file = libvirt_volume.talos_seed[each.key].id
+  dynamic "disk" {
+    for_each = [for name, seed in libvirt_volume.talos_seed : seed.id if name == each.key]
+    content {
+      file = disk.value
+    }
   }
 
   boot_device {
