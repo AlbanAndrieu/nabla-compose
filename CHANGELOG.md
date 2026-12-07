@@ -1,3 +1,10 @@
+## [0.160.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.160.0...0.160.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **security:** MTA-STS follow-ups missed by the [#546](https://github.com/AlbanAndrieu/nabla-compose/issues/546) squash (token, encrypted state backup, DKIM selectors) ([#550](https://github.com/AlbanAndrieu/nabla-compose/issues/550)) ([378a514](https://github.com/AlbanAndrieu/nabla-compose/commit/378a5145eea6022104985a6b4370407994a2bf77))
+
 # [0.160.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.159.0...0.160.0) (2026-12-07)
 
 
