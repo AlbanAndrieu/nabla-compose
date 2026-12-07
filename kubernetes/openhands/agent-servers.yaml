@@ -97,3 +97,102 @@ spec:
     nabla.io/worker: taloswk02
   ports:
     - { name: http, port: 8000, targetPort: http, protocol: TCP }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: agent-server-taloswkws
+  namespace: openhands
+  labels: &labels
+    app.kubernetes.io/name: agent-server
+    nabla.io/worker: taloswkws
+spec:
+  replicas: 1
+  strategy: { type: Recreate }
+  selector:
+    matchLabels: *labels
+  template:
+    metadata:
+      labels: *labels
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      nodeSelector:
+        kubernetes.io/hostname: taloswkws
+      # Workstation VM (docs/runbooks/talos-workstation-worker-node.md): test workloads only.
+      tolerations:
+        - key: node-role.nabla/test
+          operator: Equal
+          value: "true"
+          effect: NoSchedule
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        fsGroup: 10001
+        seccompProfile: { type: RuntimeDefault }
+      containers:
+        - name: agent-server
+          image: ghcr.io/openhands/agent-server:1.66.0-python@sha256:a68ad4aca451bbc2b8fd39ef5003b47957347475d0356d2db479750378ddad46
+          imagePullPolicy: IfNotPresent
+          ports:
+            - { name: http, containerPort: 8000, protocol: TCP }
+          env:
+            - name: OPENHANDS_AGENT_SERVER_CONFIG_PATH
+              value: /run/secrets/agent-server/config.json
+            - { name: OH_CONVERSATION_RUNTIME, value: local }
+            - { name: DO_NOT_TRACK, value: "1" }
+            - { name: OH_TELEMETRY_EXPORTER, value: none }
+            - { name: LITELLM_LOCAL_MODEL_COST_MAP, value: "True" }
+          securityContext:
+            privileged: false
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+            readOnlyRootFilesystem: true
+          resources:
+            requests: { cpu: 250m, memory: 512Mi }
+            limits: { cpu: 1500m, memory: 1536Mi }
+          startupProbe:
+            httpGet: { path: /alive, port: http }
+            periodSeconds: 5
+            failureThreshold: 60
+          livenessProbe:
+            httpGet: { path: /alive, port: http }
+            periodSeconds: 30
+            failureThreshold: 5
+          readinessProbe:
+            httpGet: { path: /ready, port: http }
+            periodSeconds: 10
+          volumeMounts:
+            - { name: workspace, mountPath: /workspace }
+            - { name: tmp, mountPath: /tmp }
+            - { name: home, mountPath: /home/openhands }
+            - name: session
+              mountPath: /run/secrets/agent-server
+              readOnly: true
+      volumes:
+        - name: session
+          secret:
+            secretName: openhands-agent-servers
+            defaultMode: 288 # 0440, decimal: no YAML 1.1/1.2 octal ambiguity
+            items:
+              - { key: taloswkws.json, path: config.json }
+        - name: home
+          emptyDir: { sizeLimit: 4Gi }
+        - name: workspace
+          emptyDir: { sizeLimit: 8Gi }
+        - name: tmp
+          emptyDir: { sizeLimit: 2Gi }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: agent-server-taloswkws
+  namespace: openhands
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: agent-server
+    nabla.io/worker: taloswkws
+  ports:
+    - { name: http, port: 8000, targetPort: http, protocol: TCP }

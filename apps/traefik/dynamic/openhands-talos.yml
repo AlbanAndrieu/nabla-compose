@@ -1,0 +1,13 @@
+---
+# OpenHands Agent Canvas on Talos (kubernetes/openhands/lan-access.yaml): NodePort
+# 30800 on taloswk01, the node of its local PV, reached over br0 (TrueNAS host and
+# Talos VMs share the bridge). Plain HTTP stays on this host bridge; the router
+# (apps/traefik/compose.yml labels) terminates TLS, allows the LAN only and asks
+# for the dashboard basic auth.
+http:
+  services:
+    openhands-talos:
+      loadBalancer:
+        passHostHeader: true
+        servers:
+          - url: "http://172.17.0.51:30800"

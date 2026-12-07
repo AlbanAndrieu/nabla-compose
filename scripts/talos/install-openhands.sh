@@ -4,7 +4,7 @@
 # generated keys, the validated render (no Helm release), then the agent-server
 # workers. check is read-only; apply is idempotent and never rotates a key
 # (OH_SECRET_KEY encrypts the stored settings).
-# Rollback: kubectl delete -f <plan>/agent-servers.yaml -f <plan>/rendered.yaml
+# Rollback: kubectl delete -f <plan>/lan-access.yaml -f <plan>/agent-servers.yaml -f <plan>/rendered.yaml
 # keeps the namespace, PVC/PV (Retain), data and keys.
 # Usage: OPENHANDS_CHART_ROOT=<clone at the locked commit> scripts/talos/install-openhands.sh check|apply
 set -euo pipefail
@@ -38,7 +38,7 @@ if [[ "${MODE}" == check ]]; then
   kubectl apply --dry-run=server -f "${PLAN}/local-storage.yaml"
   if kubectl get namespace "${NS}" >/dev/null 2>&1; then
     kubectl apply --dry-run=server -f "${PLAN}/namespace-policy.yaml" -f "${PLAN}/pvc.yaml" \
-      -f "${PLAN}/rendered.yaml" -f "${PLAN}/agent-servers.yaml"
+      -f "${PLAN}/rendered.yaml" -f "${PLAN}/agent-servers.yaml" -f "${PLAN}/lan-access.yaml"
   else
     echo "READ_ONLY: namespace ${NS} absent, namespaced objects not dry-run server-side"
   fi
@@ -75,8 +75,9 @@ ensure_secret_keys openhands-keys ohSecretKey sessionApiKey
 ensure_secret_keys openhands-agent-servers "${WORKERS[@]/%/.json}"
 kubectl apply -f "${PLAN}/rendered.yaml"
 kubectl apply -f "${PLAN}/agent-servers.yaml"
+kubectl apply -f "${PLAN}/lan-access.yaml"
 kubectl -n "${NS}" rollout status statefulset/openhands --timeout=20m
 for worker in "${WORKERS[@]}"; do
   kubectl -n "${NS}" rollout status "deployment/agent-server-${worker}" --timeout=20m
 done
-echo "NEXT: kubectl -n ${NS} port-forward --address 127.0.0.1 svc/openhands 8000:8000"
+echo "NEXT: https://openhands.int.albandrieu.com (Traefik TrueNAS -> NodePort 30800 on ${NODE})"
