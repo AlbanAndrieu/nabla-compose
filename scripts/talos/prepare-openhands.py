@@ -182,7 +182,12 @@ def validate_render(raw: str, lock: dict) -> None:
 
 
 AGENT_IMAGE = re.compile(r"ghcr\.io/openhands/agent-server:[0-9.]+-python@sha256:[0-9a-f]{64}")
-AGENT_ENV_VALUES = {"OH_CONVERSATION_RUNTIME": "local", "DO_NOT_TRACK": "1", "OH_TELEMETRY_EXPORTER": "none", "LITELLM_LOCAL_MODEL_COST_MAP": "True"}
+AGENT_ENV_VALUES = {
+    "OPENHANDS_AGENT_SERVER_CONFIG_PATH": "/run/secrets/agent-server/config.json",
+    "OH_CONVERSATION_RUNTIME": "local", "DO_NOT_TRACK": "1", "OH_TELEMETRY_EXPORTER": "none", "LITELLM_LOCAL_MODEL_COST_MAP": "True",
+}
+# Plus strict que le canvas : rootfs en lecture seule (écritures en emptyDir).
+AGENT_CONTAINER_SECURITY = {**EXPECTED_CONTAINER_SECURITY, "readOnlyRootFilesystem": True}
 
 
 def validate_agent_servers(raw: str) -> list[str]:
@@ -200,14 +205,13 @@ def validate_agent_servers(raw: str) -> list[str]:
         require(pod["automountServiceAccountToken"] is False and pod["securityContext"] == EXPECTED_POD_SECURITY, "sécurité pod worker non conforme")
         worker = pod["nodeSelector"].get("kubernetes.io/hostname", "")
         require(list(pod["nodeSelector"]) == ["kubernetes.io/hostname"] and worker, "worker non épinglé à un nœud")
-        require(all(set(v) == {"name", "emptyDir"} for v in pod["volumes"]), "volume hôte ou PVC sur un worker")
+        session = {"name": "session", "secret": {"secretName": "openhands-agent-servers", "defaultMode": 0o440, "items": [{"key": f"{worker}.json", "path": "config.json"}]}}
+        others = [v for v in pod["volumes"] if v != session]
+        require(len(others) == len(pod["volumes"]) - 1 and all(set(v) == {"name", "emptyDir"} for v in others), "volume hôte, PVC ou secret inattendu sur un worker")
         [cont] = pod["containers"]
         require(AGENT_IMAGE.fullmatch(cont["image"]) is not None, "image agent-server non épinglée au digest")
-        require(cont["securityContext"] == EXPECTED_CONTAINER_SECURITY, "sécurité conteneur worker non conforme")
-        plain = {e["name"]: e["value"] for e in cont["env"] if set(e) == {"name", "value"}}
-        secret = [e for e in cont["env"] if set(e) == {"name", "valueFrom"}]
-        require(plain == AGENT_ENV_VALUES and len(plain) + len(secret) == len(cont["env"]), "variables worker inattendues")
-        require(secret == [{"name": "OH_SESSION_API_KEYS_0", "valueFrom": {"secretKeyRef": {"name": "openhands-agent-servers", "key": worker}}}], "secret worker inattendu")
+        require(cont["securityContext"] == AGENT_CONTAINER_SECURITY, "sécurité conteneur worker non conforme")
+        require(all(set(e) == {"name", "value"} for e in cont["env"]) and {e["name"]: e["value"] for e in cont["env"]} == AGENT_ENV_VALUES, "variables ou secret worker inattendus")
         workers.append(worker)
     require(workers and len(workers) == len(set(workers)), "un seul agent-server par worker")
     return workers

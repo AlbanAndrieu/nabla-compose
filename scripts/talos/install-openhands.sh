@@ -46,6 +46,7 @@ if [[ "${MODE}" == check ]]; then
 fi
 
 # Adds each missing key from a private temp file; existing keys are never rewritten.
+# A key named <worker>.json holds an agent-server config file, never an env value.
 ensure_secret_keys() {
   local name="$1" tmp key
   shift
@@ -55,9 +56,13 @@ ensure_secret_keys() {
     kubectl -n "${NS}" create secret generic "${name}" >/dev/null
   fi
   for key in "$@"; do
-    if [[ -z "$(kubectl -n "${NS}" get secret "${name}" -o "jsonpath={.data.${key}}")" ]]; then
-      jq -n --arg k "${key}" --arg v "$(openssl rand -hex 32 | tr -d '\n' | base64 -w0)" \
-        '{data: {($k): $v}}' >"${tmp}/patch.json"
+    if [[ -z "$(kubectl -n "${NS}" get secret "${name}" -o "jsonpath={.data.${key//./\\.}}")" ]]; then
+      if [[ "${key}" == *.json ]]; then
+        jq -cn --arg s "$(openssl rand -hex 32)" '{session_api_keys: [$s]}' >"${tmp}/value"
+      else
+        openssl rand -hex 32 | tr -d '\n' >"${tmp}/value"
+      fi
+      jq -n --arg k "${key}" --arg v "$(base64 -w0 <"${tmp}/value")" '{data: {($k): $v}}' >"${tmp}/patch.json"
       kubectl -n "${NS}" patch secret "${name}" --type merge --patch-file "${tmp}/patch.json" >/dev/null
       printf 'KEY: %s/%s generated (not displayed)\n' "${name}" "${key}"
     fi
@@ -67,7 +72,7 @@ ensure_secret_keys() {
 kubectl apply -f "${PLAN}/namespace-policy.yaml"
 kubectl apply -f "${PLAN}/local-storage.yaml" -f "${PLAN}/pvc.yaml"
 ensure_secret_keys openhands-keys ohSecretKey sessionApiKey
-ensure_secret_keys openhands-agent-servers "${WORKERS[@]}"
+ensure_secret_keys openhands-agent-servers "${WORKERS[@]/%/.json}"
 kubectl apply -f "${PLAN}/rendered.yaml"
 kubectl apply -f "${PLAN}/agent-servers.yaml"
 kubectl -n "${NS}" rollout status statefulset/openhands --timeout=20m

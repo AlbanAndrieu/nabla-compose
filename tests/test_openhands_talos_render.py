@@ -89,7 +89,10 @@ class OpenHandsRender(unittest.TestCase):
                        lambda p: p["volumes"].append({"name": "host", "hostPath": {"path": "/"}}),
                        lambda p: p.update(nodeSelector={}),
                        lambda p: p["containers"][0].update(image="ghcr.io/openhands/agent-server:latest-python"),
-                       lambda p: p["containers"][0]["env"].append({"name": "GITHUB_TOKEN", "value": "x"})):
+                       lambda p: p["containers"][0]["env"].append({"name": "GITHUB_TOKEN", "value": "x"}),
+                       lambda p: p["containers"][0]["env"].append({"name": "OH_SESSION_API_KEYS_0", "valueFrom": {"secretKeyRef": {"name": "openhands-agent-servers", "key": "taloswk02"}}}),
+                       lambda p: p["containers"][0]["securityContext"].update(readOnlyRootFilesystem=False),
+                       lambda p: p["volumes"].append({"name": "keys", "secret": {"secretName": "openhands-keys"}})):
             broken = yaml.safe_load(yaml.safe_dump(docs[0]))
             mutate(broken["spec"]["template"]["spec"])
             with self.subTest(mutate=mutate), self.assertRaises(prepare.Refused):
