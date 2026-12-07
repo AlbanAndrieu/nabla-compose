@@ -34,6 +34,15 @@ class CtemTlsAuditTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     MODULE.project_report(path)
 
+    def test_legacy_protocol_policy_is_not_a_pqc_verdict(self):
+        rows = [{"id": name, "severity": "OK"} for name in MODULE.LEGACY_PROTOCOL_IDS]
+        self.assertEqual(MODULE.legacy_protocol_policy(rows), "NO_LEGACY_PROTOCOL_INDICATED")
+        self.assertEqual(MODULE.legacy_protocol_policy(rows[:-1]), "UNKNOWN")
+        self.assertEqual(MODULE.legacy_protocol_policy(rows + [{"id": "TLS1", "severity": "HIGH"}]),
+                         "REVIEW_LEGACY_PROTOCOL")
+        self.assertEqual(MODULE.legacy_protocol_policy([{"id": "TLS1", "severity": "WARN"}]),
+                         "UNKNOWN")
+
     def test_timeout_is_not_zero_findings(self):
         with patch.object(MODULE.subprocess, "run",
                           side_effect=MODULE.subprocess.TimeoutExpired("testssl", 1)):
