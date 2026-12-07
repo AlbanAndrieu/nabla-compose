@@ -1,3 +1,10 @@
+## [0.157.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.157.0...0.157.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** unblock Dependabot security updates (drop unused vercel and grapher, bump bw/ansible-core/filelock) ([#541](https://github.com/AlbanAndrieu/nabla-compose/issues/541)) ([939b84a](https://github.com/AlbanAndrieu/nabla-compose/commit/939b84a280d686cb6e8de027fed81c66980e1970))
+
 # [0.157.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.156.2...0.157.0) (2026-12-07)
 
 
