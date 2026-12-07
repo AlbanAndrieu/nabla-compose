@@ -1,3 +1,10 @@
+## [0.158.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.158.1...0.158.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **freshrss:** declare the final URLs of three permanently redirected feeds ([#547](https://github.com/AlbanAndrieu/nabla-compose/issues/547)) ([b7f44da](https://github.com/AlbanAndrieu/nabla-compose/commit/b7f44dac63bcd64da7babb26d8e67b3687009e87))
+
 ## [0.158.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.158.0...0.158.1) (2026-12-07)
 
 
