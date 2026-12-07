@@ -58,8 +58,10 @@ resource "libvirt_domain" "talos_worker" {
     mode = "host-passthrough"
   }
 
+  # file (the volume path), not volume_id: virt-aa-helper does not follow the backing
+  # chain of a type='volume' disk, so AppArmor denied QEMU the nocloud base (07/12).
   disk {
-    volume_id = libvirt_volume.talos_disk[each.key].id
+    file = libvirt_volume.talos_disk[each.key].id
   }
 
   disk {
