@@ -63,7 +63,7 @@ class InfrastructureStateContractTests(unittest.TestCase):
 
     def test_state_backup_accepts_plain_and_encrypted_states_only(self) -> None:
         # cloudflaretokens encrypts its state client-side: no "version" key (07/12/2026).
-        import json, re, shutil, subprocess
+        import shutil, subprocess
         if shutil.which("jq") is None:
             self.skipTest("jq not installed")
         backup = (ROOT / "scripts/infra/backup-garage-state.sh").read_text(encoding="utf-8")
