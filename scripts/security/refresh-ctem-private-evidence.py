@@ -21,6 +21,7 @@ COMMANDS = {
     'private': SECURITY / 'reconcile-defectdojo-evidence.py',
     'dashboard': SECURITY / 'ctem-private-dashboard.py',
     'crypto': SECURITY / 'crypto-scan-evidence.py',
+    'tls': SECURITY / 'pull-ctem-tls-artifact.py',
 }
 
 
@@ -66,23 +67,26 @@ def run() -> None:
         with file.open('xb') as handle:
             os.fchmod(handle.fileno(), 0o600)
             handle.write(private)
+        # Both runtime vantages are independent from CI and DefectDojo.
+        for key, name, extra in (
+            ('crypto', 'crypto-status.json', ['--evidence-dir', str(DEST / 'crypto')]),
+            ('tls', 'external-tls-status.json', []),
+        ):
+            data = execute([sys.executable, str(COMMANDS[key]), '--report', *extra],
+                           capture=True)
+            if not isinstance(json.loads(data), dict):
+                raise ValueError('invalid crypto evidence summary')
+            path = scratch / name
+            with path.open('xb') as handle:
+                os.fchmod(handle.fileno(), 0o600)
+                handle.write(data)
         execute([sys.executable, str(COMMANDS['dashboard']), '--render',
                  '--github-json', str(scratch / 'security-controls.json'),
-                 '--private-json', str(file), '--output-dir', str(DEST)])
-    # Separate from GitHub CI evidence; no new scan or import.
-    crypto = execute([sys.executable, str(COMMANDS['crypto']), '--report',
-                      '--evidence-dir', str(DEST / 'crypto')], capture=True)
-    if not isinstance(json.loads(crypto), dict):
-        raise ValueError('invalid crypto evidence summary')
-    fd, name = tempfile.mkstemp(prefix='.crypto-status-', dir=DEST)
-    try:
-        with os.fdopen(fd, 'wb') as handle:
-            os.fchmod(handle.fileno(), 0o600)
-            handle.write(crypto)
-        os.replace(name, DEST / 'crypto-status.json')
-    finally:
-        if os.path.exists(name):
-            os.unlink(name)
+                 '--private-json', str(file), '--crypto-json', str(scratch / 'crypto-status.json'),
+                 '--external-tls-json', str(scratch / 'external-tls-status.json'),
+                 '--output-dir', str(DEST)])
+        for name in ('crypto-status.json', 'external-tls-status.json'):
+            os.replace(scratch / name, DEST / name)
     print('CTEM_PRIVATE_REFRESH_COMPLETE (no live scan or finding attestation)')
 
 

@@ -1,3 +1,10 @@
+# [0.158.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.157.1...0.158.0) (2026-12-07)
+
+
+### Features
+
+* **security:** CRYPTO-02 consolidate private CI, LAN and WAN assurance ([#544](https://github.com/AlbanAndrieu/nabla-compose/issues/544)) ([108c22e](https://github.com/AlbanAndrieu/nabla-compose/commit/108c22ea428bb6b6089a3235c95f4d878d84c22c))
+
 ## [0.157.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.157.0...0.157.1) (2026-12-07)
 
 

@@ -12,9 +12,10 @@ import re
 import stat
 import tempfile
 
-SCANNERS = ("ssh-audit", "pqcscan-ssh", "pqcscan-tls", "cbomkit-theia")
+SCANNERS = ("ssh-audit", "pqcscan-ssh", "pqcscan-tls", "cbomkit-theia", "ssh-key-inventory")
 SEGMENTS = {
     "ssh-audit": {"lan-ssh", "wan-ssh"},
+    "ssh-key-inventory": {"workstation", "host-public-keys"},
     "pqcscan-ssh": {"lan-ssh", "wan-ssh"},
     "pqcscan-tls": {"wan-edge", "lan-ingress", "origin"},
     "cbomkit-theia": {"image", "directory"},
@@ -76,7 +77,7 @@ POLICY_GROUPS = {
         "FIPS204_ALGORITHM_INVENTORY": {"ml-dsa-44", "ml-dsa-65", "ml-dsa-87"},
     },
 }
-POLICY_CLASSES = {"UNKNOWN_REVIEW"} | {
+POLICY_CLASSES = {"UNKNOWN_REVIEW", "KEY_BELOW_TARGET"} | {
     group for groups in POLICY_GROUPS.values() for group in groups
 }
 
@@ -116,6 +117,9 @@ def policy_projection(scanner: str, data: object) -> dict:
                 continue
             for item in items:
                 add(field, item.get("name") if isinstance(item, dict) else item)
+    elif scanner == "ssh-key-inventory" and isinstance(data, dict):
+        basis = "SSH_PUBLIC_FILES_ONLY"
+        counts = key_inventory_counts(data)
     elif scanner == "cbomkit-theia" and isinstance(data, dict):
         basis = "CBOM_DECLARED_ONLY"
         items = data.get("components", [])
@@ -141,13 +145,40 @@ def policy_projection(scanner: str, data: object) -> dict:
             "negotiation_verified": False, "compliance_verified": False}
 
 
+def key_inventory_counts(data: dict) -> dict:
+    """Recompute classification from public metadata, never copy fingerprints."""
+    if (data.get("schema") != "nabla.ssh-public-inventory.v1"
+            or data.get("scope") != "current-user-and-host-public-files"
+            or data.get("status") != "OBSERVED_NOT_CERTIFIED" or data.get("errors") != 0
+            or data.get("authorization_verified") is not False
+            or data.get("negotiation_verified") is not False
+            or not isinstance(data.get("keys"), list) or not 1 <= len(data["keys"]) <= 4096):
+        raise ValueError("incomplete public key inventory")
+    counts: dict[str, int] = {}
+    classical = {"RSA", "RSA-CERT", "DSA", "DSA-CERT", "ED25519", "ECDSA",
+                 "ED25519-SK", "ECDSA-SK", "ED25519-CERT", "ECDSA-CERT",
+                 "ED25519-SK-CERT", "ECDSA-SK-CERT"}
+    for row in data["keys"]:
+        if (not isinstance(row, dict) or type(row.get("bits")) is not int
+                or not 0 < row["bits"] <= 65536 or not isinstance(row.get("algorithm"), str)
+                or row.get("scope") not in {"user_public", "user_authorized", "host_public"}):
+            raise ValueError("invalid public key metadata")
+        kind, bits = row["algorithm"], row["bits"]
+        group = ("LEGACY_REVIEW" if kind in {"DSA", "DSA-CERT"} or
+                 kind in {"RSA", "RSA-CERT"} and bits < 2048 else
+                 "KEY_BELOW_TARGET" if kind in {"RSA", "RSA-CERT"} and bits < 3072 else
+                 "CLASSICAL_MIGRATION" if kind in classical else "UNKNOWN_REVIEW")
+        counts[group] = counts.get(group, 0) + 1
+    return counts
+
+
 def valid_policy(value: object) -> bool:
     if not isinstance(value, dict):
         return False
     counts = value.get("counts")
     return (value.get("revision") == POLICY_REVISION
             and value.get("basis") in {"SSH_ADVERTISED_ONLY", "CBOM_DECLARED_ONLY",
-                                       "UNVALIDATED_FORMAT"}
+                                       "UNVALIDATED_FORMAT", "SSH_PUBLIC_FILES_ONLY"}
             and isinstance(counts, dict)
             and all(k in POLICY_CLASSES and type(v) is int and 0 < v <= 100000
                     for k, v in counts.items())
@@ -240,6 +271,10 @@ def shape(scanner: str, data: object) -> str:
                 and data.get("specVersion") in {"1.6", "1.7"}
                 and isinstance(data.get("components", []), list)):
             return "CBOM_ENVELOPE_ONLY"
+    elif scanner == "ssh-key-inventory":
+        if isinstance(data, dict):
+            key_inventory_counts(data)
+            return "SSH_PUBLIC_METADATA_ONLY"
     elif scanner == "ssh-audit":
         if isinstance(data, dict) and isinstance(data.get("kex"), list) and data["kex"]:
             return "SSH_KEX_LIST_PRESENT"
@@ -262,7 +297,7 @@ def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
         raise ValueError("unbound catalog revision or inactive entity")
     if (scanner not in SCANNERS or segment not in SEGMENTS[scanner]
             or any(not TOKEN.fullmatch(x) for x in (entity, revision, version))
-            or not entity.startswith(("component:", "resource:", "system:"))):
+            or not entity.startswith(("component:", "resource:", "api:", "system:"))):
         raise ValueError("invalid scope metadata")
     stamp = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
     now = datetime.now(timezone.utc)
@@ -295,7 +330,13 @@ def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
                "status": status, "format_check": envelope,
                "policy": projection,
                "findings": None, "scan_validated": False}
-    write_private(directory / identity(scanner, entity, segment), receipt)
+    path = directory / identity(scanner, entity, segment)
+    if path.exists() or path.is_symlink():
+        previous = json.loads(read_private(path, 8192))
+        old = datetime.fromisoformat(previous["observed_at"])
+        if old.tzinfo is None or old > stamp:
+            raise ValueError("older observation cannot supersede newer receipt")
+    write_private(path, receipt)
     return receipt
 
 
@@ -303,9 +344,12 @@ def summarize(directory: Path, now: datetime, catalog: dict | None = None) -> di
     source = catalog if catalog is not None else load_catalog()
     rows = {name: {"staged": 0, "incomplete": 0, "stale": 0,
                    "catalog_drift": 0, "entity_unbound": 0} for name in SCANNERS}
+    segment_rows = {(name, segment): dict(counts) for name, counts in rows.items()
+                    for segment in SEGMENTS[name]}
     invalid = 0
     policy_counts: dict[str, int] = {}
     policy_receipts = 0
+    incomplete_review: dict[str, int] = {}
     if directory.exists() or directory.is_symlink():
         private_dir(directory)
         paths = sorted(directory.glob("*.json"))
@@ -333,38 +377,57 @@ def summarize(directory: Path, now: datetime, catalog: dict | None = None) -> di
                     raise ValueError("invalid policy projection")
                 if item["catalogRevision"] != source["revision"]:
                     rows[scanner]["catalog_drift"] += 1
+                    segment_rows[(scanner, item["segment"])]["catalog_drift"] += 1
                     continue
                 if item["entityRef"] not in source["active_refs"]:
                     rows[scanner]["entity_unbound"] += 1
+                    segment_rows[(scanner, item["segment"])]["entity_unbound"] += 1
                     continue
                 stamp = datetime.fromisoformat(item["observed_at"])
                 if stamp.tzinfo is None or not timedelta(0) <= now - stamp <= timedelta(days=8):
                     rows[scanner]["stale"] += 1
+                    segment_rows[(scanner, item["segment"])]["stale"] += 1
                 elif item["status"] == "INCOMPLETE" or item["exit_code"] != 0:
                     rows[scanner]["incomplete"] += 1
+                    segment_rows[(scanner, item["segment"])]["incomplete"] += 1
+                    # A non-zero ssh-audit exit may be a policy warning/failure.
+                    # Retain known adverse offers separately; not verified coverage.
+                    if policy is not None and policy["basis"] == "SSH_ADVERTISED_ONLY":
+                        for group in ("LEGACY_REVIEW", "MODE_REVIEW", "UNKNOWN_REVIEW"):
+                            if group in policy["counts"]:
+                                incomplete_review[group] = (
+                                    incomplete_review.get(group, 0) + policy["counts"][group])
                 else:
                     rows[scanner]["staged"] += 1
+                    segment_rows[(scanner, item["segment"])]["staged"] += 1
                     if policy is not None and policy["basis"] != "UNVALIDATED_FORMAT":
                         policy_receipts += 1
                         for group, count in policy["counts"].items():
                             policy_counts[group] = policy_counts.get(group, 0) + count
             except (OSError, ValueError, TypeError, KeyError):
                 invalid += 1
+    def coverage(counts: dict) -> str:
+        return ("INVALID_EVIDENCE" if invalid else
+                "CATALOG_DRIFT" if counts["catalog_drift"] else
+                "ENTITY_UNBOUND" if counts["entity_unbound"] else
+                "INCOMPLETE" if counts["incomplete"] else
+                "STALE_OR_MISSING_REPORT" if counts["stale"] else
+                "STAGED_NOT_VALIDATED" if counts["staged"] else "NOT_RUN")
+
     return {"schema": "nabla.crypto-status.v1", "generated_at": now.isoformat(),
             "catalogRevision": source["revision"], "runtime_binding_verified": False,
             "scope": "operator-staged receipts only; no runtime or policy attestation",
             "findings": None, "scan_validated": False, "invalid_receipts": invalid,
             "policy": {"revision": POLICY_REVISION, "eligible_receipts": policy_receipts,
                        "counts": policy_counts if not invalid and policy_receipts else None,
+                       "incomplete_review_counts": incomplete_review if not invalid and incomplete_review else None,
                        "compliance_verified": False},
-            "controls": [{"id": name, **counts,
-                          "coverage": ("INVALID_EVIDENCE" if invalid else
-                                       "CATALOG_DRIFT" if counts["catalog_drift"] else
-                                       "ENTITY_UNBOUND" if counts["entity_unbound"] else
-                                       "INCOMPLETE" if counts["incomplete"] else
-                                       "STALE_OR_MISSING_REPORT" if counts["stale"] else
-                                       "STAGED_NOT_VALIDATED" if counts["staged"] else "NOT_RUN")}
-                         for name, counts in rows.items()]}
+            "controls": [{"id": name, **counts, "coverage": coverage(counts)}
+                         for name, counts in rows.items()],
+            "segments": [{"id": name, "segment": segment, **counts,
+                          "coverage": coverage(counts)}
+                         for (name, segment), counts in sorted(segment_rows.items())]}
+
 
 
 def main() -> int:

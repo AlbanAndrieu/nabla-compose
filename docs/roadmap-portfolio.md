@@ -72,6 +72,16 @@ Les faits datés sont conservés dans les runbooks et journaux ; le statut des s
 
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
+**CRYPTO-02 (07/12) — consolidation CI / LAN / WAN (CODED ; réception NOT_RUN).**
+Après #542 fusionnée : projection de reçus SSH par segment, inventaire des clés publiques,
+collecteur borné SSH LAN opt-in, récupération de la dernière tentative TLS manuelle
+(artefact expurgé, run/SHA) et jointure CTEM privée CI + crypto. Les échecs de scanner,
+catalogue obsolète et preuves manquantes restent distincts. Pilote IDS Suricata
+TLS legacy alert-only, intégration Loki puis Wazuh en mode observation ; aucun blocage
+automatique sur IP. IPS inline et activation des règles après canari/rollback et arbitrage
+du point de passage, pas sur Freebox ou NAS par défaut. Tests synthétiques locaux,
+L2/L3/runtime NOT_RUN ; [recette CRYPTO-02](security/homelab-crypto-agility-audit.md#10-crypto-02--consolidation-des-preuves-et-pilote-réseau).
+
 **CRYPTO-01 (07/12) — inventaire et enforcement inter-dépôts.** Préserver l'ordre H17/H05/H13.
 Compose possède le moteur de reçus et le scan externe TLS (edge ≠ origine), la politique Traefik/Cloudflare/TrueNAS, les jointures V2 et CBOM. Workstation possède l'inventaire public SSH et les paramètres système ; dotfiles le client ; YubiKey les identités matérielles ; FastAPI les agrégats OWNER ; sites les preuves TLS publiques ; OpenClaw les notifications et la factory isolée. Ne jamais collecter/exporter les clés privées.
 Critères : inventaire avec provenance, date, usage et empreinte privée ; distinguer offres KEX, négociation, clés d'hôte et authentification ; refus des algorithmes legacy et tests positifs/négatifs sur canari, exceptions datées et récupération ; aucun réveil, changement WAN ni révocation implicite. Code proposé en Draft ; runtime et CBOM validé NOT_RUN. [Politique et recette](security/homelab-crypto-agility-audit.md).
