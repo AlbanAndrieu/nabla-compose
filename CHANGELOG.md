@@ -1,3 +1,10 @@
+# [0.161.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.160.1...0.161.0) (2026-12-07)
+
+
+### Features
+
+* **kubara:** enable Loki/Alloy and metrics-server in the Talos candidate ([#551](https://github.com/AlbanAndrieu/nabla-compose/issues/551)) ([8c24b78](https://github.com/AlbanAndrieu/nabla-compose/commit/8c24b787ca1433f4d37ea88164ac85a323fd657c))
+
 ## [0.160.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.160.0...0.160.1) (2026-12-07)
 
 
