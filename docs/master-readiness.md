@@ -73,7 +73,7 @@ Apps : 96 ; actives : 59 ; planifiées : 25.
 | `media-acquisition` | planned | deploy-media-stack.sh | `cpool/media` (none (noSnapshot))<br>`cpool/qbittorrent` (app-state) | manifest | ✅ | qbittorrent | — | générique | config/media/settings.yml<br>terraform/media | ✅ |
 | `minio` | active | custom-apps.yml | `cpool/minio` (app-state) | n/a | ❌ | — | — | générique | — | `NO_AVAILABILITY_PROBE` |
 | `mongo` | disabled | custom-apps.yml | `cpool/mongo` (databases) | manifest | — | — | — | générique | — | ✅ |
-| `n8n` | active | native App | `cpool/n8n` (❌)<br>`cpool/secrets` (critical) | n/a | ❌ | n8n | ✅ n8n | générique | — | `SNAPSHOT_UNCLASSIFIED`, `NO_AVAILABILITY_PROBE` |
+| `n8n` | active | native App | `cpool/n8n` (❌)<br>`cpool/secrets` (critical) | manifest | ❌ | n8n | ✅ n8n | générique | — | `SNAPSHOT_UNCLASSIFIED`, `NO_AVAILABILITY_PROBE` |
 | `neo4j` | planned | ❌ | `cpool/neo4j` (databases) | manifest | ✅ | — | — | générique | — | `NO_DEPLOY_PATH` |
 | `netbox` | active | custom-apps.yml | `cpool/netbox` (app-state) | manifest | ✅ | netbox | ✅ netbox | générique | — | ✅ |
 | `nexus` | active | custom-apps.yml | `cpool/nexus3` (recreatable) | manifest | ✅ | — | — | générique | terraform/nexus | `SERVICE_WITHOUT_HEALTHCHECK` |
