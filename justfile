@@ -747,6 +747,11 @@ talos-node-network-check:
 talos-node-network-apply:
     for node in taloswk01:172.17.0.51 taloswk02:172.17.0.52 taloscp01:172.17.0.50; do talosctl -n "${node#*:}" patch machineconfig --patch "@config/talos/nodes/${node%%:*}.yaml"; done
 
+# R7000 DHCP reservations of the Talos nodes, read-only (no router API: add them by hand).
+# Exit 2 = unverified (no credential in Vaultwarden nabla/prod/r7000); run with bw-session run.
+talos-dhcp-reservations-check:
+    python3 scripts/talos/r7000-dhcp-reservations.py check
+
 # OpenHands factory worker (taloswk01): label + whole-disk user volume, dry run.
 talos-factory-worker-check:
     # The diff context carries cluster secrets: print only the summary and added/removed lines.
