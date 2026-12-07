@@ -31,6 +31,7 @@ class N8nConvergenceContract(unittest.TestCase):
         self.assertIn("/mnt/cpool/secrets/runtime/n8n/.env.secrets", app["env_file"])
         self.assertNotIn("N8N_ENCRYPTION_KEY", env)
         self.assertNotIn("DB_POSTGRESDB_PASSWORD", env)
+        self.assertNotIn("N8N_INTERNAL_API_KEY", env)
         # The n8n image ships wget, not curl.
         self.assertIn("wget", app["healthcheck"]["test"])
         self.assertNotIn("curl", app["healthcheck"]["test"])

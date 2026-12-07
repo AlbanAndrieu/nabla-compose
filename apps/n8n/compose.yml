@@ -115,7 +115,7 @@ services:
       - "postgres.int.albandrieu.com:172.17.0.24"
     env_file:
       # Runtime secrets materialized from Vaultwarden (config/secrets/manifest.json):
-      # N8N_ENCRYPTION_KEY, DB_POSTGRESDB_PASSWORD. Never committed.
+      # N8N_ENCRYPTION_KEY, DB_POSTGRESDB_PASSWORD, N8N_INTERNAL_API_KEY. Never committed.
       - /mnt/cpool/secrets/runtime/n8n/.env.secrets
     environment:
       DB_TYPE: postgresdb
