@@ -74,6 +74,10 @@ resource "libvirt_domain" "talos_worker" {
     dev = ["hd"]
   }
 
+  xml {
+    xslt = file("${path.module}/qcow2-driver.xsl")
+  }
+
   # On the LAN with the static Talos address of config/talos/nodes/taloswkws.yaml;
   # never a NAT libvirt network, so the node cannot pick up a foreign lease.
   network_interface {
