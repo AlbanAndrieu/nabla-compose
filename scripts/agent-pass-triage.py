@@ -108,6 +108,18 @@ def dirty(root: Path) -> bool:
     return bool(git(root, "status", "--porcelain", "--untracked-files=normal"))
 
 
+def gate_env() -> dict[str, str]:
+    # A non-interactive agent/cron shell has not activated mise, so its shims dir
+    # is off PATH and a bare `just` raises FileNotFoundError (a false GATE_FAIL on
+    # a clean HEAD). Append the shims dir as a fallback, never shadowing a tool
+    # already on PATH, so interactive and CI runs keep their own resolution.
+    env = dict(os.environ)
+    shims = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share") / "mise" / "shims"
+    if shims.is_dir():
+        env["PATH"] = f"{env.get('PATH', '')}{os.pathsep}{shims}"
+    return env
+
+
 def gate_worker(root: Path, state: Path, repo: str, sha: str) -> None:
     logpath = state / "gate.log"
     result = {"sha": sha, "status": "NOT_RUN", "steps": [], "summary": ""}
@@ -121,7 +133,8 @@ def gate_worker(root: Path, state: Path, repo: str, sha: str) -> None:
                     log.write("COMMAND " + " ".join(argv) + "\n")
                     log.flush()
                     try:
-                        cp = subprocess.run(argv, cwd=root, stdout=log, stderr=subprocess.STDOUT,
+                        cp = subprocess.run(argv, cwd=root, env=gate_env(),
+                                            stdout=log, stderr=subprocess.STDOUT,
                                             timeout=TIMEOUT, check=False)
                         rc = cp.returncode
                     except (OSError, subprocess.TimeoutExpired) as exc:

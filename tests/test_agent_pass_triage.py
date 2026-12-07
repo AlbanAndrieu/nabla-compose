@@ -107,6 +107,25 @@ class TriageTests(unittest.TestCase):
         self.assertNotIn("ICONE : ✅", self.triage("report").stdout)
         self.assertIn("NO_REPLY : interdit", self.triage("report").stdout)
 
+    def test_gate_finds_just_via_mise_shims_when_off_path(self):
+        # Non-interactive agent/cron shell: `just` is only a mise shim, off PATH.
+        # Without the shims fallback the bare `just` raises FileNotFoundError and
+        # the gate falsely FAILs on a clean HEAD.
+        shims = self.work / "xdg" / "mise" / "shims"
+        shims.mkdir(parents=True)
+        shutil.move(str(self.bin / "just"), str(shims / "just"))
+        # The ambient PATH may already expose a real `just` (mise shims, cargo,
+        # /usr/local/bin); drop every entry that has one so the moved fake is
+        # reachable only through the gate_env() shims fallback under test.
+        self.env["PATH"] = os.pathsep.join(
+            p for p in self.env["PATH"].split(os.pathsep)
+            if p and not (Path(p) / "just").exists())
+        self.env["XDG_DATA_HOME"] = str(self.work / "xdg")
+        v = self.finished()
+        self.assertIn("ITEM : ROADMAP_H17", v.stdout)
+        self.assertIn("Porte : PASS", self.triage("check").stdout)
+        self.assertEqual(self.counter.read_text().splitlines(), ["uv", "just"])
+
     def test_red_master_ci_is_item_not_a_proposal(self):
         self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "test", "conclusion": "failure", "databaseId": 123}])
         self.assertIn("ITEM : MASTER_CI_RED", self.finished().stdout)
