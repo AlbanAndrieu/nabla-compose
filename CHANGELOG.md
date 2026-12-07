@@ -1,3 +1,10 @@
+# [0.159.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.158.2...0.159.0) (2026-12-07)
+
+
+### Features
+
+* **openhands:** pilote OpenHands sur Talos, workers TrueNAS, worker Workstation nocloud (H11/SF-05) ([#545](https://github.com/AlbanAndrieu/nabla-compose/issues/545)) ([70ddeaa](https://github.com/AlbanAndrieu/nabla-compose/commit/70ddeaa71638c367688917b25add0055a54cf236)), closes [64/#65](https://github.com/AlbanAndrieu/nabla-compose/issues/65) [nabla-openclaw#64](https://github.com/nabla-openclaw/issues/64) [#65](https://github.com/AlbanAndrieu/nabla-compose/issues/65) [#65](https://github.com/AlbanAndrieu/nabla-compose/issues/65) [#541](https://github.com/AlbanAndrieu/nabla-compose/issues/541) [#541](https://github.com/AlbanAndrieu/nabla-compose/issues/541)
+
 ## [0.158.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.158.1...0.158.2) (2026-12-07)
 
 
