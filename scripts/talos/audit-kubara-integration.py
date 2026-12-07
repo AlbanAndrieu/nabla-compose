@@ -27,14 +27,16 @@ EXPECTED_SERVICES = {
     "cert-manager": "disabled",
     "oauth2-proxy": "disabled",
     "kube-prometheus-stack": "disabled",
-    "loki": "disabled",
-    "metrics-server": "disabled",
+    "loki": "enabled",
+    "metrics-server": "enabled",
     "kyverno": "disabled",
     "kyverno-policies": "disabled",
     "kyverno-policy-reporter": "disabled",
     "velero": "disabled",
     "homer-dashboard": "disabled",
 }
+# Loki (with its Alloy DaemonSet) keeps its 5 Gi volume on TrueNAS NFS, never Longhorn.
+EXPECTED_SERVICE_SETTINGS = {"loki": {"storage": {"className": "nabla-truenas-nfs"}}}
 CANDIDATE = "config/kubara/config.candidate.yaml"
 BRIDGE = "apps/traefik/examples/talos-kubara-bridge.example.yml"
 
@@ -80,7 +82,7 @@ def static_check(root: Path) -> dict[str, Any]:
     if not isinstance(services, dict) or set(services) != set(EXPECTED_SERVICES):
         raise ValueError("KUBARA_SERVICE_SET_UNREVIEWED")
     for name, status in EXPECTED_SERVICES.items():
-        if services.get(name) != {"status": status}:
+        if services.get(name) != {"status": status, **EXPECTED_SERVICE_SETTINGS.get(name, {})}:
             raise ValueError(f"KUBARA_SERVICE_DRIFT_{name}")
 
     cilium = document(root, "kubernetes/cilium/values.yaml")

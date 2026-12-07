@@ -263,5 +263,14 @@ class CloudflareContract(unittest.TestCase):
         self.assertIn("/terraform/cloudflare/generated.tofu", gitignore)
 
 
+    def test_fastapi_api_access_app_matches_host_app_policies(self) -> None:
+        # /api is a separate Access app: without the host app's service-token policy the
+        # ZAP DAST token got the Access login (302) on /api while / and /openapi.json passed.
+        text = (ROOT / "terraform/cloudflare/access.tofu").read_text(encoding="utf-8")
+        def policies(resource):
+            block = text.split(f'resource "cloudflare_zero_trust_access_application" "{resource}"', 1)[1].split("\nresource ", 1)[0]
+            return re.findall(r"id\s*=\s*local\.(access_policy_\w+)", block)
+        self.assertEqual(policies("fastapi_sample_api"), policies("fastapi_sample"))
+
 if __name__ == "__main__":
     unittest.main()
