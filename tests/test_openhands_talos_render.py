@@ -84,7 +84,6 @@ class OpenHandsRender(unittest.TestCase):
         raw = (prepare.CANDIDATE / "agent-servers.yaml").read_text()
         self.assertEqual(prepare.validate_agent_servers(raw), ["taloswk02"])
         docs = list(yaml.safe_load_all(raw))
-        pod = docs[0]["spec"]["template"]["spec"]
         for mutate in (lambda p: p.update(automountServiceAccountToken=True),
                        lambda p: p["volumes"].append({"name": "host", "hostPath": {"path": "/"}}),
                        lambda p: p.update(nodeSelector={}),
