@@ -101,7 +101,10 @@ aws --endpoint-url "${endpoint}" s3api get-object \
   "${tmp_state}" \
   >/dev/null
 
-if ! jq -e 'type == "object" and has("version") and has("serial")' "${tmp_state}" >/dev/null; then
+# Plain state, or a client-side encrypted one (OpenTofu `encryption`, e.g.
+# cloudflaretokens): the latter has no "version" but keeps serial and lineage.
+state_shape='type == "object" and has("serial") and (has("version") or (has("encryption_version") and has("encrypted_data") and has("lineage")))'
+if ! jq -e "${state_shape}" "${tmp_state}" >/dev/null; then
   echo "Downloaded state does not look like a valid OpenTofu state; refusing apply." >&2
   exit 1
 fi
