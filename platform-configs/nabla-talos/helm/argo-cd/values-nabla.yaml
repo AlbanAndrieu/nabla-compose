@@ -1,0 +1,28 @@
+# nabla-talos homelab: small workers (1.5-7.6 GiB). Kubara defaults reserve ~4.5 GiB for
+# Argo CD; these requests fit a handful of Applications. No SSO here (ssoOrg: none): Dex
+# and its restarter are off, the local "wizard" account remains.
+dexRestarter:
+  enabled: false
+argo-cd:
+  dex:
+    enabled: false
+  controller:
+    resources:
+      requests: {cpu: 100m, memory: 384Mi}
+      limits: {memory: 768Mi}
+  repoServer:
+    resources:
+      requests: {cpu: 50m, memory: 192Mi}
+      limits: {memory: 512Mi}
+  server:
+    resources:
+      requests: {cpu: 50m, memory: 128Mi}
+      limits: {memory: 256Mi}
+  applicationSet:
+    resources:
+      requests: {cpu: 25m, memory: 96Mi}
+      limits: {memory: 192Mi}
+  redis:
+    resources:
+      requests: {cpu: 25m, memory: 64Mi}
+      limits: {memory: 128Mi}

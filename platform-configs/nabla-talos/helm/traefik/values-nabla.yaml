@@ -1,0 +1,5 @@
+# nabla-talos homelab: no MetalLB yet, the LoadBalancer Service stays pending (no VIP, no WAN).
+traefik:
+  resources:
+    requests: {cpu: 50m, memory: 64Mi}
+    limits: {memory: 256Mi}
