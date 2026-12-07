@@ -51,6 +51,14 @@
       "models": ["qwen", "bonsai", "gpt-4.1-mini"],
       "maxBudgetUsd": 2,
       "budgetDuration": "30d"
+    },
+    {
+      "alias": "openhands",
+      "runtimeFile": "/mnt/cpool/secrets/runtime/openhands/.env.secrets",
+      "variable": "OPENHANDS_LITELLM_API_KEY",
+      "models": ["coder", "coder-small", "gpt-4.1", "bonsai"],
+      "maxBudgetUsd": 10,
+      "budgetDuration": "7d"
     }
   ]
 }
