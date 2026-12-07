@@ -182,6 +182,9 @@ def build(github: dict, private: dict, now: datetime,
                 else "PRIVATE" if identity in {"prowler", "trivy-k8s", "defectdojo-import", "dependency-track"}
                 else "CI"), "execution": execution if public_fresh else "UNVERIFIED",
                "artifact": artifact if public_fresh else "UNVERIFIED",
+               "freshness": (control["freshness"] if public_fresh
+                             and control.get("freshness") in {"FRESH", "STALE"}
+                             else "UNVERIFIED"),
                "run_id": run_id, "head_sha": (control["head_sha"]
                    if isinstance(control.get("head_sha"), str)
                    and re.fullmatch(r"[a-f0-9]{40}", control["head_sha"]) else None),
@@ -236,7 +239,7 @@ def html_view(report: dict) -> str:
     cells = []
     for item in report["controls"]:
         values = (item["id"], item["category"], item["execution"],
-                  item["artifact"], item["coverage"], item["import"])
+                  item["artifact"], item["freshness"], item["coverage"], item["import"])
         cells.append("<tr>" + "".join("<td>" + escape(str(v)) + "</td>"
                                          for v in values) + "</tr>")
     crypto_rows = "".join("<tr>" + "".join("<td>" + escape(str(item[k])) + "</td>"
@@ -255,7 +258,7 @@ def html_view(report: dict) -> str:
             "<p>GitHub à jour : " + str(report["github_report_fresh"]).lower()
             + " · TrueNAS à jour : " + str(report["private_report_fresh"]).lower()
             + "</p><table><thead><tr><th>Contrôle</th><th>Type</th><th>CI</th>"
-            "<th>Artefact</th><th>Couverture</th><th>DefectDojo</th>"
+            "<th>Artefact</th><th>Fraîcheur CI</th><th>Couverture</th><th>DefectDojo</th>"
             "</tr></thead><tbody>" + "".join(cells) + "</tbody></table><h2>Crypto · inventaire par point d’observation</h2>"
             "<p>Offres, clés publiques et protocoles observés : aucune attestation de blocage "
             "ou de conformité. Les compteurs de politique ne sont pas des vulnérabilités.</p>"
