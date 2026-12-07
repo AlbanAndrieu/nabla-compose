@@ -145,5 +145,15 @@ class FreshRSSHandoffContract(unittest.TestCase):
         self.assertIs(enabled["Daily Digest"], True)
 
 
+    def test_declared_feeds_use_their_final_urls(self) -> None:
+        # FreshRSS stores the 301 target, so a redirected URL never matches and every --apply re-imports a duplicate.
+        redirected = ("https://www.cert.ssi.gouv.fr/feed/", "https://github.blog/tag/security/feed/",
+                      "https://www.116000enfantsdisparus.fr/feed/")
+        for path in (ROOT / "config/freshrss").rglob("*"):
+            if path.suffix in (".opml", ".json"):
+                text = path.read_text(encoding="utf-8")
+                for url in redirected:
+                    self.assertNotIn(url, text, path)
+
 if __name__ == "__main__":
     unittest.main()
