@@ -58,10 +58,16 @@ resource "cloudflare_zero_trust_access_application" "fastapi_sample_api" {
   http_only_cookie_attribute = false
   name                       = "fastapi-sample-api"
   options_preflight_bypass   = false
+  # Same reusable policies as the host app: its service-token policy (ZAP DAST,
+  # dast-truenas) was missing here, so /api answered the Access login (302).
   policies = [
     {
       id         = local.access_policy_nabla_id
       precedence = 1
+    },
+    {
+      id         = local.access_policy_fastapi_sample_monitor_id
+      precedence = 2
     },
   ]
   session_duration = "24h"
