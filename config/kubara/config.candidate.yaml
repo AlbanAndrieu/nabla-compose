@@ -32,13 +32,20 @@ clusters:
         status: disabled
       oauth2-proxy:
         status: disabled
-      # Defer resource-intensive services until cluster sizing is accepted.
+      # Prometheus, Alertmanager and Grafana already run on TrueNAS; the full
+      # in-cluster stack (~2 GiB) stays off on these small workers.
       kube-prometheus-stack:
         status: disabled
+      # Loki SingleBinary + Alloy DaemonSet (catalog defaults: ~0.5 GiB + 300 Mi
+      # per node): pod logs, including the Keycloak realm events of the nabla
+      # realm (H16 option B). Its 5 Gi volume stays on TrueNAS NFS.
       loki:
-        status: disabled
+        status: enabled
+        storage:
+          className: nabla-truenas-nfs
+      # kubectl top / HPA resource metrics (~100 Mi).
       metrics-server:
-        status: disabled
+        status: enabled
       kyverno:
         status: disabled
       kyverno-policies:
