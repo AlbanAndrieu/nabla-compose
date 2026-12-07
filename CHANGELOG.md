@@ -1,3 +1,10 @@
+## [0.158.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.158.0...0.158.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **cloudflare:** serve the MTA-STS policy past Access Default-Deny and Browser Integrity Check ([#546](https://github.com/AlbanAndrieu/nabla-compose/issues/546)) ([fef991b](https://github.com/AlbanAndrieu/nabla-compose/commit/fef991b1f89537d0a37cceabfe96785aa94d83de))
+
 # [0.158.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.157.1...0.158.0) (2026-12-07)
 
 

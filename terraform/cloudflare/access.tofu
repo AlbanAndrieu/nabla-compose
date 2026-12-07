@@ -164,6 +164,35 @@ resource "cloudflare_zero_trust_access_application" "honeypot_login" {
   }
 }
 
+# MTA-STS (RFC 8461): sending servers fetch the policy anonymously. Without an
+# Access app the account's Default-Deny answers 403 "error code: 1050" instead
+# of the Worker (mail.tofu), and the policy check fails. Only the policy path is
+# bypassed; every other path of mta-sts.<domain> keeps the default deny.
+resource "cloudflare_zero_trust_access_application" "mta_sts" {
+  account_id           = var.account_id
+  app_launcher_visible = false
+  destinations = [
+    for domain in sort(keys(local.mta_sts_mx)) : {
+      type = "public"
+      uri  = "mta-sts.${domain}/.well-known/mta-sts.txt"
+    }
+  ]
+  domain = "mta-sts.${sort(keys(local.mta_sts_mx))[0]}/.well-known/mta-sts.txt"
+  name   = "mta-sts"
+  policies = [
+    {
+      id         = local.access_policy_everyone_bypass_id
+      precedence = 1
+    },
+  ]
+  session_duration = "24h"
+  type             = "self_hosted"
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 resource "cloudflare_zero_trust_access_application" "joplin" {
   account_id           = var.account_id
   app_launcher_visible = false
