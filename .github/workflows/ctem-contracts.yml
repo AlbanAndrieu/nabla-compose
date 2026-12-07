@@ -62,6 +62,16 @@ on:
       - "tests/test_ctem_catalog_policy.py"
       - "tests/test_ctem_amass_truenas.py"
       - "scripts/security/crypto-scan-evidence.py"
+      - "scripts/security/run-lan-ssh-audit.py"
+      - "scripts/security/run-public-tls-audit.py"
+      - "scripts/security/pull-ctem-tls-artifact.py"
+      - "scripts/security/ctem-private-dashboard.py"
+      - "scripts/security/report-github-controls.py"
+      - "config/security/ctem/suricata-crypto-alerts.rules"
+      - "tests/test_crypto_consolidation.py"
+      - "tests/test_ctem_tls_audit.py"
+      - "tests/test_ctem_private_dashboard.py"
+      - "tests/test_security_control_rollup.py"
       - "tests/test_crypto_scan_evidence.py"
       - "scripts/security/refresh-ctem-private-evidence.py"
       - "catalog/generated/entities.json"
@@ -98,6 +108,11 @@ jobs:
             scripts/security/verify-defectdojo-test.py \
             scripts/security/validate-ctem-wan.py \
             scripts/security/crypto-scan-evidence.py \
+            scripts/security/run-lan-ssh-audit.py \
+            scripts/security/run-public-tls-audit.py \
+            scripts/security/pull-ctem-tls-artifact.py \
+            scripts/security/ctem-private-dashboard.py \
+            scripts/security/report-github-controls.py \
             scripts/security/refresh-ctem-private-evidence.py \
             scripts/security/zap-site-alban-rate-limit-hook.py \
             scripts/truenas/reconcile-site-support-budget.py
@@ -129,7 +144,11 @@ jobs:
             tests.test_external_attack_surface_contract \
             tests.test_honeypot_contract \
             tests.test_honeypot_log_summary \
-            tests.test_crypto_scan_evidence -v
+            tests.test_crypto_scan_evidence \
+            tests.test_crypto_consolidation \
+            tests.test_ctem_tls_audit \
+            tests.test_ctem_private_dashboard \
+            tests.test_security_control_rollup -v
       - name: Offline Cron and container preflights
         run: |
           python3 scripts/security/run-site-alban-zap-private.py --check
@@ -137,6 +156,8 @@ jobs:
           python3 scripts/security/reconcile-defectdojo-evidence.py --check
           python3 scripts/security/verify-defectdojo-test.py --check
           python3 scripts/security/refresh-ctem-private-evidence.py --check
+          python3 scripts/security/run-lan-ssh-audit.py --check
+          python3 scripts/security/pull-ctem-tls-artifact.py --check
           bash scripts/security/run-ctem-amass-truenas.sh --check
           python3 scripts/security/pull-ctem-mail-artifact.py --check
           python3 scripts/security/pull-ctem-amass-artifact.py --check
