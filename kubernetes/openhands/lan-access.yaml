@@ -1,0 +1,62 @@
+# Accès LAN du canvas : https://openhands.int.albandrieu.com termine le TLS sur le
+# Traefik TrueNAS (LAN seul + basic auth), qui joint ce NodePort sur taloswk01 par
+# br0. externalTrafficPolicy Local garde l'IP source 172.17.0.24 pour la policy et
+# ne répond que sur le nœud du canvas (PV local). Validé par prepare-openhands.py.
+apiVersion: v1
+kind: Service
+metadata:
+  name: openhands-lan
+  namespace: openhands
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/instance: openhands
+    app.kubernetes.io/name: agent-canvas
+  ports:
+    - name: http
+      protocol: TCP
+      port: 8000
+      targetPort: http
+      nodePort: 30800
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-truenas-traefik
+  namespace: openhands
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/instance: openhands
+      app.kubernetes.io/name: agent-canvas
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 172.17.0.24/32
+      ports:
+        - protocol: TCP
+          port: 8000
+---
+# LiteLLM TrueNAS publié sur 172.17.0.24:4000 (clé openhands, Vaultwarden
+# nabla/prod/openhands) ; URL de base par IP, donc ni DNS ni autre sortie.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-litellm-egress
+  namespace: openhands
+spec:
+  podSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [agent-canvas, agent-server]
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - ipBlock:
+            cidr: 172.17.0.24/32
+      ports:
+        - protocol: TCP
+          port: 4000

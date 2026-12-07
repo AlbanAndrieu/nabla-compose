@@ -118,6 +118,17 @@ class OpenHandsRender(unittest.TestCase):
         with self.assertRaises(prepare.Refused):
             prepare.validate_network_policy(raw.replace("egress: []", "egress: [{}]"))
 
+    def test_lan_access_is_exact_and_narrow(self):
+        raw = (prepare.CANDIDATE / "lan-access.yaml").read_text()
+        prepare.validate_lan_access(raw)
+        for old, new in (("172.17.0.24/32", "172.17.0.0/24"), ("type: NodePort", "type: LoadBalancer"),
+                         ("externalTrafficPolicy: Local", "externalTrafficPolicy: Cluster"),
+                         ("port: 4000", "port: 443"), ("values: [agent-canvas, agent-server]", "values: [agent-canvas, agent-server, other]")):
+            with self.subTest(change=new), self.assertRaises(prepare.Refused):
+                prepare.validate_lan_access(raw.replace(old, new, 1))
+        with self.assertRaises(prepare.Refused):  # an extra object is refused too
+            prepare.validate_lan_access(raw + "---\napiVersion: v1\nkind: Service\nmetadata: {name: x, namespace: openhands}\n")
+
     def test_mount_dedicated_pvc(self):
         pvc = yaml.safe_load(prepare.pvc_manifest("reviewed-block"))
         self.assertEqual(pvc["spec"]["accessModes"], ["ReadWriteOnce"])
@@ -142,7 +153,7 @@ class OpenHandsRender(unittest.TestCase):
             self.assertEqual(receipt["render"], "PASS")
             self.assertEqual(receipt["runtime"], "NOT_RUN")
             self.assertEqual(receipt, json.loads((output / "receipt.json").read_text()))
-            self.assertEqual({p.name for p in output.iterdir()}, {"namespace-policy.yaml", "local-storage.yaml", "pvc.yaml", "rendered.yaml", "agent-servers.yaml", "receipt.json"})
+            self.assertEqual({p.name for p in output.iterdir()}, {"namespace-policy.yaml", "local-storage.yaml", "pvc.yaml", "rendered.yaml", "agent-servers.yaml", "lan-access.yaml", "receipt.json"})
             with self.assertRaises(prepare.Refused):
                 prepare.prepare(Path(tmp), "helm", None, "block")
             with patch.object(prepare, "command", side_effect=["", RENDER]), self.assertRaises(FileExistsError):

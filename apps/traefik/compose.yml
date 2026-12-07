@@ -170,6 +170,14 @@ services:
       # Source IP is the direct socket peer. Do not trust spoofable XFF.
       - "traefik.http.routers.traefik.middlewares=traefik-admin-lan-only,traefik-admin-auth@file"
       - "traefik.http.middlewares.traefik-admin-lan-only.ipallowlist.sourcerange=192.168.1.0/24,172.17.0.0/24"
+      # OpenHands on Talos: the canvas has no login of its own, so it gets the dashboard
+      # guard (direct LAN peer + Vaultwarden basic auth). Service in
+      # dynamic/openhands-talos.yml; this rule also names the record pihole-dns-sync adds.
+      - "traefik.http.routers.openhands.rule=Host(`openhands.int.albandrieu.com`)"
+      - "traefik.http.routers.openhands.entrypoints=websecure"
+      - "traefik.http.routers.openhands.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.openhands.service=openhands-talos@file"
+      - "traefik.http.routers.openhands.middlewares=traefik-admin-lan-only,traefik-admin-auth@file"
 
   cloudflare-ddns:
     logging: *nabla-logging

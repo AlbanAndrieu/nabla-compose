@@ -190,6 +190,31 @@ AGENT_ENV_VALUES = {
 AGENT_CONTAINER_SECURITY = {**EXPECTED_CONTAINER_SECURITY, "readOnlyRootFilesystem": True}
 
 
+CANVAS = {"app.kubernetes.io/instance": "openhands", "app.kubernetes.io/name": "agent-canvas"}
+TRUENAS = {"ipBlock": {"cidr": "172.17.0.24/32"}}
+LAN_ACCESS = [
+    {"apiVersion": "v1", "kind": "Service", "metadata": {"name": "openhands-lan", "namespace": NAMESPACE},
+     "spec": {"type": "NodePort", "externalTrafficPolicy": "Local", "selector": CANVAS,
+              "ports": [{"name": "http", "protocol": "TCP", "port": 8000, "targetPort": "http", "nodePort": 30800}]}},
+    {"apiVersion": "networking.k8s.io/v1", "kind": "NetworkPolicy",
+     "metadata": {"name": "allow-truenas-traefik", "namespace": NAMESPACE},
+     "spec": {"podSelector": {"matchLabels": CANVAS}, "policyTypes": ["Ingress"],
+              "ingress": [{"from": [TRUENAS], "ports": [{"protocol": "TCP", "port": 8000}]}]}},
+    {"apiVersion": "networking.k8s.io/v1", "kind": "NetworkPolicy",
+     "metadata": {"name": "allow-litellm-egress", "namespace": NAMESPACE},
+     "spec": {"podSelector": {"matchExpressions": [
+                  {"key": "app.kubernetes.io/name", "operator": "In", "values": ["agent-canvas", "agent-server"]}]},
+              "policyTypes": ["Egress"],
+              "egress": [{"to": [TRUENAS], "ports": [{"protocol": "TCP", "port": 4000}]}]}},
+]
+
+
+def validate_lan_access(raw: str) -> None:
+    """Accès LAN : NodePort local du canvas, entrée du seul Traefik TrueNAS, sortie vers le seul LiteLLM."""
+    require(list(yaml.safe_load_all(raw)) == LAN_ACCESS,
+            "accès LAN non conforme (NodePort local 30800, entrée 172.17.0.24:8000, sortie 172.17.0.24:4000)")
+
+
 def validate_agent_servers(raw: str) -> list[str]:
     """Workers agent-server : épinglés à un nœud, sans jeton, hôte ni secret autre que leur clé."""
     docs = [d for d in yaml.safe_load_all(raw) if d is not None]
@@ -289,6 +314,8 @@ def prepare(checkout: Path, helm: str, output: Path | None, storage_class: str |
         rendered = command(helm, "template", NAMESPACE, str(chart), "--namespace", NAMESPACE, "-f", values, cwd=Path(tmp))
     validate_render(rendered, lock)
     workers = validate_agent_servers((CANDIDATE / "agent-servers.yaml").read_text())
+    lan = (CANDIDATE / "lan-access.yaml").read_text()
+    validate_lan_access(lan)
     receipt = {
         "chart_commit": lock["commit"],
         "image": image_ref(lock),
@@ -309,6 +336,7 @@ def prepare(checkout: Path, helm: str, output: Path | None, storage_class: str |
             (output / "local-storage.yaml").write_text(local)
         (output / "rendered.yaml").write_text(rendered)
         (output / "agent-servers.yaml").write_text((CANDIDATE / "agent-servers.yaml").read_text())
+        (output / "lan-access.yaml").write_text(lan)
         (output / "receipt.json").write_text(json.dumps(receipt, indent=2) + "\n")
     return receipt
 
