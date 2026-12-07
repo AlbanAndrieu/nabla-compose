@@ -138,6 +138,12 @@ class FreshRSSHandoffContract(unittest.TestCase):
         self.assertIn("FRESHRSS_APPROVE_APPLY", script)
         self.assertIn('settings(user, {"Webhook": False}, {})', script)
 
+    def test_slack_gets_digests_not_per_article_alerts(self) -> None:
+        # Owner decision 2026-12-06: the per-article CVE Webhook re-posted updated HN items to Slack.
+        enabled = json.loads((ROOT / "config/freshrss/user-config.json").read_text(encoding="utf-8"))["users"]["nabla"]["extensions_enabled"]
+        self.assertIs(enabled["Webhook"], False)
+        self.assertIs(enabled["Daily Digest"], True)
+
 
 if __name__ == "__main__":
     unittest.main()
