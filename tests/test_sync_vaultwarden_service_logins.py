@@ -50,3 +50,12 @@ def test_reports_a_missing_password_field_without_writing_it():
     item = {"type": 1, "login": {"username": "homelab:grafana"}, "fields": []}
     _, changes = sync.complete(item, "grafana", [])
     assert changes == ["username", "no GRAFANA_ADMIN_PASSWORD field"]
+
+
+def test_traefik_login_gets_the_basic_auth_user_and_dashboard_password():
+    # 07/12: the item kept the homelab:traefik placeholder, so the stored login failed the basic auth.
+    item = {"type": 1, "login": {"username": "homelab:traefik", "password": None},
+            "fields": [{"name": "TRAEFIK_DASHBOARD_PASSWORD", "value": VALUE, "type": 1}]}
+    out, changes = sync.complete(item, "traefik", [])
+    assert changes == ["username", "password"]
+    assert out["login"]["username"] == "nabla" and out["login"]["password"] == VALUE
