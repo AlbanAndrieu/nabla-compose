@@ -1,3 +1,10 @@
+## [0.161.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.1...0.161.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **agent-pass-triage:** resolve mise-shim gate PATH (+ scope PR-coordination check to cloud) ([#557](https://github.com/AlbanAndrieu/nabla-compose/issues/557)) ([66f5254](https://github.com/AlbanAndrieu/nabla-compose/commit/66f5254032858560e9ef242a658a791fa08cca8b))
+
 ## [0.161.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.0...0.161.1) (2026-12-07)
 
 
