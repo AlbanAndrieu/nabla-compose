@@ -15,6 +15,10 @@ from urllib.request import Request, build_opener, ProxyHandler, HTTPRedirectHand
 
 # Exact repository/workflow allowlist. Never accept user-supplied URLs.
 CONTROLS = (
+    ("compose-precommit", "nabla-compose", "pre-commit.yml", "CI", None),
+    ("fastapi-quality", "fastapi-sample", "python.yml", "CI", None),
+    ("alban-quality", "nabla-site-alban", "ci.yml", "CI", None),
+    ("bababou-quality", "nabla-site-bababou", "ci.yml", "CI", None),
     ("compose-codeql", "nabla-compose", "codeql.yml", "SAST", None),
     ("compose-sca", "nabla-compose", "security-source-sca.yml", "SCA", None),
     ("compose-external", "nabla-compose", "external-attack-surface.yml", "DAST", "external-attack-surface-"),
@@ -102,7 +106,7 @@ def build_report(fetch, now):
                "freshness": "UNVERIFIED",
                "artifact": "UNVERIFIED" if artifact_prefix else "NOT_APPLICABLE",
                "defectdojo_import": "NOT_VERIFIED", "scan_validated": False,
-               "findings": None, "run_id": None, "run_url": None}
+               "findings": None, "run_id": None, "run_url": None, "head_sha": None}
         url = (f"https://api.github.com/repos/{repo}/actions/workflows/"
                f"{workflow}/runs?branch=master&per_page=10")
         try:
@@ -121,6 +125,9 @@ def build_report(fetch, now):
                 if type(run_id) is int and run_id > 0:
                     row["run_id"] = run_id
                     row["run_url"] = f"https://github.com/{repo}/actions/runs/{run_id}"
+                sha = latest.get("head_sha")
+                if isinstance(sha, str) and re.fullmatch(r"[a-f0-9]{40}", sha):
+                    row["head_sha"] = sha
                 updated = latest.get("updated_at")
                 if isinstance(updated, str):
                     at = datetime.fromisoformat(updated.replace("Z", "+00:00"))
