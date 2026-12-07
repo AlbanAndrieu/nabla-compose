@@ -36,7 +36,7 @@ resource "libvirt_volume" "talos_disk" {
 resource "libvirt_volume" "talos_seed" {
   for_each = local.worker
 
-  name   = "${each.key}-cidata.iso"
+  name   = "${each.key}-cidata.img" # .img: a virtio disk; an .iso file became an IDE CD-ROM Talos did not read (07/12)
   pool   = var.storage_pool
   source = var.talos_seed_iso_path
   format = "raw"
@@ -65,7 +65,7 @@ resource "libvirt_domain" "talos_worker" {
     file = libvirt_volume.talos_disk[each.key].id
   }
 
-  # A .iso file is attached as a read-only CD-ROM; Talos nocloud finds it by label.
+  # Raw virtio disk holding the iso9660 cidata filesystem; Talos nocloud finds it by label.
   disk {
     file = libvirt_volume.talos_seed[each.key].id
   }
