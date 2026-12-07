@@ -14,9 +14,10 @@ locals {
   }
   # Exactly what terraform/cloudflare plans and applies: Access applications,
   # the shared tunnel configuration, the DNS records of the 20 zones and the
-  # MTA-STS Worker with its custom domains (mail.tofu).
+  # MTA-STS Worker with its custom domains and its configuration rules, which
+  # skip Browser Integrity Check on the policy path (mail.tofu, 07/12/2026).
   opentofu_account_permissions = ["Access: Apps and Policies Write", "Cloudflare Tunnel Write", "Workers Scripts Write"]
-  opentofu_zone_permissions    = ["DNS Write", "Workers Routes Write"]
+  opentofu_zone_permissions    = ["DNS Write", "Workers Routes Write", "Config Settings Write"]
   # Managed Transforms of albandrieu.com only (managed-transforms.tofu). "Zone
   # Transform Rules Write" is listed by the API spec yet GET managed_headers
   # answers 403 with it (22/11/2026): the dedicated group is required.

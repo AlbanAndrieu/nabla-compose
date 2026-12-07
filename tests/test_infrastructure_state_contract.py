@@ -61,6 +61,25 @@ class InfrastructureStateContractTests(unittest.TestCase):
         self.assertIn("must resolve to an absolute path", backup)
         self.assertIn("Refusing to store sensitive state backups inside the Git checkout", backup)
 
+    def test_state_backup_accepts_plain_and_encrypted_states_only(self) -> None:
+        # cloudflaretokens encrypts its state client-side: no "version" key (07/12/2026).
+        import shutil, subprocess
+        if shutil.which("jq") is None:
+            self.skipTest("jq not installed")
+        backup = (ROOT / "scripts/infra/backup-garage-state.sh").read_text(encoding="utf-8")
+        shape = re.search(r"^state_shape='(.+)'$", backup, flags=re.M)[1]
+        def accepted(state: object) -> bool:
+            run = subprocess.run(["jq", "-e", shape], input=json.dumps(state), text=True,
+                                 capture_output=True, check=False)
+            return run.returncode == 0
+        self.assertTrue(accepted({"version": 4, "serial": 3, "lineage": "x"}))
+        self.assertTrue(accepted({"serial": 3, "lineage": "x", "meta": {},
+                                  "encryption_version": "v0", "encrypted_data": "..."}))
+        self.assertFalse(accepted({"serial": 3, "encryption_version": "v0", "encrypted_data": "..."}))
+        self.assertFalse(accepted({"encrypted_data": "...", "encryption_version": "v0", "lineage": "x"}))
+        self.assertFalse(accepted({"error": "NoSuchKey"}))
+        self.assertFalse(accepted(["serial"]))
+
     def test_non_secret_env_template_excludes_credentials(self) -> None:
         template = (ROOT / "config/infrastructure.env.example").read_text(
             encoding="utf-8"

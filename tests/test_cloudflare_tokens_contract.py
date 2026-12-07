@@ -16,7 +16,7 @@ def test_opentofu_token_has_exactly_the_apply_permissions() -> None:
     text = source()
     assert ('opentofu_account_permissions = ["Access: Apps and Policies Write", '
             '"Cloudflare Tunnel Write", "Workers Scripts Write"]') in text
-    assert 'opentofu_zone_permissions    = ["DNS Write", "Workers Routes Write"]' in text
+    assert 'opentofu_zone_permissions    = ["DNS Write", "Workers Routes Write", "Config Settings Write"]' in text
     # Zone permissions on the 20 zones of the account, listed by id (no wildcard).
     assert "concat([var.zone_id, var.albanandrieu_zone_id], values(var.mail_zone_ids))" in text
     assert "zone.*" not in text
