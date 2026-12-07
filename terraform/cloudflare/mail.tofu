@@ -218,6 +218,36 @@ resource "cloudflare_workers_custom_domain" "mta_sts" {
   }
 }
 
+# Browser Integrity Check answers 403 "error code: 1010" to non-browser clients
+# (Python MTA-STS resolvers, the mail posture scan) and a high security level
+# challenges them; senders fetch the policy unattended. Created: the zones had
+# no configuration-rules entrypoint. Only the policy path is relaxed.
+resource "cloudflare_ruleset" "mta_sts_config" {
+  for_each = local.mta_sts_mx
+
+  zone_id     = local.mail_zone_ids[each.key]
+  name        = "mta-sts"
+  description = "MTA-STS policy fetched by mail servers"
+  kind        = "zone"
+  phase       = "http_config_settings"
+  rules = [
+    {
+      description = "mta-sts policy without browser checks"
+      expression  = "(http.host eq \"mta-sts.${each.key}\" and http.request.uri.path eq \"/.well-known/mta-sts.txt\")"
+      action      = "set_config"
+      action_parameters = {
+        bic            = false
+        security_level = "essentially_off"
+      }
+      enabled = true
+    },
+  ]
+
+  lifecycle {
+    prevent_destroy = true
+  }
+}
+
 # Created after the policy host answers, so senders never see a TXT without it.
 resource "cloudflare_dns_record" "mail_mta_sts" {
   for_each = local.mta_sts_mx
