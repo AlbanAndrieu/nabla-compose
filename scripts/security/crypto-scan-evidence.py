@@ -30,10 +30,10 @@ CATALOG_REVISION = re.compile(r"sha256:[0-9a-f]{64}\Z")
 
 # Local triage profile, not a normative compliance verdict. Exact names only:
 # unknown or ambiguous tokens are counted, never published or silently accepted.
-POLICY_REVISION = "nabla-crypto-2026-11-30-v1"
+POLICY_REVISION = "nabla-crypto-2026-12-07-v2"
 POLICY_GROUPS = {
     "kex": {
-        "FIPS203_HYBRID_OFFER": {"mlkem768x25519-sha256", "x25519mlkem768"},
+        "FIPS203_HYBRID_OFFER": {"mlkem768x25519-sha256", "x25519mlkem768", "mlkem768nistp256-sha256", "mlkem1024nistp384-sha384"},
         "HYBRID_OTHER_REVIEW": {"sntrup761x25519-sha512", "sntrup761x25519-sha512@openssh.com"},
         "LEGACY_REVIEW": {"diffie-hellman-group1-sha1", "diffie-hellman-group14-sha1",
                           "diffie-hellman-group-exchange-sha1"},
@@ -48,8 +48,8 @@ POLICY_GROUPS = {
         "LEGACY_REVIEW": {"ssh-dss", "ssh-rsa"},
         "CLASSICAL_MIGRATION": {"ssh-ed25519", "rsa-sha2-256", "rsa-sha2-512",
                                 "ecdsa-sha2-nistp256", "ecdsa-sha2-nistp384",
-                                "ecdsa-sha2-nistp521", "sk-ssh-ed25519@openssh.com"},
-        "HYBRID_OTHER_REVIEW": {"ssh-mldsa44-ed25519", "ssh-mldsa44-ed25519@openssh.com"},
+                                "ecdsa-sha2-nistp521", "sk-ssh-ed25519@openssh.com", "sk-ecdsa-sha2-nistp256@openssh.com"},
+        "HYBRID_OTHER_REVIEW": {"ssh-mldsa44-ed25519", "ssh-mldsa44-ed25519@openssh.com", "ssh-mldsa44-ed25519-cert"},
     },
     "enc": {
         "LEGACY_REVIEW": {"3des-cbc", "arcfour", "arcfour128", "arcfour256", "none"},

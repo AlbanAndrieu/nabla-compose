@@ -350,3 +350,45 @@ est toujours affichée : ce contrôle **ne prouve pas** le SHA déployé sur
 TrueNAS, la possession de la cible, la négociation TLS/SSH, le passage
 du scanner ni la conformité. Ces validations exigent les recettes
 manuelles autorisées et ne déclenchent aucun scan supplémentaire.
+
+
+## 9. CRYPTO-01 — contrôle bloquant progressif (07/12/2026)
+
+- SSH/SFTP : ssh-audit relève l'offre, pas les clés utilisateur. Inventorier les
+  clés publiques sur l'hôte de confiance, les deploy keys GitHub et CA. Distinguer
+  RSA SHA-1 (`ssh-rsa` signature) de RSA SHA-2. Cible locale : RSA >= 3072,
+  supprimer DSA, KEX SHA-1, CBC/3DES/RC4, MAC MD5/tronqués ; garder Ed25519/FIDO2
+  et RSA SHA-2 conformes aujourd'hui. Préférer ML-KEM hybride, puis canari
+  obligatoire PQ KEX et signatures hybrides après disponibilité des deux extrémités.
+  [OpenSSH sshd_config](https://man.openbsd.org/sshd_config.5) ;
+  [ANSSI SSHv2](https://messervices.cyber.gouv.fr/guides/Transition-post-quantique-protocole-SSHv2).
+- TrueNAS : vérifier SSH bind LAN, weak ciphers vides et config effective ; utiliser
+  middleware/IaC versionné check/apply après sauvegarde et accès console confirmé.
+  Ne pas écrire /etc/ssh directement : les paramètres auxiliaires sont non supportés
+  par [TrueNAS](https://www.truenas.com/docs/scale/systemsettings/services/sshservice/).
+  Ne pas redémarrer SSH sans recette de récupération. Pas de FTPS/FTP supplémentaire.
+- Traefik : options nommées non activées par défaut `nabla-modern@file`
+  (TLS 1.2 AEAD/ECDHE + TLS 1.3) et `nabla-tls13@file` (TLS 1.3).
+  Attacher uniquement à un routeur canari approuvé après preuve de compatibilité ;
+  rollback du label puis rescan. Go choisit les suites TLS 1.3 : ne pas leur
+  appliquer la liste TLS 1.2. Vérifier version Go et négociation hybride
+  avant contrôle strict : [Traefik TLS](https://doc.traefik.io/traefik/reference/routing-configuration/http/tls/tls-options/).
+- Cloudflare : plan Terraform séparé, TLS >= 1.2, Full (strict) lorsque applicable
+  et validation du certificat d'origine, groupes PQC à mesurer par liaison.
+  [Minimum TLS](https://developers.cloudflare.com/ssl/edge-certificates/additional-options/minimum-tls/).
+  Vercel : TLS edge géré par fournisseur, vérifier par scan, pas par WAF.
+- Ubuntu/OpenSSL : SECLEVEL et MinProtocol par consommateur avec recette ; ne
+  pas imposer globalement une politique RHEL sur Ubuntu. Les clients Go/Java/NSS
+  et les appliances ont des moteurs propres. [Ubuntu OpenSSL](https://ubuntu.com/server/docs/openssl/).
+- Scan externe : profil manuel TLS existant enrichi d'un triage conservateur des
+  protocoles legacy. Un WARN ou contrôle absent reste UNKNOWN ; review n'est pas
+  une vulnérabilité confirmée. WAN SSH n'est pas autorisé par le profil TLS et
+  aucun port ne sera ouvert pour le scanner. Ne pas publier de rapport brut.
+- Les nouveaux reçus sont en révision de politique v2 ; restager les anciens
+  reçus en conservant la date et les preuves brutes privées ; ne pas inventer
+  de négociation. Collecte et activation runtime NOT_RUN.
+
+Recette opérateur : liste autorisée de cibles, captures positives TLS1.3/SSH
+moderne et négatives legacy sur canari, scan externe manuel TLS et scan LAN
+ssh-audit --skip-rate-test. Vérifier que les sauvegardes et accès SFTP/FIDO2
+fonctionnent ; rollback avant d'étendre. Aucun outil n'est installé par ce lot.
