@@ -69,7 +69,12 @@ only with `AGENT_EXECUTION_MODE=workstation`. Details:
 - **Synchronize and resolve conflicts before editing**: dedicated worktree,
   fetch `master`, rebase or reviewed merge, targeted regression checks.
   Never discard another agent's changes or update a published branch without
-  an exact SHA lease and explicit authorization for history rewriting.
+  an exact SHA lease. On remote/cloud/offline sessions (Codex agents that do not
+  share the checkout), rewriting a published branch's history (force-push)
+  additionally requires explicit authorization; on a connected workstation
+  sharing the owner's workspaces (a single author at a time), a force-push with
+  a verified lease on a non-default feature/PR branch is covered by the standing
+  autonomy. Never force-update the default branch (`master`) in any mode.
 - **Batch meaningful changes** under one reviewed commit/push when feasible.
   Exceptions: urgent production stability/security fixes requiring deployment
   or a completed cross-service migration with coordinated dependents.
