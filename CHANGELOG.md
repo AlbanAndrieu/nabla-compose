@@ -1,3 +1,10 @@
+# [0.160.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.159.0...0.160.0) (2026-12-07)
+
+
+### Features
+
+* **openhands:** accès openhands.int, clé LiteLLM et worker Workstation taloswkws ([#548](https://github.com/AlbanAndrieu/nabla-compose/issues/548)) ([64e4516](https://github.com/AlbanAndrieu/nabla-compose/commit/64e4516baf45de06cb51b357f80119743f815bce))
+
 # [0.159.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.158.2...0.159.0) (2026-12-07)
 
 
