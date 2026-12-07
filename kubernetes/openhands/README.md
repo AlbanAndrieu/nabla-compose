@@ -3,7 +3,44 @@
 Décision du 05/12/2026 : une seule personne, une instance communautaire,
 pas d'exposition publique ou de licence Enterprise. Voir [H11](../../docs/roadmap-portfolio.md)
 et [SF-04/SF-05](https://github.com/AlbanAndrieu/nabla-openclaw/pull/58).
-Ce dossier n'est raccordé à aucun flux de déploiement. **Activation NOT_RUN.**
+Pas de GitOps : installation par `scripts/talos/install-openhands.sh`.
+**DEPLOYED le 07/12/2026** (pilote privé, sans LLM ni GitHub) ; ACCEPTED NOT_RUN.
+
+## Pilote installé (06-07/12/2026)
+
+| Élément | État observé |
+| --- | --- |
+| Nœuds | `taloswk01` et `taloswk02` démarrés et Ready (Talos 1.13.9, k8s 1.36.3) ; autostart des 3 VMs réactivé par `resume-stopped-talos-vms.py` |
+| Plan de contrôle | `openhands-0` sur `taloswk01` (label `node-role.nabla/factory-control`, 4 Gio fixes) |
+| Stockage | zvol dédié 20 Gio → volume Talos `openhands` (xfs, `/var/mnt/openhands`) → PV local `Retain` + PVC `openhands-state` Bound |
+| Clés | `openhands-keys` (OH_SECRET_KEY, clé de session) et `openhands-agent-servers` générées sans affichage, jamais régénérées |
+| Workers | `agent-server-taloswk02` (agent-server 1.66.0, digest épinglé), rootfs en lecture seule, sans jeton ni état durable ; clé de session en fichier de config (401 sans clé, 200 avec) |
+| Réseau | deny-all effectif sur Cilium : internet, LiteLLM TrueNAS et DNS bloqués depuis les deux pods (07/12) |
+| Analyse | Checkov (config du dépôt) sur `agent-servers.yaml` + `namespace-policy.yaml` : 90 PASS, 0 FAIL, sans exclusion |
+| Santé | `/alive` et `/ready` 200 par port-forward, canvas et worker |
+| Télémétrie | opt-out complet (navigateur, agent-server, LiteLLM) en plus du deny-all |
+
+Accès opérateur (Workstation, contexte `admin@nabla-talos`) :
+
+```bash
+kubectl -n openhands port-forward --address 127.0.0.1 svc/openhands 8000:8000
+kubectl -n openhands get secret openhands-keys -o jsonpath='{.data.sessionApiKey}' | base64 -d | wl-copy
+```
+
+Ouvrir `http://127.0.0.1:8000`, coller la clé de session. Pour un worker :
+`kubectl -n openhands port-forward --address 127.0.0.1 svc/agent-server-taloswk02 8101:8000`,
+puis « Manage backends → Add a backend » avec `http://127.0.0.1:8101` et la clé :
+`kubectl -n openhands get secret openhands-agent-servers -o jsonpath='{.data.taloswk02\.json}' | base64 -d | jq -r '.session_api_keys[0]' | wl-copy`. Le navigateur parle directement au worker ;
+l'automation planifiée reste sur l'agent-server du canvas (limite amont).
+
+Suite, chacune avec sa recette : flux DNS + LiteLLM seuls (NetworkPolicy dédiée)
+et clé virtuelle LiteLLM saisie dans l'interface ; worker Workstation
+`taloswkws` ([runbook](../../docs/runbooks/talos-workstation-worker-node.md)) ;
+sauvegarde du PV vers TrueNAS ; GitHub en lecture seule, jamais de writer avant
+la séparation worker/publication de SF-04.
+Rollback : `kubectl delete -f <plan>/agent-servers.yaml -f <plan>/rendered.yaml`
+(namespace, PV/PVC, données et clés conservés), puis
+`resume-stopped-talos-vms.py --stop` pour reparquer Talos.
 
 ## Sources et frontière de sécurité
 

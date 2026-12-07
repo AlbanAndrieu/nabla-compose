@@ -6,7 +6,7 @@
   "app_version": "1.49.0",
   "image": "ghcr.io/openhands/agent-canvas:sha-4788dd6",
   "image_digest": "sha256:fb39e55672ed39a8d783fc960be696e0954499081b1216aaf0df51bb8efcf428",
-  "activation": "NOT_RUN",
+  "activation": "DEPLOYED",
   "image_platforms": {
     "linux/amd64": "sha256:f6798c065907d99e18bed30dfecd9672f860a17c16fdacc78da5ee8531d64466",
     "linux/arm64": "sha256:96e1f2675dbd8dce6588e26861d27322041f1201c281ee3070bc2f041445773e"
