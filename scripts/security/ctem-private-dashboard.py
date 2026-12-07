@@ -111,7 +111,8 @@ def crypto_section(internal: dict | None, external: dict | None, now: datetime) 
             for row in rows:
                 row["coverage"] = "UNVERIFIED"
     wan = {"id": "testssl", "segment": "wan-edge", "coverage": "NOT_RUN",
-           "policy_counts": None, "run_id": None, "head_sha": None}
+           "policy_counts": None, "run_id": None, "head_sha": None,
+           "validation_error": None}
     if external is not None:
         wan["coverage"] = "UNVERIFIED"
         try:
@@ -141,7 +142,7 @@ def crypto_section(internal: dict | None, external: dict | None, now: datetime) 
                            head_sha=external["head_sha"])
             wan["coverage"] = status
         except (ValueError, KeyError, TypeError, AttributeError):
-            pass
+            wan["validation_error"] = "invalid_external_summary"
     return {"segments": rows + [wan], "inventory_policy_counts": groups,
             "incomplete_review_counts": adverse,
             "compliance_verified": False, "enforcement_verified": False}
