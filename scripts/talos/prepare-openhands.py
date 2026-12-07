@@ -215,6 +215,10 @@ def validate_lan_access(raw: str) -> None:
             "accès LAN non conforme (NodePort local 30800, entrée 172.17.0.24:8000, sortie 172.17.0.24:4000)")
 
 
+# Only the taint of the Workstation test node (config/talos/nodes/taloswkws.yaml).
+TEST_TOLERATION = [{"key": "node-role.nabla/test", "operator": "Equal", "value": "true", "effect": "NoSchedule"}]
+
+
 def validate_agent_servers(raw: str) -> list[str]:
     """Workers agent-server : épinglés à un nœud, sans jeton, hôte ni secret autre que leur clé."""
     docs = [d for d in yaml.safe_load_all(raw) if d is not None]
@@ -226,7 +230,9 @@ def validate_agent_servers(raw: str) -> list[str]:
             continue
         require(doc["kind"] == "Deployment" and doc["spec"]["replicas"] == 1, "objet worker inattendu")
         pod = doc["spec"]["template"]["spec"]
-        require(set(pod) == {"automountServiceAccountToken", "enableServiceLinks", "nodeSelector", "securityContext", "containers", "volumes"}, "champs pod worker additionnels")
+        fields = {"automountServiceAccountToken", "enableServiceLinks", "nodeSelector", "securityContext", "containers", "volumes"}
+        require(set(pod) in (fields, fields | {"tolerations"}), "champs pod worker additionnels")
+        require(pod.get("tolerations", TEST_TOLERATION) == TEST_TOLERATION, "seule la tolérance du nœud de test est admise")
         require(pod["automountServiceAccountToken"] is False and pod["securityContext"] == EXPECTED_POD_SECURITY, "sécurité pod worker non conforme")
         worker = pod["nodeSelector"].get("kubernetes.io/hostname", "")
         require(list(pod["nodeSelector"]) == ["kubernetes.io/hostname"] and worker, "worker non épinglé à un nœud")

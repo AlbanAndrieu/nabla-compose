@@ -82,7 +82,7 @@ class OpenHandsRender(unittest.TestCase):
 
     def test_agent_servers_pinned_without_token_or_host_volume(self):
         raw = (prepare.CANDIDATE / "agent-servers.yaml").read_text()
-        self.assertEqual(prepare.validate_agent_servers(raw), ["taloswk02"])
+        self.assertEqual(prepare.validate_agent_servers(raw), ["taloswk02", "taloswkws"])
         docs = list(yaml.safe_load_all(raw))
         for mutate in (lambda p: p.update(automountServiceAccountToken=True),
                        lambda p: p["volumes"].append({"name": "host", "hostPath": {"path": "/"}}),
@@ -117,6 +117,13 @@ class OpenHandsRender(unittest.TestCase):
         raw = (prepare.CANDIDATE / "namespace-policy.yaml").read_text()
         with self.assertRaises(prepare.Refused):
             prepare.validate_network_policy(raw.replace("egress: []", "egress: [{}]"))
+
+    def test_workstation_worker_tolerates_only_the_test_taint(self):
+        raw = (prepare.CANDIDATE / "agent-servers.yaml").read_text()
+        self.assertEqual(prepare.validate_agent_servers(raw), ["taloswk02", "taloswkws"])
+        for old, new in (("effect: NoSchedule", "effect: NoExecute"), ("key: node-role.nabla/test", "key: node-role.kubernetes.io/control-plane")):
+            with self.subTest(change=new), self.assertRaises(prepare.Refused):
+                prepare.validate_agent_servers(raw.replace(old, new, 1))
 
     def test_lan_access_is_exact_and_narrow(self):
         raw = (prepare.CANDIDATE / "lan-access.yaml").read_text()
