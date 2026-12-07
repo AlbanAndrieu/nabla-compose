@@ -58,14 +58,16 @@ resource "libvirt_domain" "talos_worker" {
     mode = "host-passthrough"
   }
 
-  # file (the volume path), not volume_id: virt-aa-helper does not follow the backing
-  # chain of a type='volume' disk, so AppArmor denied QEMU the nocloud base (07/12).
+  # file (the volume path), not volume_id: virt-aa-helper leaves type='volume' disks
+  # and their backing chain out of the VM AppArmor profile, which denied QEMU the
+  # nocloud base and the seed (07/12).
   disk {
     file = libvirt_volume.talos_disk[each.key].id
   }
 
+  # A .iso file is attached as a read-only CD-ROM; Talos nocloud finds it by label.
   disk {
-    volume_id = libvirt_volume.talos_seed[each.key].id
+    file = libvirt_volume.talos_seed[each.key].id
   }
 
   boot_device {
