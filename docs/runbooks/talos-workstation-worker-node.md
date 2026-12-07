@@ -1,6 +1,6 @@
-# Runbook — add the workstation as a Talos worker node (planned)
+# Runbook — the workstation as a Talos worker node
 
-Status: **CODED** (2026-12-07), VM not created. Goal: give the single-node `nabla-talos`
+Status: **DEPLOYED** (2026-12-07 21:21): `taloswkws` Ready on 172.17.0.53, seed removed, OpenHands worker `agent-server-taloswkws` running. Goal: give the single-node `nabla-talos`
 cluster more schedulable RAM/CPU for **test** workloads, isolated from the GPU
 inference stack, by joining the GPU workstation (`172.17.0.57`) as an extra
 Talos **worker**.
@@ -96,8 +96,22 @@ local `cidata` volume at first boot and comes up on `172.17.0.53` directly.
    `kubernetes/openhands/agent-servers.yaml` (toleration of the test taint,
    `kubernetes.io/hostname: taloswkws`), then `install-openhands.sh apply`.
 
-**Blocked 07/12**: OpenTofu state on Garage needs the Vaultwarden session
-(locked overnight). No other prerequisite remains on the cluster side.
+**Applied 07/12/2026** (logs in `~/w/nabla-ops/taloswkws-*`). Lessons, now in the module:
+- dmacvicar/libvirt 0.8 `type='volume'` disks stay out of the VM AppArmor profile
+  (backing chain and seed denied): disks are attached by `file` (volume path).
+- A `file` disk is always declared raw: `qcow2-driver.xsl` sets the qcow2 driver
+  on the system disk, else UEFI finds no boot device.
+- An `.iso` file becomes an IDE CD-ROM that Talos did not read (maintenance mode
+  on a LAN DHCP lease, 172.17.0.26): the seed is a raw virtio `.img` disk.
+- The provider "updates" a domain in place without changing its disks: add
+  `-replace='libvirt_domain.talos_worker["taloswkws"]'` when disks change.
+- Kubernetes 1.36 forbids a node to modify its own taints, so Talos'
+  NodeApplyController failed and applied neither the label nor the taint:
+  set them once as admin, `kubectl taint node taloswkws node-role.nabla/test=true:NoSchedule`
+  and `kubectl label node taloswkws node-role.nabla/test=true`.
+- Seed removal: apply with `WORKSTATION_TALOS_SEED_ISO_PATH=` and the domain
+  `-replace`; Talos boots from STATE. A Freebox DHCP reservation is still missing
+  for MAC `02:00:00:00:20:03` (the static address does not need it).
 
 ## Catalogue
 

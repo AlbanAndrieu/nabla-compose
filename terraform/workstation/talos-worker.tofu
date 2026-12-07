@@ -4,9 +4,9 @@ locals {
 
 check "enabled_configuration" {
   assert {
-    condition = !var.enabled || (var.talos_image_path != "" && var.talos_seed_iso_path != "" &&
+    condition = !var.enabled || (var.talos_image_path != "" &&
     length(trimspace(var.lan_macvtap != "" ? var.lan_macvtap : var.lan_bridge)) > 0)
-    error_message = "When enabled=true, set talos_image_path, talos_seed_iso_path and lan_macvtap (or an existing LAN bridge)."
+    error_message = "When enabled=true, set talos_image_path and lan_macvtap (or an existing LAN bridge); talos_seed_iso_path for the first boot only."
   }
 }
 
@@ -32,11 +32,12 @@ resource "libvirt_volume" "talos_disk" {
 }
 
 # cidata volume (label cidata, user-data = machine config): uploaded content is
-# not stored in the state. Delete it once Talos has saved the config to STATE.
+# not stored in the state. First boot only: once Talos has saved the config to
+# STATE, apply with an empty talos_seed_iso_path (and -replace the domain) to drop it.
 resource "libvirt_volume" "talos_seed" {
-  for_each = local.worker
+  for_each = var.talos_seed_iso_path != "" ? local.worker : {}
 
-  name   = "${each.key}-cidata.iso"
+  name   = "${each.key}-cidata.img" # .img: a virtio disk; an .iso file became an IDE CD-ROM Talos did not read (07/12)
   pool   = var.storage_pool
   source = var.talos_seed_iso_path
   format = "raw"
@@ -58,16 +59,27 @@ resource "libvirt_domain" "talos_worker" {
     mode = "host-passthrough"
   }
 
+  # file (the volume path), not volume_id: virt-aa-helper leaves type='volume' disks
+  # and their backing chain out of the VM AppArmor profile, which denied QEMU the
+  # nocloud base and the seed (07/12).
   disk {
-    volume_id = libvirt_volume.talos_disk[each.key].id
+    file = libvirt_volume.talos_disk[each.key].id
   }
 
-  disk {
-    volume_id = libvirt_volume.talos_seed[each.key].id
+  # Raw virtio disk holding the iso9660 cidata filesystem; Talos nocloud finds it by label.
+  dynamic "disk" {
+    for_each = [for name, seed in libvirt_volume.talos_seed : seed.id if name == each.key]
+    content {
+      file = disk.value
+    }
   }
 
   boot_device {
     dev = ["hd"]
+  }
+
+  xml {
+    xslt = file("${path.module}/qcow2-driver.xsl")
   }
 
   # On the LAN with the static Talos address of config/talos/nodes/taloswkws.yaml;

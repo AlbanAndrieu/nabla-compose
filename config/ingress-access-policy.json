@@ -89,6 +89,16 @@
       "firewall": "block_direct_wan_origin",
       "lan": "unverified",
       "reason": "Compose describes Cloudflare Tunnel as owner; Cloudflare Access enforcement not attested by generated HAProxy config"
+    },
+    {
+      "hostname": "openhands.int.albandrieu.com",
+      "intent": "private",
+      "haproxy": "deny",
+      "public_dns": "absent",
+      "cloudflare_tunnel": "absent",
+      "firewall": "block_direct_wan_origin",
+      "lan": "traefik",
+      "reason": "OpenHands canvas on Talos: Traefik LAN allowlist + basic auth, NodePort 30800 only reachable from TrueNAS (NetworkPolicy)"
     }
   ]
 }
