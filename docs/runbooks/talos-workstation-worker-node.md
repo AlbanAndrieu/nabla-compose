@@ -29,7 +29,8 @@ Rejected alternatives:
   workstation can spare without starving the GPU stack.
 - Mirror the TrueNAS Talos VM contract (`terraform/truenas/variables.tofu`):
   static address, `dhcp: false`, gateway `172.17.0.1`, deterministic
-  locally-administered MAC (`02:…`), a DHCP reservation on the Freebox.
+  locally-administered MAC (`02:…`), a DHCP reservation on the R7000 (it serves
+  172.17.0.0/24 with a .2-.254 pool; the Freebox LAN is 192.168.1.0/24).
 - Label/taint the node so only test workloads land on it, e.g.
   `node-role.nabla/test=true:NoSchedule` + a matching toleration, keeping
   cert-manager/ESO/Vault/Keycloak on cp01 unless explicitly scheduled here.
@@ -110,8 +111,12 @@ local `cidata` volume at first boot and comes up on `172.17.0.53` directly.
   set them once as admin, `kubectl taint node taloswkws node-role.nabla/test=true:NoSchedule`
   and `kubectl label node taloswkws node-role.nabla/test=true`.
 - Seed removal: apply with `WORKSTATION_TALOS_SEED_ISO_PATH=` and the domain
-  `-replace`; Talos boots from STATE. A Freebox DHCP reservation is still missing
-  for MAC `02:00:00:00:20:03` (the static address does not need it).
+  `-replace`; Talos boots from STATE.
+- DHCP reservations: the R7000 pool covers .2-.254, so another client can be leased a
+  node address. Reserve each node by hand (R7000 web UI, no API: ADVANCED > Setup >
+  LAN Setup > Address Reservation), then `bw-session run just talos-dhcp-reservations-check`
+  (exit 0 when `.50`-`.53` are reserved for their MAC; 2 until the Vaultwarden item
+  `nabla/prod/r7000` holds the admin password). NOT_RUN on 07/12 (owner).
 
 ## Catalogue
 

@@ -37,6 +37,8 @@ UI_LOGINS = {
     "litellm": ("field:UI_USERNAME", "UI_PASSWORD"),
     "minio": ("minio", "MINIO_ROOT_PASSWORD"),
     "ntopng": ("admin", "NTOPNG_ADMIN_PASSWORD"),
+    # Dashboard basic auth (traefik-admin-auth@file, also openhands.int): user of the deployed htpasswd.
+    "traefik": ("nabla", "TRAEFIK_DASHBOARD_PASSWORD"),
 }
 
 

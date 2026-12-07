@@ -1,3 +1,10 @@
+## [0.161.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.2...0.161.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **talos:** R7000 DHCP reservation check and Traefik login in Vaultwarden ([#554](https://github.com/AlbanAndrieu/nabla-compose/issues/554)) ([002b511](https://github.com/AlbanAndrieu/nabla-compose/commit/002b5111c01a998646e5a1a40e00d8af19ba3179))
+
 ## [0.161.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.1...0.161.2) (2026-12-07)
 
 
