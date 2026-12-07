@@ -72,6 +72,11 @@ Les faits datés sont conservés dans les runbooks et journaux ; le statut des s
 
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
+**CRYPTO-01 (07/12) — inventaire et enforcement inter-dépôts.** Préserver l'ordre H17/H05/H13.
+Compose possède le moteur de reçus et le scan externe TLS (edge ≠ origine), la politique Traefik/Cloudflare/TrueNAS, les jointures V2 et CBOM. Workstation possède l'inventaire public SSH et les paramètres système ; dotfiles le client ; YubiKey les identités matérielles ; FastAPI les agrégats OWNER ; sites les preuves TLS publiques ; OpenClaw les notifications et la factory isolée. Ne jamais collecter/exporter les clés privées.
+Critères : inventaire avec provenance, date, usage et empreinte privée ; distinguer offres KEX, négociation, clés d'hôte et authentification ; refus des algorithmes legacy et tests positifs/négatifs sur canari, exceptions datées et récupération ; aucun réveil, changement WAN ni révocation implicite. Code proposé en Draft ; runtime et CBOM validé NOT_RUN. [Politique et recette](security/homelab-crypto-agility-audit.md).
+
+
 Les relevés du 30/11 contiennent **883 fichiers texte éligibles et 203 marqueurs lexicaux** ; ils ne sont ni 203 vulnérabilités ni une couverture de scans réseau. Les outils ssh-audit/pqcscan/CBOMkit ont un contrat de reçu privé, une projection de politique et un contrôle de jointure V2. Les preuves peuvent être `STAGED_NOT_VALIDATED`, `CATALOG_DRIFT`, `ENTITY_UNBOUND` ou `NOT_RUN` : aucune ne certifie la négociation cryptographique ni la conformité ANSSI/NIST. Avant clôture : vérifier les versions/digests, valider un CBOM réel, observer l'API DefectDojo (`Processed`/findings et déduplication) et archiver les reçus privés en 0600. Les détails et commandes restent dans les [runbooks CTEM](security/ctem-private-dashboard.md) et [Crypto-Agility](security/homelab-crypto-agility-audit.md).
 
 ### Notes H16 — détection Keycloak hors Entra

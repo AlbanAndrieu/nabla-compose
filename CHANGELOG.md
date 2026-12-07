@@ -1,3 +1,24 @@
+## [0.157.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.157.0...0.157.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **deps:** unblock Dependabot security updates (drop unused vercel and grapher, bump bw/ansible-core/filelock) ([#541](https://github.com/AlbanAndrieu/nabla-compose/issues/541)) ([939b84a](https://github.com/AlbanAndrieu/nabla-compose/commit/939b84a280d686cb6e8de027fed81c66980e1970))
+
+# [0.157.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.156.2...0.157.0) (2026-12-07)
+
+
+### Features
+
+* **security:** extend crypto inventory and opt-in enforcement profiles ([#542](https://github.com/AlbanAndrieu/nabla-compose/issues/542)) ([14f9b5b](https://github.com/AlbanAndrieu/nabla-compose/commit/14f9b5b340eca2b503d58a6e1eee4daaf12ef860))
+
+## [0.156.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.156.1...0.156.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **freshrss:** keep digests only, disable the per-article Slack webhook ([#539](https://github.com/AlbanAndrieu/nabla-compose/issues/539)) ([9d55ef9](https://github.com/AlbanAndrieu/nabla-compose/commit/9d55ef97068749e678f5da1f049c2e3832f70284))
+
 ## [0.156.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.156.0...0.156.1) (2026-12-06)
 
 
