@@ -89,6 +89,8 @@ conserver les preuves natives SCA/DAST/crypto, sans import en double.
   une tâche par finding actif, patch minimal lié au SHA, tests négatifs,
   re-scan indépendant, Draft puis approbation humaine et nouveau scan complet
   après merge avant clôture. Factory prépare le contrat, ne déclenche rien.
+  CODED/TESTED (fixtures) : `inspect-fix` valide et simule le correctif natif
+  sur blobs du commit exact, produit un reçu sans code; application et IA NOT_RUN.
   Workstation et autres dépôts réutilisent moteur/gates; pas de nouveau cron.
 - P2 : mesurer backlog par sévérité, nouvelles/régressions, délai de correction,
   ratio candidats/correctifs vérifiés, coût/latence par modèle (Promptfoo/Langfuse),

@@ -128,6 +128,38 @@ Next gate : scanner réel et couverture, qualification de l'import
 asynchrone/idempotent et test de réouverture; contrôle structurel des fixes
 testé, vérification Git/applicabilité des patches et runtime NOT_RUN.
 
+## SAST-01 — inspection locale du fix natif
+
+`inspect-fix` sélectionne un finding par règle et fingerprint Opengrep dans
+un snapshot validé OASIS, et une alternative SARIF explicite (index zéro
+par défaut). Vérifie le SHA du commit, l'origine Git, le checkout propre,
+les URI relatives directes et les blobs Git réguliers suivis. Simule en
+mémoire les remplacements non chevauchants et bornés, sans écrire ni
+exécuter le code. Profil conservateur : fichiers ASCII/LF, régions
+ligne/colonnes explicites, 10 fichiers, 1 Mio par fichier, 100
+remplacements par fichier ; les formats ou chemins non pris en charge
+restent à revoir, **pas** assimilés à l'absence de fix.
+
+```bash
+python3 scripts/security/sast-sarif.py inspect-fix /absolute/private/sast-b \
+  --schema /absolute/reviewed/sarif-schema-2.1.0.json \
+  --root /absolute/isolated/checkout --rule-id "$PRIVATE_RULE_ID" \
+  --fingerprint "$PRIVATE_FINGERPRINT" --alternative 0
+```
+
+Le reçu (privé) ne contient ni code, chemin, règle ou fingerprint brut ;
+il lie le candidat au rapport, à la révision, à l'alternative et aux
+hashes de contenu avant/après. `NATIVE_FIX_SIMULATED` ne prouve ni
+sécurité, ni applicabilité hors de ce profil, ni réussite des tests.
+`NO_NATIVE_FIX` autorise uniquement la préparation d'une proposition IA
+par la factory après admission indépendante ; pas de lancement automatique.
+`INCOMPLETE` interdit tout choix automatique et exige revue.
+`apply_authorized=false`, `closure_authorized=false` toujours.
+Contrôler le périmètre code-only (pas de secret/document), extraire le fix
+sur un worker isolé, appliquer uniquement après admission, tester, rescanner
+et proposer une Draft. Tests synthétiques avec dépôt Git local et schéma
+officiel PASS ; scanner réel, application, contrôleur et runtime NOT_RUN.
+
 ## Suite coordonnée (H13 / H11)
 
 1. Compose: vérifier le parseur installé (Opengrep natif via format

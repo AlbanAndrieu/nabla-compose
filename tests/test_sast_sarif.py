@@ -2,6 +2,7 @@
 import importlib.util
 import json
 import os
+import subprocess
 from pathlib import Path
 import tempfile
 import unittest
@@ -178,6 +179,76 @@ class TestSastSarif(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.export_baseline(before, wrong, rejected, schema)
         self.assertFalse(rejected.exists())
+
+    def test_replacements_reject_overlap_out_of_bounds_and_ambiguous_offsets(self):
+        def edit(start, end, text="x"):
+            return {"deletedRegion": {"startLine": 1, "startColumn": start,
+                                      "endColumn": end},
+                    "insertedContent": {"text": text}}
+        data = b"abcde\n"
+        self.assertEqual(MODULE.simulate_replacements(data, [edit(2, 4), edit(5, 6, "z")]),
+                         b"axdz\n")
+        for edits in ([edit(2, 4), edit(3, 5)], [edit(1, 1), edit(1, 1)],
+                      [edit(1, 99)], [edit(2, 1)], [edit(1, 2, "a")],
+                      [{"deletedRegion": {"charOffset": 0, "charLength": 1}}]):
+            with self.subTest(edits=edits), self.assertRaises(ValueError):
+                MODULE.simulate_replacements(data, edits)
+
+    @unittest.skipUnless(os.environ.get("SAST_OASIS_SCHEMA"), "reviewed OASIS schema not supplied")
+    def test_inspect_fix_real_git_blob_and_secret_free_receipt(self):
+        schema = Path(os.environ["SAST_OASIS_SCHEMA"]).resolve()
+        repo = self.root / "clone"
+        repo.mkdir()
+
+        def run(*args):
+            return subprocess.check_output(["git", "-C", str(repo), *args],
+                                           stderr=subprocess.DEVNULL, text=True).strip()
+
+        run("init")
+        run("remote", "add", "origin", "https://github.com/owner/repo.git")
+        source = repo / "fixture.py"
+        source.write_text("abcde\n")
+        (repo / "link.py").symlink_to(source)
+        run("add", "fixture.py", "link.py")
+        run("-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid",
+            "-c", "commit.gpgsign=false", "commit", "-m", "fixture")
+        revision = run("rev-parse", "HEAD")
+
+        def fix(uri):
+            return {"artifactChanges": [{"artifactLocation": {"uri": uri},
+                    "replacements": [{"deletedRegion": {"startLine": 1, "startColumn": 2,
+                                        "endColumn": 4},
+                                      "insertedContent": {"text": "PRIVATE_CANDIDATE"}}]}]}
+
+        def review(snapshot, alt=0):
+            return MODULE.inspect_fix(snapshot, repo, schema, "fixture-rule",
+                                      "a" * 128 + "_0", alt)
+
+        snapshot = self.fixture("candidate", [finding("a", fixes=[fix("fixture.py")])],
+                                revision=revision)
+        receipt = review(snapshot)
+        self.assertEqual(receipt["state"], "NATIVE_FIX_SIMULATED")
+        self.assertEqual(receipt["changed_files"], 1)
+        self.assertFalse(receipt["apply_authorized"])
+        self.assertFalse(receipt["closure_authorized"])
+        self.assertNotIn("PRIVATE_CANDIDATE", json.dumps(receipt))
+        self.assertNotIn("fixture.py", json.dumps(receipt))
+        self.assertEqual(receipt, review(snapshot))
+        self.assertEqual(source.read_text(), "abcde\n")
+        self.assertEqual(run("status", "--porcelain"), "")
+        with self.assertRaises(ValueError):
+            review(snapshot, 1)
+        for i, uri in enumerate(("../fixture.py", "/etc/passwd", "link.py", "missing.py",
+                                 "%2e%2e/fixture.py", "https://example.invalid/a")):
+            invalid = self.fixture(f"bad-{i}", [finding("a", fixes=[fix(uri)])],
+                                   revision=revision)
+            with self.subTest(uri=uri), self.assertRaises(ValueError):
+                review(invalid)
+        nofix = self.fixture("no-fix", [finding("a")], revision=revision)
+        self.assertEqual(review(nofix)["state"], "NO_NATIVE_FIX")
+        source.write_text("changed\n")
+        with self.assertRaises(ValueError):
+            review(snapshot)
 
     def test_unapproved_schema_digest_rejected(self):
         schema = self.root / "schema.json"

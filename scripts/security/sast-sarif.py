@@ -25,6 +25,9 @@ RECEIPT = "sast-receipt.json"
 OASIS_SCHEMA_URI = "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json"
 # Official OASIS schema, Git revision 1742a253eb654bf8a4ed7c60eaef7412b2c23553.
 OASIS_SCHEMA_SHA256 = "c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e"
+MAX_FIX_FILES = 10
+MAX_FIX_BYTES = 1024 * 1024
+MAX_REPLACEMENTS = 100
 
 
 def require(condition: bool, message: str) -> None:
@@ -229,6 +232,126 @@ def validate_snapshot(folder: Path, schema: Path) -> dict:
             "closure_authorized": False}
 
 
+def reviewed_blob(root: Path, revision: str, location: dict) -> bytes:
+    """Only direct relative URI paths to regular tracked blobs at the exact commit."""
+    require(isinstance(location, dict) and set(location) == {"uri"},
+            "indirect artifact location needs review")
+    uri = location["uri"]
+    require(isinstance(uri, str) and bool(re.fullmatch(r"[A-Za-z0-9._/-]{1,512}", uri))
+            and all(part not in {"", ".", "..", ".git"} for part in uri.split("/")),
+            "unsafe or unsupported artifact URI")
+    entry = git(root, "ls-tree", revision, "--", uri)
+    match = re.fullmatch(r"(?:100644|100755) blob ([a-f0-9]{40})\t" + re.escape(uri), entry)
+    require(match is not None, "artifact not a regular tracked blob")
+    blob = match.group(1)
+    require(0 < int(git(root, "cat-file", "-s", blob)) <= MAX_FIX_BYTES,
+            "artifact too large or empty")
+    data = subprocess.check_output(["git", "-C", str(root), "cat-file", "blob", blob],
+                                   stderr=subprocess.DEVNULL, timeout=30)
+    require(0 < len(data) <= MAX_FIX_BYTES and data.isascii() and b"\r" not in data
+            and b"\x00" not in data, "only bounded ASCII LF files supported")
+    return data
+
+
+def simulate_replacements(data: bytes, replacements: list) -> bytes:
+    """Simulate a conservative line/column SARIF subset; never write a file."""
+    require(isinstance(replacements, list) and 0 < len(replacements) <= MAX_REPLACEMENTS,
+            "invalid replacement count")
+    lines = data.split(b"\n")
+    offsets = [0]
+    for line in lines[:-1]:
+        offsets.append(offsets[-1] + len(line) + 1)
+
+    def position(line, column):
+        require(type(line) is int and type(column) is int
+                and 1 <= line <= len(lines) and 1 <= column <= len(lines[line - 1]) + 1,
+                "replacement out of bounds")
+        return offsets[line - 1] + column - 1
+
+    edits = []
+    for replacement in replacements:
+        require(isinstance(replacement, dict)
+                and set(replacement) in ({"deletedRegion"}, {"deletedRegion", "insertedContent"}),
+                "unsupported replacement")
+        region = replacement["deletedRegion"]
+        require(isinstance(region, dict) and set(region) in (
+            {"startLine", "startColumn", "endColumn"},
+            {"startLine", "startColumn", "endLine", "endColumn"}),
+            "explicit line and column region required")
+        start = position(region["startLine"], region["startColumn"])
+        end = position(region.get("endLine", region["startLine"]), region["endColumn"])
+        require(start <= end, "reversed replacement")
+        inserted = replacement.get("insertedContent", {"text": ""})
+        require(isinstance(inserted, dict) and set(inserted) == {"text"}
+                and isinstance(inserted["text"], str) and inserted["text"].isascii()
+                and "\r" not in inserted["text"] and "\x00" not in inserted["text"],
+                "unsupported replacement content")
+        text = inserted["text"].encode("ascii")
+        require(data[start:end] != text, "no-op replacement")
+        edits.append((start, end, text))
+    edits.sort()
+    require(all(a[0] != b[0] and a[1] <= b[0] for a, b in zip(edits, edits[1:])),
+            "overlapping or ambiguous replacements")
+    require(len(data) + sum(len(text) - (end - start) for start, end, text in edits)
+            <= MAX_FIX_BYTES, "candidate exceeds size limit")
+    for start, end, text in reversed(edits):
+        data = data[:start] + text + data[end:]
+    return data
+
+
+def inspect_fix(folder: Path, root: Path, schema: Path, rule: str,
+                fingerprint: str, alternative: int) -> dict:
+    """Bind one native fix to a clean checkout and simulate. No patch application."""
+    validator = oasis_validator(schema)
+    receipt, raw, keys, _ = read_snapshot(folder)
+    document = json.loads(raw)
+    require(validator.is_valid(document), "input not valid OASIS SARIF")
+    require((rule, fingerprint) in keys, "finding identity not found")
+    require(root.is_absolute() and root.resolve() == root
+            and git(root, "rev-parse", "--show-toplevel") == str(root)
+            and git(root, "rev-parse", "HEAD") == receipt["revision"]
+            and not git(root, "status", "--porcelain", "--untracked-files=all"),
+            "clean checkout at receipt revision required")
+    project = receipt["project"]
+    require(git(root, "remote", "get-url", "origin").removesuffix(".git") in {
+        f"https://github.com/{project}", f"git@github.com:{project}",
+        f"ssh://git@github.com/{project}"},
+        "repository origin mismatch")
+    result = next(r for r in document["runs"][0]["results"]
+                  if (r["ruleId"], r["fingerprints"][FINGERPRINT]) == (rule, fingerprint))
+    fixes = result.get("fixes", [])
+    require(type(alternative) is int and alternative >= 0, "invalid alternative")
+    common = {"report_sha256": receipt["report_sha256"], "revision": receipt["revision"],
+              "sarif_schema_sha256": OASIS_SCHEMA_SHA256, "apply_authorized": False,
+              "closure_authorized": False}
+    if not fixes:
+        require(alternative == 0, "invalid alternative")
+        return {**common, "state": "NO_NATIVE_FIX", "alternatives": 0}
+    require(alternative < len(fixes), "invalid alternative")
+    fix = fixes[alternative]
+    changes = fix["artifactChanges"]
+    require(0 < len(changes) <= MAX_FIX_FILES, "too many changed artifacts")
+    paths = set()
+    fingerprints = []
+    for change in changes:
+        location = change["artifactLocation"]
+        data = reviewed_blob(root, receipt["revision"], location)
+        uri = location["uri"]
+        require(uri not in paths, "duplicate changed artifact")
+        paths.add(uri)
+        candidate = simulate_replacements(data, change["replacements"])
+        fingerprints.append([uri, digest(data), digest(candidate)])
+    require(git(root, "rev-parse", "HEAD") == receipt["revision"]
+            and not git(root, "status", "--porcelain", "--untracked-files=all"),
+            "checkout changed during review")
+    binding = [receipt["project"], receipt["revision"], receipt["report_sha256"],
+               rule, fingerprint, alternative, sorted(fingerprints)]
+    return {**common, "state": "NATIVE_FIX_SIMULATED", "alternatives": len(fixes),
+            "alternative": alternative, "changed_files": len(paths),
+            "candidate_sha256": digest(json.dumps(binding, ensure_ascii=True,
+                                                   separators=(",", ":")).encode())}
+
+
 def export_baseline(before: Path, after: Path, output: Path, schema: Path) -> dict:
     """Emit a private, derived OASIS SARIF comparison, never a full scan/import."""
     validator = oasis_validator(schema)
@@ -310,6 +433,13 @@ def main() -> int:
     validate = commands.add_parser("validate")
     validate.add_argument("snapshot", type=Path)
     validate.add_argument("--schema", type=Path, required=True)
+    fix = commands.add_parser("inspect-fix")
+    fix.add_argument("snapshot", type=Path)
+    fix.add_argument("--root", type=Path, required=True)
+    fix.add_argument("--schema", type=Path, required=True)
+    fix.add_argument("--rule-id", required=True)
+    fix.add_argument("--fingerprint", required=True)
+    fix.add_argument("--alternative", type=int, default=0)
     baseline = commands.add_parser("baseline")
     baseline.add_argument("before", type=Path)
     baseline.add_argument("after", type=Path)
@@ -322,6 +452,9 @@ def main() -> int:
                           args.scanner, args.project)
         elif args.command == "validate":
             result = validate_snapshot(args.snapshot, args.schema)
+        elif args.command == "inspect-fix":
+            result = inspect_fix(args.snapshot, args.root, args.schema, args.rule_id,
+                                 args.fingerprint, args.alternative)
         elif args.command == "baseline":
             result = export_baseline(args.before, args.after, args.output, args.schema)
         else:
@@ -329,7 +462,7 @@ def main() -> int:
     except (ValueError, KeyError, TypeError, AttributeError, OSError,
             subprocess.SubprocessError, RecursionError):
         # Never echo uncontrolled SARIF, source paths, stderr or secret material.
-        print('{"state":"INCOMPLETE","closure_authorized":false}', file=sys.stderr)
+        print('{"state":"INCOMPLETE","apply_authorized":false,"closure_authorized":false}', file=sys.stderr)
         return 2
     print(json.dumps(result, sort_keys=True))
     return 0
