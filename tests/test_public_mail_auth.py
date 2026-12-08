@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -298,6 +298,34 @@ class ExternalPostureTest(unittest.TestCase):
             self.assertNotIn("Authorization", content)
             self.assertNotIn("token=abc", content)
             self.assertEqual(len(json.loads(content)), 4)
+
+    def test_lookup_retries_a_transient_resolver_failure(self):
+        # A SERVFAIL/timeout must not sink the whole audit (INCOMPLETE, exit 3):
+        # lookup retries and a later success is returned instead of UNVERIFIED.
+        servfail = Mock(returncode=0, stdout=";; ->>HEADER<<- status: SERVFAIL\n")
+        ok = Mock(returncode=0, stdout=(";; ->>HEADER<<- status: NOERROR\n"
+                                        'albandrieu.com. 300 IN TXT "v=spf1 -all"\n'))
+        with patch.object(mail.time, "sleep"), \
+                patch.object(mail.subprocess, "run", side_effect=[servfail, ok]) as run:
+            self.assertEqual(mail.lookup("albandrieu.com"), ("NOERROR", ["v=spf1 -all"]))
+        self.assertEqual(run.call_count, 2)
+
+    def test_lookup_does_not_retry_a_definitive_answer(self):
+        # NOERROR/NXDOMAIN (record present or absent) is final: no wasted retry.
+        nxdomain = Mock(returncode=0, stdout=";; ->>HEADER<<- status: NXDOMAIN\n")
+        with patch.object(mail.time, "sleep"), \
+                patch.object(mail.subprocess, "run", side_effect=[nxdomain]) as run:
+            self.assertEqual(mail.lookup("absent.example"), ("NXDOMAIN", []))
+        self.assertEqual(run.call_count, 1)
+
+    def test_lookup_gives_up_unverified_after_the_retries(self):
+        # A persistent resolver failure still fails closed (UNVERIFIED).
+        servfail = Mock(returncode=0, stdout=";; ->>HEADER<<- status: SERVFAIL\n")
+        with patch.object(mail.time, "sleep"), \
+                patch.object(mail.subprocess, "run",
+                             side_effect=[servfail, servfail]) as run:
+            self.assertEqual(mail.lookup("albandrieu.com"), ("UNVERIFIED", []))
+        self.assertEqual(run.call_count, 2)
 
 
 if __name__ == "__main__":

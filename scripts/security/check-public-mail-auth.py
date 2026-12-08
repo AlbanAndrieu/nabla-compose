@@ -11,6 +11,7 @@ import socket
 import ssl
 import subprocess
 import sys
+import time
 import urllib.error
 import urllib.request
 
@@ -85,27 +86,35 @@ def read_scope(file: Path) -> list[dict]:
     return data["domains"]
 
 
-def lookup(name: str, rrtype: str = "TXT") -> tuple[str, list[str]]:
-    try:
-        proc = subprocess.run(
-            ["dig", "+time=3", "+tries=1", "+noall", "+comments", "+answer",
-             rrtype, name], capture_output=True, text=True, timeout=9, check=False
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return "UNVERIFIED", []
-    status = re.search(r"status:\s*(\w+)", proc.stdout)
-    if proc.returncode or not status or status.group(1) not in {"NOERROR", "NXDOMAIN"}:
-        return "UNVERIFIED", []
-    values = []
-    for line in proc.stdout.splitlines():
-        found = re.search(r"\sIN\s+" + re.escape(rrtype) + r"\s+(.+)$", line)
-        if found:
-            try:
-                values.append("".join(shlex.split(found.group(1))) if rrtype == "TXT"
-                              else " ".join(shlex.split(found.group(1))))
-            except ValueError:
-                return "UNVERIFIED", []
-    return status.group(1), values
+def lookup(name: str, rrtype: str = "TXT", attempts: int = 2) -> tuple[str, list[str]]:
+    # A transient resolver timeout or SERVFAIL would otherwise mark the whole
+    # outside-in audit INCOMPLETE (exit 3). Retry with backoff on an unverified
+    # result; a definitive NOERROR/NXDOMAIN (record present or absent) returns at
+    # once and keeps the fail-closed verdict, and a parse error is not retried.
+    for attempt in range(attempts):
+        try:
+            proc = subprocess.run(
+                ["dig", "+time=3", "+tries=1", "+noall", "+comments", "+answer",
+                 rrtype, name], capture_output=True, text=True, timeout=9, check=False
+            )
+        except (OSError, subprocess.TimeoutExpired):
+            proc = None
+        if proc is not None:
+            status = re.search(r"status:\s*(\w+)", proc.stdout)
+            if not proc.returncode and status and status.group(1) in {"NOERROR", "NXDOMAIN"}:
+                values = []
+                for line in proc.stdout.splitlines():
+                    found = re.search(r"\sIN\s+" + re.escape(rrtype) + r"\s+(.+)$", line)
+                    if found:
+                        try:
+                            values.append("".join(shlex.split(found.group(1))) if rrtype == "TXT"
+                                          else " ".join(shlex.split(found.group(1))))
+                        except ValueError:
+                            return "UNVERIFIED", []
+                return status.group(1), values
+        if attempt + 1 < attempts:
+            time.sleep(2)
+    return "UNVERIFIED", []
 
 
 def audit(row: dict) -> dict:

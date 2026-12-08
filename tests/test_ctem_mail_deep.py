@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -47,6 +47,20 @@ class MailDeepContract(unittest.TestCase):
             report = MODULE.audit(rows, Path("checkdmarc"), Path("nuclei"), Path("templates"))
         self.assertEqual(report["result"], "INCOMPLETE")
         self.assertEqual(report["nuclei_dkim"]["status"], "NOT_RUN_NO_SELECTORS")
+
+    def test_execute_retries_a_transient_failure_but_still_fails_closed(self):
+        # A transient tool/resolver blip must not sink the deep audit (INCOMPLETE,
+        # exit 3): execute() retries; a deterministic failure still returns False.
+        with patch.object(MODULE.time, "sleep"), \
+                patch.object(MODULE.subprocess, "run",
+                             side_effect=[Mock(returncode=1), Mock(returncode=0)]) as run:
+            self.assertTrue(MODULE.execute(["tool"], 5))
+        self.assertEqual(run.call_count, 2)
+        with patch.object(MODULE.time, "sleep"), \
+                patch.object(MODULE.subprocess, "run",
+                             side_effect=[Mock(returncode=1), Mock(returncode=1)]) as run:
+            self.assertFalse(MODULE.execute(["tool"], 5))
+        self.assertEqual(run.call_count, 2)
 
 
 if __name__ == "__main__":

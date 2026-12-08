@@ -1,3 +1,10 @@
+## [0.161.7](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.6...0.161.7) (2026-12-08)
+
+
+### Bug Fixes
+
+* **security:** retry transient DNS in the public mail audit (fixes flaky External attack surface INCOMPLETE) ([#558](https://github.com/AlbanAndrieu/nabla-compose/issues/558)) ([18666f6](https://github.com/AlbanAndrieu/nabla-compose/commit/18666f61150c76fc34b92122e43c33036b077eea))
+
 ## [0.161.6](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.5...0.161.6) (2026-12-08)
 
 
