@@ -75,7 +75,7 @@ def audit(scanner: Path) -> dict:
                 process = subprocess.run(
                     ["bash", str(scanner), "--warnings", "batch", "--color", "0",
                      *ATTRIBUTION["scan_testssl_args"](),
-                     "-p", "-s", "-P", "-S", "-f", "--jsonfile", str(raw), target],
+                     "-p", "-s", "-P", "-S", "-f", "-h", "--jsonfile", str(raw), target],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                     check=False, timeout=180,
                 )
