@@ -16,7 +16,8 @@ l'ordre du portefeuille, les gates existantes ou le réseau. Aucun nouveau cron.
 | Dépendances et exploitabilité | [CycloneDX SBOM/VEX](https://cyclonedx.org/capabilities/vex/) et purl | SCA/Dependency-Track, distinct du SAST |
 | Accès agents | [MCP](https://modelcontextprotocol.io/) / LiteLLM | Interface d'outillage et choix du modèle, pas format de findings |
 
-SARIF est l'échange source-code, pas la base d'alertes ni un format obligatoire
+SARIF 2.1.0 Errata 01 est **le format d'échange privilégié** pour les scanners
+source-code et leurs fixes, pas la base d'alertes ni un format obligatoire
 pour DAST, SCA ou crypto. Conserver les rapports natifs et les reçus privés
 existants. Ne pas convertir arbitrairement ZAP/Nuclei en SAST ni importer
 deux fois les mêmes résultats. Comparer les règles et la portée: nouvelle
@@ -75,6 +76,57 @@ python3 -m unittest discover -s tests -p test_sast_sarif.py -v
 Recevoir : cas vulnérable, déplacement de ligne, correctif, régression,
 scan interrompu, corpus modifié, collision, non-publication du code.
 Le pilote ne s'ajoute pas au CI obligatoire et ne modifie aucun import.
+
+## SAST-01 — baseline OASIS et trajectoire Renovate du code source
+
+Le sous-lot `baseline` produit un rapport SARIF dérivé et privé, jamais
+un rapport complet à importer dans DefectDojo. Valide les deux entrées
+et la sortie avec le [schéma JSON OASIS officiel épinglé](https://github.com/oasis-tcs/sarif-spec/blob/1742a253eb654bf8a4ed7c60eaef7412b2c23553/sarif-2.1/schema/sarif-schema-2.1.0.json)
+(SHA-256 `c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e`).
+Préinstaller hors ligne la dépendance revue `jsonschema` et placer les octets
+exacts du schéma en local ; le CLI ne les télécharge jamais. Validation
+structurelle Draft-04 et profil pilote, pas certification de toutes les
+exigences sémantiques OASIS ou de la couverture scanner.
+
+```bash
+python3 scripts/security/sast-sarif.py validate /absolute/private/sast-a \
+  --schema /absolute/reviewed/sarif-schema-2.1.0.json
+python3 scripts/security/sast-sarif.py baseline \
+  /absolute/private/sast-a /absolute/private/sast-b \
+  --schema /absolute/reviewed/sarif-schema-2.1.0.json \
+  --output /absolute/private/baseline.sarif
+SAST_OASIS_SCHEMA=/absolute/reviewed/sarif-schema-2.1.0.json \
+  python3 -m unittest discover -s tests -p test_sast_sarif.py -v
+```
+
+La commande `validate` vérifie le reçu, le profil et le schéma officiel,
+et renvoie les compteurs et métadonnées de provenance (SHA, dépôt, version)
+sans code, chemins de fichiers ni contenu de fix. La validation structurelle
+du fix ne prouve ni son applicabilité ni la sécurité du patch.
+Le parent de sortie doit déjà être privé (0700); fichier neuf 0600,
+extérieur aux deux snapshots. Le rapport contient `baselineState`
+(`new`, `unchanged`, `updated`, `absent`), règle et fingerprint natifs,
+niveau, provenance des deux SHA et rapports; message générique, pas
+de localisation, snippet ou patch. `updated` compare le message, niveau
+et fixes (un déplacement de ligne seul ne change pas l'identité);
+`absent` ne vaut jamais clôture. Le rapport natif reste la source de détail.
+Les commandes historiques `scan` et `compare` gardent leur profil strict
+sans validation exhaustive du schéma; une importation ou admission devra
+exiger la validation OASIS et la preuve de couverture.
+
+Trajectoire : comparer à chaque commit/cadence approuvée, stocker
+findings et historique dans DefectDojo; prioriser les fixes déterministes
+SARIF `fixes[].artifactChanges[].replacements[]`, sinon IA interchangeable
+via LiteLLM. Vérifier la révision, le chemin relatif du clone et les
+remplacements avant application en sandbox, jamais appliquer directement.
+Associer un finding à une tâche active unique et à une Draft; la fermeture
+est exclusivement le résultat du scan complet post-merge et de la
+qualification humaine. Mesurer premier/dernier vu, backlog par sévérité,
+régressions, âge et MTTR des corrections vérifiées, taux de correctifs
+validés et coût/latence. Pas de nouveau scheduler ni double import.
+Next gate : scanner réel et couverture, qualification de l'import
+asynchrone/idempotent et test de réouverture; contrôle structurel des fixes
+testé, vérification Git/applicabilité des patches et runtime NOT_RUN.
 
 ## Suite coordonnée (H13 / H11)
 

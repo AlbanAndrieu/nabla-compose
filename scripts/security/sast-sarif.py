@@ -22,6 +22,9 @@ FINGERPRINT = "matchBasedId/v1"
 SCOPE = "opengrep-full-checkout-v1"
 REPORT = "opengrep.sarif"
 RECEIPT = "sast-receipt.json"
+OASIS_SCHEMA_URI = "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json"
+# Official OASIS schema, Git revision 1742a253eb654bf8a4ed7c60eaef7412b2c23553.
+OASIS_SCHEMA_SHA256 = "c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb4212a2682e"
 
 
 def require(condition: bool, message: str) -> None:
@@ -159,7 +162,7 @@ def scan(root: Path, output: Path, rules: Path, expected_digest: str,
             "closure_authorized": False}
 
 
-def load_snapshot(folder: Path) -> tuple[dict, set[tuple[str, str]], int]:
+def read_snapshot(folder: Path) -> tuple[dict, bytes, set[tuple[str, str]], int]:
     raw = private_read(folder / REPORT, MAX_REPORT)
     receipt = json.loads(private_read(folder / RECEIPT, 8192))
     version, keys, with_fix = sarif_snapshot(raw)
@@ -172,15 +175,24 @@ def load_snapshot(folder: Path) -> tuple[dict, set[tuple[str, str]], int]:
             and bool(re.fullmatch(r"[0-9a-f]{40}", receipt.get("revision", "")))
             and bool(re.fullmatch(r"[0-9a-f]{64}", receipt.get("rules_sha256", ""))),
             "invalid snapshot receipt")
+    return receipt, raw, keys, with_fix
+
+
+def load_snapshot(folder: Path) -> tuple[dict, set[tuple[str, str]], int]:
+    receipt, _, keys, with_fix = read_snapshot(folder)
     return receipt, keys, with_fix
+
+
+def comparable(old: dict, new: dict) -> None:
+    fields = ("project", "scope", "rules_sha256", "scanner_version")
+    require(all(old[field] == new[field] for field in fields),
+            "different project, scanner, scope or rules")
 
 
 def compare(before: Path, after: Path) -> dict:
     old, old_keys, _ = load_snapshot(before)
     new, new_keys, with_fix = load_snapshot(after)
-    fields = ("project", "scope", "rules_sha256", "scanner_version")
-    require(all(old[field] == new[field] for field in fields),
-            "different project, scanner, scope or rules")
+    comparable(old, new)
     return {
         "state": "OBSERVED", "new": len(new_keys - old_keys),
         "persisting": len(old_keys & new_keys),
@@ -188,6 +200,98 @@ def compare(before: Path, after: Path) -> dict:
         "current": len(new_keys), "with_fix": with_fix,
         "closure_authorized": False,
     }
+
+
+def oasis_validator(path: Path):
+    """Use only the reviewed, pinned OASIS schema; never resolve a remote URL."""
+    try:
+        from jsonschema import Draft4Validator
+    except ImportError as exc:
+        raise ValueError("reviewed jsonschema dependency required") from exc
+    require(path.is_absolute() and path.resolve() == path and path.is_file()
+            and path.stat().st_size <= 1024 * 1024, "local schema required")
+    data = path.read_bytes()
+    require(digest(data) == OASIS_SCHEMA_SHA256, "official schema digest mismatch")
+    schema = json.loads(data)
+    # The pinned schema contains only internal references.
+    return Draft4Validator(schema)
+
+
+def validate_snapshot(folder: Path, schema: Path) -> dict:
+    """Validate a complete snapshot before controller admission; no import."""
+    validator = oasis_validator(schema)
+    receipt, raw, keys, with_fix = read_snapshot(folder)
+    require(validator.is_valid(json.loads(raw)), "input not valid OASIS SARIF")
+    return {"state": "SCHEMA_VALIDATED", "sarif_version": "2.1.0",
+            "sarif_schema_sha256": OASIS_SCHEMA_SHA256,
+            "report_sha256": receipt["report_sha256"], "revision": receipt["revision"],
+            "project": receipt["project"], "findings": len(keys), "with_fix": with_fix,
+            "closure_authorized": False}
+
+
+def export_baseline(before: Path, after: Path, output: Path, schema: Path) -> dict:
+    """Emit a private, derived OASIS SARIF comparison, never a full scan/import."""
+    validator = oasis_validator(schema)
+    old, old_raw, old_keys, _ = read_snapshot(before)
+    new, new_raw, new_keys, _ = read_snapshot(after)
+    comparable(old, new)
+    old_doc, new_doc = json.loads(old_raw), json.loads(new_raw)
+    require(validator.is_valid(old_doc) and validator.is_valid(new_doc),
+            "input not valid OASIS SARIF")
+
+    def index(doc):
+        return {(r["ruleId"], r["fingerprints"][FINGERPRINT]): r
+                for r in doc["runs"][0]["results"]}
+
+    def signature(result):
+        # A line move alone is not a change. Compare message, level and fixes;
+        # intentionally do not project snippets or the patches themselves.
+        return digest(json.dumps([result["message"], result.get("level", "warning"),
+                                  result.get("fixes", [])],
+                                 sort_keys=True, ensure_ascii=True).encode())
+
+    previous, current = index(old_doc), index(new_doc)
+    counts = dict.fromkeys(("new", "unchanged", "updated", "absent"), 0)
+    results = []
+    for key in sorted(old_keys | new_keys):
+        if key not in previous:
+            state = "new"
+        elif key not in current:
+            state = "absent"
+        else:
+            state = "unchanged" if signature(previous[key]) == signature(current[key]) else "updated"
+        counts[state] += 1
+        source = current[key] if key in current else previous[key]
+        results.append({
+            "ruleId": key[0], "fingerprints": {FINGERPRINT: key[1]},
+            "message": {"text": "Derived observation; consult the private source report."},
+            "level": source.get("level", "warning"), "baselineState": state,
+        })
+    document = {
+        "$schema": OASIS_SCHEMA_URI, "version": "2.1.0",
+        "runs": [{
+            "tool": {"driver": {"name": "Nabla SARIF baseline", "version": "1"}},
+            "results": results,
+            "properties": {"nabla": {
+                "profile": SCOPE, "scanner": "Opengrep", "scannerVersion": new["scanner_version"],
+                "repository": new["project"], "rulesSha256": new["rules_sha256"],
+                "beforeRevision": old["revision"], "afterRevision": new["revision"],
+                "beforeReportSha256": old["report_sha256"], "afterReportSha256": new["report_sha256"],
+                "closureAuthorized": False, "derivedOnly": True,
+            }},
+        }],
+    }
+    require(validator.is_valid(document), "output not valid OASIS SARIF")
+    data = (json.dumps(document, sort_keys=True, ensure_ascii=True) + "\n").encode()
+    require(len(data) <= MAX_REPORT, "baseline size invalid")
+    private_directory(output.parent)
+    require(output.is_absolute() and output.resolve() == output
+            and not output.is_relative_to(before) and not output.is_relative_to(after),
+            "new private output outside snapshots required")
+    fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+    with os.fdopen(fd, "wb") as stream:
+        stream.write(data)
+    return {"state": "OBSERVED", **counts, "closure_authorized": False}
 
 
 def main() -> int:
@@ -203,11 +307,23 @@ def main() -> int:
     diff = commands.add_parser("compare")
     diff.add_argument("before", type=Path)
     diff.add_argument("after", type=Path)
+    validate = commands.add_parser("validate")
+    validate.add_argument("snapshot", type=Path)
+    validate.add_argument("--schema", type=Path, required=True)
+    baseline = commands.add_parser("baseline")
+    baseline.add_argument("before", type=Path)
+    baseline.add_argument("after", type=Path)
+    baseline.add_argument("--schema", type=Path, required=True)
+    baseline.add_argument("--output", type=Path, required=True)
     args = parser.parse_args()
     try:
         if args.command == "scan":
             result = scan(args.root, args.output, args.rules, args.rules_sha256,
                           args.scanner, args.project)
+        elif args.command == "validate":
+            result = validate_snapshot(args.snapshot, args.schema)
+        elif args.command == "baseline":
+            result = export_baseline(args.before, args.after, args.output, args.schema)
         else:
             result = compare(args.before, args.after)
     except (ValueError, KeyError, TypeError, AttributeError, OSError,

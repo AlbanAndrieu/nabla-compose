@@ -16,7 +16,8 @@ SPEC.loader.exec_module(MODULE)
 
 def finding(c, line=4, fixes=None):
     return {"ruleId": "fixture-rule", "fingerprints": {MODULE.FINGERPRINT: c * 128 + "_0"},
-            "locations": [{"physicalLocation": {"region": {"startLine": line}}}],
+            "message": {"text": "synthetic scanner message"},
+            "locations": [{"physicalLocation": {"artifactLocation": {"uri": "fixture.py"}, "region": {"startLine": line}}}],
             "fixes": fixes or []}
 
 
@@ -134,6 +135,55 @@ class TestSastSarif(unittest.TestCase):
         path.chmod(0o644)
         with self.assertRaises(ValueError):
             MODULE.load_snapshot(root)
+
+    @unittest.skipUnless(os.environ.get("SAST_OASIS_SCHEMA"), "reviewed OASIS schema not supplied")
+    def test_oasis_baseline_all_states_and_invalid_inputs(self):
+        schema = Path(os.environ["SAST_OASIS_SCHEMA"]).resolve()
+        before = self.fixture("a", [finding("a"), finding("b"), finding("c")])
+        after = self.fixture("b", [finding("a", 19), finding("c") | {"level": "error"},
+                                   finding("d")], revision="d" * 40)
+        output = self.root / "baseline.sarif"
+        valid_fix = {"artifactChanges": [{"artifactLocation": {"uri": "fixture.py"},
+                                         "replacements": [{"deletedRegion": {"startLine": 4,
+                                                                              "startColumn": 1,
+                                                                              "endColumn": 2},
+                                                           "insertedContent": {"text": "x"}}]}]}
+        candidate = self.fixture("candidate", [finding("c", fixes=[valid_fix])])
+        validated = MODULE.validate_snapshot(candidate, schema)
+        self.assertEqual(validated["with_fix"], 1)
+        self.assertEqual(validated["sarif_schema_sha256"], MODULE.OASIS_SCHEMA_SHA256)
+        self.assertFalse(validated["closure_authorized"])
+        report = MODULE.export_baseline(before, after, output, schema)
+        self.assertEqual(report, {"state": "OBSERVED", "new": 1, "unchanged": 1,
+                                  "updated": 1, "absent": 1, "closure_authorized": False})
+        self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+        content = json.loads(output.read_text())
+        self.assertTrue(MODULE.oasis_validator(schema).is_valid(content))
+        self.assertEqual({r["fingerprints"][MODULE.FINGERPRINT][0]: r["baselineState"]
+                          for r in content["runs"][0]["results"]},
+                         {"a": "unchanged", "b": "absent", "c": "updated", "d": "new"})
+        self.assertNotIn("synthetic scanner message", output.read_text())
+        self.assertNotIn("physicalLocation", output.read_text())
+        self.assertFalse(content["runs"][0]["properties"]["nabla"]["closureAuthorized"])
+        with self.assertRaises(FileExistsError):
+            MODULE.export_baseline(before, after, output, schema)
+        malformed = self.fixture("malformed", [finding("a", fixes=[{}])])
+        rejected = self.root / "rejected.sarif"
+        with self.assertRaises(ValueError):
+            MODULE.validate_snapshot(malformed, schema)
+        with self.assertRaises(ValueError):
+            MODULE.export_baseline(before, malformed, rejected, schema)
+        self.assertFalse(rejected.exists())
+        wrong = self.fixture("wrong", [], rules_sha256="c" * 64)
+        with self.assertRaises(ValueError):
+            MODULE.export_baseline(before, wrong, rejected, schema)
+        self.assertFalse(rejected.exists())
+
+    def test_unapproved_schema_digest_rejected(self):
+        schema = self.root / "schema.json"
+        schema.write_text("{}")
+        with self.assertRaises(ValueError):
+            MODULE.oasis_validator(schema)
 
     def test_symlink_rejected(self):
         root = self.fixture("a", [])

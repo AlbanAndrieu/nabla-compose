@@ -74,10 +74,25 @@ Les faits datés sont conservés dans les runbooks et journaux ; le statut des s
 
 Périmètre transverse validé le 08/12 : Opengrep + DefectDojo OSS + OpenHands,
 LiteLLM/Langfuse. [Contrat SARIF et lot pilote](security/sast-sarif-contract.md).
-P0 : Compose pilote source-only et réception du cycle de vie DefectDojo ;
-FastAPI Sample premier producteur et projection OWNER. P1 : factory,
-Workstation, autres dépôts réutilisent le moteur et les gates existantes,
-sans nouveau cron. P2 : comparaison modèles Promptfoo et métriques CTEM.
+Cible : « Renovate du code source », une remédiation continue, pilotée par findings,
+indépendante du modèle et du scanner. Le [standard OASIS SARIF 2.1.0 Errata 01](https://docs.oasis-open.org/sarif/sarif/v2.1.0/sarif-v2.1.0.html)
+et son [schéma officiel](https://github.com/oasis-tcs/sarif-spec/blob/1742a253eb654bf8a4ed7c60eaef7412b2c23553/sarif-2.1/schema/sarif-schema-2.1.0.json)
+sont privilégiés pour rapports SAST, baselines et propositions de correction;
+conserver les preuves natives SCA/DAST/crypto, sans import en double.
+- P0a CODED/TESTED (fixtures) : comparaison SARIF privée `baseline` avec validation
+  structurelle du schéma officiel épinglé, quatre états, absence ≠ résolution.
+  Prochain gate : deux commits et scanner réel isolé (FastAPI).
+- P0b : réimport DefectDojo idempotent avec Test stable et preuve de réouverture,
+  premier/dernier vu, âge, MTTR calculé sur clôtures vérifiées (pas absences),
+  fraîcheur et couverture; projection OWNER FastAPI. Parser/import NOT_RUN.
+- P1 : priorité aux fixes SARIF de règle, sinon IA locale via LiteLLM/OpenHands;
+  une tâche par finding actif, patch minimal lié au SHA, tests négatifs,
+  re-scan indépendant, Draft puis approbation humaine et nouveau scan complet
+  après merge avant clôture. Factory prépare le contrat, ne déclenche rien.
+  Workstation et autres dépôts réutilisent moteur/gates; pas de nouveau cron.
+- P2 : mesurer backlog par sévérité, nouvelles/régressions, délai de correction,
+  ratio candidats/correctifs vérifiés, coût/latence par modèle (Promptfoo/Langfuse),
+  sans code ou prompts privés; augmenter cadence uniquement après réception.
 L2/L3, scanner réel, import et réception runtime **NOT_RUN**. L'ordre H17/H05/H13
 reste inchangé; aucune fermeture/import automatique à ce stade.
 
