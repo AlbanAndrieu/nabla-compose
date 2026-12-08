@@ -281,8 +281,15 @@ def _stub(bin_dir: Path, name: str, body: str) -> None:
 
 
 def _git(cwd: Path, *args: str) -> str:
+    """Use a deterministic Git identity and permit local test submodules."""
     return subprocess.run(
-        ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+        [
+            "git",
+            "-c", "user.name=t",
+            "-c", "user.email=t@example.invalid",
+            "-c", "protocol.file.allow=always",
+            *args,
+        ],
         cwd=cwd,
         check=True,
         capture_output=True,
@@ -408,13 +415,6 @@ esac""",
     assert ("update-fastapi-sample.sh ran" in out) == (expected == "update-fastapi-sample.sh ran")
     assert "sudo must not run" not in result.stderr
     assert _git(checkout, "rev-parse", "HEAD") == _git(seed, "rev-parse", "HEAD")
-
-
-def _git(cwd: Path, *args: str) -> str:
-    return subprocess.run(
-        ["git", "-c", "protocol.file.allow=always", *args],
-        cwd=cwd, capture_output=True, text=True, check=True,
-    ).stdout.strip()
 
 
 def test_cron_moves_changed_submodules_but_not_fastapi(tmp_path: Path) -> None:
