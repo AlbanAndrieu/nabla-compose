@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -42,6 +43,25 @@ class CtemTlsAuditTest(unittest.TestCase):
                          "REVIEW_LEGACY_PROTOCOL")
         self.assertEqual(MODULE.legacy_protocol_policy([{"id": "TLS1", "severity": "WARN"}]),
                          "UNKNOWN")
+
+    def test_testssl_http_probes_identify_the_scan_run(self):
+        calls = []
+
+        def fake_scan(command, **_kwargs):
+            calls.append(command)
+            return type("Exit", (), {"returncode": 1})()
+
+        with patch.dict(os.environ, {"GITHUB_RUN_ID": "12345"}):
+            with patch.object(MODULE.subprocess, "run", side_effect=fake_scan):
+                report = MODULE.audit(Path("testssl.sh"))
+        self.assertEqual(report["result"], "INCOMPLETE")
+        self.assertEqual(len(calls), len(MODULE.TARGETS))
+        for command in calls:
+            self.assertIn("--reqheader", command)
+            self.assertIn("X-Nabla-Scan: nabla-compose/testssl/12345", command)
+            self.assertIn("--user-agent", command)
+            self.assertIn("Nabla-Security-Scan/1.0 (nabla-compose; testssl)", command)
+        self.assertNotIn("X-Nabla-Scan", json.dumps(report))
 
     def test_timeout_is_not_zero_findings(self):
         with patch.object(MODULE.subprocess, "run",
