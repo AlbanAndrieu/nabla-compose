@@ -21,7 +21,20 @@ class N8nConvergenceContract(unittest.TestCase):
         self.assertEqual(env["DB_POSTGRESDB_SSL_ENABLED"], "true")
         self.assertEqual(env["DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED"], "true")
         self.assertEqual(env["DB_POSTGRESDB_SSL_CA_FILE"], "/etc/nabla/pki/postgres-ca.crt")
-        self.assertIn("N8N_ENCRYPTION_KEY_required", env["N8N_ENCRYPTION_KEY"])
+        # The shared-pg cert has no localhost SAN; node-postgres checks the cert
+        # against the TLS servername. Reach pg by a cert DNS SAN mapped to its IP
+        # so rejectUnauthorized verification keeps passing.
+        self.assertEqual(env["DB_POSTGRESDB_HOST"], "postgres.int.albandrieu.com")
+        self.assertIn("postgres.int.albandrieu.com:172.17.0.24", app["extra_hosts"])
+        # Encryption key and DB password are materialized from Vaultwarden via
+        # env_file, never interpolated into the committed compose.
+        self.assertIn("/mnt/cpool/secrets/runtime/n8n/.env.secrets", app["env_file"])
+        self.assertNotIn("N8N_ENCRYPTION_KEY", env)
+        self.assertNotIn("DB_POSTGRESDB_PASSWORD", env)
+        self.assertNotIn("N8N_INTERNAL_API_KEY", env)
+        # The n8n image ships wget, not curl.
+        self.assertIn("wget", app["healthcheck"]["test"])
+        self.assertNotIn("curl", app["healthcheck"]["test"])
         self.assertIn("/mnt/cpool/n8n:/home/node/.n8n", app["volumes"])
         self.assertIn("intranet", app["networks"])
 
