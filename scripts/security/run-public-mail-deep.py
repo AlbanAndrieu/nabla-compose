@@ -9,6 +9,7 @@ from pathlib import Path
 import runpy
 import subprocess
 import tempfile
+import time
 
 ROOT = Path(__file__).resolve().parents[2]
 TEMPLATES = ("dmarc-detect", "spf-record-detect", "spf-limit-lookup")
@@ -24,13 +25,22 @@ def load_scope(config: Path):
     return rows
 
 
-def execute(command: list[str], timeout: int) -> bool:
-    try:
-        return subprocess.run(command, timeout=timeout, check=False,
+def execute(command: list[str], timeout: int, attempts: int = 2) -> bool:
+    # A transient resolver/tool blip would otherwise leave the audit INCOMPLETE
+    # (exit 3); retry before giving up. A deterministic failure still fails after
+    # the retries, preserving the fail-closed verdict.
+    for attempt in range(attempts):
+        try:
+            if subprocess.run(command, timeout=timeout, check=False,
                               stdout=subprocess.DEVNULL,
-                              stderr=subprocess.DEVNULL).returncode == 0
-    except (OSError, subprocess.TimeoutExpired):
-        return False
+                              stderr=subprocess.DEVNULL).returncode == 0:
+                return True
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"warning: command attempt {attempt + 1}/{attempts} failed: {exc}",
+                  file=__import__("sys").stderr)
+        if attempt + 1 < attempts:
+            time.sleep(2)
+    return False
 
 
 def read_report(path: Path) -> str:
