@@ -155,5 +155,13 @@ class FreshRSSHandoffContract(unittest.TestCase):
                 for url in redirected:
                     self.assertNotIn(url, text, path)
 
+    def test_redirected_feeds_are_reported_not_reimported(self) -> None:
+        # Each --apply re-imported the three 301-redirected feeds of 2026-12-07 as duplicates.
+        script = (ROOT / "scripts/truenas/freshrss-user-config.sh").read_text(encoding="utf-8")
+        self.assertIn("def final_url(url):", script)
+        self.assertIn("REDIRECTED:", script)
+        report = script.index("REDIRECTED:")
+        self.assertLess(script.index("del missing[url]", report), script.index("import-for-user.php"))
+
 if __name__ == "__main__":
     unittest.main()

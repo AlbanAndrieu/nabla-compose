@@ -1,3 +1,17 @@
+## [0.161.5](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.4...0.161.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* **cron:** move the submodules a TrueNAS pull changed ([#556](https://github.com/AlbanAndrieu/nabla-compose/issues/556)) ([8df1317](https://github.com/AlbanAndrieu/nabla-compose/commit/8df1317152ef96b4926a495555119a0124961a67))
+
+## [0.161.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.3...0.161.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* **freshrss:** report permanently redirected feeds instead of re-importing them ([#555](https://github.com/AlbanAndrieu/nabla-compose/issues/555)) ([28d2e48](https://github.com/AlbanAndrieu/nabla-compose/commit/28d2e4834fa99f0fa171e1f4d63e27039044418e))
+
 ## [0.161.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.2...0.161.3) (2026-12-07)
 
 

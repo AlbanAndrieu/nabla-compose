@@ -98,6 +98,26 @@ converge() {
   fi
 }
 
+# The ff-merge leaves submodule worktrees at their old commit (FreshRSS reads Site
+# Alban's OPML from apps/nabla-site-alban), so move the gitlinks this pull changed.
+# FastAPI Sample is skipped: update-fastapi-sample.sh owns that checkout and its rebuild.
+sync_submodules() {
+  local from="$1" path output
+  local -a paths
+  mapfile -t paths < <(git config -f .gitmodules --get-regexp '\.path$' | awk '{print $2}')
+  ((${#paths[@]})) || return 0
+  while read -r path; do
+    [[ -n "${path}" && "${path}" != "${FASTAPI_SUBMODULE}" ]] || continue
+    # Never cloned on this host: nothing to move, and no surprise clone.
+    [[ -e "${path}/.git" ]] || continue
+    if output="$(git submodule update --checkout -- "${path}" 2>&1)"; then
+      log_info "Submodule ${path}: $(git -C "${path}" rev-parse --short=12 HEAD)"
+    else
+      log_error "Submodule ${path} not updated: $(tail -n 2 <<<"${output}" | tr '\r\n' '  ')"
+    fi
+  done < <(git diff --name-only "${from}" HEAD -- "${paths[@]}")
+}
+
 sync_checkout() {
   local local_sha remote_sha merge_output reload
 
@@ -130,6 +150,7 @@ sync_checkout() {
 
   log_info "Git: ${local_sha:0:12} -> ${remote_sha:0:12}, $(git rev-list --count "${local_sha}..HEAD") new commit(s):"
   git log --oneline --no-decorate -10 "${local_sha}..HEAD" | sed 's/^/  /'
+  sync_submodules "${local_sha}"
   # Plan only: redeploying Apps waits for the operator's --apply.
   python3 "${SCRIPT_DIR}/truenas/redeploy-impacted-apps.py" --from "${local_sha}" --to HEAD 2>&1 ||
     log_info "Impacted TrueNAS Apps: plan incomplete, nothing redeployed."
