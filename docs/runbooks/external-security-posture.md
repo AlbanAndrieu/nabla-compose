@@ -97,7 +97,8 @@ selection and is not the safe default.
 ## H13 — attribution des campagnes externes (préparation du déploiement, 08/12/2026)
 
 **Contrat canonique :** `scripts/security/scan_attribution.py` (unitaires :
-`python3 -m unittest tests.test_scan_attribution tests.test_ctem_tls_audit`).
+`python3 -m unittest discover -s tests -p 'test_scan_attribution.py'` puis
+`python3 -m unittest discover -s tests -p 'test_ctem_tls_audit.py'`).
 Pour les sondes HTTP autorisées, les requêtes portent :
 
 ```http
