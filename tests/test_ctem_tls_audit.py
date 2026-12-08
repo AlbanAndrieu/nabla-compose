@@ -57,6 +57,7 @@ class CtemTlsAuditTest(unittest.TestCase):
         self.assertEqual(report["result"], "INCOMPLETE")
         self.assertEqual(len(calls), len(MODULE.TARGETS))
         for command in calls:
+            self.assertIn("-h", command)
             self.assertIn("--reqheader", command)
             self.assertIn("X-Nabla-Scan: nabla-compose/testssl/12345", command)
             self.assertIn("--user-agent", command)
