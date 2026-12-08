@@ -1,11 +1,9 @@
 """Offline security-scanner attribution contracts; no network or private assets."""
 from __future__ import annotations
 
-import os
 from pathlib import Path
 import runpy
 import unittest
-from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 MODULE = runpy.run_path(str(ROOT / "scripts/security/scan_attribution.py"))
