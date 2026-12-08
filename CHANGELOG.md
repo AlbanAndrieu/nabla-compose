@@ -1,3 +1,10 @@
+## [0.161.6](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.5...0.161.6) (2026-12-08)
+
+
+### Bug Fixes
+
+* **n8n:** correct the secret manifest and compose runtime contract ([#552](https://github.com/AlbanAndrieu/nabla-compose/issues/552)) ([912165e](https://github.com/AlbanAndrieu/nabla-compose/commit/912165ed2ad27bd54ce4771864789bfa03263934))
+
 ## [0.161.5](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.4...0.161.5) (2026-12-08)
 
 
