@@ -93,3 +93,49 @@ Choose `scan_profile=mail` (the safe default), `nuclei`, `network`, or
 scheduled. Choosing `network` avoids Nuclei's HTTP workload while the
 Netgate remains unstable. A combined `all` run requires deliberate operator
 selection and is not the safe default.
+
+## H13 — attribution des campagnes externes (préparation du déploiement, 08/12/2026)
+
+**Contrat canonique :** `scripts/security/scan_attribution.py` (unitaires :
+`python3 -m unittest tests.test_scan_attribution tests.test_ctem_tls_audit`).
+Pour les sondes HTTP autorisées, les requêtes portent :
+
+```http
+User-Agent: Nabla-Security-Scan/1.0 (nabla-compose; nuclei)
+X-Nabla-Scan: nabla-compose/nuclei/<github_run_id>
+```
+
+La syntaxe est `nabla-compose/<outil>/<run>` ; les autres dépôts réutilisent
+`nabla-site-alban/<outil>/<run>` et `nabla-site-bababou/<outil>/<run>`.
+Les valeurs du run proviennent de `GITHUB_RUN_ID` (chiffres seulement) ou,
+sur Workstation autorisée, de `NABLA_SCAN_RUN_ID=manual-CHG123`.
+Un identifiant manquant ou contenant des caractères de contrôle est refusé
+par le helper. Ne jamais mettre de secret, adresse interne, token ou nom de
+personne dans les marqueurs.
+
+- **Nuclei** : `-H` dans le job HTTP déjà existant ; les sondes DNS n'ont
+  pas d'en-tête HTTP.
+- **HEAD** : `urllib.request.Request` conserve `HEAD`, le périmètre revu
+  et la non-redirection ; il ajoute seulement les deux en-têtes.
+- **testssl.sh 3.2** : `--user-agent` et `--reqheader` sur les contrôles
+  HTTP ; les négociations TLS, SNI, ALPN et ClientHello restent sans
+  marqueur HTTP. Aucun changement de suites ni de politique TLS.
+- **httpx ProjectDiscovery** : le helper fournit `scan_httpx_args()` pour
+  une future campagne explicitement approuvée ; **aucun job httpx ajouté**.
+- **ssh-audit / Nmap / pqcscan** : aucun en-tête HTTP possible dans le
+  protocole natif. `run-lan-ssh-audit.py` écrit un `scan_run_ref` facultatif
+  et l'instant de l'audit dans le reçu privé ; pour le serveur, corréler
+  IP source réelle, port, horodatage UTC, cible et ID du run via les logs
+  sshd/firewall. Ne pas modifier le banner SSH pour le déguiser en en-tête.
+
+**Sécurité :** l'en-tête est **falsifiable** et ne doit JAMAIS suffire à
+autoriser un scan, passer le WAF, désactiver CrowdSec, ZAP ou du rate limiting,
+ni qualifier une alerte en faux positif. Une reconnaissance fiable requiert
+la concordance `run/SHA/heure/egress IP`, la portée validée et la source
+GitHub Actions/Workstation autorisée. Vérifier si Vercel/Cloudflare/Traefik
+conservent réellement cet en-tête dans les logs ; sinon statut `NOT_RUN`.
+
+**Déploiement :** code en PR Draft uniquement ; aucun déclenchement de scan
+ni changement des pipelines de réception en Production. Recette : tests
+hermétiques, revue CI exact-SHA, exécution manuelle sur une cible contrôlée,
+observation du log et corrélation des événements WAF/SIEM avec le reçu.
