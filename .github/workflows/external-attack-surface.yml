@@ -129,6 +129,8 @@ jobs:
             -t "${NUCLEI_TEMPLATE_DIR}" \
             -l "${RUNNER_TEMP}/targets.txt" \
             -pt http -ni \
+            -H "User-Agent: Nabla-Security-Scan/1.0 (nabla-compose; nuclei)" \
+            -H "X-Nabla-Scan: nabla-compose/nuclei/${GITHUB_RUN_ID}" \
             -tags panel,exposure,misconfig \
             -severity info,low,medium,high,critical \
             -etags dos,fuzz,bruteforce,intrusive,default-login \
