@@ -70,6 +70,17 @@ Les faits datés sont conservés dans les runbooks et journaux ; le statut des s
 | H20 | P1 | fastapi-sample + nabla-compose + nabla-openclaw | PARTIAL | NOT_VERIFIED | Contrôle GitHub F15/F18 en `pending` privé, signatures/approbations YubiKey, outbox PostgreSQL ; dissocier droits de gouvernance de `fastapi-sample-release`, faire vérifier la signature HMAC des webhooks et les refus non autorisés. Devbox OpenClaw #437 sans App GitHub dédiée réellement créée selon dernier relevé ; Slack sortie seule, aucun dispatch privilégié automatique — [Convergence](runbooks/fastapi-control-plane-convergence.md), [GitHub App](github-app-control-plane.md) |
 | H21 | P1 | fastapi-sample + nabla-compose | DEPLOYED | PARTIAL | FreshRSS/GReader + Langfuse `nabla-homelab-rss-relevance` et clé LiteLLM `fastapi-qwen` déjà déployés, publication manuelle le 30/11 et flux Cloud HTTP 200 observés. [#488](https://github.com/AlbanAndrieu/nabla-compose/pull/488) fusionnée : cron `fastapi-rss-publish` `17 1-6 * * 1-6` ; [#492](https://github.com/AlbanAndrieu/nabla-compose/pull/492) fusionnée : démarrages Apps nocturnes espacés ; [#507](https://github.com/AlbanAndrieu/nabla-compose/pull/507) fusionnée le 05/12 (`CODED`) pour la continuité FreshRSS 24/7 et la réception pass-1. **ÉCART CODE / JOURNAL 05/12 À QUALIFIER** : `scripts/truenas/reconcile-cron-jobs.py` prévoit FreshRSS 24/7 et la définition catalogue de `freshrss` n'a plus le label `operational-schedule: night`, mais le journal du 05/12 interprète `freshrss` STOPPED en journée comme attendu. Comparer les révisions effectivement déployées, `night_apps`, `cronjob.query` et `app.query` avant de conclure à une panne, un arrêt voulu ou une restauration de planification ; observation live NOT_RUN ici. **Reste** la preuve d'une nuit complète (`published`, flux renouvelé, absence d'alertes parasites), la lacune du dimanche après expiration 24 h, le démarrage à froid du GPU et la rotation propriétaire de la clé LiteLLM exposée indirectement le 30/11. Ne pas déduire qu'un cron versionné a exécuté un cycle. — [Convergence](runbooks/fastapi-control-plane-convergence.md) |
 
+### H13 / SAST-01 — suivi des vulnérabilités de code et remédiation IA
+
+Périmètre transverse validé le 08/12 : Opengrep + DefectDojo OSS + OpenHands,
+LiteLLM/Langfuse. [Contrat SARIF et lot pilote](security/sast-sarif-contract.md).
+P0 : Compose pilote source-only et réception du cycle de vie DefectDojo ;
+FastAPI Sample premier producteur et projection OWNER. P1 : factory,
+Workstation, autres dépôts réutilisent le moteur et les gates existantes,
+sans nouveau cron. P2 : comparaison modèles Promptfoo et métriques CTEM.
+L2/L3, scanner réel, import et réception runtime **NOT_RUN**. L'ordre H17/H05/H13
+reste inchangé; aucune fermeture/import automatique à ce stade.
+
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
 **CRYPTO-02 (07/12) — consolidation CI / LAN / WAN (CODED ; réception NOT_RUN).**
