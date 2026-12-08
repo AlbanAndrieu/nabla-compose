@@ -1,5 +1,6 @@
 """Talos nodes keep a static LAN address and hostname, never a DHCP lease."""
 
+import re
 from pathlib import Path
 
 import yaml
@@ -49,6 +50,14 @@ def test_workstation_worker_patch_is_static_and_untainted():
     assert hostname["hostname"] == "taloswkws"
     # The libvirt module must pin the same MAC, or the static address never binds.
     assert '"02:00:00:00:20:03"' in (ROOT / "terraform/workstation/variables.tofu").read_text(encoding="utf-8")
+
+
+def test_workstation_worker_starts_with_the_workstation():
+    # Regular worker since 07/12: a reboot that leaves it off takes down the pods scheduled on it (08/12).
+    variables = (ROOT / "terraform/workstation/variables.tofu").read_text(encoding="utf-8")
+    assert re.search(r'variable "autostart" \{[^}]*default\s*=\s*true', variables)
+    terragrunt = (ROOT / "infrastructure/workstation/terragrunt.hcl").read_text(encoding="utf-8")
+    assert 'get_env("WORKSTATION_TALOS_AUTOSTART", "true")' in terragrunt
 
 
 def test_workstation_worker_boots_nocloud_without_config_in_state():

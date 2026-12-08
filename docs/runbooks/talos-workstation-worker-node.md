@@ -50,7 +50,8 @@ Service, or add a second, dedicated GPU first.
   `infrastructure/workstation/terragrunt.hcl`: one VM `taloswkws`, 8 GiB fixed
   (no balloon: on 30/11 TrueNAS ballooned taloscp01 to its 2 GiB floor and
   starved kube-apiserver), 4 vCPU, 32 GiB qcow2, UEFI, MAC `02:00:00:00:20:03`,
-  `enabled=false` and `autostart=false` by default.
+  `enabled=false` by default; `autostart=true` since 07/12 (regular worker: Loki
+  and Alloy land on it, so a workstation reboot must bring it back).
 - `config/talos/nodes/taloswkws.yaml`: `172.17.0.53/24` static, hostname,
   label + taint `node-role.nabla/test=true:NoSchedule`. Contract in
   `tests/test_talos_node_network_contract.py`.
