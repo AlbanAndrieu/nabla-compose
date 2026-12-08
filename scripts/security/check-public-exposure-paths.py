@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import runpy
 from pathlib import Path
 import urllib.error
 import urllib.request
@@ -35,6 +36,8 @@ PATHS = (
 )
 NEGATIVE_CONTROL = "/__nabla_absent_path_contract_20261118"
 
+ATTRIBUTION = runpy.run_path(str(Path(__file__).with_name("scan_attribution.py")))
+
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, request, response, code, message, headers, newurl):
@@ -44,7 +47,7 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
 def head(host: str, port: int, path: str) -> int | None:
     url = f"https://{host}{':' + str(port) if port != 443 else ''}{path}"
     req = urllib.request.Request(
-        url, method="HEAD", headers={"User-Agent": "Nabla-Public-Exposure/1.0"}
+        url, method="HEAD", headers=ATTRIBUTION["http_scan_headers"]("head")
     )
     try:
         with urllib.request.build_opener(NoRedirect()).open(req, timeout=5) as res:
