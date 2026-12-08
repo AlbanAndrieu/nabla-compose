@@ -64,9 +64,10 @@ class CtemTlsAuditTest(unittest.TestCase):
         self.assertNotIn("X-Nabla-Scan", json.dumps(report))
 
     def test_timeout_is_not_zero_findings(self):
-        with patch.object(MODULE.subprocess, "run",
-                          side_effect=MODULE.subprocess.TimeoutExpired("testssl", 1)):
-            report = MODULE.audit(Path("testssl.sh"))
+        with patch.dict(os.environ, {"GITHUB_RUN_ID": "12345"}):
+            with patch.object(MODULE.subprocess, "run",
+                              side_effect=MODULE.subprocess.TimeoutExpired("testssl", 1)):
+                report = MODULE.audit(Path("testssl.sh"))
             self.assertEqual(report["result"], "INCOMPLETE")
             self.assertTrue(all(row["status"] == "INCOMPLETE"
                                 for row in report["results"]))
