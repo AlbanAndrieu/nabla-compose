@@ -35,8 +35,9 @@ def execute(command: list[str], timeout: int, attempts: int = 2) -> bool:
                               stdout=subprocess.DEVNULL,
                               stderr=subprocess.DEVNULL).returncode == 0:
                 return True
-        except (OSError, subprocess.TimeoutExpired):
-            pass
+        except (OSError, subprocess.TimeoutExpired) as exc:
+            print(f"warning: command attempt {attempt + 1}/{attempts} failed: {exc}",
+                  file=__import__("sys").stderr)
         if attempt + 1 < attempts:
             time.sleep(2)
     return False
