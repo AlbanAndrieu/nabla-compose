@@ -119,8 +119,10 @@ personne dans les marqueurs.
 - **HEAD** : `urllib.request.Request` conserve `HEAD`, le périmètre revu
   et la non-redirection ; il ajoute seulement les deux en-têtes.
 - **testssl.sh 3.2** : `--user-agent` et `--reqheader` sur les contrôles
-  HTTP ; les négociations TLS, SNI, ALPN et ClientHello restent sans
-  marqueur HTTP. Aucun changement de suites ni de politique TLS.
+  HTTP ; l'option `-h` active explicitement une vérification d'en-têtes HTTP
+  sur les HTTPS publics déjà approuvés pour rendre le marqueur observable.
+  Les négociations TLS, SNI, ALPN et ClientHello restent sans marqueur HTTP.
+  Aucun changement de suites ni de politique TLS ; preuve live `NOT_RUN`.
 - **httpx ProjectDiscovery** : le helper fournit `scan_httpx_args()` pour
   une future campagne explicitement approuvée ; **aucun job httpx ajouté**.
 - **ssh-audit / Nmap / pqcscan** : aucun en-tête HTTP possible dans le
