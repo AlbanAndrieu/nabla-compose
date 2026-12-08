@@ -34,6 +34,9 @@ on:
       - "tests/test_ctem_resource_budget.py"
       - "config/security/ctem/prowler.compose.yml"
       - "config/security/ctem/oasm-isolated.override.yml"
+      - "config/security/ctem/oasm-readiness.example.json"
+      - "scripts/security/prepare-ctem-oasm.py"
+      - "tests/test_ctem_oasm_readiness.py"
       - "scripts/security/github_actions_artifact_api.py"
       - "tests/test_ctem_mail_artifact.py"
       - "scripts/security/project-ctem-mail-findings.py"
@@ -104,6 +107,7 @@ jobs:
             scripts/security/store-ctem-summary.py \
             scripts/security/pull-ctem-mail-artifact.py \
             scripts/security/run-ctem-prowler-azure.py \
+            scripts/security/prepare-ctem-oasm.py \
             scripts/security/render-ctem-amass-html.py \
             scripts/security/project-ctem-mail-findings.py \
             scripts/security/validate-defectdojo-report.py \
@@ -136,6 +140,7 @@ jobs:
             tests.test_ctem_report_pipeline \
             tests.test_ctem_mail_artifact \
             tests.test_ctem_resource_budget \
+            tests.test_ctem_oasm_readiness \
             tests.test_ctem_amass_vantage_comparison \
             tests.test_ctem_web_summary \
             tests.test_defectdojo_private_zap \
@@ -167,6 +172,7 @@ jobs:
           bash scripts/security/run-ctem-amass-truenas.sh --check
           python3 scripts/security/pull-ctem-mail-artifact.py --check
           python3 scripts/security/run-ctem-prowler-azure.py --check
+          python3 scripts/security/prepare-ctem-oasm.py --check
           python3 scripts/security/pull-ctem-amass-artifact.py --check
           python3 scripts/security/summarize-honeypot-traefik.py --check
       - name: Enforce reconciled LAN-only exposure policy from canonical V2

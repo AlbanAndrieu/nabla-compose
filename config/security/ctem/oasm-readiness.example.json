@@ -1,0 +1,59 @@
+{
+  "schema_version": 1,
+  "source_revision": "d7c6091e081272ba3a22aa66d8d56326b76c096a",
+  "compose_revision": "56dc2c657743200363b65cf2168ae4f91d0a953c",
+  "observed_at": null,
+  "truenas": {
+    "observation_hours": null,
+    "min_available_mib": null,
+    "min_idle_millicores": null,
+    "free_data_mib": null,
+    "includes_backup_peak": null,
+    "existing_workload_preserved": null
+  },
+  "postgres": {
+    "spare_connections": null,
+    "dedicated_db_and_role": null,
+    "extensions_verified": null,
+    "tls_ca_hostname_verified": null,
+    "migration_and_restore_tested": null,
+    "negative_cross_db_access_tested": null
+  },
+  "redis": {
+    "spare_mib": null,
+    "dedicated_acl_identity": null,
+    "all_key_families_isolated": null,
+    "tls_ca_hostname_verified": null,
+    "noeviction": null,
+    "bullmq_load_tested": null
+  },
+  "garage": {
+    "all_fixed_buckets_exclusive": null,
+    "limited_service_key": null,
+    "tls_ca_hostname_verified": null,
+    "put_get_delete_presign_tested": null,
+    "cors_policy_behavior_tested": null,
+    "unsigned_private_read_denied": null,
+    "anonymous_public_buckets_not_reachable_from_untrusted_networks": null,
+    "sigv4_proxy_host_path_tested": null
+  },
+  "control_plane": {
+    "image_digests_reviewed": null,
+    "private_console_and_grpc": null,
+    "persistent_audit_archive": null,
+    "scope_approved_no_auto_scan": null,
+    "no_external_exports": null,
+    "control_plane_measured": null,
+    "continuity_without_workstation": null,
+    "proxy_and_health_verified": null
+  },
+  "workstation": {
+    "isolated_vm_available_mib": null,
+    "isolated_docker_engine": null,
+    "vm_and_child_container_limits_tested": null,
+    "private_authenticated_encrypted_grpc": null,
+    "unauthorized_join_denied": null,
+    "connectors_cannot_access_production": null,
+    "one_job_measured": null
+  }
+}

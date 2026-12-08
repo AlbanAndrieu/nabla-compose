@@ -115,6 +115,11 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
   sans Docker socket hôte, pas de dépendance de continuité. Déploiement
   différé si headroom non prouvé. Mesurer gain par rapport à Amass/Nuclei
   avant ajout de capacité et de cadence.
+  Préflight JSON expurgé et versionné, seuils proposés et mesures fraîches
+  exigés ; mutualisation Redis bloquée par le parseur cache ACL/TLS de
+  la révision upstream revue, Garage par les sept noms fixes et tests
+  de politique/SigV4 encore NOT_RUN. Override POC : port API et healthcheck
+  alignés sur nginx. Aucun Compose mutualisé activable généré.
 - CODED/TESTED sur fixtures hors ligne ; L2/L3, scan Azure,
   compatibilité backends, activation Cron et réception OASM NOT_RUN.
   [Recette CTEM et budgets](runbooks/ctem-external-exposure.md).

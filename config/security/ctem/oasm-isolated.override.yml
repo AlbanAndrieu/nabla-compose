@@ -8,6 +8,12 @@ services:
     ports: !override
       - "127.0.0.1:6276:80"
   core-api:
+    # Pinned nginx.conf proxies to core-api:6277, while upstream defaults
+    # PORT and the healthcheck to 6276. Keep these aligned in the POC.
+    environment:
+      PORT: "6277"
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:6277/api/health"]
     ports: !override
       - "127.0.0.1:16276:16276"
   # One worker in an isolated Docker VM, never on a shared engine.

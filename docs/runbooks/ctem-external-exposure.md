@@ -664,8 +664,8 @@ par défaut et le quick-start ne sont pas acceptables en production.
 | Backstage V2, Amass, DefectDojo, collecteurs GitHub | Inchangés, autorité canonique et continuité 24/7 ; OASM n'ajoute pas les mêmes scans automatiquement. |
 | Core API + console OASM / GeoIP | Étudier TrueNAS privé, pas d'App permanente avant mesure mémoire/CPU/disque ; API console privée, pas d'accès WAN. |
 | PostgreSQL | Réutiliser l'instance partagée (18.6 observée historiquement), base logique et rôle OASM dédiés ; vérifier extensions requises (dont pgvector selon version), migrations, TLS avec vérification CA/nom et restore avant toute création. |
-| Redis / BullMQ | Instance actuelle plafonnée à 128 Mio, auth partagée et noeviction : réutilisation NON_VALIDÉE. Mesurer mémoire, confirmer ACL par identité et isolation des queues ; un numéro de DB seul ne constitue pas une frontière. Si impossible, différer ou petit Redis isolé après arbitrage, pas de hausse du plafond implicite. |
-| Stockage objet | Réutiliser Garage S3 si tests bucket dédié / clé limitée / TLS / put-get-delete / presign concluent ; vérifier sémantique et API de stockage OASM avant de retirer RustFS. |
+| Redis / BullMQ | Instance actuelle plafonnée à 128 Mio, auth partagée et noeviction : réutilisation NON_VALIDÉE. Mesurer mémoire, confirmer ACL par identité et isolation des queues ; le parseur cache de la révision revue bloque actuellement cette mutualisation (voir §4.1). Un numéro de DB seul ne constitue pas une frontière. Si impossible, différer ou petit Redis isolé après arbitrage, pas de hausse du plafond implicite. |
+| Stockage objet | Réutiliser Garage S3 si les sept noms de buckets fixes sont exclusifs et si les tests clé limitée / TLS / put-get-delete / presign / CORS / policy concluent (voir §4.1) ; vérifier l'isolation du proxy avant de retirer RustFS. |
 | Worker permanent | Aucun socket Docker TrueNAS/Talos/workstation hôte. Si capacité mesurée, un moteur isolé dans une VM existante appropriée ou une VM de scan à budget approuvé ; jamais la VM OpenHands de confiance ou le même moteur de production. |
 | Worker additionnel | Workstation lorsque disponible ; nœud Talos n'implique pas Docker Engine (containerd). Valider un mode worker compatible ou un moteur dédié isolé, sans Docker-in-Docker privilégié dans Talos ni montage socket hôte. |
 
@@ -694,6 +694,70 @@ conserver les scans actuels et différer OASM (pas de statut DOWN).
 Comparer les candidats au catalogue V2 ; seule une vulnérabilité
 qualifiée et revue rejoint DefectDojo. Aucune nouvelle exposition,
 activation Cron, modification de secrets ni scan réel dans ce lot.
+
+### 4.1. Préflight de mutualisation (hors ligne)
+
+Le contrat versionné `config/security/ctem/oasm-readiness.example.json`
+ne contient que des champs de mesures/attestations initialement à `null`.
+Copier le modèle dans un fichier **privé hors Git** et renseigner uniquement
+les mesures/attestations vérifiées, issues du monitoring et de recettes
+isolées déjà autorisées. Ni URL, identifiant, secret, contenu de scan ni
+accès live dans ce préflight. `observed_at` est une date UTC de fin de
+collecte (format `YYYY-MM-DDTHH:MM:SSZ`) ; ne pas rafraîchir cette date
+sans revalider toutes les observations renseignées.
+
+```bash
+python3 scripts/security/prepare-ctem-oasm.py --check
+# Sur un fichier expurgé fourni par l'opérateur, hors Git :
+python3 scripts/security/prepare-ctem-oasm.py --plan "$OASM_READINESS_FILE"
+```
+
+Seuils initiaux conservateurs **proposés, non mesurés** : période >= 24 h
+incluant le pic de sauvegarde (min MemAvailable 4 Gio, marge CPU 1 coeur,
+10 Gio libres sur le dataset prévu), 50 connexions PG disponibles sous
+charge (pool TypeORM upstream 30, plus authentification/migration et marge),
+64 Mio de Redis libres sous charge, 2 Gio disponibles dans une VM de scan
+isolée côté workstation. Ni réservation ni augmentation automatique du
+budget. Une mesure manquante, périmée (> 48 h), future ou une recette
+négative ne donne jamais un GO. Pas de dépendance à la workstation dans
+le contrôle central ; son absence diffère uniquement le worker additionnel.
+Le préflight retourne 2 en cas de blocage. Même `EVIDENCE_REVIEWABLE` ne
+serait qu'un dossier à revoir, jamais une autorisation de déploiement.
+
+**Compatibilité amont** : revue de sources
+[Open-ASM d7c6091e](https://github.com/oasm-platform/open-asm/tree/d7c6091e081272ba3a22aa66d8d56326b76c096a)
+et du Compose épinglé ci-dessus (aucun lien image/source attesté).
+
+- Redis : [parseRedisUrl de TypeORM](https://github.com/oasm-platform/open-asm/blob/d7c6091e081272ba3a22aa66d8d56326b76c096a/core-api/src/database/database-config.ts)
+  ne transmet ni le username ACL ni le schéma TLS contrairement à d'autres
+  clients. Le gate bloque **inconditionnellement** cette révision pour
+  la mutualisation, même si toutes les attestations sont positives.
+  Revoir une version corrigée et ses clients (cache/auth/BullMQ/locks),
+  puis tester les refus croisés. Pas de désactivation TLS/ACL, pas de
+  mot de passe global, pas de fallback vers la DB Redis par défaut.
+- Garage : [StorageService](https://github.com/oasm-platform/open-asm/blob/d7c6091e081272ba3a22aa66d8d56326b76c096a/core-api/src/modules/storage/storage.service.ts)
+  crée sept buckets aux noms fixes (`system`, `screenshot`, `job-results`,
+  `cached-static`, `reports`, `artifacts`, `default`), tente CORS
+  et rend `system` et `cached-static` lisibles anonymement.
+  Ne réutiliser aucun bucket existant d'une autre application. Exiger
+  isolation des sept noms, clé dédiée limitée, comportement CORS/policy
+  vérifié sur des buckets réservés, signature SigV4 (Host/chemin),
+  refus des lectures non signées des autres buckets et absence d'accès
+  anonyme hors du réseau de confiance. Si Garage ne le permet pas,
+  différer ; ne pas donner les droits admin du cluster à OASM.
+- Proxy console : le [nginx.conf épinglé](https://github.com/oasm-platform/oasm-docker/blob/56dc2c657743200363b65cf2168ae4f91d0a953c/nginx.conf)
+  utilise `core-api:6277` alors que le Compose configure 6276 par défaut.
+  L'override POC aligne PORT/healthcheck sur 6277, en préservant le port
+  console loopback 6276. Le proxy S3 upstream cible `rustfs:9000` et
+  impose ce Host sur /api/storage/ : pas de simple substitution du
+  endpoint Garage, le TLS, le Host et le chemin signés doivent être
+  adaptés puis testés avant tout Compose mutualisé.
+
+Aucun Compose mutualisé activable n'est donc généré ; aucun nouveau
+service, réseau, secret ou ordonnanceur n'est ajouté. Revue du code
+et des images compatibles puis recette mesurée avant de modifier ce
+contrat et de préparer le Compose du contrôle central. Le POC isolé
+reste un fallback soumis à autorisation et à la capacité réelle de sa VM.
 
 ## 5. Critères de clôture
 
