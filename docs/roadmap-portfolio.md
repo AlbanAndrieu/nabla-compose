@@ -96,6 +96,28 @@ conserver les preuves natives SCA/DAST/crypto, sans import en double.
 L2/L3, scanner réel, import et réception runtime **NOT_RUN**. L'ordre H17/H05/H13
 reste inchangé; aucune fermeture/import automatique à ce stade.
 
+### H13 / CTEM — mutualisation et capacité (08/12)
+
+- Checkdmarc : validation du JSON complet avant publication atomique du
+  fichier privé de run, rejet d'un rapport incomplet sans empoisonner
+  le slot de staging ; collecte/mapping/import DefectDojo restent à recevoir.
+- Prowler Azure : job CLI ponctuel sur TrueNAS, scope tenant et abonnement
+  explicites, digest revu, 1 CPU/1 Gio, garde 3 Gio disponibles, sortie OCSF
+  privée, reçu non certifié. Aucun Prowler Server, nouvel ordonnanceur,
+  export Cloud ni import automatique ; Kubernetes/Entra complémentaires
+  après recension du RBAC et premier scan Azure.
+- OASM : réutilisation prioritaire des scans et services existants,
+  contrôle léger TrueNAS 24/7 si budget validé ; PostgreSQL/Garage à tester,
+  Redis partagé 128 Mio non reçu pour BullMQ. POC isolé ramené à un worker
+  et une concurrence de 1 ; workstation/worker Talos additionnel seulement,
+  sans Docker socket hôte, pas de dépendance de continuité. Déploiement
+  différé si headroom non prouvé. Mesurer gain par rapport à Amass/Nuclei
+  avant ajout de capacité et de cadence.
+- CODED/TESTED sur fixtures hors ligne ; L2/L3, scan Azure,
+  compatibilité backends, activation Cron et réception OASM NOT_RUN.
+  [Recette CTEM et budgets](runbooks/ctem-external-exposure.md).
+  Priorités opérateur inchangées.
+
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
 **CRYPTO-02 (07/12) — consolidation CI / LAN / WAN (CODED ; réception NOT_RUN).**

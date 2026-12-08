@@ -4,7 +4,7 @@
 name: ctem-prowler
 services:
   prowler:
-    image: prowlercloud/prowler:5.50.0
+    image: ${CTEM_PROWLER_IMAGE:-prowlercloud/prowler:5.50.0}
     profiles:
       - manual
     init: true
@@ -17,10 +17,8 @@ services:
     env_file:
       - /mnt/cpool/secrets/runtime/prowler/.env.secrets
     volumes:
-      - /mnt/cpool/prowler/reports:/output
+      - ${CTEM_PROWLER_REPORT_DIR:-/mnt/cpool/prowler/reports}:/output
+    cpus: 1.0
     mem_limit: 1024m
     logging:
-      driver: json-file
-      options:
-        max-size: 10m
-        max-file: "3"
+      driver: "none"

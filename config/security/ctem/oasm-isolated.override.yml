@@ -10,3 +10,11 @@ services:
   core-api:
     ports: !override
       - "127.0.0.1:16276:16276"
+  # One worker in an isolated Docker VM, never on a shared engine.
+  oasm-worker:
+    deploy:
+      replicas: 1
+    environment:
+      WORKER_MAX_CONCURRENCY: "1"
+    cpus: 1.0
+    mem_limit: 512m
