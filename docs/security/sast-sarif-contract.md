@@ -160,6 +160,79 @@ sur un worker isolé, appliquer uniquement après admission, tester, rescanner
 et proposer une Draft. Tests synthétiques avec dépôt Git local et schéma
 officiel PASS ; scanner réel, application, contrôleur et runtime NOT_RUN.
 
+## P0b — préparer et rapprocher un réimport DefectDojo (offline)
+
+Le pilote cible exclusivement `AlbanAndrieu/fastapi-sample`, branche
+`master`, entité active `component:default/fastapi-sample` du catalogue V2.
+Le [parseur SARIF](https://docs.defectdojo.com/supported_tools/parsers/file/sarif/)
+et le [réimport API v2](https://docs.defectdojo.com/import_data/import_scan_files/api_pipeline_modelling/)
+doivent être qualifiés sur le digest exact de l'image installée. Utiliser
+un Test dédié et stable, de type `Opengrep (SARIF)`, `scan_type=SARIF`.
+Le contrôleur existant doit d'abord recevoir le Test et ses IDs, la
+déduplication par empreinte native (dont déplacement de ligne et régression),
+la couverture du corpus complet, l'exclusivité de l'écriture et l'historique
+des imports. Ne pas modifier globalement l'algorithme de déduplication.
+
+Deux fichiers JSON privés (0600) sont attendus :
+
+- Binding v1 : `schema_version`, `project`, `entityRef`, `catalogRevision`,
+  `branch`, `scope`, `rules_sha256`, `scanner_version`, `test_id`,
+  `engagement_id`, `product_id`, `dojo_image_digest`, `scan_type`, `test_type`.
+- Observation v1 : `schema_version`, `binding_sha256` (SHA-256 du JSON
+  canonique), `report_sha256`, `revision`, `observed_at` (UTC, moins de 15 min),
+  `branch_head`, les trois IDs, `test_type`, `dojo_image_digest`,
+  `parser_fixture_verified`, `fingerprint_dedup_verified`,
+  `coverage_reviewed`, `exclusive_writer_verified`, `history_complete`,
+  `latest_import` (null ou reçu), `matching_revision_imports` (liste de reçus).
+  Les reçus contiennent `import_id`, `state` (PROCESSED/PENDING/FAILED/UNKNOWN),
+  `revision`, `report_sha256`. Les booléens ne constituent pas une preuve
+  signée : ne jamais les fabriquer pour franchir la gate.
+
+```bash
+umask 077
+set -o noclobber
+python3 scripts/security/sast-sarif.py prepare-reimport /absolute/private/sast-b \
+  --schema /absolute/reviewed/sarif-schema-2.1.0.json \
+  --binding /absolute/private/test-binding.json \
+  --observation /absolute/private/controller-observation.json \
+  > /absolute/private/reimport-plan.json
+```
+
+Le plan `PREPARED_NOT_RUN` ne donne aucune autorisation d'import. Il décrit
+un POST multipart vers `/api/v2/reimport-scan/`, Test explicite, rapport
+natif complet, `background_import=false`, `auto_create_context=false`,
+`close_old_findings=false`, `do_not_reactivate=false`. Le `build_id`
+est une clé de corrélation déterministe, **pas** une garantie d'idempotence
+serveur. Rejeu, conflit ou tentative en attente bloquent une nouvelle
+soumission. Après timeout, aucune relance automatique; rapprochement humain.
+Aucun changement de l'allowlist d'import existante ni appel réseau.
+
+Après admission distincte et import réel par le contrôleur existant,
+archiver des réponses authentifiées (historique `DD_TRACK_IMPORT_HISTORY`
+activé et complet, y compris toutes les actions; vérifier l'API de la version
+installée). Ne jamais remplacer l'ID `test_import_id` exact de la réponse
+synchrone par le dernier import du Test. Un import asynchrone ou sans ID
+reste à rapprocher; ne pas relancer.
+
+```bash
+python3 scripts/security/sast-sarif.py reconcile-reimport \
+  --plan /absolute/private/reimport-plan.json \
+  --response /absolute/private/import-response.json \
+  --test /absolute/private/test-response.json \
+  --history /absolute/private/test-import-response.json \
+  > /absolute/private/sast-reimport.json
+```
+
+Le rapprochement vérifie le contexte, la déduplication terminée, le
+Test `Processed`, l'ID exact, le commit, le build et les actions N/C/R/U.
+`PROCESSED_OBSERVED_UNVERIFIED` est une observation locale; `RECONCILE_REQUIRED`
+bloque les retries et `POLICY_VIOLATION_REVIEW_REQUIRED` signale une clôture
+ou un paramètre contraire à la policy. Les actions C ne sont jamais des
+résolutions vérifiées. Le reçu ne contient ni code, ni identifiants individuels
+de finding. Provenance, runtime, autorisation de clôture et retry restent false.
+Les métriques historiques (âge, MTTR, premier/dernier vu) restent à recevoir.
+Tests synthétiques uniquement, aucun import ni déploiement.
+
 ## Suite coordonnée (H13 / H11)
 
 1. Compose: vérifier le parseur installé (Opengrep natif via format

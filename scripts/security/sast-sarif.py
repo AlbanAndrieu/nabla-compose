@@ -6,6 +6,8 @@ The caller supplies a reviewed installed scanner and local rules in a sandbox.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timedelta, timezone
+import importlib.util
 import hashlib
 import json
 import os
@@ -28,6 +30,13 @@ OASIS_SCHEMA_SHA256 = "c3b4bb2d6093897483348925aaa73af03b3e3f4bd4ca38cef26dcb421
 MAX_FIX_FILES = 10
 MAX_FIX_BYTES = 1024 * 1024
 MAX_REPLACEMENTS = 100
+PILOT_PROJECT = "AlbanAndrieu/fastapi-sample"
+PILOT_ENTITY = "component:default/fastapi-sample"
+PILOT_BRANCH = "master"
+CATALOG = Path(__file__).resolve().parents[2] / "catalog/generated/entities.json"
+# SARIF parser name and report-defined Test Type per official DefectDojo docs.
+DOJO_PARSER = "SARIF"
+DOJO_TEST_TYPE = "Opengrep (SARIF)"
 
 
 def require(condition: bool, message: str) -> None:
@@ -39,9 +48,28 @@ def digest(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
+def strict_json(data: bytes):
+    def unique(pairs):
+        value = {}
+        for key, item in pairs:
+            require(key not in value, "duplicate JSON key")
+            value[key] = item
+        return value
+
+    def reject_constant(_value):
+        raise ValueError("non-JSON number")
+    return json.loads(data, object_pairs_hook=unique, parse_constant=reject_constant)
+
+
+def canonical_digest(value: object) -> str:
+    return digest(json.dumps(value, sort_keys=True, ensure_ascii=True,
+                             separators=(",", ":"), allow_nan=False).encode())
+
+
 def private_directory(path: Path) -> None:
     require(path.is_absolute() and path.resolve() == path and path.is_dir()
-            and not path.stat().st_mode & 0o077, "private canonical directory required")
+            and path.stat().st_uid == os.geteuid() and not path.stat().st_mode & 0o077,
+            "private canonical directory required")
 
 
 def private_read(path: Path, limit: int) -> bytes:
@@ -49,7 +77,8 @@ def private_read(path: Path, limit: int) -> bytes:
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
     with os.fdopen(fd, "rb") as stream:
         info = os.fstat(stream.fileno())
-        require(stat.S_ISREG(info.st_mode) and not info.st_mode & 0o077,
+        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
+                and info.st_nlink == 1 and not info.st_mode & 0o077,
                 "private regular file required")
         require(0 < info.st_size <= limit, "report size invalid")
         data = stream.read(limit + 1)
@@ -59,7 +88,7 @@ def private_read(path: Path, limit: int) -> bytes:
 
 def sarif_snapshot(data: bytes) -> tuple[str, set[tuple[str, str]], int]:
     """Strict pilot profile, not an exhaustive OASIS schema validator."""
-    document = json.loads(data)
+    document = strict_json(data)
     require(isinstance(document, dict) and document.get("version") == "2.1.0",
             "expected SARIF 2.1.0")
     runs = document.get("runs")
@@ -167,7 +196,7 @@ def scan(root: Path, output: Path, rules: Path, expected_digest: str,
 
 def read_snapshot(folder: Path) -> tuple[dict, bytes, set[tuple[str, str]], int]:
     raw = private_read(folder / REPORT, MAX_REPORT)
-    receipt = json.loads(private_read(folder / RECEIPT, 8192))
+    receipt = strict_json(private_read(folder / RECEIPT, 8192))
     version, keys, with_fix = sarif_snapshot(raw)
     require(isinstance(receipt, dict) and receipt.get("schema_version") == 1
             and receipt.get("state") == "complete" and receipt.get("scope") == SCOPE
@@ -224,7 +253,7 @@ def validate_snapshot(folder: Path, schema: Path) -> dict:
     """Validate a complete snapshot before controller admission; no import."""
     validator = oasis_validator(schema)
     receipt, raw, keys, with_fix = read_snapshot(folder)
-    require(validator.is_valid(json.loads(raw)), "input not valid OASIS SARIF")
+    require(validator.is_valid(strict_json(raw)), "input not valid OASIS SARIF")
     return {"state": "SCHEMA_VALIDATED", "sarif_version": "2.1.0",
             "sarif_schema_sha256": OASIS_SCHEMA_SHA256,
             "report_sha256": receipt["report_sha256"], "revision": receipt["revision"],
@@ -304,7 +333,7 @@ def inspect_fix(folder: Path, root: Path, schema: Path, rule: str,
     """Bind one native fix to a clean checkout and simulate. No patch application."""
     validator = oasis_validator(schema)
     receipt, raw, keys, _ = read_snapshot(folder)
-    document = json.loads(raw)
+    document = strict_json(raw)
     require(validator.is_valid(document), "input not valid OASIS SARIF")
     require((rule, fingerprint) in keys, "finding identity not found")
     require(root.is_absolute() and root.resolve() == root
@@ -352,13 +381,235 @@ def inspect_fix(folder: Path, root: Path, schema: Path, rule: str,
                                                    separators=(",", ":")).encode())}
 
 
+def exact(value, fields, message):
+    require(isinstance(value, dict) and set(value) == fields, message)
+
+
+def positive_id(value):
+    return type(value) is int and 0 < value <= 2147483647
+
+
+def hex_value(value, length):
+    return isinstance(value, str) and bool(re.fullmatch(r"[a-f0-9]{%d}" % length, value))
+
+
+def load_catalog(path: Path) -> dict:
+    # Reuse Compose's existing canonical V2 integrity and active-entity validation.
+    spec = importlib.util.spec_from_file_location(
+        "sast_catalog", Path(__file__).resolve().with_name("crypto-scan-evidence.py"))
+    require(spec is not None and spec.loader is not None, "catalog validator unavailable")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.load_catalog(path)
+
+
+def prepare_reimport(folder: Path, schema: Path, binding_path: Path,
+                     observation_path: Path, *, catalog_path: Path = CATALOG,
+                     now: datetime | None = None) -> dict:
+    """Prepare a strictly private SARIF reimport preview, never a transport or approval.
+
+    Controller receipts are declared evidence, not authenticated observations.
+    A repeated/ambiguous attempt requires reconciliation, never automatic retry.
+    """
+    validator = oasis_validator(schema)
+    receipt, raw, keys, _ = read_snapshot(folder)
+    document = strict_json(raw)
+    require(validator.is_valid(document), "input not valid OASIS SARIF")
+    # DefectDojo's parser can choose among fingerprints; qualify one unambiguous ID.
+    fingerprints = [r["fingerprints"][FINGERPRINT] for r in document["runs"][0]["results"]]
+    require(len(set(fingerprints)) == len(fingerprints) and all(
+        set(r["fingerprints"]) == {FINGERPRINT} and not r.get("partialFingerprints")
+        for r in document["runs"][0]["results"]), "ambiguous parser fingerprint")
+    binding = strict_json(private_read(binding_path, 8192))
+    exact(binding, {"schema_version", "project", "entityRef", "catalogRevision", "branch",
+                    "scope", "rules_sha256", "scanner_version", "test_id", "engagement_id",
+                    "product_id", "dojo_image_digest", "scan_type", "test_type"},
+          "unexpected binding")
+    require(type(binding["schema_version"]) is int and binding["schema_version"] == 1
+            and binding["project"] == receipt["project"] == PILOT_PROJECT
+            and binding["entityRef"] == PILOT_ENTITY and binding["branch"] == PILOT_BRANCH
+            and binding["scope"] == receipt["scope"]
+            and binding["rules_sha256"] == receipt["rules_sha256"]
+            and binding["scanner_version"] == receipt["scanner_version"]
+            and all(positive_id(binding[k]) for k in ("test_id", "engagement_id", "product_id"))
+            and isinstance(binding["dojo_image_digest"], str)
+            and bool(re.fullmatch(r"sha256:[a-f0-9]{64}", binding["dojo_image_digest"]))
+            and binding["scan_type"] == DOJO_PARSER and binding["test_type"] == DOJO_TEST_TYPE,
+            "project, scanner, scope or Test binding mismatch")
+    catalog = load_catalog(catalog_path)
+    require(binding["catalogRevision"] == catalog["revision"]
+            and PILOT_ENTITY in catalog["active_refs"], "catalog drift or missing entity")
+    binding_sha = canonical_digest(binding)
+
+    observed = strict_json(private_read(observation_path, 8192))
+    exact(observed, {"schema_version", "binding_sha256", "report_sha256", "revision",
+                     "observed_at", "branch_head", "test_id", "engagement_id", "product_id",
+                     "test_type", "dojo_image_digest", "parser_fixture_verified",
+                     "fingerprint_dedup_verified", "coverage_reviewed",
+                     "exclusive_writer_verified", "history_complete", "latest_import",
+                     "matching_revision_imports"},
+          "unexpected controller observation")
+    require(type(observed["schema_version"]) is int and observed["schema_version"] == 1
+            and observed["binding_sha256"] == binding_sha
+            and observed["report_sha256"] == receipt["report_sha256"]
+            and observed["revision"] == observed["branch_head"] == receipt["revision"]
+            and all(type(observed[k]) is type(binding[k]) and observed[k] == binding[k]
+                    for k in ("test_id", "engagement_id", "product_id", "test_type", "dojo_image_digest"))
+            and all(observed[k] is True for k in (
+                "parser_fixture_verified", "fingerprint_dedup_verified", "coverage_reviewed",
+                "exclusive_writer_verified", "history_complete")),
+            "unreconciled or incomplete controller observation")
+    timestamp = datetime.fromisoformat(observed["observed_at"].replace("Z", "+00:00"))
+    now = now or datetime.now(timezone.utc)
+    require(timestamp.tzinfo is not None
+            and timedelta(0) <= now - timestamp <= timedelta(minutes=15),
+            "stale or future controller observation")
+
+    common = {"schema_version": 1, "project": PILOT_PROJECT, "entityRef": PILOT_ENTITY,
+              "catalogRevision": catalog["revision"], "branch": PILOT_BRANCH,
+              "test_id": binding["test_id"], "engagement_id": binding["engagement_id"],
+              "product_id": binding["product_id"], "binding_sha256": binding_sha,
+              "revision": receipt["revision"], "report_sha256": receipt["report_sha256"],
+              "sarif_schema_sha256": OASIS_SCHEMA_SHA256, "observed_findings": len(keys),
+              "request_key": canonical_digest([binding_sha, receipt["revision"], receipt["report_sha256"]]),
+              "runtime_verified": False, "import_authorized": False, "closure_authorized": False}
+    def validate_import(item):
+        exact(item, {"import_id", "state", "revision", "report_sha256"}, "invalid import observation")
+        require(positive_id(item["import_id"]) and item["state"] in (
+                    "PROCESSED", "PENDING", "FAILED", "UNKNOWN")
+                and hex_value(item["revision"], 40) and hex_value(item["report_sha256"], 64),
+                "invalid import observation")
+
+    previous = observed["latest_import"]
+    matches = observed["matching_revision_imports"]
+    require(isinstance(matches, list) and len(matches) <= 100, "invalid import history")
+    for item in matches:
+        validate_import(item)
+        require(item["revision"] == receipt["revision"], "invalid revision history")
+    require(len({item["import_id"] for item in matches}) == len(matches), "duplicate import identity")
+    if previous is not None:
+        validate_import(previous)
+        if previous["revision"] == receipt["revision"]:
+            require(previous in matches, "latest import omitted from history")
+        else:
+            require(all(item["import_id"] != previous["import_id"] for item in matches),
+                    "latest import conflicts with history")
+    else:
+        require(not matches, "history without latest import")
+    if (previous is not None and previous["state"] != "PROCESSED") or any(
+            item["state"] != "PROCESSED" for item in matches):
+        return {**common, "state": "RECONCILE_REQUIRED"}
+    if matches:
+        return {**common, "state": (
+            "ALREADY_OBSERVED_REVIEW_REQUIRED" if all(
+                item["report_sha256"] == receipt["report_sha256"] for item in matches)
+            else "CONFLICTING_SNAPSHOT_REVIEW_REQUIRED")}
+
+    # This is intentionally a preview, NOT accepted by the existing import script.
+    # No automatic context creation, no title/name lookup and no close-old-findings default.
+    return {**common, "state": "PREPARED_NOT_RUN", "request_preview": {
+        "method": "POST", "path": "/api/v2/reimport-scan/", "file": REPORT,
+        "form": {"test": binding["test_id"], "scan_type": DOJO_PARSER,
+                 "branch_tag": PILOT_BRANCH, "commit_hash": receipt["revision"],
+                 "build_id": common["request_key"],
+                 "minimum_severity": "Info", "active": True, "verified": False,
+                 "background_import": False, "auto_create_context": False,
+                 "close_old_findings": False, "do_not_reactivate": False},
+    }}
+
+
+def reconcile_reimport(plan_path: Path, response_path: Path, test_path: Path,
+                       history_path: Path) -> dict:
+    """Compare archived API evidence, never fetch a Test or retry a submission.
+
+    Only the Test Import ID from the synchronous response is accepted, not
+    the newest import of a Test. The private controller must authenticate
+    and archive responses and verify the submitted bytes independently.
+    """
+    plan = strict_json(private_read(plan_path, 8192))
+    exact(plan, {"schema_version", "project", "entityRef", "catalogRevision", "branch",
+                 "test_id", "engagement_id", "product_id", "binding_sha256", "revision",
+                 "report_sha256", "sarif_schema_sha256", "observed_findings", "request_key",
+                 "runtime_verified", "import_authorized", "closure_authorized", "state",
+                 "request_preview"}, "invalid prepared plan")
+    require(type(plan["schema_version"]) is int and plan["schema_version"] == 1
+            and plan["state"] == "PREPARED_NOT_RUN" and plan["project"] == PILOT_PROJECT
+            and plan["entityRef"] == PILOT_ENTITY and plan["branch"] == PILOT_BRANCH
+            and isinstance(plan["catalogRevision"], str)
+            and bool(re.fullmatch(r"sha256:[a-f0-9]{64}", plan["catalogRevision"]))
+            and all(positive_id(plan[k]) for k in ("test_id", "engagement_id", "product_id"))
+            and hex_value(plan["binding_sha256"], 64) and hex_value(plan["revision"], 40)
+            and hex_value(plan["report_sha256"], 64)
+            and plan["sarif_schema_sha256"] == OASIS_SCHEMA_SHA256
+            and type(plan["observed_findings"]) is int and plan["observed_findings"] >= 0
+            and all(plan[k] is False for k in ("runtime_verified", "import_authorized", "closure_authorized"))
+            and plan["request_key"] == canonical_digest(
+                [plan["binding_sha256"], plan["revision"], plan["report_sha256"]]),
+            "unreconciled plan")
+    expected = {"method": "POST", "path": "/api/v2/reimport-scan/", "file": REPORT,
+                "form": {"test": plan["test_id"], "scan_type": DOJO_PARSER, "branch_tag": PILOT_BRANCH,
+                         "commit_hash": plan["revision"], "build_id": plan["request_key"],
+                         "minimum_severity": "Info", "active": True, "verified": False,
+                         "background_import": False, "auto_create_context": False,
+                         "close_old_findings": False, "do_not_reactivate": False}}
+    require(canonical_digest(plan["request_preview"]) == canonical_digest(expected),
+            "unexpected request preview")
+
+    common = {"model": "nabla-sast-reimport-v1", "project": PILOT_PROJECT,
+              "entityRef": PILOT_ENTITY, "catalogRevision": plan["catalogRevision"],
+              "revision": plan["revision"], "report_sha256": plan["report_sha256"],
+              "request_key": plan["request_key"], "test_id": plan["test_id"],
+              "import_id": None, "action_counts": None, "runtime_verified": False,
+              "provenance_verified": False, "closure_authorized": False, "retry_authorized": False}
+    response = strict_json(private_read(response_path, 1024 * 1024))
+    require(isinstance(response, dict) and all(type(response.get(k)) is int
+                and response[k] == plan[k] for k in ("test_id", "engagement_id", "product_id")),
+            "import response context mismatch")
+    if response.get("background_import") is not False:
+        return {**common, "state": "RECONCILE_REQUIRED"}
+    import_id = response.get("test_import_id")
+    if not positive_id(import_id) or response.get("deduplication_complete") is not True:
+        return {**common, "state": "RECONCILE_REQUIRED"}
+    common["import_id"] = import_id
+    test = strict_json(private_read(test_path, 1024 * 1024))
+    require(isinstance(test, dict) and type(test.get("id")) is int
+            and test["id"] == plan["test_id"] and type(test.get("engagement")) is int
+            and test["engagement"] == plan["engagement_id"], "Test identity mismatch")
+    if test.get("status") != "Processed" or test.get("processing") is not False:
+        return {**common, "state": "RECONCILE_REQUIRED"}
+    history = strict_json(private_read(history_path, 20 * 1024 * 1024))
+    require(isinstance(history, dict) and type(history.get("id")) is int
+            and history["id"] == import_id and type(history.get("test")) is int
+            and history["test"] == plan["test_id"]
+            and history.get("type") == "reimport"
+            and history.get("commit_hash") == plan["revision"]
+            and history.get("branch_tag") == PILOT_BRANCH
+            and history.get("build_id") == plan["request_key"], "import history mismatch")
+    actions = history.get("test_import_finding_action_set")
+    require(isinstance(actions, list) and len(actions) <= 10000, "missing or excessive action history")
+    names = {"N": "new", "C": "closed", "R": "reactivated", "U": "untouched"}
+    counts = dict.fromkeys(names.values(), 0)
+    seen = set()
+    for item in actions:
+        require(isinstance(item, dict) and positive_id(item.get("finding"))
+                and isinstance(item.get("action"), str) and item["action"] in names
+                and item["finding"] not in seen, "malformed or duplicate finding action")
+        seen.add(item["finding"])
+        counts[names[item["action"]]] += 1
+    settings = history.get("import_settings")
+    require(isinstance(settings, dict), "import settings missing")
+    if settings.get("close_old_findings") is not False or counts["closed"]:
+        return {**common, "state": "POLICY_VIOLATION_REVIEW_REQUIRED", "action_counts": counts}
+    return {**common, "state": "PROCESSED_OBSERVED_UNVERIFIED", "action_counts": counts}
+
+
 def export_baseline(before: Path, after: Path, output: Path, schema: Path) -> dict:
     """Emit a private, derived OASIS SARIF comparison, never a full scan/import."""
     validator = oasis_validator(schema)
     old, old_raw, old_keys, _ = read_snapshot(before)
     new, new_raw, new_keys, _ = read_snapshot(after)
     comparable(old, new)
-    old_doc, new_doc = json.loads(old_raw), json.loads(new_raw)
+    old_doc, new_doc = strict_json(old_raw), strict_json(new_raw)
     require(validator.is_valid(old_doc) and validator.is_valid(new_doc),
             "input not valid OASIS SARIF")
 
@@ -440,6 +691,16 @@ def main() -> int:
     fix.add_argument("--rule-id", required=True)
     fix.add_argument("--fingerprint", required=True)
     fix.add_argument("--alternative", type=int, default=0)
+    reimport = commands.add_parser("prepare-reimport")
+    reimport.add_argument("snapshot", type=Path)
+    reimport.add_argument("--schema", type=Path, required=True)
+    reimport.add_argument("--binding", type=Path, required=True)
+    reimport.add_argument("--observation", type=Path, required=True)
+    reconcile = commands.add_parser("reconcile-reimport")
+    reconcile.add_argument("--plan", type=Path, required=True)
+    reconcile.add_argument("--response", type=Path, required=True)
+    reconcile.add_argument("--test", type=Path, required=True)
+    reconcile.add_argument("--history", type=Path, required=True)
     baseline = commands.add_parser("baseline")
     baseline.add_argument("before", type=Path)
     baseline.add_argument("after", type=Path)
@@ -455,6 +716,10 @@ def main() -> int:
         elif args.command == "inspect-fix":
             result = inspect_fix(args.snapshot, args.root, args.schema, args.rule_id,
                                  args.fingerprint, args.alternative)
+        elif args.command == "prepare-reimport":
+            result = prepare_reimport(args.snapshot, args.schema, args.binding, args.observation)
+        elif args.command == "reconcile-reimport":
+            result = reconcile_reimport(args.plan, args.response, args.test, args.history)
         elif args.command == "baseline":
             result = export_baseline(args.before, args.after, args.output, args.schema)
         else:
@@ -462,7 +727,7 @@ def main() -> int:
     except (ValueError, KeyError, TypeError, AttributeError, OSError,
             subprocess.SubprocessError, RecursionError):
         # Never echo uncontrolled SARIF, source paths, stderr or secret material.
-        print('{"state":"INCOMPLETE","apply_authorized":false,"closure_authorized":false}', file=sys.stderr)
+        print('{"state":"INCOMPLETE","apply_authorized":false,"import_authorized":false,"closure_authorized":false}', file=sys.stderr)
         return 2
     print(json.dumps(result, sort_keys=True))
     return 0

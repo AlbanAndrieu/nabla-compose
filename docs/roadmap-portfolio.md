@@ -82,9 +82,11 @@ conserver les preuves natives SCA/DAST/crypto, sans import en double.
 - P0a CODED/TESTED (fixtures) : comparaison SARIF privée `baseline` avec validation
   structurelle du schéma officiel épinglé, quatre états, absence ≠ résolution.
   Prochain gate : deux commits et scanner réel isolé (FastAPI).
-- P0b : réimport DefectDojo idempotent avec Test stable et preuve de réouverture,
-  premier/dernier vu, âge, MTTR calculé sur clôtures vérifiées (pas absences),
-  fraîcheur et couverture; projection OWNER FastAPI. Parser/import NOT_RUN.
+- P0b CODED/TESTED (fixtures) : préparation de réimport SARIF avec Test stable,
+  catalogue V2, SHA, garde anti-rejeu et rapprochement par ID exact d'historique.
+  Aucune clôture ni retry automatique. Reste la qualification du parseur et
+  la preuve réelle de réouverture, premier/dernier vu, âge, MTTR, fraîcheur et
+  couverture; projection OWNER FastAPI. Parser/import NOT_RUN.
 - P1 : priorité aux fixes SARIF de règle, sinon IA locale via LiteLLM/OpenHands;
   une tâche par finding actif, patch minimal lié au SHA, tests négatifs,
   re-scan indépendant, Draft puis approbation humaine et nouveau scan complet

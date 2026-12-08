@@ -1,5 +1,6 @@
 """Offline regression fixtures: no real source, scanner, LLM or network."""
 import importlib.util
+from datetime import datetime, timedelta, timezone
 import json
 import os
 import subprocess
@@ -249,6 +250,165 @@ class TestSastSarif(unittest.TestCase):
         source.write_text("changed\n")
         with self.assertRaises(ValueError):
             review(snapshot)
+
+    def test_duplicate_keys_and_hardlinks_rejected(self):
+        for raw in (b'{"version":"2.0","version":"2.1.0"}', b'{"a":NaN}'):
+            with self.assertRaises(ValueError):
+                MODULE.strict_json(raw)
+        snapshot = self.fixture("hardlink", [finding("a")])
+        os.link(snapshot / MODULE.REPORT, snapshot / "linked")
+        with self.assertRaises(ValueError):
+            MODULE.load_snapshot(snapshot)
+
+    @unittest.skipUnless(os.environ.get("SAST_OASIS_SCHEMA"), "reviewed OASIS schema not supplied")
+    def test_prepare_reimport_scope_and_history(self):
+        schema = Path(os.environ["SAST_OASIS_SCHEMA"]).resolve()
+        snapshot = self.fixture("pilot", [finding("a")], project=MODULE.PILOT_PROJECT)
+        receipt, _, _ = MODULE.load_snapshot(snapshot)
+        binding_file = self.root / "binding.json"
+        observation_file = self.root / "observation.json"
+        catalog = MODULE.load_catalog(MODULE.CATALOG)
+        binding = {
+            "schema_version": 1, "project": MODULE.PILOT_PROJECT, "entityRef": MODULE.PILOT_ENTITY,
+            "catalogRevision": catalog["revision"], "branch": MODULE.PILOT_BRANCH,
+            "scope": MODULE.SCOPE, "rules_sha256": receipt["rules_sha256"],
+            "scanner_version": receipt["scanner_version"], "test_id": 17, "engagement_id": 18,
+            "product_id": 19, "dojo_image_digest": "sha256:" + "d" * 64,
+            "scan_type": "SARIF", "test_type": "Opengrep (SARIF)",
+        }
+        now = datetime(2026, 12, 8, 20, tzinfo=timezone.utc)
+        observation = {
+            "schema_version": 1, "binding_sha256": MODULE.canonical_digest(binding),
+            "report_sha256": receipt["report_sha256"], "revision": receipt["revision"],
+            "branch_head": receipt["revision"], "observed_at": now.isoformat(),
+            **{key: binding[key] for key in ("test_id", "engagement_id", "product_id",
+                                              "test_type", "dojo_image_digest")},
+            "parser_fixture_verified": True, "fingerprint_dedup_verified": True,
+            "coverage_reviewed": True, "exclusive_writer_verified": True, "history_complete": True,
+            "latest_import": None, "matching_revision_imports": [],
+        }
+
+        def prepare(bind=None, obs=None, target=snapshot):
+            for file, value in ((binding_file, binding if bind is None else bind),
+                                (observation_file, observation if obs is None else obs)):
+                file.write_text(json.dumps(value), encoding="utf-8")
+                file.chmod(0o600)
+            return MODULE.prepare_reimport(target, schema, binding_file, observation_file, now=now)
+
+        plan = prepare()
+        self.assertEqual(plan["state"], "PREPARED_NOT_RUN")
+        self.assertEqual(plan, prepare())
+        self.assertFalse(plan["import_authorized"])
+        self.assertFalse(plan["closure_authorized"])
+        self.assertFalse(plan["runtime_verified"])
+        self.assertEqual(plan["request_preview"]["path"], "/api/v2/reimport-scan/")
+        form = plan["request_preview"]["form"]
+        self.assertEqual(form["test"], 17)
+        self.assertEqual(form["scan_type"], "SARIF")
+        self.assertEqual(form["commit_hash"], receipt["revision"])
+        self.assertFalse(form["close_old_findings"])
+        self.assertFalse(form["auto_create_context"])
+        self.assertNotIn("synthetic scanner message", json.dumps(plan))
+        self.assertNotIn("fixture.py", json.dumps(plan))
+
+        done = {"import_id": 3, "state": "PROCESSED", "revision": receipt["revision"],
+                "report_sha256": receipt["report_sha256"]}
+        for imported, state in ((done, "ALREADY_OBSERVED_REVIEW_REQUIRED"),
+                                ({**done, "state": "PENDING"}, "RECONCILE_REQUIRED"),
+                                ({**done, "report_sha256": "e" * 64},
+                                 "CONFLICTING_SNAPSHOT_REVIEW_REQUIRED")):
+            with self.subTest(state=state):
+                reviewed = prepare(obs={**observation, "latest_import": imported,
+                                        "matching_revision_imports": [imported]})
+                self.assertEqual(reviewed["state"], state)
+                self.assertNotIn("request_preview", reviewed)
+        # Replaying an older still-known revision after another commit is not a new import.
+        later = {**done, "import_id": 4, "revision": "c" * 40}
+        self.assertEqual(prepare(obs={**observation, "latest_import": later,
+                                     "matching_revision_imports": [done]})["state"],
+                         "ALREADY_OBSERVED_REVIEW_REQUIRED")
+        self.assertEqual(prepare(obs={**observation, "latest_import": later})["state"],
+                         "PREPARED_NOT_RUN")
+
+        for changes in ({"test_id": 21}, {"engagement_id": True}, {"coverage_reviewed": False},
+                        {"history_complete": False}, {"branch_head": "f" * 40},
+                        {"parser_fixture_verified": False}, {"fingerprint_dedup_verified": False},
+                        {"observed_at": (now - timedelta(minutes=16)).isoformat()},
+                        {"observed_at": (now + timedelta(seconds=1)).isoformat()},
+                        {"latest_import": done}, {"matching_revision_imports": [done]}):
+            with self.subTest(observation=changes), self.assertRaises(ValueError):
+                prepare(obs={**observation, **changes})
+        for changes in ({"branch": "feature/other"}, {"entityRef": "component:default/other"},
+                        {"catalogRevision": "sha256:" + "0" * 64},
+                        {"test_type": "CodeQL Scan"}, {"scanner_version": "other"}):
+            rebound = {**binding, **changes}
+            with self.subTest(binding=changes), self.assertRaises(ValueError):
+                prepare(bind=rebound, obs={**observation, "binding_sha256": MODULE.canonical_digest(rebound)})
+        duplicate = self.fixture("ambiguous", [finding("a"), finding("a") | {"ruleId": "other"}],
+                                 project=MODULE.PILOT_PROJECT)
+        with self.assertRaises(ValueError):
+            prepare(target=duplicate)
+
+    def test_reconcile_exact_import_id_and_action_history(self):
+        plan = {
+            "schema_version": 1, "project": MODULE.PILOT_PROJECT, "entityRef": MODULE.PILOT_ENTITY,
+            "catalogRevision": "sha256:" + "a" * 64, "branch": MODULE.PILOT_BRANCH,
+            "test_id": 17, "engagement_id": 18, "product_id": 19,
+            "binding_sha256": "b" * 64, "revision": "c" * 40, "report_sha256": "d" * 64,
+            "sarif_schema_sha256": MODULE.OASIS_SCHEMA_SHA256, "observed_findings": 3,
+            "runtime_verified": False, "import_authorized": False, "closure_authorized": False,
+            "state": "PREPARED_NOT_RUN",
+        }
+        plan["request_key"] = MODULE.canonical_digest(
+            [plan["binding_sha256"], plan["revision"], plan["report_sha256"]])
+        plan["request_preview"] = {"method": "POST", "path": "/api/v2/reimport-scan/",
+            "file": MODULE.REPORT, "form": {"test": 17, "scan_type": "SARIF", "branch_tag": "master",
+            "commit_hash": plan["revision"], "build_id": plan["request_key"], "minimum_severity": "Info",
+            "active": True, "verified": False, "background_import": False,
+            "auto_create_context": False, "close_old_findings": False, "do_not_reactivate": False}}
+        response = {"test_id": 17, "engagement_id": 18, "product_id": 19, "background_import": False,
+                    "test_import_id": 31, "deduplication_complete": True}
+        test = {"id": 17, "engagement": 18, "status": "Processed", "processing": False}
+        history = {"id": 31, "test": 17, "type": "reimport", "commit_hash": plan["revision"],
+                   "branch_tag": "master", "build_id": plan["request_key"],
+                   "import_settings": {"close_old_findings": False},
+                   "test_import_finding_action_set": [
+                       {"finding": 32, "action": "N", "private": "do not export"},
+                       {"finding": 33, "action": "R"}, {"finding": 34, "action": "U"}]}
+
+        def review(p=plan, r=response, t=test, h=history):
+            paths = [self.root / (name + ".json") for name in ("plan", "response", "test", "history")]
+            for file, value in zip(paths, (p, r, t, h)):
+                file.write_text(json.dumps(value), encoding="utf-8")
+                file.chmod(0o600)
+            return MODULE.reconcile_reimport(*paths)
+
+        result = review()
+        self.assertEqual(result["state"], "PROCESSED_OBSERVED_UNVERIFIED")
+        self.assertEqual(result["action_counts"], {"new": 1, "closed": 0, "reactivated": 1, "untouched": 1})
+        self.assertFalse(result["provenance_verified"])
+        self.assertFalse(result["retry_authorized"])
+        self.assertFalse(result["closure_authorized"])
+        self.assertNotIn("do not export", json.dumps(result))
+        for change in ({"background_import": True}, {"test_import_id": None},
+                       {"deduplication_complete": False}):
+            self.assertEqual(review(r={**response, **change})["state"], "RECONCILE_REQUIRED")
+        self.assertEqual(review(t={**test, "status": "Processing", "processing": True})["state"],
+                         "RECONCILE_REQUIRED")
+        for change in ({"id": 32}, {"test": 99}, {"commit_hash": "e" * 40},
+                       {"build_id": "f" * 64}, {"type": "import"},
+                       {"test_import_finding_action_set": [{"finding": 1, "action": "N"},
+                                                           {"finding": 1, "action": "R"}]},
+                       {"test_import_finding_action_set": [{"finding": 1, "action": None}]}):
+            with self.subTest(history=change), self.assertRaises(ValueError):
+                review(h={**history, **change})
+        for change in ({"import_settings": {"close_old_findings": True}},
+                       {"test_import_finding_action_set": [{"finding": 35, "action": "C"}]}):
+            self.assertEqual(review(h={**history, **change})["state"], "POLICY_VIOLATION_REVIEW_REQUIRED")
+        with self.assertRaises(ValueError):
+            review(r={**response, "test_id": 21})
+        with self.assertRaises(ValueError):
+            review(p={**plan, "import_authorized": True})
 
     def test_unapproved_schema_digest_rejected(self):
         schema = self.root / "schema.json"
