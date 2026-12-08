@@ -37,14 +37,15 @@ def test_recipes_dry_run_every_node_and_apply_workers_first():
     assert apply.index("taloscp01") > apply.index("taloswk02") > apply.index("taloswk01")
 
 
-def test_workstation_worker_patch_is_static_and_tainted_for_tests():
+def test_workstation_worker_patch_is_static_and_untainted():
     machine, hostname = yaml.safe_load_all((ROOT / "config/talos/nodes/taloswkws.yaml").read_text(encoding="utf-8"))
     [interface] = machine["machine"]["network"]["interfaces"]
     assert interface["deviceSelector"] == {"hardwareAddr": "02:00:00:00:20:03"}
     assert interface["dhcp"] is False
     assert interface["addresses"] == ["172.17.0.53/24"]
     assert interface["routes"] == [{"network": "0.0.0.0/0", "gateway": "172.17.0.1"}]
-    assert machine["machine"]["nodeTaints"] == {"node-role.nabla/test": "true:NoSchedule"}
+    # Regular worker since 07/12: a taint back would starve node agents (Alloy) of this node.
+    assert "nodeTaints" not in machine["machine"] and "nodeLabels" not in machine["machine"]
     assert hostname["hostname"] == "taloswkws"
     # The libvirt module must pin the same MAC, or the static address never binds.
     assert '"02:00:00:00:20:03"' in (ROOT / "terraform/workstation/variables.tofu").read_text(encoding="utf-8")

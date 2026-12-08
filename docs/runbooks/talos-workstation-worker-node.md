@@ -118,6 +118,12 @@ local `cidata` volume at first boot and comes up on `172.17.0.53` directly.
   (exit 0 when `.50`-`.53` are reserved for their MAC; 2 until the Vaultwarden item
   `nabla/prod/r7000` holds the admin password). NOT_RUN on 07/12 (owner).
 
+**07/12/2026, regular worker (owner):** the test label and taint are gone from
+`config/talos/nodes/taloswkws.yaml` and from the node (`talosctl patch mc`, then
+`kubectl taint node taloswkws node-role.nabla/test-` and
+`kubectl label node taloswkws node-role.nabla/test-`), so node agents such as
+Kubara's Alloy collect its logs. The OpenHands toleration is now a no-op.
+
 ## Catalogue
 
 Represented as the planned node `talos-worker-ws` in

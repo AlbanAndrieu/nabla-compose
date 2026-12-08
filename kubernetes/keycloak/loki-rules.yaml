@@ -1,0 +1,53 @@
+---
+# LogQL alerts on Keycloak events, evaluated by the Kubara Loki of nabla-talos (namespace loki).
+# The Loki rules sidecar loads ConfigMaps labelled loki_rule into /rules/fake (auth is off,
+# single tenant "fake"; kubara/nabla-talos values-nabla.yaml). The ruler sends to Alertmanager 172.17.0.24:9093 -> Slack.
+# Keycloak logs events through jboss-logging: [org.keycloak.events] type="LOGIN_ERROR", ... ipAddress="..."
+# Apply: kubectl apply -f kubernetes/keycloak/loki-rules.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: keycloak-loki-rules
+  namespace: loki
+  labels:
+    loki_rule: "1"
+data:
+  keycloak.yaml: |
+    groups:
+      - name: Keycloak
+        interval: 1m
+        rules:
+          - alert: KeycloakLoginErrorBurstByIp
+            expr: |
+              sum by (realm, ip) (count_over_time(
+                {namespace="keycloak"} |= `org.keycloak.events` |= `type="LOGIN_ERROR"`
+                | regexp `realmName="(?P<realm>[^"]*)".*ipAddress="(?P<ip>[^"]*)"` [5m])) > 10
+            labels:
+              severity: warning
+              scope: security
+              impact: credential_attack
+            annotations:
+              summary: "Keycloak: login error burst from {{ $labels.ip }}"
+              description: "{{ $value }} LOGIN_ERROR events in 5 min on realm {{ $labels.realm }} from {{ $labels.ip }}."
+          - alert: KeycloakLoginErrorBurstByUser
+            expr: |
+              sum by (realm, user) (count_over_time(
+                {namespace="keycloak"} |= `org.keycloak.events` |= `type="LOGIN_ERROR"` |= `username=`
+                | regexp `realmName="(?P<realm>[^"]*)".*username="(?P<user>[^"]*)"` [15m])) > 5
+            labels:
+              severity: warning
+              scope: security
+              impact: credential_attack
+            annotations:
+              summary: "Keycloak: repeated login errors for {{ $labels.user }}"
+              description: "{{ $value }} LOGIN_ERROR events in 15 min for {{ $labels.user }} on realm {{ $labels.realm }}."
+          - alert: KeycloakLogsAbsent
+            expr: absent_over_time({namespace="keycloak"}[30m])
+            for: 5m
+            labels:
+              severity: warning
+              scope: observability
+              impact: detection_blind
+            annotations:
+              summary: "Keycloak logs no longer reach Loki"
+              description: "No Keycloak log line in 30 min: Alloy, Loki or the Keycloak pod is down, the rules above are blind."

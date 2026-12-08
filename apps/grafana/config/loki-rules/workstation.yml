@@ -1,0 +1,30 @@
+---
+# Loki ruler (apps/grafana/config/loki.yml) -> Alertmanager 172.17.0.24:9093 -> Slack.
+# The workstation ships its whole systemd journal with Alloy (ansible-workstation
+# tasks/monitoring_alloy.yml): job="workstation-journal", labels unit, syslog_identifier, level.
+groups:
+  - name: Workstation
+    interval: 1m
+    rules:
+      - alert: WorkstationAuthFailureBurst
+        expr: |
+          sum by (host, syslog_identifier) (count_over_time(
+            {job="workstation-journal"} |= `authentication failure` [10m])) > 5
+        labels:
+          severity: warning
+          scope: security
+          impact: credential_attack
+        annotations:
+          summary: "Workstation: authentication failures ({{ $labels.syslog_identifier }})"
+          description: "{{ $value }} PAM authentication failures in 10 min on {{ $labels.host }} via {{ $labels.syslog_identifier }}."
+
+      - alert: WorkstationJournalAbsent
+        expr: absent_over_time({job="workstation-journal"}[30m])
+        for: 5m
+        labels:
+          severity: warning
+          scope: observability
+          impact: detection_blind
+        annotations:
+          summary: "Workstation journal no longer reaches Loki"
+          description: "No workstation journal line in 30 min: Alloy on the workstation is stopped, or the workstation is off."

@@ -74,7 +74,7 @@ The current contract is:
 - StorageClass: `nabla-truenas-nfs`;
 - NFS client mode: `hard,nfsvers=4.1`;
 - the CSI node plugin is scheduled only on worker nodes; the control plane does not mount application volumes;
-- allowed NFS clients: `172.17.0.51/32,172.17.0.52/32`;
+- allowed NFS clients: `172.17.0.51/32,172.17.0.52/32,172.17.0.53/32` (taloswkws since 07/12);
 - reclaim policy: `Delete`;
 - the StorageClass is **not default** until persistence/reclaim acceptance is
   complete.

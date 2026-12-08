@@ -17,3 +17,15 @@ datasources:
     type: tempo
     access: proxy
     url: http://tempo:3200
+  # Prometheus on TrueNAS (apps/prometheus) also remote_writes to Mimir; this is its local view.
+  - name: Prometheus
+    uid: prometheus
+    type: prometheus
+    access: proxy
+    url: http://172.17.0.24:9090
+  # Kubara Loki of the nabla-talos cluster (Kubernetes pod logs, Keycloak events), LAN NodePort.
+  - name: Loki Talos
+    uid: loki-talos
+    type: loki
+    access: proxy
+    url: http://172.17.0.50:31100

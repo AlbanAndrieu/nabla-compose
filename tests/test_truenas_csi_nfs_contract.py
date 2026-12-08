@@ -137,7 +137,7 @@ class TrueNasCsiNfsContractTests(unittest.TestCase):
         self.assertEqual(sc["parameters"]["sync"], "STANDARD")
         self.assertEqual(
             sc["parameters"]["nfs.networks"],
-            "172.17.0.51/32,172.17.0.52/32",
+            "172.17.0.51/32,172.17.0.52/32,172.17.0.53/32",
         )
         self.assertEqual(
             sc["parameters"]["nfs.mountOptions"],
