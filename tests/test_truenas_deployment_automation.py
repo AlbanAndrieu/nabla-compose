@@ -281,8 +281,15 @@ def _stub(bin_dir: Path, name: str, body: str) -> None:
 
 
 def _git(cwd: Path, *args: str) -> str:
+    """Use a deterministic Git identity and permit local test submodules."""
     return subprocess.run(
-        ["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args],
+        [
+            "git",
+            "-c", "user.name=t",
+            "-c", "user.email=t@example.invalid",
+            "-c", "protocol.file.allow=always",
+            *args,
+        ],
         cwd=cwd,
         check=True,
         capture_output=True,
@@ -408,3 +415,46 @@ esac""",
     assert ("update-fastapi-sample.sh ran" in out) == (expected == "update-fastapi-sample.sh ran")
     assert "sudo must not run" not in result.stderr
     assert _git(checkout, "rev-parse", "HEAD") == _git(seed, "rev-parse", "HEAD")
+
+
+def test_cron_moves_changed_submodules_but_not_fastapi(tmp_path: Path) -> None:
+    script = CRON.read_text(encoding="utf-8")
+    start = script.index("sync_submodules() {")
+    function = script[start : script.index("\n}\n", start) + 3]
+    subs = {}
+    for name in ("site", "fastapi"):
+        sub = tmp_path / name
+        sub.mkdir()
+        _git(sub, "init", "-q", "-b", "main")
+        _git(sub, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "one")
+        subs[name] = sub
+    parent = tmp_path / "parent"
+    parent.mkdir()
+    _git(parent, "init", "-q", "-b", "master")
+    for name, sub in subs.items():
+        _git(parent, "submodule", "add", "-q", str(sub), f"apps/{name}")
+    _git(parent, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "base")
+    old = _git(parent, "rev-parse", "HEAD")
+    for name, sub in subs.items():
+        _git(sub, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty", "-m", "two")
+        _git(parent / f"apps/{name}", "fetch", "-q", "origin")
+        _git(parent / f"apps/{name}", "checkout", "-q", "origin/main")
+        _git(parent, "add", f"apps/{name}")
+    _git(parent, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "bump")
+    for name in subs:  # the checkout as cron.sh leaves it: gitlinks moved, worktrees not
+        _git(parent / f"apps/{name}", "checkout", "-q", "HEAD~1")
+
+    run = subprocess.run(
+        ["bash", "-c", f'log_info() {{ echo "INFO $*"; }}; log_error() {{ echo "ERROR $*"; }}\n'
+         f'FASTAPI_SUBMODULE=apps/fastapi\n{function}\nsync_submodules {old}'],
+        cwd=parent, capture_output=True, text=True, check=False,
+        env={"PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "GIT_CONFIG_COUNT": "1",
+             "GIT_CONFIG_KEY_0": "protocol.file.allow", "GIT_CONFIG_VALUE_0": "always"},
+    )
+
+    assert run.returncode == 0, run.stderr
+    assert "INFO Submodule apps/site:" in run.stdout and "ERROR" not in run.stdout
+    status = _git(parent, "submodule", "status")
+    assert not any(line.startswith("+") and "apps/site" in line for line in status.splitlines())
+    assert any(line.startswith("+") and "apps/fastapi" in line for line in status.splitlines())
+    assert 'sync_submodules "${local_sha}"' in script

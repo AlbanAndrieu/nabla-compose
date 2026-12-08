@@ -21,7 +21,7 @@ if [[ "${MODE}" == --apply ]]; then
 fi
 
 python3 - "${CONFIG}" "${MODE}" "${ROOT}" <<'PY'
-import json, os, re, subprocess, sys, xml.etree.ElementTree as ET
+import json, os, re, subprocess, sys, urllib.request, xml.etree.ElementTree as ET
 from xml.sax.saxutils import quoteattr
 
 config_path, mode, root = sys.argv[1], sys.argv[2], sys.argv[3]
@@ -91,6 +91,16 @@ def settings(user, enabled, extensions):
 def opml_feeds(text):
     return {o.get("xmlUrl"): o for o in ET.fromstring(text).iter("outline") if o.get("xmlUrl")}
 
+def final_url(url):
+    # FreshRSS stores the target of a permanent redirect: a declared URL that redirects to a
+    # subscribed feed is never "present", and importing it again creates a duplicate.
+    request = urllib.request.Request(url, method="HEAD", headers={"User-Agent": "nabla-freshrss-config/1.0"})
+    try:
+        with urllib.request.urlopen(request, timeout=15) as response:  # noqa: S310 - https feed URLs from the repository
+            return response.geturl()
+    except Exception:
+        return url
+
 def user_feeds(user):
     exported = docker(["php", "/var/www/FreshRSS/cli/export-opml-for-user.php", "--user", user])
     if exported.returncode != 0:
@@ -114,6 +124,12 @@ for user, spec in cfg["users"].items():
             raise SystemExit("ERROR: OPML outside the repository")
         category = source["category"]
         missing = {u: o for u, o in opml_feeds(open(path, encoding="utf-8").read()).items() if u not in present}
+        for url in list(missing):
+            target = final_url(url)
+            if target != url and target in present:
+                print(f"REDIRECTED: {user} {category} {url} -> {target}; declare the final URL in the OPML")
+                del missing[url]
+                failed = True
         if not missing:
             print(f"OK: {user} {category} feeds present")
             continue

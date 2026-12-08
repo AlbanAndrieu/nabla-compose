@@ -22,7 +22,10 @@ Pas de GitOps : installation par `scripts/talos/install-openhands.sh`.
 | Télémétrie | opt-out complet (navigateur, agent-server, LiteLLM) en plus du deny-all |
 
 Accès opérateur : `https://openhands.int.albandrieu.com` (LAN seul, basic auth
-du tableau de bord Traefik, route `apps/traefik`), puis la clé de session :
+du tableau de bord Traefik, route `apps/traefik`), puis la clé de session.
+DEPLOYED et ACCEPTED le 07/12 à 21:50 (Traefik redéployé) : Pi-hole résout vers
+`172.17.0.24`, certificat valide, 401 sans identifiants, `/canvas/` en 200 avec le
+login Vaultwarden `nabla/prod/traefik` (utilisateur corrigé le 07/12) :
 
 ```bash
 kubectl -n openhands get secret openhands-keys -o jsonpath='{.data.sessionApiKey}' | base64 -d | wl-copy

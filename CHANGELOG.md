@@ -1,3 +1,52 @@
+## [0.161.6](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.5...0.161.6) (2026-12-08)
+
+
+### Bug Fixes
+
+* **n8n:** correct the secret manifest and compose runtime contract ([#552](https://github.com/AlbanAndrieu/nabla-compose/issues/552)) ([912165e](https://github.com/AlbanAndrieu/nabla-compose/commit/912165ed2ad27bd54ce4771864789bfa03263934))
+
+## [0.161.5](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.4...0.161.5) (2026-12-08)
+
+
+### Bug Fixes
+
+* **cron:** move the submodules a TrueNAS pull changed ([#556](https://github.com/AlbanAndrieu/nabla-compose/issues/556)) ([8df1317](https://github.com/AlbanAndrieu/nabla-compose/commit/8df1317152ef96b4926a495555119a0124961a67))
+
+## [0.161.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.3...0.161.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* **freshrss:** report permanently redirected feeds instead of re-importing them ([#555](https://github.com/AlbanAndrieu/nabla-compose/issues/555)) ([28d2e48](https://github.com/AlbanAndrieu/nabla-compose/commit/28d2e4834fa99f0fa171e1f4d63e27039044418e))
+
+## [0.161.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.2...0.161.3) (2026-12-07)
+
+
+### Bug Fixes
+
+* **talos:** R7000 DHCP reservation check and Traefik login in Vaultwarden ([#554](https://github.com/AlbanAndrieu/nabla-compose/issues/554)) ([002b511](https://github.com/AlbanAndrieu/nabla-compose/commit/002b5111c01a998646e5a1a40e00d8af19ba3179))
+
+## [0.161.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.1...0.161.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **agent-pass-triage:** resolve mise-shim gate PATH (+ scope PR-coordination check to cloud) ([#557](https://github.com/AlbanAndrieu/nabla-compose/issues/557)) ([66f5254](https://github.com/AlbanAndrieu/nabla-compose/commit/66f5254032858560e9ef242a658a791fa08cca8b))
+
+## [0.161.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.0...0.161.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **cloudflare:** give the fastapi-sample /api Access app the host app policies ([#553](https://github.com/AlbanAndrieu/nabla-compose/issues/553)) ([dc921fb](https://github.com/AlbanAndrieu/nabla-compose/commit/dc921fbdb595a841b6174ce84b1f4292003642ff))
+
+# [0.161.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.160.1...0.161.0) (2026-12-07)
+
+
+### Features
+
+* **kubara:** enable Loki/Alloy and metrics-server in the Talos candidate ([#551](https://github.com/AlbanAndrieu/nabla-compose/issues/551)) ([8c24b78](https://github.com/AlbanAndrieu/nabla-compose/commit/8c24b787ca1433f4d37ea88164ac85a323fd657c))
+
 ## [0.160.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.160.0...0.160.1) (2026-12-07)
 
 
