@@ -109,6 +109,24 @@ class CorrelateScanEdgeEventsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.correlate({**manifest(), "private_payload": "secret"}, events([]))
 
+    def test_check_mode_does_not_read_write_or_produce_network_traffic(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            ok = subprocess.run(
+                [sys.executable, str(SCRIPT), "--check"],
+                text=True, capture_output=True, check=False,
+            )
+            self.assertEqual(ok.returncode, 0)
+            self.assertEqual(ok.stdout.strip(), "CTEM_SCAN_CORRELATION_OFFLINE_READY")
+            self.assertEqual(list(root.iterdir()), [])
+            refused = subprocess.run(
+                [sys.executable, str(SCRIPT), "--check",
+                 "--output", str(root / "forbidden.json")],
+                capture_output=True, check=False,
+            )
+            self.assertNotEqual(refused.returncode, 0)
+            self.assertFalse((root / "forbidden.json").exists())
+
     def test_cli_writes_private_summary_not_raw_logs_and_refuses_overwrite(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)
