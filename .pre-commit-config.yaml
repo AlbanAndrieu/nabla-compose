@@ -506,6 +506,13 @@ repos:
         files: >-
           ^([.]agents/skills/security-audit/|docs/security-audits/|scripts/truenas/bootstrap-repository-storage[.]sh|apps/dsomm/README[.]md|docs/roadmap[.]md|tests/test_security_audit_skill_contract[.]py)$
 
+      - id: audit-agent-usage-tests
+        name: "🤖 agents · Test audit-agent-usage skill"
+        language: system
+        entry: python -m pytest -q .agents/skills/audit-agent-usage/scripts/test_audit_agent_usage.py
+        pass_filenames: false
+        files: ^[.]agents/skills/audit-agent-usage/
+
       - id: opencre-contract
         name: "🧭 opencre · Validate standards-correlation service contract"
         language: python
