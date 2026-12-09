@@ -87,6 +87,12 @@ au port et à la cible.
 
 ## Recette d'exécution hors ligne
 
+Contrôle préliminaire, sans accès réseau ni fichiers de preuve :
+
+```bash
+python3 scripts/security/correlate-scan-edge-events.py --check
+```
+
 Sur une workstation autorisée avec des preuves préparées en privé :
 
 ```bash
