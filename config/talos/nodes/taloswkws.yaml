@@ -1,11 +1,7 @@
 # Workstation worker VM (terraform/workstation): static LAN address, never DHCP
-# (14/11 WAN-lease incident). Test workloads only: they must tolerate the taint.
+# (14/11 WAN-lease incident). Regular worker since 07/12 (owner): no test label or taint.
 # Apply as a patch of the generated worker.yaml before the first insecure apply.
 machine:
-  nodeLabels:
-    node-role.nabla/test: "true"
-  nodeTaints:
-    node-role.nabla/test: "true:NoSchedule"
   network:
     interfaces:
       - deviceSelector:

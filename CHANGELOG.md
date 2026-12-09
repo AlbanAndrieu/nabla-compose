@@ -1,3 +1,10 @@
+# [0.162.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.7...0.162.0) (2026-12-09)
+
+
+### Features
+
+* **observability:** Loki alerts, Grafana datasources and taloswkws as a regular worker ([#560](https://github.com/AlbanAndrieu/nabla-compose/issues/560)) ([cb5af96](https://github.com/AlbanAndrieu/nabla-compose/commit/cb5af96656ec739a2575a0c9d2e1bf80a662b18b))
+
 ## [0.161.7](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.6...0.161.7) (2026-12-08)
 
 
