@@ -58,6 +58,8 @@ on:
       - "scripts/security/reconcile-defectdojo-evidence.py"
       - "scripts/security/validate-ctem-wan.py"
       - "tests/test_external_attack_surface_contract.py"
+      - "scripts/security/nuclei-preflight.mjs"
+      - "tests/test_nuclei_preflight_contract.py"
       - "tests/test_ctem_wan_validation.py"
       - "config/security/external-attack-surface.txt"
       - "tests/test_defectdojo_evidence_reconciliation.py"
@@ -153,6 +155,7 @@ jobs:
             tests.test_defectdojo_four_repo_handoff \
             tests.test_ctem_wan_validation \
             tests.test_external_attack_surface_contract \
+            tests.test_nuclei_preflight_contract \
             tests.test_honeypot_contract \
             tests.test_honeypot_log_summary \
             tests.test_crypto_scan_evidence \
