@@ -13,6 +13,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 import ipaddress
 import json
+import os
 from pathlib import Path
 import re
 import stat
@@ -159,8 +160,8 @@ def main() -> int:
     try:
         summary = correlate(read_private_json(args.manifest), read_private_json(args.events))
         # Never overwrite previously accepted evidence; private, owner-only file.
-        with args.output.open("x", encoding="utf-8", opener=lambda path, flags:
-                              __import__("os").open(path, flags, 0o600)) as stream:
+        with open(args.output, "x", encoding="utf-8",
+                  opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
             json.dump(summary, stream, indent=2, sort_keys=True)
             stream.write("\n")
         print(f"SCAN_CORRELATION_{summary['status']}: candidates={summary['counts']['correlated_candidates']}")
