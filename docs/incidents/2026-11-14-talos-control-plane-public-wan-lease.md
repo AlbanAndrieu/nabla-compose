@@ -31,6 +31,6 @@
 
 ## Reste à faire
 
-1. Au prochain démarrage de Talos : `just talos-node-network-check` (diff à blanc), puis `just talos-node-network-apply`, puis `kubectl delete node talos-ib5-q5a`.
+1. **Fait** : les quatre nœuds tournent en adresse statique et `talos-ib5-q5a` n'existe plus (`just talos-node-network-check` OK le 09/12, lecture seule de la config active). `just talos-node-network-apply` n'est pas idempotent (Talos rajoute adresse et route) : ne le lancer que sur un nœud en DRIFT, par exemple `just talos-node-network-apply taloswk02:172.17.0.52`.
 2. Netgate 1100 (opérateur, session pfSense ; `NOT_RUN`, reporté) : `u-boot-update.sh -f`, soit un reflash de la SPI conseillé par [Netgate](https://forum.netgate.com/post/1207710), ou seulement l'ajout des variables d'environnement par un script `check`/`apply` versionné. D'ici là, préférer `reboot` à une coupure de courant.
 3. pfSense : garder Kea et les 46 réservations dans les boot environments de repli.
