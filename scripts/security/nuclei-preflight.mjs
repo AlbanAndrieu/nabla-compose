@@ -2,7 +2,7 @@
  * Fail closed before the expensive, rate-limited Nuclei scan.
  * Only constant status messages may leave the runner; HTTP headers are never logged.
  */
-import { readFileSync, statSync } from "node:fs";
+import { readFileSync, lstatSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -33,10 +33,10 @@ export function verifyNucleiPreflight(status, rawHeaders) {
     const separator = header.indexOf(":");
     const name = header.slice(0, separator).trim().toLowerCase();
     const value = header.slice(separator + 1).trim().toLowerCase();
-    if (name === "x-vercel-mitigated" && value !== "none") {
+    if ((name === "x-vercel-mitigated" || name === "cf-mitigated") && value !== "none") {
       throw new Error("NUCLEI_PREFLIGHT_WAF_BLOCKED");
     }
-    if (name === "www-authenticate" || name === "retry-after") {
+    if (name === "www-authenticate" || name === "retry-after" || name === "x-vercel-challenge-token" || name === "cf-chl-out") {
       throw new Error("NUCLEI_PREFLIGHT_ACCESS_BLOCKED");
     }
   }
@@ -46,8 +46,8 @@ export function verifyNucleiPreflight(status, rawHeaders) {
 function main(args) {
   if (args.length !== 2) throw new Error("NUCLEI_PREFLIGHT_USAGE");
   const [status, headersPath] = args;
-  const stat = statSync(headersPath);
-  if (!stat.isFile() || stat.size > MAX_HEADERS_BYTES) {
+  const stat = lstatSync(headersPath);
+  if (!stat.isFile() || stat.isSymbolicLink() || stat.size > MAX_HEADERS_BYTES) {
     throw new Error("NUCLEI_PREFLIGHT_HEADERS_BUDGET");
   }
   verifyNucleiPreflight(status, readFileSync(headersPath, "utf8"));

@@ -142,3 +142,40 @@ conservent réellement cet en-tête dans les logs ; sinon statut `NOT_RUN`.
 ni changement des pipelines de réception en Production. Recette : tests
 hermétiques, revue CI exact-SHA, exécution manuelle sur une cible contrôlée,
 observation du log et corrélation des événements WAF/SIEM avec le reçu.
+
+## Parité avec Bababou #307 — préflight et attribution (09/12/2026)
+
+La [PR Bababou #307](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/307),
+déjà fusionnée, fournit la règle fail-closed avant les scans coûteux et les
+en-têtes d'identification ZAP. Ici le même comportement est adapté **sans
+modifier les budgets ni élargir le périmètre**.
+
+- **Nuclei HTTP** : avant le scan multi-cible existant (20 req/s, concurrence
+  10), chaque URL HTTPS déjà autorisée doit répondre en 2xx, sans redirection,
+  HTTP 402/429, challenge Vercel/Cloudflare, Retry-After ni WWW-Authenticate.
+  Timeout 5 s connexion / 12 s total par cible ; aucun suivi des redirections.
+  Les en-têtes sont conservés dans un fichier temporaire privé, détruit même
+  sur erreur, jamais dans l'artefact. **Un seul blocage → ensemble du scan
+  NOT_RUN/INCOMPLETE**, jamais zéro finding ou un statut DOWN de l'application.
+  Les mêmes `User-Agent` et `X-Nabla-Scan` sont transmis par curl et Nuclei.
+- **ZAP privé** : le Replacer porte `nabla-compose/zap/manual-<run>` et
+  `Nabla-Security-Scan/1.0`. L'identifiant de run est non secret, extrait de
+  l'archive privée, et vérifié avant l'appel Replacer. Extension absente ou
+  refus : démarrage rejeté. Le débit 1 rps, l'opt-in et la conservation des
+  rapports complets sur TrueNAS restent inchangés.
+- **HEAD et testssl** : les adaptateurs HTTP existants conservent leurs
+  marqueurs ; les tests TLS natifs restent sans en-tête applicatif.
+- **httpx** : adaptateur préparé, aucun job lancé automatiquement.
+- **ssh-audit, pqcscan, Nmap, Amass et checkdmarc** : pas d'en-tête
+  HTTP dans les sondes natives ; corréler reçu, date UTC, SHA, IP source et
+  périmètre vérifié. **Prowler, Opengrep et Trivy** : mêmes preuves d'exécution
+  locales/SARIF/OCSF, sans modifier des appels API tiers en faux HTTP DAST.
+
+Le marqueur `X-Nabla-Scan` est falsifiable : ne jamais s'en servir comme
+allowlist Cloudflare, exception CrowdSec ou bypass WAF. Un succès du préflight
+ne prouve pas qu'un scan complet aura lieu. Le résultat réel et l'attribution
+dans les journaux Cloudflare/Traefik/ZAP restent `NOT_RUN`.
+
+**Tests offline :** `python3 -m unittest tests.test_nuclei_preflight_contract
+tests.test_scan_attribution tests.test_external_attack_surface_contract
+tests.test_zap_private_pipeline -v`.

@@ -34,6 +34,8 @@ class NucleiPreflightContract(unittest.TestCase):
             ("402", b"HTTP/2 402\r\n\r\n"),
             ("429", b"HTTP/2 429\r\nretry-after: 60\r\n\r\n"),
             ("200", b"HTTP/2 200\r\nx-vercel-mitigated: challenge\r\n\r\n"),
+            ("200", b"HTTP/2 200\r\ncf-mitigated: challenge\r\n\r\n"),
+            ("200", b"HTTP/2 200\r\ncf-chl-out: challenge\r\n\r\n"),
             ("200", b"HTTP/2 200\r\nwww-authenticate: Basic\r\n\r\n"),
             ("200", b"HTTP/2 200\r\nretry-after: 60\r\n\r\n"),
             ("200", b"HTTP/1.1 200 Connection established\r\n\r\n"
