@@ -22,6 +22,7 @@ SCOPE = ROOT / "config/security/public-mail-domains.json"
 TRAP_HOSTNAMES = ("login.albandrieu.com",)
 CATALOG = ROOT / "catalog/generated/entities.json"
 EXPOSURE_POLICY = ROOT / "scripts/security/check-public-exposure-paths.py"
+ATTRIBUTION = runpy.run_path(str(ROOT / "scripts/security/scan_attribution.py"))
 DNS_NAME = re.compile(r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$")
 MAX_NAMES_BYTES = 2 * 1024 * 1024
 
@@ -372,7 +373,11 @@ def main() -> int:
         # A missing/malformed contract does not convert all names into new assets.
         pass
     checked_at = datetime.now(timezone.utc).isoformat()
+    run_ref = None
+    if os.environ.get("GITHUB_RUN_ID") or os.environ.get("NABLA_SCAN_RUN_ID"):
+        run_ref = ATTRIBUTION["scan_run_ref"]("amass")
     summary = {
+        "scan_run_ref": run_ref,
         "schema_version": 1,
         "scanner": "amass",
         "scanner_version": VERSION,

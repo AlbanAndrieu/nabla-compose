@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -47,6 +48,17 @@ class MailDeepContract(unittest.TestCase):
             report = MODULE.audit(rows, Path("checkdmarc"), Path("nuclei"), Path("templates"))
         self.assertEqual(report["result"], "INCOMPLETE")
         self.assertEqual(report["nuclei_dkim"]["status"], "NOT_RUN_NO_SELECTORS")
+
+    def test_dns_scans_use_private_run_receipts_without_http_headers(self):
+        rows = [{"name": "bababou.com", "mail_use": "unverified", "dkim_selectors": []}]
+        with patch.dict(os.environ, {"GITHUB_RUN_ID": "12345"}):
+            with patch.object(MODULE, "execute", return_value=False):
+                report = MODULE.audit(rows, Path("checkdmarc"), Path("nuclei"), Path("templates"))
+        self.assertEqual(report["scan_run_refs"], {
+            "checkdmarc": "nabla-compose/checkdmarc/12345",
+            "nuclei_dns": "nabla-compose/nuclei-dns/12345",
+        })
+        self.assertEqual(report["result"], "INCOMPLETE")
 
     def test_execute_retries_a_transient_failure_but_still_fails_closed(self):
         # A transient tool/resolver blip must not sink the deep audit (INCOMPLETE,

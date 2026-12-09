@@ -114,6 +114,42 @@ jobs:
           done < config/security/external-attack-surface.txt
           wc -l < "${RUNNER_TEMP}/targets.txt"
 
+      - name: Preflight every approved origin before Nuclei
+        id: preflight
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          if [[ ! "${GITHUB_RUN_ID}" =~ ^[0-9]{1,20}$ ]]; then
+            echo "::error::NUCLEI_PREFLIGHT_INVALID_RUN_ID: scanner NOT_RUN"
+            exit 1
+          fi
+          headers="$(mktemp "${RUNNER_TEMP}/nuclei-preflight.XXXXXX")"
+          trap 'rm -f -- "$headers"' EXIT
+          count=0
+          while IFS= read -r target || [[ -n "$target" ]]; do
+            [[ -z "$target" ]] && continue
+            count=$((count + 1))
+            status="$(curl --silent --show-error \
+              --connect-timeout 5 --max-time 12 --max-redirs 0 --proto '=https' --retry 0 \
+              --header "User-Agent: Nabla-Security-Scan/1.0 (nabla-compose; nuclei)" \
+              --header "X-Nabla-Scan: nabla-compose/nuclei/${GITHUB_RUN_ID}" \
+              --output /dev/null --dump-header "$headers" --write-out '%{http_code}' \
+              -- "$target/")" || {
+                echo "::error::NUCLEI_PREFLIGHT_UNREACHABLE: target_index=$count scanner NOT_RUN"
+                exit 1
+              }
+            if ! python3 scripts/security/nuclei-preflight.py "$status" "$headers"; then
+              echo "::error::NUCLEI_PREFLIGHT_BLOCKED: target_index=$count findings INCOMPLETE"
+              exit 1
+            fi
+            : > "$headers"
+          done < "${RUNNER_TEMP}/targets.txt"
+          if (( count == 0 )); then
+            echo "::error::NUCLEI_PREFLIGHT_EMPTY_SCOPE: scanner NOT_RUN"
+            exit 1
+          fi
+
       - name: Scan (bounded, non-intrusive templates)
         id: nuclei
         shell: bash
@@ -129,6 +165,8 @@ jobs:
             -t "${NUCLEI_TEMPLATE_DIR}" \
             -l "${RUNNER_TEMP}/targets.txt" \
             -pt http -ni \
+            -H "User-Agent: Nabla-Security-Scan/1.0 (nabla-compose; nuclei)" \
+            -H "X-Nabla-Scan: nabla-compose/nuclei/${GITHUB_RUN_ID}" \
             -tags panel,exposure,misconfig \
             -severity info,low,medium,high,critical \
             -etags dos,fuzz,bruteforce,intrusive,default-login \
@@ -150,11 +188,13 @@ jobs:
         if: always()
         shell: bash
         env:
+          PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
           SCAN_OUTCOME: ${{ steps.nuclei.outcome }}
           SANITIZE_OUTCOME: ${{ steps.nuclei_sanitize.outcome }}
         run: |
           {
             echo "## External attack surface"
+            echo "Preflight: ${PREFLIGHT_OUTCOME:-unknown} (blocked => scanner NOT_RUN)"
             echo "Direct WAN scope explicitly confirmed: ${WAN_CONFIRMED}"
             if [[ "${SCAN_OUTCOME}" != "success" || "${SANITIZE_OUTCOME}" != "success" ]]; then
               echo "INCOMPLETE: no reliable findings count."
@@ -231,6 +271,7 @@ jobs:
           python3 - <<'PY'
           import datetime as dt
           import json
+          import os
           import socket
           import ssl
           import xml.etree.ElementTree as ET
@@ -267,6 +308,8 @@ jobs:
               json.dump({"vantage": "github-hosted-outside-in",
                          "port_scope": "selected_TCP_ports_not_full_65535",
                          "port_scan_status": "OBSERVED" if ports is not None else "NOT_RUN_OR_INCOMPLETE",
+                         "scan_run_ref": ("nabla-compose/nmap/" + os.environ["GITHUB_RUN_ID"])
+                         if ports is not None else None,
                          "open_tcp": ports, "tls": tls}, file, indent=2)
           print("Open TCP ports:", ports)
           print("TLS cert verified:", sum(x["status"] == "TLS_CERT_VERIFIED" for x in tls), "/", len(tls))

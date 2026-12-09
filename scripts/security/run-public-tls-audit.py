@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import tempfile
 
@@ -20,6 +21,8 @@ TARGETS = (
 )
 IDENTIFIER = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
 LEVELS = {"OK", "INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL", "WARN", "FATAL"}
+
+ATTRIBUTION = runpy.run_path(str(Path(__file__).with_name("scan_attribution.py")))
 
 
 def project_report(raw: Path) -> list[dict[str, str]]:
@@ -71,7 +74,8 @@ def audit(scanner: Path) -> dict:
             try:
                 process = subprocess.run(
                     ["bash", str(scanner), "--warnings", "batch", "--color", "0",
-                     "-p", "-s", "-P", "-S", "-f", "--jsonfile", str(raw), target],
+                     *ATTRIBUTION["scan_testssl_args"](),
+                     "-p", "-s", "-P", "-S", "-f", "-h", "--jsonfile", str(raw), target],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                     check=False, timeout=180,
                 )

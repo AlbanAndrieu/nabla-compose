@@ -30,8 +30,17 @@ on:
       - ".github/workflows/external-attack-surface.yml"
       - "scripts/security/store-ctem-summary.py"
       - "scripts/security/pull-ctem-mail-artifact.py"
+      - "scripts/security/run-ctem-prowler-azure.py"
+      - "tests/test_ctem_resource_budget.py"
+      - "config/security/ctem/prowler.compose.yml"
+      - "config/security/ctem/oasm-isolated.override.yml"
+      - "config/security/ctem/oasm-readiness.example.json"
+      - "scripts/security/prepare-ctem-oasm.py"
+      - "tests/test_ctem_oasm_readiness.py"
       - "scripts/security/github_actions_artifact_api.py"
       - "tests/test_ctem_mail_artifact.py"
+      - "scripts/security/run-public-mail-deep.py"
+      - "tests/test_ctem_mail_deep.py"
       - "scripts/security/project-ctem-mail-findings.py"
       - "scripts/security/validate-defectdojo-report.py"
       - "scripts/security/run-site-alban-zap-private.py"
@@ -51,6 +60,8 @@ on:
       - "scripts/security/reconcile-defectdojo-evidence.py"
       - "scripts/security/validate-ctem-wan.py"
       - "tests/test_external_attack_surface_contract.py"
+      - "scripts/security/nuclei-preflight.py"
+      - "tests/test_nuclei_preflight_contract.py"
       - "tests/test_ctem_wan_validation.py"
       - "config/security/external-attack-surface.txt"
       - "tests/test_defectdojo_evidence_reconciliation.py"
@@ -99,6 +110,9 @@ jobs:
             scripts/security/run-amass-inventory.py \
             scripts/security/store-ctem-summary.py \
             scripts/security/pull-ctem-mail-artifact.py \
+            scripts/security/run-public-mail-deep.py \
+            scripts/security/run-ctem-prowler-azure.py \
+            scripts/security/prepare-ctem-oasm.py \
             scripts/security/render-ctem-amass-html.py \
             scripts/security/project-ctem-mail-findings.py \
             scripts/security/validate-defectdojo-report.py \
@@ -110,6 +124,7 @@ jobs:
             scripts/security/crypto-scan-evidence.py \
             scripts/security/run-lan-ssh-audit.py \
             scripts/security/run-public-tls-audit.py \
+            scripts/security/nuclei-preflight.py \
             scripts/security/pull-ctem-tls-artifact.py \
             scripts/security/ctem-private-dashboard.py \
             scripts/security/report-github-controls.py \
@@ -130,6 +145,9 @@ jobs:
             tests.test_ctem_amass_html \
             tests.test_ctem_report_pipeline \
             tests.test_ctem_mail_artifact \
+            tests.test_ctem_mail_deep \
+            tests.test_ctem_resource_budget \
+            tests.test_ctem_oasm_readiness \
             tests.test_ctem_amass_vantage_comparison \
             tests.test_ctem_web_summary \
             tests.test_defectdojo_private_zap \
@@ -142,6 +160,7 @@ jobs:
             tests.test_defectdojo_four_repo_handoff \
             tests.test_ctem_wan_validation \
             tests.test_external_attack_surface_contract \
+            tests.test_nuclei_preflight_contract \
             tests.test_honeypot_contract \
             tests.test_honeypot_log_summary \
             tests.test_crypto_scan_evidence \
@@ -160,6 +179,8 @@ jobs:
           python3 scripts/security/pull-ctem-tls-artifact.py --check
           bash scripts/security/run-ctem-amass-truenas.sh --check
           python3 scripts/security/pull-ctem-mail-artifact.py --check
+          python3 scripts/security/run-ctem-prowler-azure.py --check
+          python3 scripts/security/prepare-ctem-oasm.py --check
           python3 scripts/security/pull-ctem-amass-artifact.py --check
           python3 scripts/security/summarize-honeypot-traefik.py --check
       - name: Enforce reconciled LAN-only exposure policy from canonical V2
