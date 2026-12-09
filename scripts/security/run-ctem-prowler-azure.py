@@ -10,12 +10,14 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import stat
 import subprocess
 import sys
 import uuid
 
 ROOT = Path(__file__).resolve().parents[2]
+ATTRIBUTION = runpy.run_path(str(ROOT / "scripts/security/scan_attribution.py"))
 CANONICAL = Path("/mnt/cpool/compose/nabla-compose")
 REPORTS = Path("/mnt/cpool/prowler/reports")
 SECRET = Path("/mnt/cpool/secrets/runtime/prowler/.env.secrets")
@@ -148,7 +150,11 @@ def run(tenant: str, subscription: str, digest: str) -> None:
         counts = report_counts(raw, tenant, subscription)
         if bool(counts["FAIL"]) != (result.returncode == 3):
             raise ValueError("exit status inconsistent with evidence")
+        ref = ATTRIBUTION["scan_run_ref"](
+            "prowler", {"NABLA_SCAN_RUN_ID": "manual-" + name.removeprefix("ctem-prowler-")}
+        )
         receipt = {"scanner": "prowler", "provider": "azure", "image_digest": digest,
+                   "scan_run_ref": ref,
                    "vantage": "truenas", "checked_at": datetime.now(timezone.utc).isoformat(),
                    "tenant_id": tenant, "subscription_id": subscription,
                    "status": "OBSERVED_NOT_CERTIFIED", "counts": counts,

@@ -271,6 +271,7 @@ jobs:
           python3 - <<'PY'
           import datetime as dt
           import json
+          import os
           import socket
           import ssl
           import xml.etree.ElementTree as ET
@@ -307,6 +308,8 @@ jobs:
               json.dump({"vantage": "github-hosted-outside-in",
                          "port_scope": "selected_TCP_ports_not_full_65535",
                          "port_scan_status": "OBSERVED" if ports is not None else "NOT_RUN_OR_INCOMPLETE",
+                         "scan_run_ref": ("nabla-compose/nmap/" + os.environ["GITHUB_RUN_ID"])
+                         if ports is not None else None,
                          "open_tcp": ports, "tls": tls}, file, indent=2)
           print("Open TCP ports:", ports)
           print("TLS cert verified:", sum(x["status"] == "TLS_CERT_VERIFIED" for x in tls), "/", len(tls))

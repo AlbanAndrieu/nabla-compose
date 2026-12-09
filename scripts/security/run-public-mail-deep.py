@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from datetime import datetime, timezone
 import json
+import os
 from pathlib import Path
 import runpy
 import subprocess
@@ -12,6 +13,7 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parents[2]
+ATTRIBUTION = runpy.run_path(str(ROOT / "scripts/security/scan_attribution.py"))
 TEMPLATES = ("dmarc-detect", "spf-record-detect", "spf-limit-lookup")
 DKIM = "ctem-dkim-published"
 LEVELS = {"info", "low", "medium", "high", "critical"}
@@ -107,7 +109,14 @@ def audit(rows, checker: Path, nuclei: Path, templates: Path) -> dict:
                  for row in rows for sel in row.get("dkim_selectors", [])}
     missing = sorted(row["name"] for row in rows
                      if not row.get("dkim_selectors") and row["mail_use"] != "no-mail")
+    run_refs = None
+    if os.environ.get("GITHUB_RUN_ID") or os.environ.get("NABLA_SCAN_RUN_ID"):
+        run_refs = {
+            "checkdmarc": ATTRIBUTION["scan_run_ref"]("checkdmarc"),
+            "nuclei_dns": ATTRIBUTION["scan_run_ref"]("nuclei-dns"),
+        }
     report = {"checked_at": datetime.now(timezone.utc).isoformat(),
+              "scan_run_refs": run_refs,
               "scope": sorted(domains), "dkim_unverified_domains": missing,
               "checkdmarc_version": "6.0.3", "nuclei_version": "3.11.1",
               "template_revision": "745c8d83f2daa49b5525793229a358044a8bb3e7",

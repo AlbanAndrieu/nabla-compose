@@ -13,7 +13,7 @@ from collections.abc import Mapping
 
 REPOSITORY = "nabla-compose"
 HTTP_TOOLS = frozenset({"nuclei", "httpx", "testssl", "head", "zap"})
-NON_HTTP_TOOLS = frozenset({"ssh-audit", "pqcscan-ssh", "pqcscan-tls", "nmap", "amass", "checkdmarc", "prowler", "opengrep", "trivy"})
+NON_HTTP_TOOLS = frozenset({"ssh-audit", "pqcscan-ssh", "pqcscan-tls", "nmap", "amass", "checkdmarc", "nuclei-dns", "prowler", "opengrep", "trivy"})
 RUN_ID = re.compile(r"^(?:[0-9]{1,20}|manual-[A-Za-z0-9-]{1,32})$")
 
 

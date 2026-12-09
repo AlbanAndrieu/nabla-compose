@@ -61,6 +61,15 @@ class CtemResources(unittest.TestCase):
                 run(TENANT, SUBSCRIPTION, SHA)
             launch.assert_not_called()
 
+    def test_prowler_receipt_has_non_secret_manual_correlation_id(self):
+        tool = MOD["ATTRIBUTION"]
+        ref = tool["scan_run_ref"](
+            "prowler", {"NABLA_SCAN_RUN_ID": "manual-" + "a" * 32}
+        )
+        self.assertEqual(ref, "nabla-compose/prowler/manual-" + "a" * 32)
+        source = (ROOT / "scripts/security/run-ctem-prowler-azure.py").read_text()
+        self.assertIn('"scan_run_ref": ref', source)
+
     def test_low_resource_compose_contracts(self):
         root = ROOT / "config/security/ctem"
         prowler = (root / "prowler.compose.yml").read_text()
