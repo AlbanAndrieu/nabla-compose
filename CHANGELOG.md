@@ -1,3 +1,15 @@
+# [0.163.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.162.0...0.163.0) (2026-12-09)
+
+
+### Bug Fixes
+
+* **talos:** read-only node network check, no secret-bearing diff ([#561](https://github.com/AlbanAndrieu/nabla-compose/issues/561)) ([9d59f03](https://github.com/AlbanAndrieu/nabla-compose/commit/9d59f03eaad5330cbd5a61388ad0bc671bb3f6d7))
+
+
+### Features
+
+* **security:** H13 private SAST / SARIF and resource-aware CTEM pilots ([#559](https://github.com/AlbanAndrieu/nabla-compose/issues/559)) ([6ff6004](https://github.com/AlbanAndrieu/nabla-compose/commit/6ff6004378c19538f54d8831346c42fdf409412a)), closes [#307](https://github.com/AlbanAndrieu/nabla-compose/issues/307)
+
 # [0.162.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.161.7...0.162.0) (2026-12-09)
 
 
