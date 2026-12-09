@@ -61,6 +61,10 @@ on:
       - "scripts/security/validate-ctem-wan.py"
       - "tests/test_external_attack_surface_contract.py"
       - "scripts/security/nuclei-preflight.py"
+      - "scripts/security/scan_attribution.py"
+      - "scripts/security/correlate-scan-edge-events.py"
+      - "tests/test_scan_attribution.py"
+      - "tests/test_scan_edge_correlation.py"
       - "tests/test_nuclei_preflight_contract.py"
       - "tests/test_ctem_wan_validation.py"
       - "config/security/external-attack-surface.txt"
@@ -125,6 +129,8 @@ jobs:
             scripts/security/run-lan-ssh-audit.py \
             scripts/security/run-public-tls-audit.py \
             scripts/security/nuclei-preflight.py \
+            scripts/security/scan_attribution.py \
+            scripts/security/correlate-scan-edge-events.py \
             scripts/security/pull-ctem-tls-artifact.py \
             scripts/security/ctem-private-dashboard.py \
             scripts/security/report-github-controls.py \
@@ -166,6 +172,8 @@ jobs:
             tests.test_crypto_scan_evidence \
             tests.test_crypto_consolidation \
             tests.test_ctem_tls_audit \
+            tests.test_scan_attribution \
+            tests.test_scan_edge_correlation \
             tests.test_ctem_private_dashboard \
             tests.test_security_control_rollup -v
       - name: Offline Cron and container preflights
