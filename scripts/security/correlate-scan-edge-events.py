@@ -153,10 +153,19 @@ def correlate(manifest: object, log: object) -> dict:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--manifest", type=Path, required=True)
-    parser.add_argument("--events", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--check", action="store_true",
+                        help="Validate the offline contract only; no files or network")
+    parser.add_argument("--manifest", type=Path)
+    parser.add_argument("--events", type=Path)
+    parser.add_argument("--output", type=Path)
     args = parser.parse_args()
+    if args.check:
+        if any((args.manifest, args.events, args.output)):
+            parser.error("--check cannot read or write evidence")
+        print("CTEM_SCAN_CORRELATION_OFFLINE_READY")
+        return 0
+    if not all((args.manifest, args.events, args.output)):
+        parser.error("--manifest, --events and --output are required")
     try:
         summary = correlate(read_private_json(args.manifest), read_private_json(args.events))
         # Never overwrite previously accepted evidence; private, owner-only file.
