@@ -28,6 +28,18 @@ class ExternalAttackSurfaceContract(unittest.TestCase):
                      "famp-albandrieu.albandrieu.com"):
             self.assertIn(host, hosts)
 
+    def test_scanner_needs_preflight_and_consistent_audit_headers(self) -> None:
+        text = WORKFLOW.read_text(encoding="utf-8")
+        a = text.index("- name: Preflight every approved origin before Nuclei")
+        b = text.index("- name: Scan (bounded, non-intrusive templates)")
+        self.assertLess(a, b)
+        self.assertIn("NUCLEI_PREFLIGHT_BLOCKED", text[a:b])
+        self.assertIn("PREFLIGHT_OUTCOME", text)
+        self.assertEqual(text.count("X-Nabla-Scan: nabla-compose/nuclei/" +
+                                    "$" + "{GITHUB_RUN_ID}"), 2)
+        self.assertEqual(text.count("User-Agent: Nabla-Security-Scan/1.0 (nabla-compose; nuclei)"), 2)
+        self.assertIn("-rl 20 -c 10 -timeout 5 -retries 0", text)
+
     def test_scan_is_scheduled_pinned_and_non_intrusive(self) -> None:
         text = WORKFLOW.read_text(encoding="utf-8")
         triggers = yaml.safe_load(text)[True]

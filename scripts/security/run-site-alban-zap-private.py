@@ -229,11 +229,14 @@ def scan(run_dir: Path) -> tuple[int, bool]:
         target.chmod(0o640)
 
     env = os.environ.copy()
+    # The private archive identifier is safe for audit headers, not a credential.
+    env["ZAP_SCAN_RUN_ID"] = "manual-" + run_dir.name
     docker = [
         "docker", "run", "--rm", "--user", "1000:1000",
         "--pids-limit", "256", "--memory", "2g", "--cpus", "1.0",
         "--volume", str(run_dir) + ":/zap/wrk:rw",
         "--workdir", "/zap/wrk",
+        "--env", "ZAP_SCAN_RUN_ID",
     ]
     secret_file = os.environ.get("NABLA_ZAP_VERCEL_BYPASS_FILE")
     if secret_file:

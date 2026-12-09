@@ -1,9 +1,11 @@
 """Offline contracts for GitHub App checkdmarc artifact retrieval."""
 from datetime import datetime, timedelta, timezone
 from io import BytesIO
+import json
 from pathlib import Path
 import runpy
 import sys
+import tempfile
 import unittest
 from unittest.mock import patch
 from zipfile import ZipFile
@@ -131,6 +133,31 @@ class CtemMailGitHubArtifactTests(unittest.TestCase):
         }):
             self.assertEqual(runner(False), "STAGED")
         self.assertTrue(any(x.endswith("/jobs?per_page=100") for x in calls))
+
+    def test_incomplete_or_invalid_report_never_poison_staging_slot(self):
+        names = [row["name"] for row in json.loads(
+            (ROOT / "config/security/public-mail-domains.json").read_text(
+                encoding="utf-8"
+            )
+        )["domains"]]
+        complete = {
+            "checked_at": T.isoformat(), "scope": names,
+            "checkdmarc_version": "6.0.3", "result": "OBSERVED_NOT_CERTIFIED",
+            "checkdmarc": {"status": "OBSERVED_NOT_CERTIFIED",
+                           "results": [{"domain": name} for name in names]},
+        }
+        stage = MOD["stage_report"]
+        with tempfile.TemporaryDirectory() as folder, patch.dict(
+                stage.__globals__, {"private_dir": lambda _path: None}):
+            dest = Path(folder)
+            for report in (b"{}", json.dumps(dict(
+                    complete, result="INCOMPLETE")).encode()):
+                with self.assertRaises((ValueError, MOD["CtemMailPullError"])):
+                    stage(report, 42, dest)
+                self.assertEqual(list(dest.iterdir()), [])
+            self.assertEqual(stage(json.dumps(complete).encode(), 42, dest), "STAGED")
+            self.assertTrue((dest / "public-mail-deep-42.json").is_file())
+            self.assertEqual(len(list(dest.iterdir())), 1)
 
     def test_existing_scope_and_store_no_public_publish(self):
         runner = MOD["run"]

@@ -18,6 +18,7 @@ from pathlib import Path
 import re
 import stat
 import sys
+import tempfile
 from zipfile import ZipFile, BadZipFile
 
 SECURITY = Path(__file__).resolve().parent
@@ -149,25 +150,33 @@ def private_dir(path: Path) -> None:
 def stage_report(report: bytes, run_id: int, dest: Path, store: bool = False) -> str:
     private_dir(dest)
     path = dest / f"public-mail-deep-{run_id}.json"
-    if path.is_symlink():
-        raise CtemMailPullError("PRIVATE_REPORT_SYMLINK")
-    if path.exists():
-        info = path.stat()
-        if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0
-                or stat.S_IMODE(info.st_mode) != 0o600
-                or path.read_bytes() != report):
-            raise CtemMailPullError("STAGED_REPORT_CHANGED")
-        outcome = "ALREADY_STAGED"
-    else:
-        fd = os.open(
-            path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0),
-            0o600,
-        )
-        with os.fdopen(fd, "wb") as stream:
-            stream.write(report)
-        outcome = "STAGED"
+    # Validate in a private temporary file before publishing the run filename.
+    # An invalid artifact must not poison the immutable per-run staging slot.
+    if not 0 < len(report) <= MAX_JSON:
+        raise CtemMailPullError("ARTIFACT_REPORT_INVALID")
     validator = report_validator()
-    receipt, digest, encoded = validator.validate_receipt("checkdmarc", path)
+    with tempfile.TemporaryDirectory(prefix=".mail-", dir=dest) as scratch:
+        candidate = Path(scratch) / REPORT_FILE
+        with candidate.open("xb") as stream:
+            os.fchmod(stream.fileno(), 0o600)
+            stream.write(report)
+        receipt, digest, encoded = validator.validate_receipt("checkdmarc", candidate)
+        data = json.loads(report)
+        if (receipt["status"] != "OBSERVED_NOT_CERTIFIED"
+                or data.get("result") != "OBSERVED_NOT_CERTIFIED"):
+            raise CtemMailPullError("MAIL_REPORT_INCOMPLETE")
+        # Hard-link publication is atomic and never replaces an existing report.
+        try:
+            os.link(candidate, path, follow_symlinks=False)
+        except FileExistsError:
+            info = path.lstat()
+            if (not stat.S_ISREG(info.st_mode) or info.st_uid != 0
+                    or stat.S_IMODE(info.st_mode) != 0o600
+                    or info.st_size != len(report) or path.read_bytes() != report):
+                raise CtemMailPullError("STAGED_REPORT_CHANGED") from None
+            outcome = "ALREADY_STAGED"
+        else:
+            outcome = "STAGED"
     if store:
         validator.store(receipt, digest, encoded, validator.secret_password())
         outcome = "STORED"
@@ -212,7 +221,7 @@ def main() -> int:
     mode.add_argument("--store", action="store_true")
     opts = parser.parse_args()
     if opts.check:
-        print("CHECK: existing GitHub App Actions:read; latest successful master run only")
+        print("CHECK: existing GitHub App Actions:read; latest master run with verified mail producer only")
         print("CHECK: single public-mail-deep.json artifact; private store, no Dojo auto import")
         return 0
     if os.geteuid() != 0 or os.environ.get("CTEM_MAIL_PULL_APPROVED") != "YES":

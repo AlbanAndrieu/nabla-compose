@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import importlib.util
+import os
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER_PATH = ROOT / "scripts/security/run-site-alban-zap-private.py"
@@ -115,6 +117,53 @@ class NativeZapPipelineTests(unittest.TestCase):
         syntax = subprocess.run(["bash", "-n", str(IMPORTER_PATH)],
                                 capture_output=True, text=True, check=False)
         self.assertEqual(syntax.returncode, 0, syntax.stderr)
+
+    def test_private_zap_replacer_attribution_fail_closed(self):
+        path = ROOT / "scripts/security/zap-site-alban-rate-limit-hook.py"
+        spec = importlib.util.spec_from_file_location("zap_private_hook", path)
+        assert spec and spec.loader
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+
+        class Network:
+            def add_rate_limit_rule(self, **kwargs):
+                self.rule = kwargs
+                return "OK"
+
+        class Replacer:
+            def __init__(self):
+                self.calls = []
+                self.response = "OK"
+
+            def add_rule(self, **kwargs):
+                self.calls.append(kwargs)
+                return self.response
+
+        class Zap:
+            def __init__(self):
+                self.network = Network()
+                self.replacer = Replacer()
+
+        with patch.dict(os.environ, {"ZAP_SCAN_RUN_ID": "manual-CHG123"}):
+            zap = Zap()
+            module.zap_started(zap, "https://www.albanandrieu.com")
+            self.assertEqual(zap.network.rule["requestspersecond"], "1")
+            entries = {item["matchstring"]: item for item in zap.replacer.calls}
+            self.assertEqual(entries["X-Nabla-Scan"]["replacement"],
+                             "nabla-compose/zap/manual-CHG123")
+            self.assertEqual(entries["X-Nabla-Scan"]["matchtype"], "REQ_HEADER")
+            self.assertEqual(entries["User-Agent"]["replacement"],
+                             "Nabla-Security-Scan/1.0 (nabla-compose; zap)")
+            zap.replacer.response = "ERROR"
+            with self.assertRaisesRegex(RuntimeError, "ZAP_SCAN_MARKER_NOT_ENABLED"):
+                module.zap_started(zap, "https://www.albanandrieu.com")
+        for invalid in ("", "evil\r\nInjected: true", "../unsafe", "x" * 100):
+            with patch.dict(os.environ, {"ZAP_SCAN_RUN_ID": invalid}):
+                with self.assertRaisesRegex(RuntimeError, "ZAP_SCAN_ID_REQUIRED"):
+                    module.zap_started(Zap(), "https://www.albanandrieu.com")
+        source = RUNNER_PATH.read_text(encoding="utf-8")
+        self.assertIn('env["ZAP_SCAN_RUN_ID"] = "manual-" + run_dir.name', source)
+        self.assertIn('"--env", "ZAP_SCAN_RUN_ID"', source)
 
     def test_existing_hourly_cron_uses_saturday_and_is_opt_in(self):
         cron = (ROOT / "scripts/cron.sh").read_text(encoding="utf-8")

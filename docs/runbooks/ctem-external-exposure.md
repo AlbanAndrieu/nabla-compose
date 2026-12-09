@@ -588,50 +588,176 @@ Accepter seulement après une synchronisation terminée, graphe non vide,
 scope vérifié et absence de secret dans les logs. Ajouter la cadence
 ensuite; paramètres de GitHub selon [Cartography CLI](https://docs.cartography.dev/usage/cli.html).
 
-## 3. Prowler
+## 3. Prowler — pilote Azure borné et privé
 
-Ancien `compose.prowler.yml` : ne pas déployer ses ports API/UI/MCP.
-La nouvelle configuration
-`config/security/ctem/prowler.compose.yml` est un job manuel CLI.
-Créer le dataset rapports dédié, vérifier propriétaire/permissions et
-matérialiser les seules variables nécessaires au tenant pilote dans Vaultwarden.
-Pas de credentiels administrateur et pas de socket Docker dans le conteneur.
-Image CLI tag 5.50.0 vérifié sur Docker Hub; verrouiller le digest après pull.
+Ne pas redéployer l'ancien `compose.prowler.yml` (API/UI/MCP). Le job
+`config/security/ctem/prowler.compose.yml` utilise une seule instance CLI
+éphémère sur TrueNAS : 1 CPU, 1 Gio RAM, pas de ports, Docker socket,
+base ou publication Cloud. La sortie OCSF native est conservée en privé.
+Le pilote GitHub du dépôt FastAPI reste séparé (provider et engagement
+distincts), sans double scan ni double import.
+
+Avant réception, faire vérifier à l'opérateur l'identité dédiée en lecture
+seule, le tenant personnel et l'abonnement exact, les consentements Graph
+strictement nécessaires, sans rôle administrateur. Matérialiser les trois
+champs `AZURE_CLIENT_ID`, `AZURE_TENANT_ID`, `AZURE_CLIENT_SECRET` depuis
+Vaultwarden dans le fichier existant
+`/mnt/cpool/secrets/runtime/prowler/.env.secrets` root:root 0600,
+sans autre variable. Le format du pilote accepte des valeurs simples,
+sans interpolation ni guillemets. Aucune identité CI plan/apply réutilisée.
+Préparer le dossier privé root:root 0700 sur le dataset ZFS existant,
+vérifier le digest du tag 5.50.0 après pull et l'approuver explicitement.
+Ne pas créer de dataset ou changer ses ACL automatiquement.
 
 ```bash
-sudo docker compose -f config/security/ctem/prowler.compose.yml --profile manual config --quiet
-sudo docker compose -f config/security/ctem/prowler.compose.yml --profile manual run --rm prowler azure --help
-sudo docker compose -f config/security/ctem/prowler.compose.yml --profile manual run --rm prowler azure -M json-ocsf -o /output
+python3 scripts/security/run-ctem-prowler-azure.py --check
+# Sur TrueNAS uniquement après approbation du scope, du digest et du secret.
+sudo env CTEM_PROWLER_AZURE_APPROVED=YES \
+  python3 scripts/security/run-ctem-prowler-azure.py --run \
+  --tenant-id "$REVIEWED_TENANT_ID" \
+  --subscription-id "$REVIEWED_SUBSCRIPTION_ID" \
+  --image-digest "$REVIEWED_PROWLER_DIGEST"
 ```
 
-Exécuter sur tenant explicitement autorisé, droits minimaux; M365/Entra
-et Kubernetes ont leurs identités, permissions et scopes distincts.
-Ne pas présumer d'une couverture équivalente ni déployer Server Prowler
-avant mesure RAM/stockage. Parser DefectDojo et mapping OCSF à accepter.
+Le runner refuse le mode distant, l'absence de scope/digest, les chemins
+non privés, le chevauchement de deux scans Prowler et une mémoire
+`MemAvailable` inférieure à 3 Gio (1 Gio pour le job et 2 Gio de marge ;
+seuil de pilote à ajuster sur mesures). Le conteneur ne tire aucune image
+et dispose d'un répertoire de sortie neuf isolé (UID image 1000, parent
+root 0700). Durée maximale 20 minutes, arrêt du seul conteneur du job
+en cas de timeout. Aucune sortie brute dans le journal Cron.
+Exit 3 de Prowler correspond à des checks FAIL, non à une erreur de
+transport ; le rapport OCSF doit être non vide, cohérent avec le code de
+sortie et les IDs de tenant/abonnement. Le reçu privé SHA-256 est
+`OBSERVED_NOT_CERTIFIED`, `coverage_verified=false`, `findings=null`.
+Il ne prouve ni couverture RBAC/Graph ni traitement DefectDojo.
+En cas de refus, ne pas recycler un ancien résultat ; conserver les
+fichiers du run non réceptionné en privé.
 
-## 4. OASM
+Après un premier rapport revu, vérifier la déduplication et le parser
+DefectDojo pour OCSF Azure avant de brancher au cron TrueNAS existant
+(opt-in, hors pic Amass et sauvegarde ; pas de second ordonnanceur).
+Les permissions et le contexte Kubernetes/Talos ainsi que M365/Entra
+restent distincts : aucun kubeconfig administrateur, pas de déploiement
+Prowler Server. Seuls une preuve fraîche et un scope accepté permettent
+de déclarer une couverture. L2/L3, runtime, Cron et import : NOT_RUN.
 
-Le dépôt officiel `oasm-platform/oasm-docker` au commit
-`56dc2c657743200363b65cf2168ae4f91d0a953c` utilise un worker avec socket
-Docker, PostgreSQL 18, Redis, RustFS, API, console, migration et GeoIP.
-Lancer exclusivement sur une **VM dédiée isolée**, disposant de son
-moteur Docker propre, egress filtré et sans accès aux secrets/volumes
-TrueNAS. Pas de socket TrueNAS ni de montage kubeconfig. Le POC utilise
-ses dépendances isolées à cause de cette frontière de confiance; réévaluer
-la réutilisation des services seulement après preuve d'isolation.
-Le Compose contient des versions flottantes et des secrets par défaut,
-et une clé OASM Cloud obligatoire : il faut valider le fonctionnement sans
-export des données privées et verrouiller tous les digests avant lancement.
-Ne pas exécuter `make`/quick-start tel quel.
+## 4. OASM — priorité à l'existant, non activé
 
-`config/security/ctem/oasm-isolated.override.yml` limite la console et
-l'API à loopback. Vérifier la version Compose et toutes les autres
-publications, générer des secrets uniques dans le coffre, vérifier que
-`docker compose config --quiet` passe sans afficher les valeurs,
-puis démarrer sur la VM seulement. Prévoir CPU/RAM/stockage dédiés.
-Ne pas déployer un service TrueNAS non revu. L'acceptation doit prouver
-les limites de scan, les permissions et une exportation minimisée
-vers l'inventaire/DefectDojo. Aucun OASM cloud API key provisionné.
+**Décision opérateur 08/12 :** TrueNAS fonctionne 24 h/24 et garde le
+stockage, les preuves et l'orchestration CTEM légère. La workstation
+et son worker Talos constituent une capacité supplémentaire quand elle
+est allumée, pas une dépendance vitale. Ni nouvel ordonnanceur ni
+réinstallation d'Amass/Nuclei/Nmap/checkdmarc. OASM complète l'EASM si un
+gain mesurable d'inventaire/corrélation est prouvé.
+
+Le [Compose upstream épinglé](https://github.com/oasm-platform/oasm-docker/blob/56dc2c657743200363b65cf2168ae4f91d0a953c/docker-compose.yml)
+démarre trois workers par défaut, chacun avec concurrence 10 et accès au
+socket Docker. Il inclut PostgreSQL 18, Redis, RustFS, API, console,
+migration et GeoIP. La [README upstream](https://github.com/oasm-platform/oasm-docker/blob/56dc2c657743200363b65cf2168ae4f91d0a953c/README.md)
+documente les paramètres des backends et le risque des clés workers globales
+qui donnent accès aux jobs/credentials. Les images flottantes, les valeurs
+par défaut et le quick-start ne sont pas acceptables en production.
+
+| Composant | Cible économe et condition |
+| --- | --- |
+| Backstage V2, Amass, DefectDojo, collecteurs GitHub | Inchangés, autorité canonique et continuité 24/7 ; OASM n'ajoute pas les mêmes scans automatiquement. |
+| Core API + console OASM / GeoIP | Étudier TrueNAS privé, pas d'App permanente avant mesure mémoire/CPU/disque ; API console privée, pas d'accès WAN. |
+| PostgreSQL | Réutiliser l'instance partagée (18.6 observée historiquement), base logique et rôle OASM dédiés ; vérifier extensions requises (dont pgvector selon version), migrations, TLS avec vérification CA/nom et restore avant toute création. |
+| Redis / BullMQ | Instance actuelle plafonnée à 128 Mio, auth partagée et noeviction : réutilisation NON_VALIDÉE. Mesurer mémoire, confirmer ACL par identité et isolation des queues ; le parseur cache de la révision revue bloque actuellement cette mutualisation (voir §4.1). Un numéro de DB seul ne constitue pas une frontière. Si impossible, différer ou petit Redis isolé après arbitrage, pas de hausse du plafond implicite. |
+| Stockage objet | Réutiliser Garage S3 si les sept noms de buckets fixes sont exclusifs et si les tests clé limitée / TLS / put-get-delete / presign / CORS / policy concluent (voir §4.1) ; vérifier l'isolation du proxy avant de retirer RustFS. |
+| Worker permanent | Aucun socket Docker TrueNAS/Talos/workstation hôte. Si capacité mesurée, un moteur isolé dans une VM existante appropriée ou une VM de scan à budget approuvé ; jamais la VM OpenHands de confiance ou le même moteur de production. |
+| Worker additionnel | Workstation lorsque disponible ; nœud Talos n'implique pas Docker Engine (containerd). Valider un mode worker compatible ou un moteur dédié isolé, sans Docker-in-Docker privilégié dans Talos ni montage socket hôte. |
+
+Le fallback POC `config/security/ctem/oasm-isolated.override.yml`
+reste destiné uniquement à un moteur Docker d'une VM de scan isolée.
+Il réduit les répliques **3 → 1**, la concurrence **10 → 1**, borne
+le worker à **1 CPU / 512 Mio** et conserve console/gRPC sur loopback.
+Ce plafond ne couvre pas les connecteurs Docker enfants : limiter aussi
+la VM/moteur et mesurer un connecteur à la fois. Ne pas déployer cette
+stack complète sur TrueNAS ni multiplier les dépendances existantes.
+Le second worker est optionnel, après preuve de capacité et d'une liaison
+gRPC privée authentifiée/chiffrée, filtrée et protégée contre Join RPC
+non autorisées. Ne pas publier le port 16276 sur le LAN ouvert ou le WAN.
+Ne pas utiliser les fonctions IA/scan automatique d'OASM sur des cibles
+non autorisées. Pas de clé OASM Cloud externe ni de partage des secrets
+de production ; la clé locale de worker de portée globale doit être
+isolée, et la recette d'absence d'export reste obligatoire.
+
+**Recette GO/NO GO** (aucun déploiement effectué) : inventaire des
+ressources réelles TrueNAS/workstation (mémoire disponible au pic,
+CPU, disque, VM), puis compatibilité PG/Redis/Garage, coût réel du
+contrôle et d'un seul connecteur, intégrité des sauvegardes/rollback,
+scope autorisé, refus réseau et exposition, et preuve de continuité
+lorsque la workstation est hors ligne. Si le budget n'est pas suffisant,
+conserver les scans actuels et différer OASM (pas de statut DOWN).
+Comparer les candidats au catalogue V2 ; seule une vulnérabilité
+qualifiée et revue rejoint DefectDojo. Aucune nouvelle exposition,
+activation Cron, modification de secrets ni scan réel dans ce lot.
+
+### 4.1. Préflight de mutualisation (hors ligne)
+
+Le contrat versionné `config/security/ctem/oasm-readiness.example.json`
+ne contient que des champs de mesures/attestations initialement à `null`.
+Copier le modèle dans un fichier **privé hors Git** et renseigner uniquement
+les mesures/attestations vérifiées, issues du monitoring et de recettes
+isolées déjà autorisées. Ni URL, identifiant, secret, contenu de scan ni
+accès live dans ce préflight. `observed_at` est une date UTC de fin de
+collecte (format `YYYY-MM-DDTHH:MM:SSZ`) ; ne pas rafraîchir cette date
+sans revalider toutes les observations renseignées.
+
+```bash
+python3 scripts/security/prepare-ctem-oasm.py --check
+# Sur un fichier expurgé fourni par l'opérateur, hors Git :
+python3 scripts/security/prepare-ctem-oasm.py --plan "$OASM_READINESS_FILE"
+```
+
+Seuils initiaux conservateurs **proposés, non mesurés** : période >= 24 h
+incluant le pic de sauvegarde (min MemAvailable 4 Gio, marge CPU 1 coeur,
+10 Gio libres sur le dataset prévu), 50 connexions PG disponibles sous
+charge (pool TypeORM upstream 30, plus authentification/migration et marge),
+64 Mio de Redis libres sous charge, 2 Gio disponibles dans une VM de scan
+isolée côté workstation. Ni réservation ni augmentation automatique du
+budget. Une mesure manquante, périmée (> 48 h), future ou une recette
+négative ne donne jamais un GO. Pas de dépendance à la workstation dans
+le contrôle central ; son absence diffère uniquement le worker additionnel.
+Le préflight retourne 2 en cas de blocage. Même `EVIDENCE_REVIEWABLE` ne
+serait qu'un dossier à revoir, jamais une autorisation de déploiement.
+
+**Compatibilité amont** : revue de sources
+[Open-ASM d7c6091e](https://github.com/oasm-platform/open-asm/tree/d7c6091e081272ba3a22aa66d8d56326b76c096a)
+et du Compose épinglé ci-dessus (aucun lien image/source attesté).
+
+- Redis : [parseRedisUrl de TypeORM](https://github.com/oasm-platform/open-asm/blob/d7c6091e081272ba3a22aa66d8d56326b76c096a/core-api/src/database/database-config.ts)
+  ne transmet ni le username ACL ni le schéma TLS contrairement à d'autres
+  clients. Le gate bloque **inconditionnellement** cette révision pour
+  la mutualisation, même si toutes les attestations sont positives.
+  Revoir une version corrigée et ses clients (cache/auth/BullMQ/locks),
+  puis tester les refus croisés. Pas de désactivation TLS/ACL, pas de
+  mot de passe global, pas de fallback vers la DB Redis par défaut.
+- Garage : [StorageService](https://github.com/oasm-platform/open-asm/blob/d7c6091e081272ba3a22aa66d8d56326b76c096a/core-api/src/modules/storage/storage.service.ts)
+  crée sept buckets aux noms fixes (`system`, `screenshot`, `job-results`,
+  `cached-static`, `reports`, `artifacts`, `default`), tente CORS
+  et rend `system` et `cached-static` lisibles anonymement.
+  Ne réutiliser aucun bucket existant d'une autre application. Exiger
+  isolation des sept noms, clé dédiée limitée, comportement CORS/policy
+  vérifié sur des buckets réservés, signature SigV4 (Host/chemin),
+  refus des lectures non signées des autres buckets et absence d'accès
+  anonyme hors du réseau de confiance. Si Garage ne le permet pas,
+  différer ; ne pas donner les droits admin du cluster à OASM.
+- Proxy console : le [nginx.conf épinglé](https://github.com/oasm-platform/oasm-docker/blob/56dc2c657743200363b65cf2168ae4f91d0a953c/nginx.conf)
+  utilise `core-api:6277` alors que le Compose configure 6276 par défaut.
+  L'override POC aligne PORT/healthcheck sur 6277, en préservant le port
+  console loopback 6276. Le proxy S3 upstream cible `rustfs:9000` et
+  impose ce Host sur /api/storage/ : pas de simple substitution du
+  endpoint Garage, le TLS, le Host et le chemin signés doivent être
+  adaptés puis testés avant tout Compose mutualisé.
+
+Aucun Compose mutualisé activable n'est donc généré ; aucun nouveau
+service, réseau, secret ou ordonnanceur n'est ajouté. Revue du code
+et des images compatibles puis recette mesurée avant de modifier ce
+contrat et de préparer le Compose du contrôle central. Le POC isolé
+reste un fallback soumis à autorisation et à la capacité réelle de sa VM.
 
 ## 5. Critères de clôture
 

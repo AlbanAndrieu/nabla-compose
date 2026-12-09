@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 
 EVIDENCE = runpy.run_path(str(Path(__file__).with_name("crypto-scan-evidence.py")))
+ATTRIBUTION = runpy.run_path(str(Path(__file__).with_name("scan_attribution.py")))
 LAN = tuple(ipaddress.ip_network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
 
 
@@ -78,8 +79,14 @@ def main() -> int:
             revision=catalog["revision"], segment="lan-ssh",
             version=match.group(1).decode("ascii"), exit_code=code,
             observed_at=stamp, catalog=catalog)
+    # SSH has no HTTP headers: keep a run reference alongside the receipt.
+    # This is NOT a server-side sshd identity; join with source IP/time.
+    run_ref = None
+    if os.environ.get("GITHUB_RUN_ID") or os.environ.get("NABLA_SCAN_RUN_ID"):
+        run_ref = ATTRIBUTION["scan_run_ref"]("ssh-audit")
     print(json.dumps({"status": receipt["status"], "scanner": "ssh-audit",
-                      "policy": receipt["policy"], "scan_validated": False}))
+                      "policy": receipt["policy"], "scan_validated": False,
+                      "scan_run_ref": run_ref, "observed_at": stamp}))
     return 3 if receipt["status"] == "INCOMPLETE" else 0
 
 
