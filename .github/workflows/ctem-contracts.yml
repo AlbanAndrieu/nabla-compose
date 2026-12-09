@@ -39,6 +39,8 @@ on:
       - "tests/test_ctem_oasm_readiness.py"
       - "scripts/security/github_actions_artifact_api.py"
       - "tests/test_ctem_mail_artifact.py"
+      - "scripts/security/run-public-mail-deep.py"
+      - "tests/test_ctem_mail_deep.py"
       - "scripts/security/project-ctem-mail-findings.py"
       - "scripts/security/validate-defectdojo-report.py"
       - "scripts/security/run-site-alban-zap-private.py"
@@ -108,6 +110,7 @@ jobs:
             scripts/security/run-amass-inventory.py \
             scripts/security/store-ctem-summary.py \
             scripts/security/pull-ctem-mail-artifact.py \
+            scripts/security/run-public-mail-deep.py \
             scripts/security/run-ctem-prowler-azure.py \
             scripts/security/prepare-ctem-oasm.py \
             scripts/security/render-ctem-amass-html.py \
@@ -141,6 +144,7 @@ jobs:
             tests.test_ctem_amass_html \
             tests.test_ctem_report_pipeline \
             tests.test_ctem_mail_artifact \
+            tests.test_ctem_mail_deep \
             tests.test_ctem_resource_budget \
             tests.test_ctem_oasm_readiness \
             tests.test_ctem_amass_vantage_comparison \
