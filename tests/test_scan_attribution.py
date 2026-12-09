@@ -17,7 +17,7 @@ class ScanAttributionTest(unittest.TestCase):
             "User-Agent": "Nabla-Security-Scan/1.0 (nabla-compose; nuclei)",
             "X-Nabla-Scan": "nabla-compose/nuclei/48169337873",
         })
-        for tool in ("httpx", "testssl", "head"):
+        for tool in ("httpx", "testssl", "head", "zap"):
             fields = MODULE["http_scan_headers"](tool, env)
             self.assertEqual(fields["X-Nabla-Scan"],
                              f"nabla-compose/{tool}/48169337873")
@@ -50,6 +50,11 @@ class ScanAttributionTest(unittest.TestCase):
                          "nabla-compose/ssh-audit/12345")
         with self.assertRaises(ValueError):
             MODULE["http_scan_headers"]("ssh-audit", env)
+        for scanner in ("nmap", "amass", "checkdmarc", "prowler", "opengrep", "trivy"):
+            self.assertEqual(MODULE["scan_run_ref"](scanner, env),
+                             f"nabla-compose/{scanner}/12345")
+            with self.assertRaises(ValueError):
+                MODULE["http_scan_headers"](scanner, env)
 
     def test_actual_compose_nuclei_workflow_uses_same_identity(self):
         source = (ROOT / ".github/workflows/external-attack-surface.yml").read_text(
