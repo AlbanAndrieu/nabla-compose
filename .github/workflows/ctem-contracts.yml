@@ -60,7 +60,7 @@ on:
       - "scripts/security/reconcile-defectdojo-evidence.py"
       - "scripts/security/validate-ctem-wan.py"
       - "tests/test_external_attack_surface_contract.py"
-      - "scripts/security/nuclei-preflight.mjs"
+      - "scripts/security/nuclei-preflight.py"
       - "tests/test_nuclei_preflight_contract.py"
       - "tests/test_ctem_wan_validation.py"
       - "config/security/external-attack-surface.txt"
@@ -124,6 +124,7 @@ jobs:
             scripts/security/crypto-scan-evidence.py \
             scripts/security/run-lan-ssh-audit.py \
             scripts/security/run-public-tls-audit.py \
+            scripts/security/nuclei-preflight.py \
             scripts/security/pull-ctem-tls-artifact.py \
             scripts/security/ctem-private-dashboard.py \
             scripts/security/report-github-controls.py \

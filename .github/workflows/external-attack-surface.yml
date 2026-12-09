@@ -139,7 +139,7 @@ jobs:
                 echo "::error::NUCLEI_PREFLIGHT_UNREACHABLE: target_index=$count scanner NOT_RUN"
                 exit 1
               }
-            if ! node scripts/security/nuclei-preflight.mjs "$status" "$headers"; then
+            if ! python3 scripts/security/nuclei-preflight.py "$status" "$headers"; then
               echo "::error::NUCLEI_PREFLIGHT_BLOCKED: target_index=$count findings INCOMPLETE"
               exit 1
             fi
