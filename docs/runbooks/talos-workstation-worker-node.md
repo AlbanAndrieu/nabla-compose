@@ -50,7 +50,8 @@ Service, or add a second, dedicated GPU first.
   `infrastructure/workstation/terragrunt.hcl`: one VM `taloswkws`, 8 GiB fixed
   (no balloon: on 30/11 TrueNAS ballooned taloscp01 to its 2 GiB floor and
   starved kube-apiserver), 4 vCPU, 32 GiB qcow2, UEFI, MAC `02:00:00:00:20:03`,
-  `enabled=false` and `autostart=false` by default.
+  `enabled=false` by default; `autostart=true` since 07/12 (regular worker: Loki
+  and Alloy land on it, so a workstation reboot must bring it back).
 - `config/talos/nodes/taloswkws.yaml`: `172.17.0.53/24` static, hostname,
   label + taint `node-role.nabla/test=true:NoSchedule`. Contract in
   `tests/test_talos_node_network_contract.py`.
@@ -117,6 +118,12 @@ local `cidata` volume at first boot and comes up on `172.17.0.53` directly.
   LAN Setup > Address Reservation), then `bw-session run just talos-dhcp-reservations-check`
   (exit 0 when `.50`-`.53` are reserved for their MAC; 2 until the Vaultwarden item
   `nabla/prod/r7000` holds the admin password). NOT_RUN on 07/12 (owner).
+
+**07/12/2026, regular worker (owner):** the test label and taint are gone from
+`config/talos/nodes/taloswkws.yaml` and from the node (`talosctl patch mc`, then
+`kubectl taint node taloswkws node-role.nabla/test-` and
+`kubectl label node taloswkws node-role.nabla/test-`), so node agents such as
+Kubara's Alloy collect its logs. The OpenHands toleration is now a no-op.
 
 ## Catalogue
 

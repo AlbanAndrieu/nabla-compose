@@ -15,7 +15,7 @@ parameters:
   datasetPath: "k8s/csi"
   compression: "LZ4"
   sync: "STANDARD"
-  nfs.networks: "172.17.0.51/32,172.17.0.52/32"
+  nfs.networks: "172.17.0.51/32,172.17.0.52/32,172.17.0.53/32"
   nfs.mountOptions: "hard,nfsvers=4.1"
 reclaimPolicy: Retain
 volumeBindingMode: WaitForFirstConsumer

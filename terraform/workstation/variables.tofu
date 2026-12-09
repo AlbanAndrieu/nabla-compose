@@ -51,9 +51,9 @@ variable "talos_seed_iso_path" {
 }
 
 variable "autostart" {
-  description = "Start the worker with the workstation. false keeps its RAM for the desktop/GPU stack until a test needs it."
+  description = "Start the worker with the workstation: a regular worker since 07/12 (Loki, Alloy, OpenHands land on it)."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "worker" {

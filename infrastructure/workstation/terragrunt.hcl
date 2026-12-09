@@ -13,5 +13,5 @@ inputs = {
   lan_macvtap         = get_env("WORKSTATION_LAN_MACVTAP", "")
   talos_image_path    = get_env("WORKSTATION_TALOS_IMAGE_PATH", "")
   talos_seed_iso_path = get_env("WORKSTATION_TALOS_SEED_ISO_PATH", "")
-  autostart           = tobool(get_env("WORKSTATION_TALOS_AUTOSTART", "false"))
+  autostart           = tobool(get_env("WORKSTATION_TALOS_AUTOSTART", "true"))
 }
