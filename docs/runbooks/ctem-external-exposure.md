@@ -759,6 +759,57 @@ et des images compatibles puis recette mesurée avant de modifier ce
 contrat et de préparer le Compose du contrôle central. Le POC isolé
 reste un fallback soumis à autorisation et à la capacité réelle de sa VM.
 
+### 4.2. Préparer les mesures avec le monitoring existant (09/12)
+
+Réutiliser le job `truenas_node` déjà déclaré dans Prometheus, ou son
+historique remote-write Mimir si la rétention locale ne couvre pas 24 h.
+Sur une workstation de confiance, choisir une fin UTC récente alignée
+sur la minute et le **vrai point de montage ZFS** destiné au pilote
+(vérifié localement, pas un répertoire supposé). Exemple :
+
+```bash
+umask 077
+END=$(date -u +%Y-%m-%dT%H:%M:00Z)
+# OASM_MOUNT doit désigner le dataset existant, vérifié par l'opérateur.
+python3 scripts/security/oasm-capacity-evidence.py --queries \
+  --mountpoint "$OASM_MOUNT" --end "$END"
+```
+
+Exécuter les quatre requêtes exactes imprimées via l'API Prometheus
+`/api/v1/query_range` ou l'interface existante autorisée. Sauvegarder
+les réponses JSON brutes en `memory.json`, `cpu.json`, `disk.json` et
+`up.json` dans un dossier privé hors Git. Ne pas utiliser de token dans
+les arguments ou exporter les séries sur GitHub. Le script ne contacte
+aucun serveur ; l'opérateur doit garantir la provenance des exports et
+leur correspondance exacte aux requêtes (les réponses API ne signent pas
+la requête). Aucun fallback vers un autre hôte, dataset ou zéro fictif.
+
+```bash
+python3 scripts/security/oasm-capacity-evidence.py \
+  --from-export "$PRIVATE_EXPORT_DIR" --mountpoint "$OASM_MOUNT" \
+  --end "$END" > "$PRIVATE_NEW_READINESS_FILE"
+python3 scripts/security/prepare-ctem-oasm.py --plan "$PRIVATE_NEW_READINESS_FILE"
+```
+
+Utiliser un nouveau fichier privé pour chaque tentative ; vérifier le
+code de retour avant le préflight. Le contrat exige 1 441 points
+alignés (24 h, pas 60 s), une série par réponse, le job/instance
+attendus, le bon mountpoint, aucune alerte API et `up=1`. Les requêtes
+imposent au moins trois échantillons par fenêtre d'une minute ; mémoire
+et disque sont des minima observés, CPU une somme de taux idle moyens
+sur une minute, pas une réserve garantie à chaque instant. Vérifier
+que le nombre de séries CPU et le scrape réel sont cohérents ; des
+échantillons non observés ou une provenance falsifiée restent possibles.
+Ne pas interpréter ce filtrage comme une preuve exhaustive de charge.
+
+Seuls quatre champs numériques TrueNAS et la date sont renseignés
+dans un modèle vierge. Les attestations sauvegarde, charge existante,
+PG, Redis, Garage et worker restent à null. Ne jamais rafraîchir les
+anciennes attestations en recopiant leur date. Le verrou Redis upstream
+et les autres gates restent inchangés ; aucun GO, pas de nouveau daemon.
+Tests synthétiques hors ligne ; PromQL réel, récupération des séries,
+qualité L2/L3 et réception runtime NOT_RUN.
+
 ## 5. Critères de clôture
 
 Les comptes d'actifs, expositions divergence, findings actifs par gravité,
