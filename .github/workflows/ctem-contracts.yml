@@ -184,6 +184,7 @@ jobs:
           python3 scripts/security/verify-defectdojo-test.py --check
           python3 scripts/security/refresh-ctem-private-evidence.py --check
           python3 scripts/security/run-lan-ssh-audit.py --check
+          python3 scripts/security/correlate-scan-edge-events.py --check
           python3 scripts/security/pull-ctem-tls-artifact.py --check
           bash scripts/security/run-ctem-amass-truenas.sh --check
           python3 scripts/security/pull-ctem-mail-artifact.py --check
