@@ -82,7 +82,9 @@ class NucleiPreflightContract(unittest.TestCase):
         workflow = (
             ROOT / ".github/workflows/external-attack-surface.yml"
         ).read_text(encoding="utf-8")
-        preflight = workflow.index("- name: Preflight every approved origin before Nuclei")
+        preflight = workflow.index(
+            "- name: Preflight every approved origin before Nuclei"
+        )
         scan = workflow.index("- name: Scan (bounded, non-intrusive templates)")
         self.assertLess(preflight, scan)
         step = workflow[preflight:scan]
