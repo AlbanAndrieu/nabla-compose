@@ -739,13 +739,17 @@ talos-stopped-vms-start:
 talos-vms-stop:
     sudo -n python3 scripts/truenas/resume-stopped-talos-vms.py --stop --acknowledge I_ACCEPT_STOPPING_TALOS_VMS
 
-# Static node address and hostname (config/talos/nodes): dry-run diff only.
+# Static node address, route and hostname (config/talos/nodes), all four nodes, read-only.
+# No dry-run diff: its context prints the cluster CA and join token, and a converged node
+# still shows "+" lines (Talos appends list items).
 talos-node-network-check:
-    for node in taloscp01:172.17.0.50 taloswk01:172.17.0.51 taloswk02:172.17.0.52; do talosctl -n "${node#*:}" patch machineconfig --dry-run --patch "@config/talos/nodes/${node%%:*}.yaml"; done
+    python3 scripts/talos/check-node-network.py
 
-# Apply the static node network, workers first; no reboot needed.
-talos-node-network-apply:
-    for node in taloswk01:172.17.0.51 taloswk02:172.17.0.52 taloscp01:172.17.0.50; do talosctl -n "${node#*:}" patch machineconfig --patch "@config/talos/nodes/${node%%:*}.yaml"; done
+# Apply the static node network, workers first; no reboot needed. Not idempotent: Talos appends
+# the address and route again, so pass only the nodes the check reports in DRIFT, e.g.
+# `just talos-node-network-apply taloswk02:172.17.0.52`. taloswkws gets its network from its seed.
+talos-node-network-apply nodes="taloswk01:172.17.0.51 taloswk02:172.17.0.52 taloscp01:172.17.0.50":
+    for node in {{ nodes }}; do talosctl -n "${node#*:}" patch machineconfig --patch "@config/talos/nodes/${node%%:*}.yaml"; done
 
 # R7000 DHCP reservations of the Talos nodes, read-only (no router API: add them by hand).
 # Exit 2 = unverified (no credential in Vaultwarden nabla/prod/r7000); run with bw-session run.
@@ -754,8 +758,9 @@ talos-dhcp-reservations-check:
 
 # OpenHands factory worker (taloswk01): label + whole-disk user volume, dry run.
 talos-factory-worker-check:
-    # The diff context carries cluster secrets: print only the summary and added/removed lines.
-    talosctl -n 172.17.0.51 patch machineconfig --dry-run --patch @config/talos/nodes/taloswk01-factory.yaml 2>&1 | grep -E '^(Dry run|Applied|[+-] )'
+    # The diff context carries cluster secrets: print only the summary, changed lines and errors
+    # (talosctl prefixes them with the node address).
+    talosctl -n 172.17.0.51 patch machineconfig --dry-run --patch @config/talos/nodes/taloswk01-factory.yaml 2>&1 | grep -E '^(Dry run|Applied|[+-] |([0-9.]+: )?error)'
 
 # Refuses rather than reboot; the zvol comes from scripts/truenas/prepare-talos-factory-worker.py.
 talos-factory-worker-apply:
