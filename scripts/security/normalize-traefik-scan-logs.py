@@ -51,8 +51,7 @@ def _header(record: dict, key: str) -> str | None:
         _require(len(values) <= 1)
     _require(not (flat is not None and values))
     value = flat if flat is not None else (values[0] if values else None)
-    _require(value is None or (type(value) is str and len(value) <= 200 and
-                              all(32 <= ord(ch) <= 126 for ch in value)))
+    _require(value is None or type(value) is str)
     return value
 
 
@@ -64,6 +63,11 @@ def normalize_record(row: object) -> dict | None:
     if not ((marker is not None and marker.startswith(SCAN_MARKER_PREFIXES))
             or (agent is not None and agent.startswith(SCAN_UA))):
         return None
+    # Validate selected scan-like traffic strictly, without rejecting benign
+    # user agents with long but otherwise irrelevant browser identifiers.
+    for value in (marker, agent):
+        _require(value is None or (len(value) <= 200 and
+                                  all(32 <= ord(ch) <= 126 for ch in value)))
 
     timestamp = row.get("StartUTC")
     address = row.get("ClientHost")
