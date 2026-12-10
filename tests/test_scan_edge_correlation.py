@@ -151,5 +151,79 @@ class CorrelateScanEdgeEventsTests(unittest.TestCase):
             self.assertFalse((root / "link.json").exists())
 
 
+    def test_traefik_projection_does_not_infer_waf_actions_or_export_raw_data(self):
+        raw = {
+            "ClientHost": "10.200.2.5", "request_Cf-Connecting-Ip": "8.8.8.8",
+            "StartUTC": "2026-12-09T20:05:00.123456789Z",
+            "RequestHost": "www.bababou.com",
+            "request_User-Agent": event()["user_agent"],
+            "request_X-Nabla-Scan": event()["scan_marker"],
+            "DownstreamStatus": 403, "RequestPath": "/private?token=fixture",
+            "request_Authorization": "private-fixture",
+        }
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            log = root / "traefik.jsonl"
+            log.write_text(json.dumps(raw) + "\n", encoding="utf-8")
+            log.chmod(0o600)
+            projected = MODULE.read_traefik_events(log)
+            self.assertEqual(projected["events"][0]["timestamp"], "2026-12-09T20:05:00.123456Z")
+            actual = MODULE.correlate(manifest(), projected)
+            self.assertEqual(actual["candidate_waf_actions"]["unknown"], 1)
+            self.assertEqual(actual["candidate_waf_actions"]["block"], 0)
+            self.assertNotIn("private-fixture", json.dumps(projected))
+            self.assertNotIn("private?token", json.dumps(projected))
+            mpath, output = root / "manifest.json", root / "result.json"
+            mpath.write_text(json.dumps(manifest()), encoding="utf-8")
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), "--manifest", str(mpath), "--traefik-log",
+                 str(log), "--output", str(output)], capture_output=True, check=False,
+            )
+            self.assertEqual(result.returncode, 0)
+            summary = json.loads(output.read_text(encoding="utf-8"))
+            self.assertEqual(summary["event_source"], "TRAEFIK_TRUSTED_TUNNEL_PROJECTION")
+            self.assertEqual(summary["authenticity"], "NOT_VERIFIED")
+            self.assertNotIn("8.8.8.8", json.dumps(summary))
+            del raw["request_X-Nabla-Scan"]
+            log.write_text(json.dumps(raw) + "\n", encoding="utf-8")
+            missing = MODULE.correlate(manifest(), MODULE.read_traefik_events(log))
+            self.assertEqual(missing["status"], "NO_CORRELATION")
+            self.assertEqual(missing["counts"]["missing_or_conflicting_marker_review"], 1)
+
+    def test_traefik_rejects_untrusted_or_unsafe_exports(self):
+        row = {
+            "ClientHost": "10.200.2.5", "request_Cf-Connecting-Ip": "8.8.8.8",
+            "StartUTC": "2026-12-09T20:05:00Z", "RequestHost": "www.bababou.com",
+        }
+        for change in (
+            {"ClientHost": "9.9.9.9"},
+            {"request_Cf-Connecting-Ip": "127.0.0.1"},
+            {"request_Cf-Connecting-Ip": "224.0.0.1"},
+            {"request_Cf-Connecting-Ip": "8.8.8.8, 9.9.9.9"},
+            {"StartUTC": "2026-12-09T20:05:00"},
+            {"RequestHost": "https://www.bababou.com/"},
+        ):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                MODULE.project_traefik_row({**row, **change})
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            log = root / "traefik.jsonl"
+            log.write_text(json.dumps(row), encoding="utf-8")
+            log.chmod(0o644)
+            with self.assertRaises(ValueError):
+                MODULE.read_traefik_events(log)
+            log.chmod(0o600)
+            link = root / "link.jsonl"
+            link.symlink_to(log)
+            with self.assertRaises(OSError):
+                MODULE.read_traefik_events(link)
+            log.write_text('{"ClientHost":"10.200.2.5","ClientHost":"9.9.9.9"}', encoding="utf-8")
+            with self.assertRaises(ValueError):
+                MODULE.read_traefik_events(log)
+            log.write_bytes(b"x" * (MODULE.MAX_BYTES + 1))
+            with self.assertRaises(ValueError):
+                MODULE.read_traefik_events(log)
+
+
 if __name__ == "__main__":
     unittest.main()

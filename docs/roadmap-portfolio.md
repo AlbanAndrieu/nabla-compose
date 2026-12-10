@@ -131,6 +131,15 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
   [Recette CTEM et budgets](runbooks/ctem-external-exposure.md).
   Priorités opérateur inchangées.
 
+### H13 / CTEM — réception des journaux WAF (10/12)
+
+- Adaptateur Traefik JSONL privé, borné, fail-closed sur le pair tunnel
+  non autorisé ; projection sans URI ni authentification, actions WAF
+  inconnues plutôt que déduites du statut HTTP. CODED ; tests synthétiques
+  ajoutés. Le Compose ne retient pas encore X-Nabla-Scan ; aucun changement
+  de journalisation, aucune exemption. Réception runtime et L2/L3 NOT_RUN.
+  [Recette](runbooks/ctem-scan-log-correlation.md).
+
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
 **CRYPTO-02 (07/12) — consolidation CI / LAN / WAN (CODED ; réception NOT_RUN).**

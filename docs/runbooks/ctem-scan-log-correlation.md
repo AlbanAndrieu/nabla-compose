@@ -74,9 +74,8 @@ puis projette **exclusivement** ces champs dans un fichier privé :
 
 Les actions normalisées sont `allow`, `log`, `challenge`, `deny`,
 `block`, `skip`, `unknown`. `scan_marker` et `user_agent` peuvent
-être `null` lorsqu'absents. Le convertisseur propre à la source
-Vercel/Cloudflare/Traefik **reste à intégrer et à vérifier** selon les
-champs réellement exposés. Ne pas inventer un en-tête absent. Ce contrat
+être `null` lorsqu'absents. Le convertisseur Traefik est préparé ci-dessous ; les convertisseurs
+Vercel/Cloudflare restent à intégrer selon les champs réellement exposés. Ne pas inventer un en-tête absent. Ce contrat
 interne d'entrée est **une projection**, pas un schéma OCSF/SARIF certifié.
 
 **Ne jamais inclure** URI, paramètres, cookies, corps HTTP, jetons,
@@ -124,6 +123,46 @@ python3 -m unittest tests.test_scan_attribution \
 
 Ces tests sont également intégrés au workflow `ctem-contracts.yml`.
 Un succès de CI signifie seulement **CODED/TESTED (offline)**.
+
+## Adaptateur Traefik privé (préparation)
+
+Le Compose existant active les journaux JSON et conserve uniquement
+`User-Agent` et `Cf-Connecting-Ip` parmi les en-têtes explicitement
+autorisés ; **X-Nabla-Scan n'est pas conservé actuellement**. Aucun
+changement de configuration active dans ce lot. Les captures déjà
+disponibles peuvent donc produire des marqueurs absents, jamais inventés.
+
+Sur workstation autorisée, préparer un export JSONL borné, privé (0600),
+provenant du tunnel Cloudflare vérifié, sélectionné sur le créneau de
+scan. Pas de lecture du fichier de log actif ni d'export public.
+Le contrat reprend la frontière existante `10.200.2.0/24` de Traefik
+et CrowdSec ; vérifier que seuls les pairs cloudflared autorisés y
+résident. Une IP du sous-réseau n'est pas une preuve indépendante
+d'identité. Le fichier est rejeté si un pair est hors de ce périmètre,
+si l'IP client n'est pas globale, si un événement est malformé, si un
+lien est utilisé ou si le plafond (2 000 000 octets / 10 000 lignes)
+est dépassé. Pas de troncature silencieuse.
+
+```bash
+umask 077
+python3 scripts/security/correlate-scan-edge-events.py \
+  --manifest "$PRIVATE_MANIFEST" \
+  --traefik-log "$PRIVATE_TRAEFIK_EXPORT" \
+  --output "$PRIVATE_NEW_SUMMARY"
+```
+
+La projection ne conserve ni URI, ni cookie, ni autorisation ni corps.
+`StartUTC` est ramené à la précision microseconde du contrat v1.
+Une réponse HTTP 403 ou 429 ne prouve pas une décision WAF :
+l'action reste `unknown`, même pour un candidat corrélé. La sortie
+reste privée et non certifiée ; aucune exemption ou règle automatique.
+
+Pour le futur pilote, faire revoir une capture sélective du seul
+en-tête X-Nabla-Scan, sa durée de rétention, les routes et accès aux
+logs avant activation. Vérifier la disponibilité réelle des champs
+sur TrueNAS, les pairs du tunnel et la provenance GitHub ; ne pas
+modifier le WAF pour obtenir une corrélation. Les tests utilisent des
+fixtures synthétiques, pas de logs réels.
 
 ## Porte de déploiement future
 
