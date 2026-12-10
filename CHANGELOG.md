@@ -1,3 +1,10 @@
+# [0.166.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.165.0...0.166.0) (2026-12-10)
+
+
+### Features
+
+* **ctem:** offline private Traefik scan-log projection ([#564](https://github.com/AlbanAndrieu/nabla-compose/issues/564)) ([6be33a4](https://github.com/AlbanAndrieu/nabla-compose/commit/6be33a40082662f3ad8bc6a436b086d30a43654d))
+
 # [0.165.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.164.0...0.165.0) (2026-12-10)
 
 
