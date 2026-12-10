@@ -178,7 +178,8 @@ Ne jamais publier le fichier brut ni l'artefact normalisé dans GitHub.
 ```bash
 python3 scripts/security/normalize-traefik-scan-logs.py --check
 umask 077
-chmod 600 /chemin/prive/traefik-access.jsonl
+# Sur des COPIES privées uniquement, ne pas chmod le log de Traefik en place.
+chmod 600 /chemin/prive/traefik-access.jsonl /chemin/prive/run-manifest.json
 python3 scripts/security/normalize-traefik-scan-logs.py \
   --input /chemin/prive/traefik-access.jsonl \
   --output /chemin/prive/traefik-scans.json
@@ -188,8 +189,11 @@ python3 scripts/security/correlate-scan-edge-events.py \
   --output /chemin/prive/scan-correlation.json
 ```
 
-Le normaliseur refuse les liens symboliques et les fichiers sources
-lisibles par groupe/autres, les lignes JSON ambiguës, les fichiers de
+Le normaliseur ET le corrélateur refusent désormais les sources non
+propriétaires ou lisibles par groupe/autres et les liens symboliques de
+fichier. Ne pas assouplir les droits d'un log partagé : créer d'abord
+une copie privée sous l'identité de l'opérateur. Le normaliseur rejette
+également les lignes JSON ambiguës et les fichiers de
 plus de 8 MiB, les lignes de plus de 16 KiB, ou plus de 10 000
 événements. Il crée un nouveau JSON propriétaire `0600`, sans écraser
 les reçus existants. Un export sans candidats renvoie `3` et doit
