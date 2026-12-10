@@ -114,6 +114,7 @@ class TraefikScanProjectionTest(unittest.TestCase):
             raw.write_text(json.dumps(sample()) + "\n", encoding="utf-8")
             raw.chmod(0o600)
             mpath.write_text(json.dumps(manifest()), encoding="utf-8")
+            mpath.chmod(0o600)
             result = subprocess.run(
                 [sys.executable, str(SCRIPT), "--input", str(raw), "--output", str(out)],
                 capture_output=True, text=True, check=False,
