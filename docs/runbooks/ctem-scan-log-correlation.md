@@ -142,3 +142,74 @@ Un succès de CI signifie seulement **CODED/TESTED (offline)**.
 
 État de déploiement : **NOT_RUN**. Un run marqué « identifié » n'est
 jamais assimilé à « non malveillant », « terminé » ou « conforme ».
+
+## H13 — adaptateur Traefik JSON hors ligne (10/12/2026)
+
+Le nouvel adaptateur `scripts/security/normalize-traefik-scan-logs.py`
+transforme une **copie privée** de journaux d'accès Traefik au format
+**JSONL** en entrée `schema_version: 1` pour le corrélateur existant.
+Il ne télécharge aucun log, ne sollicite aucun service et **ne configure
+pas Traefik**. Son contrat a des tests synthétiques dans
+`tests/test_traefik_scan_log_projection.py`.
+
+Champs Traefik sélectionnés **uniquement** : `StartUTC`, `ClientHost`,
+`RequestHost`, `request_X-Nabla-Scan`, `request_User-Agent`. Deux formes
+d'en-têtes sont acceptées : les champs plats `request_*` du JSON Traefik
+et un objet `RequestHeaders` explicite (pas les deux à la fois). Les
+lignes étrangères aux scans identifiés sont ignorées ; les requêtes
+à `User-Agent` de scanner mais sans marqueur restent examinables.
+Les chemins/URL, cookies, paramètres, autres en-têtes et réponses ne
+quittent **jamais** l'entrée brute, même dans les traces d'erreur.
+
+**Limite de confiance :** `ClientHost` correspond au client **vu par
+Traefik**, éventuellement le CDN ou le reverse-proxy, pas nécessairement
+l'IP publique d'émission GitHub Actions. L'adaptateur ignore volontairement
+`X-Forwarded-For`, `X-Real-IP` et `CF-Connecting-IP` : leur fiabilité
+dépend d'une chaîne de proxies explicitement configurée et auditée.
+L'action normalisée est toujours `unknown` ; un HTTP 403, 429 ou 200
+n'est jamais interprété comme une décision de WAF/CrowdSec.
+
+### Préparation sur la workstation autorisée
+
+Exporter seulement les journaux Traefik déjà autorisés, puis créer
+une **copie locale propriétaire (`0600`)** dans un répertoire privé.
+Ne jamais publier le fichier brut ni l'artefact normalisé dans GitHub.
+
+```bash
+python3 scripts/security/normalize-traefik-scan-logs.py --check
+umask 077
+# Sur des COPIES privées uniquement, ne pas chmod le log de Traefik en place.
+chmod 600 /chemin/prive/traefik-access.jsonl /chemin/prive/run-manifest.json
+python3 scripts/security/normalize-traefik-scan-logs.py \
+  --input /chemin/prive/traefik-access.jsonl \
+  --output /chemin/prive/traefik-scans.json
+python3 scripts/security/correlate-scan-edge-events.py \
+  --manifest /chemin/prive/run-manifest.json \
+  --events /chemin/prive/traefik-scans.json \
+  --output /chemin/prive/scan-correlation.json
+```
+
+Le normaliseur ET le corrélateur refusent désormais les sources non
+propriétaires ou lisibles par groupe/autres et les liens symboliques de
+fichier. Ne pas assouplir les droits d'un log partagé : créer d'abord
+une copie privée sous l'identité de l'opérateur. Le normaliseur rejette
+également les lignes JSON ambiguës et les fichiers de
+plus de 8 MiB, les lignes de plus de 16 KiB, ou plus de 10 000
+événements. Il crée un nouveau JSON propriétaire `0600`, sans écraser
+les reçus existants. Un export sans candidats renvoie `3` et doit
+rester `NO_CORRELATION`, pas PASS.
+
+**Décision à prendre avant activation :** constater les champs
+réellement exposés par la version Traefik en place. Ne pas activer
+globalement l'enregistrement de tous les headers ni désactiver
+leur masquage : `User-Agent` peut lui-même contenir des données
+personnelles. Envisager une collecte courte sur un routeur approuvé,
+avec liste minimale de champs et rétention privée, seulement après
+validation. Source : documentation officielle Traefik
+`https://doc.traefik.io/traefik/observe/logs-and-access-logs/`.
+
+**Porte de réception :** un run dont l'IP de sortie est observée
+indépendamment, un export Traefik réel et un événement WAF source
+concordant. Vercel/Cloudflare nécessitent des adaptateurs distincts
+suivant leurs schémas réellement disponibles. `TESTED` hors ligne
+ne signifie pas `DEPLOYED` ou `ACCEPTED`.
