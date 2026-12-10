@@ -143,6 +143,11 @@ ni changement des pipelines de réception en Production. Recette : tests
 hermétiques, revue CI exact-SHA, exécution manuelle sur une cible contrôlée,
 observation du log et corrélation des événements WAF/SIEM avec le reçu.
 
+La corrélation **hors ligne** entre le marqueur HTTP et les événements
+WAF/SIEM est décrite dans [CTEM — corrélation des scans reconnus](ctem-scan-log-correlation.md).
+Elle génère uniquement des agrégats privés et ne certifie pas la légitimité
+du trafic. Export des journaux, réception et déploiement : **NOT_RUN**.
+
 ## Parité avec Bababou #307 — préflight et attribution (09/12/2026)
 
 La [PR Bababou #307](https://github.com/AlbanAndrieu/nabla-site-bababou/pull/307),
