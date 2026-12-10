@@ -67,8 +67,8 @@ resource "sonatyperepo_repository_docker_hosted" "docker_hosted" {
   docker = {
     force_basic_auth = false
     v1_enabled       = false
-    # LAN registry connector: Traefik routes docker.int.albandrieu.com to this HTTP port.
-    # 8086 is taken by the hand-made docker-keycloak repo, so use 8087.
+    # LAN registry connector: Traefik routes docker.int.albandrieu.com to this HTTP port
+    # (applied 02/12; 8086 was a hand-made repo deleted the same day).
     http_port = 8087
   }
 }

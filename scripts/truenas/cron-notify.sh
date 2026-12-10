@@ -54,27 +54,36 @@ as_root() { if ((EUID == 0)); then "$@"; else sudo -n "$@"; fi; }
 
 # Keep only what matters: error-looking lines when there are any, else the
 # tail; repeated lines collapse into one with a count, in first-seen order.
+# A "[tag] ERROR: " prefix is dropped when the message already starts with its emoji.
+# The last log line, when it is not an error, follows as context ("↳ ").
 summary="$(
-  sed -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e '/^[[:space:]]*$/d' "${log}" |
+  LC_ALL=C sed -e 's/\x1b\[[0-9;]*[A-Za-z]//g' -e '/^[[:space:]]*$/d' \
+    -e 's/^\[[a-z0-9-]*\] //' -e 's/^ERROR: \([^ -~]\)/\1/' "${log}" |
     awk '
       { all[++n] = $0 }
-      tolower($0) ~ /error|fail|fatal|refused|denied|traceback|exception|found|infect|❌|💥|🦠|⚠️/ { hit[++h] = $0 }
+      tolower($0) ~ /error|fail|fatal|refused|denied|traceback|exception|found|infect|❌|💥|🦠|⚠️|🔐|🧭/ { hit[++h] = $0 }
       END {
         if (h) { for (i = 1; i <= h; i++) pick[i] = hit[i]; m = h }
         else { s = n > 8 ? n - 7 : 1; for (i = s; i <= n; i++) pick[++m] = all[i] }
-        if (h && hit[h] != all[n]) pick[++m] = all[n]
+        if (h && hit[h] != all[n]) pick[++m] = "↳ " all[n]
         for (i = 1; i <= m; i++) { line = substr(pick[i], 1, 200); if (!(line in c)) order[++k] = line; c[line]++ }
         for (i = 1; i <= k && i <= 12; i++) { line = order[i]; count = c[line]; print (count > 1 ? count "× " : "") line }
         if (k > 12) print "… " k - 12 " autre(s) ligne(s)"
       }'
 )"
-last="$(printf '%s\n' "${summary}" | tail -1 | sed 's/^[0-9]*× //' | cut -c1-90)"
+# The subject names the last error, never the trailing context line.
+last="$(printf '%s\n' "${summary}" | grep -v '^↳ ' | tail -1 | sed 's/^[0-9]*× //' | cut -c1-90)"
 elapsed=$((SECONDS - started))
-duration="$((elapsed / 3600))h$(printf '%02d' $((elapsed % 3600 / 60)))"
+if ((elapsed < 3600)); then
+  duration="$((elapsed / 60)) min $(printf '%02d' $((elapsed % 60))) s"
+else
+  duration="$((elapsed / 3600))h$(printf '%02d' $((elapsed % 3600 / 60)))"
+fi
 host="$(hostname -s)"
 last="${last% (*}"
 # A summary line that starts with its own emoji (🦠, ❌, 💥) leads the subject.
-if [[ -n "${last}" ]] && (($(printf '%s' "${last:0:1}" | LC_ALL=C wc -c) > 1)); then
+# Byte test, not ${last:0:1}: cron runs in the C locale, where an emoji is 4 "characters".
+if printf '%s' "${last}" | LC_ALL=C grep -q '^[^ -~]'; then
   subject="${last%% *} [${host}] ${name} : ${last#* }"
 else
   subject="❌ [${host}] ${name} : ${last:-exit ${rc}}"

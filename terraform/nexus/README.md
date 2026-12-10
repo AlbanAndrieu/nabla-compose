@@ -67,6 +67,10 @@ Attendus par [`config/secrets/manifest.json`](../../config/secrets/manifest.json
   `nx-repository-admin-*-*-*` + `nx-blobstores-read`). Il lit et écrit les
   dépôts, mais `security/users` et `security/realms` lui répondent 403 :
   `manage_realms` et `manage_rbac` exigent d'élargir ce rôle ;
+- `nabla/prod/opentofu-drift-nexus` : utilisateur `nabla-opentofu-drift` du
+  contrôle de drift quotidien, rôle `nabla-opentofu-read` (lecture seule),
+  géré dans [`rbac-roles.tofu`](rbac-roles.tofu) depuis le 10/12 : il lit
+  dépôts, rôles, utilisateurs et realms, ne modifie rien ;
 - `nabla/prod/infrastructure-bootstrap` : champs `AWS_ACCESS_KEY_ID`,
   `AWS_SECRET_ACCESS_KEY` de la clé Garage existante `opentofu` (bucket
   `opentofu-state` en lecture/écriture).

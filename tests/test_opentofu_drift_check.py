@@ -42,6 +42,19 @@ Error: GET https://api.example/{CANARY}: 403 Forbidden
 """
 
 
+# The 10/12 nexus failure: the drift account got 403 on the roles and realms that
+# the 02/12 RBAC apply put into the state; terragrunt prints every tofu error twice.
+DENIED_BLOCKS = "".join(
+    f"{prefix}Error: Error reading Role\n{prefix}  with sonatyperepo_role.{name}[0],\n{prefix}403 Forbidden: 403 Forbidden: \n"
+    for prefix in ("09:00:21.106 STDERR tofu: ", "  ")
+    for name in ("global_readonly", "global_readwrite", "docker_readonly", "docker_readwrite")
+) + "".join(
+    f"{prefix}Error: Error Reading Security Realms Configuration\n{prefix}  with sonatyperepo_security_realms.realms[0],\n"
+    f"{prefix}Unable to read Security Realms Configuration: 403 Forbidden: 403 Forbidden\n"
+    for prefix in ("09:00:21.107 STDERR tofu: ", "  ")
+)
+
+
 class SecretsDir:
     """Temporary credentials directory with the expected 0600 files."""
 
@@ -159,6 +172,31 @@ class Reporting(TestCase):
         self.assertNotIn(CANARY, "\n".join(lines))
         self.assertFalse(any("nabla-opentofu" in line for line in lines))
 
+    def test_provider_403_is_denied_with_one_line_per_error_and_an_action(self):
+        done = subprocess.CompletedProcess([], 1, stdout="", stderr=DENIED_BLOCKS)
+        with (
+            SecretsDir({**VALID, "nexus.env": "NEXUS_URL=https://nexus.example\nNEXUS_USERNAME=drift\nNEXUS_PASSWORD=drift-password-value\n"}),
+            mock.patch.object(drift, "CACHE", Path(tempfile.mkdtemp())),
+            mock.patch.object(drift.subprocess, "run", return_value=done),
+        ):
+            state, lines = drift.plan_root("/snapshot", "nexus")
+        self.assertEqual(state, "DENIED")
+        self.assertEqual(lines[:2], [
+            "Error: Error reading Role (4 ressources)",
+            "Error: Error Reading Security Realms Configuration",
+        ])
+        self.assertTrue(lines[-1].startswith("🧭 Action : le compte de nexus.env"))
+        self.assertIn("--root nexus", lines[-1])
+
+    def test_other_plan_error_stays_error(self):
+        done = subprocess.CompletedProcess([], 1, stdout="", stderr="Error: Failed to get existing workspaces: timeout\n")
+        with (
+            SecretsDir(VALID),
+            mock.patch.object(drift, "CACHE", Path(tempfile.mkdtemp())),
+            mock.patch.object(drift.subprocess, "run", return_value=done),
+        ):
+            self.assertEqual(drift.plan_root("/snapshot", "cloudflaretokens")[0], "ERROR")
+
     def test_alerts_fire_on_anomaly_and_resolve_when_in_sync(self):
         now = dt.datetime(2026, 11, 23, 5, 20, tzinfo=dt.timezone.utc)
         results = {"cloudflare": ("IN_SYNC", []), "nexus": ("DRIFT", ["Plan: 9 to add"]), "github": ("SKIPPED", [])}
@@ -175,6 +213,7 @@ class Reporting(TestCase):
             ({"cloudflare": ("IN_SYNC", []), "github": ("SKIPPED", ["credentials missing: github.env"])}, 0, ""),
             ({"cloudflare": ("DRIFT", ["Plan: 1 to change"])}, 2, "DRIFT"),
             ({"cloudflare": ("DRIFT", []), "github": ("NOT_RUN", ["credentials missing: github.env"])}, 1, "NOT_RUN"),
+            ({"cloudflare": ("IN_SYNC", []), "nexus": ("DENIED", ["🧭 Action : x"])}, 1, "🔐 nexus : DENIED"),
         )
         for results, code, mailed in cases:
             stderr = StringIO()
@@ -223,6 +262,14 @@ class HourlyCronContract(TestCase):
         source = CRON.read_text(encoding="utf-8")
         synced = source.index('if [[ "${synced}" == true ]]; then')
         self.assertGreater(source.index("run_daily_opentofu_drift || status=1"), synced)
+
+    def test_cron_errors_are_logged_once_with_an_emoji(self):
+        source = CRON.read_text(encoding="utf-8")
+        log_error = source.split("log_error() {", 1)[1].split("\n}\n", 1)[0]
+        self.assertNotIn("logger -s", log_error)  # echo >&2 already prints it: no "<13>..." duplicate
+        body = self.body()
+        for emoji in ("✅ OpenTofu drift", "⚠️ OpenTofu drift", "❌ OpenTofu drift"):
+            self.assertIn(emoji, body)
 
     def test_cron_pins_match_ci(self):
         self.assertIn("opentofu@1.12.5 terragrunt@0.97.0", self.body())

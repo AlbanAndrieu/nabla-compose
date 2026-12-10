@@ -53,6 +53,10 @@ PASSTHROUGH = ("PATH", "HOME", "LANG", "TZ", "TMPDIR", "XDG_RUNTIME_DIR")
 ADDRESS = re.compile(r"# (\S+) ((?:will be|must be|has been) [a-z -]+)")
 SUMMARY = re.compile(r"(Plan: .*|No changes\..*)")
 ERROR = re.compile(r"Error: (.{1,200})")
+WITH = re.compile(r"\bwith (\S+),")
+# Provider refused the read: the drift account lacks a privilege, not a code or network fault.
+DENIED = re.compile(r"\b40[13] (Forbidden|Unauthorized)\b")
+ICONS = {"IN_SYNC": "✅", "DRIFT": "⚠️", "DENIED": "🔐", "ERROR": "❌", "NOT_RUN": "⏸️", "SKIPPED": "⏭️"}
 
 
 def read_env_file(path: Path, allowed: frozenset[str]) -> dict[str, str]:
@@ -78,11 +82,21 @@ def read_env_file(path: Path, allowed: frozenset[str]) -> dict[str, str]:
 
 def summarize(output: str, secrets: dict[str, str]) -> list[str]:
     lines = []
+    # Terragrunt prints each tofu error twice: count distinct resources per message instead.
+    errors: dict[str, set[str]] = {}
+    pending = None
     for line in output.splitlines():
         if match := ADDRESS.search(line):
             lines.append(f"{match.group(1)} {match.group(2).strip()}")
-        elif match := SUMMARY.search(line) or ERROR.search(line):
+        elif match := SUMMARY.search(line):
             lines.append(match.group(0).strip())
+        elif match := ERROR.search(line):
+            pending = match.group(0).strip()
+            errors.setdefault(pending, set())
+        elif pending and (match := WITH.search(line)):
+            errors[pending].add(match.group(1))
+            pending = None
+    lines += [f"{error} ({len(where)} ressources)" if len(where) > 1 else error for error, where in errors.items()]
     for value in secrets.values():
         if len(value) >= 8:
             lines = [line.replace(value, "<redacted>") for line in lines]
@@ -125,8 +139,16 @@ def plan_root(workdir: str, root: str) -> tuple[str, list[str]]:
         )
     except subprocess.TimeoutExpired:
         return "ERROR", [f"plan timed out after {PLAN_TIMEOUT}s"]
+    output = f"{result.stdout}\n{result.stderr}"
     state = {0: "IN_SYNC", 2: "DRIFT"}.get(result.returncode, "ERROR")
-    lines = summarize(f"{result.stdout}\n{result.stderr}", secrets)
+    lines = summarize(output, secrets)
+    if state == "ERROR" and DENIED.search(output):
+        state = "DENIED"
+        lines.append(
+            f"🧭 Action : le compte de {root}.env n'a pas le droit de lire ces ressources ; "
+            f"élargir son rôle en lecture seule (IaC), puis relancer "
+            f"opentofu-drift-check.py --run --root {root}"
+        )
     if state == "ERROR" and not lines:
         lines = [f"plan exited {result.returncode}"]
     return state, lines
@@ -175,7 +197,7 @@ def main(argv: list[str] | None = None) -> int:
     if args.check:
         print(f"CHECK: roots {', '.join(roots)}: terragrunt-safe.sh infrastructure/<root> {' '.join(PLAN)}")
         print(f"CHECK: git archive of {CHECKOUT} {args.ref}; credentials {ENV_DIR}/common.env + <root>.env (0600)")
-        print("CHECK: exit 0 in sync or root not enrolled (no <root>.env), 2 drift, 1 error; never apply")
+        print("CHECK: exit 0 in sync or root not enrolled (no <root>.env), 2 drift, 1 error or access denied; never apply")
         return 0
     sha, workdir = snapshot(args.ref)
     try:
@@ -183,13 +205,13 @@ def main(argv: list[str] | None = None) -> int:
     finally:
         shutil.rmtree(workdir, ignore_errors=True)
     states = {state for state, _ in results.values()}
-    report = [f"OpenTofu drift check {args.ref} {sha[:12]}"]
+    report = [f"🧭 OpenTofu drift (plan en lecture seule) : {args.ref} {sha[:12]} contre la production"]
     for root, (state, lines) in results.items():
-        report.append(f"{state:8} {root}")
-        report.extend(f"  {line}" for line in lines)
+        report.append(f"{ICONS[state]} {root} : {state}")
+        report.extend(f"   {line}" for line in lines)
     # stderr carries anomalies only (the hourly cron flags them as ERROR lines).
     print("\n".join(report), file=sys.stdout if states <= {"IN_SYNC", "SKIPPED"} else sys.stderr)
-    failed = bool(states & {"ERROR", "NOT_RUN"})
+    failed = bool(states & {"ERROR", "NOT_RUN", "DENIED"})
     if args.alertmanager_url:
         try:
             push(args.alertmanager_url, alerts(results, sha, dt.datetime.now(dt.timezone.utc)))
