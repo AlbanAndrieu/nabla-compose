@@ -63,7 +63,7 @@ class TraefikScanProjectionTest(unittest.TestCase):
 
     def test_only_scan_like_traffic_is_retained_and_absent_header_not_fabricated(self):
         unrelated = sample(**{
-            "request_X-Nabla-Scan": None, "request_User-Agent": "Browser/1.0"
+            "request_X-Nabla-Scan": None, "request_User-Agent": "Browser/1.0" + "a" * 800
         })
         no_marker = sample(**{"request_X-Nabla-Scan": None})
         report, ignored = MODULE.normalize_bytes(
