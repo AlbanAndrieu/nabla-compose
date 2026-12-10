@@ -73,10 +73,19 @@ def _no_duplicate_keys(pairs):
 
 
 def read_private_json(path: Path):
-    # Fail closed on links, pipes and oversized files. Never show file contents.
-    mode = path.lstat().st_mode
-    _require(stat.S_ISREG(mode) and path.stat().st_size <= MAX_BYTES)
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_no_duplicate_keys)
+    # Open leaf without following symlinks, then fstat the same descriptor.
+    # An untrusted manifest or WAF export must be a private owner-only copy.
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    try:
+        info = os.fstat(fd)
+        _require(stat.S_ISREG(info.st_mode) and info.st_size <= MAX_BYTES)
+        _require(info.st_uid == os.geteuid() and (info.st_mode & 0o077) == 0)
+        with os.fdopen(fd, "rb", closefd=False) as source:
+            raw = source.read(MAX_BYTES + 1)
+        _require(len(raw) <= MAX_BYTES)
+        return json.loads(raw.decode("utf-8"), object_pairs_hook=_no_duplicate_keys)
+    finally:
+        os.close(fd)
 
 
 def correlate(manifest: object, log: object) -> dict:
