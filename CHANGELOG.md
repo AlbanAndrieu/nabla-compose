@@ -1,3 +1,10 @@
+# [0.165.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.164.0...0.165.0) (2026-12-10)
+
+
+### Features
+
+* **ctem:** offline WAF log correlation for attributable external scans ([#562](https://github.com/AlbanAndrieu/nabla-compose/issues/562)) ([af4d325](https://github.com/AlbanAndrieu/nabla-compose/commit/af4d3254014ab43a6b2122ac2edbec17904dd21e))
+
 # [0.164.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.163.0...0.164.0) (2026-12-10)
 
 
