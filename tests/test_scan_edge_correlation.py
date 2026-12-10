@@ -133,6 +133,8 @@ class CorrelateScanEdgeEventsTests(unittest.TestCase):
             mpath, epath, output = (root / x for x in ("manifest.json", "events.json", "summary.json"))
             mpath.write_text(json.dumps(manifest()), encoding="utf-8")
             epath.write_text(json.dumps(events([event()])), encoding="utf-8")
+            mpath.chmod(0o600)
+            epath.chmod(0o600)
             args = [sys.executable, str(SCRIPT), "--manifest", str(mpath),
                     "--events", str(epath), "--output", str(output)]
             run = subprocess.run(args, text=True, capture_output=True, check=False)
@@ -140,6 +142,14 @@ class CorrelateScanEdgeEventsTests(unittest.TestCase):
             self.assertEqual(output.stat().st_mode & 0o777, 0o600)
             self.assertNotIn("8.8.8.8", output.read_text(encoding="utf-8"))
             self.assertEqual(subprocess.run(args, capture_output=True, check=False).returncode, 3)
+            # Existing output is not overwritten; additionally, public input
+            # copies must be rejected even when the JSON would validate.
+            output.unlink()
+            epath.chmod(0o644)
+            self.assertEqual(subprocess.run(
+                args, capture_output=True, check=False).returncode, 3)
+            self.assertFalse(output.exists())
+            epath.chmod(0o600)
             epath.write_text('{"schema_version":1,"schema_version":1,"events":[]}')
             self.assertEqual(subprocess.run(args[:-1] + [str(root / "bad.json")],
                                             capture_output=True, check=False).returncode, 3)

@@ -65,6 +65,8 @@ on:
       - "scripts/security/nuclei-preflight.py"
       - "scripts/security/scan_attribution.py"
       - "scripts/security/correlate-scan-edge-events.py"
+      - "scripts/security/normalize-traefik-scan-logs.py"
+      - "tests/test_traefik_scan_log_projection.py"
       - "tests/test_scan_attribution.py"
       - "tests/test_scan_edge_correlation.py"
       - "tests/test_nuclei_preflight_contract.py"
@@ -134,6 +136,7 @@ jobs:
             scripts/security/nuclei-preflight.py \
             scripts/security/scan_attribution.py \
             scripts/security/correlate-scan-edge-events.py \
+            scripts/security/normalize-traefik-scan-logs.py \
             scripts/security/pull-ctem-tls-artifact.py \
             scripts/security/ctem-private-dashboard.py \
             scripts/security/report-github-controls.py \
@@ -178,6 +181,7 @@ jobs:
             tests.test_ctem_tls_audit \
             tests.test_scan_attribution \
             tests.test_scan_edge_correlation \
+            tests.test_traefik_scan_log_projection \
             tests.test_ctem_private_dashboard \
             tests.test_security_control_rollup -v
       - name: Offline Cron and container preflights
@@ -189,6 +193,7 @@ jobs:
           python3 scripts/security/refresh-ctem-private-evidence.py --check
           python3 scripts/security/run-lan-ssh-audit.py --check
           python3 scripts/security/correlate-scan-edge-events.py --check
+          python3 scripts/security/normalize-traefik-scan-logs.py --check
           python3 scripts/security/pull-ctem-tls-artifact.py --check
           bash scripts/security/run-ctem-amass-truenas.sh --check
           python3 scripts/security/pull-ctem-mail-artifact.py --check
