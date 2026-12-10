@@ -88,47 +88,6 @@ def read_private_json(path: Path):
         os.close(fd)
 
 
-# Same declared tunnel peer range as Traefik and the CrowdSec enrichment.
-TRUSTED_TUNNEL_PEER = ipaddress.ip_network("10.200.2.0/24")
-TRAEFIK_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z\Z")
-
-
-def project_traefik_row(row: object) -> dict:
-    """Project a trusted-tunnel access event; HTTP status is not a WAF verdict."""
-    _require(type(row) is dict)
-    peer = ipaddress.ip_address(_address(row.get("ClientHost")))
-    _require(peer in TRUSTED_TUNNEL_PEER)
-    visitor = ipaddress.ip_address(_address(row.get("request_Cf-Connecting-Ip")))
-    _require(visitor.is_global and not visitor.is_multicast and getattr(visitor, "scope_id", None) is None)
-    stamp = row.get("StartUTC")
-    _require(isinstance(stamp, str) and TRAEFIK_TIME.fullmatch(stamp) is not None)
-    # Go JSON timestamps may have nanoseconds; the v1 contract uses microseconds.
-    moment = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-    return {
-        "timestamp": moment.isoformat().replace("+00:00", "Z"),
-        "client_ip": str(visitor),
-        "host": _host(row.get("RequestHost")),
-        "scan_marker": row.get("request_X-Nabla-Scan"),
-        "user_agent": row.get("request_User-Agent"),
-        "action": "unknown",
-    }
-
-
-def read_traefik_events(path: Path) -> dict:
-    """Read a bounded private JSONL export, never a network source."""
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(fd, "rb") as stream:
-        metadata = os.fstat(stream.fileno())
-        _require(stat.S_ISREG(metadata.st_mode) and not metadata.st_mode & 0o077)
-        _require(metadata.st_size <= MAX_BYTES)
-        raw = stream.read(MAX_BYTES + 1)
-    _require(len(raw) <= MAX_BYTES)
-    lines = raw.decode("utf-8").splitlines()
-    _require(len(lines) <= MAX_EVENTS)
-    rows = [project_traefik_row(json.loads(line, object_pairs_hook=_no_duplicate_keys)) for line in lines]
-    return {"schema_version": SCHEMA_VERSION, "events": rows}
-
-
 def correlate(manifest: object, log: object) -> dict:
     data = _required_object(manifest, {"schema_version", "run", "scope"})
     _require(type(data["schema_version"]) is int and data["schema_version"] == SCHEMA_VERSION)
@@ -206,23 +165,18 @@ def main() -> int:
     parser.add_argument("--check", action="store_true",
                         help="Validate the offline contract only; no files or network")
     parser.add_argument("--manifest", type=Path)
-    source = parser.add_mutually_exclusive_group()
-    source.add_argument("--events", type=Path)
-    source.add_argument("--traefik-log", type=Path, help="Private bounded trusted-tunnel JSONL export")
+    parser.add_argument("--events", type=Path)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     if args.check:
-        if any((args.manifest, args.events, args.traefik_log, args.output)):
+        if any((args.manifest, args.events, args.output)):
             parser.error("--check cannot read or write evidence")
         print("CTEM_SCAN_CORRELATION_OFFLINE_READY")
         return 0
-    if not all((args.manifest, args.events or args.traefik_log, args.output)):
-        parser.error("--manifest, --events or --traefik-log, and --output are required")
+    if not all((args.manifest, args.events, args.output)):
+        parser.error("--manifest, --events and --output are required")
     try:
-        log = read_traefik_events(args.traefik_log) if args.traefik_log else read_private_json(args.events)
-        summary = correlate(read_private_json(args.manifest), log)
-        if args.traefik_log:
-            summary["event_source"] = "TRAEFIK_TRUSTED_TUNNEL_PROJECTION"
+        summary = correlate(read_private_json(args.manifest), read_private_json(args.events))
         # Never overwrite previously accepted evidence; private, owner-only file.
         with open(args.output, "x", encoding="utf-8",
                   opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
@@ -230,7 +184,7 @@ def main() -> int:
             stream.write("\n")
         print(f"SCAN_CORRELATION_{summary['status']}: candidates={summary['counts']['correlated_candidates']}")
         return 0 if summary["status"] == "CANDIDATES_ONLY" else 3
-    except (OSError, ValueError, UnicodeError, TypeError, RecursionError, json.JSONDecodeError):
+    except (OSError, ValueError, UnicodeError, TypeError, json.JSONDecodeError):
         print("SCAN_CORRELATION_REJECTED: invalid or unsafe private evidence")
         return 3
 

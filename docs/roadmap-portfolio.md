@@ -133,11 +133,12 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
 
 ### H13 / CTEM — réception des journaux WAF (10/12)
 
-- Adaptateur Traefik JSONL privé, borné, fail-closed sur le pair tunnel
-  non autorisé ; projection sans URI ni authentification, actions WAF
-  inconnues plutôt que déduites du statut HTTP. CODED ; tests synthétiques
-  ajoutés. Le Compose ne retient pas encore X-Nabla-Scan ; aucun changement
-  de journalisation, aucune exemption. Réception runtime et L2/L3 NOT_RUN.
+- Consolidation du normaliseur Traefik de #564 : mode explicite
+  tunnel Cloudflare, contrôle du pair déclaré, IP client globale
+  non ambiguë, sortie compatible avec la limite du corrélateur.
+  Aucun nouveau daemon ni capture de headers activée ; X-Nabla-Scan
+  reste absent du Compose courant. Tests synthétiques ajoutés ;
+  L2/L3, logs réels et vérification de la frontière réseau NOT_RUN.
   [Recette](runbooks/ctem-scan-log-correlation.md).
 
 ### Notes de réception H13 — crypto/PQC et DefectDojo
