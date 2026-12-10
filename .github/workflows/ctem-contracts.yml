@@ -37,6 +37,8 @@ on:
       - "config/security/ctem/oasm-readiness.example.json"
       - "scripts/security/prepare-ctem-oasm.py"
       - "tests/test_ctem_oasm_readiness.py"
+      - "scripts/security/oasm-capacity-evidence.py"
+      - "tests/test_ctem_oasm_capacity.py"
       - "scripts/security/github_actions_artifact_api.py"
       - "tests/test_ctem_mail_artifact.py"
       - "scripts/security/run-public-mail-deep.py"
@@ -117,6 +119,7 @@ jobs:
             scripts/security/run-public-mail-deep.py \
             scripts/security/run-ctem-prowler-azure.py \
             scripts/security/prepare-ctem-oasm.py \
+            scripts/security/oasm-capacity-evidence.py \
             scripts/security/render-ctem-amass-html.py \
             scripts/security/project-ctem-mail-findings.py \
             scripts/security/validate-defectdojo-report.py \
@@ -154,6 +157,7 @@ jobs:
             tests.test_ctem_mail_deep \
             tests.test_ctem_resource_budget \
             tests.test_ctem_oasm_readiness \
+            tests.test_ctem_oasm_capacity \
             tests.test_ctem_amass_vantage_comparison \
             tests.test_ctem_web_summary \
             tests.test_defectdojo_private_zap \

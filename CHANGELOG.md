@@ -1,3 +1,10 @@
+# [0.164.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.163.0...0.164.0) (2026-12-10)
+
+
+### Features
+
+* **security:** prepare OASM capacity from existing Prometheus exports ([#563](https://github.com/AlbanAndrieu/nabla-compose/issues/563)) ([2f40974](https://github.com/AlbanAndrieu/nabla-compose/commit/2f40974685a8ac7ff424716dce382e95fc18edda))
+
 # [0.163.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.162.0...0.163.0) (2026-12-09)
 
 

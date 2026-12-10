@@ -122,6 +122,10 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
   la révision upstream revue, Garage par les sept noms fixes et tests
   de politique/SigV4 encore NOT_RUN. Override POC : port API et healthcheck
   alignés sur nginx. Aucun Compose mutualisé activable généré.
+  09/12 : import hors ligne des exports Prometheus/Mimir sur 24 h, pas 60 s,
+  contrôles de fraîcheur et de séries complètes, minima RAM/CPU/disque.
+  CODED, tests synthétiques ciblés ; collecte réelle et attestations NOT_RUN.
+  Aucun nouvel exporter, cron, scan ou autorisation de déploiement.
 - CODED/TESTED sur fixtures hors ligne ; L2/L3, scan Azure,
   compatibilité backends, activation Cron et réception OASM NOT_RUN.
   [Recette CTEM et budgets](runbooks/ctem-external-exposure.md).
