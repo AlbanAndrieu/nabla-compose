@@ -35,6 +35,36 @@ class CtemTlsAuditTest(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     MODULE.project_report(path)
 
+    def test_multi_certificate_qualifiers_are_projected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "raw.json"
+            path.write_text(json.dumps([
+                {"id": "cert_keySize <hostCert#1>", "severity": "INFO", "finding": "secret"},
+                {"id": "cert_trust <hostCert#2>_wildcard", "severity": "OK"},
+                {"id": "intermediate_cert_chain <#2> <hostCert#1>", "severity": "OK"},
+            ]))
+            self.assertEqual(MODULE.project_report(path), [
+                {"id": "cert_keySize", "severity": "INFO"},
+                {"id": "cert_trust_wildcard", "severity": "OK"},
+                {"id": "intermediate_cert_chain", "severity": "OK"},
+            ])
+            for bad in ("cert <hostCert#x>", "cert <script>", "cert <hostCert#1> ../x"):
+                path.write_text(json.dumps([{"id": bad, "severity": "OK"}]))
+                with self.assertRaises(ValueError):
+                    MODULE.project_report(path)
+
+    def test_every_target_is_reported(self):
+        def fake_scan(command, **_kwargs):
+            Path(command[command.index("--jsonfile") + 1]).write_text(
+                json.dumps([{"id": "TLS1_3", "severity": "OK"}]))
+            return type("Exit", (), {"returncode": 0})()
+
+        with patch.dict(os.environ, {"GITHUB_RUN_ID": "12345"}):
+            with patch.object(MODULE.subprocess, "run", side_effect=fake_scan):
+                report = MODULE.audit(Path("testssl.sh"))
+        self.assertEqual([row["target"] for row in report["results"]], list(MODULE.TARGETS))
+        self.assertEqual(report["result"], "OBSERVED_NOT_CERTIFIED")
+
     def test_legacy_protocol_policy_is_not_a_pqc_verdict(self):
         rows = [{"id": name, "severity": "OK"} for name in MODULE.LEGACY_PROTOCOL_IDS]
         self.assertEqual(MODULE.legacy_protocol_policy(rows), "NO_LEGACY_PROTOCOL_INDICATED")

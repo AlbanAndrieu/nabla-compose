@@ -128,6 +128,8 @@ jobs:
           headers="$(mktemp "${RUNNER_TEMP}/nuclei-preflight.XXXXXX")"
           trap 'rm -f -- "$headers"' EXIT
           count=0
+          protected=0
+          : > "${RUNNER_TEMP}/scannable.txt"
           while IFS= read -r target || [[ -n "$target" ]]; do
             [[ -z "$target" ]] && continue
             count=$((count + 1))
@@ -140,9 +142,17 @@ jobs:
                 echo "::error::NUCLEI_PREFLIGHT_UNREACHABLE: target_index=$count scanner NOT_RUN"
                 exit 1
               }
-            if ! python3 scripts/security/nuclei-preflight.py "$status" "$headers"; then
+            rc=0
+            python3 scripts/security/nuclei-preflight.py "$status" "$headers" || rc=$?
+            if (( rc == 10 )); then
+              # Access login redirect: the door is closed; record it, scan the rest.
+              protected=$((protected + 1))
+              echo "::notice::NUCLEI_PREFLIGHT_ACCESS_PROTECTED: target_index=$count not scanned"
+            elif (( rc != 0 )); then
               echo "::error::NUCLEI_PREFLIGHT_BLOCKED: target_index=$count findings INCOMPLETE"
               exit 1
+            else
+              echo "$target" >> "${RUNNER_TEMP}/scannable.txt"
             fi
             : > "$headers"
           done < "${RUNNER_TEMP}/targets.txt"
@@ -150,9 +160,17 @@ jobs:
             echo "::error::NUCLEI_PREFLIGHT_EMPTY_SCOPE: scanner NOT_RUN"
             exit 1
           fi
+          echo "protected=${protected}" >> "${GITHUB_OUTPUT}"
+          if [[ -s "${RUNNER_TEMP}/scannable.txt" ]]; then
+            mv "${RUNNER_TEMP}/scannable.txt" "${RUNNER_TEMP}/targets.txt"
+            echo "scan=run" >> "${GITHUB_OUTPUT}"
+          else
+            echo "scan=skip" >> "${GITHUB_OUTPUT}"
+          fi
 
       - name: Scan (bounded, non-intrusive templates)
         id: nuclei
+        if: steps.preflight.outputs.scan == 'run'
         shell: bash
         env:
           NUCLEI_DISABLE_UPDATE_CHECK: "true"
@@ -190,6 +208,8 @@ jobs:
         shell: bash
         env:
           PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
+          PREFLIGHT_SCAN: ${{ steps.preflight.outputs.scan }}
+          PREFLIGHT_PROTECTED: ${{ steps.preflight.outputs.protected }}
           SCAN_OUTCOME: ${{ steps.nuclei.outcome }}
           SANITIZE_OUTCOME: ${{ steps.nuclei_sanitize.outcome }}
         run: |
@@ -197,7 +217,10 @@ jobs:
             echo "## External attack surface"
             echo "Preflight: ${PREFLIGHT_OUTCOME:-unknown} (blocked => scanner NOT_RUN)"
             echo "Direct WAN scope explicitly confirmed: ${WAN_CONFIRMED}"
-            if [[ "${SCAN_OUTCOME}" != "success" || "${SANITIZE_OUTCOME}" != "success" ]]; then
+            echo "Targets gated by Cloudflare Access (not scanned): ${PREFLIGHT_PROTECTED:-0}"
+            if [[ "${PREFLIGHT_SCAN}" == "skip" ]]; then
+              echo "ACCESS_PROTECTED: every approved origin is gated by Access; Nuclei NOT_RUN."
+            elif [[ "${SCAN_OUTCOME}" != "success" || "${SANITIZE_OUTCOME}" != "success" ]]; then
               echo "INCOMPLETE: no reliable findings count."
             else
               echo "| Host | Severity | Template |"

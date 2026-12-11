@@ -20,6 +20,9 @@ TARGETS = (
     "fastapi-sample.fastapicloud.dev:443",
 )
 IDENTIFIER = re.compile(r"^[A-Za-z0-9_.-]{1,128}$")
+# testssl qualifies per-certificate rows on multi-certificate hosts, e.g.
+# "cert_keySize <hostCert#1>" or "intermediate_cert <#2> <hostCert#1>".
+CERT_QUALIFIER = re.compile(r" ?<(?:hostCert)?#[1-9][0-9]?>")
 LEVELS = {"OK", "INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL", "WARN", "FATAL"}
 
 ATTRIBUTION = runpy.run_path(str(Path(__file__).with_name("scan_attribution.py")))
@@ -36,6 +39,8 @@ def project_report(raw: Path) -> list[dict[str, str]]:
         if not isinstance(row, dict):
             raise ValueError("invalid TLS report row")
         code = row.get("id")
+        if isinstance(code, str):
+            code = CERT_QUALIFIER.sub("", code)
         severity = row.get("severity")
         if not (isinstance(code, str) and IDENTIFIER.fullmatch(code)
                 and isinstance(severity, str) and severity.upper() in LEVELS):
@@ -86,10 +91,10 @@ def audit(scanner: Path) -> dict:
             except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
                 result["error"] = type(exc).__name__
             result["legacy_protocol_policy"] = (
-            legacy_protocol_policy(result["findings"])
-            if result["status"] == "OBSERVED_NOT_CERTIFIED" else "UNKNOWN"
-        )
-        results.append(result)
+                legacy_protocol_policy(result["findings"])
+                if result["status"] == "OBSERVED_NOT_CERTIFIED" else "UNKNOWN"
+            )
+            results.append(result)
     incomplete = any(row["status"] == "INCOMPLETE" for row in results)
     return {"vantage": "external-runner-required",
             "result": "INCOMPLETE" if incomplete else "OBSERVED_NOT_CERTIFIED",
