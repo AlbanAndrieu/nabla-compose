@@ -133,52 +133,6 @@ hermes-opus-routing-test:
     python3 -m py_compile scripts/truenas/check-litellm-hermes-credentials.py
     python3 -m pytest -q tests/test_hermes_opus_routing_contract.py tests/test_hermes_litellm_budget_contract.py tests/test_hermes_contract.py tests/test_hermes_preflight.py tests/test_hermes_cloud_credential_preflight.py
 
-# Offline model alias contract and optional authenticated TrueNAS inventory.
-openclaw-truenas-model-keys-test:
-    python3 -m py_compile scripts/workstation/ensure-openclaw-truenas-litellm-tunnel.py scripts/workstation/preflight-truenas-litellm-openclaw.py tests/test_openclaw_truenas_ssh_tunnel.py tests/test_truenas_litellm_openclaw_preflight.py
-    python3 -m unittest discover -s tests -p 'test_truenas_litellm_openclaw_preflight.py' -v
-    python3 -m unittest discover -s tests -p 'test_openclaw_truenas_ssh_tunnel.py' -v
-
-# Always safe and offline: compare intended model names to git-declared TrueNAS routing.
-openclaw-truenas-model-keys-check:
-    python3 scripts/workstation/preflight-truenas-litellm-openclaw.py
-
-# Opt-in: requires existing SSH tunnel 127.0.0.1:14000 to TrueNAS LiteLLM.
-# Never transmit an admin key over plaintext LAN: only local encrypted transport.
-openclaw-truenas-model-keys-tunnel:
-    python3 scripts/workstation/preflight-truenas-litellm-openclaw.py --tunnel
-
-# One-time hidden TTY input, no exported master credential; requires pre-existing SSH tunnel.
-openclaw-truenas-model-keys-tunnel-prompt:
-    python3 scripts/workstation/preflight-truenas-litellm-openclaw.py --tunnel --prompt-admin
-
-# Owner-only verified SSH forward; never starts a duplicate or kills a process.
-openclaw-truenas-tunnel-check:
-    python3 scripts/workstation/ensure-openclaw-truenas-litellm-tunnel.py --check
-
-# Create a tunnel only when 14000 is free and the SSH alias targets TrueNAS:9922.
-# Reuse a verifiable existing ssh -L and never expose a credential.
-openclaw-truenas-tunnel-ensure:
-    python3 scripts/workstation/ensure-openclaw-truenas-litellm-tunnel.py --ensure
-
-# Explicitly choose the existing named variable, never expose its contents.
-# The operator must first confirm LITELLM_MASTER_KEY belongs to TrueNAS.
-openclaw-truenas-model-keys-tunnel-existing-master:
-    python3 scripts/workstation/preflight-truenas-litellm-openclaw.py --tunnel --master-env LITELLM_MASTER_KEY
-
-# Dedicated TrueNAS environment name is preferred when available.
-openclaw-truenas-model-keys-tunnel-dedicated:
-    python3 scripts/workstation/preflight-truenas-litellm-openclaw.py --tunnel --master-env LITELLM_TRUENAS_MASTER_KEY
-
-# No API call, SSH requirement, secret readback, or network access.
-openclaw-truenas-master-env-check:
-    python3 scripts/workstation/preflight-truenas-litellm-openclaw.py --master-env LITELLM_TRUENAS_MASTER_KEY --check-master-env
-
-# Explicit exceptional read-only GETs for a true non-sk master key.
-# Never use if format check says looks_like_reference, empty or invalid.
-openclaw-truenas-model-keys-tunnel-dedicated-nonstandard:
-    python3 scripts/workstation/preflight-truenas-litellm-openclaw.py --tunnel --master-env LITELLM_TRUENAS_MASTER_KEY --allow-nonstandard-master
-
 # Classify only the known auth error; never disable LiteLLM model authentication.
 litellm-workstation-auth-contracts:
     python3 -m py_compile scripts/truenas/diagnose-workstation-litellm-upstream-auth.py tests/test_workstation_litellm_upstream_auth_preflight.py scripts/secrets/check-litellm-fastapi-upstream-source.py tests/test_litellm_fastapi_upstream_source.py
