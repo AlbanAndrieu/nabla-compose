@@ -7,7 +7,6 @@ from pathlib import Path
 import runpy
 import tempfile
 import unittest
-from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 WAN = runpy.run_path(str(ROOT / "scripts/security/classify-wan-ports.py"))
@@ -89,7 +88,7 @@ class DanglingCnameTest(unittest.TestCase):
         self.assertEqual(CNAME["classify"]("SERVFAIL", []), "unresolved")
 
     def test_given_names_when_audited_then_the_public_report_has_counts_only(self):
-        with mock.patch.dict(CNAME["audit"].__globals__, {"lookup": lambda name: CNAME["parse_dig"](self.NX)}):
+        with unittest.mock.patch.dict(CNAME["audit"].__globals__, {"lookup": lambda name: CNAME["parse_dig"](self.NX)}):
             report, private = CNAME["audit"](["old.example.test", "outside.invalid"], ["example.test"])
         self.assertEqual((report["dangling"], report["names_checked"]), (1, 1))
         self.assertNotIn("old.example.test", json.dumps(report))
