@@ -138,6 +138,15 @@ class TriageTests(unittest.TestCase):
         self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "test", "conclusion": "failure", "databaseId": 1}])
         self.assertIn("ITEM : PR_CONFLICT_#513", self.finished().stdout)
 
+    def test_large_pr_list_json_is_parsed_not_truncated(self):
+        # Régression du 11/12 : au-delà de 8 000 caractères, la sortie tronquée
+        # rendait le JSON illisible et la passe tombait en OBSERVATION_INCOMPLETE.
+        checks = [{"conclusion": "SUCCESS", "name": "check-" + "x" * 200}] * 40
+        self.env["FAKE_GH_PRS"] = json.dumps([{"number": 567, "headRefName": "feature", "baseRefName": "master",
+                                               "mergeable": "CONFLICTING", "statusCheckRollup": checks}])
+        self.assertGreater(len(self.env["FAKE_GH_PRS"]), 8000)
+        self.assertIn("ITEM : PR_CONFLICT_#567", self.finished().stdout)
+
     def test_dirty_worktree_is_rejected_without_gate(self):
         (self.clone / "untracked.txt").write_text("unsafe")
         v = self.triage("start")

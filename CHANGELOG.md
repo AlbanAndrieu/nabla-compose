@@ -1,3 +1,10 @@
+## [0.169.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.169.0...0.169.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **agent-pass-triage:** keep full gh output so large PR lists parse ([#570](https://github.com/AlbanAndrieu/nabla-compose/issues/570)) ([3e591b7](https://github.com/AlbanAndrieu/nabla-compose/commit/3e591b7dd060c6ece7773d09205d3fe0600ead8b))
+
 # [0.169.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.168.0...0.169.0) (2026-12-11)
 
 
