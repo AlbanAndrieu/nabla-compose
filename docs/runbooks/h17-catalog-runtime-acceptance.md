@@ -68,10 +68,15 @@ uniquement dans les variables du shell et jamais dans le nom des fichiers.
 **Harnais automatisé** : `scripts/truenas/capture-h17-receipts.sh <dir-privé>` enchaîne
 les quatre captures ci-dessus (umask 077, reçus `0600`) puis lance le validateur. À
 exécuter **en root sur l'hôte TrueNAS**, depuis le checkout déployé. La clé diagnostics
-Sample reste lue localement par `read-sample-observer.sh` (jamais le coffre) ; le jeton
-Cloudflare Access du Site et son URL sont fournis par l'OWNER via l'environnement
-(`CF_ACCESS_CLIENT_ID`, `CF_ACCESS_CLIENT_SECRET`, `NABLA_SITE_CATALOG_URL`), jamais en
-argv. La capture manuelle équivalente reste :
+Sample reste lue localement par `read-sample-observer.sh` (jamais le coffre). Le reçu Site
+vient d'**une seule** source : `NABLA_SITE_RECEIPT_FILE` (corps de
+`/api/homelab-catalog-v2` enregistré par l'OWNER depuis un navigateur autorisé), ou
+`NABLA_SITE_CATALOG_URL` lu par curl, avec `CF_ACCESS_CLIENT_ID`/`CF_ACCESS_CLIENT_SECRET`
+envoyés par FD seulement s'ils sont fournis ensemble. Le Site est servi par **Vercel derrière
+la garde CIDR OWNER**, pas par Cloudflare Access ; la protection anti-bot Vercel répond `429`
+(`x-vercel-mitigated: challenge`) aux clients scriptés, y compris depuis le LAN : le fichier
+navigateur est la voie qui fonctionne (09/12/2026). Ne jamais contourner ce challenge. La
+capture manuelle équivalente reste :
 
 ```bash
 umask 077
