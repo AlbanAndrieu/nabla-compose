@@ -109,6 +109,9 @@ Mise en service (propriétaire) :
    idem `bw get password` → `CF_ACCESS_CLIENT_SECRET`.
 5. Réception : run ZAP manuel sur `master`, préflight TrueNAS vert (les secrets écrasés à
    l'étape 4 portaient jusque-là le jeton monitor).
+6. Nuclei (`external-attack-surface.yml`) réutilise ce jeton pour `famp-albandrieu` : secrets de
+   dépôt `ZAP_CF_ACCESS_CLIENT_ID`/`ZAP_CF_ACCESS_CLIENT_SECRET` de `nabla-compose`, posés comme à
+   l'étape 4 (11/12/2026). Sans eux, la cible reste comptée `ACCESS_PROTECTED`, non scannée.
 
 ## Jeton API (hors dépôt)
 

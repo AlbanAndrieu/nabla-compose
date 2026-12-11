@@ -118,6 +118,11 @@ jobs:
       - name: Preflight every approved origin before Nuclei
         id: preflight
         shell: bash
+        env:
+          # Shared ZAP Access service token (Vaultwarden nabla/prod/zap-dast): lets the
+          # door scan reach famp-albandrieu behind Access. Targets are *.albandrieu.com only.
+          CF_ACCESS_CLIENT_ID: ${{ secrets.ZAP_CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.ZAP_CF_ACCESS_CLIENT_SECRET }}
         run: |
           set -euo pipefail
           umask 077
@@ -127,6 +132,13 @@ jobs:
           fi
           headers="$(mktemp "${RUNNER_TEMP}/nuclei-preflight.XXXXXX")"
           trap 'rm -f -- "$headers"' EXIT
+          # Secret headers live in a 0600 file (curl -H @file, nuclei -H file), never in argv.
+          access="${RUNNER_TEMP}/access-headers.txt"
+          : > "$access"
+          if [[ -n "${CF_ACCESS_CLIENT_ID}" && -n "${CF_ACCESS_CLIENT_SECRET}" ]]; then
+            printf 'CF-Access-Client-Id: %s\nCF-Access-Client-Secret: %s\n' \
+              "${CF_ACCESS_CLIENT_ID}" "${CF_ACCESS_CLIENT_SECRET}" > "$access"
+          fi
           count=0
           protected=0
           : > "${RUNNER_TEMP}/scannable.txt"
@@ -137,6 +149,7 @@ jobs:
               --connect-timeout 5 --max-time 12 --max-redirs 0 --proto '=https' --retry 0 \
               --header "User-Agent: Nabla-Security-Scan/1.0 (nabla-compose; nuclei)" \
               --header "X-Nabla-Scan: nabla-compose/nuclei/${GITHUB_RUN_ID}" \
+              --header "@${access}" \
               --output /dev/null --dump-header "$headers" --write-out '%{http_code}' \
               -- "$target/")" || {
                 echo "::error::NUCLEI_PREFLIGHT_UNREACHABLE: target_index=$count scanner NOT_RUN"
@@ -178,6 +191,9 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p nuclei-results
+          access="${RUNNER_TEMP}/access-headers.txt"
+          access_args=()
+          if [[ -s "$access" ]]; then access_args=(-H "$access"); fi
           # Doors only (login panels, exposed files, misconfigurations); no fuzzing, OAST, brute
           # force or default-login attempts. 20 req/s keeps ~3000 templates x 14 names under 30 min.
           "${RUNNER_TEMP}/nuclei" \
@@ -186,12 +202,14 @@ jobs:
             -pt http -ni \
             -H "User-Agent: Nabla-Security-Scan/1.0 (nabla-compose; nuclei)" \
             -H "X-Nabla-Scan: nabla-compose/nuclei/${GITHUB_RUN_ID}" \
+            "${access_args[@]}" \
             -tags panel,exposure,misconfig \
             -severity info,low,medium,high,critical \
             -etags dos,fuzz,bruteforce,intrusive,default-login \
             -rl 20 -c 10 -timeout 5 -retries 0 -stats -si 60 \
             -duc -or -jsonl -o nuclei-results/nuclei.raw.jsonl
           test -f nuclei-results/nuclei.raw.jsonl || : > nuclei-results/nuclei.raw.jsonl
+          rm -f -- "$access"
 
       - name: Sanitize findings (no curl, extraction, URL path or response)
         id: nuclei_sanitize
@@ -338,8 +356,7 @@ jobs:
                   ports = sorted(int(p.attrib["portid"]) for p in xml.findall(".//port")
                                  if p.find("state") is not None and
                                  p.find("state").attrib.get("state") == "open")
-          hosts = [("manager.albandrieu.com", 443),
-                   ("truenas.albandrieu.com", 7000),
+          hosts = [("truenas.albandrieu.com", 7000),
                    ("famp-albandrieu.albandrieu.com", 443),
                    ("www.albanandrieu.com", 443),
                    ("www.bababou.com", 443)]

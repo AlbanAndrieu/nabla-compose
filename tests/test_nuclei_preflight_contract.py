@@ -81,6 +81,11 @@ class NucleiPreflightContract(unittest.TestCase):
         self.assertIn("if: steps.preflight.outputs.scan == 'run'", workflow[scan:scan + 200])
         for marker in ("(( rc == 10 ))", "scan=skip", "scannable.txt", "ACCESS_PROTECTED"):
             self.assertIn(marker, workflow)
+        # The Access token only travels through a 0600 header file, never argv or logs.
+        self.assertIn("secrets.ZAP_CF_ACCESS_CLIENT_SECRET", workflow)
+        self.assertIn('--header "@${access}"', workflow)
+        self.assertIn('access_args=(-H "$access")', workflow)
+        self.assertNotIn('CF-Access-Client-Secret: ${', workflow)
 
     def test_oversized_and_non_http_data_are_rejected(self):
         with self.assertRaises(ValueError):
