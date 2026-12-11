@@ -1,3 +1,10 @@
+## [0.167.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.167.0...0.167.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **h17:** capture the Site receipt from an owner browser file ([#566](https://github.com/AlbanAndrieu/nabla-compose/issues/566)) ([69af571](https://github.com/AlbanAndrieu/nabla-compose/commit/69af57163210ad432d857dca5bc4948140efc61f))
+
 # [0.167.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.166.0...0.167.0) (2026-12-11)
 
 
