@@ -7,7 +7,11 @@ and proves the deployed Backstage V2 catalog it captures is accepted as --compos
 from __future__ import annotations
 
 import importlib.util
+import os
+import subprocess
 from pathlib import Path
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 HARNESS = ROOT / "scripts/truenas/capture-h17-receipts.sh"
@@ -62,3 +66,44 @@ def test_deployed_v2_catalog_is_accepted_as_compose_receipt() -> None:
     assert refs, "empty entityRef set"
     # The checker requires the Sentry edge in the source graph.
     assert "component:default/sentry-edge" in refs
+
+
+def _run_harness(tmp_path: Path, env: dict[str, str]) -> subprocess.CompletedProcess[str]:
+    base = {"PATH": os.environ.get("PATH", "/usr/bin:/bin")}
+    return subprocess.run(
+        ["bash", str(HARNESS), str(tmp_path / "out")],
+        env={**base, **env}, capture_output=True, text=True, timeout=30, check=False,
+    )
+
+
+@pytest.mark.parametrize(
+    ("env", "message"),
+    [
+        ({}, "exactly one of"),
+        ({"NABLA_SITE_RECEIPT_FILE": "SITE", "NABLA_SITE_CATALOG_URL": "https://x.invalid/"}, "exactly one of"),
+        ({"NABLA_SITE_RECEIPT_FILE": "MISSING"}, "regular file"),
+        ({"NABLA_SITE_RECEIPT_FILE": "LINK"}, "regular file"),
+        ({"NABLA_SITE_CATALOG_URL": "https://x.invalid/", "CF_ACCESS_CLIENT_ID": "id"}, "set together"),
+    ],
+)
+def test_harness_refuses_ambiguous_or_unsafe_site_source(tmp_path: Path, env: dict[str, str], message: str) -> None:
+    site = tmp_path / "site.json"
+    site.write_text("{}", encoding="utf-8")
+    (tmp_path / "link.json").symlink_to(site)
+    paths = {"SITE": str(site), "MISSING": str(tmp_path / "absent.json"), "LINK": str(tmp_path / "link.json")}
+    resolved = {k: paths.get(v, v) for k, v in env.items()}
+    result = _run_harness(tmp_path, resolved)
+    assert result.returncode == 2
+    assert message in result.stderr
+    assert not (tmp_path / "out").exists(), "refusal must happen before any capture"
+
+
+def test_harness_accepts_owner_browser_receipt_without_access_token(tmp_path: Path) -> None:
+    site = tmp_path / "site.json"
+    site.write_text("{}", encoding="utf-8")
+    result = _run_harness(tmp_path, {"NABLA_SITE_RECEIPT_FILE": str(site)})
+    if os.geteuid() == 0:
+        pytest.skip("root would run the real host capture")
+    # Site source validated: the only remaining refusal is the root requirement.
+    assert result.returncode == 2
+    assert "must run as root" in result.stderr
