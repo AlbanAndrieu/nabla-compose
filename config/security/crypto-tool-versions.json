@@ -11,7 +11,9 @@
     "pqcscan": {
       "version": "0.8.0",
       "release": "https://github.com/anvilsecure/pqcutils/releases/tag/0.8.0",
-      "sha256": null
+      "sha256": "4a1e5dac843be4c3812492f655c82d186bce733ac61c853fcebc0aae6134f0ab",
+      "verified_on": "2026-12-11",
+      "installer": "scripts/security/install-pinned-pqcscan.sh"
     },
     "cbomkit-theia": {
       "version": "1.1.2",
