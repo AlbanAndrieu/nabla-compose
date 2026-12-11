@@ -8,13 +8,15 @@ SSH and raw TLS handshakes have no HTTP headers.
 from __future__ import annotations
 
 import os
-import re
 from collections.abc import Mapping
+from pathlib import Path
+import runpy
 
 REPOSITORY = "nabla-compose"
-HTTP_TOOLS = frozenset({"nuclei", "httpx", "testssl", "head", "zap", "retire"})
-NON_HTTP_TOOLS = frozenset({"ssh-audit", "pqcscan-ssh", "pqcscan-tls", "nmap", "amass", "checkdmarc", "nuclei-dns", "prowler", "opengrep", "trivy"})
-RUN_ID = re.compile(r"^(?:[0-9]{1,20}|manual-[A-Za-z0-9-]{1,32})$")
+IDENTITY = runpy.run_path(str(Path(__file__).with_name("scan_identity_contract.py")))
+HTTP_TOOLS = IDENTITY["HTTP_HELPERS"]
+NON_HTTP_TOOLS = IDENTITY["NON_HTTP_SCANNERS"]
+RUN_ID = IDENTITY["RUN_ID"]
 
 
 def scan_run_ref(tool: str, environ: Mapping[str, str] | None = None) -> str:
@@ -24,14 +26,14 @@ def scan_run_ref(tool: str, environ: Mapping[str, str] | None = None) -> str:
     run = env.get("GITHUB_RUN_ID") or env.get("NABLA_SCAN_RUN_ID")
     if not isinstance(run, str) or not RUN_ID.fullmatch(run):
         raise ValueError("valid GITHUB_RUN_ID or manual NABLA_SCAN_RUN_ID required")
-    return f"{REPOSITORY}/{tool}/{run}"
+    return IDENTITY["marker"](REPOSITORY, tool, run)
 
 
 def http_scan_headers(tool: str, environ: Mapping[str, str] | None = None) -> dict[str, str]:
     if tool not in HTTP_TOOLS:
         raise ValueError("HTTP attribution cannot be sent by this scanner")
     return {
-        "User-Agent": f"Nabla-Security-Scan/1.0 ({REPOSITORY}; {tool})",
+        "User-Agent": IDENTITY["user_agent"](REPOSITORY, tool),
         "X-Nabla-Scan": scan_run_ref(tool, environ),
     }
 
