@@ -54,6 +54,12 @@ inputs = {
     "nabla-site-bababou",
   ]
 
+  # Environment of the shared ZAP Access token; adopted by import (policy 67478768
+  # = master). CF_ACCESS_CLIENT_ID/SECRET are set by the owner, never in the state.
+  dast_environments = {
+    "fastapi-sample:dast-truenas" = { branch = "master", branch_policy_id = 67478768 }
+  }
+
   # App authentication (installation 155552350 of fastapi-sample-release), used
   # when TF_VAR_github_app_pem is exported. Temporary: governance and release
   # share this App until a separate governance App exists (docs/roadmap.md).

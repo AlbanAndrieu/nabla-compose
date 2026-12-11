@@ -69,6 +69,12 @@ variable "site_support_service_token_id" {
   default     = ""
 }
 
+variable "zap_dast_service_token_id" {
+  description = "Access service token shared by the ZAP DAST scans (fastapi-sample dast-truenas); empty until the owner creates it."
+  type        = string
+  default     = ""
+}
+
 variable "freshrss_site_service_token_id" {
   description = "Access service token of nabla-site-alban for the FreshRSS GReader API; empty until the owner creates it."
   type        = string

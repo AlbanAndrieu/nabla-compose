@@ -1,3 +1,24 @@
+# [0.169.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.168.0...0.169.0) (2026-12-11)
+
+
+### Features
+
+* **access:** shared ZAP DAST service token and dast-truenas environment ([#568](https://github.com/AlbanAndrieu/nabla-compose/issues/568)) ([becc96e](https://github.com/AlbanAndrieu/nabla-compose/commit/becc96e45f30dcd82207f01605de95162b7f54e6))
+
+# [0.168.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.167.1...0.168.0) (2026-12-11)
+
+
+### Features
+
+* **openhands:** Agent Canvas 1.51.0 and agent-server 1.67.0, H11 survey of 10/12 ([#567](https://github.com/AlbanAndrieu/nabla-compose/issues/567)) ([e2d48eb](https://github.com/AlbanAndrieu/nabla-compose/commit/e2d48ebc5d551c34ffedbb82d731ed065aeeb3a5))
+
+## [0.167.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.167.0...0.167.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **h17:** capture the Site receipt from an owner browser file ([#566](https://github.com/AlbanAndrieu/nabla-compose/issues/566)) ([69af571](https://github.com/AlbanAndrieu/nabla-compose/commit/69af57163210ad432d857dca5bc4948140efc61f))
+
 # [0.167.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.166.0...0.167.0) (2026-12-11)
 
 
