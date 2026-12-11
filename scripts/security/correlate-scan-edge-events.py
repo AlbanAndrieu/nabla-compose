@@ -20,9 +20,10 @@ import runpy
 SCHEMA_VERSION = 1
 MAX_BYTES = 2_000_000
 MAX_EVENTS = 10_000
-REPOSITORIES = frozenset({"nabla-compose", "nabla-site-alban", "nabla-site-bababou"})
-HTTP_SCANNERS = frozenset({"nuclei", "httpx", "testssl", "head", "zap"})
-RUN_ID = re.compile(r"(?:[0-9]{1,20}|manual-[A-Za-z0-9-]{1,32})\Z")
+IDENTITY = runpy.run_path(str(Path(__file__).with_name("scan_identity_contract.py")))
+REPOSITORIES = IDENTITY["REPOSITORIES"]
+HTTP_SCANNERS = IDENTITY["HTTP_SCANNERS"]
+RUN_ID = IDENTITY["RUN_ID"]
 SHA = re.compile(r"[a-f0-9]{40}\Z")
 HOST = re.compile(r"(?=.{1,253}\Z)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+\Z")
 UTC_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)\Z")
@@ -90,8 +91,8 @@ def correlate(manifest: object, log: object) -> dict:
     rows = events["events"]
     _require(isinstance(rows, list) and len(rows) <= MAX_EVENTS)
 
-    ref = f'{run["repository"]}/{run["tool"]}/{run["id"]}'
-    agent = f'Nabla-Security-Scan/1.0 ({run["repository"]}; {run["tool"]})'
+    ref = IDENTITY["marker"](run["repository"], run["tool"], run["id"])
+    agent = IDENTITY["user_agent"](run["repository"], run["tool"])
     counts = Counter()
     waf_actions = Counter()
     for row in rows:
