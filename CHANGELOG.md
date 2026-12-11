@@ -1,3 +1,10 @@
+## [0.172.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.172.2...0.172.3) (2026-12-11)
+
+
+### Bug Fixes
+
+* **r7000:** say how to fix a group-readable reservation inventory ([#578](https://github.com/AlbanAndrieu/nabla-compose/issues/578)) ([78325e9](https://github.com/AlbanAndrieu/nabla-compose/commit/78325e99e86190ac16868b32b605bf36d5426b87))
+
 ## [0.172.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.172.1...0.172.2) (2026-12-11)
 
 
