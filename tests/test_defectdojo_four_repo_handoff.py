@@ -110,6 +110,25 @@ class AllRepositoriesContracts(unittest.TestCase):
             with self.assertRaises(SystemExit):
                 collector.validate_compose_handoff({"head_sha": sha}, manifest.read_bytes(), json.dumps(tampered).encode())
 
+    def test_private_create_survives_inherited_acl_mode(self):
+        real_open = collector.os.open
+
+        def inheriting_open(path, flags, mode=0o777):
+            fd = real_open(path, flags, mode)
+            collector.os.chmod(path, 0o770)  # NFSv4 aclinherit=passthrough
+            return fd
+
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "report.json"
+            with mock.patch.object(collector.os, "open", side_effect=inheriting_open):
+                fd = collector._private_create(target)
+            collector.os.close(fd)
+            self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+            with self.assertRaises(FileExistsError):
+                collector._private_create(target)
+        source = (SECURITY / "poll-defectdojo-gh-artifacts.py").read_text()
+        self.assertEqual(source.count("0o600)"), 2)  # helper open + fchmod only
+
     def test_compose_stage_rejects_wrong_zip_members(self):
         run = {
             "id": 13, "name": "Source SCA Critical Gate", "head_branch": "master",

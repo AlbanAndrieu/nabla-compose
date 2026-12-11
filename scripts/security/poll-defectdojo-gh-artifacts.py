@@ -147,6 +147,22 @@ def validate_compose_handoff(run: dict, manifest: bytes, report: bytes) -> bool:
     return sum(counts.values()) > 0
 
 
+def _private_create(path: Path) -> int:
+    """Create a new root-only file without following links.
+
+    TrueNAS datasets with NFSv4 ``aclinherit=passthrough`` widen the mode
+    requested at creation (0600 became 0770), so the staged report was then
+    rejected as unsafe on the next run. Force the mode on the descriptor.
+    """
+    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    try:
+        os.fchmod(fd, 0o600)
+    except OSError:
+        os.close(fd)
+        raise
+    return fd
+
+
 def stage_compose_handoff(token: str, run_id: int) -> str:
     """Stage exactly two reviewed ZIP members from an immutable master run."""
     repo = SOURCES["compose"]["repository"]
@@ -193,8 +209,7 @@ def stage_compose_handoff(token: str, run_id: int) -> str:
         fail("compose inbox not private")
     target = COMPOSE_INBOX / f"compose-{run_id}-trivy.json"
     try:
-        fd = os.open(target, os.O_CREAT | os.O_EXCL | os.O_WRONLY
-                     | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        fd = _private_create(target)
     except FileExistsError:
         if target.is_symlink() or not target.is_file() or target.stat().st_mode & 0o077:
             fail("unsafe staged compose report")
@@ -236,8 +251,7 @@ def import_fastapi_staged(run_id: int) -> str:
     record = {"run_id": run_id, "sha256": digest, "engagement": engagement,
               "state": "pending_review"}
     try:
-        fd = os.open(marker, os.O_CREAT | os.O_EXCL | os.O_WRONLY
-                     | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        fd = _private_create(marker)
     except FileExistsError:
         try:
             previous = json.loads(private_fastapi_bytes(marker, 4096))
@@ -307,8 +321,7 @@ def stage_fastapi_handoff(token: str, run_id: int) -> str:
         fail("FastAPI inbox not private")
     out = FASTAPI_INBOX / f"fastapi-{run_id}-trivy.json"
     try:
-        fd = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL
-                     | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        fd = _private_create(out)
     except FileExistsError:
         if private_fastapi_bytes(out) != report:
             fail("existing FastAPI artifact differs from approved GitHub artifact")
@@ -477,8 +490,7 @@ def import_reviewed_once(kind: str, run_id: int, source: str) -> str:
               "sha256": digest, "engagement": engagement,
               "state": "pending_review"}
     try:
-        fd = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL
-                     | getattr(os, "O_NOFOLLOW", 0), 0o600)
+        fd = _private_create(marker)
     except FileExistsError:
         if marker.is_symlink() or not marker.is_file() or marker.stat().st_mode & 0o077:
             fail("unsafe import marker")
