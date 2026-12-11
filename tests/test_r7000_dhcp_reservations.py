@@ -93,8 +93,8 @@ def test_inventory_rejects_conflicting_or_invalid_rows(tmp_path, rows):
 def test_inventory_private_and_required_before_network(tmp_path, monkeypatch, capsys):
     path = _inventory(tmp_path, ["fixture\t172.17.0.100\t02:AA:00:00:00:01"])
     assert r7000.private_inventory(path)["fixture"][1] == "02:aa:00:00:00:01"
-    path.chmod(0o644)
-    with pytest.raises(r7000.Unverified):
+    path.chmod(0o660)  # umask 002 : lisible par le groupe, refusé avec la correction indiquée
+    with pytest.raises(r7000.Unverified, match=r"chmod 600 .*reservations\.tsv"):
         r7000.private_inventory(path)
     path.chmod(0o600)
     link = tmp_path / "link.tsv"
