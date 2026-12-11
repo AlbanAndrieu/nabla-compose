@@ -760,6 +760,10 @@ talos-dhcp-reservations-check:
 talos-dhcp-reservations-check-nodes:
     python3 scripts/talos/r7000-dhcp-reservations.py check --talos-only
 
+# Offline, private inventory reconciliation; optional source arguments.
+r7000-inventory-reconcile *args:
+    python3 scripts/talos/r7000-dhcp-reservations.py reconcile {{args}}
+
 # OpenHands factory worker (taloswk01): label + whole-disk user volume, dry run.
 talos-factory-worker-check:
     # The diff context carries cluster secrets: print only the summary, changed lines and errors

@@ -23,6 +23,8 @@ from __future__ import annotations
 import argparse
 import base64
 import ipaddress
+import json
+from collections import Counter
 import os
 from pathlib import Path
 import re
@@ -97,7 +99,7 @@ def private_inventory(path: Path) -> dict[str, tuple[str, str]]:
         raise Unverified("private inventory missing, unreadable or invalid") from None
 
 
-def expected_reservations(path: Path | None, root: Path = ROOT) -> dict[str, tuple[str, str]]:
+def expected_reservations(path: Path | None, root: Path = ROOT, *, allow_ip_conflicts: bool = False) -> dict[str, tuple[str, str]]:
     nodes = expected_nodes(root)
     if not {"taloscp01", "taloswk01", "taloswk02", "taloswkws"} <= nodes.keys():
         raise Unverified("incomplete Talos configuration")
@@ -108,9 +110,43 @@ def expected_reservations(path: Path | None, root: Path = ROOT) -> dict[str, tup
         nodes.update(extra)
     addresses = [address for address, _ in nodes.values()]
     macs = [mac.lower() for _, mac in nodes.values()]
-    if len(set(addresses)) != len(nodes) or len(set(macs)) != len(nodes):
+    if (not allow_ip_conflicts and len(set(addresses)) != len(nodes)) or len(set(macs)) != len(nodes):
         raise Unverified("duplicate expected IP or MAC")
     return nodes
+
+
+def ip_conflicts(nodes: dict[str, tuple[str, str]]) -> set[str]:
+    counts = Counter(address for address, _ in nodes.values())
+    return {name for name, (address, _) in nodes.items() if counts[address] > 1}
+
+
+def reconcile(nodes: dict[str, tuple[str, str]], observations: dict[str, dict[str, tuple[str, str]]]) -> dict:
+    """Compare private, operator-normalized exports; no API writes or identity assertions."""
+    conflicts = ip_conflicts(nodes)
+    rows = []
+    for name, (address, mac) in nodes.items():
+        statuses = {}
+        for source in ("netbox", "scanopy", "ntopng"):
+            if name in conflicts:
+                status = "REVIEW_REQUIRED"
+            elif source not in observations:
+                status = "NOT_RUN"
+            else:
+                pairs = set(observations[source].values())
+                competing = any((ip == address and observed_mac != mac) or
+                                (observed_mac == mac and ip != address) for ip, observed_mac in pairs)
+                if competing:
+                    status = "REVIEW_REQUIRED"
+                elif (address, mac) in pairs:
+                    status = "PAIR_MATCH"
+                else:
+                    status = "NOT_OBSERVED"
+            statuses[source] = status
+        rows.append({"name": name, "ip": address, "mac": mac, "reservation_conflict": name in conflicts,
+                     "sources": statuses})
+    return {"schema_version": 1, "source": "operator-declared-r7000-reservations",
+            "identity_verified": False, "runtime_verified": False, "write_authorized": False,
+            "rows": rows}
 
 
 def missing(page: str, nodes: dict[str, tuple[str, str]]) -> list[str]:
@@ -156,24 +192,46 @@ def fetch(url: str, user: str, secret: str, timeout: float) -> str:
 
 def main(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("command", choices=["check"])
+    parser.add_argument("command", choices=["check", "reconcile"])
     parser.add_argument("--url", default=DEFAULT_URL)
     parser.add_argument("--user", default=os.environ.get("R7000_ADMIN_USER", "admin"))
     parser.add_argument("--timeout", type=float, default=10.0)
     scope = parser.add_mutually_exclusive_group()
     scope.add_argument("--inventory", type=Path, help="Private TSV (default under ~/.config/nabla)")
     scope.add_argument("--talos-only", action="store_true", help="Check only IaC-derived Talos VMs")
+    for source in ("netbox", "scanopy", "ntopng"):
+        parser.add_argument("--" + source, type=Path, help="Private normalized observation TSV")
+    parser.add_argument("--output", type=Path, help="New owner-only reconciliation JSON")
     args = parser.parse_args(argv)
+    exports = {source: getattr(args, source) for source in ("netbox", "scanopy", "ntopng") if getattr(args, source)}
+    if args.command == "check" and (exports or args.output):
+        parser.error("observation exports and output require reconcile")
     try:
-        nodes = expected_reservations(None if args.talos_only else args.inventory or DEFAULT_INVENTORY)
-        absent = missing(fetch(args.url, args.user, password(), args.timeout), nodes)
+        nodes = expected_reservations(None if args.talos_only else args.inventory or DEFAULT_INVENTORY,
+                                      allow_ip_conflicts=True)
+        conflicts = ip_conflicts(nodes)
+        if args.command == "reconcile":
+            report = reconcile(nodes, {source: private_inventory(path) for source, path in exports.items()})
+            if args.output:
+                fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
+                with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                    json.dump(report, stream, indent=2)
+                    stream.write("\n")
+            print(f"reconcile: {len(nodes)} rows, {len(conflicts)} conflicting rows; no runtime or write authorization")
+            return 1 if conflicts or any("REVIEW_REQUIRED" in row["sources"].values() for row in report["rows"]) else 0
+        eligible = {name: pair for name, pair in nodes.items() if name not in conflicts}
+        absent = missing(fetch(args.url, args.user, password(), args.timeout), eligible)
     except Unverified as exc:
         print(f"UNVERIFIED: {exc}")
         return 2
+    except OSError:
+        print("UNVERIFIED: private inventory or report unavailable")
+        return 2
     for name, (address, mac) in nodes.items():
-        print(f"{'MISSING' if name in absent else 'OK'}: {name} {address} {mac}")
-    print(f"summary: {len(nodes) - len(absent)}/{len(nodes)} reserved")
-    return 1 if absent else 0
+        status = "CONFLICT" if name in conflicts else "MISSING" if name in absent else "OK"
+        print(f"{status}: {name} {address} {mac}")
+    print(f"summary: {len(nodes) - len(absent) - len(conflicts)}/{len(nodes)} reserved; {len(conflicts)} conflicting rows")
+    return 1 if absent or conflicts else 0
 
 
 if __name__ == "__main__":

@@ -164,3 +164,49 @@ toutes les lignes restent `REVIEW_REQUIRED`.
 
 La séquence et les gates restent dans [H18/H19](../roadmap-homeassistant-integrations.md)
 et le [portefeuille](../roadmap-portfolio.md).
+
+
+## 6. Réservations R7000 — rapprochement des sources (11/12/2026)
+
+Le relevé propriétaire contient 27 lignes (4 Talos IaC et 23 lignes
+privées), mais 26 IP distinctes : deux MAC sont déclarées sur la même IP
+TrueNAS. Conserver les deux lignes privées et les placer en revue, sans
+choisir la MAC de la carte physique ou du bridge sur la seule base du
+nom. Vérifier les interfaces et la MAC du bridge depuis TrueNAS avant
+de modifier la réservation. Les 25 autres lignes restent contrôlables.
+Une réservation ne prouve ni disponibilité, ni statut actif.
+
+Le script existant `scripts/talos/r7000-dhcp-reservations.py` accepte
+désormais `reconcile` (hors ligne). Pour chaque outil, l'opérateur prépare
+une copie **normalisée** TSV propriétaire 0600, en-tête `name<TAB>ip<TAB>mac`,
+avec une clé locale unique par ligne, et les IP/MAC constatées sur le LAN.
+Ce format intermédiaire n'est pas présenté comme un export natif NetBox,
+Scanopy ou ntopng. Ne pas fournir une IP ou une MAC supposée.
+
+```bash
+umask 077
+python3 scripts/talos/r7000-dhcp-reservations.py reconcile \
+  --netbox "$HOME/.config/nabla/netbox-observed.tsv" \
+  --scanopy "$HOME/.config/nabla/scanopy-observed.tsv" \
+  --ntopng "$HOME/.config/nabla/ntopng-observed.tsv" \
+  --output "$HOME/.config/nabla/r7000-reconciliation.json"
+```
+
+Omettre toute source indisponible : NOT_RUN. PAIR_MATCH signifie uniquement
+couple IP/MAC concordant ; NOT_OBSERVED ne signifie pas DOWN.
+REVIEW_REQUIRED bloque la validation des lignes ambiguës, y compris si
+une source observe la même MAC sur une autre IP. Aucun POST/PATCH/DELETE,
+aucune connexion ni token requis par le rapprochement. Le rapport reste
+privé, non écrasable, sans publication GitHub. Les exports doivent être
+datés, revus par l'opérateur et restreints au LAN ; le TSV v1 ne prouve
+pas leur fraîcheur ou leur provenance. Le retour 0 du rapprochement
+signifie seulement absence de conflit détecté, pas réception des sources.
+
+NetBox reste l'autorité DCIM/IPAM : revoir les Device/VM et interfaces
+existantes avant toute création (HAOS est une VM, TrueNAS peut avoir
+plusieurs interfaces). Scanopy conserve ses découvertes, ntopng ses
+observations de trafic sur br0 ; pas de création fictive d'hôtes dans
+ces outils, pas de nouveau scan. Le catalogue Backstage V2 reste canonique
+pour les identités et relations ; jointure par ID natif et entityRef
+approuvés, jamais par ressemblance de nom. Le collecteur API, les IDs,
+le rapprochement OWNER V2 et les mutations NetBox restent NOT_RUN.
