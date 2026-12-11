@@ -1,3 +1,10 @@
+# [0.173.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.172.4...0.173.0) (2026-12-11)
+
+
+### Features
+
+* **ctem:** establish shared HTTP preflight vectors and guard Access redirects ([#583](https://github.com/AlbanAndrieu/nabla-compose/issues/583)) ([edf9ec8](https://github.com/AlbanAndrieu/nabla-compose/commit/edf9ec8d340b10b8bf478a752b2997796ed29204))
+
 ## [0.172.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.172.3...0.172.4) (2026-12-11)
 
 
