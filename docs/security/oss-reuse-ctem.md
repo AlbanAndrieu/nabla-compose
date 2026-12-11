@@ -42,7 +42,11 @@ normalize-traefik-scan-logs.py, dupliquaient les mêmes contrôles I/O :
    des rapports déjà acceptés ni conservation de sortie partielle.
 
 Le module commun scripts/security/scan_evidence_io.py extrait **uniquement**
-ces garanties génériques. La logique métier de chaque outil reste autonome :
+ces garanties génériques. La grammaire des identifiants de run, dépôts
+et outils reconnus est aussi isolée dans
+scripts/security/scan_identity_contract.py : elle sert aux headers HTTP,
+à la sélection Traefik et à la corrélation sans changer leurs périmètres.
+Un marqueur suspect ou inconnu n'est pas assimilé à un scan légitime. La logique métier de chaque outil reste autonome :
 modes Traefik/cloudflared, attribution, règles de temps et de périmètre,
 projections minimales, décisions WAF. Aucun changement de schéma CTEM v1.
 Ce module n'est **pas** un collecteur : pour les pipelines à fort volume
@@ -67,7 +71,7 @@ les décisions WAF sans supprimer ni contourner les règles existantes.
 
 Commandes de recette sur un vrai clone (sans réseau pour les unitaires) :
 
-    python3 -m unittest tests.test_scan_evidence_io tests.test_scan_edge_correlation tests.test_traefik_scan_log_projection -v
+    python3 -m unittest tests.test_scan_evidence_io tests.test_scan_identity_contract tests.test_scan_attribution tests.test_scan_edge_correlation tests.test_traefik_scan_log_projection -v
     python3 scripts/security/correlate-scan-edge-events.py --check
     python3 scripts/security/normalize-traefik-scan-logs.py --check
 
