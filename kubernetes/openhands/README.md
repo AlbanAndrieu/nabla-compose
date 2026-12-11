@@ -14,7 +14,7 @@ Pas de GitOps : installation par `scripts/talos/install-openhands.sh`.
 | Plan de contrôle | `openhands-0` sur `taloswk01` (label `node-role.nabla/factory-control`, 4 Gio fixes) |
 | Stockage | zvol dédié 20 Gio → volume Talos `openhands` (xfs, `/var/mnt/openhands`) → PV local `Retain` + PVC `openhands-state` Bound |
 | Clés | `openhands-keys` (OH_SECRET_KEY, clé de session) et `openhands-agent-servers` générées sans affichage, jamais régénérées |
-| Workers | `agent-server-taloswk02` et `agent-server-taloswkws` (VM Workstation, tolérance du taint `node-role.nabla/test` seule ; 07/12) (agent-server 1.66.0, digest épinglé), rootfs en lecture seule, sans jeton ni état durable ; clé de session en fichier de config (401 sans clé, 200 avec) |
+| Workers | `agent-server-taloswk02` et `agent-server-taloswkws` (VM Workstation, tolérance du taint `node-role.nabla/test` seule ; 07/12) (agent-server 1.66.0 déployé ; 1.67.0 verrouillé avec le canvas 1.51.0, upgrade NOT_RUN ; digest épinglé), rootfs en lecture seule, sans jeton ni état durable ; clé de session en fichier de config (401 sans clé, 200 avec) |
 | Réseau | deny-all effectif sur Cilium (07/12), puis `lan-access.yaml` : entrée du canvas depuis le seul Traefik TrueNAS (172.17.0.24 → NodePort 30800, `externalTrafficPolicy: Local`), sortie vers le seul LiteLLM `172.17.0.24:4000` ; internet et DNS restent bloqués |
 | LiteLLM | clé `openhands` (Vaultwarden `nabla/prod/openhands`, `OPENHANDS_LITELLM_API_KEY`) sur `coder`, `coder-small`, `gpt-4.1`, `bonsai`, 10 USD / 7 jours |
 | Analyse | Checkov (config du dépôt) sur `agent-servers.yaml` + `namespace-policy.yaml` : 90 PASS, 0 FAIL, sans exclusion |
@@ -48,17 +48,22 @@ Rollback : `kubectl delete -f <plan>/lan-access.yaml -f <plan>/agent-servers.yam
 
 ## Sources et frontière de sécurité
 
-Chart [Agent Canvas amont](https://github.com/OpenHands/OpenHands/tree/4788dd6fe6d58d6964a4f1c065f65113ef96f59b/helm/agent-canvas)
-0.1.0, app 1.49.0, révision exacte dans `source-lock.json`. Le chart est
+Chart [Agent Canvas amont](https://github.com/OpenHands/OpenHands/tree/2c5f235a021bfcbe5c30bcc5e72cd082c87f9fb8/helm/agent-canvas)
+0.1.0, app 1.51.0, révision exacte dans `source-lock.json`. Le chart est
 expérimental : UI, Agent Server et Automation Server dans un StatefulSet,
 sans isolation par exécution. Le PVC conserve état SQLite, clés générées
 et espace de travail. Aucun secret réel, dépôt de production ni exécution
 autonome sur cette instance tant que la séparation des runners n'est pas
-prouvée. Le registre GHCR est interrogé le 05/12 : le tag de release `1.49.0`
-répond `MANIFEST_UNKNOWN`, mais le build `sha-4788dd6` existe. L'index OCI,
+prouvée. Le registre GHCR est interrogé le 09/12 : le commit verrouillé est
+celui du tag git `v1.51.0`, et le tag de release `1.51.0` résout vers le même
+index que le build `sha-2c5f235`. L'index OCI,
 les deux manifestes et configurations Linux amd64/arm64 ont été vérifiés
 par SHA-256 ; leurs labels OCI source/révision/version correspondent au
-commit et à 1.49.0. Ce build exact est épinglé par digest dans les valeurs
+commit et à 1.51.0. Les workers suivent `versions.agentServer` de
+`config/defaults.json` amont à ce commit (agent-server 1.67.0, digest d'index).
+Montée de version : clone amont au commit du lock, puis
+`OPENHANDS_CHART_ROOT=<clone> scripts/talos/install-openhands.sh check`, puis `apply`
+(idempotent, clés et PVC conservés). Ce build exact est épinglé par digest dans les valeurs
 et le lock ; ce n'est pas une release signée vérifiée ni une preuve de
 démarrage. Vérifier la provenance/signature selon la politique du homelab
 et accepter explicitement le build par commit avant installation. Aucun
