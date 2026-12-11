@@ -255,7 +255,7 @@ scrape_configs:
           service: litellm
     metric_relabel_configs:
       - source_labels: [__name__]
-        regex: "litellm_(remaining_api_key_budget_metric|api_key_max_budget_metric)"
+        regex: "litellm_(remaining_api_key_budget_metric|api_key_max_budget_metric|spend_metric_total)"
         action: keep
       - source_labels: [api_key_alias]
         regex: ".+"

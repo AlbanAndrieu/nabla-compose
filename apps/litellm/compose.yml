@@ -101,9 +101,19 @@ services:
     volumes:
       - ./config.yaml:/app/config.yaml
       # - /mnt/cpool/litellm/config.yaml:/app/config.yaml
+      - ./external-llm-filter.py:/app/nabla/external-llm-filter.py:ro
+      # État non secret de l'interrupteur (on|off), écrit par scripts/truenas/litellm-external-llm.sh.
+      - /mnt/cpool/litellm/switch:/app/nabla/switch:ro
+    # LiteLLM charge la copie écrite par le filtre : sans les routes externes si l'interrupteur
+    # est sur off, sinon config.yaml tel quel.
+    entrypoint:
+      - /bin/sh
+      - -c
+      - python3 /app/nabla/external-llm-filter.py /app/config.yaml /tmp/litellm-config.yaml /app/nabla/switch/external-llm && exec docker/prod_entrypoint.sh "$$@"
+      - litellm
     command:
       - "--config"
-      - "/app/config.yaml"
+      - "/tmp/litellm-config.yaml"
       - "--port"
       - "4000"
       # - "--use_v2_migration_resolver"
