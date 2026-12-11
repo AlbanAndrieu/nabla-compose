@@ -13,10 +13,9 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 import ipaddress
 import json
-import os
 from pathlib import Path
 import re
-import stat
+import runpy
 
 SCHEMA_VERSION = 1
 MAX_BYTES = 2_000_000
@@ -28,6 +27,7 @@ SHA = re.compile(r"[a-f0-9]{40}\Z")
 HOST = re.compile(r"(?=.{1,253}\Z)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+\Z")
 UTC_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)\Z")
 ACTIONS = frozenset({"allow", "log", "challenge", "deny", "block", "skip", "unknown"})
+EVIDENCE_IO = runpy.run_path(str(Path(__file__).with_name("scan_evidence_io.py")))
 
 
 def _require(condition: bool) -> None:
@@ -65,27 +65,11 @@ def _required_object(data: object, keys: set[str]) -> dict:
 
 
 def _no_duplicate_keys(pairs):
-    result = {}
-    for key, value in pairs:
-        _require(key not in result)
-        result[key] = value
-    return result
+    return EVIDENCE_IO["no_duplicate_keys"](pairs)
 
 
 def read_private_json(path: Path):
-    # Open leaf without following symlinks, then fstat the same descriptor.
-    # An untrusted manifest or WAF export must be a private owner-only copy.
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    try:
-        info = os.fstat(fd)
-        _require(stat.S_ISREG(info.st_mode) and info.st_size <= MAX_BYTES)
-        _require(info.st_uid == os.geteuid() and (info.st_mode & 0o077) == 0)
-        with os.fdopen(fd, "rb", closefd=False) as source:
-            raw = source.read(MAX_BYTES + 1)
-        _require(len(raw) <= MAX_BYTES)
-        return json.loads(raw.decode("utf-8"), object_pairs_hook=_no_duplicate_keys)
-    finally:
-        os.close(fd)
+    return EVIDENCE_IO["read_private_json"](path, MAX_BYTES)
 
 
 def correlate(manifest: object, log: object) -> dict:
@@ -177,14 +161,12 @@ def main() -> int:
         parser.error("--manifest, --events and --output are required")
     try:
         summary = correlate(read_private_json(args.manifest), read_private_json(args.events))
-        # Never overwrite previously accepted evidence; private, owner-only file.
-        with open(args.output, "x", encoding="utf-8",
-                  opener=lambda path, flags: os.open(path, flags, 0o600)) as stream:
-            json.dump(summary, stream, indent=2, sort_keys=True)
-            stream.write("\n")
+        # Shared fail-closed private output; never overwrite a reviewed receipt.
+        payload = (json.dumps(summary, indent=2, sort_keys=True) + "\n").encode("utf-8")
+        EVIDENCE_IO["write_private_bytes"](args.output, payload, MAX_BYTES)
         print(f"SCAN_CORRELATION_{summary['status']}: candidates={summary['counts']['correlated_candidates']}")
         return 0 if summary["status"] == "CANDIDATES_ONLY" else 3
-    except (OSError, ValueError, UnicodeError, TypeError, json.JSONDecodeError):
+    except (OSError, ValueError, UnicodeError, TypeError, RecursionError, json.JSONDecodeError):
         print("SCAN_CORRELATION_REJECTED: invalid or unsafe private evidence")
         return 3
 
