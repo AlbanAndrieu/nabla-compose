@@ -26,13 +26,43 @@ après fusion et validation du workflow :
   valide et une nouvelle confirmation de propriété. L'ancienne adresse
   pfSense n'est plus utilisée automatiquement. Les alias `@wan` restent
   exclus des campagnes hebdomadaires sans IP manuelle approuvée.
-- `network` : TCP sur ports sélectionnés uniquement; confirmer le WAN,
-  sinon le résultat ports est NOT_RUN_OR_INCOMPLETE; les observations
-  TLS de base et HEAD peuvent rester utiles.
+- `network` : Nmap sur une liste de ports connus, puis naabu 2.7.0
+  (binaire vérifié par SHA-256) sur les 65 535 ports TCP du WAN, en
+  connect scan à 150 paquets/s. `public-wan-ports.json` ne garde que les
+  ports, cotés par service : base de données, Docker, Redis, SMB, RDP ou
+  Ollama `critical` ; SSH, LDAPS, accès distant Freebox `high` ; port
+  inconnu `medium` ; 80/443 attendus `info`. Sans WAN confirmé, le
+  résultat est NOT_RUN_OR_INCOMPLETE ; les observations TLS de base et
+  HEAD restent utiles.
+- `exposure` (aussi hebdomadaire) :
+  - retire.js 6.1.2 (lockfile `scripts/security/retire/`) sur les scripts
+    chargés par les pages publiques revues. Une page qui redirige vers un
+    autre hôte (login Cloudflare Access) est `REDIRECTED_OFF_HOST`, une
+    réponse 429/403 du WAF reste une erreur d'outil : dans les deux cas la
+    page n'est pas auditée, ce n'est pas un zéro. Une exception acceptée va
+    dans `config/security/retire-exclusions.json` avec une date `until` et
+    une raison ; expirée, elle n'est plus appliquée et apparaît en erreur.
+  - CNAME orphelins : subfinder 2.17.0 (sources passives) liste les noms
+    des 20 domaines, `check-dangling-cnames.py` signale une chaîne CNAME
+    qui finit en NXDOMAIN, puis Nuclei `-tags takeover` reconnaît les
+    services tiers réclamables. Dépôt public : le résumé et l'artefact ne
+    portent que des comptes, le job échoue (`SUBDOMAIN_TAKEOVER_RISK`) si un
+    compte est non nul. Les noms se récupèrent sur la workstation :
+
+    ```bash
+    subfinder -dL <(jq -r '.domains[].name' config/security/public-mail-domains.json) -silent > /tmp/names.txt
+    python3 scripts/security/check-dangling-cnames.py /tmp/names.txt \
+      --output /tmp/cname-counts.json --private-output ~/ctem-dangling-cnames.json
+    ```
 - `tls` : testssl.sh sur noms HTTPS publics connus, protocole, ciphers,
   préférences, certificat et forward secrecy. Pin de la branche stable 3.2
   au commit adf4dd45ed5a1a0e29097b747cbfc43d7b193821 ; mise à jour revue.
   Le JSON public ne conserve que IDs/sévérités, pas les données brutes.
+  pqcscan 0.8.0 (SHA-256 vérifié, `config/security/crypto-tool-versions.json`)
+  teste ensuite l'échange de clés post-quantique ou hybride
+  (`X25519MLKEM768`) des mêmes frontends : absent = `low`, ce que
+  « enregistrer maintenant, déchiffrer plus tard » rend utile à suivre.
+  `public-pqc-scan.json` ne garde ni IP ni texte d'erreur.
 - `all` : déclenchement manuel groupé; pas un gate de chaque PR.
 
 Conserver Nmap XML, rapports TLS et Nuclei complets dans un coffre local

@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "_comment": "Accepted retire.js findings: {host, component, until (YYYY-MM-DD), reason}. An expired exclusion is reported as a tool error and no longer applied.",
+  "exclusions": []
+}

@@ -36,8 +36,9 @@ class ExternalAttackSurfaceContract(unittest.TestCase):
         self.assertIn("NUCLEI_PREFLIGHT_BLOCKED", text[a:b])
         self.assertIn("PREFLIGHT_OUTCOME", text)
         self.assertEqual(text.count("X-Nabla-Scan: nabla-compose/nuclei/" +
-                                    "$" + "{GITHUB_RUN_ID}"), 2)
-        self.assertEqual(text.count("User-Agent: Nabla-Security-Scan/1.0 (nabla-compose; nuclei)"), 2)
+                                    "$" + "{GITHUB_RUN_ID}"), 3)
+        # Preflight, door scan and takeover scan send the same identity.
+        self.assertEqual(text.count("User-Agent: Nabla-Security-Scan/1.0 (nabla-compose; nuclei)"), 3)
         self.assertIn("-rl 20 -c 10 -timeout 5 -retries 0", text)
 
     def test_scan_is_scheduled_pinned_and_non_intrusive(self) -> None:

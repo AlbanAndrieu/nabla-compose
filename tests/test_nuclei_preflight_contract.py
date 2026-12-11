@@ -100,7 +100,7 @@ class NucleiPreflightContract(unittest.TestCase):
             workflow.count(
                 "X-Nabla-Scan: nabla-compose/nuclei/" + "$" + "{GITHUB_RUN_ID}"
             ),
-            2,
+            3,  # preflight, door scan and takeover scan send the same identity
         )
         self.assertIn("-rl 20 -c 10 -timeout 5 -retries 0", workflow)
 

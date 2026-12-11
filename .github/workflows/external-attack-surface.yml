@@ -18,6 +18,7 @@ on:
           - nuclei
           - network
           - tls
+          - exposure
           - all
       confirm_active_discovery:
         description: "I authorize bounded active Amass DNS/TLS probes for the reviewed owned domains, including possible CDN hosts"
@@ -246,7 +247,8 @@ jobs:
     name: Manual outside-in TCP and TLS evidence
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.scan_profile == 'network' || inputs.scan_profile == 'all') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The naabu sweep of all 65535 TCP ports takes ~10 min at 150 packets/s.
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -265,6 +267,35 @@ jobs:
           nmap -sT -Pn -n --max-retries 1 --max-rate 10 --host-timeout 300s \
             -p 1-1024,2375,2376,3000,3100,3306,3389,4000,5432,5601,6379,6443,7000,8000,8080,8081,8082,8085,8091,8443,9090,9200,9922,10443,11434,18789,30059,30068,31085,31086,31087,31090,52190,60146 \
             -oX ports.xml "${WAN_ADDRESS}"
+      - name: Install pinned naabu
+        if: inputs.confirm_wan == true && inputs.wan_ipv4 != ''
+        run: |
+          sudo apt-get install --no-install-recommends -y libpcap0.8
+          bash scripts/security/install-pinned-projectdiscovery.sh naabu "${RUNNER_TEMP}/naabu"
+      - name: Sweep every TCP port of the reviewed WAN IP with naabu
+        if: inputs.confirm_wan == true && inputs.wan_ipv4 != ''
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/security/validate-ctem-wan.py "${WAN_ADDRESS}"
+          # Connect scan (no raw packets, no root), all ports, one retry; the
+          # nmap list above only covers known ports. The output keeps ports only.
+          "${RUNNER_TEMP}/naabu" -host "${WAN_ADDRESS}" -p - -scan-type c \
+            -rate 150 -c 25 -retries 1 -timeout 1500 -warm-up-time 5 \
+            -silent -json -disable-update-check -o naabu.jsonl
+      - name: Rate the open WAN ports (address never written)
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/security/classify-wan-ports.py naabu.jsonl --output public-wan-ports.json
+          rm -f naabu.jsonl
+          {
+            echo "## WAN TCP ports (naabu, 1-65535)"
+            jq -r 'if .open_tcp == null then "NOT_RUN_OR_INCOMPLETE: WAN not confirmed or the sweep failed."
+                   else "| Port | Service | Severity |", "| --- | --- | --- |",
+                        (.open_tcp[] | "| \(.port) | \(.service) | \(.severity) |") end' public-wan-ports.json
+          } >> "${GITHUB_STEP_SUMMARY}"
       - name: Confirm public certificates and produce minimal JSON
         shell: bash
         run: |
@@ -327,6 +358,7 @@ jobs:
           path: |
             public-tcp-tls.json
             public-path-head.json
+            public-wan-ports.json
           retention-days: 7
           if-no-files-found: warn
 
@@ -351,12 +383,31 @@ jobs:
         run: |
           python3 scripts/security/run-public-tls-audit.py \
             --scanner .ctem/testssl/testssl.sh --output public-tls-audit.json
+      - name: Install pinned pqcscan
+        if: always()
+        run: bash scripts/security/install-pinned-pqcscan.sh "${RUNNER_TEMP}/pqcscan"
+      - name: Post-quantum key exchange of the same frontends (pqcscan)
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 scripts/security/run-public-pqc-scan.py \
+            --scanner "${RUNNER_TEMP}/pqcscan" --output public-pqc-scan.json
+          {
+            echo "## Post-quantum TLS key exchange (pqcscan)"
+            jq -r '"Status: \(.status)", "", "| Target | PQC/hybrid | Groups |", "| --- | --- | --- |",
+                   (.results[] | "| \(.target) | \(if .status == "CONNECT_ERROR" then "not reached"
+                     elif .pqc_supported then "yes" else "no (low)" end) | \((.hybrid_algos // []) + (.pqc_algos // []) | join(" ")) |")' \
+              public-pqc-scan.json
+          } >> "${GITHUB_STEP_SUMMARY}"
       - name: Upload sanitized TLS evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: public-tls-audit-${{ github.run_id }}
-          path: public-tls-audit.json
+          path: |
+            public-tls-audit.json
+            public-pqc-scan.json
           retention-days: 7
           if-no-files-found: warn
 
@@ -472,3 +523,138 @@ jobs:
           path: public-amass-summary.json
           retention-days: 7
           if-no-files-found: warn
+
+  js-libraries:
+    name: JavaScript libraries of the public pages (retire.js)
+    if: ${{ github.event_name == 'schedule' || inputs.scan_profile == 'exposure' || inputs.scan_profile == 'all' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Install pinned retire.js from its lockfile
+        run: npm ci --prefix scripts/security/retire --ignore-scripts --no-audit --no-fund
+      - name: Scan the libraries the reviewed pages load
+        run: |
+          python3 scripts/security/scan-public-js-libraries.py \
+            --retire scripts/security/retire/node_modules/.bin/retire --output public-js-libraries.json
+      - name: Summarize vulnerable libraries
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## JavaScript libraries (retire.js)"
+            if [[ ! -f public-js-libraries.json ]]; then
+              echo "NOT_RUN: no report."
+            else
+              jq -r '"Status: \(.status)", "",
+                     "| Host | Library | Version | Severity | Fixed in | CVE |", "| --- | --- | --- | --- | --- | --- |",
+                     (.results[] as $r | $r.findings[] |
+                       "| \($r.host) | \(.component) | \(.version) | \(.severity) | \(.fixed_in) | \(.cves | join(" ")) |"),
+                     "", (.tool_errors[] | "- tool error: \(.)")' public-js-libraries.json
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
+      - name: Upload library findings
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: public-js-libraries-${{ github.run_id }}
+          path: public-js-libraries.json
+          retention-days: 7
+          if-no-files-found: warn
+
+  takeover:
+    name: Dangling CNAMEs and subdomain takeover (counts only)
+    if: ${{ github.event_name == 'schedule' || inputs.scan_profile == 'exposure' || inputs.scan_profile == 'all' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Checkout pinned Nuclei template corpus
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          repository: projectdiscovery/nuclei-templates
+          ref: 573b82acea30711be3ecfbbb472ec8ad7734c895
+          path: .ctem/nuclei-templates
+          persist-credentials: false
+      - name: Install pinned subfinder, Nuclei and dig
+        run: |
+          if ! command -v dig >/dev/null 2>&1; then
+            sudo apt-get update -qq
+            sudo apt-get install --no-install-recommends -y dnsutils
+          fi
+          bash scripts/security/install-pinned-projectdiscovery.sh subfinder "${RUNNER_TEMP}/subfinder"
+          bash scripts/security/install-pinned-nuclei.sh "${RUNNER_TEMP}/nuclei"
+      - name: List the known names of the owned domains (passive sources only)
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          jq -r '.domains[].name' config/security/public-mail-domains.json > "${RUNNER_TEMP}/domains.txt"
+          # Names stay on the runner: never in the summary or an artifact.
+          "${RUNNER_TEMP}/subfinder" -dL "${RUNNER_TEMP}/domains.txt" -silent -duc \
+            -timeout 30 -max-time 10 -o "${RUNNER_TEMP}/names.txt"
+          cat "${RUNNER_TEMP}/domains.txt" >> "${RUNNER_TEMP}/names.txt"
+          echo "candidate names: $(sort -u "${RUNNER_TEMP}/names.txt" | wc -l)"
+      - name: Find CNAME chains that end on a deleted name
+        id: dangling
+        continue-on-error: true
+        run: |
+          python3 scripts/security/check-dangling-cnames.py "${RUNNER_TEMP}/names.txt" \
+            --output public-dangling-cnames.json
+      - name: Match takeover fingerprints of third-party services (Nuclei)
+        id: takeover
+        shell: bash
+        run: |
+          set -euo pipefail
+          "${RUNNER_TEMP}/nuclei" -t .ctem/nuclei-templates -l "${RUNNER_TEMP}/names.txt" \
+            -tags takeover -ni -duc \
+            -H "User-Agent: Nabla-Security-Scan/1.0 (nabla-compose; nuclei)" \
+            -H "X-Nabla-Scan: nabla-compose/nuclei/${GITHUB_RUN_ID}" \
+            -rl 20 -c 10 -timeout 5 -retries 1 -silent -jsonl -o "${RUNNER_TEMP}/takeover.jsonl"
+          count=$(grep -c . "${RUNNER_TEMP}/takeover.jsonl" || true)
+          jq -n --argjson n "${count:-0}" '{status: "OBSERVED_NOT_CERTIFIED", takeover_fingerprints: $n}' \
+            > public-takeover.json
+      - name: Summarize counts only
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Dangling CNAMEs and subdomain takeover"
+            echo "Names are never published here: get them with the workstation command of docs/runbooks/ctem-external-exposure.md."
+            if [[ -f public-dangling-cnames.json ]]; then
+              jq -r '"Dangling CNAMEs: \(.dangling) · unresolved: \(.unresolved) · names checked: \(.names_checked) · \(.status)"' public-dangling-cnames.json
+            else
+              echo "Dangling CNAMEs: NOT_RUN"
+            fi
+            if [[ -f public-takeover.json ]]; then
+              jq -r '"Takeover fingerprints: \(.takeover_fingerprints)"' public-takeover.json
+            else
+              echo "Takeover fingerprints: NOT_RUN"
+            fi
+          } >> "${GITHUB_STEP_SUMMARY}"
+      - name: Upload counts only
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: public-takeover-${{ github.run_id }}
+          path: |
+            public-dangling-cnames.json
+            public-takeover.json
+          retention-days: 7
+          if-no-files-found: warn
+      - name: Fail on a dangling CNAME or a takeover fingerprint
+        shell: bash
+        run: |
+          set -euo pipefail
+          dangling=$(jq '.dangling' public-dangling-cnames.json)
+          takeover=$(jq '.takeover_fingerprints' public-takeover.json)
+          if (( dangling > 0 || takeover > 0 )); then
+            echo "::error::SUBDOMAIN_TAKEOVER_RISK dangling=${dangling} fingerprints=${takeover}"
+            exit 1
+          fi
