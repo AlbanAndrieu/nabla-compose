@@ -93,6 +93,9 @@ conserver les preuves natives SCA/DAST/crypto, sans import en double.
   après merge avant clôture. Factory prépare le contrat, ne déclenche rien.
   CODED/TESTED (fixtures) : `inspect-fix` valide et simule le correctif natif
   sur blobs du commit exact, produit un reçu sans code; application et IA NOT_RUN.
+  11/12 : liaison explicite `finding_sha256` même sans fix, pour empêcher
+  la substitution entre findings d'un même rapport; consommateur OpenClaw
+  coordonné, ancien reçu à régénérer. Tests ajoutés, exécution NOT_RUN.
   Workstation et autres dépôts réutilisent moteur/gates; pas de nouveau cron.
 - P2 : mesurer backlog par sévérité, nouvelles/régressions, délai de correction,
   ratio candidats/correctifs vérifiés, coût/latence par modèle (Promptfoo/Langfuse),

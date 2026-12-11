@@ -350,7 +350,10 @@ def inspect_fix(folder: Path, root: Path, schema: Path, rule: str,
                   if (r["ruleId"], r["fingerprints"][FINGERPRINT]) == (rule, fingerprint))
     fixes = result.get("fixes", [])
     require(type(alternative) is int and alternative >= 0, "invalid alternative")
+    # Bind both native and absent fixes to the exact finding, not only the report.
+    finding_sha256 = canonical_digest([project, rule, fingerprint])
     common = {"report_sha256": receipt["report_sha256"], "revision": receipt["revision"],
+              "finding_sha256": finding_sha256,
               "sarif_schema_sha256": OASIS_SCHEMA_SHA256, "apply_authorized": False,
               "closure_authorized": False}
     if not fixes:
