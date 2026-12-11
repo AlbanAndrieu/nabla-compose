@@ -9,7 +9,7 @@ metadata:
     helm.sh/chart: agent-canvas-0.1.0
     app.kubernetes.io/name: agent-canvas
     app.kubernetes.io/instance: openhands
-    app.kubernetes.io/version: "1.49.0"
+    app.kubernetes.io/version: "1.51.0"
     app.kubernetes.io/managed-by: Helm
 automountServiceAccountToken: false
 
@@ -24,7 +24,7 @@ metadata:
     helm.sh/chart: agent-canvas-0.1.0
     app.kubernetes.io/name: agent-canvas
     app.kubernetes.io/instance: openhands
-    app.kubernetes.io/version: "1.49.0"
+    app.kubernetes.io/version: "1.51.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   type: ClusterIP
@@ -49,7 +49,7 @@ metadata:
     helm.sh/chart: agent-canvas-0.1.0
     app.kubernetes.io/name: agent-canvas
     app.kubernetes.io/instance: openhands
-    app.kubernetes.io/version: "1.49.0"
+    app.kubernetes.io/version: "1.51.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   type: ClusterIP
@@ -75,7 +75,7 @@ metadata:
     helm.sh/chart: agent-canvas-0.1.0
     app.kubernetes.io/name: agent-canvas
     app.kubernetes.io/instance: openhands
-    app.kubernetes.io/version: "1.49.0"
+    app.kubernetes.io/version: "1.51.0"
     app.kubernetes.io/managed-by: Helm
 spec:
   serviceName: openhands-headless
@@ -104,7 +104,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: agent-canvas
-          image: ghcr.io/openhands/agent-canvas:sha-4788dd6@sha256:fb39e55672ed39a8d783fc960be696e0954499081b1216aaf0df51bb8efcf428
+          image: ghcr.io/openhands/agent-canvas:sha-2c5f235@sha256:e1867ef627d57a54c109d2b24d50578aea06c1c0f32c70672b8d1d4081e19943
           imagePullPolicy: IfNotPresent
           securityContext:
             allowPrivilegeEscalation: false

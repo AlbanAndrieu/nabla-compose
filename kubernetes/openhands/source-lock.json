@@ -1,23 +1,23 @@
 {
   "repository": "https://github.com/OpenHands/OpenHands",
-  "commit": "4788dd6fe6d58d6964a4f1c065f65113ef96f59b",
+  "commit": "2c5f235a021bfcbe5c30bcc5e72cd082c87f9fb8",
   "chart": "helm/agent-canvas",
   "chart_version": "0.1.0",
-  "app_version": "1.49.0",
-  "image": "ghcr.io/openhands/agent-canvas:sha-4788dd6",
-  "image_digest": "sha256:fb39e55672ed39a8d783fc960be696e0954499081b1216aaf0df51bb8efcf428",
-  "activation": "DEPLOYED",
+  "app_version": "1.51.0",
+  "image": "ghcr.io/openhands/agent-canvas:sha-2c5f235",
+  "image_digest": "sha256:e1867ef627d57a54c109d2b24d50578aea06c1c0f32c70672b8d1d4081e19943",
+  "activation": "NOT_RUN",
   "image_platforms": {
-    "linux/amd64": "sha256:f6798c065907d99e18bed30dfecd9672f860a17c16fdacc78da5ee8531d64466",
-    "linux/arm64": "sha256:96e1f2675dbd8dce6588e26861d27322041f1201c281ee3070bc2f041445773e"
+    "linux/amd64": "sha256:5074f2dbbc0d9b2ed5439bb6190fc58cd5fec1d792d40d0ff9b118c73fb70e65",
+    "linux/arm64": "sha256:490dfd77ddcc610bf13ab0c2bbd7655a47e511c5446d3887b3abe8d3691f6579"
   },
   "image_config_digests": {
-    "linux/amd64": "sha256:7eb8d909f1c5fcf2a35f942e0ec4ae58087b9ed0e6672a4c62be074450027435",
-    "linux/arm64": "sha256:ea4dcbc4aa20d115794d7b43e0c9d9e4fb5bd490578e387a1c88e0df92e7da00"
+    "linux/amd64": "sha256:a1b203fbca2b507e23513d297becfa731bd41255fd665fa094d477e381c1a46b",
+    "linux/arm64": "sha256:2d60e97139dab8f844b9a6ce6d08220e120069e7e95e35186af8ea173c555b64"
   },
   "image_verification": {
-    "date": "2026-12-05",
-    "release_tag_status": "MANIFEST_UNKNOWN",
-    "verification": "OCI index, manifest and config SHA-256; OCI source/revision/version labels matched for both Linux platforms; no signature or runtime verification"
+    "date": "2026-12-09",
+    "release_tag_status": "MATCHED",
+    "verification": "commit = git tag v1.51.0; OCI index, manifest and config SHA-256 recomputed; OCI source/revision/version labels matched for both Linux platforms; release tag 1.51.0 resolves to the same index digest; no signature or runtime verification"
   }
 }
