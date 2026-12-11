@@ -66,6 +66,11 @@ on:
       - "scripts/security/scan_attribution.py"
       - "scripts/security/correlate-scan-edge-events.py"
       - "scripts/security/normalize-traefik-scan-logs.py"
+      - "scripts/security/scan_evidence_io.py"
+      - "scripts/security/scan_identity_contract.py"
+      - "tests/test_scan_identity_contract.py"
+      - "tests/test_scan_evidence_io.py"
+      - "docs/security/oss-reuse-ctem.md"
       - "tests/test_traefik_scan_log_projection.py"
       - "tests/test_scan_attribution.py"
       - "tests/test_scan_edge_correlation.py"
@@ -137,6 +142,8 @@ jobs:
             scripts/security/scan_attribution.py \
             scripts/security/correlate-scan-edge-events.py \
             scripts/security/normalize-traefik-scan-logs.py \
+            scripts/security/scan_evidence_io.py \
+            scripts/security/scan_identity_contract.py \
             scripts/security/pull-ctem-tls-artifact.py \
             scripts/security/ctem-private-dashboard.py \
             scripts/security/report-github-controls.py \
@@ -182,6 +189,8 @@ jobs:
             tests.test_scan_attribution \
             tests.test_scan_edge_correlation \
             tests.test_traefik_scan_log_projection \
+            tests.test_scan_evidence_io \
+            tests.test_scan_identity_contract \
             tests.test_ctem_private_dashboard \
             tests.test_security_control_rollup -v
       - name: Offline Cron and container preflights

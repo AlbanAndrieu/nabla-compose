@@ -1,5 +1,11 @@
 # CTEM — corrélation des scans reconnus dans les journaux WAF/SIEM
 
+Architecture et alternatives communautaires maintenues dans
+[Réutilisation OSS et refactorisation CTEM](../security/oss-reuse-ctem.md).
+Les deux adaptateurs hors ligne partagent désormais un noyau de lecture et
+d'écriture privée dans scripts/security/scan_evidence_io.py : aucun nouveau
+collecteur, aucune base, aucun changement de modèle de confiance.
+
 **Périmètre :** analyse **hors ligne** des scans HTTP identifiés par
 `X-Nabla-Scan` / `User-Agent`. Ce runbook n'active ni scan, ni exemption WAF,
 ni règle CrowdSec, ni journalisation HTTP supplémentaire. Le marqueur
