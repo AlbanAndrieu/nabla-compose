@@ -1,3 +1,10 @@
+## [0.172.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.172.3...0.172.4) (2026-12-11)
+
+
+### Bug Fixes
+
+* **sast:** bind native fix receipts to individual findings ([#580](https://github.com/AlbanAndrieu/nabla-compose/issues/580)) ([15a8924](https://github.com/AlbanAndrieu/nabla-compose/commit/15a8924b67cec33aaece2626f5fd7c6e2c1d4e13))
+
 ## [0.172.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.172.2...0.172.3) (2026-12-11)
 
 
