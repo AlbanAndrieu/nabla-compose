@@ -22,6 +22,7 @@
 | Entra ID pilote | [Tenant de test](entra-tenant-and-test-user.md) | Plan et identité explicitement validés |
 | Déport CPU / ML vers workstation | [Budget de déport](workstation-offload-budget.md) | Réserve RAM, PSI/CPU, GPU séparé et rollback (pas de migration automatique) |
 | Support RAG / LiteLLM | [FastAPI et LiteLLM](fastapi-sample-litellm.md) · [OpenRAG](openrag-babou-ingestion-diagnostics.md) | Test factuel, citations, budget et refus |
+| Coût LLM : couper les LLM externes | [Interrupteur LiteLLM](litellm-external-llm-switch.md) | `check` avant/après, routes GPU toujours servies |
 | CI et agents | [Playbook agent](../agent-execution-playbook.md) · [quality gate](../../.agents/skills/local-first-quality/SKILL.md) | L1 ciblé puis gate locale sur SHA exact |
 
 ## Exécution sécurisée
