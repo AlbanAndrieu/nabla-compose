@@ -3,6 +3,36 @@ locals {
   access_policy_nabla_id                  = "beb35e5c-9eeb-4e6b-9410-572433c59e12" # gitleaks:allow
   access_policy_fastapi_sample_monitor_id = "98b72202-f5eb-4fdb-b259-fb664eb20752" # gitleaks:allow
   access_policy_everyone_bypass_id        = "5f5d0275-01eb-4a76-aaff-dee444b5fa54" # gitleaks:allow
+
+  # Shared ZAP DAST identity, distinct from the monitor token: attached only
+  # once the owner has created the token and set zap_dast_service_token_id.
+  zap_dast_policies = [
+    for policy in cloudflare_zero_trust_access_policy.zap_dast : {
+      id         = policy.id
+      precedence = 3
+    }
+  ]
+}
+
+# One Access service token shared by every ZAP scan (GitHub environment
+# dast-truenas). It is created outside OpenTofu so its secret never lands in
+# the state; only its id is declared here. Revoking it stops ZAP, not monitoring.
+resource "cloudflare_zero_trust_access_policy" "zap_dast" {
+  count      = var.zap_dast_service_token_id == "" ? 0 : 1
+  account_id = var.account_id
+  decision   = "non_identity"
+  include = [
+    {
+      service_token = {
+        token_id = var.zap_dast_service_token_id
+      }
+    },
+  ]
+  name = "zap-dast-service-auth"
+
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 resource "cloudflare_zero_trust_access_application" "fastapi_sample" {
@@ -25,7 +55,7 @@ resource "cloudflare_zero_trust_access_application" "fastapi_sample" {
   http_only_cookie_attribute = false
   name                       = "fastapi-sample"
   options_preflight_bypass   = false
-  policies = [
+  policies = concat([
     {
       id         = local.access_policy_nabla_id
       precedence = 1
@@ -34,7 +64,7 @@ resource "cloudflare_zero_trust_access_application" "fastapi_sample" {
       id         = local.access_policy_fastapi_sample_monitor_id
       precedence = 2
     },
-  ]
+  ], local.zap_dast_policies)
   session_duration = "24h"
   type             = "self_hosted"
 
@@ -60,7 +90,7 @@ resource "cloudflare_zero_trust_access_application" "fastapi_sample_api" {
   options_preflight_bypass   = false
   # Same reusable policies as the host app: its service-token policy (ZAP DAST,
   # dast-truenas) was missing here, so /api answered the Access login (302).
-  policies = [
+  policies = concat([
     {
       id         = local.access_policy_nabla_id
       precedence = 1
@@ -69,7 +99,7 @@ resource "cloudflare_zero_trust_access_application" "fastapi_sample_api" {
       id         = local.access_policy_fastapi_sample_monitor_id
       precedence = 2
     },
-  ]
+  ], local.zap_dast_policies)
   session_duration = "24h"
   type             = "self_hosted"
 

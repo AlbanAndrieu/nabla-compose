@@ -178,3 +178,43 @@ resource "github_workflow_repository_permissions" "policy" {
   default_workflow_permissions     = each.value.default_workflow_permissions
   can_approve_pull_request_reviews = each.value.can_approve_pull_request_reviews
 }
+
+# ZAP DAST environments: deployments restricted to one branch, so the shared
+# Access token (environment secrets, set by the owner) never reaches a PR run.
+locals {
+  dast_environments = var.github_governance_enabled ? var.dast_environments : {}
+}
+
+import {
+  for_each = local.dast_environments
+
+  to = github_repository_environment.dast[each.key]
+  id = each.key
+}
+
+resource "github_repository_environment" "dast" {
+  for_each = local.dast_environments
+
+  repository  = split(":", each.key)[0]
+  environment = split(":", each.key)[1]
+
+  deployment_branch_policy {
+    protected_branches     = false
+    custom_branch_policies = true
+  }
+}
+
+import {
+  for_each = { for key, env in local.dast_environments : key => env if env.branch_policy_id != null }
+
+  to = github_repository_environment_deployment_policy.dast[each.key]
+  id = "${each.key}:${each.value.branch_policy_id}"
+}
+
+resource "github_repository_environment_deployment_policy" "dast" {
+  for_each = local.dast_environments
+
+  repository     = github_repository_environment.dast[each.key].repository
+  environment    = github_repository_environment.dast[each.key].environment
+  branch_pattern = each.value.branch
+}

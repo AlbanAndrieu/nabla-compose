@@ -34,3 +34,7 @@ route_access_application_ids = {
 # Access service token of the nabla-site-alban support chat (site_support policy on openwebui).
 # Created outside OpenTofu on 27/11/2026; its secret lives in Vaultwarden nabla/prod/site-support and Vercel.
 site_support_service_token_id = "abc09e29-31ca-48d7-96ae-916393bc441b" # gitleaks:allow
+
+# Access service token shared by the ZAP DAST scans (zap_dast policy). Empty until the owner
+# creates it (terraform/cloudflare/README.md, "Jeton ZAP partagé").
+zap_dast_service_token_id = ""
