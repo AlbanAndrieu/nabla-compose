@@ -52,7 +52,8 @@ def command(argv: list[str], cwd: Path, timeout: float = 25) -> tuple[int, str]:
     try:
         p = subprocess.run(argv, cwd=cwd, text=True, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, timeout=timeout, check=False)
-        return p.returncode, p.stdout[-8000:]
+        # Sortie complète : tronquer la tête casse le JSON de `gh pr list` (> 8 000 caractères).
+        return p.returncode, p.stdout
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 124 if isinstance(exc, subprocess.TimeoutExpired) else 127, str(exc)
 
