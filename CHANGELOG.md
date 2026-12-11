@@ -1,3 +1,17 @@
+# [0.172.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.171.1...0.172.0) (2026-12-11)
+
+
+### Features
+
+* **litellm:** external-LLM kill switch and alerts on every budget ([#576](https://github.com/AlbanAndrieu/nabla-compose/issues/576)) ([33e9ccb](https://github.com/AlbanAndrieu/nabla-compose/commit/33e9ccb4b3d19161edfdff5870c063009c9694d8))
+
+## [0.171.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.171.0...0.171.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **defectdojo:** force 0600 on staged reports under inherited NFSv4 ACLs ([#575](https://github.com/AlbanAndrieu/nabla-compose/issues/575)) ([3961eb1](https://github.com/AlbanAndrieu/nabla-compose/commit/3961eb1359b7dd86c4882f14b30e972548db95d2))
+
 # [0.171.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.170.0...0.171.0) (2026-12-11)
 
 
