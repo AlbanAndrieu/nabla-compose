@@ -15,7 +15,6 @@ import urllib.error
 import urllib.request
 
 HOSTS = (
-    ("manager.albandrieu.com", 443),
     ("truenas.albandrieu.com", 443),
     ("famp-albandrieu.albandrieu.com", 443),
     ("www.albanandrieu.com", 443),

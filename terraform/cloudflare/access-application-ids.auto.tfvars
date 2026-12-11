@@ -35,6 +35,6 @@ route_access_application_ids = {
 # Created outside OpenTofu on 27/11/2026; its secret lives in Vaultwarden nabla/prod/site-support and Vercel.
 site_support_service_token_id = "abc09e29-31ca-48d7-96ae-916393bc441b" # gitleaks:allow
 
-# Access service token shared by the ZAP DAST scans (zap_dast policy). Empty until the owner
-# creates it (terraform/cloudflare/README.md, "Jeton ZAP partagé").
-zap_dast_service_token_id = ""
+# Access service token shared by the ZAP DAST and Nuclei scans (zap_dast policy), created by
+# the owner (terraform/cloudflare/README.md, "Jeton ZAP partagé").
+zap_dast_service_token_id = "347b98e4-f9bc-431d-abc7-8dd82d10710f" # gitleaks:allow

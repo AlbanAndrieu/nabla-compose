@@ -17,6 +17,12 @@ STATUS_LINE = re.compile(
     re.I,
 )
 HEADER_NAME = re.compile(rb"^[!#$%&'*+.^_\x60|~0-9A-Za-z-]+$")
+# Cloudflare Access login of the owner's team: the host is gated, which is
+# the expected closed-door state, not an unreachable or challenged origin.
+ACCESS_LOGIN = re.compile(
+    rb"^https://[a-z0-9-]{1,63}[.]cloudflareaccess[.]com/cdn-cgi/access/login/[a-z0-9.-]{1,253}(?:[?]|$)"
+)
+ACCESS_PROTECTED_EXIT = 10
 
 
 def validate(status: str, raw: bytes) -> bool:
@@ -59,6 +65,33 @@ def validate(status: str, raw: bytes) -> bool:
     return True
 
 
+def access_protected(status: str, raw: bytes) -> bool:
+    """True only for a single 302 to the Cloudflare Access login, nothing else."""
+    if status != "302" or len(raw) > MAX_HEADERS_BYTES:
+        return False
+    blocks = [
+        block.strip()
+        for block in raw.replace(b"\r\n", b"\n").split(b"\n\n")
+        if block.strip()
+    ]
+    if len(blocks) != 1:
+        return False
+    lines = blocks[0].split(b"\n")
+    match = STATUS_LINE.match(lines[0])
+    if not match or match[1] != b"302":
+        return False
+    locations = []
+    for line in lines[1:]:
+        if line.startswith((b" ", b"\t")) or b":" not in line:
+            return False
+        name, value = line.split(b":", 1)
+        if not HEADER_NAME.fullmatch(name) or any(c < 32 and c != 9 for c in value):
+            return False
+        if name.lower() == b"location":
+            locations.append(value.strip())
+    return len(locations) == 1 and ACCESS_LOGIN.match(locations[0]) is not None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("status")
@@ -68,7 +101,11 @@ def main() -> int:
         info = args.headers.lstat()
         if not stat.S_ISREG(info.st_mode) or info.st_size > MAX_HEADERS_BYTES:
             raise ValueError("NUCLEI_PREFLIGHT_HEADERS_BUDGET")
-        validate(args.status, args.headers.read_bytes())
+        raw = args.headers.read_bytes()
+        if access_protected(args.status, raw):
+            print("NUCLEI_PREFLIGHT_ACCESS_PROTECTED: gated by Cloudflare Access; not scanned")
+            return ACCESS_PROTECTED_EXIT
+        validate(args.status, raw)
     except (OSError, ValueError, UnicodeError):
         print(
             "NUCLEI_PREFLIGHT_BLOCKED: incomplete coverage; scanner NOT_RUN",

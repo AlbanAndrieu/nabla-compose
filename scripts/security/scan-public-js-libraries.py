@@ -27,7 +27,6 @@ TARGETS = (
     "https://www.albanandrieu.com/",
     "https://www.bababou.com/",
     "https://famp-albandrieu.albandrieu.com/",
-    "https://manager.albandrieu.com/",
     "https://truenas.albandrieu.com/",
 )
 OWNED = ("albandrieu.com", "albanandrieu.com", "bababou.com")
