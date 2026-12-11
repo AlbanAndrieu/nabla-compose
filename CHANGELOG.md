@@ -1,3 +1,10 @@
+# [0.169.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.168.0...0.169.0) (2026-12-11)
+
+
+### Features
+
+* **access:** shared ZAP DAST service token and dast-truenas environment ([#568](https://github.com/AlbanAndrieu/nabla-compose/issues/568)) ([becc96e](https://github.com/AlbanAndrieu/nabla-compose/commit/becc96e45f30dcd82207f01605de95162b7f54e6))
+
 # [0.168.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.167.1...0.168.0) (2026-12-11)
 
 

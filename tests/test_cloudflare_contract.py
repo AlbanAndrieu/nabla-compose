@@ -68,6 +68,7 @@ class CloudflareContract(unittest.TestCase):
                 "fastapi_github_webhook", "honeypot_login", "truenas_admin", "mta_sts",
             )
         } | {"cloudflare_zero_trust_access_policy.freshrss_site",
+             "cloudflare_zero_trust_access_policy.zap_dast",
              "cloudflare_zero_trust_access_policy.site_support",
              "cloudflare_dns_record.mail_tls_rpt", "cloudflare_dns_record.mail_mta_sts",
              "cloudflare_workers_script.mta_sts", "cloudflare_workers_custom_domain.mta_sts",
@@ -95,6 +96,21 @@ class CloudflareContract(unittest.TestCase):
         self.assertIn('{ id = "add_security_headers", enabled = true }', source)
         imports = (TF / "imports.tofu").read_text(encoding="utf-8")
         self.assertRegex(imports, r"to = cloudflare_managed_transforms\.albandrieu\n\s*id = var\.zone_id")
+
+    def test_zap_token_is_shared_by_fastapi_apps_only(self):
+        # ZAP has its own revocable identity, separate from the monitor token,
+        # and its secret never enters the state (owner-created token, id only).
+        source = (TF / "access.tofu").read_text(encoding="utf-8")
+        self.assertNotIn("cloudflare_zero_trust_access_service_token", module_source())
+        self.assertIn('name = "zap-dast-service-auth"', source)
+        self.assertIn('count      = var.zap_dast_service_token_id == "" ? 0 : 1', source)
+        attached = re.findall(
+            r'resource "cloudflare_zero_trust_access_application" "(\w+)"(?:(?!\nresource ).)*?'
+            r"local\.zap_dast_policies",
+            source,
+            re.S,
+        )
+        self.assertEqual(attached, ["fastapi_sample", "fastapi_sample_api"])
 
     def test_bot_fight_mode_stays_off(self):
         # Owner decision (27/11/2026): on the Free plan Bot Fight Mode cannot be skipped and it
