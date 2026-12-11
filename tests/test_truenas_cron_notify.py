@@ -123,6 +123,26 @@ def test_failure_sends_one_short_summary(env, tmp_path):
     assert "9× LibClamAV" in json.loads((state / "curl.body").read_text())["text"]
 
 
+def test_subject_names_the_last_error_not_the_trailing_context(env, tmp_path):
+    # The 10/12 hourly sync: the subject quoted "FastAPI Sample: up to date" and every
+    # error appeared twice, once more with a syslog "<13>Dec 10 ..." prefix.
+    script = (
+        "echo '[doco-cd-update] Hourly sync started.'\n"
+        "echo '🔐 nexus : DENIED' >&2\n"
+        "echo '[doco-cd-update] ERROR: ❌ OpenTofu drift : contrôle incomplet (exit 1).' >&2\n"
+        "echo '[doco-cd-update] ✅ FastAPI Sample : à jour (e1b59a8c082e).'\n"
+        "exit 1"
+    )
+    result = run(["bash", str(NOTIFY), "nabla-hourly-sync", "--", "bash", "-c", script], env)
+    assert result.returncode == 1
+    mail = json.loads((tmp_path / "state" / "mail.json").read_text(encoding="utf-8"))
+    assert mail["subject"].startswith("❌ [") and "nabla-hourly-sync : OpenTofu drift : contrôle incomplet" in mail["subject"]
+    assert "🔐 nexus : DENIED" in mail["text"]
+    assert "\n❌ OpenTofu drift" in mail["text"] and "ERROR: ❌" not in mail["text"]
+    assert "↳ ✅ FastAPI Sample : à jour (e1b59a8c082e)." in mail["text"]
+    assert "durée 0 min 0" in mail["text"]
+
+
 @needs_root
 def test_scan_starts_waits_and_restores_a_stopped_app(env, tmp_path):
     state = tmp_path / "state"

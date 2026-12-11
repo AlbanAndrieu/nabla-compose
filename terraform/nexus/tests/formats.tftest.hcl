@@ -29,7 +29,7 @@ run "default_is_apt_only" {
   }
 
   assert {
-    condition     = length(sonatyperepo_security_realms.realms) == 0 && length(sonatyperepo_user.albandrieu) == 0 && length(sonatyperepo_role.global_readwrite) == 0
+    condition     = length(sonatyperepo_security_realms.realms) == 0 && length(sonatyperepo_user.home-ops) == 0 && length(sonatyperepo_role.global_readwrite) == 0
     error_message = "realms, roles and users must stay unmanaged by default"
   }
 }

@@ -86,6 +86,17 @@ services:
       traefik.http.routers.nexus-public.middlewares: crowdsec@file
       traefik.http.services.nexus-private.loadbalancer.server.scheme: http
       traefik.http.services.nexus-private.loadbalancer.server.port: "8081"
+      # LAN docker registry: docker login/push/pull docker.int.albandrieu.com.
+      # Backend is the docker-internal connector (http_port 8087, terraform/nexus).
+      # Same LAN allowlist as the UI; no body-limit middleware (would break image uploads).
+      # pihole-dns-sync derives the docker.int record from this router on deploy.
+      traefik.http.routers.nexus-docker.rule: "Host(`docker.int.albandrieu.com`)"
+      traefik.http.routers.nexus-docker.entrypoints: websecure
+      traefik.http.routers.nexus-docker.tls.certresolver: letsencrypt
+      traefik.http.routers.nexus-docker.service: nexus-docker
+      traefik.http.routers.nexus-docker.middlewares: nexus-private-lan-only
+      traefik.http.services.nexus-docker.loadbalancer.server.scheme: http
+      traefik.http.services.nexus-docker.loadbalancer.server.port: "8087"
 
 networks:
   traefik_network:
