@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Shared strict, NON-authenticating scanner identity contract (no network).
 
 The marker and User-Agent are controlled by the requester. They help correlate
