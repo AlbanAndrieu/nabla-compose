@@ -153,3 +153,17 @@ variable "repositories" {
     error_message = "default_workflow_permissions must be read or write."
   }
 }
+
+variable "dast_environments" {
+  description = "GitHub environments that hold the shared ZAP Access token (CF_ACCESS_CLIENT_ID/SECRET), keyed by \"repository:environment\". The secrets themselves stay outside OpenTofu."
+  type = map(object({
+    branch           = string
+    branch_policy_id = optional(number)
+  }))
+  default = {}
+
+  validation {
+    condition     = alltrue([for key in keys(var.dast_environments) : length(split(":", key)) == 2])
+    error_message = "dast_environments keys must be \"repository:environment\"."
+  }
+}
