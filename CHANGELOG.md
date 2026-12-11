@@ -1,3 +1,10 @@
+# [0.167.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.166.0...0.167.0) (2026-12-11)
+
+
+### Features
+
+* **ctem:** prepare private Traefik scan evidence projection ([#565](https://github.com/AlbanAndrieu/nabla-compose/issues/565)) ([4903811](https://github.com/AlbanAndrieu/nabla-compose/commit/490381154c944e069d188285bd5641c298445428))
+
 # [0.166.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.165.0...0.166.0) (2026-12-10)
 
 
