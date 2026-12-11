@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Small, offline-only private evidence I/O boundary for CTEM projections.
 
 The parsers belong to mature OSS tools. This module is deliberately limited to
