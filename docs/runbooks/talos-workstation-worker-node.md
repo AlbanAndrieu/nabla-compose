@@ -138,3 +138,24 @@ Flip to `active` only once the node is `Ready` and observed.
   explicit decision — identity/secret services stay on the control plane.
 - Reversible: delete the VM + `kubectl delete node talos-worker-ws`; the cluster
   returns to single-node.
+
+## R7000 — extension du contrôle aux réservations LAN (11/12)
+
+Le contrôle reste en lecture seule. Les quatre Talos proviennent de l'IaC ;
+les autres équipements sont attendus depuis un fichier TSV propriétaire
+`~/.config/nabla/r7000-reservations.tsv` (0600, hors dépôt public). En-tête
+`name`, `ip`, `mac`, séparés par des tabulations. Ne pas dupliquer les VM
+Talos dans ce fichier. Le propriétaire a déclaré vingt autres réservations,
+soit 24 au total ; ce relevé ne prouve pas l'état de fonctionnement des
+équipements ni leur présence dans le catalogue actif. Aucun retrait automatique.
+
+```bash
+bw-session run just talos-dhcp-reservations-check
+# Périmètre historique, explicitement limité aux quatre VM :
+bw-session run just talos-dhcp-reservations-check-nodes
+```
+
+Un inventaire privé absent, invalide ou en conflit donne UNVERIFIED (2),
+jamais un succès limité silencieusement aux VM. Les résultats IP/MAC sont
+privés ; ne pas publier les sorties réelles dans les logs GitHub.
+La réception sur le R7000 reste à faire depuis le LAN.

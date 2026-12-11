@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Check that the R7000 reserves each Talos node address for its MAC (read-only).
+"""Check R7000 reservations for Talos and a private LAN inventory (read-only).
 
 The Netgear R7000 serves DHCP on 172.17.0.0/24 with a pool of .2-.254 since pfSense left
 (18/11): a node without a reservation can see its static address leased to another client.
@@ -8,11 +8,13 @@ Setup > Address Reservation) and this script only checks them: it reads the LAN 
 with HTTP basic auth and looks for each node MAC next to its address.
 
 Expected nodes come from the repository: MACs from terraform/{truenas,workstation}/variables.tofu,
-addresses from config/talos/nodes/<name>.yaml.
+addresses from config/talos/nodes/<name>.yaml. Other devices are read from a private TSV
+(default ~/.config/nabla/r7000-reservations.tsv); --talos-only retains the original check.
 
   bw-session run python3 scripts/talos/r7000-dhcp-reservations.py check
 
-Exit 0: every node reserved; 1: reservation missing; 2: unverified (no credential, router
+Exit 0: every expected reservation present; 1: reservation missing; 2: unverified (inventory,
+no credential, router
 unreachable or refused, unexpected page). The admin password comes from R7000_ADMIN_PASSWORD
 or from the Vaultwarden item nabla/prod/r7000 (with BW_SESSION); it is never printed.
 """
@@ -20,9 +22,11 @@ from __future__ import annotations
 
 import argparse
 import base64
+import ipaddress
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import urllib.error
@@ -35,6 +39,9 @@ DEFAULT_URL = "http://172.17.0.1/LAN_lan.htm"
 MAC = r"([0-9a-f]{2}(?::[0-9a-f]{2}){5})"
 # Pages without table rows (JS arrays): how far from the MAC its address may sit.
 WINDOW = 120
+INVENTORY_LIMIT = 64 * 1024
+LAN = ipaddress.ip_network("172.17.0.0/24")
+DEFAULT_INVENTORY = Path.home() / ".config/nabla/r7000-reservations.tsv"
 
 
 class Unverified(Exception):
@@ -53,6 +60,56 @@ def expected_nodes(root: Path = ROOT) -> dict[str, tuple[str, str]]:
         address = re.search(r"-\s*(172\.17\.0\.\d+)/24", path.read_text(encoding="utf-8"))
         if mac and address:  # taloswk01-factory.yaml is a patch, not a node
             nodes[name] = (address.group(1), mac.group(1))
+    return nodes
+
+
+def private_inventory(path: Path) -> dict[str, tuple[str, str]]:
+    """Read an owner-only TSV without following a leaf symlink or blocking on a FIFO."""
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        with os.fdopen(fd, "rb") as stream:
+            info = os.fstat(stream.fileno())
+            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
+                raise Unverified("inventory must be an owner-only regular file")
+            raw = stream.read(INVENTORY_LIMIT + 1)
+        if len(raw) > INVENTORY_LIMIT:
+            raise Unverified("inventory exceeds size limit")
+        lines = raw.decode("utf-8").splitlines()
+        if not lines or lines[0] != "name\tip\tmac" or not 1 <= len(lines) - 1 <= 253:
+            raise Unverified("inventory must have name/ip/mac TSV header and device rows")
+        devices = {}
+        for line in lines[1:]:
+            name, address, mac = line.split("\t")
+            ip = ipaddress.ip_address(address)
+            mac = mac.lower().replace("-", ":")
+            if (
+                not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,62}", name)
+                or ip not in LAN
+                or not LAN.network_address + 2 <= ip < LAN.broadcast_address
+                or str(ip) != address
+                or re.fullmatch(MAC, mac) is None
+                or name.casefold() in {key.casefold() for key in devices}
+            ):
+                raise Unverified("invalid or duplicate inventory row")
+            devices[name] = (address, mac)
+        return devices
+    except (OSError, UnicodeError, ValueError):
+        raise Unverified("private inventory missing, unreadable or invalid") from None
+
+
+def expected_reservations(path: Path | None, root: Path = ROOT) -> dict[str, tuple[str, str]]:
+    nodes = expected_nodes(root)
+    if not {"taloscp01", "taloswk01", "taloswk02", "taloswkws"} <= nodes.keys():
+        raise Unverified("incomplete Talos configuration")
+    if path is not None:
+        extra = private_inventory(path)
+        if {name.casefold() for name in nodes} & {name.casefold() for name in extra}:
+            raise Unverified("private inventory duplicates a Talos node")
+        nodes.update(extra)
+    addresses = [address for address, _ in nodes.values()]
+    macs = [mac.lower() for _, mac in nodes.values()]
+    if len(set(addresses)) != len(nodes) or len(set(macs)) != len(nodes):
+        raise Unverified("duplicate expected IP or MAC")
     return nodes
 
 
@@ -103,9 +160,12 @@ def main(argv: list[str]) -> int:
     parser.add_argument("--url", default=DEFAULT_URL)
     parser.add_argument("--user", default=os.environ.get("R7000_ADMIN_USER", "admin"))
     parser.add_argument("--timeout", type=float, default=10.0)
+    scope = parser.add_mutually_exclusive_group()
+    scope.add_argument("--inventory", type=Path, help="Private TSV (default under ~/.config/nabla)")
+    scope.add_argument("--talos-only", action="store_true", help="Check only IaC-derived Talos VMs")
     args = parser.parse_args(argv)
-    nodes = expected_nodes()
     try:
+        nodes = expected_reservations(None if args.talos_only else args.inventory or DEFAULT_INVENTORY)
         absent = missing(fetch(args.url, args.user, password(), args.timeout), nodes)
     except Unverified as exc:
         print(f"UNVERIFIED: {exc}")
