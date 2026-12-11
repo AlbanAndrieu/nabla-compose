@@ -756,6 +756,14 @@ talos-node-network-apply nodes="taloswk01:172.17.0.51 taloswk02:172.17.0.52 talo
 talos-dhcp-reservations-check:
     python3 scripts/talos/r7000-dhcp-reservations.py check
 
+# Explicit Talos-only scope; full check includes the private LAN inventory.
+talos-dhcp-reservations-check-nodes:
+    python3 scripts/talos/r7000-dhcp-reservations.py check --talos-only
+
+# Offline, private inventory reconciliation; optional source arguments.
+r7000-inventory-reconcile *args:
+    python3 scripts/talos/r7000-dhcp-reservations.py reconcile {{args}}
+
 # OpenHands factory worker (taloswk01): label + whole-disk user volume, dry run.
 talos-factory-worker-check:
     # The diff context carries cluster secrets: print only the summary, changed lines and errors
