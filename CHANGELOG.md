@@ -1,3 +1,10 @@
+## [0.169.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.169.1...0.169.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **hourly-sync:** Nexus drift reader can read RBAC/realms, clearer emoji reports ([#569](https://github.com/AlbanAndrieu/nabla-compose/issues/569)) ([464ca2e](https://github.com/AlbanAndrieu/nabla-compose/commit/464ca2eb5ff3aafc7f555f1f0c90cbb921e27e21))
+
 ## [0.169.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.169.0...0.169.1) (2026-12-11)
 
 

@@ -51,3 +51,27 @@ resource "sonatyperepo_role" "docker_readwrite" {
     "nx-repository-view-docker-*-delete",
   ]
 }
+
+# Read-only account of the daily drift check (scripts/infra/opentofu-drift-check.py,
+# user nabla-opentofu-drift). Created by hand on 28/11, imported 10/12: refreshing the
+# roles, users and realms managed here needs their *-read privileges, else 403.
+import {
+  for_each = var.manage_rbac ? toset(["nabla-opentofu-read"]) : toset([])
+  to       = sonatyperepo_role.opentofu_drift_read[0]
+  id       = each.value
+}
+
+resource "sonatyperepo_role" "opentofu_drift_read" {
+  count = var.manage_rbac ? 1 : 0
+
+  id          = "nabla-opentofu-read"
+  name        = "nabla-opentofu-read"
+  description = "OpenTofu drift check: read repository and security configuration only"
+  privileges = [
+    "nx-repository-admin-*-*-read",
+    "nx-blobstores-read",
+    "nx-roles-read",
+    "nx-users-read",
+    "nx-settings-read",
+  ]
+}

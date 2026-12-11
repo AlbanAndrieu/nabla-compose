@@ -6,20 +6,13 @@ resource "sonatyperepo_user" "home-ops" {
   first_name    = "HomeOps"
   last_name     = "ServiceAccount"
   email_address = "homeops@albandrieu.com"
-  password      = var.nexus_user_passwords["home-ops"]
-  status        = "active"
-  roles         = [sonatyperepo_role.docker_readonly[0].id]
-}
+  # Write-only in practice: Nexus never returns it. The drift check plans without it
+  # (null), so a later rotation goes through Nexus + Vaultwarden, not a plan diff.
+  password = lookup(var.nexus_user_passwords, "home-ops", null)
+  status   = "active"
+  roles    = [sonatyperepo_role.docker_readwrite[0].id]
 
-resource "sonatyperepo_user" "albandrieu" {
-  count = var.manage_rbac ? 1 : 0
-
-  user_id       = "albandrieu"
-  first_name    = "Alban"
-  last_name     = "Andrieu"
-  email_address = "nabla@albandrieu.com"
-  password      = var.nexus_user_passwords["albandrieu"]
-  status        = "active"
-
-  roles = [sonatyperepo_role.global_readwrite[0].id]
+  lifecycle {
+    ignore_changes = [password]
+  }
 }

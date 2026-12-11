@@ -39,7 +39,7 @@ log_info() {
 
 log_error() {
   echo "[${LOG_TAG}] ERROR: $*" >&2
-  logger -s -t "${LOG_TAG}" "ERROR: $*"
+  logger -t "${LOG_TAG}" "ERROR: $*"
 }
 
 for command in git logger flock; do
@@ -267,7 +267,7 @@ update_fastapi_sample() {
     return 0
   fi
   if [[ "${current}" == "${target}" ]]; then
-    log_info "FastAPI Sample: up to date at ${current:0:12}."
+    log_info "✅ FastAPI Sample : à jour (${current:0:12})."
     return 0
   fi
 
@@ -395,15 +395,15 @@ run_daily_opentofu_drift() {
   # shellcheck disable=SC2016 # expanded by the inner sh, inside mise's PATH
   tools="$("${HOME}/.local/bin/mise" exec opentofu@1.12.5 terragrunt@0.97.0 -- \
     sh -c 'echo "$(dirname "$(command -v tofu)"):$(dirname "$(command -v terragrunt)")"')" || {
-    log_error "OpenTofu drift: mise cannot provide opentofu@1.12.5 and terragrunt@0.97.0"
+    log_error "❌ OpenTofu drift : mise ne fournit pas opentofu@1.12.5 et terragrunt@0.97.0, contrôle non lancé."
     return 1
   }
   sudo -n env PATH="${tools}:/usr/bin:/bin" python3 "${SCRIPT_DIR}/infra/opentofu-drift-check.py" \
     --run --alertmanager-url "${OPENTOFU_DRIFT_ALERTMANAGER_URL}" || rc=$?
   case "${rc}" in
-    0) log_info "OpenTofu drift: in sync (or roots not enrolled yet)." ;;
-    2) log_error "OpenTofu drift: master differs from production; OpenTofuDrift alert raised." ;;
-    *) log_error "OpenTofu drift: check incomplete, exit=${rc}." ;;
+    0) log_info "✅ OpenTofu drift : la production correspond à master (racines non enrôlées ignorées)." ;;
+    2) log_error "⚠️ OpenTofu drift : la production diffère de master (racines ⚠️ ci-dessus) ; alerte OpenTofuDrift levée." ;;
+    *) log_error "❌ OpenTofu drift : contrôle incomplet (exit ${rc}) ; racines 🔐/❌ et action 🧭 ci-dessus." ;;
   esac
   return "${rc}"
 }
