@@ -65,6 +65,20 @@ class CtemTlsAuditTest(unittest.TestCase):
         self.assertEqual([row["target"] for row in report["results"]], list(MODULE.TARGETS))
         self.assertEqual(report["result"], "OBSERVED_NOT_CERTIFIED")
 
+    def test_ambiguous_exit_keeps_the_report_but_errors_do_not(self):
+        # testssl EXIT STATUS: 1+n ambiguous results still write a full report.
+        for code, expected in ((2, "OBSERVED_NOT_CERTIFIED"), (49, "OBSERVED_NOT_CERTIFIED"),
+                               (50, "INCOMPLETE"), (246, "INCOMPLETE"), (-9, "INCOMPLETE")):
+            def fake_scan(command, code=code, **_kwargs):
+                Path(command[command.index("--jsonfile") + 1]).write_text(
+                    json.dumps([{"id": "TLS1_3", "severity": "OK"}]))
+                return type("Exit", (), {"returncode": code})()
+
+            with self.subTest(code=code), patch.dict(os.environ, {"GITHUB_RUN_ID": "12345"}):
+                with patch.object(MODULE.subprocess, "run", side_effect=fake_scan):
+                    report = MODULE.audit(Path("testssl.sh"))
+                self.assertEqual({row["status"] for row in report["results"]}, {expected})
+
     def test_legacy_protocol_policy_is_not_a_pqc_verdict(self):
         rows = [{"id": name, "severity": "OK"} for name in MODULE.LEGACY_PROTOCOL_IDS]
         self.assertEqual(MODULE.legacy_protocol_policy(rows), "NO_LEGACY_PROTOCOL_INDICATED")

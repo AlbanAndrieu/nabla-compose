@@ -1,3 +1,10 @@
+## [0.172.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.172.1...0.172.2) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ctem:** keep testssl reports that end with ambiguous results ([#579](https://github.com/AlbanAndrieu/nabla-compose/issues/579)) ([10a3d29](https://github.com/AlbanAndrieu/nabla-compose/commit/10a3d2947912883c86f8245e367854e07cffc289))
+
 ## [0.172.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.172.0...0.172.1) (2026-12-11)
 
 
