@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts/security/normalize-traefik-scan-logs.py"
@@ -167,6 +168,69 @@ class TraefikScanProjectionTest(unittest.TestCase):
             capture_output=True, check=False,
         )
         self.assertNotEqual(fail.returncode, 0)
+
+
+    def test_explicit_tunnel_mode_rejects_spoofing_and_missing_ip(self):
+        row = sample(ClientHost="10.200.2.5", **{"request_Cf-Connecting-Ip": "8.8.8.8"})
+        with self.assertRaises(ValueError):
+            MODULE.normalize_record(row)
+        projected = MODULE.normalize_record(row, "cloudflare-tunnel")
+        self.assertEqual(projected["client_ip"], "8.8.8.8")
+        self.assertEqual(projected["action"], "unknown")
+        self.assertNotIn("10.200.2.5", json.dumps(projected))
+        direct = sample(**{"request_Cf-Connecting-Ip": "8.8.8.8"})
+        self.assertEqual(MODULE.normalize_record(direct)["client_ip"], "198.51.100.40")
+        with self.assertRaises(ValueError):
+            MODULE.normalize_record(direct, "cloudflare-tunnel")
+        for value in (None, "127.0.0.1", "224.0.0.1", "8.8.8.8, 9.9.9.9", "fe80::1%eth0"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                MODULE.normalize_record({**row, "request_Cf-Connecting-Ip": value}, "cloudflare-tunnel")
+        with self.assertRaises(ValueError):
+            MODULE.normalize_record({**row, "RequestHeaders": {"cf-connecting-ip": "9.9.9.9"}}, "cloudflare-tunnel")
+        with self.assertRaises(ValueError):
+            MODULE.normalize_record(sample(**{"request_X-Nabla-Scan": "nabla-compose/" + "a" * 150}))
+
+    def test_tunnel_cli_correlator_private_contract_and_output_bound(self):
+        row = sample(ClientHost="10.200.2.5", **{"request_Cf-Connecting-Ip": "8.8.8.8"})
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            raw, output = root / "raw.jsonl", root / "out.json"
+            mpath, summary = root / "manifest.json", root / "summary.json"
+            raw.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            raw.chmod(0o600)
+            approved = manifest()
+            approved["scope"]["egress_ips"] = ["8.8.8.8"]
+            mpath.write_text(json.dumps(approved), encoding="utf-8")
+            mpath.chmod(0o600)
+            cmd = [sys.executable, str(SCRIPT), "--source-mode", "cloudflare-tunnel",
+                   "--input", str(raw), "--output", str(output)]
+            self.assertEqual(subprocess.run(cmd, capture_output=True, check=False).returncode, 0)
+            corr = [sys.executable, str(CORRELATOR), "--manifest", str(mpath),
+                    "--events", str(output), "--output", str(summary)]
+            self.assertEqual(subprocess.run(corr, capture_output=True, check=False).returncode, 0)
+            result = json.loads(summary.read_text(encoding="utf-8"))
+            self.assertEqual(result["authenticity"], "NOT_VERIFIED")
+            self.assertEqual(result["candidate_waf_actions"]["unknown"], 1)
+            self.assertNotIn("8.8.8.8", json.dumps(result))
+            self.assertNotIn("KEEP_OUT", output.read_text(encoding="utf-8"))
+            output.unlink()
+            row["request_X-Nabla-Scan"] = None
+            raw.write_text(json.dumps(row) + "\n", encoding="utf-8")
+            self.assertEqual(subprocess.run(cmd, capture_output=True, check=False).returncode, 0)
+            report = json.loads(output.read_text(encoding="utf-8"))
+            self.assertIsNone(report["events"][0]["scan_marker"])
+            self.assertEqual(report["events"][0]["client_ip"], "8.8.8.8")
+            output.unlink()
+            with patch.object(sys, "argv", cmd[1:]), patch.object(MODULE, "MAX_OUTPUT_BYTES", 10):
+                self.assertEqual(MODULE.main(), 3)
+            self.assertFalse(output.exists())
+
+    def test_tunnel_boundary_matches_existing_configuration(self):
+        compose = (ROOT / "apps/traefik/compose.yml").read_text(encoding="utf-8")
+        parser = (ROOT / "apps/crowdsec/parsers/s02-enrich/00-nabla-traefik-cloudflare-client-ip.yaml").read_text(encoding="utf-8")
+        network = str(MODULE.TRUSTED_TUNNEL_PEER)
+        self.assertIn("forwardedHeaders.trustedIPs=" + network, compose)
+        self.assertIn("IpInRange(evt.Meta.source_ip, " + json.dumps(network) + ")", parser)
 
 
 if __name__ == "__main__":

@@ -74,9 +74,8 @@ puis projette **exclusivement** ces champs dans un fichier privé :
 
 Les actions normalisées sont `allow`, `log`, `challenge`, `deny`,
 `block`, `skip`, `unknown`. `scan_marker` et `user_agent` peuvent
-être `null` lorsqu'absents. Le convertisseur propre à la source
-Vercel/Cloudflare/Traefik **reste à intégrer et à vérifier** selon les
-champs réellement exposés. Ne pas inventer un en-tête absent. Ce contrat
+être `null` lorsqu'absents. Le convertisseur Traefik est préparé ci-dessous ; les convertisseurs
+Vercel/Cloudflare restent à intégrer selon les champs réellement exposés. Ne pas inventer un en-tête absent. Ce contrat
 interne d'entrée est **une projection**, pas un schéma OCSF/SARIF certifié.
 
 **Ne jamais inclure** URI, paramètres, cookies, corps HTTP, jetons,
@@ -163,9 +162,14 @@ quittent **jamais** l'entrée brute, même dans les traces d'erreur.
 
 **Limite de confiance :** `ClientHost` correspond au client **vu par
 Traefik**, éventuellement le CDN ou le reverse-proxy, pas nécessairement
-l'IP publique d'émission GitHub Actions. L'adaptateur ignore volontairement
-`X-Forwarded-For`, `X-Real-IP` et `CF-Connecting-IP` : leur fiabilité
-dépend d'une chaîne de proxies explicitement configurée et auditée.
+l'IP publique d'émission GitHub Actions. Le mode par défaut `observed-peer`
+ignore les headers d'origine et refuse le réseau du tunnel connu comme
+IP de scanner. Le mode explicite `cloudflare-tunnel` exige un pair dans
+`10.200.2.0/24` et un `Cf-Connecting-Ip` global valide, non ambigu ;
+`X-Forwarded-For` et `X-Real-IP` sont toujours ignorés. Traefik et
+CrowdSec déclarent déjà ce réseau. Vérifier au runtime que seuls les
+cloudflared autorisés y résident et que les headers sont remplacés à
+l'edge : le CIDR seul ne prouve pas l'identité.
 L'action normalisée est toujours `unknown` ; un HTTP 403, 429 ou 200
 n'est jamais interprété comme une décision de WAF/CrowdSec.
 
@@ -196,8 +200,26 @@ une copie privée sous l'identité de l'opérateur. Le normaliseur rejette
 également les lignes JSON ambiguës et les fichiers de
 plus de 8 MiB, les lignes de plus de 16 KiB, ou plus de 10 000
 événements. Il crée un nouveau JSON propriétaire `0600`, sans écraser
-les reçus existants. Un export sans candidats renvoie `3` et doit
+les reçus existants. La sortie JSON est bornée à 2 000 000 octets, comme
+l'entrée du corrélateur ; un dépassement ne crée aucun fichier. Un export
+sans candidats renvoie `3` et doit
 rester `NO_CORRELATION`, pas PASS.
+
+### Pilote tunnel Cloudflare (opt-in)
+
+Après revue du réseau de confiance et sur un export privé réservé au
+tunnel, ajouter `--source-mode cloudflare-tunnel` à la commande du
+normaliseur. Ne pas mélanger les deux points d'observation dans un même
+export. Toute ligne candidate provenant d'un pair hors du réseau déclaré,
+ou sans IP client globale non ambiguë, invalide ce lot. La provenance
+du run GitHub et l'IP de sortie doivent encore être vérifiées séparément.
+
+Le Compose actuel conserve User-Agent et Cf-Connecting-Ip, mais **pas
+X-Nabla-Scan**. L'absence de ce dernier n'est jamais remplacée par un
+marqueur généré. Un candidat sur User-Agent seul reste à examiner.
+Aucun changement des flags Traefik, règles WAF ou rétention n'est
+appliqué dans ce lot. Le corrélateur reste inchangé et conserve ses
+contrôles d'accès aux manifestes de #564 : un seul normaliseur.
 
 **Décision à prendre avant activation :** constater les champs
 réellement exposés par la version Traefik en place. Ne pas activer

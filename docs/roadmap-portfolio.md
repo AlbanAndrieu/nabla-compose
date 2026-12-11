@@ -131,6 +131,16 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
   [Recette CTEM et budgets](runbooks/ctem-external-exposure.md).
   Priorités opérateur inchangées.
 
+### H13 / CTEM — réception des journaux WAF (10/12)
+
+- Consolidation du normaliseur Traefik de #564 : mode explicite
+  tunnel Cloudflare, contrôle du pair déclaré, IP client globale
+  non ambiguë, sortie compatible avec la limite du corrélateur.
+  Aucun nouveau daemon ni capture de headers activée ; X-Nabla-Scan
+  reste absent du Compose courant. Tests synthétiques ajoutés ;
+  L2/L3, logs réels et vérification de la frontière réseau NOT_RUN.
+  [Recette](runbooks/ctem-scan-log-correlation.md).
+
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
 **CRYPTO-02 (07/12) — consolidation CI / LAN / WAN (CODED ; réception NOT_RUN).**

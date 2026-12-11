@@ -19,6 +19,9 @@ import stat
 MAX_INPUT_BYTES = 8 * 1024 * 1024
 MAX_LINE_BYTES = 16_384
 MAX_RECORDS = 10_000
+MAX_OUTPUT_BYTES = 2_000_000  # Existing correlator input limit.
+TRUSTED_TUNNEL_PEER = ipaddress.ip_network("10.200.2.0/24")
+SOURCE_MODES = ("observed-peer", "cloudflare-tunnel")
 TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|\+00:00)\Z")
 HOST = re.compile(r"(?=.{1,253}\Z)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+\Z")
 SCAN_UA = "Nabla-Security-Scan/1.0 ("
@@ -55,8 +58,26 @@ def _header(record: dict, key: str) -> str | None:
     return value
 
 
-def normalize_record(row: object) -> dict | None:
-    _require(type(row) is dict)
+def _source_ip(row: dict, mode: str) -> str:
+    _require(mode in SOURCE_MODES)
+    address = row.get("ClientHost")
+    _require(type(address) is str and len(address) <= 45)
+    peer = ipaddress.ip_address(address)
+    _require(getattr(peer, "scope_id", None) is None)
+    if mode == "observed-peer":
+        _require(peer not in TRUSTED_TUNNEL_PEER)
+        return str(peer)
+    # Explicit opt-in; the declared network must be reviewed at runtime.
+    _require(peer in TRUSTED_TUNNEL_PEER)
+    forwarded = _header(row, "Cf-Connecting-Ip")
+    _require(type(forwarded) is str and len(forwarded) <= 45)
+    visitor = ipaddress.ip_address(forwarded)
+    _require(visitor.is_global and not visitor.is_multicast and getattr(visitor, "scope_id", None) is None)
+    return str(visitor)
+
+
+def normalize_record(row: object, source_mode: str = "observed-peer") -> dict | None:
+    _require(type(row) is dict and source_mode in SOURCE_MODES)
     marker = _header(row, "X-Nabla-Scan")
     agent = _header(row, "User-Agent")
     # Discard other users' traffic before inspecting any private fields.
@@ -65,20 +86,17 @@ def normalize_record(row: object) -> dict | None:
         return None
     # Validate selected scan-like traffic strictly, without rejecting benign
     # user agents with long but otherwise irrelevant browser identifiers.
-    for value in (marker, agent):
-        _require(value is None or (len(value) <= 200 and
+    for value, limit in ((marker, 128), (agent, 200)):
+        _require(value is None or (len(value) <= limit and
                                   all(32 <= ord(ch) <= 126 for ch in value)))
 
     timestamp = row.get("StartUTC")
-    address = row.get("ClientHost")
     host = row.get("RequestHost")
     _require(type(timestamp) is str and TIME.fullmatch(timestamp) is not None)
     observed = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
     _require(observed.utcoffset() == timedelta(0))
-    _require(type(address) is str and len(address) <= 45)
-    ip = str(ipaddress.ip_address(address))
-    # Never substitute X-Forwarded-For, X-Real-IP or CF-Connecting-IP.
-    # An edge proxy can make ClientHost its own IP; review this separately.
+    ip = _source_ip(row, source_mode)
+    # X-Forwarded-For and X-Real-IP are never trusted.
     _require(type(host) is str and HOST.fullmatch(host) is not None)
     return {
         "timestamp": observed.astimezone(timezone.utc).isoformat(
@@ -92,15 +110,15 @@ def normalize_record(row: object) -> dict | None:
     }
 
 
-def normalize_bytes(source: bytes) -> tuple[dict, int]:
-    _require(0 < len(source) <= MAX_INPUT_BYTES)
+def normalize_bytes(source: bytes, source_mode: str = "observed-peer") -> tuple[dict, int]:
+    _require(source_mode in SOURCE_MODES and 0 < len(source) <= MAX_INPUT_BYTES)
     lines = source.splitlines()
     _require(0 < len(lines) <= MAX_RECORDS)
     selected = []
     for line in lines:
         _require(0 < len(line) <= MAX_LINE_BYTES)
         row = json.loads(line.decode("utf-8"), object_pairs_hook=_unique_pairs)
-        event = normalize_record(row)
+        event = normalize_record(row, source_mode)
         if event is not None:
             selected.append(event)
     return {"schema_version": 1, "events": selected}, len(lines) - len(selected)
@@ -124,25 +142,27 @@ def main() -> int:
     parser.add_argument("--check", action="store_true", help="No file or network access")
     parser.add_argument("--input", type=Path, help="Private Traefik JSONL, mode 0600")
     parser.add_argument("--output", type=Path, help="New private normalized JSON")
+    parser.add_argument("--source-mode", choices=SOURCE_MODES, help="Explicit proxy trust mode; default observed-peer")
     args = parser.parse_args()
     if args.check:
-        if args.input or args.output:
+        if args.input or args.output or args.source_mode:
             parser.error("--check cannot read or write evidence")
         print("CTEM_TRAEFIK_NORMALIZER_OFFLINE_READY")
         return 0
     if not args.input or not args.output:
         parser.error("--input and --output are required")
     try:
-        report, ignored = normalize_bytes(_read_private(args.input))
+        report, ignored = normalize_bytes(_read_private(args.input), args.source_mode or "observed-peer")
+        payload = json.dumps(report, sort_keys=True, separators=(",", ":")) + "\n"
+        _require(len(payload.encode("utf-8")) <= MAX_OUTPUT_BYTES)
         # Do not overwrite private evidence; never print request contents.
         with open(args.output, "x", encoding="utf-8",
                   opener=lambda path, flags: os.open(
                       path, flags | os.O_NOFOLLOW, 0o600)) as stream:
-            json.dump(report, stream, sort_keys=True, separators=(",", ":"))
-            stream.write("\n")
+            stream.write(payload)
         print(f"TRAEFIK_SCAN_PROJECTION: candidates={len(report['events'])} ignored={ignored}")
         return 0 if report["events"] else 3
-    except (OSError, ValueError, UnicodeError, TypeError, json.JSONDecodeError):
+    except (OSError, ValueError, UnicodeError, TypeError, RecursionError, json.JSONDecodeError):
         print("TRAEFIK_SCAN_PROJECTION_REJECTED: invalid or unsafe private evidence")
         return 3
 
