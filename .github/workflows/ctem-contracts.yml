@@ -68,6 +68,7 @@ on:
       - "scripts/security/normalize-traefik-scan-logs.py"
       - "scripts/security/scan_evidence_io.py"
       - "tests/test_scan_evidence_io.py"
+      - "docs/security/oss-reuse-ctem.md"
       - "tests/test_traefik_scan_log_projection.py"
       - "tests/test_scan_attribution.py"
       - "tests/test_scan_edge_correlation.py"
