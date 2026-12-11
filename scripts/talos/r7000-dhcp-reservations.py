@@ -72,7 +72,8 @@ def private_inventory(path: Path) -> dict[str, tuple[str, str]]:
         with os.fdopen(fd, "rb") as stream:
             info = os.fstat(stream.fileno())
             if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
-                raise Unverified("inventory must be an owner-only regular file")
+                # Indique la correction : un umask 002 crée l'inventaire en 0660.
+                raise Unverified(f"inventory must be an owner-only regular file (chmod 600 {path})")
             raw = stream.read(INVENTORY_LIMIT + 1)
         if len(raw) > INVENTORY_LIMIT:
             raise Unverified("inventory exceeds size limit")
