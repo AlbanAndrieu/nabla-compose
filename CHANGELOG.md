@@ -1,3 +1,10 @@
+## [0.172.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.172.0...0.172.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ctem:** report every TLS target and treat Access-gated origins as closed ([#577](https://github.com/AlbanAndrieu/nabla-compose/issues/577)) ([bde928d](https://github.com/AlbanAndrieu/nabla-compose/commit/bde928da2afa9438857a1a991dcb6645dd6c565d))
+
 # [0.172.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.171.1...0.172.0) (2026-12-11)
 
 

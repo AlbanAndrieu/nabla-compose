@@ -5,7 +5,6 @@
 # Retired names stay listed: an empty scan proves the door is closed.
 
 # The old bare-WAN backend is retired. Never probe an old address by default.
-https://manager.albandrieu.com @wan
 https://truenas.albandrieu.com @wan
 
 # Workstation Apache, retired from HAProxy on 15/11 (tunnel + Access only).

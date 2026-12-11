@@ -299,12 +299,14 @@ resource "cloudflare_zero_trust_access_application" "famp_albandrieu" {
   ]
   domain = "famp-albandrieu.albandrieu.com"
   name   = "famp-albandrieu"
-  policies = [
+  # The ZAP DAST token also lets the Nuclei door scan (external-attack-surface)
+  # reach this Access-gated host; it never bypasses Access for anyone else.
+  policies = concat([
     {
       id         = local.access_policy_nabla_id
       precedence = 1
     },
-  ]
+  ], local.zap_dast_policies)
   session_duration = "24h"
   type             = "self_hosted"
 

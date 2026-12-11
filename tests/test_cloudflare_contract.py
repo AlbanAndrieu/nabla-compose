@@ -97,9 +97,10 @@ class CloudflareContract(unittest.TestCase):
         imports = (TF / "imports.tofu").read_text(encoding="utf-8")
         self.assertRegex(imports, r"to = cloudflare_managed_transforms\.albandrieu\n\s*id = var\.zone_id")
 
-    def test_zap_token_is_shared_by_fastapi_apps_only(self):
+    def test_zap_token_is_shared_by_scanned_apps_only(self):
         # ZAP has its own revocable identity, separate from the monitor token,
         # and its secret never enters the state (owner-created token, id only).
+        # famp_albandrieu: Nuclei door scan behind Access (owner decision 11/12/2026).
         source = (TF / "access.tofu").read_text(encoding="utf-8")
         self.assertNotIn("cloudflare_zero_trust_access_service_token", module_source())
         self.assertIn('name = "zap-dast-service-auth"', source)
@@ -110,7 +111,7 @@ class CloudflareContract(unittest.TestCase):
             source,
             re.S,
         )
-        self.assertEqual(attached, ["fastapi_sample", "fastapi_sample_api"])
+        self.assertEqual(attached, ["fastapi_sample", "fastapi_sample_api", "famp_albandrieu"])
 
     def test_bot_fight_mode_stays_off(self):
         # Owner decision (27/11/2026): on the Free plan Bot Fight Mode cannot be skipped and it
