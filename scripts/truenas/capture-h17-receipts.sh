@@ -10,16 +10,19 @@
 # Secrets never reach argv, filenames, stdout or any log:
 #   - the FastAPI diagnostics key is read by read-sample-observer.sh from the host
 #     runtime file (never the vault) and reaches curl through a header FD only;
-#   - the Site Alban Cloudflare Access service token is supplied by the OWNER through
-#     the environment and reaches curl through a header FD only.
+#   - an optional Cloudflare Access service token reaches curl through a header FD only.
 #
-# Required environment (the Site route sits behind Cloudflare Access):
-#   NABLA_SITE_CATALOG_URL   authorised Site origin, e.g. https://<site>/api/homelab-catalog-v2
-#   CF_ACCESS_CLIENT_ID      Cloudflare Access service-token id
-#   CF_ACCESS_CLIENT_SECRET  Cloudflare Access service-token secret
+# Site receipt (one of, exclusive):
+#   NABLA_SITE_RECEIPT_FILE  body of GET /api/homelab-catalog-v2 the OWNER saved from an
+#                            authorised browser. The Site is served by Vercel behind an
+#                            owner-CIDR gate, not Cloudflare Access, and Vercel bot
+#                            protection answers scripted clients 429 (challenge): the
+#                            browser capture is the working path (verified 09/12/2026).
+#   NABLA_SITE_CATALOG_URL   authorised Site URL fetched with curl; CF_ACCESS_CLIENT_ID and
+#                            CF_ACCESS_CLIENT_SECRET are sent only when both are set.
 #
 # Usage:
-#   sudo NABLA_SITE_CATALOG_URL=... CF_ACCESS_CLIENT_ID=... CF_ACCESS_CLIENT_SECRET=... \
+#   sudo NABLA_SITE_RECEIPT_FILE=/private/site.json \
 #     bash scripts/truenas/capture-h17-receipts.sh <private-output-dir>
 set -euo pipefail
 umask 077
@@ -38,14 +41,27 @@ if [[ -z "${out}" || "${out}" == -* ]]; then
   printf 'usage: sudo bash %s <private-output-dir>\n' "$0" >&2
   exit 2
 fi
+site_file="${NABLA_SITE_RECEIPT_FILE:-}"
+site_url="${NABLA_SITE_CATALOG_URL:-}"
+if [[ -n "${site_file}" && -n "${site_url}" ]] || [[ -z "${site_file}${site_url}" ]]; then
+  printf 'set exactly one of NABLA_SITE_RECEIPT_FILE or NABLA_SITE_CATALOG_URL\n' >&2
+  exit 2
+fi
+if [[ -n "${site_file}" && ( -L "${site_file}" || ! -f "${site_file}" ) ]]; then
+  printf 'NABLA_SITE_RECEIPT_FILE must be a regular file (no symlink)\n' >&2
+  exit 2
+fi
+cf_id="${CF_ACCESS_CLIENT_ID:-}"
+cf_secret="${CF_ACCESS_CLIENT_SECRET:-}"
+if [[ -n "${cf_id}" && -z "${cf_secret}" ]] || [[ -z "${cf_id}" && -n "${cf_secret}" ]]; then
+  printf 'CF_ACCESS_CLIENT_ID and CF_ACCESS_CLIENT_SECRET must be set together\n' >&2
+  exit 2
+fi
+
 if [[ "${EUID}" -ne 0 ]]; then
   printf 'must run as root: read-sample-observer.sh reads the host runtime key\n' >&2
   exit 2
 fi
-: "${NABLA_SITE_CATALOG_URL:?set NABLA_SITE_CATALOG_URL (authorised Site /api/homelab-catalog-v2 origin)}"
-: "${CF_ACCESS_CLIENT_ID:?set CF_ACCESS_CLIENT_ID (Cloudflare Access service-token id)}"
-: "${CF_ACCESS_CLIENT_SECRET:?set CF_ACCESS_CLIENT_SECRET (Cloudflare Access service-token secret)}"
-
 # umask 077 already makes new dirs 0700; chmod the target explicitly for clarity.
 mkdir -p -- "${out}"
 chmod 0700 -- "${out}"
@@ -62,13 +78,19 @@ chmod 0600 -- "${out}/sample.json"
 bash "${observer}" /api/homelab/status > "${out}/status.json"
 chmod 0600 -- "${out}/status.json"
 
-# 4. site.json — authorised Site Alban GET /api/homelab-catalog-v2 via Cloudflare Access.
-#    Token values reach curl through a header FD (secrets_curl_headers), never argv.
-curl --fail --silent --show-error --max-time 30 \
-  --header @<(secrets_curl_headers \
-    CF-Access-Client-Id "${CF_ACCESS_CLIENT_ID}" \
-    CF-Access-Client-Secret "${CF_ACCESS_CLIENT_SECRET}") \
-  "${NABLA_SITE_CATALOG_URL}" > "${out}/site.json"
+# 4. site.json — authorised Site Alban GET /api/homelab-catalog-v2.
+if [[ -n "${site_file}" ]]; then
+  cat -- "${site_file}" > "${out}/site.json"
+elif [[ -n "${cf_id}" ]]; then
+  # Token values reach curl through a header FD (secrets_curl_headers), never argv.
+  curl --fail --silent --show-error --max-time 30 \
+    --header @<(secrets_curl_headers \
+      CF-Access-Client-Id "${cf_id}" \
+      CF-Access-Client-Secret "${cf_secret}") \
+    "${site_url}" > "${out}/site.json"
+else
+  curl --fail --silent --show-error --max-time 30 "${site_url}" > "${out}/site.json"
+fi
 chmod 0600 -- "${out}/site.json"
 
 # 5. Offline parity verdict — no network, no mutation. Exit code propagates:

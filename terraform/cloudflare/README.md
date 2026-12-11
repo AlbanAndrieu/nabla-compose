@@ -18,8 +18,8 @@ apply), depuis une seule workstation sur le LAN (`s3.int.albandrieu.com`).
 | `cloudflare_zero_trust_tunnel_cloudflared_config.homelab` | Public Hostnames du tunnel partagé `1d98bede-…` (`config_src=cloudflare`) | Remplace la configuration **entière** : possède les routes de **tous** les services (Garage, OpenWebUI, Vaultwarden, 2FAuth…). Une route absente du code est supprimée à l'apply. |
 | `cloudflare_zero_trust_tunnel_cloudflared_config.workstation` | Routes du tunnel workstation `nabla-albandrieu` (`ab5097ef-…`) | Remplace la configuration **entière** de ce tunnel ; voir [Tunnel workstation](#tunnel-workstation-nabla-albandrieu). |
 | `cloudflare_dns_record.fastapi_sample` | CNAME proxied vers `<tunnel>.cfargotunnel.com` | Renommage = update in-place (`name` ne force pas de remplacement). |
-| `cloudflare_zero_trust_access_application.fastapi_sample` | Application Access `fastapi-sample` (tout le hostname) | Politiques `nabla` (allow) et `fastapi-sample-monitor` (jeton de service). Le tag AUD ne change pas : la validation JWT côté FastAPI reste valide. |
-| `cloudflare_zero_trust_access_application.fastapi_sample_api` | Application Access `fastapi-sample-api` (chemin `/api`) | Politique `nabla` seule : le jeton du monitor n'atteint pas `/api`. À renommer **avec** l'application principale, sinon `/api` retombe sous ses politiques. |
+| `cloudflare_zero_trust_access_application.fastapi_sample` | Application Access `fastapi-sample` (tout le hostname) | Politiques `nabla` (allow), `fastapi-sample-monitor` (jeton de service) et, une fois le jeton créé, `zap-dast-service-auth` ([jeton ZAP partagé](#jeton-zap-partagé)). Le tag AUD ne change pas : la validation JWT côté FastAPI reste valide. |
+| `cloudflare_zero_trust_access_application.fastapi_sample_api` | Application Access `fastapi-sample-api` (chemin `/api`) | Mêmes politiques que l'application principale (`nabla`, monitor, ZAP). À renommer **avec** l'application principale, sinon `/api` retombe sous ses politiques. |
 | `cloudflare_zero_trust_access_application.keycloak_oidc` | Application Access `keycloak-oidc` (chemins `/realms/nabla` et `/resources`) | **Créée**. Politique réutilisable `Everyone bypass` : sans application Access, le compte répond 403 « error code: 1050 » (Default-Deny). `/realms/master` et les autres chemins restent refusés au bord, puis par le Tunnel. Depuis le 16/11, la route Tunnel des chemins publics répond aussi 404 tant qu'aucune App Keycloak n'écoute sur :30238 (H01). |
 | `cloudflare_zero_trust_access_application.vaultwarden_admin` | Application Access `vaultwarden-admin` (chemin `/admin`) | **Créée**. Politique `nabla` : l'application `vaultwarden` du dashboard laisse passer tout le hostname pour les clients Bitwarden ; ce chemin plus précis garde `/admin` derrière Access. |
 | `cloudflare_zero_trust_access_application.honeypot_login` | Application Access `honeypot-login` (tout `login.albandrieu.com`) | **Créée**. `Everyone bypass` : le piège doit être joignable par tous, collecteurs compris (décision du propriétaire du 20/11). Ni challenge WAF ni règle Bot Fight sur ce nom. La route Tunnel vise `http://172.17.0.24:31090`, le port publié de l'App honeypot (en service sur TrueNAS depuis le 21/11). |
@@ -85,6 +85,30 @@ Access disparaît ou est mal configurée échoue donc fermée au lieu de devenir
   `nexus`/`truenas`…) restent dans le tableau de bord, à supprimer par plan après import.
 - **Jeton** : `CLOUDFLARE_API_TOKEN` n'a pas les droits Access ; lancer le plan avec
   `CLOUDFLARE_API_TOKEN="$CLOUDFLARE_API_TOKEN_NABLA_OPENTOFU"`.
+
+## Jeton ZAP partagé
+
+Une seule identité de service pour tous les scans ZAP (décision du propriétaire, 11/12/2026),
+distincte du jeton monitor : la révoquer arrête ZAP sans couper la supervision.
+
+- Code : politique `zap-dast-service-auth` (`access.tofu`), rattachée en précédence 3 à
+  `fastapi-sample` et `fastapi-sample-api` ; environnement GitHub `fastapi-sample:dast-truenas`
+  limité à `master` (`terraform/github`, `dast_environments`, adopté par import).
+- Le jeton est créé hors OpenTofu, comme `site_support` : son secret n'entre jamais dans l'état.
+
+Mise en service (propriétaire) :
+
+1. Zero Trust → Access → Service Auth → créer le jeton `zap-dast` (durée 1 an). Ranger l'ID
+   client et le secret dans Vaultwarden (`nabla/prod/zap-dast`).
+2. Renseigner son UUID dans `access-application-ids.auto.tfvars` (`zap_dast_service_token_id`),
+   PR, puis plan et apply via `scripts/infra/terragrunt-safe.sh` (1 politique créée, 2 applications
+   mises à jour in-place).
+3. Plan et apply de `infrastructure/github` : 2 imports, aucun changement attendu.
+4. Secrets d'environnement, sans les afficher :
+   `bw-session run -- sh -c 'bw get username nabla/prod/zap-dast | gh secret set CF_ACCESS_CLIENT_ID --env dast-truenas -R AlbanAndrieu/fastapi-sample'`,
+   idem `bw get password` → `CF_ACCESS_CLIENT_SECRET`.
+5. Réception : run ZAP manuel sur `master`, préflight TrueNAS vert (les secrets écrasés à
+   l'étape 4 portaient jusque-là le jeton monitor).
 
 ## Jeton API (hors dépôt)
 
