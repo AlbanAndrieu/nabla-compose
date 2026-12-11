@@ -83,8 +83,11 @@ def audit(scanner: Path) -> dict:
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                     check=False, timeout=180,
                 )
-                if process.returncode == 0:
+                # testssl exits 1+n for n ambiguous results (several edge IPs, an Access
+                # 302 on header checks) with a complete report; 50+ are scoring or errors.
+                if 0 <= process.returncode < 50:
                     result["findings"] = project_report(raw)
+                    result["ambiguities"] = process.returncode
                     if not any(row["severity"] == "FATAL" for row in result["findings"]):
                         result["status"] = "OBSERVED_NOT_CERTIFIED"
             except (OSError, subprocess.TimeoutExpired, ValueError) as exc:
