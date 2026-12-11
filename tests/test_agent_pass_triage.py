@@ -133,6 +133,17 @@ class TriageTests(unittest.TestCase):
         self.assertIn("CI master : ROUGE", self.triage("report").stdout)
         self.assertIn("NO_REPLY : interdit", self.triage("report").stdout)
 
+    def test_large_pr_list_is_observed_not_incomplete(self):
+        checks = [{"name": f"check-{i}", "conclusion": "SUCCESS", "detailsUrl": "https://example.invalid/" + "x" * 80}
+                  for i in range(120)]
+        prs = [{"number": 600, "headRefName": "feature", "baseRefName": "master", "mergeable": "CONFLICTING",
+                "statusCheckRollup": checks}]
+        self.env["FAKE_GH_PRS"] = json.dumps(prs)
+        self.assertGreater(len(self.env["FAKE_GH_PRS"]), 8000)
+        out = self.finished().stdout
+        self.assertNotIn("OBSERVATION_INCOMPLETE", out)
+        self.assertIn("ITEM : PR_CONFLICT_#600", out)
+
     def test_pr_conflict_outranks_red_master(self):
         self.env["FAKE_GH_PRS"] = json.dumps([{"number": 513, "headRefName": "feature", "baseRefName": "master", "mergeable": "CONFLICTING", "statusCheckRollup": []}])
         self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "test", "conclusion": "failure", "databaseId": 1}])

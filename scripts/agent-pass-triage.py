@@ -48,11 +48,16 @@ WAIT = min(110.0, max(0.0, float(os.getenv("AGENT_PASS_WAIT", "110"))))
 TIMEOUT = max(1.0, float(os.getenv("AGENT_PASS_GATE_TIMEOUT", "900")))
 
 
+# gh pr list with check rollups easily exceeds a few KiB; a truncated tail is
+# invalid JSON and turned every observation into OBSERVATION_INCOMPLETE.
+MAX_OUTPUT = 4 * 1024 * 1024
+
+
 def command(argv: list[str], cwd: Path, timeout: float = 25) -> tuple[int, str]:
     try:
         p = subprocess.run(argv, cwd=cwd, text=True, stdout=subprocess.PIPE,
                            stderr=subprocess.STDOUT, timeout=timeout, check=False)
-        return p.returncode, p.stdout[-8000:]
+        return p.returncode, p.stdout[-MAX_OUTPUT:]
     except (OSError, subprocess.TimeoutExpired) as exc:
         return 124 if isinstance(exc, subprocess.TimeoutExpired) else 127, str(exc)
 
