@@ -28,3 +28,40 @@ groups:
         annotations:
           summary: "LiteLLM key {{ $labels.api_key_alias }}: budget exhausted, requests rejected"
           description: Every request on this key gets HTTP 422 until the budget resets; OpenClaw disables a cron job after 10 failed runs.
+      # Plafonds hebdomadaires des routes payantes (max_budget + budget_duration 7d dans
+      # apps/litellm/config.yaml, tenus en phase par tests/test_litellm_external_llm.py).
+      # Au-delà, le routeur saute la route et passe au fallback suivant, sans erreur visible.
+      - record: litellm:route_max_budget_usd:7d
+        expr: vector(50)
+        labels:
+          requested_model: claude-sonnet-5-5
+      - record: litellm:route_max_budget_usd:7d
+        expr: vector(30)
+        labels:
+          requested_model: coder
+      - record: litellm:route_max_budget_usd:7d
+        expr: vector(20)
+        labels:
+          requested_model: gpt-5.3-codex-plus
+      # requested_model = groupe de la route qui a servi (fallback compris). Fenêtre glissante,
+      # alors que LiteLLM remet son compteur à zéro par tranche de 7 jours : estimation.
+      - record: litellm:route_spend_usd:7d
+        expr: sum by (requested_model) (increase(litellm_spend_metric_total{job="litellm_budgets"}[7d]))
+      - alert: LiteLLMRouteBudgetLow
+        expr: litellm:route_spend_usd:7d / on (requested_model) litellm:route_max_budget_usd:7d >= 0.8
+        for: 15m
+        labels:
+          severity: warning
+          owner: nabla-platform
+        annotations:
+          summary: "Route LiteLLM {{ $labels.requested_model }} : {{ $value | humanizePercentage }} de son plafond sur 7 jours"
+          description: "Dépense estimée sur 7 jours glissants. Pour couper tous les LLM externes en gardant le GPU : sudo bash scripts/truenas/litellm-external-llm.sh off (TrueNAS)."
+      - alert: LiteLLMRouteBudgetExhausted
+        expr: litellm:route_spend_usd:7d / on (requested_model) litellm:route_max_budget_usd:7d >= 1
+        for: 5m
+        labels:
+          severity: critical
+          owner: nabla-platform
+        annotations:
+          summary: "Route LiteLLM {{ $labels.requested_model }} : plafond hebdomadaire atteint, bascule sur le fallback"
+          description: "Le routeur saute cette route jusqu'à la remise à zéro. Pour couper tous les LLM externes en gardant le GPU : sudo bash scripts/truenas/litellm-external-llm.sh off (TrueNAS)."
