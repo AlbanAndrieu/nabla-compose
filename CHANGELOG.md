@@ -1,3 +1,10 @@
+# [0.171.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.170.0...0.171.0) (2026-12-11)
+
+
+### Features
+
+* **network:** check private LAN DHCP reservations alongside Talos ([#574](https://github.com/AlbanAndrieu/nabla-compose/issues/574)) ([200301b](https://github.com/AlbanAndrieu/nabla-compose/commit/200301bb8a283ca6052124b4f66544e57f0b1d20))
+
 # [0.170.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.169.2...0.170.0) (2026-12-11)
 
 
