@@ -64,6 +64,11 @@ on:
       - "tests/test_external_attack_surface_contract.py"
       - "scripts/security/nuclei-preflight.py"
       - "scripts/security/scan_attribution.py"
+      - "scripts/nabla_ops/private_io.py"
+      - "scripts/nabla_ops/readonly_http.py"
+      - "scripts/nabla_ops/catalog.py"
+      - "scripts/talos/r7000-dhcp-reservations.py"
+      - "tests/test_private_evidence_io.py"
       - "scripts/security/correlate-scan-edge-events.py"
       - "scripts/security/normalize-traefik-scan-logs.py"
       - "tests/test_traefik_scan_log_projection.py"
@@ -135,6 +140,9 @@ jobs:
             scripts/security/run-public-tls-audit.py \
             scripts/security/nuclei-preflight.py \
             scripts/security/scan_attribution.py \
+            scripts/nabla_ops/private_io.py \
+            scripts/nabla_ops/readonly_http.py \
+            scripts/talos/r7000-dhcp-reservations.py \
             scripts/security/correlate-scan-edge-events.py \
             scripts/security/normalize-traefik-scan-logs.py \
             scripts/security/pull-ctem-tls-artifact.py \
@@ -180,6 +188,7 @@ jobs:
             tests.test_crypto_consolidation \
             tests.test_ctem_tls_audit \
             tests.test_scan_attribution \
+            tests.test_private_evidence_io \
             tests.test_scan_edge_correlation \
             tests.test_traefik_scan_log_projection \
             tests.test_ctem_private_dashboard \

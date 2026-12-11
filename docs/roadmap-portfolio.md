@@ -148,6 +148,15 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
   L2/L3, logs réels et vérification de la frontière réseau NOT_RUN.
   [Recette](runbooks/ctem-scan-log-correlation.md).
 
+### H13/H17/H18 — mutualisation OSS (12/12)
+
+- [Étude de réutilisation et lots](architecture/opensource-reuse.md) :
+  premier lot des primitives privées I/O et HTTP standard, R7000,
+  normaliseur Traefik et corrélateur CTEM. Préserver les contrats
+  métier et la frontière propriétaire ; aucun nouveau daemon.
+  Recette LAN, intégration native NetBox et L2/L3 NOT_RUN.
+  OASM reste différé après H10.
+
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
 **CRYPTO-02 (07/12) — consolidation CI / LAN / WAN (CODED ; réception NOT_RUN).**

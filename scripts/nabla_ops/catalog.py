@@ -7,8 +7,6 @@ from pathlib import Path
 import re
 from typing import Any
 
-import yaml
-
 from .model import ServiceIntent, normalize_service_intent
 
 
@@ -26,6 +24,8 @@ def _manual_compose_app(compose_path: Path, compose_services: set[str]) -> bool:
 
     if not compose_path.exists():
         return False
+
+    import yaml
 
     payload = yaml.safe_load(compose_path.read_text(encoding="utf-8")) or {}
     services = payload.get("services")

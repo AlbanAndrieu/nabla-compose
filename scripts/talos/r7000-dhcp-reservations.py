@@ -21,20 +21,21 @@ or from the Vaultwarden item nabla/prod/r7000 (with BW_SESSION); it is never pri
 from __future__ import annotations
 
 import argparse
-import base64
 import ipaddress
 import json
 from collections import Counter
 import os
 from pathlib import Path
 import re
-import stat
 import subprocess
 import sys
 import urllib.error
-import urllib.request
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from nabla_ops.private_io import PrivateFileError, read_private_bytes, write_private_bytes  # noqa: E402
+from nabla_ops.readonly_http import read_authenticated  # noqa: E402
+
 ITEM = "nabla/prod/r7000"
 # shortcut: plain HTTP, the stock firmware serves its LAN UI without TLS; LAN-only target.
 DEFAULT_URL = "http://172.17.0.1/LAN_lan.htm"
@@ -68,15 +69,7 @@ def expected_nodes(root: Path = ROOT) -> dict[str, tuple[str, str]]:
 def private_inventory(path: Path) -> dict[str, tuple[str, str]]:
     """Read an owner-only TSV without following a leaf symlink or blocking on a FIFO."""
     try:
-        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-        with os.fdopen(fd, "rb") as stream:
-            info = os.fstat(stream.fileno())
-            if not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid() or info.st_mode & 0o077:
-                # Indique la correction : un umask 002 crée l'inventaire en 0660.
-                raise Unverified(f"inventory must be an owner-only regular file (chmod 600 {path})")
-            raw = stream.read(INVENTORY_LIMIT + 1)
-        if len(raw) > INVENTORY_LIMIT:
-            raise Unverified("inventory exceeds size limit")
+        raw = read_private_bytes(path, INVENTORY_LIMIT)
         lines = raw.decode("utf-8").splitlines()
         if not lines or lines[0] != "name\tip\tmac" or not 1 <= len(lines) - 1 <= 253:
             raise Unverified("inventory must have name/ip/mac TSV header and device rows")
@@ -96,6 +89,8 @@ def private_inventory(path: Path) -> dict[str, tuple[str, str]]:
                 raise Unverified("invalid or duplicate inventory row")
             devices[name] = (address, mac)
         return devices
+    except PrivateFileError as exc:
+        raise Unverified(f"private inventory rejected: {exc} (chmod 600 {path})") from None
     except (OSError, UnicodeError, ValueError):
         raise Unverified("private inventory missing, unreadable or invalid") from None
 
@@ -180,15 +175,14 @@ def password() -> str:
 
 
 def fetch(url: str, user: str, secret: str, timeout: float) -> str:
-    token = base64.b64encode(f"{user}:{secret}".encode()).decode()
-    request = urllib.request.Request(url, headers={"Authorization": f"Basic {token}"})
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            return response.read().decode("utf-8", "replace")
+        return read_authenticated(url, user, secret, timeout, 1024 * 1024, allowed_url=DEFAULT_URL).decode("utf-8", "replace")
     except urllib.error.HTTPError as exc:
         raise Unverified(f"router answered HTTP {exc.code}") from None
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
-        raise Unverified(f"router unreachable: {getattr(exc, 'reason', exc)}") from None
+    except (urllib.error.URLError, TimeoutError, OSError):
+        raise Unverified("router unreachable") from None
+    except ValueError:
+        raise Unverified("router URL, authentication challenge or response not supported") from None
 
 
 def main(argv: list[str]) -> int:
@@ -214,10 +208,8 @@ def main(argv: list[str]) -> int:
         if args.command == "reconcile":
             report = reconcile(nodes, {source: private_inventory(path) for source, path in exports.items()})
             if args.output:
-                fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-                with os.fdopen(fd, "w", encoding="utf-8") as stream:
-                    json.dump(report, stream, indent=2)
-                    stream.write("\n")
+                payload = (json.dumps(report, indent=2) + "\n").encode("utf-8")
+                write_private_bytes(args.output, payload, 2_000_000)
             print(f"reconcile: {len(nodes)} rows, {len(conflicts)} conflicting rows; no runtime or write authorization")
             return 1 if conflicts or any("REVIEW_REQUIRED" in row["sources"].values() for row in report["rows"]) else 0
         eligible = {name: pair for name, pair in nodes.items() if name not in conflicts}
@@ -225,7 +217,7 @@ def main(argv: list[str]) -> int:
     except Unverified as exc:
         print(f"UNVERIFIED: {exc}")
         return 2
-    except OSError:
+    except (OSError, PrivateFileError):
         print("UNVERIFIED: private inventory or report unavailable")
         return 2
     for name, (address, mac) in nodes.items():
