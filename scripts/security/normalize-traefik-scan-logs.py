@@ -23,8 +23,9 @@ TRUSTED_TUNNEL_PEER = ipaddress.ip_network("10.200.2.0/24")
 SOURCE_MODES = ("observed-peer", "cloudflare-tunnel")
 TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|\+00:00)\Z")
 HOST = re.compile(r"(?=.{1,253}\Z)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+\Z")
-SCAN_UA = "Nabla-Security-Scan/1.0 ("
-SCAN_MARKER_PREFIXES = ("nabla-compose/", "nabla-site-alban/", "nabla-site-bababou/")
+IDENTITY = runpy.run_path(str(Path(__file__).with_name("scan_identity_contract.py")))
+SCAN_UA = IDENTITY["USER_AGENT_PREFIX"]
+SCAN_MARKER_PREFIXES = IDENTITY["MARKER_PREFIXES"]
 EVIDENCE_IO = runpy.run_path(str(Path(__file__).with_name("scan_evidence_io.py")))
 
 
