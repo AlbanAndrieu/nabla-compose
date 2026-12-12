@@ -14,7 +14,8 @@ When several skills apply to the same task, follow them in this order:
    `.agents/skills/nabla-service-catalog/SKILL.md`,
    `.agents/skills/homelab-secrets/SKILL.md`,
    `.agents/skills/homelab-runtime-status/SKILL.md`,
-   `.agents/skills/local-first-quality/SKILL.md`, plus the applicable pfSense/Talos runbook.
+   `.agents/skills/local-first-quality/SKILL.md`,
+   `.agents/skills/nabla-compose-dev/SKILL.md` (development loop), plus the applicable pfSense/Talos runbook.
 3. **External skills, including those installed later:** advice, examples and checks **only** where compatible with 1 and 2.
 4. **Upstream examples:** informative, not homelab architecture decisions.
 
