@@ -7,6 +7,7 @@ from pathlib import Path
 import runpy
 import tempfile
 import unittest
+import unittest.mock
 
 ROOT = Path(__file__).resolve().parents[1]
 WAN = runpy.run_path(str(ROOT / "scripts/security/classify-wan-ports.py"))
@@ -66,6 +67,63 @@ class RetireTest(unittest.TestCase):
         with self.assertRaises(JS["Redirected"]):
             handler.redirect_request(request, None, 302, "Found", {}, "https://team.cloudflareaccess.com/login")
         self.assertIsNotNone(handler.redirect_request(request, None, 302, "Found", {}, "https://app.example.test/home"))
+
+    def test_partial_download_keeps_findings_but_not_complete_status(self):
+        def fetch(url, limit):
+            if url.endswith("/"):
+                return b'<script src="/good.js"></script><script src="/missing.js"></script>'
+            if url.endswith("good.js"):
+                return b"fixture"
+            raise OSError("private URL must not leak")
+
+        with unittest.mock.patch.dict(JS["scan"].__globals__, {
+            "TARGETS": ("https://example.test/",), "fetch": fetch,
+            "load_exclusions": lambda today: (set(), []),
+            "retire": lambda scanner, folder: self.RAW,
+        }):
+            report = JS["scan"](Path("retire"), dt.date(2026, 12, 12))
+        row = report["results"][0]
+        self.assertEqual(report["status"], "INCOMPLETE")
+        self.assertEqual(row["status"], "INCOMPLETE")
+        self.assertEqual((row["scripts"], row["scripts_expected"]), (1, 2))
+        self.assertEqual(len(row["findings"]), 2)
+        self.assertNotIn("private URL", json.dumps(report))
+
+    def test_empty_truncated_and_expired_coverage_are_not_success(self):
+        for html, errors, expected in (
+            (b"<html></html>", [], "INCOMPLETE"),
+            (b'<script src="/a.js"></script><script src="/b.js"></script>', [], "INCOMPLETE"),
+            (b'<script src="/a.js"></script>', ["expired fixture"], "INCOMPLETE"),
+            (b'<script src="/a.js"></script>', [], "OBSERVED_NOT_CERTIFIED"),
+        ):
+            with self.subTest(html=html, errors=errors):
+                with unittest.mock.patch.dict(JS["scan"].__globals__, {
+                    "TARGETS": ("https://example.test/",), "MAX_SCRIPTS": 1,
+                    "fetch": lambda url, limit: html if url.endswith("/") else b"fixture",
+                    "load_exclusions": lambda today: (set(), errors.copy()),
+                    "retire": lambda scanner, folder: {"data": []},
+                }):
+                    report = JS["scan"](Path("retire"), dt.date(2026, 12, 12))
+                self.assertEqual(report["status"], expected)
+
+    def test_retire_rejects_empty_or_error_output(self):
+        for stdout in ("", "{}", '{"data": [], "errors": ["fixture"]}'):
+            with self.subTest(stdout=stdout):
+                with unittest.mock.patch.object(JS["subprocess"], "run",
+                        return_value=unittest.mock.Mock(returncode=0, stdout=stdout)):
+                    with self.assertRaises(ValueError):
+                        JS["retire"](Path("retire"), Path("."))
+        with unittest.mock.patch.object(JS["subprocess"], "run",
+                return_value=unittest.mock.Mock(returncode=0, stdout='{"data": [], "errors": []}')):
+            self.assertEqual(JS["retire"](Path("retire"), Path("."))["data"], [])
+
+    def test_redirect_rejects_downgrade_port_change_and_userinfo(self):
+        import urllib.request
+        request = urllib.request.Request("https://app.example.test/")
+        for url in ("http://app.example.test/a.js", "https://app.example.test:8443/a.js",
+                    "https://user@app.example.test/a.js"):
+            with self.subTest(url=url), self.assertRaises(JS["Redirected"]):
+                JS["SameHostRedirects"]().redirect_request(request, None, 302, "Found", {}, url)
 
     def test_targets_stay_in_the_owned_https_scope(self):
         self.assertTrue(all(t.startswith("https://") and JS["owned"](t) for t in JS["TARGETS"]))

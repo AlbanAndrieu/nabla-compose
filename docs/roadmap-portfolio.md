@@ -168,6 +168,11 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
   [Décisions et recette](architecture/opensource-reuse.md#lot-2--preuves-sast-et-crypto-puis-mises-à-jour-1212).
   CODED ; dry-run Renovate, L2/L3 et runtime NOT_RUN. Aucun changement de priorité.
 
+- Lot 3 #581 : couverture Retire.js fail-closed (script absent, limite,
+  exclusion expirée, rapport outil invalide), redirections confinées à
+  l'origine HTTPS ; contrats offline dans la CI existante. CODED ; recette
+  live et parité ZAP passive NOT_RUN. Aucun jeton ni élargissement de scope.
+
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
 **CRYPTO-02 (07/12) — consolidation CI / LAN / WAN (CODED ; réception NOT_RUN).**

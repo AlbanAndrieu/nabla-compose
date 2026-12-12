@@ -118,3 +118,18 @@ Recette : valider les tests SAST/crypto/Renovate sur le SHA exact, puis
 propriétaire ou arbitrer la migration vers une unique App hébergée ; tester
 Renovate en dry-run et vérifier le Dashboard et les dépendances ignorées.
 L2/L3, exécution Renovate authentifiée et runtime NOT_RUN. Aucun déploiement.
+
+## Lot 3 — couverture Retire.js (12/12)
+
+Le CLI existant reste la référence jusqu'à une recette de parité avec le
+[module passif officiel ZAP](https://www.zaproxy.org/docs/desktop/addons/retire.js/).
+Les téléchargements partiels, références non éligibles, limites, exclusions
+expirées et rapports outil incomplets ne produisent plus un succès de couverture.
+Les findings effectivement détectés restent exploitables. Les CDN directement
+référencés restent anonymes ; toute redirection hors origine HTTPS est refusée.
+Le rapport ne publie pas la destination d'une redirection. Aucun jeton n'est
+ajouté, aucun WAF affaibli. Le périmètre reste les scripts externes statiques
+référencés par les pages revues (ni JS dynamique, ni inline). Avant retrait du
+CLI, comparer sur une même version des données Retire.js les scripts réellement
+visités, les CVE et les échecs de collecte ; ZAP ne couvre pas une ressource
+qu'il n'a pas observée. Parité live NOT_RUN, aucun nouveau daemon.
