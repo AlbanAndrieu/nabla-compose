@@ -31,6 +31,23 @@ dans `uv.lock`). Pas de nouvelle dépendance pour quelques lignes.
 | 10 | Verrou d'instance unique | ~16 fichiers, `flock` Bash et `fcntl` Python | [util-linux flock](https://github.com/util-linux/util-linux) ; `fcntl` (stdlib) | Garder ; pas de [filelock](https://github.com/tox-dev/filelock) tant que l'hôte ne peut pas l'importer. |
 | 11 | Envoyer une notification | Alertmanager, Sample, cron, FreshRSS, ntopng | [Apprise](https://github.com/caronc/apprise) (BSD-2, déployé) | **Contrat H05** : `config/monitoring/notification-senders.yml` + `tests/test_notification_senders_contract.py`. Seul chemin d'alerte : Alertmanager → Apprise ; ntopng est une exception déclarée. |
 
+## Plateforme et cycle de vie (reprend l'ADR 0005)
+
+Règle du propriétaire : licence OSI uniquement. Les licences
+source-available (BSL, SSPL, Elastic) sont exclues, même pour un projet
+populaire. Rien n'est installé par ce document : chaque adoption a sa PR,
+avec `check` puis `apply` et un retour arrière.
+
+| But commun | Code du dépôt | Brique open source | Décision |
+| --- | --- | --- | --- |
+| Serveur de secrets Kubernetes | `install-platform-tools.sh --apply vault` (NOT_INSTALLED) | [OpenBao](https://github.com/openbao/openbao) (MPL-2.0, OpenSSF) | **Remplacer HashiCorp Vault** ([BSL 1.1](https://github.com/hashicorp/vault/blob/main/LICENSE)) par OpenBao avant toute installation. Décision du propriétaire en attente. |
+| Distribution des secrets | ~30 fichiers Vaultwarden, `bw-session`, fichiers 0600 | [External Secrets Operator](https://github.com/external-secrets/external-secrets) (CNCF) | Garder sur TrueNAS. Côté Talos, ESO le jour d'un besoin ; `bw serve` n'a pas d'authentification, donc NetworkPolicy obligatoire. |
+| Livraison Kubernetes | ~32 fichiers `kubectl`/`talosctl`, Helm | [Argo CD](https://github.com/argoproj/argo-cd) (CNCF graduated) | Adopter sur la trajectoire Kubara (décision en attente). Le bootstrap `talosctl` reste scripté : Omni (Sidero) est sous BSL ; Talos et talosctl sont en MPL-2.0. |
+| Politiques et contrats | ~32 `audit-*`, ~41 `check-*`, pytest | Checkov, check-jsonschema, pre-commit ; [Conftest](https://github.com/open-policy-agent/conftest) | Garder. Conftest/OPA seulement si les audits deviennent de nombreuses règles déclaratives. |
+| Catalogue et configurations générées | `generate-*`, `scripts/nabla_ops` | Backstage (CNCF) | Garder : aucun projet adopté ne génère les moniteurs Gatus/Kuma depuis un catalogue. |
+| Sauvegardes et restauration | `pg_dump`, snapshots ZFS, exercices de restauration | Réplication ZFS native, restic | Garder ; Borg et Velero feraient doublon. |
+| État des Apps TrueNAS | 8 variantes d'`app_state()` | `midclt` (TrueNAS) | Les sentinelles diffèrent (`ABSENT`, `MISSING`, `UNKNOWN`) et les scripts de reboot en dépendent : migrer **famille par famille**, avec leurs tests, vers `truenas_app_state`. |
+
 ## Prochaines étapes, sans nouvelle dépendance
 
 - Converger l'exception ntopng vers Apprise après recette des doublons avec

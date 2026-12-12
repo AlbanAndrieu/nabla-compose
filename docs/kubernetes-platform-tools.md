@@ -176,7 +176,7 @@ error line blocks Vault even if the aggregate command exits zero**.
 ## Pinned baseline
 
 - Helm `v4.3.0`;
-- HashiCorp Vault Helm chart `0.34.1` / Vault `2.0.4` (BSL 1.1, non OSI : à remplacer par OpenBao avant toute installation, [ADR 0005](adr/0005-buts-communs-et-open-source.md));
+- HashiCorp Vault Helm chart `0.34.1` / Vault `2.0.4` (BSL 1.1, non OSI : à remplacer par OpenBao avant toute installation, [buts communs et open source](architecture/common-goals-oss.md));
 - Falco Helm chart `9.1.0` / Falco `0.44.1`;
 - Kubara remains repository-pinned at `0.14.0`;
 - Kubara `0.16.0` is tracked only as an upstream compatibility candidate.
