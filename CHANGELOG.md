@@ -1,3 +1,10 @@
+# [0.174.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.173.0...0.174.0) (2026-12-12)
+
+
+### Features
+
+* **h05:** single notification path contract and common-goals OSS review ([#584](https://github.com/AlbanAndrieu/nabla-compose/issues/584)) ([ef55a44](https://github.com/AlbanAndrieu/nabla-compose/commit/ef55a441a878b6c634d4a155838c4ba7aff1e5fa))
+
 # [0.173.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.172.4...0.173.0) (2026-12-11)
 
 
