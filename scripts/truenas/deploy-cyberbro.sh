@@ -46,28 +46,7 @@ python3 scripts/generate-service-consumers.py --check
 
 printf '\n==> TrueNAS Custom App reconciliation\n'
 lifecycle_mark="$(truenas_lifecycle_mark)"
-if midclt call app.query "[[\"id\",\"=\",\"${APP_ID}\"]]" |
-  jq -e 'length > 0' >/dev/null; then
-  truenas_job_compact app.update "${APP_ID}" "$(
-    jq -cn --arg include "${compose_path}" '{
-      custom_compose_config: {
-        include: [$include]
-      }
-    }'
-  )"
-else
-  wrapper="$(printf 'include:\n  - %s\n' "${compose_path}")"
-  truenas_job_compact app.create "$(
-    jq -cn \
-      --arg app_name "${APP_ID}" \
-      --arg compose "${wrapper}" \
-      '{
-        app_name: $app_name,
-        custom_app: true,
-        custom_compose_config_string: $compose
-      }'
-  )"
-fi
+truenas_reconcile_custom_app "${APP_ID}" "${compose_path}"
 
 printf '\n==> wait for TrueNAS RUNNING + container health\n'
 deadline=$((SECONDS + WAIT_SECONDS))

@@ -20,7 +20,7 @@
       "matchDepTypes": ["dependencies"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "npm runtime dependencies",
-      "schedule": ["* 0-8 * * 1"],
+      "schedule": ["* * * * 1"],
       "automerge": false
     },
     {
@@ -29,23 +29,22 @@
       "matchDepTypes": ["devDependencies"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "npm devDependencies",
-      "schedule": ["* 0-8 1-7 * 1"],
+      "schedule": ["* * 1-7 * 1"],
       "minimumReleaseAge": "7 days",
       "automerge": false
     },
     {
-      "description": "Batch Docker non-major updates weekly",
+      "description": "Schedule Docker non-major updates weekly; isolate unrelated images",
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
-      "groupName": "Docker images",
-      "schedule": ["* 0-8 * * 1"],
+      "schedule": ["* * * * 1"],
       "automerge": false
     },
     {
       "description": "Batch GitHub Actions monthly",
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions",
-      "schedule": ["* 0-8 1-7 * 1"],
+      "schedule": ["* * 1-7 * 1"],
       "automerge": false
     },
     {
@@ -53,12 +52,43 @@
       "matchManagers": ["pre-commit"],
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "pre-commit hooks",
-      "schedule": ["* 0-8 1-7 * 1"],
+      "schedule": ["* * 1-7 * 1"],
+      "automerge": false
+    },
+    {
+      "description": "Review Sentry image updates together",
+      "matchDatasources": ["docker"],
+      "matchFileNames": ["apps/sentry/compose.yml"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "groupName": "Sentry stack",
+      "automerge": false
+    },
+    {
+      "description": "Review Wazuh image updates together",
+      "matchDatasources": ["docker"],
+      "matchFileNames": ["apps/wazuh/compose.yml"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "groupName": "Wazuh stack",
+      "automerge": false
+    },
+    {
+      "description": "Review Scanopy image updates together",
+      "matchDatasources": ["docker"],
+      "matchFileNames": ["apps/scanopy/compose.yml"],
+      "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
+      "groupName": "Scanopy stack",
       "automerge": false
     },
     {
       "description": "Require dashboard approval for major updates",
       "matchUpdateTypes": ["major"],
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    },
+    {
+      "description": "Langfuse excluded from big bang: require explicit approval for every image update",
+      "matchDatasources": ["docker"],
+      "matchFileNames": ["apps/langfuse/compose.yml"],
       "dependencyDashboardApproval": true,
       "automerge": false
     }
@@ -68,7 +98,7 @@
   },
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["* 0-8 1-7 * 1"]
+    "schedule": ["* * 1-7 * 1"]
   },
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "internalChecksFilter": "strict",

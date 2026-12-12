@@ -2,6 +2,7 @@
 import importlib.util
 from hashlib import sha256
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 import tempfile
@@ -17,6 +18,22 @@ TEST_CATALOG = {"revision": "abc", "active_refs": {"component:default/example"}}
 
 
 class CryptoEvidenceTest(unittest.TestCase):
+    def test_shared_private_read_preserves_allow_empty(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            path = root / "report"
+            path.touch(mode=0o600)
+            self.assertEqual(MODULE.read_private(path, allow_empty=True), b"")
+            with self.assertRaises(ValueError):
+                MODULE.read_private(path)
+            path.write_bytes(b"fixture")
+            self.assertEqual(MODULE.read_private(path, 7), b"fixture")
+            with self.assertRaises(ValueError):
+                MODULE.read_private(path, 6)
+            os.link(path, root / "alias")
+            with self.assertRaises(ValueError):
+                MODULE.read_private(path)
+
     def test_formats(self):
         self.assertEqual(MODULE.shape("ssh-audit", {"kex": [{"name": "dummy"}]}),
                          "SSH_KEX_LIST_PRESENT")

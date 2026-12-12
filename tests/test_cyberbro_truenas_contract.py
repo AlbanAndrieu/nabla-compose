@@ -49,10 +49,12 @@ def test_cyberbro_deploy_uses_supported_truenas_custom_app_flow() -> None:
     assert "docker compose" in script
     assert "--no-interpolate" in script
     assert "--no-env-resolution" in script
-    assert "truenas_job_compact app.create" in script
-    assert "truenas_job_compact app.update" in script
-    assert "custom_compose_config_string" in script
-    assert "custom_compose_config" in script
+    assert 'truenas_reconcile_custom_app "${APP_ID}" "${compose_path}"' in script
+    helper = TRUENAS_LIB.read_text(encoding="utf-8")
+    assert "truenas_job_compact app.create" in helper
+    assert "truenas_job_compact app.update" in helper
+    assert "custom_compose_config_string" in helper
+    assert "custom_compose_config" in helper
     assert "diagnose-cyberbro.sh" in script
     assert "curl -fsS" in script
 

@@ -10,7 +10,11 @@ import os
 from pathlib import Path
 import re
 import stat
+import sys
 import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from nabla_ops import private_io  # noqa: E402
 
 SCANNERS = ("ssh-audit", "pqcscan-ssh", "pqcscan-tls", "cbomkit-theia", "ssh-key-inventory")
 SEGMENTS = {
@@ -237,17 +241,10 @@ def private_dir(path: Path) -> None:
 
 def read_private(path: Path, limit: int = LIMIT, *, allow_empty: bool = False) -> bytes:
     private_dir(path.parent)
-    flags = os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK
-    with os.fdopen(os.open(path, flags), "rb") as handle:
-        info = os.fstat(handle.fileno())
-        if (not stat.S_ISREG(info.st_mode) or info.st_uid != os.geteuid()
-                or info.st_mode & 0o077 or info.st_nlink != 1
-                or not (0 if allow_empty else 1) <= info.st_size <= limit):
-            raise ValueError("unsafe report")
-        data = handle.read(limit + 1)
-        if len(data) != info.st_size or len(data) > limit:
-            raise ValueError("changed or oversized report")
-        return data
+    data = private_io.read_private_bytes(path, limit)
+    if not allow_empty and not data:
+        raise ValueError("unsafe report")
+    return data
 
 
 def write_private(path: Path, value: dict) -> None:

@@ -151,6 +151,33 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
   L2/L3, logs réels et vérification de la frontière réseau NOT_RUN.
   [Recette](runbooks/ctem-scan-log-correlation.md).
 
+### H13/H17/H18 — mutualisation OSS (12/12)
+
+- [Étude de réutilisation et lots](architecture/opensource-reuse.md) : #581 réconcilie
+  les primitives privées avec #582 sans modifier les contrats d'identité ni les
+  38 vecteurs HTTP de #583. R7000, Traefik et CTEM partagent une seule I/O.
+  L1 synthétique ciblé ; gates complets et réception LAN NOT_RUN.
+- Après les gates H17/H05 : valider TLS/PQC (#579), exposition, ZAP puis Nuclei
+  authentifié. Retire.js : évaluer le module passif natif ZAP avant tout nouveau
+  transport authentifié ; WAN privé uniquement après preuve de non-divulgation.
+  OASM reste différé après H10 ; aucun nouveau daemon.
+- Lot 2 #581 : SAST/crypto délèguent la lecture privée à la primitive commune,
+  baseline SARIF publié exclusivement et complètement ; crypto conserve le
+  remplacement du reçu. Renovate : token absent fail-closed, fenêtres de
+  planification élargies, groupes Sentry/Wazuh/Scanopy, Langfuse sur approbation.
+  [Décisions et recette](architecture/opensource-reuse.md#lot-2--preuves-sast-et-crypto-puis-mises-à-jour-1212).
+  CODED ; dry-run Renovate, L2/L3 et runtime NOT_RUN. Aucun changement de priorité.
+
+- Lot 3 #581 : couverture Retire.js fail-closed (script absent, limite,
+  exclusion expirée, rapport outil invalide), redirections confinées à
+  l'origine HTTPS ; contrats offline dans la CI existante. CODED ; recette
+  live et parité ZAP passive NOT_RUN. Aucun jeton ni élargissement de scope.
+
+- Lot 3 : suppression des quatre implémentations de réconciliation spécifiques
+  AutoKuma/Wazuh/Cyberbro/Scrutiny au profit du middleware commun (include/YAML,
+  redeploy opt-in). [Décision](architecture/opensource-reuse.md#lot-3--réduction-du-code-dorchestration-truenas-1212).
+  L1 synthétique moteur : 16 scénarios ; recette middleware réel, L2/L3 NOT_RUN.
+
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
 **CRYPTO-02 (07/12) — consolidation CI / LAN / WAN (CODED ; réception NOT_RUN).**

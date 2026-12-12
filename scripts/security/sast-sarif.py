@@ -14,10 +14,12 @@ import os
 from pathlib import Path
 import re
 import resource
-import stat
 import subprocess
 import sys
 import tempfile
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from nabla_ops import private_io  # noqa: E402
 
 MAX_REPORT = 20 * 1024 * 1024
 FINGERPRINT = "matchBasedId/v1"
@@ -74,16 +76,9 @@ def private_directory(path: Path) -> None:
 
 def private_read(path: Path, limit: int) -> bytes:
     private_directory(path.parent)
-    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(fd, "rb") as stream:
-        info = os.fstat(stream.fileno())
-        require(stat.S_ISREG(info.st_mode) and info.st_uid == os.geteuid()
-                and info.st_nlink == 1 and not info.st_mode & 0o077,
-                "private regular file required")
-        require(0 < info.st_size <= limit, "report size invalid")
-        data = stream.read(limit + 1)
-        require(len(data) == info.st_size, "report changed or exceeded limit")
-        return data
+    data = private_io.read_private_bytes(path, limit)
+    require(bool(data), "report size invalid")
+    return data
 
 
 def sarif_snapshot(data: bytes) -> tuple[str, set[tuple[str, str]], int]:
@@ -665,9 +660,7 @@ def export_baseline(before: Path, after: Path, output: Path, schema: Path) -> di
     require(output.is_absolute() and output.resolve() == output
             and not output.is_relative_to(before) and not output.is_relative_to(after),
             "new private output outside snapshots required")
-    fd = os.open(output, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
-    with os.fdopen(fd, "wb") as stream:
-        stream.write(data)
+    private_io.write_private_bytes(output, data, MAX_REPORT)
     return {"state": "OBSERVED", **counts, "closure_authorized": False}
 
 

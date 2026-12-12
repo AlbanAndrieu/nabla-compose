@@ -111,36 +111,6 @@ app_state() {
     jq -r '.[0].state // "MISSING"'
 }
 
-reconcile_app_include() {
-  local app_id="$1"
-  local compose_path="$2"
-
-  if midclt call app.query "[[\"id\",\"=\",\"${app_id}\"]]" |
-    jq -e 'length > 0' >/dev/null; then
-    printf 'Updating TrueNAS Custom App %s...\n' "${app_id}"
-    truenas_job_compact app.update "${app_id}" "$(
-      jq -cn --arg include "${compose_path}" '{
-        custom_compose_config: {
-          include: [$include]
-        }
-      }'
-    )"
-  else
-    printf 'Creating TrueNAS Custom App %s...\n' "${app_id}"
-    wrapper="$(printf 'include:\n  - %s\n' "${compose_path}")"
-    truenas_job_compact app.create "$(
-      jq -cn \
-        --arg app_name "${app_id}" \
-        --arg compose "${wrapper}" \
-        '{
-          app_name: $app_name,
-          custom_app: true,
-          custom_compose_config_string: $compose
-        }'
-    )"
-  fi
-}
-
 discover_smart_devices() {
   smartctl --scan-open 2>/dev/null |
     awk '$1 ~ "^/dev/" {print $1}' |
@@ -201,33 +171,6 @@ verify_scrutiny_compose_secret_path() {
     fail "Scrutiny rendered Compose omitted canonical runtime secret path"
   [[ "${rendered}" != *"${obsolete}"* ]] ||
     fail "Scrutiny rendered Compose still references obsolete legacy secret path"
-}
-
-reconcile_app_string() {
-  local app_id="$1"
-  local compose_yaml="$2"
-
-  if midclt call app.query "[[\"id\",\"=\",\"${app_id}\"]]" |
-    jq -e 'length > 0' >/dev/null; then
-    printf 'Updating TrueNAS Custom App %s with rendered host device access...\n' "${app_id}"
-    truenas_job_compact app.update "${app_id}" "$(
-      jq -cn --arg compose "${compose_yaml}" '{
-        custom_compose_config_string: $compose
-      }'
-    )"
-  else
-    printf 'Creating TrueNAS Custom App %s with rendered host device access...\n' "${app_id}"
-    truenas_job_compact app.create "$(
-      jq -cn \
-        --arg app_name "${app_id}" \
-        --arg compose "${compose_yaml}" \
-        '{
-          app_name: $app_name,
-          custom_app: true,
-          custom_compose_config_string: $compose
-        }'
-    )"
-  fi
 }
 
 verify_influx_runtime() {
@@ -329,12 +272,12 @@ influx_state="$(app_state "${INFLUX_APP_ID}")"
 case "${influx_state}" in
   MISSING)
     printf 'Shared InfluxDB app is missing; creating it before Scrutiny cutover.\n'
-    reconcile_app_include "${INFLUX_APP_ID}" "${ROOT}/apps/influxdb/compose.yml"
+    truenas_reconcile_custom_app "${INFLUX_APP_ID}" "${ROOT}/apps/influxdb/compose.yml"
     ;;
   RUNNING)
     if [[ "${RECONCILE_INFLUXDB}" == "1" ]]; then
       printf 'Explicit SCRUTINY_RECONCILE_INFLUXDB=1: reconciling shared InfluxDB.\n'
-      reconcile_app_include "${INFLUX_APP_ID}" "${ROOT}/apps/influxdb/compose.yml"
+      truenas_reconcile_custom_app "${INFLUX_APP_ID}" "${ROOT}/apps/influxdb/compose.yml"
     else
       printf 'Reusing healthy shared InfluxDB without redeploying it.\n'
     fi
@@ -349,7 +292,7 @@ reset_scrutiny_sqlite_if_requested
 scrutiny_compose="$(render_scrutiny_compose)"
 verify_scrutiny_compose_secret_path "${scrutiny_compose}"
 printf 'Reconciling stored TrueNAS Scrutiny Custom App with canonical runtime secret.\n'
-if ! reconcile_app_string "${SCRUTINY_APP_ID}" "${scrutiny_compose}"; then
+if ! truenas_reconcile_custom_yaml "${SCRUTINY_APP_ID}" "${scrutiny_compose}"; then
   printf 'Scrutiny reconcile failed; collecting runtime evidence.\n' >&2
   if [[ -f scripts/truenas/diagnose-scrutiny.sh ]]; then
     DIAGNOSTIC_FULL_OUTPUT=1 bash scripts/truenas/diagnose-scrutiny.sh --check >&2 || true

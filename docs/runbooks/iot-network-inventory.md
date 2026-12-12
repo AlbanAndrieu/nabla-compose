@@ -210,3 +210,21 @@ ces outils, pas de nouveau scan. Le catalogue Backstage V2 reste canonique
 pour les identités et relations ; jointure par ID natif et entityRef
 approuvés, jamais par ressemblance de nom. Le collecteur API, les IDs,
 le rapprochement OWNER V2 et les mutations NetBox restent NOT_RUN.
+
+
+## 7. Transport et preuves communes
+
+Le check R7000 utilise les handlers Basic/Digest standard de Python,
+sur l'URL LAN exacte déclarée, sans proxy système ni redirection, avec
+taille de réponse bornée. HTTP 401 reste UNVERIFIED : un firmware
+utilisant un formulaire/session propriétaire peut nécessiter un autre
+adaptateur. HTTP local reste non chiffré, jamais utilisable via WAN.
+Ne pas transmettre le mot de passe à une URL alternative. La réception
+sur le firmware réel reste NOT_RUN.
+
+Les preuves R7000, Traefik et CTEM utilisent désormais les primitives
+`nabla_ops.private_io` : lecture propriétaire bornée sans lien, écriture
+exclusive 0600 et publication du fichier complet. Le répertoire parent
+doit rester sous contrôle opérateur ; les validations métier restent
+dans les adaptateurs. Aucun nouveau daemon. Voir
+[mutualisation OSS](../architecture/opensource-reuse.md).
