@@ -20,17 +20,20 @@ def read_private_bytes(path: Path, limit: int) -> bytes:
     if limit <= 0:
         raise ValueError("positive size limit required")
     fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
-    with os.fdopen(fd, "rb") as stream:
-        before = os.fstat(stream.fileno())
+    try:
+        before = os.fstat(fd)
         if not stat.S_ISREG(before.st_mode) or before.st_uid != os.geteuid() or before.st_mode & 0o077:
             raise PrivateFileError("owner-only regular file required")
         if before.st_nlink != 1 or before.st_size > limit:
             raise PrivateFileError("private file link count or size invalid")
-        data = stream.read(limit + 1)
-        after = os.fstat(stream.fileno())
+        with os.fdopen(fd, "rb", closefd=False) as stream:
+            data = stream.read(limit + 1)
+        after = os.fstat(fd)
         if len(data) > limit or len(data) != before.st_size or before.st_mtime_ns != after.st_mtime_ns or before.st_ctime_ns != after.st_ctime_ns:
             raise PrivateFileError("private file changed or exceeded size limit")
         return data
+    finally:
+        os.close(fd)
 
 
 def write_private_bytes(path: Path, data: bytes, limit: int) -> None:
