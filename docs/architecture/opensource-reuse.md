@@ -133,3 +133,17 @@ référencés par les pages revues (ni JS dynamique, ni inline). Avant retrait d
 CLI, comparer sur une même version des données Retire.js les scripts réellement
 visités, les CVE et les échecs de collecte ; ZAP ne couvre pas une ressource
 qu'il n'a pas observée. Parité live NOT_RUN, aucun nouveau daemon.
+
+## Lot 3 — réduction du code d'orchestration TrueNAS (12/12)
+
+AutoKuma, Wazuh, Cyberbro et Scrutiny délèguent la création et mise à jour des
+Custom Apps au même moteur natif `midclt` + `jq` (outils déjà installés ; [jq](https://github.com/jqlang/jq), [middleware TrueNAS](https://github.com/truenas/middleware)).
+Le mode include et le YAML rendu Scrutiny gardent leurs payloads différents.
+AutoKuma seul redéploie explicitement une App existante après update.
+Refus de requête échouée, réponse ambiguë, ID différent, App catalogue ou
+Compose symlink. L'exigence `custom_app == true` peut révéler un écart de
+schéma sur le middleware installé : arrêt sûr et adaptation après recette,
+jamais conversion implicite. Ne pas supprimer les gates applicatifs,
+les chemins ZFS ni les preuves. Aucun nouveau daemon ni bibliothèque.
+Les scripts FastAPI/DSOMM restent candidats (payload et cycle de vie distincts).
+Recette locale synthétique du moteur : 16 scénarios ; L2/L3 et TrueNAS NOT_RUN.

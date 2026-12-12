@@ -77,36 +77,7 @@ python3 scripts/truenas/render-autokuma-monitors.py --apply \
 
 compose_path="${CANONICAL_ROOT}/apps/autokuma/compose.yml"
 
-if midclt call app.query "[[\"id\",\"=\",\"${APP_ID}\"]]" |
-  jq -e 'length > 0' >/dev/null; then
-  printf 'Updating existing TrueNAS Custom App %s...\n' "${APP_ID}"
-  truenas_job_compact app.update "${APP_ID}" "$(
-    jq -cn \
-      --arg include "${compose_path}" \
-      '{
-        custom_compose_config: {
-          include: [$include]
-        }
-      }'
-  )"
-  truenas_job_compact app.redeploy "${APP_ID}"
-else
-  printf 'Creating missing TrueNAS Custom App %s...\n' "${APP_ID}"
-  wrapper="$(
-    printf 'include:\n  - %s\n' "${compose_path}"
-  )"
-
-  truenas_job_compact app.create "$(
-    jq -cn \
-      --arg app_name "${APP_ID}" \
-      --arg compose "${wrapper}" \
-      '{
-        app_name: $app_name,
-        custom_app: true,
-        custom_compose_config_string: $compose
-      }'
-  )"
-fi
+truenas_reconcile_custom_app "${APP_ID}" "${compose_path}" --redeploy-existing
 
 for _ in $(seq 1 30); do
   container_id="$(truenas_compose_container_id "${APP_ID}" autokuma)"

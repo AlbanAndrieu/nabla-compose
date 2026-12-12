@@ -173,6 +173,11 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
   l'origine HTTPS ; contrats offline dans la CI existante. CODED ; recette
   live et parité ZAP passive NOT_RUN. Aucun jeton ni élargissement de scope.
 
+- Lot 3 : suppression des quatre implémentations de réconciliation spécifiques
+  AutoKuma/Wazuh/Cyberbro/Scrutiny au profit du middleware commun (include/YAML,
+  redeploy opt-in). [Décision](architecture/opensource-reuse.md#lot-3--réduction-du-code-dorchestration-truenas-1212).
+  L1 synthétique moteur : 16 scénarios ; recette middleware réel, L2/L3 NOT_RUN.
+
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
 **CRYPTO-02 (07/12) — consolidation CI / LAN / WAN (CODED ; réception NOT_RUN).**
