@@ -44,6 +44,16 @@ inputs = {
   # installed on every repository below, or the apply fails with a 422.
   release_app_id = 4676280
 
+  # Admin "Bypass requirements" on PR merge only (owner decision 12/12/2026).
+  admin_merge_bypass_repositories = [
+    "ansible-workstation",
+    "fastapi-sample",
+    "nabla-compose",
+    "nabla-openclaw",
+    "nabla-site-alban",
+    "nabla-site-bababou",
+  ]
+
   # RELEASE_APP_CLIENT_ID of every release workflow; the full value is validated,
   # a truncated copy broke two repositories on 19/11/2026.
   release_app_client_id = "Iv23liN665uZOuJJwTJ7"
