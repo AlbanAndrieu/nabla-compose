@@ -93,7 +93,7 @@ def verify(
     if not isinstance(observed_at, str):
         raise ValueError("runtime observation timestamp missing")
     try:
-        checked = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
+        checked = datetime.fromisoformat(observed_at)
     except ValueError as exc:
         raise ValueError("runtime timestamp invalid") from exc
     if checked.tzinfo is None or not -timedelta(minutes=1) <= now - checked <= MAX_AGE:

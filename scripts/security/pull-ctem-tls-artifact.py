@@ -92,7 +92,7 @@ def collect(fetch, download, now: datetime) -> dict:
         job = selected[0]
         if job.get("status") == "completed" and job.get("conclusion") == "skipped":
             continue
-        stamp = datetime.fromisoformat(run["created_at"].replace("Z", "+00:00"))
+        stamp = datetime.fromisoformat(run["created_at"])
         if stamp.tzinfo is None or not timedelta(0) <= now - stamp <= timedelta(days=7):
             return empty(now, "STALE_OR_MISSING_REPORT", run)
         if job.get("status") != "completed" or job.get("conclusion") != "success":

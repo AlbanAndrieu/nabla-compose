@@ -61,8 +61,8 @@ def selected_run(rows: list[dict], now: datetime | None = None,
         raise CtemMailPullError("LATEST_RUN_NOT_SUCCESSFUL")
     stamp = latest.get("created_at")
     try:
-        checked = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
-    except (ValueError, AttributeError) as exc:
+        checked = datetime.fromisoformat(stamp)
+    except (ValueError, TypeError) as exc:
         raise CtemMailPullError("RUN_TIME_INVALID") from exc
     current = now or datetime.now(timezone.utc)
     if (checked.tzinfo is None or not timedelta(0) <= current - checked
