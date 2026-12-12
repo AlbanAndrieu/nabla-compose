@@ -182,31 +182,58 @@ truenas_app_summary() {
     '
 }
 
-truenas_reconcile_custom_app() {
+truenas_reconcile_custom_config() {
   local app_id="${1:?TrueNAS app id is required}"
-  local compose_path="${2:?compose path is required}"
-  local payload wrapper
+  local kind="${2:?Compose kind is required}"
+  local compose="${3:?Compose declaration is required}"
+  local after_update="${4:-}"
+  local apps count payload wrapper
 
-  [[ -f "${compose_path}" ]] || {
-    printf 'ERROR: missing Compose file: %s\n' "${compose_path}" >&2
-    return 1
-  }
+  [[ "${app_id}" =~ ^[a-z0-9][a-z0-9_-]*$ ]] || return 2
+  [[ -z "${after_update}" || "${after_update}" == --redeploy-existing ]] || return 2
+  case "${kind}" in
+  include)
+    [[ -f "${compose}" && ! -L "${compose}" ]] || {
+      printf 'ERROR: missing or symlinked Compose file: %s\n' "${compose}" >&2
+      return 1
+    }
+    wrapper="$(printf 'include:\n  - %s\n' "${compose}")"
+    ;;
+  yaml) wrapper="${compose}" ;;
+  *) return 2 ;;
+  esac
 
-  if truenas_app_query_by_id "${app_id}" |
-    jq -e 'length == 1' >/dev/null; then
-    payload="$(jq -cn --arg include "${compose_path}" '{
-      custom_compose_config: {include: [$include]}
-    }')"
-    truenas_job_compact app.update "${app_id}" "${payload}"
+  # A failed query, duplicate ID or catalog App is not a missing Custom App.
+  apps="$(truenas_app_query_by_id "${app_id}")" || return 1
+  count="$(jq -ser --arg id "${app_id}" '
+    if length != 1 or (.[0] | type) != "array" then error("invalid App query")
+    else .[0] | if length == 0 then 0
+      elif length == 1 and .[0].id == $id and .[0].custom_app == true then 1
+      else error("ambiguous or non-Custom App") end end
+  ' <<<"${apps}")" || return 1
+
+  if [[ "${count}" == 1 ]]; then
+    if [[ "${kind}" == include ]]; then
+      payload="$(jq -cn --arg include "${compose}" '{custom_compose_config: {include: [$include]}}')" || return 1
+    else
+      payload="$(jq -cn --arg compose "${wrapper}" '{custom_compose_config_string: $compose}')" || return 1
+    fi
+    truenas_job_compact app.update "${app_id}" "${payload}" || return
+    if [[ "${after_update}" == --redeploy-existing ]]; then
+      truenas_job_compact app.redeploy "${app_id}"
+    fi
   else
-    wrapper="$(printf 'include:\n  - %s\n' "${compose_path}")"
-    payload="$(jq -cn --arg app_name "${app_id}" --arg compose "${wrapper}" '{
-      app_name: $app_name,
-      custom_app: true,
-      custom_compose_config_string: $compose
-    }')"
+    payload="$(jq -cn --arg app_name "${app_id}" --arg compose "${wrapper}" '{app_name: $app_name, custom_app: true, custom_compose_config_string: $compose}')" || return 1
     truenas_job_compact app.create "${payload}"
   fi
+}
+
+truenas_reconcile_custom_app() {
+  truenas_reconcile_custom_config "$1" include "$2" "${3:-}"
+}
+
+truenas_reconcile_custom_yaml() {
+  truenas_reconcile_custom_config "$1" yaml "$2"
 }
 
 truenas_wait_app_running() {

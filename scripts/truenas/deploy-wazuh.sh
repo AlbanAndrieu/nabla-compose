@@ -41,30 +41,7 @@ docker compose \
 
 compose_path="${ROOT}/apps/wazuh/compose.yml"
 
-if truenas_app_query_by_id "${APP_ID}" |
-  jq -e 'length > 0' >/dev/null; then
-  printf 'Updating existing TrueNAS Custom App %s...\n' "${APP_ID}"
-  truenas_job_compact app.update "${APP_ID}" "$(
-    jq -cn --arg include "${compose_path}" '{
-      custom_compose_config: {
-        include: [$include]
-      }
-    }'
-  )"
-else
-  printf 'Creating missing TrueNAS Custom App %s...\n' "${APP_ID}"
-  wrapper="$(printf 'include:\n  - %s\n' "${compose_path}")"
-  truenas_job_compact app.create "$(
-    jq -cn \
-      --arg app_name "${APP_ID}" \
-      --arg compose "${wrapper}" \
-      '{
-        app_name: $app_name,
-        custom_app: true,
-        custom_compose_config_string: $compose
-      }'
-  )"
-fi
+truenas_reconcile_custom_app "${APP_ID}" "${compose_path}"
 
 app_state="$(
   truenas_app_query_by_id "${APP_ID}" |

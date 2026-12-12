@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 from pathlib import Path
 import tempfile
 import unittest
@@ -71,10 +72,22 @@ class ScanEvidenceIoTests(unittest.TestCase):
     def test_failed_flush_removes_only_new_incomplete_output(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "out.json"
-            with patch.object(MODULE.os, "fsync", side_effect=OSError("test")):
+            with patch("nabla_ops.private_io.os.fsync", side_effect=OSError("test")):
                 with self.assertRaises(OSError):
                     MODULE.write_private_bytes(target, b"synthetic", 4096)
             self.assertFalse(target.exists())
+
+    def test_ctem_wrapper_rejects_hardlinks_and_preserves_bounds(self):
+        with tempfile.TemporaryDirectory() as folder:
+            source = Path(folder) / "manifest.json"
+            MODULE.write_private_bytes(source, b"{}", 32)
+            os.link(source, Path(folder) / "alias")
+            with self.assertRaises(ValueError):
+                MODULE.read_private_bytes(source, 32)
+            for limit in (True, 16 * 1024 * 1024 + 1):
+                with self.assertRaises(ValueError):
+                    MODULE.write_private_bytes(Path(folder) / "new", b"{}", limit)
+            self.assertFalse((Path(folder) / "new").exists())
 
     def test_real_adapters_use_the_same_boundary(self):
         for script in ("correlate-scan-edge-events.py", "normalize-traefik-scan-logs.py"):
