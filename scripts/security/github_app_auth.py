@@ -142,7 +142,7 @@ def installation_token(repository: str = DEFAULT_REPOSITORY) -> str:
     if not isinstance(repos[0], dict) or repos[0].get("full_name") != repository:
         raise GitHubArtifactError("installation token repository differs")
     try:
-        expires = datetime.fromisoformat(payload["expires_at"].replace("Z", "+00:00"))
+        expires = datetime.fromisoformat(payload["expires_at"])
     except (KeyError, ValueError, TypeError, AttributeError):
         raise GitHubArtifactError("installation token expiry missing") from None
     if expires.tzinfo is None:

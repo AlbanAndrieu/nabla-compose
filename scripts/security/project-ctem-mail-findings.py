@@ -26,7 +26,7 @@ def project(data: dict, domains: set[str], now: datetime | None = None) -> dict:
     mail = data.get("checkdmarc")
     if not isinstance(mail, dict) or mail.get("status") != "OBSERVED_NOT_CERTIFIED":
         raise ValueError("checkdmarc evidence not complete")
-    timestamp = datetime.fromisoformat(data["checked_at"].replace("Z", "+00:00"))
+    timestamp = datetime.fromisoformat(data["checked_at"])
     current = now or datetime.now(timezone.utc)
     if timestamp.tzinfo is None or not timedelta(0) <= current - timestamp <= timedelta(days=14):
         raise ValueError("checkdmarc evidence not fresh")

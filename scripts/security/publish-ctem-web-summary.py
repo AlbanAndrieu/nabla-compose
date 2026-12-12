@@ -61,7 +61,7 @@ def validate(report: dict, domains: set[str]) -> dict:
     if not isinstance(checked, str):
         raise ValueError("missing checked_at")
     try:
-        when = datetime.fromisoformat(checked.replace("Z", "+00:00"))
+        when = datetime.fromisoformat(checked)
     except ValueError as exc:
         raise ValueError("invalid checked_at") from exc
     if when.tzinfo is None:
