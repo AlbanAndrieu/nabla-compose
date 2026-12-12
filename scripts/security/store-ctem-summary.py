@@ -155,7 +155,7 @@ def validate_receipt(kind: str, path: Path) -> tuple[dict, str, str]:
     if not isinstance(data, dict) or any(k in data for k in ("candidates", "catalogPolicyConflicts")):
         raise ValueError("private candidate graph forbidden in receipt table")
     receipt = projected_receipt(kind, data)
-    stamp = datetime.fromisoformat(receipt["checked_at"].replace("Z", "+00:00"))
+    stamp = datetime.fromisoformat(receipt["checked_at"])
     if stamp.tzinfo is None:
         raise ValueError("scan timestamp must have timezone")
     receipt["checked_at"] = stamp.isoformat()

@@ -130,7 +130,7 @@ def build_report(fetch, now):
                     row["head_sha"] = sha
                 updated = latest.get("updated_at")
                 if isinstance(updated, str):
-                    at = datetime.fromisoformat(updated.replace("Z", "+00:00"))
+                    at = datetime.fromisoformat(updated)
                     if at.tzinfo and at <= now:
                         age = (now - at).total_seconds() / 3600
                         row["freshness"] = "FRESH" if age <= 192 else "STALE"

@@ -53,7 +53,7 @@ def validate(doc: dict, vantage: str, *, now: datetime) -> dict:
             or any(type(v) is not int or not 0 <= v <= 1_000_000
                    for v in counts.values())):
         raise ValueError("CTEM counts invalid")
-    checked = datetime.fromisoformat(doc["checked_at"].replace("Z", "+00:00"))
+    checked = datetime.fromisoformat(doc["checked_at"])
     if checked.tzinfo is None or not timedelta(0) <= now - checked <= MAX_AGE:
         raise ValueError("CTEM observation stale or future")
     return {"at": checked, "counts": counts, "revision": rec["catalogRevision"]}

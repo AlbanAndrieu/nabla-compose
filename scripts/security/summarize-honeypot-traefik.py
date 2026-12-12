@@ -86,7 +86,7 @@ def summarize(log: Path) -> dict:
             stamp = event.get("StartUTC")
             if isinstance(stamp, str):
                 try:
-                    parsed = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+                    parsed = datetime.fromisoformat(stamp)
                 except ValueError:
                     continue
                 if parsed.tzinfo is not None:

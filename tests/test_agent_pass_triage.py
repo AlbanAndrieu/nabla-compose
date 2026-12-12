@@ -54,7 +54,7 @@ class TriageTests(unittest.TestCase):
              "sys.exit(int(os.environ.get('FAKE_UV_RC','0')))\n")
         self.fake("just", "import os,sys\n"
              "with open(os.environ['FAKE_COUNTER'],'a') as f: f.write('just\\n')\n"
-             "print('files=4')\n")
+             "print('files=' + os.environ.get('FAKE_JUST_FILES', '4'))\n")
 
     def fake(self, name, body):
         p = self.bin / name
@@ -125,6 +125,22 @@ class TriageTests(unittest.TestCase):
         self.assertIn("ITEM : ROADMAP_H17", v.stdout)
         self.assertIn("Porte : PASS", self.triage("check").stdout)
         self.assertEqual(self.counter.read_text().splitlines(), ["uv", "just"])
+
+    def test_fresh_branch_without_diff_reaches_the_roadmap(self):
+        # 11-12/12/2026: three scheduled passes looped on GATE_NOT_RUN because a
+        # fresh branch equal to origin/master gives the offline gate no file.
+        self.env["FAKE_JUST_FILES"] = "0"
+        v = self.finished()
+        self.assertIn("Porte : NO_CHANGES", v.stdout)
+        self.assertIn("ITEM : ROADMAP_H17", v.stdout)
+        self.assertIn("TESTED : NOT_RUN", self.triage("report").stdout)
+
+    def test_commit_without_exercised_files_stays_not_run(self):
+        self.env["FAKE_JUST_FILES"] = "0"
+        (self.clone / "notes.txt").write_text("change\n")
+        self.cmd(["git", "add", "notes.txt"], self.clone)
+        self.cmd(["git", "commit", "-qm", "change"], self.clone)
+        self.assertIn("ITEM : GATE_NOT_RUN", self.finished().stdout)
 
     def test_red_master_ci_is_item_not_a_proposal(self):
         self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "test", "conclusion": "failure", "databaseId": 123}])
