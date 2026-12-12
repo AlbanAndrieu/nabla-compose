@@ -1,3 +1,10 @@
+# [0.176.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.175.1...0.176.0) (2026-12-12)
+
+
+### Features
+
+* **catalog:** monitor taloswkws and attach it to the workstation ([#587](https://github.com/AlbanAndrieu/nabla-compose/issues/587)) ([7dae2a2](https://github.com/AlbanAndrieu/nabla-compose/commit/7dae2a259e1d67853ed89ff3fd871fbbe7dbce8e))
+
 ## [0.175.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.175.0...0.175.1) (2026-12-12)
 
 

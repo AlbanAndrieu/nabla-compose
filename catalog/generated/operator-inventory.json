@@ -3519,8 +3519,20 @@
       "icon": "🔷",
       "id": "talos-worker-ws",
       "kind": "kubernetes-os",
+      "monitoring": {
+        "host": "172.17.0.53",
+        "port": 50000,
+        "target": "tcp://172.17.0.53:50000",
+        "type": "port"
+      },
       "name": "Talos worker (workstation)",
       "presentationRole": "support",
+      "runtime": {
+        "instances": [
+          "taloswkws"
+        ],
+        "provider": "host"
+      },
       "sourcePath": "docs/runbooks/talos-workstation-worker-node.md",
       "status": "active"
     },
@@ -3831,7 +3843,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:1c353054175e42fd1a4533824ba6b7c9733d368d06d8f4a27ff254b0d228563e",
+  "operatorRevision": "sha256:acd949e5cf3c57c171b9040ad656e838a36d255b53a60a2641afc224a2968446",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -7476,6 +7488,17 @@
       "strength": "optional",
       "target": "kubernetes",
       "type": "partOf"
+    },
+    {
+      "description": "The Talos worker VM taloswkws runs under libvirt (macvtap on eno1) on the operator workstation (172.17.0.57).",
+      "evidence": [
+        "docs/runbooks/talos-workstation-worker-node.md",
+        "config/talos/nodes/taloswkws.yaml"
+      ],
+      "source": "talos-worker-ws",
+      "strength": "required",
+      "target": "workstation",
+      "type": "hostedBy"
     },
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",

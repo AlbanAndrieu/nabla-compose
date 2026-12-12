@@ -151,6 +151,16 @@
       "icon": "🔷",
       "presentationRole": "support",
       "criticality": "low",
+      "runtime": {
+        "provider": "host",
+        "instances": ["taloswkws"]
+      },
+      "monitoring": {
+        "type": "port",
+        "host": "172.17.0.53",
+        "port": 50000,
+        "target": "tcp://172.17.0.53:50000"
+      },
       "status": "active"
     },
     {
@@ -543,6 +553,17 @@
       "strength": "optional",
       "description": "The Talos worker VM taloswkws on the GPU workstation is a node of the nabla-talos cluster (Ready 07/12/2026) for test workloads.",
       "evidence": ["docs/runbooks/talos-workstation-worker-node.md"]
+    },
+    {
+      "source": "talos-worker-ws",
+      "target": "workstation",
+      "type": "hostedBy",
+      "strength": "required",
+      "description": "The Talos worker VM taloswkws runs under libvirt (macvtap on eno1) on the operator workstation (172.17.0.57).",
+      "evidence": [
+        "docs/runbooks/talos-workstation-worker-node.md",
+        "config/talos/nodes/taloswkws.yaml"
+      ]
     },
     {
       "source": "pfsense-unbound",
