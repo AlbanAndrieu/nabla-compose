@@ -176,7 +176,7 @@ error line blocks Vault even if the aggregate command exits zero**.
 ## Pinned baseline
 
 - Helm `v4.3.0`;
-- HashiCorp Vault Helm chart `0.34.1` / Vault `2.0.4` (BSL 1.1, non OSI : à remplacer par OpenBao avant toute installation, [buts communs et open source](architecture/common-goals-oss.md));
+- HashiCorp Vault Helm chart `0.34.1` / Vault `2.0.4` (BSL 1.1, non OSI : exception approuvée le 12/12, cible HashiCorp Vault Community sur Talos avec Keycloak OIDC, [buts communs et open source](architecture/common-goals-oss.md));
 - Falco Helm chart `9.1.0` / Falco `0.44.1`;
 - Kubara remains repository-pinned at `0.14.0`;
 - Kubara `0.16.0` is tracked only as an upstream compatibility candidate.
@@ -227,6 +227,13 @@ The post-reboot acceptance proved:
 ```
 
 ## Vault
+
+**Décision propriétaire du 12/12/2026 :** HashiCorp Vault Community est la cible,
+Keycloak (realm `nabla`) fournit l'identité OIDC des opérateurs. Vault reste
+responsable de ses politiques d'accès ; les workloads utilisent Kubernetes auth
+ou JWT à audience bornée. Vaultwarden demeure indépendant pour les secrets
+opérateur et le bootstrap. Pas de dépendance circulaire Keycloak/Vault, pas de
+migration ni déploiement implicite. Voir [politique canonique](architecture/common-goals-oss.md).
 
 ### Phase 1 · bootstrap/integration proof
 
@@ -300,7 +307,7 @@ Kubernetes, and the CI no longer contains Falco Actions.
 at the operator's request. Pre-conditions: H01 CSI/reclaim/NetworkPolicy
 accepted, node identity/PSAT and workload selectors defined, private
 trust domain, short-lived X.509/JWT SVIDs, root/intermediate CA strategy
-(Vault/OpenBao PKI optional), negative authorization tests and rollback.
+(Vault PKI optional), negative authorization tests and rollback.
 Do not deploy SPIRE, create a privileged namespace, DaemonSet or WAN route
 until the prerequisites and separate implementation review are accepted.
 

@@ -34,19 +34,39 @@ dans `uv.lock`). Pas de nouvelle dépendance pour quelques lignes.
 ## Plateforme et cycle de vie (reprend l'ADR 0005)
 
 Règle du propriétaire : licence OSI uniquement. Les licences
-source-available (BSL, SSPL, Elastic) sont exclues, même pour un projet
-populaire. Rien n'est installé par ce document : chaque adoption a sa PR,
+source-available (BSL, SSPL, Elastic) sont exclues par défaut, même pour un
+projet populaire. **Exception explicite du propriétaire (12/12/2026) :
+HashiCorp Vault Community sur Talos**, sous BSL 1.1, non OSI. Cette exception
+ne s'étend ni à Omni ni à d'autres produits. Rien n'est installé par ce document : chaque adoption a sa PR,
 avec `check` puis `apply` et un retour arrière.
 
 | But commun | Code du dépôt | Brique open source | Décision |
 | --- | --- | --- | --- |
-| Serveur de secrets Kubernetes | `install-platform-tools.sh --apply vault` (NOT_INSTALLED) | [OpenBao](https://github.com/openbao/openbao) (MPL-2.0, OpenSSF) | **Remplacer HashiCorp Vault** ([BSL 1.1](https://github.com/hashicorp/vault/blob/main/LICENSE)) par OpenBao avant toute installation. Décision du propriétaire en attente. |
-| Distribution des secrets | ~30 fichiers Vaultwarden, `bw-session`, fichiers 0600 | [External Secrets Operator](https://github.com/external-secrets/external-secrets) (CNCF) | Garder sur TrueNAS. Côté Talos, ESO le jour d'un besoin ; `bw serve` n'a pas d'authentification, donc NetworkPolicy obligatoire. |
+| Serveur de secrets Kubernetes | `install-platform-tools.sh --apply vault` (NOT_INSTALLED) | [OpenBao](https://github.com/openbao/openbao) (MPL-2.0, OpenSSF) | **Retenir HashiCorp Vault Community** ([BSL 1.1](https://github.com/hashicorp/vault/blob/main/LICENSE)) sur Talos, Keycloak comme IdP OIDC pour les humains. OpenBao reste une alternative libre documentée, pas la cible. |
+| Distribution des secrets | ~30 fichiers Vaultwarden, `bw-session`, fichiers 0600 | [External Secrets Operator](https://github.com/external-secrets/external-secrets) (CNCF) | Vaultwarden reste le coffre opérateur et bootstrap TrueNAS. Côté Talos, Vault est l'autorité des secrets applicatifs ; ESO avec backend Vault et auth Kubernetes/JWT seulement après recette. Aucun `bw serve` nécessaire pour cette cible. |
 | Livraison Kubernetes | ~32 fichiers `kubectl`/`talosctl`, Helm | [Argo CD](https://github.com/argoproj/argo-cd) (CNCF graduated) | Adopter sur la trajectoire Kubara (décision en attente). Le bootstrap `talosctl` reste scripté : Omni (Sidero) est sous BSL ; Talos et talosctl sont en MPL-2.0. |
 | Politiques et contrats | ~32 `audit-*`, ~41 `check-*`, pytest | Checkov, check-jsonschema, pre-commit ; [Conftest](https://github.com/open-policy-agent/conftest) | Garder. Conftest/OPA seulement si les audits deviennent de nombreuses règles déclaratives. |
 | Catalogue et configurations générées | `generate-*`, `scripts/nabla_ops` | Backstage (CNCF) | Garder : aucun projet adopté ne génère les moniteurs Gatus/Kuma depuis un catalogue. |
 | Sauvegardes et restauration | `pg_dump`, snapshots ZFS, exercices de restauration | Réplication ZFS native, restic | Garder ; Borg et Velero feraient doublon. |
 | État des Apps TrueNAS | 8 variantes d'`app_state()` | `midclt` (TrueNAS) | Les sentinelles diffèrent (`ABSENT`, `MISSING`, `UNKNOWN`) et les scripts de reboot en dépendent : migrer **famille par famille**, avec leurs tests, vers `truenas_app_state`. |
+
+## Cible H16 — Vault et identités
+
+- HashiCorp Vault Community dans Talos via le chart officiel déjà préparé ;
+  Keycloak (realm `nabla`) est l'IdP OIDC des opérateurs. Vault mappe des
+  groupes/claims explicitement approuvés à des politiques de moindre privilège.
+- Les workloads utilisent Kubernetes auth/JWT et des ServiceAccounts bornés
+  (namespace, audience, TTL), pas le login OIDC humain. ESO reste à recetter.
+- TLS vérifié, accès privé, audit et sauvegarde/restauration ; aucun secret,
+  token root ou clé d'unseal dans Git. Initialisation et unseal séparés,
+  procédure break-glass indépendante de Keycloak. Pas de dépendance circulaire
+  du bootstrap Keycloak vers Vault.
+- Le PVC NFS du pilote n'établit pas l'aptitude à la production HA ; valider
+  le stockage durable et la restauration avant Raft/HA. Aucune migration
+  Vaultwarden ni installation dans cette PR. DEPLOYED/ACCEPTED NOT_RUN.
+  Voir [outils Talos](../kubernetes-platform-tools.md),
+  [OIDC Vault](https://developer.hashicorp.com/vault/docs/auth/jwt) et
+  [Kubernetes auth](https://developer.hashicorp.com/vault/docs/auth/kubernetes).
 
 ## Prochaines étapes, sans nouvelle dépendance
 
