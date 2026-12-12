@@ -53,6 +53,21 @@ class TestSastSarif(unittest.TestCase):
             path.chmod(0o600)
         return root
 
+    def test_shared_private_read_rejects_empty_directory_and_hardlink(self):
+        path = self.root / "report"
+        path.touch(mode=0o600)
+        with self.assertRaises(ValueError):
+            MODULE.private_read(path, 8)
+        path.write_bytes(b"fixture")
+        self.assertEqual(MODULE.private_read(path, 8), b"fixture")
+        directory = self.root / "directory"
+        directory.mkdir(mode=0o700)
+        with self.assertRaises(ValueError):
+            MODULE.private_read(directory, 8)
+        os.link(path, self.root / "alias")
+        with self.assertRaises(ValueError):
+            MODULE.private_read(path, 8)
+
     def test_scan_creates_private_receipt_only_after_success(self):
         root = self.root / "clone"
         root.mkdir()

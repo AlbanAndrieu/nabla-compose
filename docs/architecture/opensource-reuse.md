@@ -86,3 +86,35 @@ exclusion expirée comme incomplet ; ne jamais transmettre de jeton Access
 Ne pas étendre le périmètre Access ni supprimer de scanner avant preuve
 de parité. Les projets spécialisés déjà installés sont conservés sans
 présumer une majorité de marché ; pas de dépendance supplémentaire.
+
+## Lot 2 — preuves SAST et crypto, puis mises à jour (12/12)
+
+- SAST : lecture privée et publication exclusive du baseline SARIF via
+  `nabla_ops.private_io` (20 MiB, non vide, parent canonique), sans modifier
+  l'identité des findings ni la validation OASIS.
+- Crypto : lecture via la même primitive, avec parent privé et option
+  `allow_empty` préservés. La publication crypto reste remplaçable (un échec
+  récent doit remplacer une preuve de succès ancienne) ; ne pas la convertir
+  en publication exclusive. H17 public/catalogue et privé : contrats différents,
+  migration différée jusqu'à recette des deux modes.
+- Dépendances : [Renovate OSS](https://github.com/renovatebot/renovate) et son
+  [manager Compose](https://docs.renovatebot.com/modules/manager/docker-compose/)
+  plutôt qu'un scanner de tags maison. Token absent = erreur explicite ;
+  fenêtres hebdomadaires élargies au lundi entier et mensuelles aux jours
+  déjà définis. Sentry, Wazuh et Scanopy : groupes par stack, pas de lot global
+  Docker. Langfuse : approbation explicite, aucun automerge. Les images
+  interpolées (OpenRAG notamment) et digests Scanopy restent à vérifier
+  avec un dry-run réel ; aucun tag ni digest inventé.
+- Pour les contrôles génériques : [OPA](https://www.openpolicyagent.org/) (Apache-2.0,
+  CNCF Graduated) à évaluer uniquement si les politiques Checkov/Trivy existantes
+  ne couvrent pas les invariants. Pas de nouveau moteur dans ce lot.
+  [JSON Schema](https://json-schema.org/) et [jsonschema](https://github.com/python-jsonschema/jsonschema)
+  déjà utilisés restent la référence pour les contrats structurels.
+  La gouvernance et la maturité ne prouvent pas une majorité universelle ;
+  aucune dépendance nouvelle n'est installée.
+
+Recette : valider les tests SAST/crypto/Renovate sur le SHA exact, puis
+`mise run agent-pre-push` sur workstation. Réactiver le token par le
+propriétaire ou arbitrer la migration vers une unique App hébergée ; tester
+Renovate en dry-run et vérifier le Dashboard et les dépendances ignorées.
+L2/L3, exécution Renovate authentifiée et runtime NOT_RUN. Aucun déploiement.

@@ -161,6 +161,12 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
   authentifié. Retire.js : évaluer le module passif natif ZAP avant tout nouveau
   transport authentifié ; WAN privé uniquement après preuve de non-divulgation.
   OASM reste différé après H10 ; aucun nouveau daemon.
+- Lot 2 #581 : SAST/crypto délèguent la lecture privée à la primitive commune,
+  baseline SARIF publié exclusivement et complètement ; crypto conserve le
+  remplacement du reçu. Renovate : token absent fail-closed, fenêtres de
+  planification élargies, groupes Sentry/Wazuh/Scanopy, Langfuse sur approbation.
+  [Décisions et recette](architecture/opensource-reuse.md#lot-2--preuves-sast-et-crypto-puis-mises-à-jour-1212).
+  CODED ; dry-run Renovate, L2/L3 et runtime NOT_RUN. Aucun changement de priorité.
 
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
