@@ -111,6 +111,19 @@ resource "github_repository_ruleset" "default_branch" {
     }
   }
 
+  # Owner decision 12/12/2026: the repository admin may merge a PR without
+  # waiting for checks ("Bypass requirements"). pull_request mode keeps direct
+  # pushes to master blocked. 5 is the built-in Admin repository role.
+  dynamic "bypass_actors" {
+    for_each = contains(var.admin_merge_bypass_repositories, each.key) ? [5] : []
+
+    content {
+      actor_id    = bypass_actors.value
+      actor_type  = "RepositoryRole"
+      bypass_mode = "pull_request"
+    }
+  }
+
   rules {
     deletion                = true
     non_fast_forward        = true

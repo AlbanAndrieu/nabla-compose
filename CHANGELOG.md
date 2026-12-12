@@ -1,3 +1,10 @@
+# [0.175.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.174.1...0.175.0) (2026-12-12)
+
+
+### Features
+
+* **github:** let repository admins bypass Protect master on PR merge ([#588](https://github.com/AlbanAndrieu/nabla-compose/issues/588)) ([04d9d8d](https://github.com/AlbanAndrieu/nabla-compose/commit/04d9d8d15483beddcf47b28996e67e564a5a93c3))
+
 ## [0.174.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.174.0...0.174.1) (2026-12-12)
 
 
