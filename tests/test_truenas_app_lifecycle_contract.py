@@ -1323,7 +1323,9 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         self.assertIn("only allowed while the TrueNAS Scrutiny app is MISSING", script)
         self.assertIn("Reusing healthy shared InfluxDB without redeploying it", script)
         self.assertIn("diagnose-scrutiny.sh", script)
-        self.assertIn("custom_compose_config_string", script)
+        # Le rendu passe par l'utilitaire partagé, qui porte custom_compose_config_string.
+        self.assertIn("truenas_reconcile_custom_yaml", script)
+        self.assertIn("custom_compose_config_string", self.read("scripts/lib/truenas.sh"))
         self.assertIn("SYS_ADMIN", script)
         self.assertIn(
             "docker exec scrutiny-collector smartctl --scan-open",
