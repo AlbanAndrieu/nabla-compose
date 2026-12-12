@@ -1,3 +1,10 @@
+## [0.175.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.175.0...0.175.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **litellm:** v1.112.2 entrypoint and pinned digest before redeploy ([#586](https://github.com/AlbanAndrieu/nabla-compose/issues/586)) ([274364b](https://github.com/AlbanAndrieu/nabla-compose/commit/274364bc35954c4b8fdbeefa8a3f4bf020819929)), closes [#576](https://github.com/AlbanAndrieu/nabla-compose/issues/576)
+
 # [0.175.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.174.1...0.175.0) (2026-12-12)
 
 
