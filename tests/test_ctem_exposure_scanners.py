@@ -39,6 +39,12 @@ class RetireTest(unittest.TestCase):
              "identifiers": {"summary": "Selector interpreted as HTML", "CVE": ["CVE-2012-6708"]}},
             {"below": "3.5.0", "severity": "high", "identifiers": {"CVE": ["CVE-2020-11022"]}}]}]}]}
 
+    def setUp(self):
+        # scan() signe le rapport avec l'identifiant du run : la CI le fournit, pas le poste local.
+        patcher = unittest.mock.patch.dict("os.environ", {"GITHUB_RUN_ID": "12345"})
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
     def test_given_retire_output_when_projected_then_only_library_facts_remain(self):
         findings = JS["project"](self.RAW, "www.example.test", set())
         self.assertEqual([(f["severity"], f["fixed_in"]) for f in findings], [("high", "3.5.0"), ("medium", "1.9.0b1")])
