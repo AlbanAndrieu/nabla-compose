@@ -64,6 +64,12 @@ variable "release_app_id" {
   nullable    = true
 }
 
+variable "admin_merge_bypass_repositories" {
+  description = "Repositories whose \"Protect master\" ruleset lets repository admins bypass it, only when merging a pull request (never on a direct push)."
+  type        = set(string)
+  default     = []
+}
+
 variable "ruleset_import_ids" {
   description = "Existing \"Protect master\" ruleset IDs, by repository, adopted by import on the next apply."
   type        = map(number)
