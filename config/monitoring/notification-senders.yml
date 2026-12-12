@@ -1,0 +1,50 @@
+---
+# H05 — inventaire des émetteurs de notifications (contrat hors ligne).
+#
+# Une alerte de supervision n'a qu'un chemin : Prometheus et la règle Loki
+# vont à Alertmanager, qui notifie via Apprise (sans état, réseau privé).
+# Tout autre fichier suivi qui envoie directement vers Slack, Discord,
+# Telegram ou ntfy doit être déclaré ici, avec son rôle, pour éviter les
+# notifications redondantes Gatus/Kuma/Sentry/ntopng.
+#
+# Vérifié par tests/test_notification_senders_contract.py : un nouvel
+# émetteur non déclaré, ou une entrée devenue obsolète, fait échouer la porte.
+#
+# role :
+#   alerting  — alerte de supervision (doit passer par apprise, sauf exception)
+#   report    — compte rendu planifié (cron), pas une alerte
+#   support   — canal applicatif hors supervision
+# via :
+#   apprise       — POST http://apprise:8000/notify
+#   slack-direct  — webhook Slack lu depuis un secret runtime
+#   slack-native  — intégration Slack native de l'application tierce
+schemaVersion: 1
+alertPath: apprise
+senders:
+  - id: alertmanager
+    path: apps/prometheus/alertmanager.yml
+    role: alerting
+    via: apprise
+  - id: fastapi-sample
+    path: apps/sample/compose.yml
+    role: alerting
+    via: apprise
+  - id: cron-notify
+    path: scripts/truenas/cron-notify.sh
+    role: report
+    via: slack-direct
+  - id: freshrss-digest
+    path: config/freshrss/user-config.json
+    role: report
+    via: slack-direct
+  - id: ntopng
+    path: scripts/ntopng/control.sh
+    role: alerting
+    via: slack-native
+    # Exception tolérée : ntopng n'émet pas vers Alertmanager. Cible de
+    # convergence : endpoint webhook ntopng -> Apprise, après recette des
+    # doublons avec les règles Loki/Suricata (NOT_RUN).
+    exception: ntopng-native-endpoint
+# Inventaire de secrets, pas un émetteur : référence les webhooks sans envoyer.
+inventoryOnly:
+  - config/secrets/manifest.json

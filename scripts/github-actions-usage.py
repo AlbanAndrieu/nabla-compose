@@ -101,7 +101,7 @@ def timeval(raw):
         return None
     if not isinstance(raw, str):
         raise ValueError("invalid GitHub job timestamp")
-    when = dt.datetime.fromisoformat(raw.replace("Z", "+00:00"))
+    when = dt.datetime.fromisoformat(raw)
     if when.tzinfo is None:
         raise ValueError("GitHub job timestamp is missing timezone")
     return when

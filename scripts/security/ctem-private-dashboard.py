@@ -34,7 +34,7 @@ def timestamp(value: object, now: datetime) -> bool:
     if not isinstance(value, str):
         return False
     try:
-        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        parsed = datetime.fromisoformat(value)
     except ValueError:
         return False
     return (parsed.tzinfo is not None and

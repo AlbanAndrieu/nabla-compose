@@ -87,6 +87,13 @@ class CtemMailGitHubArtifactTests(unittest.TestCase):
             with self.subTest(example=example), self.assertRaises(Exception):
                 MOD["selected_run"]([example], now=T)
 
+    def test_missing_or_typed_run_time_is_invalid_not_a_crash(self):
+        # fromisoformat lève TypeError sur une valeur non textuelle : erreur métier attendue.
+        for stamp in (None, 1796950000, ""):
+            with self.subTest(stamp=stamp), self.assertRaises(MOD["CtemMailPullError"]) as ctx:
+                MOD["selected_run"]([dict(scan_run(), created_at=stamp)], now=T)
+            self.assertIn("RUN_TIME_INVALID", str(ctx.exception))
+
     def test_rejects_ambiguous_or_expired_artifact(self):
         good = {"name": "public-mail-deep-42", "expired": False,
                 "id": 9, "size_in_bytes": 128}

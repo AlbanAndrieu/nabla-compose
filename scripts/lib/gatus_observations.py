@@ -22,7 +22,7 @@ def fresh_observation(result: dict, now: datetime, max_age: float = MAX_AGE_SECO
     if not isinstance(raw, str) or now.tzinfo is None:
         return False
     try:
-        observed = datetime.fromisoformat(raw.replace("Z", "+00:00"))
+        observed = datetime.fromisoformat(raw)
         if observed.tzinfo is None:
             return False
         delta = (now - observed).total_seconds()
