@@ -1,3 +1,10 @@
+## [0.174.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.174.0...0.174.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **agent-pass:** let a fresh branch without diff reach the roadmap ([#585](https://github.com/AlbanAndrieu/nabla-compose/issues/585)) ([6fb277f](https://github.com/AlbanAndrieu/nabla-compose/commit/6fb277fdcbb1e7ff239cfe5b19a5848cb9359e53))
+
 # [0.174.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.173.0...0.174.0) (2026-12-12)
 
 
