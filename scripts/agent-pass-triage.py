@@ -155,8 +155,14 @@ def gate_worker(root: Path, state: Path, repo: str, sha: str) -> None:
                 # A non-executing test set can never constitute a PASS.
                 log.flush()
                 if result["status"] == "PASS" and "files=0" in logpath.read_text(encoding="utf-8"):
-                    result["status"] = "NOT_RUN"
-                    result["summary"] = "offline command did not exercise any files"
+                    rc, ahead = command(["git", "rev-list", "--count", "origin/master..HEAD"], root)
+                    if rc == 0 and ahead.strip() == "0":
+                        # Fresh pass branch = origin/master: nothing to gate, go to the roadmap.
+                        result["status"] = "NO_CHANGES"
+                        result["summary"] = "branche identique à origin/master : rien à valider"
+                    else:
+                        result["status"] = "NOT_RUN"
+                        result["summary"] = "offline command did not exercise any files"
     except Exception as exc:  # Fail closed; do not leak raw tool errors.
         result["status"] = "NOT_RUN"
         result["summary"] = type(exc).__name__
@@ -220,7 +226,7 @@ def observe(root: Path) -> tuple[list[dict] | None, list[dict] | None]:
 def select(root: Path, state: Path, repo: str, branch: str, gate: dict, prs: list[dict] | None,
            runs: list[dict] | None) -> tuple[str, str]:
     """Exactly one action: fail-closed gate, open PR, red master, roadmap."""
-    if gate["status"] != "PASS":
+    if gate["status"] not in ("PASS", "NO_CHANGES"):
         return "GATE_" + gate["status"], f"tail -n 80 {shlex.quote(str(state / 'gate.log'))}"
     if prs is None or runs is None:
         return "OBSERVATION_INCOMPLETE", "gh auth status"
