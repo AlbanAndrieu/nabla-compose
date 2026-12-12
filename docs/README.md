@@ -8,7 +8,7 @@ Lisez **uniquement le document correspondant à la tâche** : ne préchargez pas
 | Quel est le prochain gate ? | [Plan actif](roadmap.md) |
 | Comment diagnostiquer ou intervenir ? | [Index des runbooks](runbooks/README.md) · [Diagnostics Cloudflare/Sentry](cloudflare-sentry-platform-diagnostics.md) |
 | Quelles règles pour l'agent ? | [AGENTS.md](../AGENTS.md), puis [playbook à la demande](agent-execution-playbook.md) |
-| Quelle architecture ? | [Topologie](homelab-network-topology.md), [DNS/ingress](dns-ingress-ownership.md), [Talos/TrueNAS](truenas-talos-bootstrap.md), [architecture de sécurité](security-tooling-control-architecture.md) |
+| Quelle architecture ? | [Topologie](homelab-network-topology.md), [DNS/ingress](dns-ingress-ownership.md), [Talos/TrueNAS](truenas-talos-bootstrap.md), [architecture de sécurité](security-tooling-control-architecture.md), [buts communs et open source](adr/0005-buts-communs-et-open-source.md) |
 | Quel contrat de catalogue ? | [Normalisation V2](service-catalog-v2-normalization.md), [consommateurs](service-catalog-consumers.md) |
 | Quelles contraintes de sécurité ? | [Secrets runtime](secrets-runtime-initialization.md), [accès privé](private-homelab-access-architecture.md), [CTEM](adr/0004-ctem.md) |
 | Quelle preuve historique ? | [Journal 28/11](runbooks/2026-11-28-roadmap-loop-state.md), [incidents](incidents/), [archives](archive/) |

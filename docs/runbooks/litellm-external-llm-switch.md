@@ -1,6 +1,6 @@
 # LiteLLM : couper les LLM externes, garder le GPU
 
-**Statut :** `CODED` / `TESTED` hors ligne. Il ne sera `DEPLOYED` qu'après fusion et `app.redeploy litellm` : le compose change d'entrypoint.
+**Statut :** `CODED` / `TESTED` hors ligne (règles Prometheus chargées le 12/12). LiteLLM n'est pas `DEPLOYED` : son conteneur date du 05/12 et ne prend le filtre qu'au redéploiement ci-dessous.
 
 ## Ce que fait l'interrupteur
 
@@ -29,6 +29,24 @@ sudo bash scripts/truenas/litellm-external-llm.sh on
 
 Quand c'est coupé, les clés limitées aux routes externes (Hermes, `coder`) reçoivent une erreur. Le chat Open WebUI et les crons OpenClaw continuent sur `bonsai`.
 
+## Déploiement (une fois, après fusion)
+
+Le redéploiement fait passer le conteneur du 05/12 (`main-stable`) à `v1.112.2`, épinglée par digest. Cette image démarre par `/app/docker-entrypoint.sh` ; elle a été vérifiée hors ligne jusqu'à `Uvicorn running`, interrupteur sur `off` comme sans fichier. Elle peut appliquer des migrations de schéma à la base `litellm` : sauvegarder d'abord.
+
+```bash
+sudo NABLA_RUNTIME_CHANGE_APPROVED=yes bash scripts/truenas/app-ops.sh backup litellm --apply
+```
+
+```bash
+sudo NABLA_RUNTIME_CHANGE_APPROVED=yes bash scripts/truenas/app-ops.sh restart litellm --apply
+```
+
+```bash
+sudo bash scripts/truenas/litellm-external-llm.sh check
+```
+
+Attendu : `on: config inchangée`, puis `/health/readiness` sain. Retour arrière : restaurer la sauvegarde logique de `litellm` et redéployer l'image précédente.
+
 ## Alertes de budget
 
 [`apps/prometheus/rules/litellm-budget.rules.yml`](../../apps/prometheus/rules/litellm-budget.rules.yml) couvre les deux types de budgets LiteLLM en usage :
@@ -44,4 +62,5 @@ Le plafond par route est copié dans une règle d'enregistrement `litellm:route_
 
 - **LiteLLM de la workstation :** il détient aussi `ANTHROPIC_API_KEY` et les clés OpenAI, et garde des routes directes (`claude-sonnet-5-5`, `gpt-5.3-codex`…). Un client qui l'appelle directement n'est pas coupé par cet interrupteur. Seuls les relais passés par TrueNAS le sont. Sa config n'est pas versionnée (ansible-workstation).
 - **Les montants sont ceux de LiteLLM**, pas la facture du fournisseur. Pour plafonner chez Anthropic quel que soit l'appelant : limite de dépense ou désactivation de la clé dans la Console (aucune clé Admin API n'est enregistrée).
+- **Historique :** `increase()` part du premier échantillon scrapé (12/12) ; pendant les 7 premiers jours, la dépense antérieure n'est pas comptée.
 - **Fenêtre de 7 jours :** l'alerte calcule sur 7 jours glissants, alors que LiteLLM remet son compteur à zéro par tranche de 7 jours. L'alerte peut donc précéder ou suivre de peu la bascule réelle.
