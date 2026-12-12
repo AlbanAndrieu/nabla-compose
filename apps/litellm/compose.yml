@@ -12,7 +12,8 @@ services:
     logging: *nabla-logging
     # image: docker.litellm.ai/berriai/litellm:main-latest # Buggy v1.82.x # main-stable
     # image: ghcr.io/berriai/litellm:main-stable
-    image: ghcr.io/berriai/litellm:v1.112.2 # stable release, registry digest required before runtime apply
+    # v1.112.2 (index OCI) : digest relevé le 12/12 sur ghcr.io, démarrage vérifié hors ligne.
+    image: ghcr.io/berriai/litellm:v1.112.2@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f
     container_name: litellm
     # 17 zombies under scanopy, litellm and ntopng on 16/11: tini reaps them.
     init: true
@@ -109,7 +110,7 @@ services:
     entrypoint:
       - /bin/sh
       - -c
-      - python3 /app/nabla/external-llm-filter.py /app/config.yaml /tmp/litellm-config.yaml /app/nabla/switch/external-llm && exec docker/prod_entrypoint.sh "$$@"
+      - python3 /app/nabla/external-llm-filter.py /app/config.yaml /tmp/litellm-config.yaml /app/nabla/switch/external-llm && exec /app/docker-entrypoint.sh "$$@"
       - litellm
     command:
       - "--config"

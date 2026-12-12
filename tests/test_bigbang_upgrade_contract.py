@@ -48,7 +48,7 @@ class BigBangUpgradeContractTest(unittest.TestCase):
         }.items():
             with self.subTest(app=app):
                 self.assertRegex(source(f"apps/{app}/compose.yml"),
-                                 rf"(?m)^\s*image:\s*{re.escape(target)}(?:\s|$)")
+                                 rf"(?m)^\s*image:\s*{re.escape(target)}(?:@sha256:[0-9a-f]{{64}})?(?:\s|$)")
 
     def test_netbox_web_and_worker_match_upstream_docker_release(self):
         netbox = source("apps/netbox/compose.yml")
