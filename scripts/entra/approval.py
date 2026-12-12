@@ -104,8 +104,8 @@ def verify(args: argparse.Namespace) -> None:
     if not isinstance(manifest["nonce"], str) or not re.fullmatch(r"[0-9a-f]{32}", manifest["nonce"]):
         raise ValueError("Invalid nonce")
     now = datetime.now(timezone.utc)
-    born = datetime.fromisoformat(manifest["created_at"].replace("Z", "+00:00"))
-    expiry = datetime.fromisoformat(manifest["expires_at"].replace("Z", "+00:00"))
+    born = datetime.fromisoformat(manifest["created_at"])
+    expiry = datetime.fromisoformat(manifest["expires_at"])
     if (born.tzinfo is None or expiry.tzinfo is None or born > now + timedelta(minutes=1)
             or expiry <= now or expiry > born + timedelta(minutes=90)):
         raise ValueError("Expired or unreasonable manifest time window")

@@ -25,7 +25,25 @@
       "mcp__ccd_session_mgmt__list_events",
       "mcp__ccd_session_mgmt__get_session",
       "mcp__plugin_vercel_vercel__list_deployments",
-      "mcp__plugin_vercel_vercel__get_runtime_errors"
+      "mcp__plugin_vercel_vercel__get_runtime_errors",
+      "Bash(kubectl get *)",
+      "Bash(journalctl *)",
+      "Bash(bw-session check)",
+      "Bash(npm view *)",
+      "Bash(resolvectl status)",
+      "mcp__terminal__list_terminal_tabs",
+      "mcp__nabla-mcp__gatus-get_health_summary",
+      "mcp__nabla-mcp__grafana-query_prometheus",
+      "mcp__bitwarden-local__status",
+      "mcp__context7__resolve-library-id",
+      "mcp__plugin_vercel_vercel__get_firewall_config",
+      "mcp__ccd_session_mgmt__search_session_transcripts",
+      "mcp__Claude_Browser__read_console_messages",
+      "mcp__nabla-mcp__grafana-query_loki_logs",
+      "mcp__nabla-mcp__grafana-list_datasources",
+      "mcp__plugin_vercel_vercel__list_project_domains",
+      "mcp__Claude_Browser__read_network_requests",
+      "mcp__claude-in-chrome__tabs_context_mcp"
     ]
   }
 }
