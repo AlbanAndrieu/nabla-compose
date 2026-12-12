@@ -12,12 +12,16 @@ LIB = Path(__file__).resolve().parents[1] / "scripts/lib/truenas.sh"
 EXISTING = '[{"id":"fixture","custom_app":true}]'
 
 
-def invoke(query, compose, *, kind="include", extra="", query_code=0, job_code=0):
+def invoke(query, compose, *, kind="include", extra="", query_code=0, job_code=0, yaml_wrapper=False):
     script = """
 source "$1"
 truenas_app_query_by_id() { printf '%s\\n' "$QUERY"; return "$QUERY_CODE"; }
 truenas_job_compact() { printf '%s\\n' "$@"; return "$JOB_CODE"; }
-truenas_reconcile_custom_config fixture "$KIND" "$COMPOSE" "$EXTRA"
+if [[ "$YAML_WRAPPER" == 1 ]]; then
+  truenas_reconcile_custom_yaml fixture "$COMPOSE"
+else
+  truenas_reconcile_custom_config fixture "$KIND" "$COMPOSE" "$EXTRA"
+fi
 """
     env = {
         **os.environ,
@@ -27,6 +31,7 @@ truenas_reconcile_custom_config fixture "$KIND" "$COMPOSE" "$EXTRA"
         "KIND": kind,
         "COMPOSE": str(compose),
         "EXTRA": extra,
+        "YAML_WRAPPER": "1" if yaml_wrapper else "0",
     }
     return subprocess.run(
         ["bash", "-c", script, "bash", str(LIB)],
@@ -113,3 +118,23 @@ def test_symlink_compose_refused(compose_file, tmp_path):
     result = invoke("[]", link)
     assert result.returncode != 0
     assert not result.stdout
+
+
+@pytest.mark.parametrize("query", ["[]", EXISTING])
+def test_scrutiny_yaml_wrapper_preserves_devices_without_implicit_redeploy(query):
+    compose = "services:\n  scrutiny-collector:\n    devices:\n      - /dev/sda:/dev/sda"
+    result = invoke(query, compose, kind="yaml", yaml_wrapper=True)
+    assert result.returncode == 0, result.stderr
+    lines = result.stdout.splitlines()
+    if query == "[]":
+        assert len(lines) == 2
+        assert lines[0] == "app.create"
+        assert json.loads(lines[1]) == {
+            "app_name": "fixture",
+            "custom_app": True,
+            "custom_compose_config_string": compose,
+        }
+    else:
+        assert len(lines) == 3
+        assert lines[:2] == ["app.update", "fixture"]
+        assert json.loads(lines[2]) == {"custom_compose_config_string": compose}
