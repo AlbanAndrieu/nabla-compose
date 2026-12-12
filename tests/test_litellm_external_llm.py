@@ -97,7 +97,8 @@ def test_compose_starts_litellm_on_the_filtered_config():
     assert "/mnt/cpool/litellm/switch:/app/nabla/switch:ro" in service["volumes"]
     script = service["entrypoint"][2]
     assert script.startswith("python3 /app/nabla/external-llm-filter.py /app/config.yaml /tmp/litellm-config.yaml /app/nabla/switch/external-llm && ")
-    assert script.endswith('exec docker/prod_entrypoint.sh "$$@"')
+    # Entrypoint de l'image épinglée (v1.112.2 n'a plus docker/prod_entrypoint.sh) : à revérifier à chaque montée d'image.
+    assert script.endswith('exec /app/docker-entrypoint.sh "$$@"')
     assert service["command"][:2] == ["--config", "/tmp/litellm-config.yaml"]
 
 
