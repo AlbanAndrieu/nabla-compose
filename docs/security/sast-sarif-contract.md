@@ -155,6 +155,15 @@ sécurité, ni applicabilité hors de ce profil, ni réussite des tests.
 par la factory après admission indépendante ; pas de lancement automatique.
 `INCOMPLETE` interdit tout choix automatique et exige revue.
 `apply_authorized=false`, `closure_authorized=false` toujours.
+
+**Liaison finding (11/12)** : `finding_sha256` est le SHA-256 du tableau
+JSON canonique `[project, ruleId, fingerprint]` (UTF-8, ASCII échappé,
+séparateurs `,`/`:` sans espaces). Présent même pour `NO_NATIVE_FIX` ; stable
+entre rapports pour une même identité native, distinct pour deux findings.
+Le contrôleur OpenClaw doit reconstruire cette empreinte indépendamment
+à partir du mapping DefectDojo/SARIF authentifié, pas recopier le reçu.
+Les anciens reçus sans champ sont à régénérer; aucun droit n'est accordé.
+Cette empreinte n'est pas une signature. Recette inter-dépôts et runtime NOT_RUN.
 Contrôler le périmètre code-only (pas de secret/document), extraire le fix
 sur un worker isolé, appliquer uniquement après admission, tester, rescanner
 et proposer une Draft. Tests synthétiques avec dépôt Git local et schéma

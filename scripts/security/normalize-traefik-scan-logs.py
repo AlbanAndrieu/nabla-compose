@@ -13,10 +13,7 @@ import ipaddress
 import json
 from pathlib import Path
 import re
-import sys
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from nabla_ops.private_io import read_private_bytes, write_private_bytes  # noqa: E402
+import runpy
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
 MAX_LINE_BYTES = 16_384
@@ -26,8 +23,10 @@ TRUSTED_TUNNEL_PEER = ipaddress.ip_network("10.200.2.0/24")
 SOURCE_MODES = ("observed-peer", "cloudflare-tunnel")
 TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?(?:Z|\+00:00)\Z")
 HOST = re.compile(r"(?=.{1,253}\Z)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+\Z")
-SCAN_UA = "Nabla-Security-Scan/1.0 ("
-SCAN_MARKER_PREFIXES = ("nabla-compose/", "nabla-site-alban/", "nabla-site-bababou/")
+IDENTITY = runpy.run_path(str(Path(__file__).with_name("scan_identity_contract.py")))
+SCAN_UA = IDENTITY["USER_AGENT_PREFIX"]
+SCAN_MARKER_PREFIXES = IDENTITY["MARKER_PREFIXES"]
+EVIDENCE_IO = runpy.run_path(str(Path(__file__).with_name("scan_evidence_io.py")))
 
 
 def _require(condition: bool) -> None:
@@ -36,11 +35,7 @@ def _require(condition: bool) -> None:
 
 
 def _unique_pairs(pairs: list[tuple[str, object]]) -> dict:
-    item = {}
-    for key, value in pairs:
-        _require(key not in item)
-        item[key] = value
-    return item
+    return EVIDENCE_IO["no_duplicate_keys"](pairs)
 
 
 def _header(record: dict, key: str) -> str | None:
@@ -127,7 +122,7 @@ def normalize_bytes(source: bytes, source_mode: str = "observed-peer") -> tuple[
 
 
 def _read_private(path: Path) -> bytes:
-    return read_private_bytes(path, MAX_INPUT_BYTES)
+    return EVIDENCE_IO["read_private_bytes"](path, MAX_INPUT_BYTES)
 
 
 def main() -> int:
@@ -148,8 +143,9 @@ def main() -> int:
         report, ignored = normalize_bytes(_read_private(args.input), args.source_mode or "observed-peer")
         payload = json.dumps(report, sort_keys=True, separators=(",", ":")) + "\n"
         _require(len(payload.encode("utf-8")) <= MAX_OUTPUT_BYTES)
-        # Do not overwrite private evidence; never print request contents.
-        write_private_bytes(args.output, payload.encode("utf-8"), MAX_OUTPUT_BYTES)
+        # Shared fail-closed private output, no overwrite or content logging.
+        EVIDENCE_IO["write_private_bytes"](
+            args.output, payload.encode("utf-8"), MAX_OUTPUT_BYTES)
         print(f"TRAEFIK_SCAN_PROJECTION: candidates={len(report['events'])} ignored={ignored}")
         return 0 if report["events"] else 3
     except (OSError, ValueError, UnicodeError, TypeError, RecursionError, json.JSONDecodeError):

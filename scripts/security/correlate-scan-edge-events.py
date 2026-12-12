@@ -15,21 +15,20 @@ import ipaddress
 import json
 from pathlib import Path
 import re
-import sys
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from nabla_ops.private_io import read_private_bytes, write_private_bytes  # noqa: E402
+import runpy
 
 SCHEMA_VERSION = 1
 MAX_BYTES = 2_000_000
 MAX_EVENTS = 10_000
-REPOSITORIES = frozenset({"nabla-compose", "nabla-site-alban", "nabla-site-bababou"})
-HTTP_SCANNERS = frozenset({"nuclei", "httpx", "testssl", "head", "zap"})
-RUN_ID = re.compile(r"(?:[0-9]{1,20}|manual-[A-Za-z0-9-]{1,32})\Z")
+IDENTITY = runpy.run_path(str(Path(__file__).with_name("scan_identity_contract.py")))
+REPOSITORIES = IDENTITY["REPOSITORIES"]
+HTTP_SCANNERS = IDENTITY["HTTP_SCANNERS"]
+RUN_ID = IDENTITY["RUN_ID"]
 SHA = re.compile(r"[a-f0-9]{40}\Z")
 HOST = re.compile(r"(?=.{1,253}\Z)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+\Z")
 UTC_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|\+00:00)\Z")
 ACTIONS = frozenset({"allow", "log", "challenge", "deny", "block", "skip", "unknown"})
+EVIDENCE_IO = runpy.run_path(str(Path(__file__).with_name("scan_evidence_io.py")))
 
 
 def _require(condition: bool) -> None:
@@ -67,16 +66,11 @@ def _required_object(data: object, keys: set[str]) -> dict:
 
 
 def _no_duplicate_keys(pairs):
-    result = {}
-    for key, value in pairs:
-        _require(key not in result)
-        result[key] = value
-    return result
+    return EVIDENCE_IO["no_duplicate_keys"](pairs)
 
 
 def read_private_json(path: Path):
-    raw = read_private_bytes(path, MAX_BYTES)
-    return json.loads(raw.decode("utf-8"), object_pairs_hook=_no_duplicate_keys)
+    return EVIDENCE_IO["read_private_json"](path, MAX_BYTES)
 
 
 def correlate(manifest: object, log: object) -> dict:
@@ -97,8 +91,8 @@ def correlate(manifest: object, log: object) -> dict:
     rows = events["events"]
     _require(isinstance(rows, list) and len(rows) <= MAX_EVENTS)
 
-    ref = f'{run["repository"]}/{run["tool"]}/{run["id"]}'
-    agent = f'Nabla-Security-Scan/1.0 ({run["repository"]}; {run["tool"]})'
+    ref = IDENTITY["marker"](run["repository"], run["tool"], run["id"])
+    agent = IDENTITY["user_agent"](run["repository"], run["tool"])
     counts = Counter()
     waf_actions = Counter()
     for row in rows:
@@ -168,9 +162,9 @@ def main() -> int:
         parser.error("--manifest, --events and --output are required")
     try:
         summary = correlate(read_private_json(args.manifest), read_private_json(args.events))
-        # Never overwrite previously accepted evidence; private, owner-only file.
+        # Shared fail-closed private output; never overwrite a reviewed receipt.
         payload = (json.dumps(summary, indent=2, sort_keys=True) + "\n").encode("utf-8")
-        write_private_bytes(args.output, payload, MAX_BYTES)
+        EVIDENCE_IO["write_private_bytes"](args.output, payload, MAX_BYTES)
         print(f"SCAN_CORRELATION_{summary['status']}: candidates={summary['counts']['correlated_candidates']}")
         return 0 if summary["status"] == "CANDIDATES_ONLY" else 3
     except (OSError, ValueError, UnicodeError, TypeError, RecursionError, json.JSONDecodeError):

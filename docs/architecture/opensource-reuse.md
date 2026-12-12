@@ -58,3 +58,31 @@ reste à exécuter sur la workstation.
 - [Backstage](https://github.com/backstage/backstage) ; [DefectDojo](https://github.com/DefectDojo/django-DefectDojo)
 - [ntopng](https://github.com/ntop/ntopng) ; [Scanopy](https://github.com/scanopy/scanopy)
 - [pytest](https://github.com/pytest-dev/pytest) ; [NPSL](https://nmap.org/npsl/)
+
+## Convergence avec #582 et #583
+
+Le module CTEM `scan_evidence_io.py` conserve le contrat JSON strict,
+la limite de 16 MiB et le refus des sorties vides. Il délègue désormais
+l'I/O à `nabla_ops/private_io.py` : refus des hardlinks, détection de
+modification concurrente et publication exclusive d'un fichier complet
+sur le même filesystem. Le répertoire parent reste sous contrôle de
+l'appelant. Pas de changement du contrat d'identité ni du préflight V3.
+L1 synthétique : roundtrip, refus hardlink, doublons JSON, limites,
+symlinks et nettoyage après fsync échoué ; L2/L3 et runtime NOT_RUN.
+
+## Réduction des doublons de scanners (#568/#571)
+
+| But | Brique OSS existante | Choix de préparation |
+| --- | --- | --- |
+| Détection de bibliothèques JS vulnérables | [ZAP Retire.js add-on](https://www.zaproxy.org/docs/desktop/addons/retire.js/) | Pilote passif ZAP sur les pages réellement visitées ; comparer couverture au CLI avant remplacement, garder SCA distinct. |
+| Préflight et identité HTTP | Python urllib et corpus V3 #583 | Conserver 38 vecteurs ; aucune autorisation fondée sur le marqueur de scan. |
+| Découverte DNS et empreintes | Subfinder / Nuclei existants | Ne pas dupliquer la détection ; rapports publics agrégés, détails privés. |
+| TLS/PQC | testssl et pqcscan existants | Mutualiser uniquement la projection et la preuve de couverture ; ne pas assimiler négociation hybride à certification. |
+| Télémétrie | [OpenTelemetry CNCF Graduated](https://www.cncf.io/announcements/2026/05/21/cloud-native-computing-foundation-announces-opentelemetrys-graduation-solidifying-status-as-the-de-facto-observability-standard/) et Prometheus | Réutiliser Alloy existant ; pas de daemon supplémentaire. |
+
+Recette suivante : Retire.js doit marquer un téléchargement manquant ou une
+exclusion expirée comme incomplet ; ne jamais transmettre de jeton Access
+à un CDN tiers. Ne pas publier de WAN via workflow_dispatch public.
+Ne pas étendre le périmètre Access ni supprimer de scanner avant preuve
+de parité. Les projets spécialisés déjà installés sont conservés sans
+présumer une majorité de marché ; pas de dépendance supplémentaire.

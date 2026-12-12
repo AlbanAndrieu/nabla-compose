@@ -93,6 +93,9 @@ conserver les preuves natives SCA/DAST/crypto, sans import en double.
   après merge avant clôture. Factory prépare le contrat, ne déclenche rien.
   CODED/TESTED (fixtures) : `inspect-fix` valide et simule le correctif natif
   sur blobs du commit exact, produit un reçu sans code; application et IA NOT_RUN.
+  11/12 : liaison explicite `finding_sha256` même sans fix, pour empêcher
+  la substitution entre findings d'un même rapport; consommateur OpenClaw
+  coordonné, ancien reçu à régénérer. Tests ajoutés, exécution NOT_RUN.
   Workstation et autres dépôts réutilisent moteur/gates; pas de nouveau cron.
 - P2 : mesurer backlog par sévérité, nouvelles/régressions, délai de correction,
   ratio candidats/correctifs vérifiés, coût/latence par modèle (Promptfoo/Langfuse),
@@ -150,12 +153,14 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
 
 ### H13/H17/H18 — mutualisation OSS (12/12)
 
-- [Étude de réutilisation et lots](architecture/opensource-reuse.md) :
-  premier lot des primitives privées I/O et HTTP standard, R7000,
-  normaliseur Traefik et corrélateur CTEM. Préserver les contrats
-  métier et la frontière propriétaire ; aucun nouveau daemon.
-  Recette LAN, intégration native NetBox et L2/L3 NOT_RUN.
-  OASM reste différé après H10.
+- [Étude de réutilisation et lots](architecture/opensource-reuse.md) : #581 réconcilie
+  les primitives privées avec #582 sans modifier les contrats d'identité ni les
+  38 vecteurs HTTP de #583. R7000, Traefik et CTEM partagent une seule I/O.
+  L1 synthétique ciblé ; gates complets et réception LAN NOT_RUN.
+- Après les gates H17/H05 : valider TLS/PQC (#579), exposition, ZAP puis Nuclei
+  authentifié. Retire.js : évaluer le module passif natif ZAP avant tout nouveau
+  transport authentifié ; WAN privé uniquement après preuve de non-divulgation.
+  OASM reste différé après H10 ; aucun nouveau daemon.
 
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 

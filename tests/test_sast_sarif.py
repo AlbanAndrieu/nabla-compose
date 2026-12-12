@@ -230,6 +230,9 @@ class TestSastSarif(unittest.TestCase):
         receipt = review(snapshot)
         self.assertEqual(receipt["state"], "NATIVE_FIX_SIMULATED")
         self.assertEqual(receipt["changed_files"], 1)
+        self.assertEqual(receipt["finding_sha256"], MODULE.canonical_digest(
+            ["owner/repo", "fixture-rule", "a" * 128 + "_0"]))
+        self.assertNotIn("a" * 128, json.dumps(receipt))
         self.assertFalse(receipt["apply_authorized"])
         self.assertFalse(receipt["closure_authorized"])
         self.assertNotIn("PRIVATE_CANDIDATE", json.dumps(receipt))
@@ -245,8 +248,13 @@ class TestSastSarif(unittest.TestCase):
                                    revision=revision)
             with self.subTest(uri=uri), self.assertRaises(ValueError):
                 review(invalid)
-        nofix = self.fixture("no-fix", [finding("a")], revision=revision)
-        self.assertEqual(review(nofix)["state"], "NO_NATIVE_FIX")
+        nofix = self.fixture("no-fix", [finding("a"), finding("b")], revision=revision)
+        first = review(nofix)
+        second = MODULE.inspect_fix(nofix, repo, schema, "fixture-rule", "b" * 128 + "_0", 0)
+        self.assertEqual(first["state"], "NO_NATIVE_FIX")
+        self.assertEqual(first["report_sha256"], second["report_sha256"])
+        self.assertEqual(first["finding_sha256"], receipt["finding_sha256"])
+        self.assertNotEqual(first["finding_sha256"], second["finding_sha256"])
         source.write_text("changed\n")
         with self.assertRaises(ValueError):
             review(snapshot)
