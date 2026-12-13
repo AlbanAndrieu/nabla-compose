@@ -93,6 +93,42 @@ class TrueNASDockerIPAMContractTests(unittest.TestCase):
         self.assertNotIn("docker network prune", script)
         self.assertNotIn("docker network rm", script)
 
+    def _wait_with_status(self, statuses: list[str], running: int, recover: str = "true") -> subprocess.CompletedProcess:
+        script = (ROOT / "scripts/truenas/migrate-docker-address-pool.sh").read_text()
+        start = script.index("runtime_snapshot() {")
+        end = script.index("\n}\n", script.index("wait_runtime_ready() {")) + 3
+        with tempfile.TemporaryDirectory() as temp:
+            state = Path(temp) / "statuses"
+            state.write_text("\n".join(statuses) + "\n")
+            harness = f"""
+set -euo pipefail
+POST_BOOT_HEARTBEAT_SECONDS=60 DOCKER_CLI_TIMEOUT=5 POST_BOOT_RECOVER_FAILED={recover}
+fail() {{ echo "FAIL: $*"; exit 1; }}
+sleep() {{ :; }}
+systemctl() {{ echo active; }}
+timeout() {{ shift; "$@"; }}
+docker() {{ [[ "$1" == ps ]] && {{ for ((i=0;i<{running};i++)); do echo c$i; done; }}; return 0; }}
+midclt() {{ echo "midclt $*"; sed -i 1d {state}; }}
+truenas_docker_status() {{ head -1 {state}; }}
+{script[start:end]}
+wait_runtime_ready 30 true
+"""
+            return subprocess.run(["bash", "-c", harness], text=True, capture_output=True, check=False)
+
+    def test_post_boot_failed_status_gets_one_restart_when_nothing_runs(self) -> None:
+        result = self._wait_with_status(["FAILED", "RUNNING"], running=0)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertIn("one middleware RESTART docker", result.stdout)
+        self.assertIn("convergence completed", result.stdout)
+
+    def test_post_boot_failed_status_is_terminal_when_containers_run_or_disabled(self) -> None:
+        for running, recover in ((2, "true"), (0, "false")):
+            with self.subTest(running=running, recover=recover):
+                result = self._wait_with_status(["FAILED", "RUNNING"], running=running, recover=recover)
+                self.assertEqual(result.returncode, 1)
+                self.assertNotIn("RESTART", result.stdout)
+                self.assertIn("terminal state FAILED", result.stdout)
+
     def test_shell_scripts_pass_bash_syntax(self) -> None:
         for relative in (
             "scripts/truenas/migrate-docker-address-pool.sh",
