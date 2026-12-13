@@ -35,6 +35,9 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: websecure
+      # endoflife.date pkg:github/traefik/traefik
+      releasePolicy:
+        ltsProduct: traefik
     env_file:
       # Canonical runtime first: it only adds CROWDSEC_BOUNCER_LAPI_KEY, legacy
       # files listed after it keep winning for every variable they define.

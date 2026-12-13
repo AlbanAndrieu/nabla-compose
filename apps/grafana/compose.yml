@@ -69,6 +69,9 @@ services:
           backendPort: web
           access:
             required: true
+      # endoflife.date pkg:github/grafana/grafana
+      releasePolicy:
+        ltsProduct: grafana
     # Optional: without GRAFANA_LLM_API_KEY only the LLM features are unavailable.
     env_file:
       - path: /mnt/cpool/secrets/runtime/grafana/.env.secrets
@@ -121,6 +124,9 @@ services:
         target: http://172.17.0.24:3100/ready
         conditions:
           - "[STATUS] == 200"
+      # endoflife.date pkg:docker/grafana/loki
+      releasePolicy:
+        ltsProduct: grafana-loki
     command:
       - -config.file=/etc/loki/config.yml
     ports:

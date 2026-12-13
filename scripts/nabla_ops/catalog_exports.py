@@ -167,6 +167,10 @@ _LAN_ADDRESS = "albandrieu.com/lan-address"
 _DEFAULT_HOST_REF = "resource:default/truenas"
 # The runtime join consumers need once services.json is gone; networks derive from Compose.
 _RUNTIME_FIELDS = ("provider", "appId", "containerService")
+# endoflife.date product slug; Sample /api/homelab/versions fetches it as-is.
+_LTS_PRODUCT_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
+# A moving tag names no release, so it can never be compared with an LTS cycle.
+_FLOATING_TAGS = {"", "latest", "main", "main-stable", "stable", "edge", "nightly"}
 
 
 def _compose_default(value: Any) -> str:
@@ -293,8 +297,20 @@ def project_route_intent(
                     **{key: runtime[key] for key in _RUNTIME_FIELDS if runtime.get(key)},
                     # Derived from Compose, never authored: Sample reports a profiled service as on_demand.
                     **({"composeProfiles": list(service["profiles"])} if service.get("profiles") else {}),
+                    # Verbatim Compose reference (tag, digest or ${VAR:-default}); Sample resolves or reports UNKNOWN.
+                    **({"image": service["image"]} if isinstance(service.get("image"), str) else {}),
                     "source": source,
                 }
+            policy = (service.get("x-nabla") or {}).get("releasePolicy")
+            if policy is not None:
+                product = policy.get("ltsProduct") if isinstance(policy, dict) else None
+                if not runtime or not isinstance(product, str) or not _LTS_PRODUCT_RE.fullmatch(product):
+                    raise ValueError(f"{source}: releasePolicy.ltsProduct needs a runtime binding and an endoflife.date slug")
+                image = str(service.get("image") or "")
+                tag = image.split("@", 1)[0].rsplit("/", 1)[-1].partition(":")[2]
+                if "@sha256:" not in image and _compose_default(tag).lower() in _FLOATING_TAGS:
+                    raise ValueError(f"{source}: releasePolicy needs a pinned image, not {image or 'a build'}")
+                extension(owner_default, source)["releasePolicy"] = {"ltsProduct": product}
 
         policy = unit.get("probePolicy")
         if not isinstance(policy, dict):

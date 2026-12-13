@@ -140,6 +140,9 @@ services:
           description: Reconciles generated application desired state through the Homarr OpenAPI endpoints.
           evidence:
             - apps/homarr/sync.py:/api/apps
+      # endoflife.date pkg:docker/library/python
+      releasePolicy:
+        ltsProduct: python
     restart: "no"
     depends_on:
       - homarr
