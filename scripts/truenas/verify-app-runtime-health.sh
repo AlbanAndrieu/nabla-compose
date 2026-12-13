@@ -4,11 +4,15 @@ set -euo pipefail
 APP_ID="${1:-}"
 TIMEOUT_SECONDS="${NABLA_APP_HEALTH_TIMEOUT_SECONDS:-300}"
 POLL_SECONDS="${NABLA_APP_HEALTH_POLL_SECONDS:-5}"
+# Sans healthcheck, « running » depuis moins que ce délai reste en attente : une boucle
+# de crash passait pour stable (mcp-cyberbro « Up Less than a second », 13/12/2026).
+MIN_UPTIME_SECONDS="${NABLA_APP_MIN_UPTIME_SECONDS:-10}"
 
 # shellcheck source=../lib/common.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/common.sh"
 
 [[ -n "${APP_ID}" ]] || fail "usage: $0 <app-id>"
+[[ "${MIN_UPTIME_SECONDS}" =~ ^[0-9]+$ ]] || fail "NABLA_APP_MIN_UPTIME_SECONDS must be an integer"
 for command in docker jq midclt; do
   command -v "${command}" >/dev/null 2>&1 || fail "${command} is required"
 done
@@ -18,7 +22,7 @@ deadline=$((SECONDS + TIMEOUT_SECONDS))
 
 # Un seul docker inspect et un seul jq par cycle (auparavant 4 à 5 appels par
 # conteneur, coûteux sous la pression IO d'un resume de 60 Apps).
-# - running : healthy/none OK, starting en attente, sinon échec ;
+# - running : healthy OK, none OK après MIN_UPTIME_SECONDS, starting en attente, sinon échec ;
 # - exited 0 : initialiseur one-shot accepté ; autre code : échec ;
 # - created/restarting : en attente ; tout autre état : échec.
 # shellcheck disable=SC2016 # $rows/$alive sont des variables jq, pas shell.
@@ -28,13 +32,15 @@ SUMMARY_FILTER='
     status: (.State.Status // "unknown"),
     health: (.State.Health.Status // "none"),
     exit: (.State.ExitCode // 0),
-    depends: (.Config.Labels["com.docker.compose.depends_on"] // "")
+    depends: (.Config.Labels["com.docker.compose.depends_on"] // ""),
+    up: (try (now - (.State.StartedAt | sub("\\.[0-9]+"; "") | fromdateiso8601)) catch 1e9)
   }) as $rows
   | ($rows | map(select(.status == "running" and .health != "unhealthy")) | map(.name)) as $alive
   | {
       running: ($rows | map(select(.status == "running")) | length),
       pending: ($rows | map(select(
         (.status == "running" and .health == "starting")
+        or (.status == "running" and .health == "none" and .up < $min_up)
         or .status == "created" or .status == "restarting")) | length),
       failures: ($rows | map(select(
         (.status == "running" and (.health | IN("healthy", "none", "starting") | not))
@@ -53,7 +59,7 @@ summarize() {
     printf '{"running":0,"pending":0,"failures":0,"stranded":[]}\n'
     return
   }
-  docker inspect "${ids[@]}" | jq -c "${SUMMARY_FILTER}"
+  docker inspect "${ids[@]}" | jq -c --argjson min_up "${MIN_UPTIME_SECONDS}" "${SUMMARY_FILTER}"
 }
 
 summary='{}'

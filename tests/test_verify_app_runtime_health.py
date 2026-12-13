@@ -4,6 +4,7 @@ import json
 import os
 import subprocess
 import tempfile
+from datetime import datetime, timezone
 import unittest
 from pathlib import Path
 
@@ -13,8 +14,9 @@ SCRIPT = ROOT / "scripts/truenas/verify-app-runtime-health.sh"
 
 
 def container(name: str, status: str, health: str | None = None,
-              exit_code: int = 0, depends: str | None = None) -> dict[str, object]:
-    state: dict[str, object] = {"Status": status, "ExitCode": exit_code}
+              exit_code: int = 0, depends: str | None = None,
+              started: str = "2026-01-01T00:00:00.5Z") -> dict[str, object]:
+    state: dict[str, object] = {"Status": status, "ExitCode": exit_code, "StartedAt": started}
     if health:
         state["Health"] = {"Status": health}
     labels = {"com.docker.compose.depends_on": depends} if depends else {}
@@ -61,6 +63,16 @@ esac""",
                 result = self.run_check("RUNNING", [container("demo", "running", "healthy"), broken])
                 self.assertEqual(result.returncode, 1)
                 self.assertNotIn("HINT", result.stderr)
+
+    def test_fresh_container_without_healthcheck_is_not_yet_stable(self) -> None:
+        # Boucle de crash : « Up Less than a second » ne doit pas valider l'App.
+        now = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.123456789Z")
+        result = self.run_check("RUNNING", [
+            container("demo", "running", "healthy"),
+            container("demo-mcp", "running", started=now),
+        ])
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("did not become stable", result.stderr)
 
     def test_stranded_created_container_is_named_with_its_recovery(self) -> None:
         # 13/12/2026 : scrutiny-collector resté Created après le crash dockerd.
