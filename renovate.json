@@ -4,7 +4,6 @@
     "config:recommended",
     "docker:pinDigests",
     ":dependencyDashboard",
-    ":enableVulnerabilityAlertsWithAdditionalLabel('security')",
     "group:recommended"
   ],
   "timezone": "Europe/Paris",
@@ -103,6 +102,7 @@
   "minimumReleaseAgeBehaviour": "timestamp-optional",
   "internalChecksFilter": "strict",
   "vulnerabilityAlerts": {
+    "addLabels": ["security"],
     "prConcurrentLimit": 2,
     "automerge": false
   }
