@@ -1,3 +1,10 @@
+# [0.178.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.177.2...0.178.0) (2026-12-13)
+
+
+### Features
+
+* **catalog:** project Compose images and proven LTS products into catalog V2 ([#598](https://github.com/AlbanAndrieu/nabla-compose/issues/598)) ([f528d84](https://github.com/AlbanAndrieu/nabla-compose/commit/f528d844c8e49175f61bf393500f9e5d80c34213))
+
 ## [0.177.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.177.1...0.177.2) (2026-12-13)
 
 
