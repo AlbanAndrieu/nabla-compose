@@ -51,6 +51,7 @@ def fail(message: str) -> None:
 # Read-only API client; Authorization never crosses a storage redirect.
 from github_actions_artifact_api import api, metadata, GitHubArtifactError  # noqa: E402
 from github_app_auth import installation_token  # noqa: E402
+from zap_report_contract import decode_report, validate_minimized  # noqa: E402
 
 
 def allowed_artifact(kind: str, run: dict, run_id: int) -> str:
@@ -128,7 +129,14 @@ def filter_findings(kind: str, raw: bytes, approved_hosts=None) -> bytes:
             )
         return ("\n".join(kept) + ("\n" if kept else "")).encode()
 
-    payload = json.loads(raw)
+    if kind == "zap":
+        try:
+            payload = decode_report(raw)
+            validate_minimized(payload, approved_hosts)
+        except (ValueError, TypeError, KeyError):
+            fail("invalid minimized ZAP producer report")
+    else:
+        payload = json.loads(raw)
     if not isinstance(payload, dict):
         fail("invalid report object")
 
@@ -175,40 +183,19 @@ def filter_findings(kind: str, raw: bytes, approved_hosts=None) -> bytes:
     if kind == "zap":
         # Defense in depth: only accept ZAP already minimized by its producer.
         # Filtering a raw GitHub artifact after download cannot undo disclosure.
-        if set(payload) != {"site"}:
-            fail("ZAP raw producer fields forbidden")
-        sites = payload.get("site")
-        if not isinstance(sites, list) or len(sites) > 20:
-            fail("invalid ZAP report")
         report = ElementTree.Element("OWASPZAPReport", {"version": "2.17"})
         count = 0
-        for site in sites:
-            if not isinstance(site, dict) or set(site) != {"@name", "alerts"}:
-                fail("ZAP site contains raw producer evidence")
-            origin = public_origin(site.get("@name"), approved_hosts)
-            if site["@name"] != origin:
-                fail("ZAP producer must provide only canonical HTTPS origin")
+        for site in payload["site"]:
+            origin = site["@name"]
             host = urlsplit(origin).hostname
             element = ElementTree.SubElement(
                 report, "site",
                 {"name": origin, "host": host, "port": "443", "ssl": "true"},
             )
             alerts_element = ElementTree.SubElement(element, "alerts")
-            alerts = site.get("alerts") or []
-            if not isinstance(alerts, list):
-                fail("invalid ZAP alerts")
-            for alert in alerts:
-                if not isinstance(alert, dict) or set(alert) != {
-                    "pluginid", "riskcode", "alert"
-                }:
-                    fail("ZAP raw alert fields forbidden")
-                if str(alert.get("riskcode")) != "3":
-                    fail("ZAP producer must publish HIGH only")
-                pluginid = str(alert.get("pluginid", ""))
-                title = alert.get("alert")
-                if (re.fullmatch(r"[0-9]{1,10}", pluginid) is None
-                        or title != f"ZAP passive rule {pluginid}"):
-                    fail("ZAP alert must have canonical non-reflected identity")
+            for alert in site["alerts"]:
+                pluginid = alert["pluginid"]
+                title = alert["alert"]
                 node = ElementTree.SubElement(alerts_element, "alertitem")
                 for key, value in (
                     ("pluginid", pluginid),
