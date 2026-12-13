@@ -50,7 +50,7 @@ def test_platform_versions_match_mise_and_talos_pins():
     assert cfg["languageRuntimes"]["php"]["preferred"] == "8.5.12"
     mise = (ROOT / "mise.toml").read_text()
     assert '"aqua:siderolabs/talos" = "1.14.4"' in mise
-    assert "default='3.14.9'" in mise
+    assert 'python = "3.14.9"' in mise
 
 
 @pytest.mark.parametrize("image,expected", [

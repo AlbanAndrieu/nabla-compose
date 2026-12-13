@@ -25,15 +25,13 @@ class RenovateConfigContractTest(unittest.TestCase):
         self.assertTrue(RENOVATE_WORKFLOW.exists())
 
     def test_security_alert_label_is_additive(self) -> None:
+        # addLabels ajoute "security" sans remplacer les libellés par défaut ;
+        # le preset :enableVulnerabilityAlertsWithAdditionalLabel n'existe pas.
         extends = self.config["extends"]
-        self.assertIn(
-            ":enableVulnerabilityAlertsWithAdditionalLabel('security')",
-            extends,
-        )
-        self.assertNotIn(
-            ":enableVulnerabilityAlertsWithLabel('security')",
-            extends,
-        )
+        self.assertFalse([p for p in extends if "enableVulnerabilityAlerts" in p])
+        alerts = self.config["vulnerabilityAlerts"]
+        self.assertEqual(alerts["addLabels"], ["security"])
+        self.assertNotIn("labels", alerts)
         self.assertEqual(self.config["labels"], ["dependencies", "renovate"])
 
     def test_security_remediation_is_immediate_but_bounded(self) -> None:

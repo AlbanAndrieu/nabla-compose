@@ -3,7 +3,7 @@ min_version = "2024.9.5"
 [tools]
 # Required for vendored Cloudflare security-audit validators (fail closed if missing).
 node = "24.22.1"
-python = "{{ get_env(name='PYTHON_VERSION', default='3.14.9') }}"
+python = "3.14.9"
 ruff = "latest"
 awscli = { version = "latest", symlink_bins = "true" }
 k9s = "latest"
@@ -25,7 +25,7 @@ op = "latest"
 terragrunt = "0.97.0"
 sops = "latest"
 docker-compose = "latest"
-dagger = "0.21.10"
+dagger = "0.21.12"
 hyperfine = "2.0.0"
 
 [settings]
