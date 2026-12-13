@@ -18,8 +18,6 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: resource:default/sentry-clickhouse
     x-nabla:
-      # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
-      status: disabled
       id: sentry-clickhouse
       name: Sentry ClickHouse
       kind: database

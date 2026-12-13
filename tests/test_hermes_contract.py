@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 import yaml
+from tests._catalog_state import operational_state
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,7 +49,7 @@ def test_compose_has_no_host_root_or_public_ports():
     app = cfg["services"]["hermes"]
     state = next(m for m in app["volumes"] if m["target"] == "/opt/data")
     assert state["source"] == "/mnt/cpool/hermes/data"
-    assert app["x-nabla"]["status"] == "planned"
+    assert operational_state("hermes") == "planned"
     assert "hermes" in app["profiles"]
     assert app["cap_drop"] == ["ALL"]
     assert "no-new-privileges:true" in app["security_opt"]

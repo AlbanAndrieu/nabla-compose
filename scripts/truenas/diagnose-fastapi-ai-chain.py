@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCES = {
     "sample": ROOT / "apps/sample/compose.yml",
     "litellm": ROOT / "apps/litellm/config.yaml",
-    "ollama": ROOT / "apps/ollama/compose.yml",
+    "ollama": ROOT / "apps/ollama/catalog-info.yaml",
     "openrag": ROOT / "apps/openrag/compose.yml",
 }
 SERVICES = frozenset(("litellm", "ollama", "openrag_backend", "openrag_search", "openrag_mcp"))
@@ -119,7 +119,7 @@ def inspect_declared(sources: dict[str, str | None]) -> dict[str, str]:
     local = (
         "172.17.0.57:11434" in litellm
         and "172.17.0.24:30068" not in litellm
-        and "status: disabled" in ollama
+        and "albandrieu.com/operational-state: disabled" in ollama
     )
     mount = (
         "OPENRAG_BABABOU_SOURCE" in openrag

@@ -128,8 +128,6 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-api
     x-nabla:
-      # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
-      status: disabled
       id: sentry-snuba-api
       name: Sentry Snuba API
       kind: analytics-api
@@ -368,8 +366,6 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry
     x-nabla:
-      # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
-      status: disabled
       id: sentry
       name: Sentry
       kind: error-tracking
@@ -508,8 +504,6 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-taskbroker
     x-nabla:
-      # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
-      status: disabled
       id: sentry-taskbroker
       name: Sentry Taskbroker
       kind: task-broker
@@ -559,8 +553,6 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-taskworker
     x-nabla:
-      # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
-      status: disabled
       id: sentry-taskworker
       name: Sentry Taskworker
       kind: worker
@@ -597,8 +589,6 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-relay
     x-nabla:
-      # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
-      status: disabled
       id: sentry-relay
       name: Sentry Relay
       kind: ingestion-relay
@@ -658,8 +648,6 @@ services:
       traefik.http.routers.sentry.tls.certresolver: letsencrypt
       traefik.http.services.sentry.loadbalancer.server.port: "80"
     x-nabla:
-      # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
-      status: disabled
       id: sentry-edge
       name: Sentry Edge
       kind: reverse-proxy

@@ -6,6 +6,7 @@ metadata:
   title: Dockhand
   description: Read-only Docker inventory UI for the homelab runtime.
   labels:
+    # Remain disabled until the restricted API and runtime isolation are accepted.
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/business-criticality: low

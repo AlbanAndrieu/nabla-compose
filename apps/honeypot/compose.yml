@@ -20,7 +20,6 @@ services:
       category: security
       presentationRole: support
       criticality: low
-      status: active
       securityFunctions:
         - detect
       description: Project Honey Pot address distribution script, moved from the workstation Apache.

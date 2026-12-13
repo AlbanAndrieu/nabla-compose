@@ -19,7 +19,6 @@ services:
       category: network
       presentationRole: support
       criticality: medium
-      status: disabled
       description: Retired on 2026-11-20, the Free public IP is fixed; kept for its data and rollback.
       runtime:
         provider: truenas-app

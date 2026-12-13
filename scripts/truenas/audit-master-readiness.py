@@ -24,6 +24,10 @@ import sys
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from nabla_ops.compose_paths import operational_states  # noqa: E402
+
 REPORT = ROOT / "docs" / "master-readiness.md"
 MOUNT_RE = re.compile(r"^/mnt/cpool/([A-Za-z0-9._-]+)")
 DB_KEYS = re.compile(r"(^|_)(POSTGRES_DB|POSTGRES_DATABASE|POSTGRESDB_DATABASE|DB_NAME|DATABASE_NAME)$")
@@ -64,7 +68,7 @@ def context(root: Path = ROOT) -> dict:
                 app_databases.setdefault(arm, set()).add(arm if name.group(1) == "${APP}" else name.group(1))
     scripts = sorted(p.name for p in (root / "scripts/truenas").iterdir() if p.is_file())
     return {
-        "classes": classes, "excluded": excluded,
+        "classes": classes, "excluded": excluded, "states": operational_states(root),
         "profiles": set(profiles.get("datasets", {})),
         "manifest_apps": {item["app"] for item in manifest["items"]},
         "custom": {e["name"] for e in custom.get("apps") or []},
@@ -104,7 +108,7 @@ def row(app: str, ctx: dict, root: Path = ROOT) -> dict:
     document = load_yaml(root / "apps" / app / "compose.yml")
     services = document.get("services") or {}
     metas = {name: s.get("x-nabla") or {} for name, s in services.items()}
-    statuses = {m.get("status", "active") for m in metas.values() if m}
+    statuses = {ctx["states"].get(str(m.get("id")), "active") for m in metas.values() if m}
     status = "active" if "active" in statuses else ("planned" if "planned" in statuses else
                                                      ("disabled" if statuses else "untracked"))
     roots: set[str] = set()

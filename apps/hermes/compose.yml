@@ -16,7 +16,6 @@ services:
       category: ai
       presentationRole: service
       criticality: low
-      status: planned
       description: Read-only DevSecOps agent gateway for Telegram/Discord, limited to the nabla_observe MCP.
       runtime:
         provider: truenas-app

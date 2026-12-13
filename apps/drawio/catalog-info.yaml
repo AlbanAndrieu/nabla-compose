@@ -6,6 +6,8 @@ metadata:
   title: Draw.io
   description: Self-hosted diagrams.net editor for internal diagram authoring.
   labels:
+    # Audit 2026-12-05: declared active but stopped; keep out of init/reboot
+    # expectations. Rollback: app.start drawio.
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low

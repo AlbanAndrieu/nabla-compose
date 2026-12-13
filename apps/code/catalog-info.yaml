@@ -6,6 +6,8 @@ metadata:
   title: Code Server
   description: Browser-based development environment for homelab repositories.
   labels:
+    # Owner decision 04/12/2026: stopped to save NAS resources; data kept.
+    # Rollback: app.start code (APT installs at boot take ~35 min under IO load).
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/business-criticality: medium

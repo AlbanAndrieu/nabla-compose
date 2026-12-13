@@ -183,7 +183,6 @@
       "kind": "notification-gateway",
       "category": "observability",
       "sourcePath": "apps/apprise/compose.yml",
-      "status": "active",
       "runtime": {
         "provider": "truenas-app",
         "appId": "apprise",
@@ -448,7 +447,6 @@
       "kind": "security-agent",
       "category": "security",
       "sourcePath": "apps/crowdsec/compose.yml",
-      "status": "active",
       "securityFunctions": [
         "detect",
         "respond"
@@ -630,7 +628,6 @@
       "description": "CycloneDX SBOM component inventory and software supply-chain vulnerability analysis platform.",
       "presentationRole": "service",
       "criticality": "medium",
-      "status": "active",
       "securityFunctions": [
         "identify",
         "detect"
@@ -656,7 +653,6 @@
       "sourcePath": "apps/dependency-track/compose.yml",
       "presentationRole": "support",
       "criticality": "medium",
-      "status": "active",
       "securityFunctions": [
         "identify",
         "detect"
@@ -795,6 +791,7 @@
       "description": "Live Docker log viewer and MCP-enabled operations UI.",
       "presentationRole": "service",
       "criticality": "medium",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "appId": "dozzle",
@@ -841,7 +838,6 @@
       "description": "OWASP DSOMM assessment UI. Assessment state is browser/YAML evidence; automated baseline results are supporting evidence, not an authoritative maturity verdict.",
       "presentationRole": "service",
       "criticality": "low",
-      "status": "active",
       "securityFunctions": [
         "govern",
         "identify"
@@ -872,7 +868,6 @@
       "description": "Manual pinned Tweag dsomm-baseline runner that inventories automatable GitHub evidence and writes CSV reports for later human review in DSOMM.",
       "presentationRole": "support",
       "criticality": "low",
-      "status": "active",
       "securityFunctions": [
         "govern",
         "identify"
@@ -1266,7 +1261,6 @@
       "description": "Project Honey Pot address distribution script, moved from the workstation Apache.",
       "presentationRole": "support",
       "criticality": "low",
-      "status": "active",
       "securityFunctions": [
         "detect"
       ],
@@ -1863,7 +1857,6 @@
       "kind": "workflow",
       "category": "automation",
       "sourcePath": "apps/n8n/compose.yml",
-      "status": "active",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "n8n",
@@ -1911,7 +1904,6 @@
       "description": "Network and infrastructure source of truth for IPAM, prefixes, VLANs, devices, VMs and interfaces; x-nabla remains authoritative for application/service identity.",
       "presentationRole": "service",
       "criticality": "medium",
-      "status": "active",
       "securityFunctions": [
         "identify"
       ],
@@ -1936,7 +1928,6 @@
       "sourcePath": "apps/netbox/compose.yml",
       "presentationRole": "support",
       "criticality": "low",
-      "status": "active",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "netbox-worker",
@@ -2283,7 +2274,6 @@
       "kind": "search",
       "category": "security",
       "sourcePath": "apps/opensearch/compose.yml",
-      "status": "active",
       "lifecycle": {
         "phase": "secondary-data",
         "priority": 30
@@ -2478,7 +2468,6 @@
       "description": "Repository-managed Plumber frontend replacing the legacy root plumber-platform submodule deployment model.",
       "presentationRole": "service",
       "criticality": "medium",
-      "status": "active",
       "securityFunctions": [
         "identify",
         "protect"
@@ -2504,7 +2493,6 @@
       "sourcePath": "apps/plumber/compose.yml",
       "presentationRole": "support",
       "criticality": "medium",
-      "status": "active",
       "securityFunctions": [
         "identify",
         "protect"
@@ -2525,7 +2513,6 @@
       "sourcePath": "apps/plumber/compose.yml",
       "presentationRole": "support",
       "criticality": "low",
-      "status": "active",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "plumber-worker",

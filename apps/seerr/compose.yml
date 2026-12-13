@@ -23,7 +23,6 @@ services:
       name: Seerr
       kind: request-manager
       category: media
-      status: planned
       presentationRole: service
       criticality: low
       description: >-

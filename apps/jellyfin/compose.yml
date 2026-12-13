@@ -27,7 +27,6 @@ services:
       name: Jellyfin
       kind: media-server
       category: media
-      status: planned
       presentationRole: service
       criticality: low
       description: >-

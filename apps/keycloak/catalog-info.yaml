@@ -5,15 +5,19 @@ metadata:
   name: keycloak
   title: Keycloak
   labels:
+    # Deleted from the TrueNAS App catalogue on 2026-11-29; migrating to the
+    # Talos/Kubernetes cluster (kubernetes/keycloak/). planned => its absence
+    # from TrueNAS is not a runtime incident while the k8s target is built.
     albandrieu.com/operational-state: planned
     albandrieu.com/operational-criticality: critical
   tags:
-  - security
-  description: Central OIDC/SAML identity provider backed by the shared PostgreSQL
+    - security
+  description:
+    Central OIDC/SAML identity provider backed by the shared PostgreSQL
     service.
   links:
-  - url: http://172.17.0.24:30238
-    title: Application
+    - url: http://172.17.0.24:30238
+      title: Application
 spec:
   type: identity-provider
   lifecycle: experimental

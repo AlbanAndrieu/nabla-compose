@@ -7,6 +7,7 @@ import unittest
 from pathlib import Path
 
 import yaml
+from tests._catalog_state import operational_state
 
 
 ROOT = Path(__file__).parents[1]
@@ -112,7 +113,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         self.assertIn("PGSSLROOTCERT: /etc/nabla/pki/postgres-ca.crt", compose)
         self.assertIn("volumes: *plumber-postgres-ca", compose)
         # The Custom App runs since the 16/11 roadmap pass marked it active.
-        self.assertIn("status: active", compose)
+        self.assertEqual(operational_state("plumber-api"), "active")
         self.assertIn("driver/DSN construction", readme)
         self.assertIn("DNS or IP SAN", readme)
 

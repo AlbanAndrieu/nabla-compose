@@ -21,7 +21,6 @@ services:
       name: n8n
       kind: workflow
       category: automation
-      status: active
       runtime:
         provider: truenas-app
         containerService: n8n

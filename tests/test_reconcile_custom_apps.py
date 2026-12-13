@@ -23,13 +23,11 @@ assert _spec.loader
 _spec.loader.exec_module(module)
 
 
-def _compose(repo: Path, name: str, status: str = "", volumes: bool = False) -> None:
+def _compose(repo: Path, name: str, volumes: bool = False) -> None:
     lines = ["services:", f"  {name}:", "    image: example/app:1.0",
              f"    container_name: {name}", "    x-nabla:", f"      id: {name}",
              "      runtime:", "        provider: truenas-app",
              f"        containerService: {name}"]
-    if status:
-        lines.append(f"      status: {status}")
     if volumes:
         lines += ["volumes:", "  data: {}"]
     path = repo / "apps" / name / "compose.yml"

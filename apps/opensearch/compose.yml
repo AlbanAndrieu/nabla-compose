@@ -90,9 +90,6 @@ services:
       name: OpenSearch Security
       kind: search
       category: security
-      # Same TrueNAS App as opensearch: a mixed status makes the reboot planner fail closed,
-      # so the profile above, not the status, keeps it stopped (as for dsomm-baseline).
-      status: active
       runtime:
         provider: truenas-app
         containerService: opensearch-security

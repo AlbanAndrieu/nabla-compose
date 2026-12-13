@@ -6,6 +6,7 @@ metadata:
   title: Sentry
   description: Self-hosted Sentry errors-only observability service.
   labels:
+    # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/business-criticality: medium
@@ -46,6 +47,7 @@ metadata:
   title: Sentry Snuba API
   description: Sentry query service backed by the dedicated Sentry ClickHouse.
   labels:
+    # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
@@ -69,6 +71,7 @@ metadata:
   name: sentry-taskbroker
   title: Sentry Taskbroker
   labels:
+    # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
@@ -89,6 +92,7 @@ metadata:
   name: sentry-taskworker
   title: Sentry Taskworker
   labels:
+    # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
@@ -107,6 +111,7 @@ metadata:
   name: sentry-relay
   title: Sentry Relay
   labels:
+    # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
@@ -129,6 +134,7 @@ metadata:
   name: sentry-edge
   title: Sentry Edge
   labels:
+    # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
