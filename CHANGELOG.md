@@ -1,3 +1,10 @@
+## [0.176.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.176.0...0.176.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ctem:** validate PQC target coverage and TLS evidence bundles ([#591](https://github.com/AlbanAndrieu/nabla-compose/issues/591)) ([ea53855](https://github.com/AlbanAndrieu/nabla-compose/commit/ea53855ae693b4d89035f0d69e546463e40c586a))
+
 # [0.176.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.175.1...0.176.0) (2026-12-12)
 
 
