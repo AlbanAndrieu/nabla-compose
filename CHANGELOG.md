@@ -1,3 +1,17 @@
+## [0.180.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.180.2...0.180.3) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ctem:** share SARIF run validation and document CodeQL admission gates ([#609](https://github.com/AlbanAndrieu/nabla-compose/issues/609)) ([7220946](https://github.com/AlbanAndrieu/nabla-compose/commit/72209463109db8a6ab388d63fc2f48bc98033987))
+
+## [0.180.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.180.1...0.180.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **renovate:** preset de vulnérabilité valide et Renovate 45 ([#613](https://github.com/AlbanAndrieu/nabla-compose/issues/613)) ([d931b8c](https://github.com/AlbanAndrieu/nabla-compose/commit/d931b8c98147e5f023b2b49fdda2b30febd9bb1f)), closes [#605](https://github.com/AlbanAndrieu/nabla-compose/issues/605) [#611](https://github.com/AlbanAndrieu/nabla-compose/issues/611)
+
 ## [0.180.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.180.0...0.180.1) (2026-12-13)
 
 

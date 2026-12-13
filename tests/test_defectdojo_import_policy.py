@@ -93,11 +93,26 @@ class DefectDojoImportPolicyTests(unittest.TestCase):
             module.validate("nabla-site-alban", "Nuclei Scan", (json.dumps(safe) + "\n").encode())
 
     def test_codeql_requires_tool_identity(self):
-        good = {"version":"2.1.0","runs":[{"tool":{"driver":{"name":"CodeQL"}}}]}
-        module.validate("nabla-compose", "CodeQL Scan", json.dumps(good).encode())
-        good["runs"][0]["tool"]["driver"]["name"] = "unknown"
-        with self.assertRaises(ValueError):
-            module.validate("nabla-compose", "CodeQL Scan", json.dumps(good).encode())
+        good = {"version": "2.1.0", "runs": [
+            {"tool": {"driver": {"name": "CodeQL"}}, "results": []},
+        ]}
+        for service in ("nabla-compose", "fastapi-sample"):
+            module.validate(service, "CodeQL Scan", json.dumps(good).encode())
+        for service in ("nabla-site-alban", "nabla-site-bababou"):
+            with self.subTest(service=service), self.assertRaises(ValueError):
+                module.validate(service, "CodeQL Scan", json.dumps(good).encode())
+        for bad in (
+            {"tool": {"driver": {"name": "unknown"}}, "results": []},
+            {"tool": {"driver": {"name": "CodeQL"}}},
+            {"tool": {"driver": {"name": "CodeQL"}}, "results": [None]},
+            {"tool": {"driver": {"name": "CodeQL"}}, "results": [],
+             "invocations": [{"executionSuccessful": False}]},
+            {"tool": {"driver": {"name": "CodeQL"}}, "results": [],
+             "invocations": None},
+        ):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                module.validate("nabla-compose", "CodeQL Scan",
+                                json.dumps({**good, "runs": good["runs"] + [bad]}).encode())
 
     def test_zap_xml_is_required_and_public_domain_is_validated(self):
         good = (

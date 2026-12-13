@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import re
+import runpy
 from pathlib import Path
 from urllib.parse import urlsplit
 from xml.etree import ElementTree
@@ -354,13 +355,8 @@ def validate(service: str, scanner: str, data: bytes, *, private_zap_native: boo
         if service in {"nabla-site-alban", "fastapi-sample"} and not results:
             raise ValueError("empty lockfile report")
     elif scanner == "CodeQL Scan":
-        if report.get("version") != "2.1.0" or not isinstance(report.get("runs"), list):
-            raise ValueError("invalid CodeQL SARIF")
-        if not report["runs"] or not any(
-            "codeql" in str(run.get("tool", {}).get("driver", {}).get("name", "")).lower()
-            for run in report["runs"] if isinstance(run, dict)
-        ):
-            raise ValueError("CodeQL SARIF tool identity missing")
+        profile = runpy.run_path(str(Path(__file__).resolve().with_name("sarif_report_contract.py")))
+        profile["validate_runs"](report, "CodeQL")
     elif scanner == "Semgrep JSON Report":
         if not isinstance(report.get("results"), list):
             raise ValueError("not a Semgrep report")
