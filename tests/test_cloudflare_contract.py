@@ -280,14 +280,16 @@ class CloudflareContract(unittest.TestCase):
         self.assertIn("/terraform/cloudflare/generated.tofu", gitignore)
 
 
-    def test_fastapi_api_access_app_matches_host_app_policies(self) -> None:
-        # /api is a separate Access app: without the host app's service-token policy the
-        # ZAP DAST token got the Access login (302) on /api while / and /openapi.json passed.
+    def test_fastapi_api_access_app_keeps_zap_but_not_the_monitor_token(self) -> None:
+        # /api est une application Access distincte : elle garde la politique ZAP DAST
+        # (sinon 302 sur /api), mais plus le jeton monitor partagé (décision du 13/12/2026).
         text = (ROOT / "terraform/cloudflare/access.tofu").read_text(encoding="utf-8")
-        def policies(resource):
-            block = text.split(f'resource "cloudflare_zero_trust_access_application" "{resource}"', 1)[1].split("\nresource ", 1)[0]
-            return re.findall(r"id\s*=\s*local\.(access_policy_\w+)", block)
-        self.assertEqual(policies("fastapi_sample_api"), policies("fastapi_sample"))
+        def block(resource):
+            return text.split(f'resource "cloudflare_zero_trust_access_application" "{resource}"', 1)[1].split("\nresource ", 1)[0]
+        api = block("fastapi_sample_api")
+        self.assertEqual(re.findall(r"id\s*=\s*local\.(access_policy_\w+)", api), ["access_policy_nabla_id"])
+        self.assertIn("local.zap_dast_policies", api)
+        self.assertIn("local.access_policy_fastapi_sample_monitor_id", block("fastapi_sample"))
 
 if __name__ == "__main__":
     unittest.main()
