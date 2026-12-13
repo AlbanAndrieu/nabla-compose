@@ -1,0 +1,18 @@
+---
+# Loki ruler (apps/grafana/config/loki.yml) -> Alertmanager 172.17.0.24:9093 -> Apprise.
+# ntopng sends its alerts (severity error and above, scripts/ntopng/control.sh) as RFC 5424
+# syslog to the Alloy listener: job="syslog", app="ntopng". One path for alerts (H05).
+groups:
+  - name: Ntopng
+    interval: 1m
+    rules:
+      - alert: NtopngAlert
+        expr: |
+          sum by (host) (count_over_time({job="syslog", app="ntopng"} [5m])) > 0
+        labels:
+          severity: warning
+          scope: network
+          impact: network_anomaly
+        annotations:
+          summary: "ntopng raised alerts"
+          description: "{{ $value }} ntopng alert(s) of severity error or above in 5 min from {{ $labels.host }}; details in ntopng and Loki."
