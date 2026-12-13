@@ -391,7 +391,7 @@ if [[ "${MODE}" == "fix" ]]; then
   generator_scope_changed=false
   for file in "${CHANGED_FILES[@]}"; do
     case "${file}" in
-      catalog/service-topology.static.json|catalog/service-icons.json|catalog/service-consumers.static.yml|catalog/catalog-info.yaml|catalog/generated/*.json|apps/*/catalog-info.yaml|config/monitoring/gatus-endpoints.yml|scripts/generate-catalog-v2-artifacts.py|scripts/nabla_ops/catalog_exports.py|scripts/generate-service-topology.py|scripts/generate-service-consumers.py|scripts/nabla_ops/compose_paths.py|apps/*.yml|apps/*.yaml|compose*.yml|compose*.yaml|docker-compose*.yml|docker-compose*.yaml)
+      catalog/service-icons.json|catalog/service-consumers.static.yml|catalog/catalog-info.yaml|catalog/generated/*.json|apps/*/catalog-info.yaml|config/monitoring/gatus-endpoints.yml|scripts/generate-catalog-v2-artifacts.py|scripts/nabla_ops/catalog_exports.py|scripts/generate-service-topology.py|scripts/generate-service-consumers.py|scripts/nabla_ops/compose_paths.py|apps/*.yml|apps/*.yaml|compose*.yml|compose*.yaml|docker-compose*.yml|docker-compose*.yaml)
         generator_scope_changed=true
         break
         ;;
@@ -506,7 +506,7 @@ fi
 generated_contract_scope_changed=false
 for file in "${CHANGED_FILES[@]}"; do
   case "${file}" in
-    catalog/service-topology.static.json|catalog/service-icons.json|catalog/service-consumers.static.yml|catalog/catalog-info.yaml|catalog/generated/*.json|apps/*/catalog-info.yaml|config/monitoring/gatus-endpoints.yml|scripts/generate-catalog-v2-artifacts.py|scripts/nabla_ops/catalog_exports.py|scripts/generate-service-topology.py|scripts/generate-service-consumers.py|apps/*/compose.yml|apps/*/compose.yaml|apps/*.yml|apps/*.yaml|compose*.yml|compose*.yaml|docker-compose*.yml|docker-compose*.yaml)
+    catalog/service-icons.json|catalog/service-consumers.static.yml|catalog/catalog-info.yaml|catalog/generated/*.json|apps/*/catalog-info.yaml|config/monitoring/gatus-endpoints.yml|scripts/generate-catalog-v2-artifacts.py|scripts/nabla_ops/catalog_exports.py|scripts/generate-service-topology.py|scripts/generate-service-consumers.py|apps/*/compose.yml|apps/*/compose.yaml|apps/*.yml|apps/*.yaml|compose*.yml|compose*.yaml|docker-compose*.yml|docker-compose*.yaml)
       generated_contract_scope_changed=true
       break
       ;;
