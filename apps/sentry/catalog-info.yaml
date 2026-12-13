@@ -6,7 +6,7 @@ metadata:
   title: Sentry
   description: Self-hosted Sentry errors-only observability service.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/business-criticality: medium
     albandrieu.com/bia-scope: direct
@@ -46,7 +46,7 @@ metadata:
   title: Sentry Snuba API
   description: Sentry query service backed by the dedicated Sentry ClickHouse.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
   tags:
@@ -69,7 +69,7 @@ metadata:
   name: sentry-taskbroker
   title: Sentry Taskbroker
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
   tags:
@@ -89,7 +89,7 @@ metadata:
   name: sentry-taskworker
   title: Sentry Taskworker
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
   tags:
@@ -107,7 +107,7 @@ metadata:
   name: sentry-relay
   title: Sentry Relay
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
   tags:
@@ -129,7 +129,7 @@ metadata:
   name: sentry-edge
   title: Sentry Edge
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
   tags:
@@ -148,7 +148,7 @@ metadata:
   name: sentry-memcached
   title: Memcached
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -168,7 +168,7 @@ metadata:
   name: sentry-sentry-attachments-consumer
   title: Sentry Attachments Consumer
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -188,7 +188,7 @@ metadata:
   name: sentry-sentry-events-consumer
   title: Sentry Events Consumer
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -208,7 +208,7 @@ metadata:
   name: sentry-sentry-migrate
   title: Sentry Migrate
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -228,7 +228,7 @@ metadata:
   name: sentry-sentry-post-process-forwarder-errors
   title: Sentry Post Process Forwarder Errors
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -248,7 +248,7 @@ metadata:
   name: sentry-sentry-taskscheduler
   title: Sentry Taskscheduler
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -268,7 +268,7 @@ metadata:
   name: sentry-snuba-errors-consumer
   title: Snuba Errors Consumer
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -288,7 +288,7 @@ metadata:
   name: sentry-snuba-group-attributes-consumer
   title: Snuba Group Attributes Consumer
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -308,7 +308,7 @@ metadata:
   name: sentry-snuba-migrate
   title: Snuba Migrate
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -328,7 +328,7 @@ metadata:
   name: sentry-snuba-outcomes-billing-consumer
   title: Snuba Outcomes Billing Consumer
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -348,7 +348,7 @@ metadata:
   name: sentry-snuba-outcomes-consumer
   title: Snuba Outcomes Consumer
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -368,7 +368,7 @@ metadata:
   name: sentry-snuba-replacer
   title: Snuba Replacer
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -388,7 +388,7 @@ metadata:
   name: sentry-snuba-subscription-consumer-events
   title: Snuba Subscription Consumer Events
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
