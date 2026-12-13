@@ -1277,7 +1277,7 @@ metadata:
   title: Ollama (GPU)
   description: Large language models on the GPU instance, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
@@ -1870,7 +1870,7 @@ metadata:
   title: Stirling PDF
   description: PDF toolkit, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct

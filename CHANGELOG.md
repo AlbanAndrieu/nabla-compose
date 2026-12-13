@@ -1,3 +1,10 @@
+## [0.177.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.177.0...0.177.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **catalog:** declare owner-stopped TrueNAS Apps as disabled ([#597](https://github.com/AlbanAndrieu/nabla-compose/issues/597)) ([b223cc9](https://github.com/AlbanAndrieu/nabla-compose/commit/b223cc90e94ed2f2889e6fe2227d48351b5fc2ee)), closes [#498](https://github.com/AlbanAndrieu/nabla-compose/issues/498) [#501](https://github.com/AlbanAndrieu/nabla-compose/issues/501)
+
 # [0.177.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.176.2...0.177.0) (2026-12-13)
 
 

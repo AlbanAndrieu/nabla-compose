@@ -267,11 +267,13 @@ apps:
   - name: sentry
     include:
       - apps/sentry/compose.yml
-    state: running
+    state: stopped
+    note: Owner stopped it (13/12); Backstage entity disabled
   - name: sentry-clickhouse
     include:
       - apps/sentry-clickhouse/compose.yml
-    state: running
+    state: stopped
+    note: Owner stopped it (13/12); Backstage entity disabled
   - name: squid
     include:
       - apps/squid/compose.yml

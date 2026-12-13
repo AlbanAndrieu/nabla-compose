@@ -217,7 +217,7 @@
       "composeService": "code-server",
       "dockerManaged": true,
       "href": "https://code.int.albandrieu.com",
-      "syncEligible": true,
+      "syncEligible": false,
       "description": "Browser-based development environment for homelab repositories."
     },
     {
@@ -603,7 +603,7 @@
       "composeService": "homeassistant",
       "dockerManaged": true,
       "href": "https://homeassistant.int.albandrieu.com",
-      "syncEligible": true,
+      "syncEligible": false,
       "description": "Home automation control plane exposed through the dedicated IoT network."
     },
     {
@@ -1529,7 +1529,7 @@
       "composeService": "nginx",
       "dockerManaged": true,
       "href": "https://sentry.int.albandrieu.com",
-      "syncEligible": true
+      "syncEligible": false
     },
     {
       "id": "sentry-memcached",

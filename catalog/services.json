@@ -1,7 +1,7 @@
 {
   "$schema": "./services.schema.json",
   "version": 1,
-  "catalogRevision": "sha256:acd949e5cf3c57c171b9040ad656e838a36d255b53a60a2641afc224a2968446",
+  "catalogRevision": "sha256:5061ade881048326a0318e4ae8250f30030f26dd664eb511247dce4869df758d",
   "topologyVersion": 1,
   "name": "Nabla homelab declared services",
   "services": [
@@ -2786,6 +2786,7 @@
       "description": "Self-hosted Sentry 26.8 errors-only application service.",
       "presentationRole": "service",
       "criticality": "high",
+      "status": "disabled",
       "monitoring": {
         "type": "http",
         "target": "http://172.17.0.24:9005/_health/"
@@ -2808,6 +2809,7 @@
       "composeService": "sentry-clickhouse",
       "presentationRole": "support",
       "criticality": "critical",
+      "status": "disabled",
       "lifecycle": {
         "phase": "secondary-data",
         "priority": 30
@@ -2834,6 +2836,7 @@
       "composeService": "nginx",
       "presentationRole": "support",
       "criticality": "high",
+      "status": "disabled",
       "monitoring": {
         "type": "http",
         "target": "http://172.17.0.24:9005/_health/"
@@ -2858,6 +2861,7 @@
       "composeService": "relay",
       "presentationRole": "support",
       "criticality": "high",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "relay",
@@ -2877,6 +2881,7 @@
       "description": "Sentry query API backed by the dedicated temporary Sentry ClickHouse.",
       "presentationRole": "support",
       "criticality": "high",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "snuba-api",
@@ -2895,6 +2900,7 @@
       "composeService": "taskbroker",
       "presentationRole": "support",
       "criticality": "high",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "taskbroker",
@@ -2913,6 +2919,7 @@
       "composeService": "sentry-taskworker",
       "presentationRole": "support",
       "criticality": "high",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "sentry-taskworker",

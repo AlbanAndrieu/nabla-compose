@@ -5,11 +5,11 @@ metadata:
   name: mongo
   title: MongoDB
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
-  - data
+    - data
 spec:
   type: database
   owner: group:default/nabla-platform
