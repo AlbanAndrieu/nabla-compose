@@ -35,7 +35,7 @@ The old flat service/exposure schemas are removed once the coordinated
 
 The current generated catalog is already close to a graph-oriented asset model.
 
-`catalog/services.json` carries stable service identity and attributes such as:
+`catalog/generated/operator-inventory.json` (`services`) carries stable service identity and attributes such as:
 
 - `id`, `name`, `kind`, `category`;
 - `sourcePath` and `composeService`;
@@ -43,7 +43,7 @@ The current generated catalog is already close to a graph-oriented asset model.
 - `criticality`, `securityFunctions`, lifecycle and monitoring metadata;
 - runtime bindings such as TrueNAS App/container identity and networks.
 
-`catalog/service-topology.json` carries nodes plus typed relations. Current
+`catalog/generated/operator-inventory.json` (`nodes`, `relations`) carries nodes plus typed relations. Current
 relations include concepts such as:
 
 - `dependsOn`;

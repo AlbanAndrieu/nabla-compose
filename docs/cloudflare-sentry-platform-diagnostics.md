@@ -16,7 +16,7 @@ observation into a permanent expected value.
   public IP where available). Never print API tokens, Access secrets or DSNs.
 - For dashboard-managed Tunnels (`config_src=cloudflare`), the Cloudflare
   API is authoritative for the configured Public Hostname origin. Compare
-  host/port with `catalog/service-topology.json` (`internalHost` and
+  host/port with `catalog/generated/operator-inventory.json` (`internalHost` and
   `internalPort`), **generated** from the canonical service definitions.
   A mismatch is exposure/configuration drift, not proof that the origin
   workload is down.

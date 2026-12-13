@@ -34,19 +34,6 @@ services:
       lifecycle:
         phase: applications
         priority: 77
-      relations:
-        - target: radarr
-          type: automates
-          strength: required
-          description: Recyclarr rewrites Radarr quality profiles and custom-format scores.
-          evidence:
-            - apps/recyclarr/config/recyclarr.yml:radarr
-        - target: sonarr
-          type: automates
-          strength: required
-          description: Recyclarr rewrites Sonarr quality profiles and custom-format scores.
-          evidence:
-            - apps/recyclarr/config/recyclarr.yml:sonarr
     security_opt:
       - no-new-privileges:true
     cap_drop:

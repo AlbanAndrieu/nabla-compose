@@ -52,13 +52,6 @@ services:
       runtime:
         provider: truenas-app
         containerService: defectdojo-initializer
-      relations:
-        - target: postgresql
-          type: storesIn
-          strength: required
-          evidence:
-            - apps/defectdojo/compose.yml:DD_DATABASE_URL
-
   defectdojo-uwsgi:
     logging: *nabla-logging
     <<: *defectdojo-django
@@ -92,18 +85,6 @@ services:
       runtime:
         provider: truenas-app
         containerService: defectdojo-uwsgi
-      relations:
-        - target: postgresql
-          type: storesIn
-          strength: required
-          evidence:
-            - apps/defectdojo/compose.yml:DD_DATABASE_URL
-        - target: redis
-          type: storesIn
-          strength: required
-          evidence:
-            - apps/defectdojo/compose.yml:DD_CELERY_BROKER_URL
-
   defectdojo-celerybeat:
     logging: *nabla-logging
     <<: *defectdojo-django

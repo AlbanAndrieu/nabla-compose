@@ -25,7 +25,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
 CONFIG = ROOT / "config/truenas/kill-switch.yml"
-SERVICES = ROOT / "catalog/services.json"
+SERVICES = ROOT / "catalog/generated/operator-inventory.json"
 
 TIER_RANK = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 ARM_ACK = "I_ARM_THE_HOMELAB_KILL_SWITCH"

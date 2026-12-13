@@ -39,12 +39,6 @@ services:
         conditions:
           - "[STATUS] == 200"
       relations:
-        - target: qbittorrent
-          type: consumesApi
-          strength: required
-          description: Sonarr sends releases to qBittorrent through gluetun:8080.
-          evidence:
-            - docs/arr-media-library-roadmap.md:P4 download client gluetun:8080
         - target: prowlarr
           type: consumesApi
           strength: optional
@@ -136,12 +130,6 @@ services:
         phase: applications
         priority: 90
       relations:
-        - target: sonarr
-          type: consumesApi
-          strength: required
-          description: The exporter reads the Sonarr API with the instance API key.
-          evidence:
-            - apps/sonarr/compose.yml:URL=http://sonarr:8989
         - target: prometheus
           type: observedBy
           strength: optional

@@ -24,12 +24,6 @@ services:
         provider: truenas-app
         appId: dockhand
         containerService: dockhand
-      relations:
-        - target: docker-socket-proxy
-          type: consumesApi
-          strength: required
-          evidence:
-            - apps/dockhand/docker-api.cfg
       monitoring:
         type: port
         host: 172.17.0.24

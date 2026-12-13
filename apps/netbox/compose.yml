@@ -78,16 +78,6 @@ services:
           description: Prometheus scrapes the NetBox metrics endpoint.
           evidence:
             - apps/netbox/compose.yml:METRICS_ENABLED
-        - target: postgresql
-          type: storesIn
-          strength: required
-          evidence:
-            - apps/netbox/compose.yml:DB_HOST
-        - target: redis
-          type: storesIn
-          strength: required
-          evidence:
-            - apps/netbox/compose.yml:REDIS_HOST
       exposure:
         - name: lan
           protocol: HTTP

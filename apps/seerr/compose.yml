@@ -42,24 +42,6 @@ services:
         conditions:
           - "[STATUS] == 200"
       relations:
-        - target: radarr
-          type: consumesApi
-          strength: required
-          description: Seerr sends approved movie requests to Radarr.
-          evidence:
-            - docs/arr-media-library-roadmap.md:P5 Seerr
-        - target: sonarr
-          type: consumesApi
-          strength: required
-          description: Seerr sends approved series requests to Sonarr.
-          evidence:
-            - docs/arr-media-library-roadmap.md:P5 Seerr
-        - target: jellyfin
-          type: authenticatesVia
-          strength: required
-          description: Seerr signs users in with their Jellyfin accounts and reads the library.
-          evidence:
-            - docs/arr-media-library-roadmap.md:P5 Seerr
         - target: traefik
           type: exposedBy
           strength: optional

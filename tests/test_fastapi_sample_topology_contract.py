@@ -24,10 +24,10 @@ class FastApiSampleTopologyContractTest(unittest.TestCase):
         ]
 
         topology = json.loads(
-            (ROOT / "catalog" / "service-topology.json").read_text(encoding="utf-8")
+            (ROOT / "catalog" / "generated" / "operator-inventory.json").read_text(encoding="utf-8")
         )
         services = json.loads(
-            (ROOT / "catalog" / "services.json").read_text(encoding="utf-8")
+            (ROOT / "catalog" / "generated" / "operator-inventory.json").read_text(encoding="utf-8")
         )
 
         node = next(item for item in topology["nodes"] if item["id"] == "fastapi-sample")

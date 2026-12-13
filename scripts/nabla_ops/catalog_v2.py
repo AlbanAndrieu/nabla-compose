@@ -596,7 +596,8 @@ def compatibility_relation_debt(
             continue
 
         for relation in relations:
-            if not isinstance(relation, Mapping):
+            # optional porte une nuance que spec.dependsOn ne sait pas dire : pas une copie.
+            if not isinstance(relation, Mapping) or relation.get("strength") == "optional":
                 continue
             legacy_target = str(relation.get("target") or "").strip()
             if not legacy_target:

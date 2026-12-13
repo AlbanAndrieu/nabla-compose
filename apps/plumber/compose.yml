@@ -50,13 +50,6 @@ services:
         type: port
         host: 172.17.0.24
         port: 31070
-      relations:
-        - target: plumber-api
-          type: consumesApi
-          strength: required
-          evidence:
-            - apps/plumber/compose.yml:API_DOMAIN
-
   plumber-api:
     logging: *nabla-logging
     image: ${PLUMBER_BACKEND_IMAGE:-docker.io/getplumber/backend:v2.44.1@sha256:76a83cafdb5aa218852e94700334e48072dd10f94700ea938f67e7aa25ec9fae}
@@ -119,17 +112,6 @@ services:
       runtime:
         provider: truenas-app
         containerService: plumber-api
-      relations:
-        - target: postgresql
-          type: storesIn
-          strength: required
-          evidence:
-            - apps/plumber/compose.yml:JOBS_DB_HOST
-        - target: redis
-          type: storesIn
-          strength: required
-          evidence:
-            - apps/plumber/compose.yml:JOBS_REDIS_HOST
       # GitHub Actions CI reaches the API with the fastapi-sample monitor token.
       exposure:
         - name: public

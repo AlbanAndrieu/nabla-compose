@@ -1,4 +1,5 @@
 from pathlib import Path
+from tests._catalog_state import depends_on
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -162,7 +163,7 @@ def test_scanopy_deploy_reconciles_runtime_shared_postgres_and_custom_app() -> N
     assert "bootstrap-scanopy-postgres.sh --check" in script
     assert "shared PostgreSQL dependency verified" in script
     assert "scanopy-postgres:" not in compose
-    assert "target: postgresql" in compose
+    assert "postgresql" in depends_on("scanopy")
     assert "/mnt/cpool/scanopy/postgres" not in compose
 
 

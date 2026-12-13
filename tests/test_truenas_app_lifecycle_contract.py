@@ -7,7 +7,7 @@ import unittest
 from pathlib import Path
 
 import yaml
-from tests._catalog_state import operational_state
+from tests._catalog_state import depends_on, operational_state
 
 
 ROOT = Path(__file__).parents[1]
@@ -243,7 +243,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         self.assertIn("/mnt/cpool/mongo/data:/data/db", mongo)
         self.assertNotIn("\n    ports:", mongo)
         self.assertNotIn("\n  mongo:", graylog)
-        self.assertIn("target: mongo", graylog)
+        self.assertIn("mongo", depends_on("graylog"))
         self.assertIn("/mnt/cpool/secrets/runtime/graylog/.env.secrets", graylog)
         self.assertNotIn("GRAYLOG_PASSWORD_SECRET: \"${GRAYLOG_PASSWORD_SECRET}\"", graylog)
         self.assertNotIn("GRAYLOG_ROOT_PASSWORD_SHA2: \"${GRAYLOG_ROOT_PASSWORD_SHA2}\"", graylog)

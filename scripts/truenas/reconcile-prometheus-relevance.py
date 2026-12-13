@@ -8,7 +8,7 @@ therefore not scraped and does not page. Relevance precedence, per service:
 
   1. explicit `monitored:` in the relevance file;
   2. config/truenas/custom-apps.yml `state` (stopped -> not monitored);
-  3. catalog/services.json `status` (disabled/planned -> not monitored);
+  3. catalog/generated/operator-inventory.json `status` (disabled/planned -> not monitored);
   4. otherwise monitored.
 
 A monitored service keeps `<name>.rules.yml` / `<name>.scrape.yml`; a
@@ -32,7 +32,7 @@ import yaml
 REPO = Path(__file__).resolve().parents[2]
 RELEVANCE = REPO / "config/monitoring/prometheus-relevance.yml"
 CUSTOM_APPS = REPO / "config/truenas/custom-apps.yml"
-SERVICES = REPO / "catalog/services.json"
+SERVICES = REPO / "catalog/generated/operator-inventory.json"
 
 # kind -> (directory, enabled suffix, disabled suffix)
 KINDS = {

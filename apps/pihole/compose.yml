@@ -108,12 +108,6 @@ services:
           description: DNS Sync reconciles private service records through the Pi-hole API.
           evidence:
             - apps/pihole/compose.yml:PIHOLE_URL=http://pihole
-        - target: docker-socket-proxy
-          type: consumesApi
-          strength: required
-          description: DNS Sync discovers services through the restricted Docker socket proxy.
-          evidence:
-            - apps/pihole/compose.yml:DOCKER_HOST=tcp://docker-socket-proxy:2375
     restart: unless-stopped
     mem_limit: 384m
     depends_on:

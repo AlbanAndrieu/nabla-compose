@@ -39,12 +39,6 @@ services:
         conditions:
           - "[STATUS] == 200"
       relations:
-        - target: qbittorrent
-          type: consumesApi
-          strength: required
-          description: Lidarr sends releases to qBittorrent through gluetun:8080.
-          evidence:
-            - docs/arr-media-library-roadmap.md:P4 download client gluetun:8080
         - target: prowlarr
           type: consumesApi
           strength: optional
@@ -136,12 +130,6 @@ services:
         phase: applications
         priority: 90
       relations:
-        - target: lidarr
-          type: consumesApi
-          strength: required
-          description: The exporter reads the Lidarr API with the instance API key.
-          evidence:
-            - apps/lidarr/compose.yml:URL=http://lidarr:8686
         - target: prometheus
           type: observedBy
           strength: optional

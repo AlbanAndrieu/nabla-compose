@@ -79,7 +79,7 @@ older than one hour.
 
 ## Safety rules
 
-- `catalog/service-topology.json` and `catalog/services.json` provide the
+- `catalog/generated/operator-inventory.json` provide the
   repository-owned dependency evidence used by the lifecycle planner.
 - Stop order is the reverse of topology-derived start order.
 - Required dependency cycles fail closed rather than guessing.
@@ -619,7 +619,7 @@ For a reviewed full recovery reboot, generate a shutdown plan from the preserved
 snapshot and process `stop_order`. Stop on the first helper failure:
 
 ```bash
-sudo python3 scripts/truenas/plan-app-lifecycle-order.py   --apps "${RECOVERY_DIR}/apps-before-cleanup.json"   --states RUNNING,DEPLOYING,CRASHED,ERROR,STOPPING   --services catalog/services.json   --topology catalog/service-topology.json   --pretty |
+sudo python3 scripts/truenas/plan-app-lifecycle-order.py   --apps "${RECOVERY_DIR}/apps-before-cleanup.json"   --states RUNNING,DEPLOYING,CRASHED,ERROR,STOPPING   --pretty |
   sudo tee "${RECOVERY_DIR}/shutdown-plan.json" >/dev/null
 
 while IFS= read -r app; do

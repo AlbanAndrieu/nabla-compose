@@ -16,8 +16,8 @@ RECONCILE = ROOT / "scripts" / "truenas" / "reconcile-reboot-resume.sh"
 TRUENAS_LIB = ROOT / "scripts" / "lib" / "truenas.sh"
 SECRETS_LIB = ROOT / "scripts" / "lib" / "secrets.sh"
 PLANNER = ROOT / "scripts" / "truenas" / "plan-app-lifecycle-order.py"
-SERVICES = ROOT / "catalog" / "services.json"
-TOPOLOGY = ROOT / "catalog" / "service-topology.json"
+SERVICES = ROOT / "catalog" / "generated" / "operator-inventory.json"
+TOPOLOGY = ROOT / "catalog" / "generated" / "operator-inventory.json"
 
 PERSISTENT = {"plumber", "netbox", "dependency-track", "defectdojo", "neo4j"}
 MANUAL = {"cartography", "scorecard"}

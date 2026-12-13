@@ -26,7 +26,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
-from nabla_ops.compose_paths import operational_states  # noqa: E402
+from nabla_ops.compose_paths import backstage_dependencies, operational_states  # noqa: E402
 
 REPORT = ROOT / "docs" / "master-readiness.md"
 MOUNT_RE = re.compile(r"^/mnt/cpool/([A-Za-z0-9._-]+)")
@@ -69,6 +69,7 @@ def context(root: Path = ROOT) -> dict:
     scripts = sorted(p.name for p in (root / "scripts/truenas").iterdir() if p.is_file())
     return {
         "classes": classes, "excluded": excluded, "states": operational_states(root),
+        "pg_dependents": {s for s, t, _ in backstage_dependencies(root) if t == "postgresql"},
         "profiles": set(profiles.get("datasets", {})),
         "manifest_apps": {item["app"] for item in manifest["items"]},
         "custom": {e["name"] for e in custom.get("apps") or []},
@@ -152,7 +153,10 @@ def row(app: str, ctx: dict, root: Path = ROOT) -> dict:
                       if n in ctx["jobs"] or m.get("id") in ctx["jobs"]
                       or any(r.get("target") == "prometheus" and r.get("type") == "observedBy"
                              for r in m.get("relations") or [])})
-    uses_pg = app not in DB_SERVERS and any(r.get("target") == "postgresql" for r in relations)
+    uses_pg = app not in DB_SERVERS and (
+        any(r.get("target") == "postgresql" for r in relations)
+        or any(m.get("id") in ctx["pg_dependents"] for m in metas.values())
+    )
     candidates = database_candidates(app, services) | ctx["app_databases"].get(app, set())
     db_backed = sorted(candidates & ctx["databases"]) if uses_pg else []
 

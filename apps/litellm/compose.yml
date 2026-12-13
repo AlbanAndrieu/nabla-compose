@@ -30,12 +30,6 @@ services:
         provider: truenas-app
         containerService: litellm
       relations:
-        - target: gpu-openai-compatible-inference
-          type: routesTo
-          strength: required
-          description: LiteLLM routes local chat/embedding requests to the workstation GPU Ollama (172.17.0.57:11434); the TrueNAS ollama App is disabled after the resource offload (#487).
-          evidence:
-            - apps/litellm/config.yaml:api_base
         - target: langfuse
           type: observedBy
           strength: optional

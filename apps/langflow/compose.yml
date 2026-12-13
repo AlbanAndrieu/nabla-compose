@@ -25,13 +25,6 @@ services:
       runtime:
         provider: truenas-app
         containerService: langflow
-      relations:
-        - target: opensearch
-          type: dependsOn
-          strength: required
-          description: The OpenRAG Langflow runtime accesses the shared OpenSearch service.
-          evidence:
-            - apps/langflow/compose.yml:OPENSEARCH_HOST
       exposure:
         - name: lan
           protocol: HTTP
