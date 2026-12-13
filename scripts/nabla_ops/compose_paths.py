@@ -23,6 +23,29 @@ def app_catalog_descriptors(root: Path) -> list[Path]:
     )
 
 
+OPERATIONAL_STATE_LABEL = "albandrieu.com/operational-state"
+
+
+def operational_states(root: Path) -> dict[str, str]:
+    """État opérationnel par metadata.name, lu dans le seul catalog-info.yaml.
+
+    Autorité unique depuis la suppression de x-nabla.status. retired est projeté
+    en disabled, seul vocabulaire des générateurs (active/planned/disabled).
+    """
+    import yaml
+
+    states: dict[str, str] = {}
+    for path in (*app_catalog_descriptors(root), root / "catalog" / "catalog-info.yaml"):
+        if not path.is_file():
+            continue
+        for doc in yaml.safe_load_all(path.read_text(encoding="utf-8")):
+            metadata = (doc or {}).get("metadata") or {}
+            state = (metadata.get("labels") or {}).get(OPERATIONAL_STATE_LABEL)
+            if metadata.get("name") and state:
+                states[str(metadata["name"])] = "disabled" if state == "retired" else str(state)
+    return states
+
+
 def _archive_compose_paths(root: Path) -> list[Path]:
     """Discover Compose files from an immutable source archive without .git."""
     candidates = set(root.rglob("*.yml")) | set(root.rglob("*.yaml"))

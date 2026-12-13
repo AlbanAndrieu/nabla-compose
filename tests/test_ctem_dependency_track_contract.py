@@ -7,6 +7,7 @@ from pathlib import Path
 import re
 
 import yaml
+from tests._catalog_state import operational_state
 
 ROOT = Path(__file__).resolve().parents[1]
 PG_CA = "/mnt/cpool/secrets/runtime/postgres/tls/ca.crt"
@@ -27,7 +28,7 @@ def test_dependency_track_v5_is_version_pinned_and_private() -> None:
         assert f"ghcr.io/dependencytrack/{source}:5.2.2" in service["image"]
         assert ":latest" not in service["image"]
         # Deployed on 25/11/2026 (rollout-pending-apps --apply dependency-track).
-        assert service["x-nabla"]["status"] == "active"
+        assert operational_state(name) == "active"
         assert service["x-nabla"]["runtime"]["provider"] == "truenas-app"
         assert all(p["host_ip"] == "172.17.0.24" for p in service["ports"])
         assert "privileged" not in service and "network_mode" not in service

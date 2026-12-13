@@ -17,6 +17,7 @@ import yaml
 SCRIPTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 
+from nabla_ops.compose_paths import operational_states  # noqa: E402
 from nabla_ops.compose_paths import tracked_compose_paths as discover_compose_paths  # noqa: E402
 
 ROOT = SCRIPTS_DIR.parent
@@ -578,6 +579,19 @@ def load_compose_extensions(
 ) -> None:
     compose_paths = tracked_compose_paths()
     compose_path_set = set(compose_paths)
+    states = operational_states(ROOT)
+
+    def with_catalog_state(metadata: dict[str, Any], context: str) -> dict[str, Any]:
+        # catalog-info.yaml est la seule autorité de l'état opérationnel.
+        if "status" in metadata:
+            fail(
+                f"{context}.status is retired: declare "
+                "albandrieu.com/operational-state in catalog-info.yaml"
+            )
+        state = states.get(str(metadata.get("id")))
+        # active est la valeur implicite : l'omettre garde les sorties stables.
+        return metadata if state in (None, "active") else {**metadata, "status": state}
+
     for relative_path in compose_paths:
         document = yaml.safe_load((ROOT / relative_path).read_text(encoding="utf-8"))
         if document is None:
@@ -607,7 +621,9 @@ def load_compose_extensions(
                 if not isinstance(metadata, dict):
                     fail(f"{source_path}: x-nabla.nodes[{index}] must be a mapping")
                 context = f"{source_path}:x-nabla.nodes[{index}]"
-                node = topology_node(metadata, source_path, context)
+                node = topology_node(
+                    with_catalog_state(metadata, context), source_path, context
+                )
                 add_unique(nodes, node["id"], node, context, "topology node")
 
             document_relations = top_extension.get("relations", [])
@@ -635,6 +651,7 @@ def load_compose_extensions(
             if not isinstance(extension, dict):
                 fail(f"{source_path}:{service_name}.x-nabla must be a mapping")
             context = f"{source_path}:{service_name}.x-nabla"
+            extension = with_catalog_state(extension, context)
             node = topology_node(extension, source_path, context)
             service = declared_service(
                 extension, source_path, str(service_name), context

@@ -35,7 +35,7 @@ def test_declared_wiring_but_private_corpus_not_accepted():
 @pytest.mark.parametrize(("file", "marker", "field"), [
     ("sample", "LITELLM_URL: http://172.17.0.24:4000", "fastapi_litellm"),
     ("litellm", "LITELLM_FASTAPI_WORKSTATION_API_KEY", "litellm_upstream"),
-    ("ollama", "status: disabled", "ollama_workstation"),
+    ("ollama", "albandrieu.com/operational-state: disabled", "ollama_workstation"),
     ("openrag", "target: /mnt/bababou", "openrag_bababou_mount"),
     ("openrag", "read_only: true", "openrag_bababou_mount"),
 ])

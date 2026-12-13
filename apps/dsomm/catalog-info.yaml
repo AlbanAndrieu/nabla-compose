@@ -39,10 +39,12 @@ kind: Component
 metadata:
   name: dsomm-baseline
   title: DSOMM GitHub Baseline
-  description: Planned evidence scanner producing supporting DSOMM baseline reports for human review.
+  description: Evidence scanner producing supporting DSOMM baseline reports for human review.
   labels:
-    albandrieu.com/operational-state: planned
+    # Owner decision 13/12/2026: to be deployed with the DSOMM App (manual profile runner).
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: low
+    albandrieu.com/bia-scope: inherited
   tags:
     - security
     - devsecops

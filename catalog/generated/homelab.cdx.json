@@ -1041,7 +1041,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:da072c519bb13d7dee5f7b0f08a29cb39ae29f7d0fdec1c177ab5d2981fdccad"
+        "value": "sha256:5afa1db7dddec9b97d0ca79ef734c1a795a0fcc6647c13eb95ec6d929aafc1bb"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1049,7 +1049,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:da072c51-9bb1-3d7d-ee5f-7b0f08a29cb3",
+  "serialNumber": "urn:uuid:5afa1db7-ddde-c9b9-7d0c-a79ef734c1a7",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -2177,7 +2177,7 @@
     },
     {
       "bom-ref": "component:default/dsomm-baseline",
-      "description": "Planned evidence scanner producing supporting DSOMM baseline reports for human review.",
+      "description": "Evidence scanner producing supporting DSOMM baseline reports for human review.",
       "name": "DSOMM GitHub Baseline",
       "properties": [
         {

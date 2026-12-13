@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:da072c519bb13d7dee5f7b0f08a29cb39ae29f7d0fdec1c177ab5d2981fdccad",
+  "catalogRevision": "sha256:5afa1db7dddec9b97d0ca79ef734c1a795a0fcc6647c13eb95ec6d929aafc1bb",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -336,8 +336,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/apprise/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/apprise/compose.yml"
     },
     {
       "category": "observability",
@@ -611,8 +610,7 @@
         "detect",
         "respond"
       ],
-      "sourcePath": "apps/crowdsec/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/crowdsec/compose.yml"
     },
     {
       "category": "security",
@@ -791,7 +789,6 @@
         "detect"
       ],
       "sourcePath": "apps/dependency-track/compose.yml",
-      "status": "active",
       "url": "http://172.17.0.24:31084"
     },
     {
@@ -812,8 +809,7 @@
         "identify",
         "detect"
       ],
-      "sourcePath": "apps/dependency-track/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/dependency-track/compose.yml"
     },
     {
       "category": "infrastructure",
@@ -954,7 +950,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/dozzle/compose.yml"
+      "sourcePath": "apps/dozzle/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "productivity",
@@ -1006,7 +1003,6 @@
         "identify"
       ],
       "sourcePath": "apps/dsomm/compose.yml",
-      "status": "active",
       "url": "http://172.17.0.24:31088"
     },
     {
@@ -1028,8 +1024,7 @@
         "govern",
         "identify"
       ],
-      "sourcePath": "apps/dsomm/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/dsomm/compose.yml"
     },
     {
       "category": "infrastructure",
@@ -1427,8 +1422,7 @@
       "securityFunctions": [
         "detect"
       ],
-      "sourcePath": "apps/honeypot/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/honeypot/compose.yml"
     },
     {
       "category": "data",
@@ -2016,8 +2010,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/n8n/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/n8n/compose.yml"
     },
     {
       "category": "security",
@@ -2071,7 +2064,6 @@
         "identify"
       ],
       "sourcePath": "apps/netbox/compose.yml",
-      "status": "active",
       "url": "http://172.17.0.24:31082"
     },
     {
@@ -2088,8 +2080,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/netbox/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/netbox/compose.yml"
     },
     {
       "category": "development",
@@ -2440,8 +2431,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/opensearch/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/opensearch/compose.yml"
     },
     {
       "category": "observability",
@@ -2639,7 +2629,6 @@
         "protect"
       ],
       "sourcePath": "apps/plumber/compose.yml",
-      "status": "active",
       "url": "http://172.17.0.24:31070"
     },
     {
@@ -2660,8 +2649,7 @@
         "identify",
         "protect"
       ],
-      "sourcePath": "apps/plumber/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/plumber/compose.yml"
     },
     {
       "category": "development",
@@ -2677,8 +2665,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/plumber/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/plumber/compose.yml"
     },
     {
       "category": "operations",
@@ -3850,7 +3837,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:5061ade881048326a0318e4ae8250f30030f26dd664eb511247dce4869df758d",
+  "operatorRevision": "sha256:943a5ce326eb571bd460cb41e6c8d8794e70beb40922a968da811bd1605c13d7",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -7909,8 +7896,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/apprise/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/apprise/compose.yml"
     },
     {
       "category": "observability",
@@ -8165,8 +8151,7 @@
         "detect",
         "respond"
       ],
-      "sourcePath": "apps/crowdsec/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/crowdsec/compose.yml"
     },
     {
       "category": "security",
@@ -8353,7 +8338,6 @@
         "detect"
       ],
       "sourcePath": "apps/dependency-track/compose.yml",
-      "status": "active",
       "url": "http://172.17.0.24:31084"
     },
     {
@@ -8375,8 +8359,7 @@
         "identify",
         "detect"
       ],
-      "sourcePath": "apps/dependency-track/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/dependency-track/compose.yml"
     },
     {
       "category": "infrastructure",
@@ -8512,7 +8495,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/dozzle/compose.yml"
+      "sourcePath": "apps/dozzle/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "productivity",
@@ -8566,7 +8550,6 @@
         "identify"
       ],
       "sourcePath": "apps/dsomm/compose.yml",
-      "status": "active",
       "url": "http://172.17.0.24:31088"
     },
     {
@@ -8589,8 +8572,7 @@
         "govern",
         "identify"
       ],
-      "sourcePath": "apps/dsomm/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/dsomm/compose.yml"
     },
     {
       "category": "development",
@@ -8912,8 +8894,7 @@
       "securityFunctions": [
         "detect"
       ],
-      "sourcePath": "apps/honeypot/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/honeypot/compose.yml"
     },
     {
       "category": "data",
@@ -9436,8 +9417,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/n8n/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/n8n/compose.yml"
     },
     {
       "category": "security",
@@ -9493,7 +9473,6 @@
         "identify"
       ],
       "sourcePath": "apps/netbox/compose.yml",
-      "status": "active",
       "url": "http://172.17.0.24:31082"
     },
     {
@@ -9511,8 +9490,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/netbox/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/netbox/compose.yml"
     },
     {
       "category": "development",
@@ -9826,8 +9804,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/opensearch/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/opensearch/compose.yml"
     },
     {
       "category": "observability",
@@ -9994,7 +9971,6 @@
         "protect"
       ],
       "sourcePath": "apps/plumber/compose.yml",
-      "status": "active",
       "url": "http://172.17.0.24:31070"
     },
     {
@@ -10016,8 +9992,7 @@
         "identify",
         "protect"
       ],
-      "sourcePath": "apps/plumber/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/plumber/compose.yml"
     },
     {
       "category": "development",
@@ -10034,8 +10009,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/plumber/compose.yml",
-      "status": "active"
+      "sourcePath": "apps/plumber/compose.yml"
     },
     {
       "category": "operations",

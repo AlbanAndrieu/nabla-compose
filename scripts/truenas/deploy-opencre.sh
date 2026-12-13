@@ -74,7 +74,7 @@ while ((SECONDS < deadline)); do
   if curl -fsS --connect-timeout 3 --max-time 8 -o /dev/null "${OPENCRE_URL}"; then
     printf 'OK: OpenCRE health endpoint ready: %s\n' "${OPENCRE_URL}"
     printf '%s%s\n' \
-      'INFO: x-nabla.status remains planned until immutable-image, correlation, ' \
+      'INFO: operational-state remains planned until immutable-image, correlation, ' \
       'persistence and reboot acceptance are reviewed.'
     exit 0
   fi

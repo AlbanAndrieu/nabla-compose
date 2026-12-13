@@ -5,6 +5,7 @@ import json
 from pathlib import Path
 
 import yaml
+from tests._catalog_state import operational_state
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,7 +35,7 @@ def test_apprise_exposes_only_the_true_nas_lan_and_no_secrets() -> None:
     assert service["read_only"] is True
     assert service["security_opt"] == ["no-new-privileges:true"]
     assert "ALL" in service["cap_drop"]
-    assert service["x-nabla"]["status"] == "active"
+    assert operational_state("apprise") == "active"
     assert service["environment"]["APPRISE_STATEFUL_MODE"] == "disabled"
     assert service["environment"]["APPRISE_STATELESS_MODE"] == "enabled"
     assert service["ports"] == [{

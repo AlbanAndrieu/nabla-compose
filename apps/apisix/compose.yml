@@ -23,7 +23,6 @@ services:
       category: network
       presentationRole: support
       criticality: low
-      status: planned
       description: Standalone API gateway isolated from production ingress.
       runtime:
         provider: truenas-app

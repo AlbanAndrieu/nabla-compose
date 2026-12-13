@@ -5,6 +5,8 @@ metadata:
   name: mongo
   title: MongoDB
   labels:
+    # Owner decision 04/12/2026: only Graylog uses it, and Graylog is disabled
+    # for its resource use; stopped with it, data kept. Rollback: app.start mongo.
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited

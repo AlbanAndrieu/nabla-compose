@@ -20,7 +20,8 @@ def test_opencre_compose_is_internal_persistent_and_fail_safe() -> None:
 
     assert "ghcr.io/owasp/opencre/opencre:latest" in service["image"]
     assert service["x-nabla"]["id"] == "opencre"
-    assert service["x-nabla"]["status"] == "planned"
+    assert "status" not in service["x-nabla"]
+    assert "albandrieu.com/operational-state: planned" in CATALOG.read_text(encoding="utf-8")
     assert service["x-nabla"]["runtime"]["provider"] == "truenas-app"
 
     port = service["ports"][0]
@@ -44,7 +45,7 @@ def test_opencre_compose_is_internal_persistent_and_fail_safe() -> None:
 
 def test_opencre_docs_keep_floating_image_blocked_from_activation() -> None:
     text = README.read_text(encoding="utf-8")
-    assert "status: planned" in text
+    assert "operational-state: planned" in text
     assert "immutable version/digest" in text
     assert "CRE_ALLOW_IMPORT=0" in text
     assert "Neo4j/gap-analysis" in text
@@ -84,4 +85,4 @@ def test_deployer_uses_shared_truenas_lifecycle_and_blocks_mutable_apply() -> No
     assert "/rest/v1/health" in text
     assert "@sha256:" in text
     assert "OPENCRE_ALLOW_MUTABLE_IMAGE" in text
-    assert "x-nabla.status remains planned" in text
+    assert "operational-state remains planned" in text

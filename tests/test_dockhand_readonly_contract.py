@@ -4,6 +4,7 @@ import re
 import unittest
 
 import yaml
+from tests._catalog_state import operational_state
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = ROOT / "apps/dockhand"
@@ -24,7 +25,7 @@ class DockhandBoundaryTests(unittest.TestCase):
             self.assertFalse(service.get("privileged", False))
             self.assertNotIn("docker.sock", str(service["volumes"]))
             self.assertNotIn("network_mode", service)
-        self.assertEqual(ui["x-nabla"]["status"], "disabled")
+        self.assertEqual(operational_state(ui["x-nabla"]["id"]), "disabled")
         manifest = yaml.safe_load((ROOT / "config/truenas/custom-apps.yml").read_text())
         self.assertEqual(next(x for x in manifest["apps"] if x["name"] == "dockhand")["state"], "stopped")
         self.assertNotIn("dockhand", (ROOT / "config/truenas/restore-optional-apps.txt").read_text().splitlines())

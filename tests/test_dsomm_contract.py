@@ -8,6 +8,7 @@ import re
 import unittest
 
 import yaml
+from tests._catalog_state import operational_state
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,7 +36,7 @@ class DsommContractTests(unittest.TestCase):
         self.assertEqual("31088", port["published"])
         self.assertEqual("172.17.0.24", port["host_ip"])
         self.assertEqual("dsomm", service["x-nabla"]["id"])
-        self.assertEqual("active", service["x-nabla"]["status"])
+        self.assertEqual("active", operational_state("dsomm"))
         self.assertIn("healthcheck", service)
         self.assertEqual(["ALL"], service["cap_drop"])
         self.assertEqual(["NET_BIND_SERVICE"], service["cap_add"])
@@ -77,8 +78,8 @@ class DsommContractTests(unittest.TestCase):
         payload = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))
         service = payload["services"]["dsomm-baseline"]
         self.assertEqual(["manual"], service["profiles"])
-        # Same TrueNAS App as the UI: mixed statuses make the reboot planner fail closed.
-        self.assertEqual("active", service["x-nabla"]["status"])
+        # Même App que l'UI : un statut mixte ferait échouer le planificateur.
+        self.assertEqual("active", operational_state("dsomm-baseline"))
         self.assertEqual("no", service["restart"])
         env_file = service["env_file"][0]
         self.assertEqual("/mnt/cpool/secrets/runtime/dsomm/.env.secrets", env_file["path"])
@@ -188,7 +189,7 @@ class DsommContractTests(unittest.TestCase):
         self.assertIn("truenas_wait_app_running", text)
         self.assertIn("generate-service-topology.py --check", text)
         self.assertIn("generate-service-consumers.py --check", text)
-        self.assertIn("x-nabla.status remains planned", text)
+        self.assertIn("operational-state remains planned", text)
 
     def test_apply_preserves_existing_dsomm_model(self) -> None:
         script = DEPLOY.read_text(encoding="utf-8")

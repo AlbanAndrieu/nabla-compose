@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:da072c519bb13d7dee5f7b0f08a29cb39ae29f7d0fdec1c177ab5d2981fdccad",
+  "catalogRevision": "sha256:5afa1db7dddec9b97d0ca79ef734c1a795a0fcc6647c13eb95ec6d929aafc1bb",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -2265,10 +2265,11 @@
       "entityRef": "component:default/dsomm-baseline",
       "kind": "Component",
       "metadata": {
-        "description": "Planned evidence scanner producing supporting DSOMM baseline reports for human review.",
+        "description": "Evidence scanner producing supporting DSOMM baseline reports for human review.",
         "labels": {
+          "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "dsomm-baseline",
         "tags": [
@@ -6051,7 +6052,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "opensearch-security",
         "tags": [
