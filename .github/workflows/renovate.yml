@@ -16,14 +16,33 @@ concurrency:
 jobs:
   renovate:
     runs-on: ubuntu-latest
-    env:
-      RENOVATE_TOKEN: ${{ secrets.RENOVATE_TOKEN }}
+    timeout-minutes: 60
     steps:
-      - name: Require Renovate token
-        if: env.RENOVATE_TOKEN == ''
+      # Fail closed: a missing App credential must never look like a green scan.
+      - name: Require Renovate App credentials
+        env:
+          CLIENT_ID: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          # Boolean only: the private key itself never enters this step's environment.
+          HAS_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY != '' }}
         run: |
-          echo "::error::RENOVATE_TOKEN is not configured; no dependency scan ran."
-          exit 1
+          if [ -z "${CLIENT_ID}" ] || [ "${HAS_PRIVATE_KEY}" != "true" ]; then
+            echo "::error::RENOVATE_APP_CLIENT_ID (variable) or RENOVATE_APP_PRIVATE_KEY (secret) is missing; no dependency scan ran."
+            exit 1
+          fi
+
+      # Short-lived installation token of the shared Renovate GitHub App (same App as fastapi-sample).
+      - name: Create GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
+          permission-checks: write
+          permission-contents: write
+          permission-issues: write
+          permission-pull-requests: write
+          permission-statuses: write
+          permission-workflows: write
 
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -33,7 +52,7 @@ jobs:
       - name: Renovate
         uses: renovatebot/github-action@87c405b9750f1b6affae06311395b50e3882d54f # v42.0.6
         with:
-          token: ${{ env.RENOVATE_TOKEN }}
+          token: ${{ steps.app-token.outputs.token }}
         env:
           RENOVATE_REPOSITORIES: AlbanAndrieu/nabla-compose
           RENOVATE_CONFIG_FILE: renovate.json
