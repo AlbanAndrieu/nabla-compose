@@ -1,3 +1,10 @@
+## [0.180.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.180.3...0.180.4) (2026-12-13)
+
+
+### Bug Fixes
+
+* **reboot:** preflight disque/réseau et topologie complète avant l'upgrade TrueNAS 27 ([#614](https://github.com/AlbanAndrieu/nabla-compose/issues/614)) ([1b28119](https://github.com/AlbanAndrieu/nabla-compose/commit/1b28119055c4e568572cd866a7393c49c824330e))
+
 ## [0.180.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.180.2...0.180.3) (2026-12-13)
 
 
