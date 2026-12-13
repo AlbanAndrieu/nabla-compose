@@ -35,7 +35,8 @@ CATALOG_REVISION = re.compile(r"sha256:[0-9a-f]{64}\Z")
 
 # Local triage profile, not a normative compliance verdict. Exact names only:
 # unknown or ambiguous tokens are counted, never published or silently accepted.
-POLICY_REVISION = "nabla-crypto-2026-12-07-v2"
+POLICY_REVISION = "nabla-crypto-2026-12-14-v3"
+PREVIOUS_POLICY_REVISION = "nabla-crypto-2026-12-07-v2"
 POLICY_GROUPS = {
     "kex": {
         "FIPS203_HYBRID_OFFER": {"mlkem768x25519-sha256", "x25519mlkem768", "mlkem768nistp256-sha256", "mlkem1024nistp384-sha384"},
@@ -76,9 +77,18 @@ POLICY_GROUPS = {
     "kem": {
         "FIPS203_ALGORITHM_INVENTORY": {"ml-kem-512", "ml-kem-768", "ml-kem-1024"},
     },
+    "symmetric": {
+        "LEGACY_REVIEW": {"des", "3des", "triple-des", "rc4", "arcfour"},
+        "MODE_REVIEW": {"aes-128-cbc", "aes-192-cbc", "aes-256-cbc"},
+        "PQ_MARGIN_REVIEW": {"aes-128", "aes-192", "aes-128-gcm", "aes-192-gcm"},
+        "MODERN_INVENTORY": {"aes-256", "aes-256-gcm", "chacha20-poly1305"},
+    },
     "signature": {
         "CLASSICAL_MIGRATION": {"rsa", "ecdsa", "ed25519", "rsassa-pkcs1-v1_5", "rsassa-pss"},
         "FIPS204_ALGORITHM_INVENTORY": {"ml-dsa-44", "ml-dsa-65", "ml-dsa-87"},
+        "MODERN_INVENTORY": {"slh-dsa-sha2-128s", "slh-dsa-shake-128s",
+                             "slh-dsa-sha2-192s", "slh-dsa-shake-192s",
+                             "slh-dsa-sha2-256s", "slh-dsa-shake-256s"},
     },
 }
 POLICY_CLASSES = {"UNKNOWN_REVIEW", "KEY_BELOW_TARGET"} | {
@@ -140,7 +150,8 @@ def policy_projection(scanner: str, data: object) -> dict:
             algorithm = props.get("algorithmProperties")
             primitive = algorithm.get("primitive") if isinstance(algorithm, dict) else None
             role = {"hash": "hash", "kem": "kem", "signature": "signature",
-                    "key-agree": "kex", "mac": "mac"}.get(
+                    "key-agree": "kex", "mac": "mac", "block-cipher": "symmetric",
+                    "stream-cipher": "symmetric", "ae": "symmetric"}.get(
                         primitive if isinstance(primitive, str) else "", "unknown")
             add(role, item.get("name"))
     # pqcscan schema varies by release; do not infer support from arbitrary JSON.
@@ -180,7 +191,7 @@ def valid_policy(value: object) -> bool:
     if not isinstance(value, dict):
         return False
     counts = value.get("counts")
-    return (value.get("revision") == POLICY_REVISION
+    return (value.get("revision") in {POLICY_REVISION, PREVIOUS_POLICY_REVISION}
             and value.get("basis") in {"SSH_ADVERTISED_ONLY", "CBOM_DECLARED_ONLY",
                                        "UNVALIDATED_FORMAT", "SSH_PUBLIC_FILES_ONLY"}
             and isinstance(counts, dict)
@@ -389,7 +400,8 @@ def summarize(directory: Path, now: datetime, catalog: dict | None = None) -> di
                     segment_rows[(scanner, item["segment"])]["incomplete"] += 1
                     # A non-zero ssh-audit exit may be a policy warning/failure.
                     # Retain known adverse offers separately; not verified coverage.
-                    if policy is not None and policy["basis"] == "SSH_ADVERTISED_ONLY":
+                    if (policy is not None and policy["revision"] == POLICY_REVISION
+                            and policy["basis"] == "SSH_ADVERTISED_ONLY"):
                         for group in ("LEGACY_REVIEW", "MODE_REVIEW", "UNKNOWN_REVIEW"):
                             if group in policy["counts"]:
                                 incomplete_review[group] = (
@@ -397,7 +409,8 @@ def summarize(directory: Path, now: datetime, catalog: dict | None = None) -> di
                 else:
                     rows[scanner]["staged"] += 1
                     segment_rows[(scanner, item["segment"])]["staged"] += 1
-                    if policy is not None and policy["basis"] != "UNVALIDATED_FORMAT":
+                    if (policy is not None and policy["revision"] == POLICY_REVISION
+                            and policy["basis"] != "UNVALIDATED_FORMAT"):
                         policy_receipts += 1
                         for group, count in policy["counts"].items():
                             policy_counts[group] = policy_counts.get(group, 0) + count

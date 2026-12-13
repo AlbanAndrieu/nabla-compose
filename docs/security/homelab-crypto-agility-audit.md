@@ -464,3 +464,73 @@ Sources : [Suricata TLS](https://docs.suricata.io/en/suricata-8.0.6/rules/tls-ke
 [Wazuh Active Response](https://documentation.wazuh.com/current/user-manual/capabilities/active-response/index.html).
 Contrats offline TESTED ; analyse réelle, chargement règles, ingestion EVE,
 preuves refus et réception FastAPI Owner restent NOT_RUN.
+
+## 11. CRYPTO-03 — accélération opérateur du 14/12/2026
+
+**CODED, L2/L3 et runtime NOT_RUN.** Durcir d'abord les accès existants,
+sans changement de DNS, d'Access, de route Tunnel, de clé ni de stockage.
+H17/H05/H13 restent les gates ; durcissement réversible prioritaire sans
+attester leur réception.
+
+- Traefik : `dynamic/crypto-policy.yml` définit le socle par défaut
+  TLS >= 1.2, ECDHE/AEAD seulement (TLS 1.3 suites Go non configurables).
+  Vérifier la configuration effective et les clients existants, notamment
+  SNI du Tunnel et healthchecks. Le profil strict hybride
+  `pqc-canary.example.yml` est volontairement hors du dossier chargé :
+  mettre à niveau vers Traefik >= 3.7.21, régénérer les exports V2 via
+  le générateur et vérifier le digest de l'image avant copie dans dynamic/.
+  Ne pas remplacer les certificats ou le SNI existants. Un seul routeur
+  LAN via nabla-pqc-strict@file ; retirer le label et le fichier pour rollback.
+- Cloudflare : `terraform/cloudflare/crypto-edge.tofu` adopte trois
+  paramètres existants sur la zone homelab uniquement. GET authentifiés
+  settings/min_tls_version, settings/tls_1_3 et settings/0rtt ; vérifier
+  editable et capturer les valeurs non secrètes dans crypto_edge_observed.
+  Plan d'adoption sans changement de valeurs, puis crypto_edge_harden=true :
+  TLS >= 1.2 (préserve 1.3), TLS 1.3 on, 0-RTT off. Utiliser uniquement
+  terragrunt-safe.sh et revoir le plan complet avant tout apply. Un check
+  OpenTofu n'est pas un verrou d'autorisation. Ne jamais vider la map après
+  adoption (prevent_destroy) ; rollback par valeurs observées revues et
+  crypto_edge_harden=false. Le Full(strict) des origines directes doit être
+  traité séparément après vérification ; les origines Tunnel HTTP ne sont
+  pas protégées par ce paramètre. Vérifier les capacités de zone/plan.
+- Cloudflared : le connecteur est géré par Doco-CD/TrueNAS, aucun Compose
+  concurrent créé. Fragment non secret config/security/cloudflared-pqc.env.example
+  à fusionner dans la source propriétaire après vérification de la version
+  >= 2026.5.0 et de la récupération LAN. TUNNEL_POST_QUANTUM=true interdit
+  le fallback classique ; conserver auto pour QUIC/HTTP2. Tester un
+  connecteur à la fois, garder un connecteur de secours, vérifier les
+  accès autorisés et refus avant généralisation. Pas de token affiché.
+- SSH : workstation possède son profil et ses clés publiques ; TrueNAS
+  vérifie les paramètres via middleware supporté, sshd -T, ssh-audit et
+  pqcscan ; pas de modification directe /etc/ssh ni activation du serveur
+  Ubuntu arrêté. Distinguer KEX, signatures hôte/utilisateur, ciphers, MACs,
+  clés CA et tailles ; cible ML-KEM hybride et RSA SHA-2 >= 3072 jusqu'à
+  migration des signatures. Négociation classique refusée en canari seulement.
+- Scan TLS manuel existant : testssl -E en plus des contrôles protocoles,
+  suites, préférence, certificat et PFS ; budget 600 s par cible, même
+  liste autorisée. Timeout reste INCOMPLETE. Ne pas traiter la projection
+  id/sévérité comme une liste exhaustive d'algorithmes négociés. PQCscan
+  compagnon vérifie les offres ; OpenSSL 3.5+ avec -groups X25519MLKEM768
+  et vérification CA/hostname est la preuve positive du canari. Tester
+  TLS 1.0/1.1 et X25519 seul en négatif sur le profil strict, avec client
+  capable d'émettre ces offres, pas d'inférence en cas d'erreur locale.
+- CBOM : projection v3 ajoute les primitives symétriques (bloc, flux, AE)
+  et quelques noms SLH-DSA exacts ; inconnus restent à examiner. Les reçus
+  v2 restent lisibles mais leurs comptes de politique ne sont pas agrégés
+  en v3 ; restager les bruts avec date originale. Les certificats imbriqués,
+  clés, modes/KDF détaillés et algorithmes inconnus exigent encore une
+  validation du schéma et des outils. Le rapport n'est pas une certification.
+
+**Couverture à réceptionner** : WAN edge, tunnel, cloudflared -> origin,
+Traefik -> backend, TLS LAN, SSH/SFTP, PostgreSQL verify-full et TLS Redis,
+mTLS Talos/etcd, JWT/JWKS, certificats/CA, ZFS/LUKS2, sauvegardes age,
+Vaultwarden/KDF, SMTP STARTTLS, DNSSEC/DoT/DoH, Wi-Fi/IoT, signatures CI/CD,
+crypto du code et images. Aucun protocole déclaré absent n'est réputé
+audité. Les résultats privés gardent entityRef, catalogRevision, date,
+vantage et état de couverture ; seuls les écarts qualifiés vont dans
+DefectDojo. Aucun nouveau cron, scan automatique ou daemon.
+
+Sources : [Traefik 3.7 migration](https://doc.traefik.io/traefik/v3.7/migrate/v3/),
+[Cloudflare Tunnel run parameters](https://developers.cloudflare.com/tunnel/reference/run-parameters/),
+[Cloudflare zone_setting v5.28.1](https://github.com/cloudflare/terraform-provider-cloudflare/blob/v5.28.1/docs/resources/zone_setting.md),
+[testssl](https://github.com/testssl/testssl.sh).

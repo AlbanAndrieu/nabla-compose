@@ -119,6 +119,18 @@ class CryptoEvidenceTest(unittest.TestCase):
         self.assertFalse(pqc["compliance_verified"])
 
 
+    def test_cbom_symmetric_and_signature_inventory(self):
+        assets = []
+        for name, primitive in (("AES-256-GCM", "ae"), ("RC4", "stream-cipher"),
+                                ("AES-128", "block-cipher"), ("SLH-DSA-SHA2-256s", "signature")):
+            assets.append({"type": "cryptographic-asset", "name": name,
+                           "cryptoProperties": {"assetType": "algorithm",
+                                                "algorithmProperties": {"primitive": primitive}}})
+        report = MODULE.policy_projection("cbomkit-theia", {"components": assets})
+        self.assertEqual(report["counts"], {"MODERN_INVENTORY": 2,
+                                            "LEGACY_REVIEW": 1, "PQ_MARGIN_REVIEW": 1})
+        self.assertFalse(report["compliance_verified"])
+
     def test_digest_verified_and_disabled_entities_not_eligible(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "entities.json"

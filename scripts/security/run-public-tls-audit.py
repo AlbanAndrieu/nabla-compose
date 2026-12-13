@@ -69,7 +69,7 @@ def legacy_protocol_policy(findings: list[dict[str, str]]) -> str:
     return "UNKNOWN"
 
 
-def audit(scanner: Path) -> dict:
+def audit(scanner: Path, *, deep_ciphers: bool = False) -> dict:
     results = []
     with tempfile.TemporaryDirectory(prefix="ctem-tls-") as folder:
         for index, target in enumerate(TARGETS):
@@ -79,9 +79,10 @@ def audit(scanner: Path) -> dict:
                 process = subprocess.run(
                     ["bash", str(scanner), "--warnings", "batch", "--color", "0",
                      *ATTRIBUTION["scan_testssl_args"](),
-                     "-p", "-s", "-P", "-S", "-f", "-h", "--jsonfile", str(raw), target],
+                     "-p", "-s", "-P", "-S", "-f", "-h",
+                     *(["-E"] if deep_ciphers else []), "--jsonfile", str(raw), target],
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
-                    check=False, timeout=180,
+                    check=False, timeout=600 if deep_ciphers else 180,
                 )
                 # testssl exits 1+n for n ambiguous results (several edge IPs, an Access
                 # 302 on header checks) with a complete report; 50+ are scoring or errors.
@@ -100,6 +101,7 @@ def audit(scanner: Path) -> dict:
     incomplete = any(row["status"] == "INCOMPLETE" for row in results)
     return {"vantage": "external-runner-required",
             "result": "INCOMPLETE" if incomplete else "OBSERVED_NOT_CERTIFIED",
+            "cipher_enumeration_requested": deep_ciphers,
             "results": results}
 
 
@@ -107,11 +109,13 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scanner", required=True, type=Path)
     parser.add_argument("--output", required=True, type=Path)
+    parser.add_argument("--deep-ciphers", action="store_true",
+                        help="enumerate suites per protocol on the same approved targets")
     args = parser.parse_args()
     scanner = args.scanner.resolve()
     if not scanner.is_file():
         parser.error("testssl.sh missing")
-    report = audit(scanner)
+    report = audit(scanner, deep_ciphers=args.deep_ciphers)
     args.output.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     print(f"tls_targets={len(report['results'])} result={report['result']}")
     return 3 if report["result"] == "INCOMPLETE" else 0
