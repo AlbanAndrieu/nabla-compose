@@ -106,3 +106,37 @@ RBAC checks. No live scan, import or deployment in this change.
 ### ZAP native import projection — 13/12
 
 CLI 1.1 adds `zap-project`: same allowlisted HIGH-only profile for both sites, raw JSON read from a private file and exclusive 0600 output. Producer and collector share the canonical projection validator; only rule IDs and approved origins pass. The existing minimized JSON artifact remains `zap-production-report/report_json.json`; SARIF MEDIUM/HIGH remains separate for presentation and must not be reimported. No scanner, network, token or import in this CLI. A valid empty alerts array is non-actionable, an empty site set/malformed report is rejected. Consumers must migrate their existing producer and retain privacy/coverage gates; deployment and live import NOT_RUN.
+
+## Workstation receipt — 13/12/2026
+
+Operator-supplied workstation evidence: Compose #603 squash `60862754`;
+24 tests / 130 subtests with the pinned OASIS schema, and 152 tests / 162
+subtests for CTEM/DefectDojo/ZAP/attribution. Without schema: 3 skipped,
+not accepted. Alban CodeQL Default Setup configured (actions, JS/TS,
+Python, Ruby); no Advanced Setup required. Consumer pins must remain
+ancestors of master, not transient PR tips. See Alban #397 and Bababou #320.
+
+CLI 1.2 shares the SARIF run identity/structural guard with the existing
+CodeQL parser gate (all runs must match, explicit results, failed invocation
+rejected). Full OASIS schema validation still requires the pinned schema;
+absence of invocation metadata is not proof of completion. Independent
+trusted run receipt and confidentiality review remain mandatory. Sparse
+checkout for SARIF/CodeQL needs the new sarif_report_contract.py module;
+HTTP-only callers are unaffected because loading is lazy.
+
+**CodeQL admission: BLOCKED pending live read-only parser/RBAC receipt.**
+Existing Compose/FastAPI allowlist stays unchanged; Alban/Bababou are not
+authorized by this change. Operator should export only installed test-type
+names and ID, instance version, dedup configuration and separate engagement
+identities via authorized LAN read-only access. Confirm exact parser and
+source-only private SARIF before a separate policy PR; do not silently fall
+back to generic SARIF or enable a second Test. Never transfer raw source
+snippets, private paths or personal data into GitHub artifacts.
+
+**Provenance:** existing report SHA/run-ID markers are not commit attribution
+in DefectDojo. Before adding commit_hash/build_id/branch_tag, bind exact
+trusted master run metadata to the staged report digest and preserve pending
+markers across retries; no backfill of unknown provenance. Verify installed
+API field support. Keep close_old_findings=false until a complete comparable
+scan and independently verified fix/reopen/dedup acceptance exist. No import,
+scan, deployment or closure authorized. Runtime NOT_RUN.

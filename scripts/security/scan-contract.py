@@ -8,7 +8,7 @@ from pathlib import Path
 import runpy
 
 HERE = Path(__file__).resolve().parent
-VERSION = "1.1.0"
+VERSION = "1.2.0"
 
 
 def http_preflight(status: str, headers: Path, mode: str) -> str:
@@ -24,22 +24,10 @@ def validate_sarif(report: Path, schema: Path, tool: str) -> None:
     contract = runpy.run_path(str(HERE / "sast-sarif.py"))
     data = contract["strict_json"](contract["private_read"](report, contract["MAX_REPORT"]))
     validator = contract["oasis_validator"](schema)
-    if not validator.is_valid(data) or data.get("version") != "2.1.0":
+    if not validator.is_valid(data):
         raise ValueError("invalid OASIS SARIF")
-    runs = data.get("runs")
-    if not isinstance(runs, list) or not runs:
-        raise ValueError("missing runs")
-    for run in runs:
-        if run["tool"]["driver"]["name"] != tool:
-            raise ValueError("unexpected tool")
-        if not isinstance(run.get("results"), list):
-            raise ValueError("missing results")
-        invocations = run.get("invocations")
-        if invocations is not None and (
-            not invocations
-            or any(item.get("executionSuccessful") is not True for item in invocations)
-        ):
-            raise ValueError("incomplete invocation")
+    profile = runpy.run_path(str(HERE / "sarif_report_contract.py"))
+    profile["validate_runs"](data, tool)
 
 
 def import_check(report: Path, service: str, scan_type: str) -> None:
