@@ -1,3 +1,10 @@
+## [0.176.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.176.1...0.176.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **agents:** ramener AGENTS.md sous la limite de 110 lignes ([#592](https://github.com/AlbanAndrieu/nabla-compose/issues/592)) ([49c1126](https://github.com/AlbanAndrieu/nabla-compose/commit/49c11262a05b41daca5d2750ac64039c3d1f7b68))
+
 ## [0.176.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.176.0...0.176.1) (2026-12-13)
 
 
