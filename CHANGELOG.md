@@ -1,3 +1,10 @@
+# [0.179.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.178.0...0.179.0) (2026-12-13)
+
+
+### Features
+
+* **keycloak:** add the fastapi-sample browser client to the nabla realm ([#601](https://github.com/AlbanAndrieu/nabla-compose/issues/601)) ([e715c77](https://github.com/AlbanAndrieu/nabla-compose/commit/e715c7736d3e7080a92eaaa9824920177b185c26)), closes [fastapi-sample#538](https://github.com/fastapi-sample/issues/538)
+
 # [0.178.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.177.2...0.178.0) (2026-12-13)
 
 
