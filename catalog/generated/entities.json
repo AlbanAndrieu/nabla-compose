@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:677d9910b47e735e666ab4307ce21eff164d5fb0a6c734f25c3b09e87dda00b9",
+  "catalogRevision": "sha256:eb5d62401e64c559f6031b45e334b8706eac07c6bc5c17d80e810164338e0e38",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -512,6 +512,7 @@
             },
             "gatewayRef": "resource:default/workstation",
             "name": "lan",
+            "note": "Disabled 16/11: nothing listens on the workstation.",
             "protocol": "HTTP",
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
@@ -1068,6 +1069,7 @@
               "clamav.albandrieu.com"
             ],
             "name": "lan",
+            "note": "⚠️ Internal-only antivirus engine. The canonical URL is retained for identity/presentation but must not be probed externally while external=false. Internal health uses TCP/3310; internal DNS identity is https://clamav.int.albandrieu.com.",
             "protocol": "TCP",
             "source": "apps/clamav/compose.yml#services/clamav",
             "visibility": "lan"
@@ -2563,6 +2565,7 @@
               "s3.int.albandrieu.com"
             ],
             "name": "lan",
+            "note": "Garage Admin API :3903 is LAN/VPN only; the garage-admin.albandrieu.com Tunnel route was removed on 04/11/2026 (absent from terraform/cloudflare/tunnel.tofu).",
             "protocol": "HTTPS",
             "riskAcceptance": {
               "control": "lan-only-no-public-dns",
@@ -2698,6 +2701,7 @@
               "garage.albandrieu.com"
             ],
             "name": "public",
+            "note": "Garage WebUI is exposed through Cloudflare Tunnel at https://garage.albandrieu.com and forwards directly to 172.17.0.24:3909 without Traefik.",
             "protocol": "HTTPS",
             "source": "apps/garage/compose.yml#services/webui",
             "visibility": "public"
@@ -7690,6 +7694,7 @@
               "reactive.albandrieu.com"
             ],
             "name": "public",
+            "note": "Reactive Resume is intentionally exposed at https://reactive.albandrieu.com. Runtime, public HTTPS reachability and tunnel/edge evidence should reconcile to green when healthy.",
             "probePath": "/api/health",
             "protocol": "HTTPS",
             "source": "catalog/catalog-info.yaml",
@@ -9194,6 +9199,7 @@
             },
             "gatewayRef": "resource:default/workstation",
             "name": "lan",
+            "note": "Disabled 16/11: nothing listens on the workstation.",
             "protocol": "HTTP",
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
@@ -9462,6 +9468,7 @@
             "backendPort": "websecure",
             "gatewayRef": "resource:default/truenas",
             "name": "lan",
+            "note": "Internal TrueNAS edge service. Runtime state comes from the traefik TrueNAS app; LAN health uses TCP/443.",
             "protocol": "HTTPS",
             "source": "apps/traefik/compose.yml#services/traefik",
             "visibility": "lan"
@@ -10868,6 +10875,7 @@
               "postgres.albandrieu.com"
             ],
             "name": "lan",
+            "note": "⚠️ Internal-only database service. FastAPI Sample cloud uses Supabase instead of this PostgreSQL instance. The canonical endpoint is retained for identity/presentation but must not be probed externally while external=false. Internal health uses TCP/5432.",
             "port": 5432,
             "protocol": "TCP",
             "source": "catalog/catalog-info.yaml",

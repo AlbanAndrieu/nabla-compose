@@ -5,6 +5,7 @@ import json
 import unittest
 
 import yaml
+from tests._catalog_state import entity, route
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -40,17 +41,12 @@ class CanonicalAppMigrationTests(unittest.TestCase):
         self.assertIn("/mnt/cpool/ha/config:/config", svc["volumes"])
 
     def test_exposure_catalog_and_private_bichon_policy(self) -> None:
-        services = json.loads((ROOT / "catalog/homelab-services.json").read_text())["services"]
-        by_id = {item["id"]: item for item in services}
-        self.assertNotIn("open-webui", by_id)
-        self.assertEqual(by_id["openwebui"]["tunnelUrl"], "https://openwebui.albandrieu.com")
-        self.assertEqual(by_id["gatus"]["internalPort"], 8085)
-        self.assertEqual(by_id["bichon"]["internalPort"], 15630)
-        overrides = json.loads(
-            (ROOT / "catalog/homelab-exposure-overrides.json").read_text()
-        )["services"]
-        bichon = next(item for item in overrides if item["name"] == "Bichon UI")
-        self.assertIs(bichon["external"], False)
+        self.assertRaises(KeyError, entity, "open-webui")
+        self.assertEqual(route("openwebui", "openwebui.albandrieu.com")["visibility"], "public")
+        self.assertEqual(route("gatus")["backend"]["port"], 8085)
+        bichon = route("bichon")
+        self.assertEqual(bichon["backend"]["port"], 15630)
+        self.assertEqual(bichon["visibility"], "lan")
 
     def test_rename_script_is_fail_closed_and_does_not_mutate_cloudflare(self) -> None:
         script = (ROOT / "scripts/truenas/migrate-homeassistant-openwebui-names.sh").read_text()

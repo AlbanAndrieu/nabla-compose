@@ -369,7 +369,7 @@ The detailed field-level plan is in
 Perform a breaking model replacement, not a compatibility layer:
 
 - replace old flat service/topology DTOs with Backstage entity refs plus resource-oriented runtime/network observations;
-- delete `homelab-services.json` and `homelab-exposure-overrides.json` without a canonical flat replacement;
+- delete `homelab-services.json` and `homelab-exposure-overrides.json` without a canonical flat replacement (done 2026-12-13);
 - consume desired routes from Git (Traefik/Gateway/provider IaC or temporary route intent) and observed routes/backends from Cloudflare, pfSense HAProxy, TrueNAS/Docker and Kubernetes Service/EndpointSlice/Gateway status;
 - normalize observation state to Kubernetes-style conditions (`True|False|Unknown`, reason/message/transition time);
 - join runtime/provider evidence only by full entity ref;

@@ -29,7 +29,7 @@
       "name": "AdGuard Home",
       "kind": "native-truenas-dns-filter",
       "category": "network",
-      "sourcePath": "catalog/homelab-services.json",
+      "sourcePath": "catalog/catalog-info.yaml",
       "description": "Native TrueNAS App for network DNS filtering. It remains runtime-owned by TrueNAS until migration to repository-owned Compose.",
       "runtime": {
         "provider": "truenas-app",
@@ -45,7 +45,7 @@
       "name": "PostgreSQL",
       "kind": "native-truenas-database",
       "category": "data",
-      "sourcePath": "catalog/homelab-services.json",
+      "sourcePath": "catalog/catalog-info.yaml",
       "description": "Shared native TrueNAS PostgreSQL App used by repository-managed consumers. Keep it as a runtime-owned native service until migration to repository-owned Compose.",
       "runtime": {
         "provider": "truenas-app",
@@ -186,7 +186,7 @@
       "name": "Heimdall",
       "kind": "dashboard",
       "category": "operations",
-      "sourcePath": "catalog/homelab-services.json",
+      "sourcePath": "catalog/catalog-info.yaml",
       "url": "https://heimdall.albandrieu.com",
       "description": "Application dashboard retained from the legacy homelab inventory and classified canonically for topology consumers.",
       "presentationRole": "support",
@@ -213,7 +213,7 @@
       "name": "FreshRSS",
       "kind": "feed-reader",
       "category": "productivity",
-      "sourcePath": "catalog/homelab-services.json",
+      "sourcePath": "catalog/catalog-info.yaml",
       "description": "TrueNAS catalog App with its own bundled PostgreSQL.",
       "runtime": {
         "provider": "truenas-app",
@@ -249,7 +249,7 @@
       "name": "Karakeep",
       "kind": "bookmark-manager",
       "category": "productivity",
-      "sourcePath": "catalog/homelab-services.json",
+      "sourcePath": "catalog/catalog-info.yaml",
       "description": "TrueNAS catalog App with its own bundled Meilisearch and Chrome.",
       "runtime": {
         "provider": "truenas-app",
@@ -261,7 +261,7 @@
       "name": "LocalAI",
       "kind": "inference-server",
       "category": "ai",
-      "sourcePath": "catalog/homelab-services.json",
+      "sourcePath": "catalog/catalog-info.yaml",
       "description": "Standalone TrueNAS catalog App; no other App points to it.",
       "runtime": {
         "provider": "truenas-app",
@@ -273,7 +273,7 @@
       "name": "OpenSpeedTest",
       "kind": "web-tool",
       "category": "network",
-      "sourcePath": "catalog/homelab-services.json",
+      "sourcePath": "catalog/catalog-info.yaml",
       "description": "Standalone TrueNAS catalog App.",
       "runtime": {
         "provider": "truenas-app",
@@ -289,7 +289,7 @@
       "name": "Reactive Resume",
       "kind": "application",
       "category": "productivity",
-      "sourcePath": "catalog/homelab-services.json",
+      "sourcePath": "catalog/catalog-info.yaml",
       "description": "TrueNAS catalog App with its own bundled PostgreSQL and the shared Redis.",
       "runtime": {
         "provider": "truenas-app",
@@ -666,7 +666,7 @@
       "strength": "required",
       "description": "Runs on the operator workstation (172.17.0.57).",
       "evidence": [
-        "catalog/homelab-services.json:litellm-albandrieu internalHost"
+        "catalog/catalog-info.yaml:litellm-albandrieu x-nabla.exposure backend.host"
       ]
     },
     {

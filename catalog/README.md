@@ -54,9 +54,8 @@ node scripts/sync-homelab-icons.mjs --source ../nabla-compose/catalog/service-ic
 ```
 
 No Next.js build-time GitHub download, runtime icon CDN, or separate hand-edited
-site catalog is required. The older `catalog/homelab-services.json.iconSrc`
-fields are deprecated legacy v1 output; do not add new icon ownership there.
-Retire them after the last v1 consumer migrates.
+site catalog is required. The legacy `catalog/homelab-services.json.iconSrc` fields were retired with
+that file on 2026-12-13.
 
 ## Ownership
 

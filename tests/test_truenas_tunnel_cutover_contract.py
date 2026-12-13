@@ -2,6 +2,7 @@
 from pathlib import Path
 import json
 import unittest
+from tests._catalog_state import route
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,12 +20,11 @@ class TrueNASTunnelCutoverContract(unittest.TestCase):
         block = access.split('resource "cloudflare_zero_trust_access_application" "truenas_admin" {', 1)[1]
         self.assertIn("local.access_policy_nabla_id", block)
         self.assertNotIn("local.access_policy_everyone_bypass_id", block)
-        overrides = json.loads((ROOT / "catalog/homelab-exposure-overrides.json").read_text())
-        truenas = next(e for e in overrides["services"] if e["name"] == "TrueNAS")
-        self.assertEqual(truenas["tunnelUrl"], "https://truenas.albandrieu.com")
-        self.assertTrue(truenas["tunnelSecure"])
-        self.assertTrue(truenas["cloudflareAccessRequired"])
-        self.assertNotIn("securityException", truenas)
+        truenas = route("truenas", "truenas.albandrieu.com")
+        self.assertEqual(truenas["visibility"], "public")
+        self.assertEqual(truenas["gatewayRef"], "resource:default/cloudflare-tunnel")
+        self.assertTrue(truenas["access"]["required"])
+        self.assertNotIn("riskAcceptance", truenas)
 
     def test_dns_two_step_migration_policy(self) -> None:
         policy = (ROOT / "terraform/cloudflare/dns-policy.yaml").read_text()

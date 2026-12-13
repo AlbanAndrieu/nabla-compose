@@ -1,13 +1,22 @@
-# Homelab exposure contract — legacy v1 and v2 retirement
+# Homelab exposure contract — v2
 
-The current v1 runtime still contains:
+`catalog/homelab-services.json` and `catalog/homelab-exposure-overrides.json`
+were retired on 2026-12-13 after the desired-intent parity check returned no
+mismatch. Exposure intent now lives in `x-nabla.exposure` routes (Compose
+services and `catalog/catalog-info.yaml`), projected into
+`catalog/generated/entities.json`:
 
-- `catalog/homelab-services.json`;
-- `catalog/homelab-exposure-overrides.json`;
-- `catalog/generated/operator-inventory.json`.
-
-These files remain operational until the coordinated catalog-v2 cutover, but
-**they are not the target architecture**.
+| Former V1 field | `x-nabla.exposure` / entity field |
+| --- | --- |
+| `tunnelUrl`, `external` | `hostnames`, `port`, `visibility: public\|lan` |
+| `tunnelSecure` | `gatewayRef: resource:default/cloudflare-tunnel` |
+| `cloudflareAccessRequired` | `access.required` |
+| `securityException` | `riskAcceptance` (`id`, `status`, `reason`, `control`, `reviewAfter`) |
+| `healthPath` | `probePath` |
+| `healthNote` | `note` (or a comment on an entity without route) |
+| `endpointEnabled: false` | no route |
+| `probePriority` | entity `x-nabla.probePolicy` (`rank`, `position`) |
+| `internalHost`/`internalPort`/`internalSecure` | `backend` (`host`, `port`, `appProtocol`) |
 
 The v2 decision is documented in
 `docs/service-catalog-v2-normalization.md`.
@@ -116,18 +125,3 @@ Current provider uncertainty remains `Unknown`, not a fabricated failure.
 An optional build-time last-known-good cache may exist for cold start, but it is
 generated and non-authoritative. It is not a replacement
 `homelab-services.json`.
-
-## Current v1 precedence until cutover
-
-Until the coordinated v2 consumer PRs are ready, existing v1 consumers **must
-still** merge `homelab-exposure-overrides.json` after
-`homelab-services.json`. Removing that precedence before the one-shot cutover
-would change current security behavior.
-
-Do not add new long-lived fields to either legacy JSON. Before deleting them,
-run a desired-intent parity check proving that every relevant public hostname,
-visibility rule, Access requirement and accepted security exception has a v2
-declarative home.
-
-New v2 work should go to Backstage, Compose, provider-native desired state or the
-temporary minimal route-intent model.

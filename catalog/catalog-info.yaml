@@ -60,6 +60,7 @@ spec:
 x-nabla:
   exposure:
     - name: lan
+      note: "⚠️ Internal-only database service. FastAPI Sample cloud uses Supabase instead of this PostgreSQL instance. The canonical endpoint is retained for identity/presentation but must not be probed externally while external=false. Internal health uses TCP/5432."
       hostnames:
         - postgres.albandrieu.com
       port: 5432
@@ -669,6 +670,7 @@ spec:
 x-nabla:
   exposure:
     - name: lan
+      note: "Disabled 16/11: nothing listens on the workstation."
       protocol: HTTP
       visibility: lan
       gatewayRef: resource:default/workstation
@@ -1413,6 +1415,7 @@ x-nabla:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  # No exposure route: Gateway listens on 127.0.0.1:18789 only (nabla-openclaw); LAN route :30325 removed 16/11.
   name: openclaw
   title: OpenClaw
   description: OpenClaw agent gateway, installed as a TrueNAS App outside this repository's Compose files.
@@ -1624,6 +1627,7 @@ x-nabla:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  # No exposure route: Loopback-only on the workstation; LAN route removed 16/11.
   name: portracker-albandrieu
   title: PortTracker - albandrieu
   description: Port tracking instance running on the workstation.
@@ -1714,6 +1718,7 @@ spec:
 x-nabla:
   exposure:
     - name: public
+      note: "Reactive Resume is intentionally exposed at https://reactive.albandrieu.com. Runtime, public HTTPS reachability and tunnel/edge evidence should reconcile to green when healthy."
       hostnames:
         - reactive.albandrieu.com
       protocol: HTTPS
@@ -1760,6 +1765,7 @@ x-nabla:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  # No exposure route: Expected upstream target: http://172.17.0.24:31054
   name: scrutiny-collector-albandrieu
   title: Scrutiny Collector - albandrieu
   description: Workstation SMART collector posting disk telemetry to the Scrutiny API hosted on TrueNAS.
@@ -1932,6 +1938,7 @@ spec:
 x-nabla:
   exposure:
     - name: lan
+      note: "Disabled 16/11: nothing listens on the workstation."
       protocol: HTTP
       visibility: lan
       gatewayRef: resource:default/workstation

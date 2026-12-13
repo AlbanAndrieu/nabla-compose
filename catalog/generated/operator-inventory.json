@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:677d9910b47e735e666ab4307ce21eff164d5fb0a6c734f25c3b09e87dda00b9",
+  "catalogRevision": "sha256:eb5d62401e64c559f6031b45e334b8706eac07c6bc5c17d80e810164338e0e38",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -178,7 +178,7 @@
         "appId": "adguard-home",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/homelab-services.json"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "observability",
@@ -1103,7 +1103,7 @@
         "appId": "freshrss",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/homelab-services.json"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "data",
@@ -1288,7 +1288,7 @@
       "kind": "dashboard",
       "name": "Heimdall",
       "presentationRole": "support",
-      "sourcePath": "catalog/homelab-services.json",
+      "sourcePath": "catalog/catalog-info.yaml",
       "url": "https://heimdall.albandrieu.com"
     },
     {
@@ -1574,7 +1574,7 @@
         "appId": "karakeep",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/homelab-services.json"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "security",
@@ -1793,7 +1793,7 @@
         "appId": "localai",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/homelab-services.json"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "observability",
@@ -2264,7 +2264,7 @@
         "appId": "open-speed-test",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/homelab-services.json"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "ai",
@@ -2744,7 +2744,7 @@
         "appId": "postgres",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/homelab-services.json"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "observability",
@@ -2987,7 +2987,7 @@
         "appId": "reactive-resume",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/homelab-services.json"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "media",
@@ -3837,7 +3837,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:dbc96682b8242579a4bcac215cc82eed2c1857a361ab10cf1d4145840983b3a5",
+  "operatorRevision": "sha256:2ae0762ce1baa552b903c9dbcfe03631521ccb271e28b791aa5ee3625a3136d0",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -5627,7 +5627,7 @@
     {
       "description": "Runs on the operator workstation (172.17.0.57).",
       "evidence": [
-        "catalog/homelab-services.json:litellm-albandrieu internalHost"
+        "catalog/catalog-info.yaml:litellm-albandrieu x-nabla.exposure backend.host"
       ],
       "source": "litellm-albandrieu",
       "strength": "required",

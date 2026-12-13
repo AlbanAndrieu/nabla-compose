@@ -31,6 +31,13 @@ schema while keeping the operational semantics needed by the homelab.
   `relations` were byte-identical. FastAPI Sample and Site Alban had no reader
   left. `homelab-services.json`, `homelab-exposure-overrides.json` and
   `service-topology.static.json` remain (identity debt still open).
+- 2026-12-13: `catalog/homelab-services.json`, `catalog/homelab-exposure-overrides.json`
+  and the overrides schema are retired. The desired-intent parity check
+  (`route_intent_parity`) returned no mismatch, so `x-nabla.exposure` is the
+  exposure authority (`access.required`, `riskAcceptance`, `probePath`, new
+  `note`) and `x-nabla.probePolicy` the probe order. The parity audit now runs
+  on V2 only: `cutoverReady=true`, no blocker. `service-topology.static.json`
+  remains: 11 of its 30 logical nodes have no Backstage entity yet.
 - Pre-commit hooks `catalog-v2-preparation-contract`,
   `catalog-v2-native-identity-contract` and `catalog-v2-pilot-contract` run the
   parity audit and the catalog tests when these sources change.

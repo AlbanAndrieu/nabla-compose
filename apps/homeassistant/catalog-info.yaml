@@ -2,6 +2,7 @@
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  # No exposure route: Runtime-only TrueNAS service; reconcile via homeassistant.
   name: homeassistant
   title: Home Assistant UI
   description: Home automation control plane exposed through the dedicated IoT network.
