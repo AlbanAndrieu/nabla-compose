@@ -44,13 +44,23 @@ class RenovateConfigContractTest(unittest.TestCase):
         self.assertEqual(self.config["prConcurrentLimit"], 2)
         self.assertEqual(self.config["branchConcurrentLimit"], 2)
 
-    def test_missing_token_fails_instead_of_skipping_scan(self) -> None:
+    def test_missing_app_credentials_fail_instead_of_skipping_scan(self) -> None:
         workflow = RENOVATE_WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("Require Renovate token", workflow)
-        self.assertIn("if: env.RENOVATE_TOKEN == ''", workflow)
+        guard = workflow.index("Require Renovate App credentials")
+        self.assertIn("HAS_PRIVATE_KEY: ${{ secrets.RENOVATE_APP_PRIVATE_KEY != '' }}", workflow)
         self.assertIn("exit 1", workflow)
-        self.assertLess(workflow.index("Require Renovate token"), workflow.index("name: Checkout"))
+        self.assertLess(guard, workflow.index("Create GitHub App token"))
+        self.assertLess(guard, workflow.index("name: Checkout"))
         self.assertNotIn("Skip Renovate when token is unavailable", workflow)
+
+    def test_renovate_runs_with_a_short_lived_app_token(self) -> None:
+        workflow = RENOVATE_WORKFLOW.read_text(encoding="utf-8")
+        # The 07/12 run skipped silently on a missing long-lived PAT; the App token replaces it.
+        self.assertNotIn("secrets.RENOVATE_TOKEN", workflow)
+        self.assertRegex(workflow, r"actions/create-github-app-token@[0-9a-f]{40} ")
+        self.assertIn("token: ${{ steps.app-token.outputs.token }}", workflow)
+        # The private key reaches only the token action, never a shell step.
+        self.assertEqual(workflow.count("secrets.RENOVATE_APP_PRIVATE_KEY"), 2)
 
     def test_docker_stack_groups_and_langfuse_hold(self) -> None:
         rules = self.config["packageRules"]
