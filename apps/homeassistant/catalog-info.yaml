@@ -6,7 +6,7 @@ metadata:
   title: Home Assistant UI
   description: Home automation control plane exposed through the dedicated IoT network.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: medium
     albandrieu.com/business-criticality: medium
     albandrieu.com/bia-scope: direct

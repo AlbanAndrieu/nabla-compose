@@ -53,16 +53,6 @@
     "port": 8123
   },
   {
-    "id": "code-server",
-    "type": "http",
-    "name": "Code Server",
-    "description": "Browser-based development environment for homelab repositories.",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "url": "http://172.17.0.24:8443/healthz"
-  },
-  {
     "id": "crowdsec",
     "type": "http",
     "name": "CrowdSec",
@@ -231,16 +221,6 @@
     "port": 30100
   },
   {
-    "id": "homeassistant",
-    "type": "http",
-    "name": "Home Assistant",
-    "description": "Home automation control plane exposed through the dedicated IoT network.",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "url": "http://172.17.0.24:30103/manifest.json"
-  },
-  {
     "id": "honeypot",
     "type": "http",
     "name": "Honeypot LAN Health",
@@ -365,17 +345,6 @@
     "retry_interval": 60,
     "hostname": "172.17.0.24",
     "port": 9002
-  },
-  {
-    "id": "mongo",
-    "type": "port",
-    "name": "MongoDB",
-    "description": "Nabla generated monitor: mongo",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "hostname": "mongo",
-    "port": 27017
   },
   {
     "id": "n8n",
@@ -644,37 +613,6 @@
     "max_retries": 3,
     "retry_interval": 60,
     "url": "http://172.17.0.24:31054/api/health"
-  },
-  {
-    "id": "sentry",
-    "type": "http",
-    "name": "Sentry",
-    "description": "Self-hosted Sentry errors-only observability service.",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "url": "http://172.17.0.24:9005/_health/"
-  },
-  {
-    "id": "sentry-clickhouse",
-    "type": "port",
-    "name": "Sentry ClickHouse",
-    "description": "Dedicated analytical datastore for the self-hosted Sentry stack.",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "hostname": "sentry-clickhouse",
-    "port": 9000
-  },
-  {
-    "id": "sentry-edge",
-    "type": "http",
-    "name": "Sentry Edge",
-    "description": "Nabla generated monitor: sentry-edge",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "url": "http://172.17.0.24:9005/_health/"
   },
   {
     "id": "squid",
