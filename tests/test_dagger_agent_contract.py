@@ -20,7 +20,7 @@ SKILL = ROOT / ".agents" / "skills" / "local-first-quality" / "SKILL.md"
 ADVANCED_DIAGNOSTICS = SKILL.parent / "references" / "advanced-diagnostics.md"
 TASK_CONTEXT = ROOT / "scripts" / "agent-task-context.py"
 
-DAGGER_STABLE = "0.21.10"
+DAGGER_STABLE = "0.21.12"
 DAGGER_BETA = "v1.0.0-beta.15"
 HYPERFINE = "2.0.0"
 BIOME_VERSION = "2.4.12"
