@@ -479,6 +479,49 @@ class TrueNASLifecycleOrderingTests(unittest.TestCase):
         start = json.loads(result.stdout)["start_order"]
         self.assertLess(start.index("cloudflared"), start.index("vaultwarden"))
 
+    def test_real_catalog_maps_every_active_declared_app(self) -> None:
+        # Preflight TrueNAS 27 (13/12/2026) : heimdall et paperless-ngx tombaient
+        # en « no topology mapping », et lidarr refusait tout plan complet.
+        import yaml
+
+        declared = yaml.safe_load(
+            (ROOT / "config/truenas/custom-apps.yml").read_text(encoding="utf-8")
+        )
+        app_ids = set(declared["catalog_native"]) | {
+            app if isinstance(app, str) else app.get("name") or app.get("id")
+            for app in declared["apps"]
+        }
+        inactive = {
+            doc["metadata"]["name"]
+            for doc in yaml.safe_load_all(
+                (ROOT / "catalog/catalog-info.yaml").read_text(encoding="utf-8")
+            )
+            if doc
+            and doc.get("metadata", {}).get("labels", {}).get(
+                "albandrieu.com/operational-state"
+            )
+            in {"disabled", "planned"}
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            apps_file = Path(tmp) / "apps.json"
+            apps_file.write_text(
+                json.dumps(
+                    [{"id": app, "state": "RUNNING"} for app in sorted(app_ids)]
+                ),
+                encoding="utf-8",
+            )
+            result = subprocess.run(
+                ["python3", str(PLANNER), "--apps", str(apps_file), "--keep-inactive"],
+                text=True,
+                capture_output=True,
+                check=False,
+            )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        unmapped = set(json.loads(result.stdout)["unmapped_apps"])
+        # Dette connue : Apps natives arrêtées, sans composant Backstage.
+        without_catalog = {"kasm-workspaces", "speedtest-tracker", "stirling-pdf"}
+        self.assertEqual(unmapped - inactive - without_catalog, set())
+
     def test_planned_and_disabled_apps_are_not_resumed_by_default(self) -> None:
         apps = [
             {"id": "active-app", "state": "RUNNING"},

@@ -128,7 +128,7 @@ services:
         containerService: lidarr-exporter
       lifecycle:
         phase: applications
-        priority: 90
+        priority: 75 # même App TrueNAS que lidarr : une seule politique par App
       relations:
         - target: prometheus
           type: observedBy

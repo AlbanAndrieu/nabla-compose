@@ -353,9 +353,10 @@ class HomelabRebootContractTests(unittest.TestCase):
         )
         self.assertIn('--endpoints "${TALOS_ENDPOINT}"', text)
         self.assertIn(
-            "Talos API %s failed target=%s endpoint=%s",
+            "Talos API %s attempt %s/%s failed target=%s endpoint=%s",
             text,
         )
+        self.assertIn('TALOS_API_ATTEMPTS="${NABLA_TALOS_API_ATTEMPTS:-3}"', text)
         self.assertNotIn('version --nodes "${node}" >/dev/null', text)
 
     def test_system_ready_is_case_normalized(self) -> None:
