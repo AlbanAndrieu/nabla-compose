@@ -37,14 +37,6 @@ senders:
     path: config/freshrss/user-config.json
     role: report
     via: slack-direct
-  - id: ntopng
-    path: scripts/ntopng/control.sh
-    role: alerting
-    via: slack-native
-    # Exception tolérée : ntopng n'émet pas vers Alertmanager. Cible de
-    # convergence : endpoint webhook ntopng -> Apprise, après recette des
-    # doublons avec les règles Loki/Suricata (NOT_RUN).
-    exception: ntopng-native-endpoint
 # Inventaire de secrets, pas un émetteur : référence les webhooks sans envoyer.
 inventoryOnly:
   - config/secrets/manifest.json

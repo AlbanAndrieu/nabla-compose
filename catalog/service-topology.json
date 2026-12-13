@@ -3042,6 +3042,7 @@
       "description": "Self-hosted Sentry 26.8 errors-only application service.",
       "presentationRole": "service",
       "criticality": "high",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "sentry-web",
@@ -3063,6 +3064,7 @@
       "sourcePath": "apps/sentry-clickhouse/compose.yml",
       "presentationRole": "support",
       "criticality": "critical",
+      "status": "disabled",
       "lifecycle": {
         "phase": "secondary-data",
         "priority": 30
@@ -3088,6 +3090,7 @@
       "sourcePath": "apps/sentry/compose.yml",
       "presentationRole": "support",
       "criticality": "high",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "appId": "sentry",
@@ -3111,6 +3114,7 @@
       "sourcePath": "apps/sentry/compose.yml",
       "presentationRole": "support",
       "criticality": "high",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "relay",
@@ -3129,6 +3133,7 @@
       "description": "Sentry query API backed by the dedicated temporary Sentry ClickHouse.",
       "presentationRole": "support",
       "criticality": "high",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "snuba-api",
@@ -3146,6 +3151,7 @@
       "sourcePath": "apps/sentry/compose.yml",
       "presentationRole": "support",
       "criticality": "high",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "taskbroker",
@@ -3163,6 +3169,7 @@
       "sourcePath": "apps/sentry/compose.yml",
       "presentationRole": "support",
       "criticality": "high",
+      "status": "disabled",
       "runtime": {
         "provider": "truenas-app",
         "containerService": "sentry-taskworker",

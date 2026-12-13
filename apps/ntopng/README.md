@@ -41,11 +41,14 @@ filled it in 13 minutes (27/11). Flow scores and host alerts remain.
   user `ntopng`). The bucket keeps 30 days and the charts survive restarts.
   Without the password, the RRD tmpfs stays in use. The historical flow explorer
   needs ClickHouse and Enterprise M: it is not available.
-- **Slack alerts**: `scripts/ntopng/control.sh apply` creates the Slack
-  endpoint `nabla-slack` (same webhook as Alertmanager) and the recipient
-  `nabla-slack-alerts`. It covers severity error and above, for interface,
-  host, network and system alerts, in the security, network, system and IDS
-  categories. Flow alerts stay off (`emit_flow_alerts=0`).
+- **Alerts**: `scripts/ntopng/control.sh apply` creates the syslog endpoint
+  `nabla-syslog` (RFC 5424 to Alloy `172.17.0.24:1514/udp`) and the recipient
+  `nabla-syslog-alerts`, then removes the former direct Slack endpoint
+  `nabla-slack`. The Loki rule `apps/grafana/config/loki-rules/ntopng.yml` turns
+  them into `NtopngAlert`, sent by Alertmanager through Apprise like every other
+  alert. It covers severity error and above, for interface, host, network and
+  system alerts, in the security, network, system and IDS categories. Flow
+  alerts stay off (`emit_flow_alerts=0`).
 - **DHCP ranges**: the R7000 leases `172.17.0.2-172.17.0.254`. It is declared on
   `br0` (ifid 0), so the *Local Broadcast Domain Hosts Identifier* preference
   identifies DHCP hosts by MAC.

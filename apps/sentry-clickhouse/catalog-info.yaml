@@ -6,7 +6,7 @@ metadata:
   title: Sentry ClickHouse
   description: Dedicated analytical datastore for the self-hosted Sentry stack.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: critical
     albandrieu.com/bia-scope: inherited
   tags:

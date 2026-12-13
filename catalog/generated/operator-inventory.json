@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:940977b9c44065398da4d675f739d6170ffb232d74a52ae9b22109ddc608c520",
+  "catalogRevision": "sha256:a0fdd92fcb988780b02c40a9b26511d5fab3480c314ff5dfd84ab8c9ba860554",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -3199,6 +3199,7 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled",
       "url": "https://sentry.int.albandrieu.com"
     },
     {
@@ -3224,7 +3225,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry-clickhouse/compose.yml"
+      "sourcePath": "apps/sentry-clickhouse/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "network",
@@ -3247,7 +3249,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry/compose.yml"
+      "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -3264,7 +3267,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry/compose.yml"
+      "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -3282,7 +3286,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry/compose.yml"
+      "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -3299,7 +3304,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry/compose.yml"
+      "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -3316,7 +3322,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry/compose.yml"
+      "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "development",
@@ -3843,7 +3850,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:acd949e5cf3c57c171b9040ad656e838a36d255b53a60a2641afc224a2968446",
+  "operatorRevision": "sha256:5061ade881048326a0318e4ae8250f30030f26dd664eb511247dce4869df758d",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -10515,6 +10522,7 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled",
       "url": "https://sentry.int.albandrieu.com"
     },
     {
@@ -10541,7 +10549,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry-clickhouse/compose.yml"
+      "sourcePath": "apps/sentry-clickhouse/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "network",
@@ -10565,7 +10574,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry/compose.yml"
+      "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -10583,7 +10593,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry/compose.yml"
+      "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -10602,7 +10613,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry/compose.yml"
+      "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -10620,7 +10632,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry/compose.yml"
+      "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -10638,7 +10651,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/sentry/compose.yml"
+      "sourcePath": "apps/sentry/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "development",

@@ -1,3 +1,17 @@
+## [0.177.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.177.0...0.177.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **catalog:** declare owner-stopped TrueNAS Apps as disabled ([#597](https://github.com/AlbanAndrieu/nabla-compose/issues/597)) ([b223cc9](https://github.com/AlbanAndrieu/nabla-compose/commit/b223cc90e94ed2f2889e6fe2227d48351b5fc2ee)), closes [#498](https://github.com/AlbanAndrieu/nabla-compose/issues/498) [#501](https://github.com/AlbanAndrieu/nabla-compose/issues/501)
+
+# [0.177.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.176.2...0.177.0) (2026-12-13)
+
+
+### Features
+
+* **ntopng:** alertes via syslog → Loki → Apprise, provenance H17 ([#595](https://github.com/AlbanAndrieu/nabla-compose/issues/595)) ([a1659fe](https://github.com/AlbanAndrieu/nabla-compose/commit/a1659fed5a2c79c880e3809777e77494a75b8216))
+
 ## [0.176.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.176.1...0.176.2) (2026-12-13)
 
 

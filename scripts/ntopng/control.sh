@@ -14,7 +14,9 @@
 # mints a token when Vaultwarden has none or ntopng rejects it, stores it straight
 # into Vaultwarden, then applies infrastructure/ntopng with the nabla-control token.
 # It also keeps NTOPNG_INFLUXDB_PASSWORD in nabla/prod/ntopng (InfluxDB time series, see
-# scripts/truenas/bootstrap-ntopng-influxdb.sh) and a Slack endpoint fed by the Alertmanager webhook.
+# scripts/truenas/bootstrap-ntopng-influxdb.sh) and a syslog endpoint: alerts go to Alloy (:1514),
+# then the Loki ruler, Alertmanager and Apprise, like every other alert (H05, one path). The
+# former direct Slack endpoint is removed.
 # No value is ever printed, and none reaches a command line.
 #
 # Usage (owner terminal: Vaultwarden unlocked, Garage state keys exported):
@@ -36,8 +38,13 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 source "${ROOT}/scripts/mcp/lib.sh"
 # Fixed TrueNAS ntopng: an inherited URL must not redirect the admin credential.
 NTOPNG_URL=http://172.17.0.24:31080
-SLACK_ENDPOINT=nabla-slack
-SLACK_RECIPIENT=nabla-slack-alerts
+SYSLOG_ENDPOINT=nabla-syslog
+SYSLOG_RECIPIENT=nabla-syslog-alerts
+# RFC 5424 (app_name ntopng) to the Alloy listener of apps/grafana/config/alloy.alloy.
+SYSLOG_HOST=172.17.0.24
+SYSLOG_PORT=1514
+LEGACY_SLACK_ENDPOINT=nabla-slack
+LOKI_URL=http://172.17.0.24:3100
 IMPORT=("python3" "${ROOT}/scripts/secrets/import_env_to_bitwarden.py" --manifest "${ROOT}/config/secrets/manifest.json")
 # user|manifest app|Vaultwarden item|field (also the importEnv name)|role|allowed networks
 IDENTITIES=(
@@ -154,27 +161,36 @@ read_state() {
   # Password of ntopng's InfluxDB v1 user (time series, scripts/truenas/bootstrap-ntopng-influxdb.sh).
   INFLUX=absent
   if bw_field nabla/prod/ntopng NTOPNG_INFLUXDB_PASSWORD >/dev/null 2>&1; then INFLUX=ok; fi
-  read_slack
+  read_notifications
 }
 
-# Slack notifications: one endpoint and its recipient, matched by name in the exported
-# configuration. Sets SLACK (absent, no-recipient, ok), SLACK_ENDPOINT_ID and SLACK_POOLS.
-read_slack() {
+# Notifications, matched by name in the exported configuration. Sets SYSLOG (absent,
+# no-recipient, ok), SYSLOG_ENDPOINT_ID, SLACK (absent or present), SLACK_ENDPOINT_ID and POOLS.
+read_notifications() {
   api "${ADMIN_AUTH}" GET /lua/rest/v2/export/notifications/config.lua
   [[ "${API_CODE}" == 200 ]] || die "reading ntopng notifications failed (HTTP ${API_CODE})"
   local endpoint
-  endpoint="$(jq -c --arg n "${SLACK_ENDPOINT}" \
-    '[.. | objects | select(.endpoint_conf_name? == $n and has("endpoint_id"))][0] // empty
-     | {id: .endpoint_id, recipients: [.recipients[]?.recipient_name]}' <<<"${API_BODY}")"
+  endpoint_of() {
+    jq -c --arg n "$1" '[.. | objects | select(.endpoint_conf_name? == $n and has("endpoint_id"))][0] // empty
+      | {id: .endpoint_id, recipients: [.recipients[]?.recipient_name]}' <<<"${API_BODY}"
+  }
   # The recipient covers the host pools of the built-in alert store recipient (all pools).
-  SLACK_POOLS="$(jq -r '[.. | objects | select(.recipient_name? == "builtin_recipient_alert_store_db")
+  POOLS="$(jq -r '[.. | objects | select(.recipient_name? == "builtin_recipient_alert_store_db")
     | .host_pools[]?] | unique | join(",")' <<<"${API_BODY}")"
   SLACK=absent SLACK_ENDPOINT_ID=
+  endpoint="$(endpoint_of "${LEGACY_SLACK_ENDPOINT}")"
+  if [[ -n "${endpoint}" ]]; then SLACK=present SLACK_ENDPOINT_ID="$(jq -r .id <<<"${endpoint}")"; fi
+  SYSLOG=absent SYSLOG_ENDPOINT_ID=
+  endpoint="$(endpoint_of "${SYSLOG_ENDPOINT}")"
   [[ -n "${endpoint}" ]] || return 0
-  SLACK_ENDPOINT_ID="$(jq -r .id <<<"${endpoint}")"
-  SLACK=no-recipient
-  if jq -e --arg r "${SLACK_RECIPIENT}" '.recipients | index($r)' <<<"${endpoint}" >/dev/null; then SLACK=ok; fi
+  SYSLOG_ENDPOINT_ID="$(jq -r .id <<<"${endpoint}")"
+  SYSLOG=no-recipient
+  if jq -e --arg r "${SYSLOG_RECIPIENT}" '.recipients | index($r)' <<<"${endpoint}" >/dev/null; then SYSLOG=ok; fi
 }
+
+# The admin UI handlers take string parameters and answer {result: {status}}, without rc.
+ui_ok() { [[ "${API_CODE}" == 200 ]] && jq -e '.result.status == "OK"' <<<"${API_BODY}" >/dev/null 2>&1; }
+ui_error() { jq -c '.result.error? // .rc_str? // empty' <<<"${API_BODY}" 2>/dev/null; }
 
 report() {
   local i status=CONVERGED line="NTOPNG_CONTROL"
@@ -182,8 +198,8 @@ report() {
     line+=" ${IDENTITIES[i]%%|*}=${STATES[i]}"
     [[ "${STATES[i]}" == ok ]] || status=DRIFT
   done
-  [[ "${CONFIG}" == ok && "${INFLUX}" == ok && "${SLACK}" == ok ]] || status=DRIFT
-  echo "${line} opentofu=${CONFIG} live_drift=${#DRIFTED[@]} influx_password=${INFLUX} slack=${SLACK} status=${status}"
+  [[ "${CONFIG}" == ok && "${INFLUX}" == ok && "${SYSLOG}" == ok && "${SLACK}" == absent ]] || status=DRIFT
+  echo "${line} opentofu=${CONFIG} live_drift=${#DRIFTED[@]} influx_password=${INFLUX} syslog=${SYSLOG} slack=${SLACK} status=${status}"
   [[ "${status}" == CONVERGED ]]
 }
 
@@ -231,43 +247,41 @@ if [[ "${INFLUX}" != ok ]]; then
   echo "✅ NTOPNG_INFLUXDB_PASSWORD stored in nabla/prod/ntopng (materialize ntopng, then bootstrap-ntopng-influxdb.sh)"
 fi
 
-if [[ "${SLACK}" == absent ]]; then
-  # Same Slack webhook as Alertmanager.
-  WEBHOOK="$(bw_field nabla/prod/prometheus ALERTMANAGER_SLACK_WEBHOOK_URL)" ||
-    die "nabla/prod/prometheus has no ALERTMANAGER_SLACK_WEBHOOK_URL"
-  export WEBHOOK
-  # No recipient here: ntopng 7.0 import shifts add_recipient's arguments (recipient_params
-  # arrives nil) and answers HTTP 409 partial_import after creating the endpoint (29/11).
-  ENVELOPE="$(jq -nc --arg e "${SLACK_ENDPOINT}" '{
-    version: "1.0",
-    modules: {notifications: [{
-      endpoint_key: "slack", endpoint_conf_name: $e,
-      endpoint_conf: {slack_sender_username: "ntopng", slack_webhook: $ENV.WEBHOOK},
-      recipients: []
-    }]}}')"
-  unset WEBHOOK
-  # Through the environment, then stdin: the webhook never reaches a command line.
-  api "${ADMIN_AUTH}" POST /lua/rest/v2/import/notifications/config.lua "$(ENVELOPE="${ENVELOPE}" jq -nc '{JSON: $ENV.ENVELOPE}')"
-  unset ENVELOPE
-  [[ "${API_OK}" == true ]] || die "importing the ntopng Slack endpoint failed (HTTP ${API_CODE})"
-  echo "✅ ntopng Slack endpoint ${SLACK_ENDPOINT} created"
-  read_slack
-  [[ -n "${SLACK_ENDPOINT_ID}" ]] || die "ntopng Slack endpoint ${SLACK_ENDPOINT} missing after import"
+if [[ "${SYSLOG}" == absent ]]; then
+  api "${ADMIN_AUTH}" POST /lua/edit_endpoint.lua "$(jq -nc --arg e "${SYSLOG_ENDPOINT}" \
+    --arg h "${SYSLOG_HOST}" --arg p "${SYSLOG_PORT}" '{
+      action: "add", endpoint_conf_type: "syslog", endpoint_conf_name: $e,
+      syslog_alert_format: "plaintextrfc", syslog_protocol: "udp", syslog_host: $h, syslog_port: $p}')"
+  ui_ok || die "creating ntopng syslog endpoint ${SYSLOG_ENDPOINT} failed (HTTP ${API_CODE}: $(ui_error))"
+  echo "✅ ntopng syslog endpoint ${SYSLOG_ENDPOINT} created (${SYSLOG_HOST}:${SYSLOG_PORT}/udp)"
+  read_notifications
+  [[ -n "${SYSLOG_ENDPOINT_ID}" ]] || die "ntopng syslog endpoint ${SYSLOG_ENDPOINT} missing after creation"
 fi
 
-if [[ "${SLACK}" == no-recipient ]]; then
+if [[ "${SYSLOG}" == no-recipient ]]; then
   # Host, interface, network and system alerts of severity error (5) and above, categories
-  # security, network, system and IDS; flow alerts stay off. The admin UI handler takes the
-  # recipient parameters as strings and answers {result: {status}}, without rc.
+  # security, network, system and IDS; flow alerts stay off (same scope as the former Slack one).
   api "${ADMIN_AUTH}" POST /lua/edit_notification_recipient.lua "$(jq -nc \
-    --arg id "${SLACK_ENDPOINT_ID}" --arg r "${SLACK_RECIPIENT}" --arg p "${SLACK_POOLS}" '{
+    --arg id "${SYSLOG_ENDPOINT_ID}" --arg r "${SYSLOG_RECIPIENT}" --arg p "${POOLS}" '{
       action: "add", endpoint_id: $id, recipient_name: $r, recipient_minimum_severity: "5",
       recipient_check_categories: "1,3,4,5", recipient_check_entities: "0,1,2,9",
       recipient_host_pools: $p, recipient_notifications_type: "alerts"}')"
-  if [[ "${API_CODE}" != 200 ]] || ! jq -e '.result.status == "OK"' <<<"${API_BODY}" >/dev/null 2>&1; then
-    die "creating ntopng Slack recipient ${SLACK_RECIPIENT} failed (HTTP ${API_CODE}: $(jq -c '.result.error? // .rc_str? // empty' <<<"${API_BODY}" 2>/dev/null))"
-  fi
-  echo "✅ ntopng Slack recipient ${SLACK_RECIPIENT} created on endpoint ${SLACK_ENDPOINT}"
+  ui_ok || die "creating ntopng syslog recipient ${SYSLOG_RECIPIENT} failed (HTTP ${API_CODE}: $(ui_error))"
+  echo "✅ ntopng syslog recipient ${SYSLOG_RECIPIENT} created on endpoint ${SYSLOG_ENDPOINT}"
+  read_notifications
+fi
+
+# The direct Slack endpoint goes only once syslog delivery and the Loki rule that turns it into
+# an alert (apps/grafana/config/loki-rules/ntopng.yml, deployed with the checkout) are live.
+ruler_has_ntopng() {
+  curl -sS --noproxy '*' --max-time 10 "${LOKI_URL}/loki/api/v1/rules" 2>/dev/null | grep -q 'alert: NtopngAlert'
+}
+if [[ "${SLACK}" == present && "${SYSLOG}" == ok ]] && ! ruler_has_ntopng; then
+  echo "⏸️ Loki ruler has no NtopngAlert yet: Slack endpoint ${LEGACY_SLACK_ENDPOINT} kept until the rule is deployed"
+elif [[ "${SLACK}" == present && "${SYSLOG}" == ok ]]; then
+  api "${ADMIN_AUTH}" POST /lua/edit_endpoint.lua "$(jq -nc --arg id "${SLACK_ENDPOINT_ID}" '{action: "remove", endpoint_id: $id}')"
+  ui_ok || die "removing ntopng Slack endpoint ${LEGACY_SLACK_ENDPOINT} failed (HTTP ${API_CODE}: $(ui_error))"
+  echo "✅ ntopng direct Slack endpoint ${LEGACY_SLACK_ENDPOINT} removed"
 fi
 
 # -replace sends again the objects whose live value drifted (destroy, then create).
