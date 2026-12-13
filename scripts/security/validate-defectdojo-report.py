@@ -14,9 +14,10 @@ ROOT = Path(__file__).resolve().parents[2]
 POLICY = ROOT / "config/security/defectdojo-allowed-imports.json"
 
 
-def validate_fastapi_image(report: dict) -> None:
-    """Native image profile; never expand the older reduced lockfile contract."""
-    if (report.get("SchemaVersion") != 2
+def validate_fastapi_image(report: dict, *, require_actionable: bool = True) -> bool:
+    """Shared native image profile; empty findings can be observed but not imported."""
+    if (not isinstance(report, dict)
+            or report.get("SchemaVersion") != 2
             or report.get("ArtifactType") != "container_image"
             or report.get("ArtifactName") != "ghcr.io/albanandrieu/fastapi-sample:latest"
             or not isinstance(report.get("Results"), list)
@@ -28,7 +29,9 @@ def validate_fastapi_image(report: dict) -> None:
             raise ValueError("private non-vulnerability evidence forbidden")
         if not isinstance(row.get("Target"), str) or not row["Target"]:
             raise ValueError("missing image scan target")
-        findings = row.get("Vulnerabilities") or []
+        findings = row.get("Vulnerabilities")
+        if findings is None:
+            findings = []
         if not isinstance(findings, list) or len(findings) > 5000:
             raise ValueError("invalid image findings")
         for finding in findings:
@@ -38,8 +41,9 @@ def validate_fastapi_image(report: dict) -> None:
                                for k in ("VulnerabilityID", "PkgName"))):
                 raise ValueError("invalid native image vulnerability")
             total += 1
-    if not total:
+    if require_actionable and not total:
         raise ValueError("no actionable image findings")
+    return total > 0
 
 
 def validate_private_native_zap(data: bytes, approved_hosts: set[str]) -> None:

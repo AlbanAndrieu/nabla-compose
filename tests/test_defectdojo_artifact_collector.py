@@ -183,7 +183,7 @@ class GitHubArtifactsTests(TestCase):
         with mock.patch.object(poll, "metadata", return_value={"workflow_runs": [example]}) as metadata:
             self.assertEqual(poll.latest_runs("fixture", source="bababou"), {"zap": 17})
             self.assertIn("nabla-site-bababou", metadata.call_args.args[0])
-            self.assertIn("production-dast.yml", metadata.call_args.args[0])
+            self.assertIn("master-dast.yml", metadata.call_args.args[0])
 
     def test_bababou_zap_remains_blocked_until_source_minimized(self):
         approved = pull.SOURCES["bababou"]["hosts"]
@@ -207,7 +207,7 @@ class GitHubArtifactsTests(TestCase):
     def test_github_routes_are_repo_and_workflow_allowlisted(self):
         allowed = github._RUNS.fullmatch(
             "repos/AlbanAndrieu/nabla-site-bababou/actions/"
-            "workflows/production-dast.yml/runs?branch=master&per_page=10"
+            "workflows/master-dast.yml/runs?branch=master&per_page=10"
         )
         self.assertIsNotNone(allowed)
         self.assertIsNone(github._RUNS.fullmatch(
