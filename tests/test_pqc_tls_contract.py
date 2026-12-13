@@ -154,6 +154,7 @@ class PqcTlsContract(unittest.TestCase):
                 return {"artifacts": [{"id": 7, "name": "public-tls-audit-12345",
                                       "expired": False, "size_in_bytes": 1000}]}
             self.fail("unexpected fallback")
+            raise AssertionError("unexpected fallback")
 
         result = TLS["collect"](fetch, lambda route: bundle(complete()), now)
         self.assertEqual(result["policy_counts"]["REVIEW_LEGACY_PROTOCOL"], len(TARGETS))
