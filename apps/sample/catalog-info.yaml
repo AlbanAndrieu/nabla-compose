@@ -36,3 +36,14 @@ spec:
   system: system:default/nabla-homelab
   dependsOn:
     - resource:default/postgresql
+x-nabla:
+  relations:
+    - target: supabase
+      type: storesIn
+      strength: required
+      description:
+        FastAPI Cloud production stores its data in Supabase; TrueNAS staging keeps
+        the shared local PostgreSQL.
+      evidence:
+        - config/secrets/manifest.json:FASTAPISAMPLE_SUPABASE_KEY
+        - apps/sample/README.md:Local PostgreSQL staging policy

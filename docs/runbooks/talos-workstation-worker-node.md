@@ -127,9 +127,11 @@ Kubara's Alloy collect its logs. The OpenHands toleration is now a no-op.
 
 ## Catalogue
 
-Represented as the planned node `talos-worker-ws` in
-`catalog/service-topology.static.json` (`status: planned`, `partOf kubernetes`).
-Flip to `active` only once the node is `Ready` and observed.
+Represented as the Backstage Resource `talos-worker-ws` in
+`catalog/catalog-info.yaml` (`x-nabla.topology`, `x-nabla.relations`:
+`partOf kubernetes`, `hostedBy workstation`). Keep the
+`albandrieu.com/operational-state` label `active` only while the node is
+`Ready` and observed.
 
 ## Security / safety
 

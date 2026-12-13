@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:eb5d62401e64c559f6031b45e334b8706eac07c6bc5c17d80e810164338e0e38",
+  "catalogRevision": "sha256:82b22cdda43453d8a03a2771529d2b9f08a10f5fbb9a79421fa7ce23ac19af2f",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -166,7 +166,8 @@
     },
     {
       "category": "network",
-      "description": "Native TrueNAS App for network DNS filtering. It remains runtime-owned by TrueNAS until migration to repository-owned Compose.",
+      "criticality": "low",
+      "description": "Network-wide DNS ad blocking, installed as a TrueNAS catalog App.",
       "id": "adguardhome",
       "kind": "native-truenas-dns-filter",
       "lifecycle": {
@@ -176,6 +177,7 @@
       "name": "AdGuard Home",
       "runtime": {
         "appId": "adguard-home",
+        "containerService": "adguard",
         "provider": "truenas-app"
       },
       "sourcePath": "catalog/catalog-info.yaml"
@@ -503,7 +505,7 @@
       "kind": "certificate-manager",
       "name": "cert-manager",
       "presentationRole": "support",
-      "sourcePath": "config/kubara/config.candidate.yaml",
+      "sourcePath": "catalog/catalog-info.yaml",
       "status": "planned"
     },
     {
@@ -553,20 +555,20 @@
     {
       "category": "network",
       "criticality": "high",
-      "description": "TrueNAS-hosted cloudflared connector for outbound-established Cloudflare Tunnel ingress that bypasses Traefik.",
+      "description": "Public edge tunnel provider for reviewed homelab routes.",
       "id": "cloudflare-tunnel",
       "kind": "tunnel-connector",
       "lifecycle": {
         "phase": "foundation",
         "priority": 10
       },
-      "name": "Cloudflare Tunnel Connector",
+      "name": "Cloudflare Tunnel",
       "presentationRole": "support",
       "runtime": {
         "appId": "cloudflared",
         "provider": "truenas-app"
       },
-      "sourcePath": "docs/dns-ingress-ownership.md"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "development",
@@ -1035,7 +1037,8 @@
       "kind": "control-plane-store",
       "name": "etcd",
       "presentationRole": "core",
-      "sourcePath": "docs/homelab-health-observability.md"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -1046,7 +1049,7 @@
       "kind": "secrets-operator",
       "name": "External Secrets Operator",
       "presentationRole": "support",
-      "sourcePath": "config/kubara/config.candidate.yaml",
+      "sourcePath": "catalog/catalog-info.yaml",
       "status": "planned"
     },
     {
@@ -1095,7 +1098,8 @@
     },
     {
       "category": "productivity",
-      "description": "TrueNAS catalog App with its own bundled PostgreSQL.",
+      "criticality": "low",
+      "description": "RSS feed reader, installed as a TrueNAS catalog App.",
       "id": "freshrss",
       "kind": "feed-reader",
       "name": "FreshRSS",
@@ -1170,15 +1174,18 @@
     },
     {
       "category": "operations",
-      "description": "Standalone TrueNAS catalog App.",
+      "criticality": "low",
+      "description": "Host monitoring dashboard, installed as a TrueNAS catalog App.",
       "id": "glances",
       "kind": "host-monitor",
       "name": "Glances",
       "runtime": {
         "appId": "glances",
+        "containerService": "glances",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/service-topology.static.json"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "media",
@@ -1209,7 +1216,7 @@
     {
       "category": "ai",
       "criticality": "high",
-      "description": "Ollama on the workstation RTX 2060, consumed by the TrueNAS LiteLLM rtx2060-* routes.",
+      "description": "Logical GPU inference capability consumed by AI gateways and RAG services; currently backed by the workstation and intended to gain a cloud fallback.",
       "id": "gpu-openai-compatible-inference",
       "kind": "ai-inference-capability",
       "monitoring": {
@@ -1224,7 +1231,7 @@
       "runtime": {
         "provider": "host"
       },
-      "sourcePath": "apps/litellm/config.yaml"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "observability",
@@ -1283,7 +1290,7 @@
     {
       "category": "operations",
       "criticality": "low",
-      "description": "Application dashboard retained from the legacy homelab inventory and classified canonically for topology consumers.",
+      "description": "Application dashboard, installed as a TrueNAS catalog App.",
       "id": "heimdall",
       "kind": "dashboard",
       "name": "Heimdall",
@@ -1445,15 +1452,17 @@
     },
     {
       "category": "productivity",
-      "description": "Standalone static TrueNAS catalog App.",
+      "criticality": "low",
+      "description": "Developer utilities collection, installed as a TrueNAS catalog App.",
       "id": "ittools",
       "kind": "web-tool",
       "name": "IT Tools",
       "runtime": {
         "appId": "it-tools",
+        "containerService": "it-tools",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/service-topology.static.json"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "media",
@@ -1566,10 +1575,11 @@
     },
     {
       "category": "productivity",
-      "description": "TrueNAS catalog App with its own bundled Meilisearch and Chrome.",
+      "criticality": "low",
+      "description": "Bookmark and read-later manager, installed as a TrueNAS catalog App.",
       "id": "karakeep",
       "kind": "bookmark-manager",
-      "name": "Karakeep",
+      "name": "KaraKeep",
       "runtime": {
         "appId": "karakeep",
         "provider": "truenas-app"
@@ -1608,19 +1618,19 @@
       "kind": "gitops-bootstrap",
       "name": "Kubara",
       "presentationRole": "support",
-      "sourcePath": "config/kubara/config.candidate.yaml",
+      "sourcePath": "catalog/catalog-info.yaml",
       "status": "planned"
     },
     {
       "category": "infrastructure",
       "criticality": "critical",
-      "description": "Target Kubernetes cluster bootstrapped on Talos Linux VMs hosted by TrueNAS.",
+      "description": "Talos-backed Kubernetes cluster hosted on TrueNAS.",
       "icon": "☸️",
       "id": "kubernetes",
       "kind": "orchestrator",
-      "name": "Kubernetes (Talos)",
+      "name": "Kubernetes",
       "presentationRole": "core",
-      "sourcePath": "docs/truenas-talos-bootstrap.md",
+      "sourcePath": "catalog/catalog-info.yaml",
       "status": "disabled"
     },
     {
@@ -1766,7 +1776,7 @@
     {
       "category": "ai",
       "criticality": "low",
-      "description": "Workstation LiteLLM proxy; unauthenticated liveness endpoint only.",
+      "description": "LLM proxy and gateway running on the workstation.",
       "id": "litellm-albandrieu",
       "kind": "ai-service",
       "monitoring": {
@@ -1785,7 +1795,8 @@
     },
     {
       "category": "ai",
-      "description": "Standalone TrueNAS catalog App; no other App points to it.",
+      "criticality": "low",
+      "description": "Local AI models, installed as a TrueNAS catalog App.",
       "id": "localai",
       "kind": "inference-server",
       "name": "LocalAI",
@@ -1793,7 +1804,8 @@
         "appId": "localai",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -2252,7 +2264,8 @@
     },
     {
       "category": "network",
-      "description": "Standalone TrueNAS catalog App.",
+      "criticality": "low",
+      "description": "Retired manual browser speed test; TrueNAS App may be started only on operator demand.",
       "id": "open-speed-test",
       "kind": "web-tool",
       "lifecycle": {
@@ -2264,7 +2277,8 @@
         "appId": "open-speed-test",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "ai",
@@ -2281,18 +2295,21 @@
     },
     {
       "category": "ai",
-      "description": "Declared here because the generator does not read the apps/openclaw submodule.",
+      "criticality": "low",
+      "description": "OpenClaw agent gateway, installed as a TrueNAS App outside this repository's Compose files.",
       "id": "openclaw",
       "kind": "ai-agent-gateway",
-      "name": "OpenClaw Gateway",
+      "name": "OpenClaw",
       "runtime": {
         "appId": "openclaw-gateway",
+        "containerService": "openclaw-gateway",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/openclaw/deploy/truenas/compose.yml"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "ai",
+      "criticality": "low",
       "description": "Declared here because the generator does not read the apps/openclaw submodule.",
       "id": "openclaw-devbox",
       "kind": "development-environment",
@@ -2301,7 +2318,7 @@
         "appId": "openclaw-devbox",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/openclaw/deploy/truenas/devbox/compose.yml"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "security",
@@ -2537,7 +2554,7 @@
       },
       "name": "pfSense Unbound",
       "presentationRole": "core",
-      "sourcePath": "docs/dns-ingress-ownership.md"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "network",
@@ -2731,7 +2748,8 @@
     },
     {
       "category": "data",
-      "description": "Shared native TrueNAS PostgreSQL App used by repository-managed consumers. Keep it as a runtime-owned native service until migration to repository-owned Compose.",
+      "criticality": "critical",
+      "description": "Shared native TrueNAS PostgreSQL service used by homelab consumers.",
       "icon": "🐘",
       "id": "postgresql",
       "kind": "native-truenas-database",
@@ -2742,6 +2760,7 @@
       "name": "PostgreSQL",
       "runtime": {
         "appId": "postgres",
+        "containerService": "postgres",
         "provider": "truenas-app"
       },
       "sourcePath": "catalog/catalog-info.yaml"
@@ -2979,7 +2998,8 @@
     },
     {
       "category": "productivity",
-      "description": "TrueNAS catalog App with its own bundled PostgreSQL and the shared Redis.",
+      "criticality": "low",
+      "description": "Resume builder, installed as a TrueNAS catalog App.",
       "id": "reactive-resume",
       "kind": "application",
       "name": "Reactive Resume",
@@ -3331,7 +3351,7 @@
       "runtime": {
         "provider": "external"
       },
-      "sourcePath": "catalog/service-topology.static.json"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "development",
@@ -3434,7 +3454,7 @@
       "runtime": {
         "provider": "external"
       },
-      "sourcePath": "config/secrets/manifest.json"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "security",
@@ -3480,7 +3500,7 @@
     {
       "category": "infrastructure",
       "criticality": "critical",
-      "description": "Immutable Talos Linux platform for the Kubernetes control-plane and worker VMs on TrueNAS.",
+      "description": "Immutable operating system for the homelab Kubernetes nodes.",
       "icon": "🔷",
       "id": "talos",
       "kind": "kubernetes-os",
@@ -3503,7 +3523,7 @@
         ],
         "provider": "truenas-vm"
       },
-      "sourcePath": "docs/truenas-talos-bootstrap.md",
+      "sourcePath": "catalog/catalog-info.yaml",
       "status": "disabled"
     },
     {
@@ -3527,8 +3547,7 @@
         ],
         "provider": "host"
       },
-      "sourcePath": "docs/runbooks/talos-workstation-worker-node.md",
-      "status": "active"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "observability",
@@ -3551,7 +3570,8 @@
     },
     {
       "category": "network",
-      "description": "Standalone TrueNAS catalog App (HTTP 30388, SOCKS 30389); no other App points to it.",
+      "criticality": "low",
+      "description": "3proxy forward proxy, installed as a TrueNAS catalog App.",
       "id": "three-proxy",
       "kind": "forward-proxy",
       "lifecycle": {
@@ -3563,7 +3583,8 @@
         "appId": "three-proxy",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/service-topology.static.json"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "network",
@@ -3597,7 +3618,7 @@
       "kind": "ingress-controller",
       "name": "Traefik (Kubernetes)",
       "presentationRole": "support",
-      "sourcePath": "config/kubara/config.candidate.yaml",
+      "sourcePath": "catalog/catalog-info.yaml",
       "status": "planned"
     },
     {
@@ -3642,7 +3663,7 @@
       "kind": "secrets-store",
       "name": "HashiCorp Vault",
       "presentationRole": "core",
-      "sourcePath": "config/kubernetes-tools/versions.env",
+      "sourcePath": "catalog/catalog-info.yaml",
       "status": "planned"
     },
     {
@@ -3766,7 +3787,7 @@
     {
       "category": "infrastructure",
       "criticality": "medium",
-      "description": "Operator Linux workstation on the LAN; probed through its node_exporter port, which ufw opens to TrueNAS only.",
+      "description": "Operator Linux workstation hosting GPU inference and personal service instances on the LAN.",
       "id": "workstation",
       "kind": "host",
       "monitoring": {
@@ -3784,7 +3805,8 @@
     },
     {
       "category": "observability",
-      "description": "TrueNAS catalog App with its own bundled PostgreSQL.",
+      "criticality": "low",
+      "description": "Zabbix monitoring server, installed as a TrueNAS catalog App.",
       "id": "zabbix",
       "kind": "monitoring",
       "name": "Zabbix",
@@ -3792,7 +3814,8 @@
         "appId": "zabbix",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/service-topology.static.json"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     }
   ],
   "operationalOnlyNodeIds": [
@@ -3837,7 +3860,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:2ae0762ce1baa552b903c9dbcfe03631521ccb271e28b791aa5ee3625a3136d0",
+  "operatorRevision": "sha256:8e56c0d3087e70e5e709132ce9ec495601e839667d1bd4329ec7ab2f204504c5",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -5261,9 +5284,8 @@
       "type": "automates"
     },
     {
-      "description": "Kubernetes control-plane availability depends on a healthy etcd state store.",
       "evidence": [
-        "docs/homelab-health-observability.md:etcd direct health gate and control-plane criticality"
+        "catalog/catalog-info.yaml:spec.dependsOn"
       ],
       "source": "kubernetes",
       "strength": "required",
@@ -6134,9 +6156,8 @@
       "type": "consumesApi"
     },
     {
-      "description": "The Gateway joins the external network openclaw-devbox created by the devbox App.",
       "evidence": [
-        "apps/openclaw/deploy/truenas/compose.yml:networks.devbox"
+        "catalog/catalog-info.yaml:spec.dependsOn"
       ],
       "source": "openclaw",
       "strength": "required",
@@ -6440,10 +6461,8 @@
       "type": "observedBy"
     },
     {
-      "description": "Private int.albandrieu.com resolution through pfSense/Unbound depends on the Pi-hole authority at 172.17.0.24:53; public recursion remains independent.",
       "evidence": [
-        "docs/dns-ingress-ownership.md:Resolver architecture and precedence",
-        "docs/dns-ingress-ownership.md:pfSense / Unbound"
+        "catalog/catalog-info.yaml:spec.dependsOn"
       ],
       "source": "pfsense-unbound",
       "strength": "required",
@@ -6908,9 +6927,8 @@
       "type": "dependsOn"
     },
     {
-      "description": "Reactive Resume uses the shared Redis App at 172.17.0.24:30059.",
       "evidence": [
-        "truenas:ix-reactive-resume-reactive-resume-1:REDIS_URL"
+        "catalog/catalog-info.yaml:spec.dependsOn"
       ],
       "source": "reactive-resume",
       "strength": "required",

@@ -23,3 +23,22 @@ spec:
   lifecycle: experimental
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+x-nabla:
+  relations:
+    - target: external-secrets
+      type: dependsOn
+      strength: optional
+      description:
+        On the Talos target, Keycloak's admin/DB credentials are delivered as a Kubernetes
+        Secret synced by External Secrets from Vault, replacing the TrueNAS /mnt/cpool runtime
+        secret file.
+      evidence:
+        - kubernetes/keycloak/deployment.yaml
+    - target: traefik-k8s
+      type: exposedBy
+      strength: optional
+      description:
+        On the Talos target, Keycloak is fronted by the in-cluster Traefik ingress
+        instead of the TrueNAS NodePort.
+      evidence:
+        - kubernetes/keycloak/service.yaml

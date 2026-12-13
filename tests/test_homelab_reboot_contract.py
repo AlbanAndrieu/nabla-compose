@@ -14,7 +14,7 @@ PLANNER = ROOT / "scripts/truenas/plan-app-lifecycle-order.py"
 REBOOT = ROOT / "scripts/truenas/reboot-homelab.sh"
 RUNBOOK = ROOT / "docs/homelab-reboot-runbook.md"
 CATALOG = ROOT / "catalog/catalog-info.yaml"
-STATIC_TOPOLOGY = ROOT / "catalog/service-topology.static.json"
+OPERATOR_INVENTORY = ROOT / "catalog/generated/operator-inventory.json"
 VM_POLICY = ROOT / "scripts/truenas/reconcile-talos-vm-policy.sh"
 IPAM = ROOT / "scripts/truenas/migrate-docker-address-pool.sh"
 ORPHAN_SHIMS = ROOT / "scripts/truenas/diagnose-docker-orphan-shims.sh"
@@ -84,7 +84,7 @@ class HomelabRebootContractTests(unittest.TestCase):
         )
 
     def test_cloudflared_has_explicit_truenas_runtime_mapping(self) -> None:
-        topology = json.loads(STATIC_TOPOLOGY.read_text(encoding="utf-8"))
+        topology = json.loads(OPERATOR_INVENTORY.read_text(encoding="utf-8"))
         cloudflared = next(
             node for node in topology["nodes"] if node.get("id") == "cloudflare-tunnel"
         )
@@ -100,7 +100,7 @@ class HomelabRebootContractTests(unittest.TestCase):
         )
 
     def test_openclaw_gateway_starts_after_its_external_networks(self) -> None:
-        topology = json.loads(STATIC_TOPOLOGY.read_text(encoding="utf-8"))
+        topology = json.loads(OPERATOR_INVENTORY.read_text(encoding="utf-8"))
         required = {
             relation["target"]
             for relation in topology["relations"]
@@ -109,7 +109,7 @@ class HomelabRebootContractTests(unittest.TestCase):
         }
         self.assertEqual(required, {"docker-socket-proxy", "litellm", "openclaw-devbox"})
         app_ids = {
-            node["runtime"]["appId"]
+            node["runtime"].get("appId")
             for node in topology["nodes"]
             if node.get("runtime", {}).get("provider") == "truenas-app"
         }

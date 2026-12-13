@@ -15,7 +15,7 @@ Do not bypass the ruleset solely because a check has not started. A missing expe
 
 ## Generated catalog invariant
 
-Changes to Compose `x-nabla`, `catalog/service-icons.json`, `catalog/service-topology.static.json`, or the generator must leave both generated contracts synchronized:
+Changes to Compose `x-nabla`, `catalog/service-icons.json`, `catalog/catalog-info.yaml` (`x-nabla.topology`, `x-nabla.relations`), or the generator must leave both generated contracts synchronized:
 
 ```bash
 python scripts/generate-service-topology.py

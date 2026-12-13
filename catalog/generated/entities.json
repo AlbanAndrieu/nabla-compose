@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:eb5d62401e64c559f6031b45e334b8706eac07c6bc5c17d80e810164338e0e38",
+  "catalogRevision": "sha256:82b22cdda43453d8a03a2771529d2b9f08a10f5fbb9a79421fa7ce23ac19af2f",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -126,6 +126,14 @@
           "containerService": "adguard",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "topology": {
+          "category": "network",
+          "kind": "native-truenas-dns-filter",
+          "lifecycle": {
+            "phase": "foundation",
+            "priority": 10
+          }
         }
       }
     },
@@ -2444,6 +2452,18 @@
             "visibility": "public"
           }
         ],
+        "relations": [
+          {
+            "description": "FastAPI Cloud production stores its data in Supabase; TrueNAS staging keeps the shared local PostgreSQL.",
+            "evidence": [
+              "config/secrets/manifest.json:FASTAPISAMPLE_SUPABASE_KEY",
+              "apps/sample/README.md:Local PostgreSQL staging policy"
+            ],
+            "strength": "required",
+            "target": "supabase",
+            "type": "storesIn"
+          }
+        ],
         "runtime": {
           "containerService": "fastapi-sample",
           "image": "${FASTAPI_SAMPLE_IMAGE:-fastapi-sample:local}",
@@ -2505,7 +2525,15 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "public"
           }
-        ]
+        ],
+        "topology": {
+          "category": "productivity",
+          "kind": "feed-reader",
+          "runtime": {
+            "appId": "freshrss",
+            "provider": "truenas-app"
+          }
+        }
       }
     },
     {
@@ -2850,6 +2878,10 @@
           "containerService": "glances",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "topology": {
+          "category": "operations",
+          "kind": "host-monitor"
         }
       }
     },
@@ -3151,7 +3183,13 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "public"
           }
-        ]
+        ],
+        "topology": {
+          "category": "operations",
+          "kind": "dashboard",
+          "presentationRole": "support",
+          "url": "https://heimdall.albandrieu.com"
+        }
       }
     },
     {
@@ -3668,6 +3706,10 @@
           "containerService": "it-tools",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "topology": {
+          "category": "productivity",
+          "kind": "web-tool"
         }
       }
     },
@@ -3877,7 +3919,15 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "public"
           }
-        ]
+        ],
+        "topology": {
+          "category": "productivity",
+          "kind": "bookmark-manager",
+          "runtime": {
+            "appId": "karakeep",
+            "provider": "truenas-app"
+          }
+        }
       }
     },
     {
@@ -3930,6 +3980,26 @@
             "protocol": "HTTPS",
             "source": "apps/keycloak/compose.yml#services/keycloak",
             "visibility": "public"
+          }
+        ],
+        "relations": [
+          {
+            "description": "On the Talos target, Keycloak's admin/DB credentials are delivered as a Kubernetes Secret synced by External Secrets from Vault, replacing the TrueNAS /mnt/cpool runtime secret file.",
+            "evidence": [
+              "kubernetes/keycloak/deployment.yaml"
+            ],
+            "strength": "optional",
+            "target": "external-secrets",
+            "type": "dependsOn"
+          },
+          {
+            "description": "On the Talos target, Keycloak is fronted by the in-cluster Traefik ingress instead of the TrueNAS NodePort.",
+            "evidence": [
+              "kubernetes/keycloak/service.yaml"
+            ],
+            "strength": "optional",
+            "target": "traefik-k8s",
+            "type": "exposedBy"
           }
         ],
         "runtime": {
@@ -4388,7 +4458,33 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "relations": [
+          {
+            "description": "Runs on the operator workstation (172.17.0.57).",
+            "evidence": [
+              "catalog/catalog-info.yaml:litellm-albandrieu x-nabla.exposure backend.host"
+            ],
+            "strength": "required",
+            "target": "workstation",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "ai",
+          "kind": "ai-service",
+          "monitoring": {
+            "conditions": [
+              "[STATUS] == 200"
+            ],
+            "target": "http://172.17.0.57:4000/health/liveliness",
+            "type": "http"
+          },
+          "presentationRole": "service",
+          "runtime": {
+            "provider": "host"
+          }
+        }
       }
     },
     {
@@ -4441,7 +4537,15 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "topology": {
+          "category": "ai",
+          "kind": "inference-server",
+          "runtime": {
+            "appId": "localai",
+            "provider": "truenas-app"
+          }
+        }
       }
     },
     {
@@ -5725,7 +5829,19 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "topology": {
+          "category": "network",
+          "kind": "web-tool",
+          "lifecycle": {
+            "phase": "applications",
+            "priority": 50
+          },
+          "runtime": {
+            "appId": "open-speed-test",
+            "provider": "truenas-app"
+          }
+        }
       }
     },
     {
@@ -5860,17 +5976,107 @@
       },
       "sourcePath": "catalog/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "component:default/openclaw-devbox"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "ai-service"
       },
       "x-nabla": {
+        "relations": [
+          {
+            "description": "The Gateway calls LiteLLM and joins its external network ix-litellm_default, so it cannot start before LiteLLM.",
+            "evidence": [
+              "apps/openclaw/deploy/truenas/compose.yml:networks.litellm",
+              "apps/openclaw/deploy/truenas/openclaw.json:models.providers"
+            ],
+            "strength": "required",
+            "target": "litellm",
+            "type": "consumesApi"
+          },
+          {
+            "description": "The heartbeat reads Docker through the proxy and the Gateway joins its external network docker-proxy, so it cannot start before the proxy.",
+            "evidence": [
+              "apps/openclaw/deploy/truenas/compose.yml:networks.docker-proxy"
+            ],
+            "strength": "required",
+            "target": "docker-socket-proxy",
+            "type": "consumesApi"
+          },
+          {
+            "description": "Gateway web search uses SearXNG and falls back to another backend (WEB_SEARCH_BACKEND=auto).",
+            "evidence": [
+              "truenas:openclaw-gateway:SEARXNG_BASE_URL"
+            ],
+            "strength": "optional",
+            "target": "searxng",
+            "type": "consumesApi"
+          },
+          {
+            "description": "Gateway skills trigger n8n workflows.",
+            "evidence": [
+              "truenas:openclaw-gateway:N8N_BASE_URL"
+            ],
+            "strength": "optional",
+            "target": "n8n",
+            "type": "consumesApi"
+          }
+        ],
         "runtime": {
           "appId": "openclaw-gateway",
           "containerService": "openclaw-gateway",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "topology": {
+          "category": "ai",
+          "kind": "ai-agent-gateway"
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "component:default/openclaw-devbox",
+      "kind": "Component",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "manual-restore-can-wait-for-the-operator",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-13",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "Declared here because the generator does not read the apps/openclaw submodule.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-criticality": "low",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "openclaw-devbox",
+        "tags": [
+          "ai"
+        ],
+        "title": "OpenClaw Coder Devbox"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "lifecycle": "production",
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "development-environment"
+      },
+      "x-nabla": {
+        "topology": {
+          "category": "ai",
+          "kind": "development-environment",
+          "runtime": {
+            "appId": "openclaw-devbox",
+            "provider": "truenas-app"
+          }
         }
       }
     },
@@ -7673,6 +7879,9 @@
       },
       "sourcePath": "catalog/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/redis"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
@@ -7700,7 +7909,15 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "public"
           }
-        ]
+        ],
+        "topology": {
+          "category": "productivity",
+          "kind": "application",
+          "runtime": {
+            "appId": "reactive-resume",
+            "provider": "truenas-app"
+          }
+        }
       }
     },
     {
@@ -8821,6 +9038,80 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "component:default/site-alban",
+      "kind": "Component",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "medium",
+          "albandrieu.com/bia-impact-reputation": "high",
+          "albandrieu.com/bia-mbco": "public-portfolio-reachable",
+          "albandrieu.com/bia-mtpd": "P1D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-13",
+          "albandrieu.com/bia-rto": "PT4H",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "Public Next.js site www.albanandrieu.com hosted on Vercel; declared here because it is not a Compose App.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "high",
+          "albandrieu.com/operational-criticality": "high",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "site-alban",
+        "tags": [
+          "development"
+        ],
+        "title": "Site Alban"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "lifecycle": "production",
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "website"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "The Stripe webhook route records event ids in the stripe_webhook_events ledger through the Supabase REST API (idempotency); checkout still works without it.",
+            "evidence": [
+              "config/secrets/manifest.json:SUPABASE_DATABASE_URL",
+              "nabla-site-alban:lib/stripeEventLedger.ts"
+            ],
+            "strength": "optional",
+            "target": "supabase",
+            "type": "storesIn"
+          },
+          {
+            "description": "The support chat calls the restricted site-support model of Open WebUI; the site falls back to the human contact form when it is unavailable.",
+            "evidence": [
+              "scripts/openwebui/reconcile-site-support.py:site-support"
+            ],
+            "strength": "optional",
+            "target": "openwebui",
+            "type": "consumesApi"
+          }
+        ],
+        "topology": {
+          "category": "development",
+          "environments": [
+            {
+              "cloudflareTunnel": false,
+              "external": true,
+              "name": "production",
+              "url": "https://www.albanandrieu.com"
+            }
+          ],
+          "kind": "web-app",
+          "presentationRole": "service",
+          "runtime": {
+            "provider": "external"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "component:default/sonarqube",
       "kind": "Component",
       "metadata": {
@@ -9377,6 +9668,20 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "topology": {
+          "category": "network",
+          "kind": "forward-proxy",
+          "lifecycle": {
+            "phase": "applications",
+            "priority": 50
+          },
+          "runtime": {
+            "appId": "three-proxy",
+            "provider": "truenas-app"
+          }
+        }
       }
     },
     {
@@ -10006,6 +10311,16 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "topology": {
+          "category": "observability",
+          "kind": "monitoring",
+          "runtime": {
+            "appId": "zabbix",
+            "provider": "truenas-app"
+          }
+        }
       }
     },
     {
@@ -10033,6 +10348,57 @@
       "spec": {
         "children": [],
         "type": "team"
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/cert-manager",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "planned-component-not-yet-serving-workloads",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-13",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "Automated in-cluster TLS certificate issuance/renewal on the Talos cluster. Gated in the Kubara candidate config pending issuer review (no public certificate issuer by default).",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-criticality": "high",
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "cert-manager",
+        "tags": [
+          "security"
+        ],
+        "title": "cert-manager"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "certificate-manager"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "cert-manager runs as a workload on the Talos Kubernetes cluster.",
+            "evidence": [
+              "config/kubara/config.candidate.yaml:services.cert-manager"
+            ],
+            "strength": "required",
+            "target": "kubernetes",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "security",
+          "kind": "certificate-manager",
+          "presentationRole": "support"
+        }
       }
     },
     {
@@ -10130,6 +10496,21 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "network-edge"
+      },
+      "x-nabla": {
+        "topology": {
+          "category": "network",
+          "kind": "tunnel-connector",
+          "lifecycle": {
+            "phase": "foundation",
+            "priority": 10
+          },
+          "presentationRole": "support",
+          "runtime": {
+            "appId": "cloudflared",
+            "provider": "truenas-app"
+          }
+        }
       }
     },
     {
@@ -10164,6 +10545,120 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "container-runtime"
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/etcd",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-confidentiality": "medium",
+          "albandrieu.com/bia-impact-integrity": "medium",
+          "albandrieu.com/bia-impact-operational": "medium",
+          "albandrieu.com/bia-mbco": "cluster-control-plane-recoverable-without-current-business-workloads",
+          "albandrieu.com/bia-mtpd": "P3D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-13",
+          "albandrieu.com/bia-rpo": "P1D",
+          "albandrieu.com/bia-rto": "P1D",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "Critical Kubernetes control-plane state store managed by Talos on control-plane nodes.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "medium",
+          "albandrieu.com/operational-criticality": "critical",
+          "albandrieu.com/operational-state": "disabled"
+        },
+        "name": "etcd",
+        "tags": [
+          "infrastructure"
+        ],
+        "title": "etcd"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "control-plane-store"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "Talos control-plane nodes host the etcd member(s) backing Kubernetes.",
+            "evidence": [
+              "docs/homelab-health-observability.md:current Talos control-plane and etcd topology"
+            ],
+            "strength": "required",
+            "target": "talos",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "infrastructure",
+          "kind": "control-plane-store",
+          "presentationRole": "core"
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/external-secrets",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "planned-component-not-yet-serving-workloads",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-13",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "Syncs Kubernetes Secrets from HashiCorp Vault into the Talos cluster. Gated in the Kubara candidate config: no unreviewed external secret provider.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-criticality": "high",
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "external-secrets",
+        "tags": [
+          "security"
+        ],
+        "title": "External Secrets Operator"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "secrets-operator"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "External Secrets Operator runs as a workload on the Talos Kubernetes cluster.",
+            "evidence": [
+              "config/kubara/config.candidate.yaml:services.external-secrets"
+            ],
+            "strength": "required",
+            "target": "kubernetes",
+            "type": "hostedBy"
+          },
+          {
+            "description": "External Secrets Operator reads secret material from HashiCorp Vault to materialize Kubernetes Secrets.",
+            "evidence": [
+              "config/kubernetes-tools/versions.env:VAULT_CHART_VERSION"
+            ],
+            "strength": "required",
+            "target": "vault",
+            "type": "consumesApi"
+          }
+        ],
+        "topology": {
+          "category": "security",
+          "kind": "secrets-operator",
+          "presentationRole": "support"
+        }
       }
     },
     {
@@ -10234,6 +10729,34 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "ai-inference-capability"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "Runs on the operator workstation (172.17.0.57).",
+            "evidence": [
+              "apps/litellm/config.yaml:api_base http://172.17.0.57:11434"
+            ],
+            "strength": "required",
+            "target": "workstation",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "ai",
+          "kind": "ai-inference-capability",
+          "monitoring": {
+            "conditions": [
+              "[STATUS] == 200"
+            ],
+            "target": "http://172.17.0.57:11434/api/version",
+            "type": "http"
+          },
+          "presentationRole": "support",
+          "runtime": {
+            "provider": "host"
+          }
+        }
       }
     },
     {
@@ -10312,6 +10835,57 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/kubara",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "planned-component-not-yet-serving-workloads",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-13",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "Kubara CLI/GitOps bootstrap (pinned v0.14.0) that generates and reconciles the in-cluster platform (Argo CD + Helm) on the Talos cluster. Existing Talos VMs, Cilium CNI and TrueNAS CSI stay managed outside Kubara.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-criticality": "high",
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "kubara",
+        "tags": [
+          "infrastructure"
+        ],
+        "title": "Kubara"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "gitops-bootstrap"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "Kubara bootstraps and reconciles the in-cluster platform (Argo CD + Helm charts) on the Talos Kubernetes cluster.",
+            "evidence": [
+              "config/kubara/config.candidate.yaml:clusters[0].services"
+            ],
+            "strength": "optional",
+            "target": "kubernetes",
+            "type": "automates"
+          }
+        ],
+        "topology": {
+          "category": "infrastructure",
+          "kind": "gitops-bootstrap",
+          "presentationRole": "support"
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "resource:default/kubernetes",
       "kind": "Resource",
       "metadata": {
@@ -10346,9 +10920,30 @@
       },
       "sourcePath": "catalog/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/etcd"
+        ],
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "kubernetes-cluster"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "The Kubernetes cluster runs on Talos Linux control-plane and worker nodes.",
+            "evidence": [
+              "docs/truenas-talos-bootstrap.md:default Talos VM topology and bootstrap sequence"
+            ],
+            "strength": "required",
+            "target": "talos",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "infrastructure",
+          "kind": "orchestrator",
+          "presentationRole": "core"
+        }
       }
     },
     {
@@ -10750,6 +11345,57 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/pfsense-unbound",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-integrity": "high",
+          "albandrieu.com/bia-impact-operational": "high",
+          "albandrieu.com/bia-mbco": "lan-dns-resolution-for-priority-hosts",
+          "albandrieu.com/bia-mtpd": "P1D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-13",
+          "albandrieu.com/bia-rpo": "P1D",
+          "albandrieu.com/bia-rto": "PT4H",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "Primary LAN recursive resolver at 172.17.0.1:53; delegates int.albandrieu.com to Pi-hole with Forwarding Mode disabled and outgoing interfaces set to All.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "high",
+          "albandrieu.com/operational-criticality": "critical",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "pfsense-unbound",
+        "tags": [
+          "network"
+        ],
+        "title": "pfSense Unbound"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "dependsOn": [
+          "resource:default/pihole"
+        ],
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "dns-resolver"
+      },
+      "x-nabla": {
+        "topology": {
+          "category": "network",
+          "kind": "dns-resolver",
+          "monitoring": {
+            "host": "172.17.0.1",
+            "port": 53,
+            "target": "tcp://172.17.0.1:53",
+            "type": "port"
+          },
+          "presentationRole": "core"
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "resource:default/pihole",
       "kind": "Resource",
       "metadata": {
@@ -10891,6 +11537,14 @@
           "containerService": "postgres",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "topology": {
+          "category": "data",
+          "kind": "native-truenas-database",
+          "lifecycle": {
+            "phase": "primary-data",
+            "priority": 20
+          }
         }
       }
     },
@@ -11037,6 +11691,53 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/supabase",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-confidentiality": "medium",
+          "albandrieu.com/bia-impact-integrity": "medium",
+          "albandrieu.com/bia-impact-operational": "medium",
+          "albandrieu.com/bia-impact-privacy": "medium",
+          "albandrieu.com/bia-mbco": "sample-and-site-ledgers-readable-after-provider-recovery",
+          "albandrieu.com/bia-mtpd": "P3D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-13",
+          "albandrieu.com/bia-rpo": "P1D",
+          "albandrieu.com/bia-rto": "P1D",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "Managed cloud PostgreSQL (eu-west-1) outside the homelab: FastAPI Sample production and the Site Alban Stripe webhook ledger.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "medium",
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "supabase",
+        "tags": [
+          "data"
+        ],
+        "title": "Supabase"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "database"
+      },
+      "x-nabla": {
+        "topology": {
+          "category": "data",
+          "kind": "database",
+          "presentationRole": "support",
+          "runtime": {
+            "provider": "external"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "resource:default/talos",
       "kind": "Resource",
       "metadata": {
@@ -11074,6 +11775,115 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "host-platform"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "Talos control-plane and worker nodes are provisioned as VMs on TrueNAS.",
+            "evidence": [
+              "docs/truenas-talos-bootstrap.md:TrueNAS VM bridge and default Talos VM topology",
+              "terraform/truenas/main.tf:truenas_vm"
+            ],
+            "strength": "required",
+            "target": "truenas",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "infrastructure",
+          "kind": "kubernetes-os",
+          "monitoring": {
+            "conditions": [
+              "taloscp01=RUNNING",
+              "taloswk01=RUNNING",
+              "taloswk02=RUNNING"
+            ],
+            "target": "truenas:vm.query",
+            "type": "provider"
+          },
+          "presentationRole": "core",
+          "runtime": {
+            "instances": [
+              "taloscp01",
+              "taloswk01",
+              "taloswk02"
+            ],
+            "provider": "truenas-vm"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/talos-worker-ws",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "optional-worker-capacity-can-wait-for-the-operator",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-13",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "Talos worker VM taloswkws (172.17.0.53, libvirt macvtap on eno1) on the GPU workstation (172.17.0.57): 8 GiB, 4 vCPU of schedulable capacity as a regular worker (test taint removed 07/12), isolated from the GPU inference stack. LAN-only, no WAN exposure.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-criticality": "low",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "talos-worker-ws",
+        "tags": [
+          "infrastructure"
+        ],
+        "title": "Talos worker (workstation)"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "host-platform"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "The Talos worker VM taloswkws on the GPU workstation is a node of the nabla-talos cluster (Ready 07/12/2026) for test workloads.",
+            "evidence": [
+              "docs/runbooks/talos-workstation-worker-node.md"
+            ],
+            "strength": "optional",
+            "target": "kubernetes",
+            "type": "partOf"
+          },
+          {
+            "description": "The Talos worker VM taloswkws runs under libvirt (macvtap on eno1) on the operator workstation (172.17.0.57).",
+            "evidence": [
+              "docs/runbooks/talos-workstation-worker-node.md",
+              "config/talos/nodes/taloswkws.yaml"
+            ],
+            "strength": "required",
+            "target": "workstation",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "infrastructure",
+          "kind": "kubernetes-os",
+          "monitoring": {
+            "host": "172.17.0.53",
+            "port": 50000,
+            "target": "tcp://172.17.0.53:50000",
+            "type": "port"
+          },
+          "presentationRole": "support",
+          "runtime": {
+            "instances": [
+              "taloswkws"
+            ],
+            "provider": "host"
+          }
+        }
       }
     },
     {
@@ -11104,6 +11914,57 @@
           "image": "grafana/tempo:2.10.7",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/tempo"
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/traefik-k8s",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "planned-component-not-yet-serving-workloads",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-13",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "In-cluster Traefik ingress / Gateway API on the Talos cluster, distinct from the TrueNAS Traefik. Enabled in the Kubara candidate config as the single in-cluster ingress controller.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-criticality": "high",
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "traefik-k8s",
+        "tags": [
+          "network"
+        ],
+        "title": "Traefik (Kubernetes)"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "ingress-controller"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "The in-cluster Traefik ingress controller runs as a workload on the Talos Kubernetes cluster.",
+            "evidence": [
+              "config/kubara/config.candidate.yaml:services.traefik"
+            ],
+            "strength": "required",
+            "target": "kubernetes",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "network",
+          "kind": "ingress-controller",
+          "presentationRole": "support"
         }
       }
     },
@@ -11187,6 +12048,57 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/vault",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "planned-component-not-yet-serving-workloads",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-13",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "In-cluster HashiCorp Vault (Helm chart 0.34.1, app 2.0.4) as the secret backend for External Secrets. Does not replace Vaultwarden, which remains the TrueNAS runtime secret source.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-criticality": "critical",
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "vault",
+        "tags": [
+          "security"
+        ],
+        "title": "HashiCorp Vault"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "secrets-store"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "HashiCorp Vault runs as a workload on the Talos Kubernetes cluster.",
+            "evidence": [
+              "config/kubernetes-tools/versions.env:VAULT_CHART_VERSION"
+            ],
+            "strength": "required",
+            "target": "kubernetes",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "security",
+          "kind": "secrets-store",
+          "presentationRole": "core"
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "resource:default/workstation",
       "kind": "Resource",
       "metadata": {
@@ -11212,6 +12124,22 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "host"
+      },
+      "x-nabla": {
+        "topology": {
+          "category": "infrastructure",
+          "kind": "host",
+          "monitoring": {
+            "host": "172.17.0.57",
+            "port": 9100,
+            "target": "tcp://172.17.0.57:9100",
+            "type": "port"
+          },
+          "presentationRole": "support",
+          "runtime": {
+            "provider": "host"
+          }
+        }
       }
     },
     {
