@@ -63,6 +63,9 @@ on:
       - "scripts/security/validate-ctem-wan.py"
       - "tests/test_external_attack_surface_contract.py"
       - "scripts/security/nuclei-preflight.py"
+      - "scripts/security/scan-contract.py"
+      - "scripts/security/sast-sarif.py"
+      - "tests/test_scan_contract_cli.py"
       - "scripts/security/scan_attribution.py"
       - "scripts/security/scan-public-js-libraries.py"
       - "tests/test_ctem_exposure_scanners.py"
@@ -154,6 +157,7 @@ jobs:
             scripts/security/run-public-pqc-scan.py \
             scripts/security/pqc_tls_contract.py \
             scripts/security/nuclei-preflight.py \
+            scripts/security/scan-contract.py \
             scripts/security/scan_attribution.py \
             scripts/security/scan-public-js-libraries.py \
             scripts/nabla_ops/private_io.py \
@@ -208,6 +212,7 @@ jobs:
             tests.test_ctem_tls_audit \
             tests.test_pqc_tls_contract \
             tests.test_http_preflight_vectors \
+            tests.test_scan_contract_cli \
             tests.test_scan_attribution \
             tests.test_ctem_exposure_scanners \
             tests.test_private_evidence_io \

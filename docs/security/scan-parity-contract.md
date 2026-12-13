@@ -94,3 +94,11 @@ profiles agree. Do not copy entire validators or introduce a network service.
 Acceptance: offline shared collector and import-policy tests, producer
 parity for all three repos, then approved TrueNAS receipt and negative
 RBAC checks. No live scan, import or deployment in this change.
+
+## H13 — CLI commune approuvée le 13/12/2026
+
+- Compose maintient une seule CLI offline versionnée, `scripts/security/scan-contract.py`, réutilisant les validateurs HTTP, OASIS SARIF et DefectDojo existants. Distribuer un bundle de sources revu et épinglé par SHA, sans téléchargement à l'exécution ni dépendance FastAPI/TrueNAS en CI. Ne pas recopier le moteur dans chaque dépôt.
+- Alban, Bababou et FastAPI convergent vers CodeQL et Semgrep (OpenGrep pilote, pas de second scan identique), BetterLeaks, Trivy, CycloneDX, Nuclei et ZAP selon leur périmètre. Vérifier CodeQL Default Setup avant Advanced Setup ; conserver la confidentialité et les gates natives.
+- SARIF 2.1.0 OASIS pour SAST et projection DAST/SCA quand supportée ; garder le rapport natif et CycloneDX pour les parseurs spécialisés, un seul import par Test stable. Pas de SARIF brut public ni de conversion fictive des emplacements. Précontrôle HTTP sur le corpus 38 cas avec profil explicite exact200/2xx/preview ; OIDC et Cloudflare Access ne doivent pas être contournés.
+- Un seul collecteur et importeur Compose, mêmes contrôles de provenance, empreinte, allowlists, RBAC et reçus pour tous les producteurs ; migrer Bababou ZAP/Nuclei puis FastAPI LAN. FastAPI ne reçoit que les agrégats/observations à exposer sous ACL. Retirer les anciens validateurs après parité et recette, jamais avant.
+- Recette : tests du CLI et du schéma officiel épinglé, adoption des trois consommateurs, preuve d'import/réimport et non-duplication, échec/absence/scan partiel distincts. Aucune nouvelle campagne, Cron ou activation d'import dans ce lot.
