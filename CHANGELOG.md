@@ -1,3 +1,10 @@
+## [0.180.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.180.0...0.180.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **renovate:** run with a short-lived GitHub App token instead of a missing PAT ([#605](https://github.com/AlbanAndrieu/nabla-compose/issues/605)) ([58d3037](https://github.com/AlbanAndrieu/nabla-compose/commit/58d30371ddd14cd8b759324c467c133d11e4578c))
+
 # [0.180.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.179.1...0.180.0) (2026-12-13)
 
 
