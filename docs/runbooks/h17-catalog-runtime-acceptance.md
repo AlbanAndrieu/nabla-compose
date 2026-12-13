@@ -102,7 +102,7 @@ OWNER dans Git, une issue publique ou un artifact Actions.
 
 | Gate | Preuve minimale | Verdict si preuve absente |
 | --- | --- | --- |
-| Provenance | UTC, vantage, SHA déployé Compose, image/digest Sample, déploiement Site | `NOT_VERIFIED` |
+| Provenance | UTC, vantage, SHA déployé Compose, image/digest Sample (`provenance.json` du harnais), déploiement Site | `NOT_VERIFIED` |
 | Parité V2 | `CONTRACT_PASS` sur les quatre reçus du même déploiement, révisions et refs égales | `NOT_VERIFIED` |
 | Sentry | `sentry-edge` lié uniquement à `sentry/nginx`, aucun conflit | `NOT_VERIFIED` |
 | Accès | OWNER/SERVICE autorisé et test anonyme refusé sur les routes privées | `NOT_VERIFIED` |
