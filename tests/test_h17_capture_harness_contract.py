@@ -107,3 +107,16 @@ def test_harness_accepts_owner_browser_receipt_without_access_token(tmp_path: Pa
     # Site source validated: the only remaining refusal is the root requirement.
     assert result.returncode == 2
     assert "must run as root" in result.stderr
+
+
+def test_harness_records_sample_provenance_and_refuses_a_mid_capture_restart() -> None:
+    text = HARNESS.read_text(encoding="utf-8")
+    # Provenance gate: one Sample deployment per receipt set (13/12: a cron
+    # redeploy right after the capture left the set without a provable revision).
+    assert "provenance.json" in text
+    assert "org.opencontainers.image.revision" in text
+    assert text.index('sample_before="$(sample_identity)"') < text.index('"${out}/sample.json"')
+    assert text.index('sample_after="$(sample_identity)"') > text.index('"${out}/site.json"')
+    assert '"${sample_before}" != "${sample_after}"' in text
+    # Root reads a checkout owned by the operator: git must not trip on safe.directory.
+    assert 'safe.directory="${repo}"' in text

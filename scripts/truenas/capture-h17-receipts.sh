@@ -66,6 +66,17 @@ fi
 mkdir -p -- "${out}"
 chmod 0700 -- "${out}"
 
+# Provenance du conteneur Sample : image, révision OCI et démarrage. Relue après les
+# captures : un redémarrage pendant la fenêtre (cron update-fastapi-sample) mélangerait
+# deux déploiements dans un même jeu de reçus.
+sample_container="${NABLA_SAMPLE_CONTAINER:-fastapi-sample}"
+sample_identity() {
+  docker inspect -f \
+    '{{.Image}}|{{index .Config.Labels "org.opencontainers.image.revision"}}|{{.State.StartedAt}}' \
+    "${sample_container}"
+}
+sample_before="$(sample_identity)"
+
 # 1. compose.json — deployed Backstage V2 source catalog (no secret).
 cat -- "${entities}" > "${out}/compose.json"
 chmod 0600 -- "${out}/compose.json"
@@ -92,6 +103,17 @@ else
   curl --fail --silent --show-error --max-time 30 "${site_url}" > "${out}/site.json"
 fi
 chmod 0600 -- "${out}/site.json"
+
+sample_after="$(sample_identity)"
+if [[ "${sample_before}" != "${sample_after}" ]]; then
+  printf 'Sample container changed during capture; rerun the four captures\n' >&2
+  exit 2
+fi
+IFS="|" read -r sample_image sample_revision sample_started <<< "${sample_after}"
+printf '{"capturedAt": "%s", "composeSha": "%s", "sampleImage": "%s", "sampleRevision": "%s", "sampleStartedAt": "%s"}\n' \
+  "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$(git -c safe.directory="${repo}" -C "${repo}" rev-parse HEAD)" \
+  "${sample_image}" "${sample_revision}" "${sample_started}" > "${out}/provenance.json"
+chmod 0600 -- "${out}/provenance.json"
 
 # 5. Offline parity verdict — no network, no mutation. Exit code propagates:
 #    0 = CONTRACT_PASS (receipt parity only), 2 = CONTRACT_FAIL / refused endpoint.
