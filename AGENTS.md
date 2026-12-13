@@ -83,6 +83,8 @@ only with `AGENT_EXECUTION_MODE=workstation`. Details:
 
 ## Git workflow and acceptance
 
+- CI publication: never put GitHub Actions skip directives (`[skip ci]`, `[ci skip]`, `[no ci]`, `[skip actions]`, `[actions skip]`, or `skip-checks: true`) in a feature/PR commit, including merge messages copied from release history. Use `git merge -m "chore: sync default branch" origin/master` for a reviewed merge. Required checks run on Draft and Ready PRs; defer only optional jobs via workflow conditions. Never change required checks or use `pull_request_target` to bypass this policy. Verify required checks on the exact HEAD before requesting merge. Release bot commits on master remain a separate exception.
+
 - Prefer a dedicated worktree and a Draft PR. Workstation: `mise run agent-context` → narrow L1 → `mise run agent-loop` → `mise run agent-fix` → review/commit → `mise run agent-pre-push` on the exact committed HEAD. The full publication gate is not the targeted loop.
 - Local-first validation: Before every `git push`, `mise run agent-pre-push` (also the pre-push hook) must pass; on `QG_AUTOFIX_APPLIED`, commit only those deterministic changes and rerun before pushing. Do not use remote CI as the edit/format/lint feedback loop.
 - Remote/API-only: bounded offline checks and static review, a Draft PR with expected-SHA writes; **never claim** that L2/L3 or runtime ran. Preserve CI/SAST/SCA/secret scanning; no invented PASS or disabled gate to save credits.

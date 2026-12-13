@@ -23,11 +23,11 @@ if [[ -n "${DIRTY}" ]]; then
         echo "  # If source changes are INTENDED, stage specific files inside the child:"
         echo "  git -C ${module} add -- <reviewed-files>"
         echo "  git -C ${module} diff --cached --check"
-        echo "  git -C ${module} commit -m 'fix: reviewed submodule changes [skip ci]'"
+        echo "  git -C ${module} commit -m 'fix: reviewed submodule changes'"
         echo "  # Only after the child commit, update the superproject gitlink:"
         echo "  git add -- ${module}"
         echo "  git diff --cached --submodule=log"
-        echo "  git commit -m 'chore(submodules): record reviewed ${module} pointer [skip ci]'"
+        echo "  git commit -m 'chore(submodules): record reviewed ${module} pointer'"
       fi
     fi
   done
