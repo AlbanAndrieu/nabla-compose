@@ -162,7 +162,7 @@ class DanglingCnameTest(unittest.TestCase):
 class PqcScanTest(unittest.TestCase):
     PQC = runpy.run_path(str(ROOT / "scripts/security/run-public-pqc-scan.py"))
     # Shape of pqcscan 0.8.0 tls-scan output, observed on 2026-12-11.
-    RAW = {"results": [
+    RAW = {"version": "0.8.0", "scan_type": "Tls", "results": [
         {"Tls": {"targetspec": {"host": "down.example.test", "port": 443}, "addr": None,
                  "error": "Could not connect to 203.0.113.9:443", "pqc_supported": False,
                  "pqc_algos": None, "hybrid_algos": None, "nonpqc_algos": None}},
@@ -174,7 +174,12 @@ class PqcScanTest(unittest.TestCase):
                  "nonpqc_algos": ["X25519"]}}]}
 
     def test_given_pqcscan_output_when_projected_then_verdicts_and_no_address(self):
-        rows = self.PQC["project"](self.RAW)
+        # The synthetic endpoints are deliberately outside the production scope.
+        with self.assertRaises(ValueError):
+            self.PQC["project"](self.RAW)
+        scope = ("down.example.test:443", "old.example.test:443", "www.example.test:443")
+        with unittest.mock.patch.dict(self.PQC["project"].__globals__, {"TARGETS": scope}):
+            rows = self.PQC["project"](self.RAW)
         self.assertEqual([(r["target"], r["status"], r.get("severity")) for r in rows], [
             ("down.example.test:443", "CONNECT_ERROR", None),
             ("old.example.test:443", "OBSERVED_NOT_CERTIFIED", "low"),

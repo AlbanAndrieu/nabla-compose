@@ -48,3 +48,10 @@ a dependency. No commercial add-on or parallel service required.
 4. Integrate consumers and existing H13 gates, then Workstation L2/L3.
 5. Authorized receipt only: real scans, artifact pull, DefectDojo,
    FastAPI/CTEM. No deployment, import, scanner trigger or WAF change here.
+
+## TLS/PQC acceptance increment (2026-12-12)
+
+- The existing public TLS targets are unchanged. The shared PQC contract checks the native 0.8.0 envelope, unique exact target identities, boolean support and groups from [the pinned upstream group table](https://github.com/anvilsecure/pqcutils/blob/0.8.0/support/tls_groups.json). A negative supported flag with empty groups is an observed finding, not an execution failure; missing targets, duplicate keys, unknown groups, timeouts and invalid reports are incomplete.
+- Producer and collector share `scripts/security/pqc_tls_contract.py` and the existing private I/O module. The runner writes an exclusive 0600 receipt; incomplete runs exit 3 and do not claim zero findings. No extra scan or new dependency.
+- The collector accepts the legacy single TLS member (TLS evidence only) and the existing exact TLS/PQC bundle. A companion must match the GitHub run ID and full scope. Unexpected files, duplicate ZIP names and invalid or incomplete companion reports are refused. No fallback to a previous successful run. The whole job remains fail-closed if either scanner fails; independent TLS/PQC coverage projection is a future contract change.
+- Run `python3 -B tests/test_pqc_tls_contract.py -v` plus existing crypto/CTEM tests. L2/L3, pinned binary format in live execution, GitHub artifact retrieval and private dashboard acceptance remain NOT_RUN. No authorization, negotiation or compliance certification is inferred.

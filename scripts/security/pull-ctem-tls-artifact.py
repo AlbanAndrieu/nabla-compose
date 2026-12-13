@@ -18,6 +18,8 @@ from github_actions_artifact_api import api, metadata, GitHubArtifactError
 from github_app_auth import installation_token
 
 TLS = runpy.run_path(str(SECURITY / "run-public-tls-audit.py"))
+PQC = runpy.run_path(str(SECURITY / "pqc_tls_contract.py"))
+IO = runpy.run_path(str(SECURITY / "scan_evidence_io.py"))
 REPO = "AlbanAndrieu/nabla-compose"
 PREFIX = f"repos/{REPO}/actions"
 WORKFLOW = "external-attack-surface.yml"
@@ -38,17 +40,25 @@ def empty(now: datetime, coverage: str, run: dict | None = None) -> dict:
             "negotiation_verified": False, "compliance_verified": False}
 
 
-def project(blob: bytes) -> dict:
-    """Strict single-member bounded ZIP; count only known protocol checks."""
+def project(blob: bytes, *, run_id: int | None = None) -> dict:
+    """Accept only the legacy TLS archive or the current TLS/PQC bundle."""
     if not 0 < len(blob) <= MAX_ZIP:
         raise ValueError("archive size")
     with ZipFile(BytesIO(blob)) as archive:
         members = archive.infolist()
-        if (len(members) != 1 or members[0].filename != "public-tls-audit.json"
-                or members[0].is_dir() or not 0 < members[0].file_size <= MAX_JSON
-                or (members[0].external_attr >> 16) & 0o170000 == 0o120000):
+        names = {member.filename for member in members}
+        if (names not in ({"public-tls-audit.json"}, {"public-tls-audit.json", "public-pqc-scan.json"})
+                or len(members) != len(names)
+                or any(member.is_dir() or not 0 < member.file_size <= MAX_JSON
+                       or (member.external_attr >> 16) & 0o170000 not in (0, 0o100000)
+                       for member in members)):
             raise ValueError("archive member")
-        data = json.loads(archive.read(members[0]))
+        data = json.loads(archive.read("public-tls-audit.json"), object_pairs_hook=IO["no_duplicate_keys"])
+        if "public-pqc-scan.json" in names:
+            if type(run_id) is not int or run_id <= 0:
+                raise ValueError("missing PQC run identity")
+            companion = json.loads(archive.read("public-pqc-scan.json"), object_pairs_hook=IO["no_duplicate_keys"])
+            PQC["validate_complete"](companion, TLS["TARGETS"], f"nabla-compose/pqcscan-tls/{run_id}")
     if (not isinstance(data, dict) or data.get("vantage") != "external-runner-required"
             or data.get("result") != "OBSERVED_NOT_CERTIFIED"
             or not isinstance(data.get("results"), list)
@@ -113,7 +123,7 @@ def collect(fetch, download, now: datetime) -> dict:
                     and 0 < a["size_in_bytes"] <= MAX_ZIP]
         if len(selected) != 1:
             return empty(now, "STALE_OR_MISSING_REPORT", run)
-        counts = project(download(f"{PREFIX}/artifacts/{selected[0]['id']}/zip"))
+        counts = project(download(f"{PREFIX}/artifacts/{selected[0]['id']}/zip"), run_id=rid)
         report = empty(now, "OBSERVED_NOT_CERTIFIED", run)
         report["policy_counts"] = counts
         return report

@@ -96,6 +96,11 @@ on:
       - "scripts/security/crypto-scan-evidence.py"
       - "scripts/security/run-lan-ssh-audit.py"
       - "scripts/security/run-public-tls-audit.py"
+      - "scripts/security/run-public-pqc-scan.py"
+      - "scripts/security/pqc_tls_contract.py"
+      - "tests/test_pqc_tls_contract.py"
+      - "tests/test_http_preflight_vectors.py"
+      - "tests/fixtures/security/http-preflight-v1.json"
       - "scripts/security/pull-ctem-tls-artifact.py"
       - "scripts/security/ctem-private-dashboard.py"
       - "scripts/security/report-github-controls.py"
@@ -146,6 +151,8 @@ jobs:
             scripts/security/crypto-scan-evidence.py \
             scripts/security/run-lan-ssh-audit.py \
             scripts/security/run-public-tls-audit.py \
+            scripts/security/run-public-pqc-scan.py \
+            scripts/security/pqc_tls_contract.py \
             scripts/security/nuclei-preflight.py \
             scripts/security/scan_attribution.py \
             scripts/security/scan-public-js-libraries.py \
@@ -199,6 +206,8 @@ jobs:
             tests.test_crypto_scan_evidence \
             tests.test_crypto_consolidation \
             tests.test_ctem_tls_audit \
+            tests.test_pqc_tls_contract \
+            tests.test_http_preflight_vectors \
             tests.test_scan_attribution \
             tests.test_ctem_exposure_scanners \
             tests.test_private_evidence_io \
