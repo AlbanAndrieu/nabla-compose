@@ -51,6 +51,9 @@ services:
           probePath: "/-/ready"
           access:
             required: true
+      # endoflife.date pkg:github/prometheus/prometheus
+      releasePolicy:
+        ltsProduct: prometheus
     user: "568:568" # TrueNAS apps user
     environment:
       - TZ=Europe/Paris

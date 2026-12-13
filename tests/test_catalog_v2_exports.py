@@ -195,6 +195,40 @@ services:
             with self.assertRaisesRegex(ValueError, "runtime bound by"):
                 build_standard_artifacts([descriptor], [compose], root)
 
+    def test_compose_image_and_lts_policy_are_projected_on_the_runtime_entity(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            descriptor = self._fixture(root)[0]
+            compose = root / "apps" / "api" / "compose.yml"
+            compose.parent.mkdir(parents=True)
+
+            def write(image: str, policy: str = "      releasePolicy:\n        ltsProduct: redis\n") -> None:
+                compose.write_text(
+                    "services:\n  api:\n"
+                    f"    image: {image}\n"
+                    "    labels:\n      com.albandrieu.nabla.entity-ref: component:default/api\n"
+                    "    x-nabla:\n      runtime:\n        provider: truenas-app\n        containerService: api\n"
+                    + policy,
+                    encoding="utf-8",
+                )
+
+            write("redis:${REDIS_TAG:-8.12.1}")
+            entities = build_standard_artifacts([descriptor], [compose], root)["entities.json"]["entities"]
+            api = next(e for e in entities if e["entityRef"] == "component:default/api")["x-nabla"]
+            # Verbatim: the consumer resolves the default or reports UNKNOWN, the producer never guesses.
+            self.assertEqual(api["runtime"]["image"], "redis:${REDIS_TAG:-8.12.1}")
+            self.assertEqual(api["releasePolicy"], {"ltsProduct": "redis"})
+            for image in ("redis:latest", "redis", "redis:${REDIS_TAG:-stable}"):
+                with self.subTest(image=image):
+                    write(image)
+                    with self.assertRaisesRegex(ValueError, "pinned image"):
+                        build_standard_artifacts([descriptor], [compose], root)
+            write("redis@sha256:" + "a" * 64)
+            build_standard_artifacts([descriptor], [compose], root)
+            write("redis:8.12.1", "      releasePolicy:\n        ltsProduct: Redis LTS\n")
+            with self.assertRaisesRegex(ValueError, "endoflife.date slug"):
+                build_standard_artifacts([descriptor], [compose], root)
+
     def test_generated_runtime_matches_every_legacy_service_binding(self) -> None:
         # P2.1.f gate: services.json may only go once entities.json carries its runtime join.
         legacy = json.loads((ROOT / "catalog/services.json").read_text(encoding="utf-8"))
@@ -217,6 +251,7 @@ services:
             projected = dict(runtime_by_ref[ref] or {})
             projected.pop("source", None)
             projected.pop("composeProfiles", None)  # services.json keeps it out until Sample accepts it.
+            projected.pop("image", None)  # V2-only: Sample /api/homelab/versions reads it, services.json never had it.
             self.assertEqual(projected, expected, ref)
             checked += 1
         self.assertGreater(checked, 100)
