@@ -1,4 +1,6 @@
-# Kubernetes platform tools · Vault, Falco and Kubara
+# Kubernetes platform tools · ESO, Falco and Kubara
+
+> **Décision opérateur du 13 décembre :** ESO remplace Vault dans la cible H16. Keycloak reste IdP, Vaultwarden coffre opérateur. Les sections et commandes Vault ci-dessous sont historiques, non autorisées pour installation ; le script refuse désormais `--apply vault`. ESO exige un fournisseur existant authentifié et validé, pas un coffre supplémentaire. Aucune installation ni suppression de ressources. Voir [architecture](architecture/common-goals-oss.md).
 
 This wave prepares the next Talos/Kubernetes platform layer without coupling it
 to the TrueNAS Docker/Apps IPAM migration.
@@ -104,7 +106,7 @@ bash scripts/talos/install-platform-tools.sh --check all
 `--apply all` is deliberately rejected. Mutation requires exactly one target:
 
 ```bash
-bash scripts/talos/install-platform-tools.sh --apply vault
+# Ancien candidat Vault : ne pas exécuter (installation bloquée).
 bash scripts/talos/install-platform-tools.sh --apply falco
 bash scripts/talos/install-platform-tools.sh --apply kubara
 ```
@@ -176,7 +178,7 @@ error line blocks Vault even if the aggregate command exits zero**.
 ## Pinned baseline
 
 - Helm `v4.3.0`;
-- HashiCorp Vault Helm chart `0.34.1` / Vault `2.0.4` (BSL 1.1, non OSI : exception approuvée le 12/12, cible HashiCorp Vault Community sur Talos avec Keycloak OIDC, [buts communs et open source](architecture/common-goals-oss.md));
+- HashiCorp Vault Helm chart `0.34.1` / Vault `2.0.4` (pin historique Vault, hors cible depuis le 13/12, [buts communs et open source](architecture/common-goals-oss.md));
 - Falco Helm chart `9.1.0` / Falco `0.44.1`;
 - Kubara remains repository-pinned at `0.14.0`;
 - Kubara `0.16.0` is tracked only as an upstream compatibility candidate.
@@ -226,7 +228,7 @@ The post-reboot acceptance proved:
 ✅ Kubara CLI contract supports generate --helm/--dry-run and bootstrap CLUSTER_NAME
 ```
 
-## Vault
+## Vault (historique, installation interdite)
 
 **Décision propriétaire du 12/12/2026 :** HashiCorp Vault Community est la cible,
 Keycloak (realm `nabla`) fournit l'identité OIDC des opérateurs. Vault reste

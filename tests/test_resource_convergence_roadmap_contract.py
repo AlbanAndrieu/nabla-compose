@@ -27,7 +27,7 @@ class ResourceConvergenceRoadmapContract(unittest.TestCase):
         for marker in ("Convergence 06/12", "Convergence H05", "Wazuh POC Logstash/OpenSearch"):
             self.assertIn(marker,doc)
         plan=(ROOT/"docs/roadmap.md").read_text()
-        self.assertIn("H17 → H05 → H13 → H10 → H04 → H19 → H18",plan)
+        self.assertIn("H17 → H05 → H13 → H10 → H16 → H04 → H19 → H18",plan)
         for marker in ("wazuh-opensearch-resource-convergence", "Open WebUI inchangé", "InfluxDB conservé"):
             self.assertIn(marker,plan)
 

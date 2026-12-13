@@ -46,6 +46,13 @@ EOF
   esac
 done
 
+# Owner decision 2026-12-13: ESO replaces the undeployed Vault candidate.
+# Retain historical read-only diagnostics and values; never install Vault.
+if [[ "${MODE}" == "--apply" && "${TARGET}" == "vault" ]]; then
+  printf 'Vault installation blocked: ESO is the approved H16 target\n' >&2
+  exit 2
+fi
+
 VERSIONS_FILE="${K8S_PLATFORM_VERSIONS_FILE:-${ROOT}/config/kubernetes-tools/versions.env}"
 KUBARA_VERSION_FILE="${KUBARA_VERSION_FILE:-${ROOT}/config/kubara/VERSION}"
 VAULT_VALUES="${VAULT_VALUES:-${ROOT}/kubernetes/platform-tools/vault-values.yaml}"

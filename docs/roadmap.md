@@ -2,24 +2,25 @@
 
 > **Backlog canonique :** [portefeuille H01–H21](roadmap-portfolio.md). Ce plan ne duplique pas les 21 fiches : il affiche uniquement les prochaines **preuves de réception** et leurs dépendances. Les procédures relèvent des [runbooks](runbooks/README.md), les constats datés des [journaux d'exécution](runbooks/2026-12-04-roadmap-loop-state.md) et les incidents de `docs/incidents/`. Aucun état de production n'est déduit d'un merge GitHub.
 
-> **Décision opérateur validée le 5 décembre :** [ordre et dépendances](roadmap-priorities-review-2026-12-05.md) — H17 → H05 → H13 → H10 → H04 → H19 → H18. Les recettes Home Assistant sont les derniers chantiers actifs. IPv6 et média/VPN demeurent différés hors séquence.
+> **Décision opérateur validée le 13 décembre :** [portefeuille et ordre approuvé](roadmap-portfolio.md) ; [historique du 5 décembre](roadmap-priorities-review-2026-12-05.md) — H17 → H05 → H13 → H10 → H16 → H04 → H19 → H18. Les recettes Home Assistant sont les derniers chantiers actifs. IPv6 et média/VPN demeurent différés hors séquence.
 
 ## Règles d'acceptation
 
 `CODED` = code versionné ; `TESTED` = tests associés à un SHA ; `DEPLOYED` = installation prouvée ; `ACCEPTED` = recette runtime indépendante, datée et réussie. `PARTIAL` et `NOT_VERIFIED` ne sont pas des succès. `DENIED`, `NOT_RUN`, `STALE` et `UNVERIFIED` ne prouvent jamais `DOWN`. Conserver les preuves privées, hors GitHub public, avec provenance, horodatage et rollback.
 
-## Priorités exécutables — décision du 5 décembre
+## Priorités exécutables — décision du 13 décembre
 
 | Ordre | Chantier | Prochaine action et gate | Référence |
 | --- | --- | --- | --- |
-| **1** | **H17 — Fermer les grandes recettes V2** | Actualiser les quatre reçus privés (CONTRACT_PASS le 09/12) et compléter SHA déployés, refus anonyme, `on_demand`, inventaire V1 et rollback. Sans preuve runtime : `NOT_VERIFIED` et aucune suppression V1. | [Recette H17](runbooks/h17-catalog-runtime-acceptance.md) |
+| **1** | **H17 — Fermer les grandes recettes V2** | Compléter le reçu Site, `catalogRevision`/`entityRef`, inventaire V1 et rollback après les preuves Compose/Sample du 13/12. Recenser versions déclarées/observées, LTS maintenues, upgrades manquants et PR Renovate (OWNER). Sans preuve runtime : `NOT_VERIFIED` et aucune suppression V1. | [Recette H17](runbooks/h17-catalog-runtime-acceptance.md) |
 | **2** | **H05 — Fiabiliser les observations** | Relever `app.query`, Gatus, Prometheus et API Cloud/TrueNAS, traiter doublons, fraîcheur et états refusés ; recetter FastAPI #500/#532 fusionnées. Contrôler le drift FreshRSS H21 en lecture seule. | [Triage](runbooks/homelab-runtime-acceptance.md) · [DNS](dns-ingress-ownership.md) |
 | **3** | **H13 — Terminer CTEM** | CycloneDX → Dependency-Track → DefectDojo (import + réimport), findings qualifiés et jointure V2 ; pilote SSH/TLS/PQC autorisé, sans scan non approuvé. | [CTEM](security/ctem-private-dashboard.md) · [D-Track](runbooks/ctem-dependency-track-acceptance.md) · [Crypto/PQC](security/homelab-crypto-agility-audit.md) |
 | **4** | **H10 — Garde des profils TrueNAS** | Inventorier crons, VM, auto-restarts, datasets et services critiques ; budgets et TP-06/07, tests de reprise après reboot et non-réactivation ; `DECEPTION` reste bloqué. | [Profils](runbooks/truenas-operational-profiles.md) · [Budget](runbooks/workstation-offload-budget.md) |
-| **5** | **H04 — Isolation / Deception Lab** | Après les barrières H10, vérifier HP-01–12, refus LAN/WAN, accès aux datasets/secrets et rollback sur simulation bénigne ; aucune activation ni échantillon réel. | [Deception Lab](security/deception-lab.md) |
-| **6** | **H19 — Recette finale HAOS** | Terminer onboarding, sauvegardes neuves restaurables et reboot de la VM déjà déployée ; conserver l'App legacy arrêtée. | [HAOS](runbooks/homeassistant-os-fresh-install.md) |
-| **7** | **H18 — Inventaire/IoT Home Assistant** | Reprendre check R7000 (401 avant correction, conflit TrueNAS), sources NetBox/Scanopy/ntopng, puis Flexom/Overkiz et pilotes IP/radio. Aucune mutation d'alarme ni achat non justifié. | [Étude](roadmap-homeassistant-integrations.md) · [Actifs V2](runbooks/catalog-v2-physical-inventory.md) |
-| **Prérequis** | **H03/H09/H16** | Secrets, TLS verify-full et identité uniquement quand une gate active en dépend. Vault Community/Talos + Keycloak OIDC approuvés (#590), stockage et recette NOT_RUN ; diagnostic etcd préalable. | [Secrets](secrets-runtime-initialization.md) |
+| **5** | **H16 — ESO et identité** | Après H10 et diagnostic etcd, préparer External Secrets Operator avec source de secrets existante et validée ; Keycloak reste IdP. Pas de Vault/OpenBao, pas de nouveau coffre ni de `bw serve` exposé. Recette RBAC/TLS, rotation, refus et restauration. | [Architecture](architecture/common-goals-oss.md) |
+| **6** | **H04 — Isolation / Deception Lab** | Après les barrières H10, vérifier HP-01–12, refus LAN/WAN, accès aux datasets/secrets et rollback sur simulation bénigne ; aucune activation ni échantillon réel. | [Deception Lab](security/deception-lab.md) |
+| **7** | **H19 — Recette finale HAOS** | Terminer onboarding, sauvegardes neuves restaurables et reboot de la VM déjà déployée ; conserver l'App legacy arrêtée. | [HAOS](runbooks/homeassistant-os-fresh-install.md) |
+| **8** | **H18 — Inventaire/IoT Home Assistant** | Reprendre check R7000 (401 avant correction, conflit TrueNAS), sources NetBox/Scanopy/ntopng, puis Flexom/Overkiz et pilotes IP/radio. Aucune mutation d'alarme ni achat non justifié. | [Étude](roadmap-homeassistant-integrations.md) · [Actifs V2](runbooks/catalog-v2-physical-inventory.md) |
+| **Prérequis** | **H03/H09** | Secrets et TLS verify-full uniquement quand une gate active en dépend. H16 est désormais la cinquième porte ; aucune installation anticipée. | [Secrets](secrets-runtime-initialization.md) |
 | **Pilote factory autorisé en parallèle** | **H11 — SF-04/SF-05** | OpenHands 1.51.0, deux workers dont `taloswkws`, accès privé et LLM via LiteLLM reçus le 11/12 sur périmètre pilote. Restent 13 scénarios, sauvegarde PV, PT-01 et diagnostic etcd/SLOG ; pas de passthrough GPU. Garder H17/H05 et la séquence de sécurité inchangés. | [Portefeuille](roadmap-portfolio.md) |
 | **Maintenance/différé** | **H21/H08/H07/H15 et IPv6** | Ne pas bloquer les corrections de sécurité urgentes ou les preuves RSS nécessaires à H05 ; pas de déploiement du média/VPN ni d'IPv6 avant nouvelle décision. | [Portefeuille](roadmap-portfolio.md) |
 
