@@ -63,13 +63,10 @@ class CatalogV2PilotTests(unittest.TestCase):
         self.assertIn("component:default/postgres-exporter", refs)
 
     def test_pilot_backstage_references_resolve(self) -> None:
+        # spec.dependsOn peut viser une entité de n'importe quel descripteur d'app.
         paths = [
             ROOT / "catalog" / "catalog-info.yaml",
-            ROOT / "apps" / "neo4j" / "catalog-info.yaml",
-            ROOT / "apps" / "cartography" / "catalog-info.yaml",
-            ROOT / "apps" / "sample" / "catalog-info.yaml",
-            ROOT / "apps" / "traefik" / "catalog-info.yaml",
-            ROOT / "apps" / "postgres-exporter" / "catalog-info.yaml",
+            *sorted((ROOT / "apps").glob("*/catalog-info.yaml")),
         ]
         entities = [entity for path in paths for entity in _documents(path)]
         refs = {_entity_ref(entity) for entity in entities}

@@ -17,11 +17,14 @@ import yaml
 SCRIPTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-from nabla_ops.compose_paths import backstage_dependencies, operational_states  # noqa: E402
+from nabla_ops.compose_paths import (  # noqa: E402
+    app_catalog_descriptors,
+    backstage_dependencies,
+    operational_states,
+)
 from nabla_ops.compose_paths import tracked_compose_paths as discover_compose_paths  # noqa: E402
 
 ROOT = SCRIPTS_DIR.parent
-STATIC_TOPOLOGY = ROOT / "catalog" / "service-topology.static.json"
 ICON_CATALOG = ROOT / "catalog" / "service-icons.json"
 IDENTIFIER_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 RUNTIME_PROVIDERS = {"truenas-app", "truenas-vm", "logical", "external", "host"}
@@ -87,7 +90,7 @@ def optional_text(metadata: dict[str, Any], key: str) -> str | None:
 def presentation_metadata(
     metadata: dict[str, Any], context: str
 ) -> dict[str, str]:
-    """Validate UI role/criticality consistently for static and Compose nodes."""
+    """Validate UI role/criticality consistently for Backstage and Compose nodes."""
     result: dict[str, str] = {}
     presentation_role = optional_text(metadata, "presentationRole")
     if presentation_role is not None:
@@ -517,57 +520,75 @@ def add_unique(
     target[key] = value
 
 
-def load_static_topology(
+# Champs dérivés des métadonnées Backstage : x-nabla.topology ne peut pas les redéclarer.
+BACKSTAGE_OWNED_TOPOLOGY_KEYS = {
+    "id", "name", "description", "status", "criticality", "sourcePath",
+}
+OPERATIONAL_CRITICALITY_LABEL = "albandrieu.com/operational-criticality"
+
+
+def load_backstage_topology(
     nodes: dict[str, dict[str, Any]],
     relations: dict[tuple[str, str, str], dict[str, Any]],
 ) -> None:
-    data = read_json(STATIC_TOPOLOGY)
-    raw_nodes = data.get("nodes", [])
-    raw_relations = data.get("relations", [])
-    if not isinstance(raw_nodes, list) or not isinstance(raw_relations, list):
-        fail("catalog/service-topology.static.json must contain nodes and relations arrays")
-    for index, node in enumerate(raw_nodes):
-        if not isinstance(node, dict):
-            fail(f"static node {index} must be an object")
-        context = f"static node {index}"
-        node_id = require_identifier(node.get("id"), f"{context}.id")
-        normalized_node = dict(node)
-        normalized_node.update(presentation_metadata(normalized_node, context))
-        normalized_node.update(service_status_metadata(normalized_node, context))
-        normalized_node.update(lifecycle_metadata(normalized_node, context))
-        runtime = runtime_binding(normalized_node, context)
-        if runtime is not None:
-            normalized_node["runtime"] = runtime
-        monitoring = monitoring_metadata(normalized_node, context)
-        if monitoring is not None:
-            normalized_node["monitoring"] = monitoring
-        add_unique(
-            nodes,
-            node_id,
-            normalized_node,
-            context,
-            "topology node",
-        )
-    for index, relation in enumerate(raw_relations):
-        if not isinstance(relation, dict):
-            fail(f"static relation {index} must be an object")
-        source = require_identifier(
-            relation.get("source"), f"static relation {index}.source"
-        )
-        target = require_identifier(
-            relation.get("target"), f"static relation {index}.target"
-        )
-        relation_type = relation.get("type")
-        if relation_type not in RELATION_TYPES:
-            supported = ", ".join(sorted(RELATION_TYPES))
-            fail(f"static relation {index}.type must be one of: {supported}")
-        add_unique(
-            relations,
-            (source, target, relation_type),
-            dict(relation),
-            f"static relation {index}",
-            "topology relation",
-        )
+    """Nœuds logiques (x-nabla.topology) et relations (x-nabla.relations) Backstage.
+
+    Remplace catalog/service-topology.static.json : nom, description, statut et
+    criticité viennent de metadata, le runtime de x-nabla.runtime, et seuls
+    kind, catégorie, rôle, lifecycle, monitoring et environments restent dans
+    x-nabla.topology. Les relations non exprimables par spec.dependsOn
+    (hostedBy, partOf, consumesApi, force optional…) vivent dans x-nabla.relations.
+    """
+    states = operational_states(ROOT)
+    for path in (*app_catalog_descriptors(ROOT), ROOT / "catalog" / "catalog-info.yaml"):
+        source_path = path.relative_to(ROOT).as_posix()
+        for document in yaml.safe_load_all(path.read_text(encoding="utf-8")):
+            metadata = (document or {}).get("metadata") or {}
+            extension = (document or {}).get("x-nabla") or {}
+            name = metadata.get("name")
+            if not name or not isinstance(extension, dict):
+                continue
+            context = f"{source_path}:{name}.x-nabla"
+            topology = extension.get("topology")
+            if topology is not None:
+                if not isinstance(topology, dict):
+                    fail(f"{context}.topology must be a mapping")
+                owned = sorted(BACKSTAGE_OWNED_TOPOLOGY_KEYS & set(topology))
+                if owned:
+                    fail(f"{context}.topology must not redeclare Backstage fields: {', '.join(owned)}")
+                if "runtime" in topology and "runtime" in extension:
+                    fail(f"{context}: declare runtime once, in x-nabla.runtime")
+                labels = metadata.get("labels") or {}
+                derived = {
+                    **topology,
+                    "id": name,
+                    "name": metadata.get("title"),
+                    "description": metadata.get("description"),
+                    "criticality": labels.get(OPERATIONAL_CRITICALITY_LABEL),
+                    "runtime": extension.get("runtime", topology.get("runtime")),
+                }
+                state = states.get(str(name))
+                # active est la valeur implicite, comme pour les nœuds Compose.
+                if state not in (None, "active"):
+                    derived["status"] = state
+                node = topology_node(
+                    {key: value for key, value in derived.items() if value is not None},
+                    source_path,
+                    f"{context}.topology",
+                )
+                add_unique(nodes, node["id"], node, context, "topology node")
+
+            raw_relations = extension.get("relations", [])
+            if not isinstance(raw_relations, list):
+                fail(f"{context}.relations must be a list")
+            for index, raw in enumerate(raw_relations):
+                if not isinstance(raw, dict):
+                    fail(f"{context}.relations[{index}] must be a mapping")
+                relation = topology_relation(
+                    raw, str(name), source_path, index, f"{context}.relations[{index}]"
+                )
+                key = (relation["source"], relation["target"], relation["type"])
+                add_unique(relations, key, relation, context, "topology relation")
 
 
 def load_compose_extensions(
@@ -771,7 +792,7 @@ def generate_catalog() -> tuple[dict[str, Any], dict[str, Any]]:
     nodes: dict[str, dict[str, Any]] = {}
     relations: dict[tuple[str, str, str], dict[str, Any]] = {}
     services: dict[str, dict[str, Any]] = {}
-    load_static_topology(nodes, relations)
+    load_backstage_topology(nodes, relations)
     load_compose_extensions(nodes, relations, services)
     add_backstage_dependencies(nodes, relations)
     apply_service_icons(nodes, services)

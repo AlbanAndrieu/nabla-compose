@@ -924,14 +924,16 @@ def build_parity_report(
         "mode": "catalog-v2-preparation",
         "summary": summary,
         "errors": sorted(errors),
-        "cutoverReady": False,
+        # Desired exposure lives in x-nabla.exposure since the V1 sources were retired.
+        "cutoverReady": not (summary["identityDebt"] or materialization_debt),
         "cutoverBlockers": [
-            "v2 desired-state sources are not materialized/verified yet",
-            "legacy identity debt must be resolved before destructive cutover",
             *(
-                [
-                    "generated services still require Backstage materialization"
-                ]
+                ["legacy identity debt must be resolved before destructive cutover"]
+                if summary["identityDebt"]
+                else []
+            ),
+            *(
+                ["generated services still require Backstage materialization"]
                 if materialization_debt
                 else []
             ),
@@ -943,130 +945,6 @@ def build_parity_report(
         },
         "entries": entries,
     }
-
-
-LEGACY_ENTITY_ALIASES = {
-    "hello-int": "component:default/hello-nginx",
-    "home": "resource:default/pfsense",
-    "langfuse": "component:default/langfuse-web",
-    "openrag": "component:default/openrag-frontend",
-    "plumber": "component:default/plumber-albandrieu",
-    "plumber-api-albandrieu": "component:default/plumber-api",
-    "wazuh": "component:default/wazuh-manager",
-}
-# The v2 route intent records a newer owner decision; the legacy row is stale.
-ACCEPTED_DIVERGENCES = {
-    "joplin: access differs on component:default/joplin":
-        "Joplin sync clients cannot pass an Access login (owner decision 10/11)",
-    "vaultwarden: access differs on component:default/vaultwarden":
-        "Bitwarden clients cannot pass an Access login (#216)",
-}
-
-
-def merged_legacy_rows(
-    legacy_catalog: Mapping[str, Any],
-    exposure_overrides: Mapping[str, Any],
-) -> list[dict[str, Any]]:
-    overrides = {
-        str(item.get("name")): item
-        for item in _services(exposure_overrides, "homelab-exposure-overrides")
-    }
-    rows = []
-    for service in _services(legacy_catalog, "homelab-services"):
-        row = dict(service)
-        override = overrides.get(str(service.get("name")), {})
-        row.update({key: value for key, value in override.items() if key != "name"})
-        rows.append(row)
-    return rows
-
-
-def route_intent_parity(
-    rows: list[Mapping[str, Any]],
-    entities: list[Mapping[str, Any]],
-) -> list[str]:
-    """Compare every legacy row with the projected v2 route intent.
-
-    The legacy files may be deleted only when this returns no mismatch.
-    """
-    by_ref = {str(entity.get("entityRef")): entity for entity in entities}
-    by_name = {
-        str(entity["metadata"]["name"]): str(entity.get("entityRef"))
-        for entity in entities
-        if entity.get("kind") in {"Component", "Resource"}
-    }
-    mismatches: list[str] = []
-    ranked: list[tuple[int, str]] = []
-
-    for row in rows:
-        legacy_id = str(row.get("id") or "")
-        ref = LEGACY_ENTITY_ALIASES.get(legacy_id) or by_name.get(legacy_id)
-        if ref is None or ref not in by_ref:
-            mismatches.append(f"{legacy_id}: no v2 entity")
-            continue
-        if row.get("probePriority") is not None:
-            ranked.append((int(row["probePriority"]), ref))
-        if not row.get("internalHost") or not row.get("internalPort"):
-            continue
-
-        routes = (by_ref[ref].get("x-nabla") or {}).get("exposure") or []
-        url = urlsplit(str(row["tunnelUrl"])) if row.get("tunnelUrl") else None
-        if url is not None:
-            default_port = {"https": 443, "http": 80}.get(url.scheme)
-            candidates = [
-                route for route in routes
-                if url.hostname in (route.get("hostnames") or [])
-                and (route.get("port") or default_port) == (url.port or default_port)
-            ]
-        else:
-            # A legacy row without tunnelUrl means *no public route*. The
-            # internal LAN endpoint can still use a split-horizon hostname.
-            # Refuse to match a public V2 route just because its port agrees.
-            candidates = [
-                route for route in routes
-                if route.get("visibility") != "public"
-                and route["backend"]["port"] == row["internalPort"]
-                and route["backend"].get("host") == row["internalHost"]
-            ]
-        if len(candidates) != 1:
-            mismatches.append(f"{legacy_id}: {len(candidates)} matching v2 routes on {ref}")
-            continue
-        route = candidates[0]
-        backend = route["backend"]
-        public = bool(row.get("external"))
-        checks = {
-            "visibility": (route.get("visibility") == "public") == public,
-            "backend host": backend.get("host") == row["internalHost"],
-            "backend port": backend.get("port") == row["internalPort"],
-            "backend TLS": (backend.get("appProtocol") == "https") == bool(row.get("internalSecure")),
-            "probe path": route.get("probePath") == row.get("healthPath"),
-            "risk reason": (route.get("riskAcceptance") or {}).get("reason") == row.get("securityException"),
-        }
-        if public:
-            edge = route.get("gatewayRef") == "resource:default/cloudflare-tunnel"
-            access = row.get("cloudflareAccessRequired")
-            if access is None:
-                access = row.get("tunnelSecure") is True
-            checks["edge"] = row.get("tunnelSecure") is None or edge == bool(row["tunnelSecure"])
-            checks["access"] = (route.get("access") or {}).get("required") == access
-        mismatches.extend(
-            f"{legacy_id}: {name} differs on {ref}" for name, ok in checks.items() if not ok
-        )
-
-    legacy_order = [ref for _, ref in sorted(ranked)]
-    policies = {
-        ref: (entity.get("x-nabla") or {}).get("probePolicy")
-        for ref, entity in by_ref.items()
-    }
-    v2_order = [
-        ref for _, _, ref in sorted(
-            (policy["rank"], policy["position"], ref)
-            for ref, policy in policies.items()
-            if policy
-        )
-    ]
-    if legacy_order != v2_order:
-        mismatches.append(f"probe order differs: legacy {legacy_order} vs v2 {v2_order}")
-    return sorted(item for item in mismatches if item not in ACCEPTED_DIVERGENCES)
 
 
 def preparation_errors(report: Mapping[str, Any]) -> list[str]:

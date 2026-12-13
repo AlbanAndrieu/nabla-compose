@@ -54,9 +54,8 @@ node scripts/sync-homelab-icons.mjs --source ../nabla-compose/catalog/service-ic
 ```
 
 No Next.js build-time GitHub download, runtime icon CDN, or separate hand-edited
-site catalog is required. The older `catalog/homelab-services.json.iconSrc`
-fields are deprecated legacy v1 output; do not add new icon ownership there.
-Retire them after the last v1 consumer migrates.
+site catalog is required. The legacy `catalog/homelab-services.json.iconSrc` fields were retired with
+that file on 2026-12-13.
 
 ## Ownership
 
@@ -205,9 +204,9 @@ Verify that the committed artifact is synchronized with its sources with:
 python scripts/generate-service-topology.py --check
 ```
 
-The pre-commit policy runs the generator whenever relevant Compose metadata, the transitional static topology, or the generator itself changes. `catalog/generated/operator-inventory.json` is a generated artifact and must not be edited manually.
+The pre-commit policy runs the generator whenever relevant Compose metadata, the Backstage descriptors, or the generator itself changes. `catalog/generated/operator-inventory.json` is a generated artifact and must not be edited manually.
 
-During the incremental migration, `service-topology.static.json` retains nodes and relations that have not yet moved into service-local `x-nabla` blocks. It is merged with `x-nabla` metadata by the generator. The target state is to remove that transitional file once all useful relations are co-located with their deployment configuration.
+Logical nodes without a Compose service (Kubernetes, Talos, etcd, pfSense Unbound, Supabase, Site Alban, TrueNAS catalog Apps…) are Backstage entities with an `x-nabla.topology` block. The generator takes name (`metadata.title`), description, status (`albandrieu.com/operational-state`), criticality (`albandrieu.com/operational-criticality`) and runtime (`x-nabla.runtime`, else `x-nabla.topology.runtime`) from the entity; `x-nabla.topology` keeps only `kind`, `category`, `presentationRole`, `lifecycle`, `monitoring`, `environments` and `url`, and must not redeclare a Backstage field. Required dependencies are `spec.dependsOn`; relations Backstage cannot express (`hostedBy`, `partOf`, `consumesApi`, `storesIn`, `automates`, `exposedBy`, optional strength) are `x-nabla.relations` on the source entity (`target`, `type`, `strength`, optional `description` and `evidence`). `catalog/service-topology.static.json` was retired on 2026-12-13.
 
 ## Relation semantics
 

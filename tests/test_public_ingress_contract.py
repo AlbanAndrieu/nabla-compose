@@ -5,6 +5,7 @@ import unittest
 
 import yaml
 from pathlib import Path
+from tests._catalog_state import route
 
 
 ROOT = Path(__file__).parents[1]
@@ -116,30 +117,17 @@ class PublicIngressContractTests(unittest.TestCase):
         self.assertIn("response.ok ? 0 : 1", compose)
 
     def test_garage_exposure_contract_has_one_direct_and_two_tunnel_surfaces(self) -> None:
-        overrides = json.loads(
-            (ROOT / "catalog" / "homelab-exposure-overrides.json").read_text(
-                encoding="utf-8"
-            )
-        )
-        by_name = {service["name"]: service for service in overrides["services"]}
-
-        self.assertEqual(
-            by_name["Garage S3 API"]["tunnelUrl"], "https://s3.int.albandrieu.com"
-        )
-        self.assertFalse(by_name["Garage S3 API"]["tunnelSecure"])
-        self.assertFalse(by_name["Garage S3 API"]["external"])
-        self.assertEqual(
-            by_name["Garage Web UI"]["tunnelUrl"], "https://garage.albandrieu.com"
-        )
-        self.assertTrue(by_name["Garage Web UI"]["tunnelSecure"])
-        self.assertTrue(by_name["Garage Web UI"]["cloudflareAccessRequired"])
-        # No WAN or Cloudflare Tunnel exposure is approved for the Admin API.
-        self.assertEqual(
-            by_name["Garage Admin API"]["tunnelUrl"],
-            "https://garage-admin.albandrieu.com",
-        )
-        self.assertFalse(by_name["Garage Admin API"]["tunnelSecure"])
-        self.assertFalse(by_name["Garage Admin API"]["external"])
+        s3 = route("garage", "s3.int.albandrieu.com")
+        self.assertEqual(s3["visibility"], "lan")
+        self.assertEqual(s3["gatewayRef"], "resource:default/truenas")
+        webui = route("garage-webui", "garage.albandrieu.com")
+        self.assertEqual(webui["visibility"], "public")
+        self.assertEqual(webui["gatewayRef"], "resource:default/cloudflare-tunnel")
+        self.assertTrue(webui["access"]["required"])
+        # Aucune exposition WAN ni Cloudflare Tunnel n'est approuvée pour l'Admin API.
+        admin = route("garage-admin", "garage-admin.albandrieu.com")
+        self.assertEqual(admin["visibility"], "lan")
+        self.assertNotEqual(admin["gatewayRef"], "resource:default/cloudflare-tunnel")
 
     def test_truenas_observer_preflight_is_read_only_and_allowlist_aware(self) -> None:
         security = ROOT / "scripts" / "security"
@@ -332,32 +320,9 @@ class PublicIngressContractTests(unittest.TestCase):
         self.assertNotIn("traefik.http.routers.garage-webui", compose_text)
 
     def test_garage_presentation_catalog_models_three_exposure_surfaces(self) -> None:
-        catalog = json.loads(
-            (ROOT / "catalog" / "homelab-services.json").read_text(encoding="utf-8")
-        )
-        by_id = {service.get("id"): service for service in catalog["services"]}
-
-        s3 = by_id["garage"]
-        webui = by_id["garage-webui"]
-        admin = by_id["garage-admin"]
-
-        self.assertEqual(s3["name"], "Garage S3 API")
-        self.assertEqual(s3["internalPort"], 3900)
-        self.assertEqual(s3["tunnelUrl"], "https://s3.int.albandrieu.com")
-        self.assertFalse(s3["tunnelSecure"])
-
-        self.assertEqual(webui["name"], "Garage Web UI")
-        self.assertEqual(webui["internalPort"], 3909)
-        self.assertEqual(webui["tunnelUrl"], "https://garage.albandrieu.com")
-        self.assertTrue(webui["tunnelSecure"])
-
-        self.assertEqual(admin["name"], "Garage Admin API")
-        self.assertEqual(admin["internalPort"], 3903)
-        self.assertEqual(
-            admin["tunnelUrl"], "https://garage-admin.albandrieu.com"
-        )
-        self.assertFalse(admin["tunnelSecure"])
-        self.assertFalse(admin["external"])
+        self.assertEqual(route("garage", "s3.int.albandrieu.com")["backend"]["port"], 3900)
+        self.assertEqual(route("garage-webui", "garage.albandrieu.com")["backend"]["port"], 3909)
+        self.assertEqual(route("garage-admin", "garage-admin.albandrieu.com")["backend"]["port"], 3903)
 
     def test_openwebui_tunnel_origin_is_declared_without_traefik(self) -> None:
         compose = (ROOT / "apps" / "openwebui" / "compose.yml").read_text(

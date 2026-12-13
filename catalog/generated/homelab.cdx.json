@@ -491,8 +491,14 @@
       "ref": "component:default/openarchiver"
     },
     {
-      "dependsOn": [],
+      "dependsOn": [
+        "component:default/openclaw-devbox"
+      ],
       "ref": "component:default/openclaw"
+    },
+    {
+      "dependsOn": [],
+      "ref": "component:default/openclaw-devbox"
     },
     {
       "dependsOn": [],
@@ -675,7 +681,9 @@
       "ref": "component:default/reactive-albandrieu"
     },
     {
-      "dependsOn": [],
+      "dependsOn": [
+        "resource:default/redis"
+      ],
       "ref": "component:default/reactive-resume"
     },
     {
@@ -822,6 +830,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "component:default/site-alban"
+    },
+    {
+      "dependsOn": [],
       "ref": "component:default/sonarqube"
     },
     {
@@ -928,6 +940,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/cert-manager"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/clickhouse"
     },
     {
@@ -937,6 +953,14 @@
     {
       "dependsOn": [],
       "ref": "resource:default/docker"
+    },
+    {
+      "dependsOn": [],
+      "ref": "resource:default/etcd"
+    },
+    {
+      "dependsOn": [],
+      "ref": "resource:default/external-secrets"
     },
     {
       "dependsOn": [],
@@ -960,6 +984,12 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/kubara"
+    },
+    {
+      "dependsOn": [
+        "resource:default/etcd"
+      ],
       "ref": "resource:default/kubernetes"
     },
     {
@@ -997,6 +1027,12 @@
       "ref": "resource:default/pfsense-haproxy"
     },
     {
+      "dependsOn": [
+        "resource:default/pihole"
+      ],
+      "ref": "resource:default/pfsense-unbound"
+    },
+    {
       "dependsOn": [],
       "ref": "resource:default/pihole"
     },
@@ -1022,7 +1058,15 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/supabase"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/talos"
+    },
+    {
+      "dependsOn": [],
+      "ref": "resource:default/talos-worker-ws"
     },
     {
       "dependsOn": [],
@@ -1030,7 +1074,15 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/traefik-k8s"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/truenas"
+    },
+    {
+      "dependsOn": [],
+      "ref": "resource:default/vault"
     },
     {
       "dependsOn": [],
@@ -1041,7 +1093,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:677d9910b47e735e666ab4307ce21eff164d5fb0a6c734f25c3b09e87dda00b9"
+        "value": "sha256:82b22cdda43453d8a03a2771529d2b9f08a10f5fbb9a79421fa7ce23ac19af2f"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1049,7 +1101,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:677d9910-b47e-735e-666a-b4307ce21eff",
+  "serialNumber": "urn:uuid:82b22cdd-a434-53d8-a03a-2771529d2b9f",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -3893,6 +3945,33 @@
       ]
     },
     {
+      "bom-ref": "component:default/openclaw-devbox",
+      "description": "Declared here because the generator does not read the apps/openclaw submodule.",
+      "name": "OpenClaw Coder Devbox",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Component"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "component:default/openclaw-devbox"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "development-environment"
+        },
+        {
+          "name": "nabla:backstage:lifecycle",
+          "value": "production"
+        }
+      ]
+    },
+    {
       "bom-ref": "component:default/opencre",
       "description": "Planned internal service for correlating common security requirements across standards.",
       "name": "OWASP OpenCRE",
@@ -5649,6 +5728,33 @@
       ]
     },
     {
+      "bom-ref": "component:default/site-alban",
+      "description": "Public Next.js site www.albanandrieu.com hosted on Vercel; declared here because it is not a Compose App.",
+      "name": "Site Alban",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Component"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "component:default/site-alban"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "website"
+        },
+        {
+          "name": "nabla:backstage:lifecycle",
+          "value": "production"
+        }
+      ]
+    },
+    {
       "bom-ref": "component:default/sonarqube",
       "name": "SonarQube",
       "properties": [
@@ -6315,6 +6421,29 @@
       ]
     },
     {
+      "bom-ref": "resource:default/cert-manager",
+      "description": "Automated in-cluster TLS certificate issuance/renewal on the Talos cluster. Gated in the Kubara candidate config pending issuer review (no public certificate issuer by default).",
+      "name": "cert-manager",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/cert-manager"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "certificate-manager"
+        }
+      ]
+    },
+    {
       "bom-ref": "resource:default/clickhouse",
       "description": "Shared analytical database for event and network-flow pipelines.",
       "name": "ClickHouse",
@@ -6380,6 +6509,52 @@
         {
           "name": "nabla:backstage:type",
           "value": "container-runtime"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/etcd",
+      "description": "Critical Kubernetes control-plane state store managed by Talos on control-plane nodes.",
+      "name": "etcd",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/etcd"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "control-plane-store"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/external-secrets",
+      "description": "Syncs Kubernetes Secrets from HashiCorp Vault into the Talos cluster. Gated in the Kubara candidate config: no unreviewed external secret provider.",
+      "name": "External Secrets Operator",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/external-secrets"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "secrets-operator"
         }
       ]
     },
@@ -6495,6 +6670,29 @@
         {
           "name": "nabla:backstage:type",
           "value": "message-broker"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/kubara",
+      "description": "Kubara CLI/GitOps bootstrap (pinned v0.14.0) that generates and reconciles the in-cluster platform (Argo CD + Helm) on the Talos cluster. Existing Talos VMs, Cilium CNI and TrueNAS CSI stay managed outside Kubara.",
+      "name": "Kubara",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/kubara"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "gitops-bootstrap"
         }
       ]
     },
@@ -6701,6 +6899,29 @@
       ]
     },
     {
+      "bom-ref": "resource:default/pfsense-unbound",
+      "description": "Primary LAN recursive resolver at 172.17.0.1:53; delegates int.albandrieu.com to Pi-hole with Forwarding Mode disabled and outgoing interfaces set to All.",
+      "name": "pfSense Unbound",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/pfsense-unbound"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "dns-resolver"
+        }
+      ]
+    },
+    {
       "bom-ref": "resource:default/pihole",
       "description": "LAN DNS filtering and private *.int.albandrieu.com DNS service.",
       "name": "Pi-hole",
@@ -6839,6 +7060,29 @@
       ]
     },
     {
+      "bom-ref": "resource:default/supabase",
+      "description": "Managed cloud PostgreSQL (eu-west-1) outside the homelab: FastAPI Sample production and the Site Alban Stripe webhook ledger.",
+      "name": "Supabase",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/supabase"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "database"
+        }
+      ]
+    },
+    {
       "bom-ref": "resource:default/talos",
       "description": "Immutable operating system for the homelab Kubernetes nodes.",
       "name": "Talos Linux",
@@ -6850,6 +7094,29 @@
         {
           "name": "nabla:backstage:entity-ref",
           "value": "resource:default/talos"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "host-platform"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/talos-worker-ws",
+      "description": "Talos worker VM taloswkws (172.17.0.53, libvirt macvtap on eno1) on the GPU workstation (172.17.0.57): 8 GiB, 4 vCPU of schedulable capacity as a regular worker (test taint removed 07/12), isolated from the GPU inference stack. LAN-only, no WAN exposure.",
+      "name": "Talos worker (workstation)",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/talos-worker-ws"
         },
         {
           "name": "nabla:source-path",
@@ -6884,6 +7151,29 @@
       ]
     },
     {
+      "bom-ref": "resource:default/traefik-k8s",
+      "description": "In-cluster Traefik ingress / Gateway API on the Talos cluster, distinct from the TrueNAS Traefik. Enabled in the Kubara candidate config as the single in-cluster ingress controller.",
+      "name": "Traefik (Kubernetes)",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/traefik-k8s"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "ingress-controller"
+        }
+      ]
+    },
+    {
       "bom-ref": "resource:default/truenas",
       "description": "Always-on storage, virtualization and Docker application platform.",
       "name": "TrueNAS",
@@ -6903,6 +7193,29 @@
         {
           "name": "nabla:backstage:type",
           "value": "virtualization-platform"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/vault",
+      "description": "In-cluster HashiCorp Vault (Helm chart 0.34.1, app 2.0.4) as the secret backend for External Secrets. Does not replace Vaultwarden, which remains the TrueNAS runtime secret source.",
+      "name": "HashiCorp Vault",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/vault"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "secrets-store"
         }
       ]
     },

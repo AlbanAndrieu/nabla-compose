@@ -32,6 +32,7 @@ services:
         port: 30005
       exposure:
         - name: lan
+          note: "⚠️ Internal-only antivirus engine. The canonical URL is retained for identity/presentation but must not be probed externally while external=false. Internal health uses TCP/3310; internal DNS identity is https://clamav.int.albandrieu.com."
           hostnames:
             - clamav.albandrieu.com
           protocol: TCP

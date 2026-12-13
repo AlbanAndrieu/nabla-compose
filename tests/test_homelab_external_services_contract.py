@@ -1,85 +1,45 @@
+"""Intention d'exposition publique : x-nabla.exposure du catalogue V2."""
+
 import json
 from pathlib import Path
 
+from tests._catalog_state import route
 
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG = ROOT / "catalog" / "homelab-services.json"
-OVERRIDES = ROOT / "catalog" / "homelab-exposure-overrides.json"
 
 EXPECTED_EXTERNAL = {
-    "Prometheus",
-    "Grafana",
-    "Gatus UI",
-    "Uptime Kuma",
-    "Affine",
-    "FreshRSS",
-    "Clickhouse",
-    "Joplin",
+    "prometheus", "grafana", "gatus", "uptimekuma", "affine", "freshrss", "clickhouse", "joplin",
 }
 
 
-def test_selected_homelab_services_are_external() -> None:
-    payload = json.loads(CATALOG.read_text(encoding="utf-8"))
-    services = {item["name"]: item for item in payload["services"]}
+def test_selected_homelab_services_are_public_behind_the_tunnel() -> None:
+    for name in sorted(EXPECTED_EXTERNAL):
+        exposure = route(name)
+        assert exposure["visibility"] == "public", name
+        assert exposure["gatewayRef"] == "resource:default/cloudflare-tunnel", name
 
-    missing = EXPECTED_EXTERNAL - services.keys()
-    assert not missing, f"missing homelab catalog services: {sorted(missing)}"
-
-    disabled = {
-        name for name in EXPECTED_EXTERNAL if services[name].get("external") is not True
-    }
-    assert not disabled, f"services must have external=true: {sorted(disabled)}"
-
-    assert services["Joplin"]["id"] == "joplin"
-    assert services["Joplin"]["internalHost"] == "172.17.0.24"
-    assert services["Joplin"]["internalPort"] == 22300
-    assert services["Joplin"]["tunnelUrl"] == "https://joplin.albandrieu.com"
-
-
-def test_exposure_overrides_do_not_disable_selected_external_services() -> None:
-    payload = json.loads(OVERRIDES.read_text(encoding="utf-8"))
-    overrides = {item["name"]: item for item in payload["services"]}
-
-    disabled = {
-        name
-        for name in EXPECTED_EXTERNAL
-        if name in overrides and overrides[name].get("external") is False
-    }
-    assert not disabled, f"external services disabled by exposure override: {sorted(disabled)}"
+    joplin = route("joplin", "joplin.albandrieu.com")
+    assert joplin["backend"] == {"appProtocol": "http", "host": "172.17.0.24", "port": 22300}
 
 
 def test_operational_catalog_uses_canonical_probe_targets() -> None:
-    payload = json.loads(CATALOG.read_text(encoding="utf-8"))
-    services = {item["name"]: item for item in payload["services"]}
+    prometheus = route("prometheus")
+    assert prometheus["backend"]["host"] == "172.17.0.24"
+    assert prometheus["backend"]["port"] == 9090
+    assert prometheus["probePath"] == "/-/ready"
 
-    assert "Prometheus - albandrieu" not in services
+    assert route("reactive-resume")["probePath"] == "/api/health"
 
-    prometheus = services["Prometheus"]
-    assert prometheus["id"] == "prometheus"
-    assert prometheus["internalHost"] == "172.17.0.24"
-    assert prometheus["internalPort"] == 9090
-    assert prometheus["internalPath"] == "/-/ready"
-    assert prometheus["healthPath"] == "/-/ready"
-
-    reactive = services["Reactive Resume"]
-    assert reactive["id"] == "reactive-resume"
-    assert reactive["healthPath"] == "/api/health"
-
-    traefik = services["Traefik"]
-    assert traefik["id"] == "traefik"
-    assert traefik["internalHost"] == "172.17.0.24"
-    assert traefik["internalPort"] == 443
-    assert traefik["external"] is False
-    assert traefik["endpointEnabled"] is False
+    traefik = route("traefik")
+    assert traefik["visibility"] == "lan"
+    assert traefik["backend"]["port"] == 443
+    assert "TCP/443" in traefik["note"]
 
 
-def test_active_operator_truenas_services_are_projected() -> None:
+def test_active_operator_truenas_services_have_a_v2_identity() -> None:
     generated = json.loads(
         (ROOT / "catalog" / "generated" / "operator-inventory.json").read_text(encoding="utf-8")
     )
-    legacy = json.loads(CATALOG.read_text(encoding="utf-8"))
-
-    projected_ids = {item.get("id") for item in legacy["services"]}
     required_ids = {
         item["id"]
         for item in generated["services"]
@@ -87,23 +47,6 @@ def test_active_operator_truenas_services_are_projected() -> None:
         and item.get("status", "active") not in {"planned", "disabled"}
         and item.get("presentationRole") in {"service", "core"}
     }
-
-    # Migrated services may keep historical display names or endpoint overrides,
-    # but must carry their canonical runtime identifiers in the legacy projection.
-    for service_id, display_name in (
-        ("plumber", "Plumber"),
-        ("vaultwarden", "Vaultwarden"),
-    ):
-        matches = [
-            item for item in legacy["services"] if item.get("id") == service_id
-        ]
-        assert len(matches) == 1, (
-            f"{service_id}: expected exactly one projected canonical id"
-        )
-        assert matches[0]["name"] == display_name
-
-    missing = required_ids - projected_ids
-    assert not missing, (
-        "active operator-visible TrueNAS services missing from "
-        f"homelab-services.json: {sorted(missing)}"
-    )
+    bindings = generated["identityBindings"]
+    missing = sorted(i for i in required_ids if not bindings.get(i))
+    assert not missing, f"active TrueNAS services without a Backstage identity: {missing}"

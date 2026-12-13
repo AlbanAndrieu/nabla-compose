@@ -26,15 +26,11 @@ from nabla_ops.catalog_v2 import (  # noqa: E402
     build_parity_report,
     compatibility_relation_debt,
     desired_exposure_errors,
-    merged_legacy_rows,
     preparation_errors,
-    route_intent_parity,
 )
 from nabla_ops.compose_paths import app_catalog_descriptors  # noqa: E402
 from nabla_ops.compose_paths import tracked_compose_paths as discover_compose_paths  # noqa: E402
 
-LEGACY_CATALOG = ROOT / "catalog" / "homelab-services.json"
-EXPOSURE_OVERRIDES = ROOT / "catalog" / "homelab-exposure-overrides.json"
 GENERATED_CATALOG = ROOT / "catalog" / "generated" / "operator-inventory.json"
 GENERATED_ENTITIES = ROOT / "catalog" / "generated" / "entities.json"
 BUSINESS_CRITICALITY_POLICY = ROOT / "catalog" / "business-criticality-policy.yaml"
@@ -296,8 +292,9 @@ def main() -> int:
     try:
         backstage_entities = _backstage_entities()
         report = build_parity_report(
-            _load(LEGACY_CATALOG),
-            _load(EXPOSURE_OVERRIDES),
+            # V1 homelab-services/overrides retired: x-nabla.exposure is the authority.
+            {"services": []},
+            {"services": []},
             _load(GENERATED_CATALOG),
             backstage_entities,
         )
@@ -330,14 +327,6 @@ def main() -> int:
         )
         report["errors"] = sorted(set(report["errors"]) | set(exposure_errors))
         report["summary"]["desiredExposureSpecErrors"] = len(exposure_errors)
-        route_mismatches = route_intent_parity(
-            merged_legacy_rows(_load(LEGACY_CATALOG), _load(EXPOSURE_OVERRIDES)),
-            _load(GENERATED_ENTITIES)["entities"],
-        )
-        report["routeIntentParityMismatches"] = route_mismatches
-        report["summary"]["routeIntentParityMismatches"] = len(route_mismatches)
-        report["errors"] = sorted(set(report["errors"]) | set(route_mismatches))
-
         business_policy = _load_yaml_mapping(BUSINESS_CRITICALITY_POLICY)
         business_inventory = business_criticality_inventory(
             backstage_entities,
@@ -394,6 +383,7 @@ def main() -> int:
             report["cutoverBlockers"].append(
                 "legacy x-nabla relations still duplicate canonical Backstage dependencies"
             )
+            report["cutoverReady"] = False
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         print(f"error: catalog-v2 parity audit failed: {exc}", file=sys.stderr)
         return 2
@@ -425,17 +415,10 @@ def main() -> int:
         )
         print(
             "catalog-v2 preparation:"
-            f" legacy={summary['legacyServices']}"
-            f" overrides={summary['exposureOverrides']}"
-            f" explicit-id={summary['explicitIdMatches']}"
-            f" slug-debt={summary['legacySlugMatches']}"
-            f" name-debt={summary['legacyNameMatches']}"
-            f" unmapped={summary['unmappedServices']}"
             f" backstage={summary['backstageEntities']}"
             f" materialized={summary['backstageMaterializedEntries']}"
             f" backstage-debt={summary['backstageMaterializationDebt']}"
             f" backstage-debt-by-criticality={debt_by_criticality}"
-            f" identity-ready={summary['identityReadyEntries']}"
             f" runtime-binding-errors={summary['runtimeBindingErrors']}"
             f" same-project-dependency-duplicates={summary['sameProjectDependencyDuplicates']}"
             f" relation-debt={summary['compatibilityRelationDebt']}"
@@ -444,15 +427,7 @@ def main() -> int:
             f" business-bia-errors={summary['businessCriticalityErrors']}"
             f" business-bia-coverage-errors={summary['businessCriticalityCoverageErrors']}"
             f" dependency-elevated={summary['effectiveDependencyCriticalityElevated']}"
-            f" desired-exposure={summary['desiredExposureEntries']}"
         )
-        if summary["identityDebt"]:
-            print(
-                "warning:"
-                f" {summary['identityDebt']} legacy entries still require stable"
-                " v2 identity review before destructive cutover",
-                file=sys.stderr,
-            )
         if summary["backstageMaterializationDebt"]:
             print(
                 "warning:"

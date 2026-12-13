@@ -60,6 +60,7 @@ spec:
 x-nabla:
   exposure:
     - name: lan
+      note: "⚠️ Internal-only database service. FastAPI Sample cloud uses Supabase instead of this PostgreSQL instance. The canonical endpoint is retained for identity/presentation but must not be probed externally while external=false. Internal health uses TCP/5432."
       hostnames:
         - postgres.albandrieu.com
       port: 5432
@@ -73,6 +74,12 @@ x-nabla:
     provider: truenas-app
     appId: postgres
     containerService: postgres
+  topology:
+    kind: native-truenas-database
+    category: data
+    lifecycle:
+      phase: primary-data
+      priority: 20
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Resource
@@ -108,6 +115,17 @@ spec:
   type: network-edge
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: tunnel-connector
+    category: network
+    presentationRole: support
+    lifecycle:
+      phase: foundation
+      priority: 10
+    runtime:
+      provider: truenas-app
+      appId: cloudflared
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Resource
@@ -361,6 +379,20 @@ spec:
   type: kubernetes-cluster
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+  dependsOn:
+    - resource:default/etcd
+x-nabla:
+  topology:
+    kind: orchestrator
+    category: infrastructure
+    presentationRole: core
+  relations:
+    - target: talos
+      type: hostedBy
+      strength: required
+      description: The Kubernetes cluster runs on Talos Linux control-plane and worker nodes.
+      evidence:
+        - docs/truenas-talos-bootstrap.md:default Talos VM topology and bootstrap sequence
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Resource
@@ -395,6 +427,32 @@ spec:
   type: host-platform
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: kubernetes-os
+    category: infrastructure
+    presentationRole: core
+    monitoring:
+      type: provider
+      target: truenas:vm.query
+      conditions:
+        - taloscp01=RUNNING
+        - taloswk01=RUNNING
+        - taloswk02=RUNNING
+    runtime:
+      provider: truenas-vm
+      instances:
+        - taloscp01
+        - taloswk01
+        - taloswk02
+  relations:
+    - target: truenas
+      type: hostedBy
+      strength: required
+      description: Talos control-plane and worker nodes are provisioned as VMs on TrueNAS.
+      evidence:
+        - docs/truenas-talos-bootstrap.md:TrueNAS VM bridge and default Talos VM topology
+        - terraform/truenas/main.tf:truenas_vm
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Resource
@@ -504,6 +562,25 @@ spec:
   type: ai-inference-capability
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: ai-inference-capability
+    category: ai
+    presentationRole: support
+    monitoring:
+      type: http
+      target: http://172.17.0.57:11434/api/version
+      conditions:
+        - "[STATUS] == 200"
+    runtime:
+      provider: host
+  relations:
+    - target: workstation
+      type: hostedBy
+      strength: required
+      description: Runs on the operator workstation (172.17.0.57).
+      evidence:
+        - apps/litellm/config.yaml:api_base http://172.17.0.57:11434
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Resource
@@ -525,6 +602,18 @@ spec:
   type: host
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: host
+    category: infrastructure
+    presentationRole: support
+    monitoring:
+      type: port
+      host: 172.17.0.57
+      port: 9100
+      target: tcp://172.17.0.57:9100
+    runtime:
+      provider: host
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -565,6 +654,12 @@ x-nabla:
     provider: truenas-app
     appId: adguard-home
     containerService: adguard
+  topology:
+    kind: native-truenas-dns-filter
+    category: network
+    lifecycle:
+      phase: foundation
+      priority: 10
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -669,6 +764,7 @@ spec:
 x-nabla:
   exposure:
     - name: lan
+      note: "Disabled 16/11: nothing listens on the workstation."
       protocol: HTTP
       visibility: lan
       gatewayRef: resource:default/workstation
@@ -838,6 +934,12 @@ x-nabla:
       backend: http://172.17.0.24:30108
       access:
         required: true
+  topology:
+    kind: feed-reader
+    category: productivity
+    runtime:
+      provider: truenas-app
+      appId: freshrss
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -876,6 +978,9 @@ x-nabla:
     provider: truenas-app
     appId: glances
     containerService: glances
+  topology:
+    kind: host-monitor
+    category: operations
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -913,6 +1018,11 @@ x-nabla:
       backend: https://172.17.0.24:30120
       access:
         required: true
+  topology:
+    url: https://heimdall.albandrieu.com
+    kind: dashboard
+    category: operations
+    presentationRole: support
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -998,6 +1108,9 @@ x-nabla:
     provider: truenas-app
     appId: it-tools
     containerService: it-tools
+  topology:
+    kind: web-tool
+    category: productivity
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -1035,6 +1148,12 @@ x-nabla:
       backend: http://172.17.0.24:30147
       access:
         required: true
+  topology:
+    kind: bookmark-manager
+    category: productivity
+    runtime:
+      provider: truenas-app
+      appId: karakeep
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -1071,6 +1190,24 @@ x-nabla:
       visibility: lan
       gatewayRef: resource:default/workstation
       backend: http://172.17.0.57:4000
+  topology:
+    kind: ai-service
+    category: ai
+    presentationRole: service
+    monitoring:
+      type: http
+      target: http://172.17.0.57:4000/health/liveliness
+      conditions:
+        - "[STATUS] == 200"
+    runtime:
+      provider: host
+  relations:
+    - target: workstation
+      type: hostedBy
+      strength: required
+      description: Runs on the operator workstation (172.17.0.57).
+      evidence:
+        - catalog/catalog-info.yaml:litellm-albandrieu x-nabla.exposure backend.host
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -1106,6 +1243,12 @@ x-nabla:
       visibility: lan
       gatewayRef: resource:default/truenas
       backend: http://172.17.0.24:30286
+  topology:
+    kind: inference-server
+    category: ai
+    runtime:
+      provider: truenas-app
+      appId: localai
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -1341,6 +1484,15 @@ x-nabla:
       visibility: lan
       gatewayRef: resource:default/truenas
       backend: https://172.17.0.24:30117
+  topology:
+    kind: web-tool
+    category: network
+    lifecycle:
+      phase: applications
+      priority: 50
+    runtime:
+      provider: truenas-app
+      appId: open-speed-test
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -1413,6 +1565,7 @@ x-nabla:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  # No exposure route: Gateway listens on 127.0.0.1:18789 only (nabla-openclaw); LAN route :30325 removed 16/11.
   name: openclaw
   title: OpenClaw
   description: OpenClaw agent gateway, installed as a TrueNAS App outside this repository's Compose files.
@@ -1436,11 +1589,46 @@ spec:
   lifecycle: production
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+  dependsOn:
+    - component:default/openclaw-devbox
 x-nabla:
   runtime:
     provider: truenas-app
     appId: openclaw-gateway
     containerService: openclaw-gateway
+  topology:
+    kind: ai-agent-gateway
+    category: ai
+  relations:
+    - target: litellm
+      type: consumesApi
+      strength: required
+      description:
+        The Gateway calls LiteLLM and joins its external network ix-litellm_default,
+        so it cannot start before LiteLLM.
+      evidence:
+        - apps/openclaw/deploy/truenas/compose.yml:networks.litellm
+        - apps/openclaw/deploy/truenas/openclaw.json:models.providers
+    - target: docker-socket-proxy
+      type: consumesApi
+      strength: required
+      description:
+        The heartbeat reads Docker through the proxy and the Gateway joins its external
+        network docker-proxy, so it cannot start before the proxy.
+      evidence:
+        - apps/openclaw/deploy/truenas/compose.yml:networks.docker-proxy
+    - target: searxng
+      type: consumesApi
+      strength: optional
+      description: Gateway web search uses SearXNG and falls back to another backend (WEB_SEARCH_BACKEND=auto).
+      evidence:
+        - truenas:openclaw-gateway:SEARXNG_BASE_URL
+    - target: n8n
+      type: consumesApi
+      strength: optional
+      description: Gateway skills trigger n8n workflows.
+      evidence:
+        - truenas:openclaw-gateway:N8N_BASE_URL
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -1624,6 +1812,7 @@ x-nabla:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  # No exposure route: Loopback-only on the workstation; LAN route removed 16/11.
   name: portracker-albandrieu
   title: PortTracker - albandrieu
   description: Port tracking instance running on the workstation.
@@ -1711,9 +1900,12 @@ spec:
   lifecycle: production
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+  dependsOn:
+    - resource:default/redis
 x-nabla:
   exposure:
     - name: public
+      note: "Reactive Resume is intentionally exposed at https://reactive.albandrieu.com. Runtime, public HTTPS reachability and tunnel/edge evidence should reconcile to green when healthy."
       hostnames:
         - reactive.albandrieu.com
       protocol: HTTPS
@@ -1723,6 +1915,12 @@ x-nabla:
       probePath: "/api/health"
       access:
         required: false
+  topology:
+    kind: application
+    category: productivity
+    runtime:
+      provider: truenas-app
+      appId: reactive-resume
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -1760,6 +1958,7 @@ x-nabla:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  # No exposure route: Expected upstream target: http://172.17.0.24:31054
   name: scrutiny-collector-albandrieu
   title: Scrutiny Collector - albandrieu
   description: Workstation SMART collector posting disk telemetry to the Scrutiny API hosted on TrueNAS.
@@ -1932,6 +2131,7 @@ spec:
 x-nabla:
   exposure:
     - name: lan
+      note: "Disabled 16/11: nothing listens on the workstation."
       protocol: HTTP
       visibility: lan
       gatewayRef: resource:default/workstation
@@ -1993,6 +2193,16 @@ spec:
   lifecycle: production
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: forward-proxy
+    category: network
+    lifecycle:
+      phase: applications
+      priority: 50
+    runtime:
+      provider: truenas-app
+      appId: three-proxy
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -2107,6 +2317,13 @@ spec:
   lifecycle: production
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: monitoring
+    category: observability
+    runtime:
+      provider: truenas-app
+      appId: zabbix
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -2144,3 +2361,487 @@ spec:
   lifecycle: production
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: etcd
+  title: etcd
+  description:
+    Critical Kubernetes control-plane state store managed by Talos on control-plane
+    nodes.
+  labels:
+    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-criticality: critical
+    albandrieu.com/business-criticality: medium
+    albandrieu.com/bia-scope: direct
+  tags:
+    - infrastructure
+  annotations:
+    albandrieu.com/bia-mtpd: P3D
+    albandrieu.com/bia-rto: P1D
+    albandrieu.com/bia-rpo: P1D
+    albandrieu.com/bia-mbco: cluster-control-plane-recoverable-without-current-business-workloads
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-13"
+    albandrieu.com/bia-impact-operational: medium
+    albandrieu.com/bia-impact-integrity: medium
+    albandrieu.com/bia-impact-confidentiality: medium
+spec:
+  type: control-plane-store
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: control-plane-store
+    category: infrastructure
+    presentationRole: core
+  relations:
+    - target: talos
+      type: hostedBy
+      strength: required
+      description: Talos control-plane nodes host the etcd member(s) backing Kubernetes.
+      evidence:
+        - docs/homelab-health-observability.md:current Talos control-plane and etcd topology
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: kubara
+  title: Kubara
+  description:
+    Kubara CLI/GitOps bootstrap (pinned v0.14.0) that generates and reconciles
+    the in-cluster platform (Argo CD + Helm) on the Talos cluster. Existing Talos VMs, Cilium
+    CNI and TrueNAS CSI stay managed outside Kubara.
+  labels:
+    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-criticality: high
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
+  tags:
+    - infrastructure
+  annotations:
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: planned-component-not-yet-serving-workloads
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-13"
+    albandrieu.com/bia-impact-operational: low
+spec:
+  type: gitops-bootstrap
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: gitops-bootstrap
+    category: infrastructure
+    presentationRole: support
+  relations:
+    - target: kubernetes
+      type: automates
+      strength: optional
+      description:
+        Kubara bootstraps and reconciles the in-cluster platform (Argo CD + Helm
+        charts) on the Talos Kubernetes cluster.
+      evidence:
+        - config/kubara/config.candidate.yaml:clusters[0].services
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: traefik-k8s
+  title: Traefik (Kubernetes)
+  description:
+    In-cluster Traefik ingress / Gateway API on the Talos cluster, distinct from
+    the TrueNAS Traefik. Enabled in the Kubara candidate config as the single in-cluster ingress
+    controller.
+  labels:
+    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-criticality: high
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
+  tags:
+    - network
+  annotations:
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: planned-component-not-yet-serving-workloads
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-13"
+    albandrieu.com/bia-impact-operational: low
+spec:
+  type: ingress-controller
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: ingress-controller
+    category: network
+    presentationRole: support
+  relations:
+    - target: kubernetes
+      type: hostedBy
+      strength: required
+      description:
+        The in-cluster Traefik ingress controller runs as a workload on the Talos
+        Kubernetes cluster.
+      evidence:
+        - config/kubara/config.candidate.yaml:services.traefik
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: cert-manager
+  title: cert-manager
+  description:
+    Automated in-cluster TLS certificate issuance/renewal on the Talos cluster.
+    Gated in the Kubara candidate config pending issuer review (no public certificate issuer
+    by default).
+  labels:
+    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-criticality: high
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
+  tags:
+    - security
+  annotations:
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: planned-component-not-yet-serving-workloads
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-13"
+    albandrieu.com/bia-impact-operational: low
+spec:
+  type: certificate-manager
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: certificate-manager
+    category: security
+    presentationRole: support
+  relations:
+    - target: kubernetes
+      type: hostedBy
+      strength: required
+      description: cert-manager runs as a workload on the Talos Kubernetes cluster.
+      evidence:
+        - config/kubara/config.candidate.yaml:services.cert-manager
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: external-secrets
+  title: External Secrets Operator
+  description:
+    "Syncs Kubernetes Secrets from HashiCorp Vault into the Talos cluster. Gated
+    in the Kubara candidate config: no unreviewed external secret provider."
+  labels:
+    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-criticality: high
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
+  tags:
+    - security
+  annotations:
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: planned-component-not-yet-serving-workloads
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-13"
+    albandrieu.com/bia-impact-operational: low
+spec:
+  type: secrets-operator
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: secrets-operator
+    category: security
+    presentationRole: support
+  relations:
+    - target: kubernetes
+      type: hostedBy
+      strength: required
+      description: External Secrets Operator runs as a workload on the Talos Kubernetes cluster.
+      evidence:
+        - config/kubara/config.candidate.yaml:services.external-secrets
+    - target: vault
+      type: consumesApi
+      strength: required
+      description:
+        External Secrets Operator reads secret material from HashiCorp Vault to materialize
+        Kubernetes Secrets.
+      evidence:
+        - config/kubernetes-tools/versions.env:VAULT_CHART_VERSION
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: vault
+  title: HashiCorp Vault
+  description:
+    In-cluster HashiCorp Vault (Helm chart 0.34.1, app 2.0.4) as the secret backend
+    for External Secrets. Does not replace Vaultwarden, which remains the TrueNAS runtime
+    secret source.
+  labels:
+    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-criticality: critical
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
+  tags:
+    - security
+  annotations:
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: planned-component-not-yet-serving-workloads
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-13"
+    albandrieu.com/bia-impact-operational: low
+spec:
+  type: secrets-store
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: secrets-store
+    category: security
+    presentationRole: core
+  relations:
+    - target: kubernetes
+      type: hostedBy
+      strength: required
+      description: HashiCorp Vault runs as a workload on the Talos Kubernetes cluster.
+      evidence:
+        - config/kubernetes-tools/versions.env:VAULT_CHART_VERSION
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: talos-worker-ws
+  title: Talos worker (workstation)
+  description:
+    "Talos worker VM taloswkws (172.17.0.53, libvirt macvtap on eno1) on the GPU
+    workstation (172.17.0.57): 8 GiB, 4 vCPU of schedulable capacity as a regular worker (test
+    taint removed 07/12), isolated from the GPU inference stack. LAN-only, no WAN exposure."
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: low
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
+  tags:
+    - infrastructure
+  annotations:
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: optional-worker-capacity-can-wait-for-the-operator
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-13"
+    albandrieu.com/bia-impact-operational: low
+spec:
+  type: host-platform
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: kubernetes-os
+    category: infrastructure
+    presentationRole: support
+    monitoring:
+      type: port
+      host: 172.17.0.53
+      port: 50000
+      target: tcp://172.17.0.53:50000
+    runtime:
+      provider: host
+      instances:
+        - taloswkws
+  relations:
+    - target: kubernetes
+      type: partOf
+      strength: optional
+      description:
+        The Talos worker VM taloswkws on the GPU workstation is a node of the nabla-talos
+        cluster (Ready 07/12/2026) for test workloads.
+      evidence:
+        - docs/runbooks/talos-workstation-worker-node.md
+    - target: workstation
+      type: hostedBy
+      strength: required
+      description:
+        The Talos worker VM taloswkws runs under libvirt (macvtap on eno1) on the
+        operator workstation (172.17.0.57).
+      evidence:
+        - docs/runbooks/talos-workstation-worker-node.md
+        - config/talos/nodes/taloswkws.yaml
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: pfsense-unbound
+  title: pfSense Unbound
+  description:
+    Primary LAN recursive resolver at 172.17.0.1:53; delegates int.albandrieu.com
+    to Pi-hole with Forwarding Mode disabled and outgoing interfaces set to All.
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: critical
+    albandrieu.com/business-criticality: high
+    albandrieu.com/bia-scope: direct
+  tags:
+    - network
+  annotations:
+    albandrieu.com/bia-mtpd: P1D
+    albandrieu.com/bia-rto: PT4H
+    albandrieu.com/bia-rpo: P1D
+    albandrieu.com/bia-mbco: lan-dns-resolution-for-priority-hosts
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-13"
+    albandrieu.com/bia-impact-operational: high
+    albandrieu.com/bia-impact-integrity: high
+spec:
+  type: dns-resolver
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+  dependsOn:
+    - resource:default/pihole
+x-nabla:
+  topology:
+    kind: dns-resolver
+    category: network
+    presentationRole: core
+    monitoring:
+      type: port
+      host: 172.17.0.1
+      port: 53
+      target: tcp://172.17.0.1:53
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: openclaw-devbox
+  title: OpenClaw Coder Devbox
+  description: Declared here because the generator does not read the apps/openclaw submodule.
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: low
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
+  tags:
+    - ai
+  annotations:
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-13"
+    albandrieu.com/bia-impact-operational: low
+spec:
+  type: development-environment
+  lifecycle: production
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: development-environment
+    category: ai
+    runtime:
+      provider: truenas-app
+      appId: openclaw-devbox
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: supabase
+  title: Supabase
+  description:
+    "Managed cloud PostgreSQL (eu-west-1) outside the homelab: FastAPI Sample production
+    and the Site Alban Stripe webhook ledger."
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: medium
+    albandrieu.com/business-criticality: medium
+    albandrieu.com/bia-scope: direct
+  tags:
+    - data
+  annotations:
+    albandrieu.com/bia-mtpd: P3D
+    albandrieu.com/bia-rto: P1D
+    albandrieu.com/bia-rpo: P1D
+    albandrieu.com/bia-mbco: sample-and-site-ledgers-readable-after-provider-recovery
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-13"
+    albandrieu.com/bia-impact-operational: medium
+    albandrieu.com/bia-impact-confidentiality: medium
+    albandrieu.com/bia-impact-integrity: medium
+    albandrieu.com/bia-impact-privacy: medium
+spec:
+  type: database
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: database
+    category: data
+    presentationRole: support
+    runtime:
+      provider: external
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: site-alban
+  title: Site Alban
+  description:
+    Public Next.js site www.albanandrieu.com hosted on Vercel; declared here because
+    it is not a Compose App.
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: high
+    albandrieu.com/business-criticality: high
+    albandrieu.com/bia-scope: direct
+  tags:
+    - development
+  annotations:
+    albandrieu.com/bia-mtpd: P1D
+    albandrieu.com/bia-rto: PT4H
+    albandrieu.com/bia-mbco: public-portfolio-reachable
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-13"
+    albandrieu.com/bia-impact-operational: medium
+    albandrieu.com/bia-impact-reputation: high
+spec:
+  type: website
+  lifecycle: production
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: web-app
+    category: development
+    presentationRole: service
+    environments:
+      - name: production
+        url: https://www.albanandrieu.com
+        external: true
+        cloudflareTunnel: false
+    runtime:
+      provider: external
+  relations:
+    - target: supabase
+      type: storesIn
+      strength: optional
+      description:
+        The Stripe webhook route records event ids in the stripe_webhook_events ledger
+        through the Supabase REST API (idempotency); checkout still works without it.
+      evidence:
+        - config/secrets/manifest.json:SUPABASE_DATABASE_URL
+        - nabla-site-alban:lib/stripeEventLedger.ts
+    - target: openwebui
+      type: consumesApi
+      strength: optional
+      description:
+        The support chat calls the restricted site-support model of Open WebUI; the
+        site falls back to the human contact form when it is unavailable.
+      evidence:
+        - scripts/openwebui/reconcile-site-support.py:site-support

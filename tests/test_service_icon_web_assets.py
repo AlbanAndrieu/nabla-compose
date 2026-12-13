@@ -33,11 +33,7 @@ class ServiceIconWebAssetsContract(unittest.TestCase):
         entities = json.loads(
             (ROOT / "catalog/generated/entities.json").read_text(encoding="utf-8")
         )["entities"]
-        legacy = json.loads(
-            (ROOT / "catalog/homelab-services.json").read_text(encoding="utf-8")
-        )["services"]
         names = {item["metadata"]["name"] for item in entities if item["kind"] in {"Component", "Resource"}}
-        names.update(item["id"] for item in legacy)
         names.update(icons["icons"].keys())
         missing = sorted(
             name for name in names

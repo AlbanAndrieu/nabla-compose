@@ -35,7 +35,7 @@ Comparer l'en-tête avec `catalogRevision` de Compose et Sample pour les **SHAs 
 
 ## 4. Retrait des exports legacy (gate destructive)
 
-`services.json` et `service-topology.json` sont retirés (13/12/2026, aucun lecteur exécutable restant dans les trois dépôts). Ne supprimer `homelab-services.json` ou `homelab-exposure-overrides.json` **qu'après** :
+`services.json`, `service-topology.json`, `homelab-services.json` et `homelab-exposure-overrides.json` sont retirés (13/12/2026) ; l'intention d'exposition vit dans `x-nabla.exposure`. Historique de la gate : ne supprimer `homelab-services.json` ou `homelab-exposure-overrides.json` **qu'après** :
 
 - inventaire des lecteurs exécutables (scripts opérateur, synchronisation Homarr/Gatus/AutoKuma, FastAPI, Site) et changement coordonné de chacun ;
 - parité et tests négatifs automatisés sur les vues V2, absence de `binding_conflict` pour les workloads obligatoires ;

@@ -73,6 +73,7 @@ services:
             - apps/garage/compose.yml:traefik.http.services.garage-s3.loadbalancer.server.port
       exposure:
         - name: lan
+          note: "Garage Admin API :3903 is LAN/VPN only; the garage-admin.albandrieu.com Tunnel route was removed on 04/11/2026 (absent from terraform/cloudflare/tunnel.tofu)."
           hostnames:
             - s3.int.albandrieu.com
           protocol: HTTPS
@@ -167,6 +168,7 @@ services:
             - apps/garage/compose.yml:S3_ENDPOINT_URL
       exposure:
         - name: public
+          note: "Garage WebUI is exposed through Cloudflare Tunnel at https://garage.albandrieu.com and forwards directly to 172.17.0.24:3909 without Traefik."
           hostnames:
             - garage.albandrieu.com
           protocol: HTTPS

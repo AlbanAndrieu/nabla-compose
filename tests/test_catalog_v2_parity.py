@@ -23,7 +23,6 @@ from nabla_ops.catalog_v2 import (  # noqa: E402
     compatibility_relation_debt,
     desired_exposure_errors,
     preparation_errors,
-    route_intent_parity,
 )
 
 
@@ -438,95 +437,6 @@ class CatalogV2ParityTests(unittest.TestCase):
             errors,
         )
 
-    def test_route_intent_parity_reports_every_legacy_difference(self) -> None:
-        entity = {
-            "kind": "Component",
-            "entityRef": "component:default/app",
-            "metadata": {"name": "app"},
-            "x-nabla": {
-                "exposure": [
-                    {
-                        "name": "public",
-                        "hostnames": ["app.example.test"],
-                        "visibility": "public",
-                        "gatewayRef": "resource:default/cloudflare-tunnel",
-                        "access": {"required": True},
-                        "backend": {"host": "10.0.0.2", "port": 8080, "appProtocol": "http"},
-                    }
-                ],
-                "probePolicy": {"rank": 0, "position": 0},
-            },
-        }
-        row = {
-            "id": "app", "external": True, "tunnelSecure": True,
-            "tunnelUrl": "https://app.example.test", "internalHost": "10.0.0.2",
-            "internalPort": 8080, "internalSecure": False, "probePriority": 5,
-        }
-        self.assertEqual(route_intent_parity([row], [entity]), [])
-        # An explicitly authored HTTPS :443 is equivalent to the implicit
-        # default port in the legacy URL; an actual port mismatch is not.
-        entity["x-nabla"]["exposure"][0]["port"] = 443
-        self.assertEqual(route_intent_parity([row], [entity]), [])
-        entity["x-nabla"]["exposure"][0]["port"] = 8443
-        self.assertIn(
-            "app: 0 matching v2 routes on component:default/app",
-            route_intent_parity([row], [entity]),
-        )
-        del entity["x-nabla"]["exposure"][0]["port"]
-        self.assertEqual(
-            route_intent_parity(
-                [{**row, "internalPort": 9090, "cloudflareAccessRequired": False}],
-                [entity],
-            ),
-            [
-                "app: access differs on component:default/app",
-                "app: backend port differs on component:default/app",
-            ],
-        )
-        self.assertEqual(
-            route_intent_parity([{**row, "id": "ghost"}], [entity]),
-            [
-                "ghost: no v2 entity",
-                "probe order differs: legacy [] vs v2 ['component:default/app']",
-            ],
-        )
-
-    def test_lan_named_split_dns_has_no_public_tunnel_parity(self) -> None:
-        """Retired public URL and private DNS alias may coexist in the V2 model."""
-        entity = {
-            "kind": "Component",
-            "entityRef": "component:default/ollama-gpu",
-            "metadata": {"name": "ollama-gpu"},
-            "x-nabla": {
-                "exposure": [{
-                    "name": "lan",
-                    "hostnames": ["ollama-gpu.albandrieu.com"],
-                    "visibility": "lan",
-                    "gatewayRef": "resource:default/truenas",
-                    "access": {"required": False},
-                    "backend": {
-                        "host": "172.17.0.24",
-                        "port": 30323,
-                        "appProtocol": "https",
-                    },
-                }],
-            },
-        }
-        legacy = {
-            "id": "ollama-gpu",
-            "external": False,
-            "internalHost": "172.17.0.24",
-            "internalPort": 30323,
-            "internalSecure": True,
-        }
-        self.assertEqual(route_intent_parity([legacy], [entity]), [])
-        # Do not treat a matching backend as permission to resurrect a public route.
-        entity["x-nabla"]["exposure"][0]["visibility"] = "public"
-        self.assertIn(
-            "ollama-gpu: 0 matching v2 routes on component:default/ollama-gpu",
-            route_intent_parity([legacy], [entity]),
-        )
-
     def test_relation_duplication_is_reported_as_transition_debt(self) -> None:
         entities = [
             {
@@ -807,19 +717,6 @@ class CatalogV2ParityTests(unittest.TestCase):
             ["override target not found in base catalog: Missing"],
         )
 
-    def test_repository_legacy_fields_all_have_explicit_dispositions(self) -> None:
-        paths = (
-            ROOT / "catalog" / "homelab-services.json",
-            ROOT / "catalog" / "homelab-exposure-overrides.json",
-        )
-        actual_fields: set[str] = set()
-        for path in paths:
-            payload = json.loads(path.read_text(encoding="utf-8"))
-            for service in payload["services"]:
-                actual_fields.update(service)
-
-        self.assertEqual(actual_fields - FIELD_DISPOSITIONS.keys(), set())
-
     def test_debt_json_is_machine_readable_and_self_consistent(self) -> None:
         result = subprocess.run(
             [
@@ -857,17 +754,10 @@ class CatalogV2ParityTests(unittest.TestCase):
                 if isinstance(item, dict)
             )
 
+        # Les sources V1 sont retirées : le rapport ne porte plus que le catalogue V2.
         report = build_parity_report(
-            json.loads(
-                (ROOT / "catalog" / "homelab-services.json").read_text(
-                    encoding="utf-8"
-                )
-            ),
-            json.loads(
-                (ROOT / "catalog" / "homelab-exposure-overrides.json").read_text(
-                    encoding="utf-8"
-                )
-            ),
+            {"services": []},
+            {"services": []},
             json.loads(
                 (ROOT / "catalog" / "generated" / "operator-inventory.json").read_text(encoding="utf-8")
             ),
@@ -880,7 +770,7 @@ class CatalogV2ParityTests(unittest.TestCase):
             report["summary"]["legacyServices"],
             len(report["entries"]),
         )
-        self.assertGreater(report["summary"]["identityDebt"], 0)
+        self.assertEqual(report["summary"]["identityDebt"], 0)
         self.assertGreater(report["summary"]["backstageEntities"], 0)
         self.assertEqual(
             report["summary"]["backstageMaterializationDebt"],
@@ -895,28 +785,4 @@ class CatalogV2ParityTests(unittest.TestCase):
             ),
             0,
         )
-        self.assertGreater(report["summary"]["backstageMaterializedEntries"], 0)
-        self.assertEqual(
-            report["summary"]["resolvedEntityRefs"],
-            len(report["byEntityRef"]),
-        )
-        self.assertGreater(report["summary"]["resolvedEntityRefs"], 0)
-        self.assertGreater(report["summary"]["identityReadyEntries"], 0)
-        self.assertGreater(report["summary"]["desiredExposureEntries"], 0)
-
-        entries_by_name = {entry["name"]: entry for entry in report["entries"]}
-        for name, entity_ref in {
-            "TrueNAS": "resource:default/truenas",
-            "pfSense": "resource:default/pfsense",
-            "PostgreSQL": "resource:default/postgresql",
-        }.items():
-            with self.subTest(name=name):
-                entry = entries_by_name[name]
-                self.assertTrue(entry["identityReady"])
-                self.assertFalse(entry["identityDebt"])
-                self.assertEqual(entry["backstageEntityRef"], entity_ref)
-
-        home = entries_by_name["Home"]
-        self.assertTrue(home["identityDebt"])
-        self.assertIsNone(home["backstageEntityRef"])
-        self.assertFalse(report["cutoverReady"])
+        self.assertTrue(report["cutoverReady"])

@@ -31,6 +31,24 @@ schema while keeping the operational semantics needed by the homelab.
   `relations` were byte-identical. FastAPI Sample and Site Alban had no reader
   left. `homelab-services.json`, `homelab-exposure-overrides.json` and
   `service-topology.static.json` remain (identity debt still open).
+- 2026-12-13: `catalog/homelab-services.json`, `catalog/homelab-exposure-overrides.json`
+  and the overrides schema are retired. The desired-intent parity check
+  (`route_intent_parity`) returned no mismatch, so `x-nabla.exposure` is the
+  exposure authority (`access.required`, `riskAcceptance`, `probePath`, new
+  `note`) and `x-nabla.probePolicy` the probe order. The parity audit now runs
+  on V2 only: `cutoverReady=true`, no blocker. `service-topology.static.json`
+  remains: 11 of its 30 logical nodes have no Backstage entity yet.
+- 2026-12-13: `catalog/service-topology.static.json` is retired. Its 30
+  logical nodes are Backstage entities (11 new ones: etcd, kubara,
+  traefik-k8s, cert-manager, external-secrets, vault, talos-worker-ws,
+  pfsense-unbound, openclaw-devbox, supabase, site-alban). The generator
+  derives name (`metadata.title`), description, status
+  (`operational-state`), criticality (`operational-criticality`) and runtime
+  (`x-nabla.runtime`) from the entity; only kind, category, presentation role,
+  lifecycle, monitoring, environments and `url` stay in `x-nabla.topology`.
+  The 4 required `dependsOn` relations moved to `spec.dependsOn`; the other 22
+  (hostedBy, partOf, consumesApi, storesIn, automates, exposedBy, optional
+  dependsOn) are `x-nabla.relations` of their source entity.
 - Pre-commit hooks `catalog-v2-preparation-contract`,
   `catalog-v2-native-identity-contract` and `catalog-v2-pilot-contract` run the
   parity audit and the catalog tests when these sources change.
@@ -755,9 +773,9 @@ keeps only presentation-only icons/layout locally.
 
 ## Static infrastructure normalization
 
-`catalog/service-topology.static.json` is replaced by `catalog/catalog-info.yaml`
+`catalog/service-topology.static.json` was replaced by `catalog/catalog-info.yaml`
 (Domain/System/Group and static Resources such as TrueNAS, pfSense, Kubernetes,
-Talos). Do **not** recreate a static endpoint inventory: endpoints and routes are
+Talos); logical nodes opt in with `x-nabla.topology`. Do **not** recreate a static endpoint inventory: endpoints and routes are
 derived from provider configuration and observations. A small qualified
 annotation or `x-nabla` block is allowed only for an exceptional risk acceptance
 or order-only constraint.

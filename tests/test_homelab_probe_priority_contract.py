@@ -1,98 +1,53 @@
+"""Ordre de sonde fastapi-sample : x-nabla.probePolicy (rank, position) du catalogue V2."""
+
 import json
 from pathlib import Path
 
-import pytest
-
-
 ROOT = Path(__file__).resolve().parents[1]
-CATALOG = ROOT / "catalog" / "homelab-services.json"
-OVERRIDES = ROOT / "catalog" / "homelab-exposure-overrides.json"
-SCHEMA = ROOT / "catalog" / "homelab-exposure-overrides.schema.json"
+ENTITIES = ROOT / "catalog" / "generated" / "entities.json"
 
-# fastapi-sample bootstrap order (PR #342); ranks are kept even when a service
-# is absent from the catalog so later additions do not reshuffle the list.
-EXPECTED_PRIORITIES = {
-    "garage": 0,
-    "garage-admin": 1,
-    "garage-webui": 2,
-    "postgresql": 3,
-    "redis": 4,
-    "vaultwarden": 6,
-    "sentry": 7,
-    "prometheus": 8,
-    "grafana": 9,
-    "n8n": 10,
-    "pyroscope": 11,
+# Ordre de démarrage fastapi-sample (PR #342) ; les rangs restent stables même
+# quand un service manque, pour ne pas renuméroter les suivants.
+EXPECTED_ORDER = [
+    "garage", "garage-admin", "garage-webui", "postgresql", "redis",
+    "vaultwarden", "sentry", "prometheus", "grafana", "n8n", "pyroscope",
+]
+EXPECTED_RANKS = {
+    "garage": 0, "garage-admin": 0, "garage-webui": 0, "postgresql": 3, "redis": 4,
+    "vaultwarden": 6, "sentry": 7, "prometheus": 8, "grafana": 9, "n8n": 10, "pyroscope": 11,
 }
-ABSENT_FROM_CATALOG = {"cloudflared"}
 
 
-def _overrides() -> list[dict]:
-    return json.loads(OVERRIDES.read_text(encoding="utf-8"))["services"]
-
-
-def _catalog_by_name() -> dict[str, dict]:
-    services = json.loads(CATALOG.read_text(encoding="utf-8"))["services"]
-    return {item["name"].casefold(): item for item in services}
-
-
-def _ranked() -> dict[str, int]:
-    catalog = _catalog_by_name()
+def _policies() -> dict[str, dict]:
+    entities = json.loads(ENTITIES.read_text(encoding="utf-8"))["entities"]
     return {
-        catalog[item["name"].casefold()]["id"]: item["probePriority"]
-        for item in _overrides()
-        if "probePriority" in item
+        item["metadata"]["name"]: item["x-nabla"]["probePolicy"]
+        for item in entities
+        if (item.get("x-nabla") or {}).get("probePolicy")
     }
 
 
-def test_probe_priority_is_a_strict_bounded_integer() -> None:
-    for item in _overrides():
-        if "probePriority" not in item:
-            continue
-        rank = item["probePriority"]
-        # bool is an int subclass in Python; fastapi-sample validates strictly.
-        assert type(rank) is int, f"{item['name']}: probePriority must be an integer, got {rank!r}"
-        assert 0 <= rank <= 1000, f"{item['name']}: probePriority out of range: {rank}"
+def test_probe_rank_is_a_strict_bounded_integer() -> None:
+    for name, policy in _policies().items():
+        for key in ("rank", "position"):
+            value = policy[key]
+            # bool est un int en Python ; fastapi-sample valide strictement.
+            assert type(value) is int, f"{name}: {key} must be an integer, got {value!r}"
+            assert 0 <= value <= 1000, f"{name}: {key} out of range: {value}"
 
 
-def test_probe_priority_ranks_are_unique() -> None:
-    ranks = [item["probePriority"] for item in _overrides() if "probePriority" in item]
-    duplicates = sorted({rank for rank in ranks if ranks.count(rank) > 1})
-    assert not duplicates, f"duplicate probePriority ranks: {duplicates}"
+def test_probe_order_matches_fastapi_bootstrap_order() -> None:
+    policies = _policies()
+    assert {name: p["rank"] for name, p in policies.items()} == EXPECTED_RANKS
+    order = [name for _, _, name in sorted((p["rank"], p["position"], n) for n, p in policies.items())]
+    assert order == EXPECTED_ORDER
 
 
-def test_overrides_target_catalog_names_once() -> None:
-    catalog = _catalog_by_name()
-    names = [item["name"].casefold() for item in _overrides()]
-    assert len(names) == len(set(names)), "duplicate override names"
-    unknown = sorted(name for name in names if name not in catalog)
-    assert not unknown, f"overrides target unknown catalog names: {unknown}"
+def test_rank_and_position_pairs_are_unique() -> None:
+    pairs = [(p["rank"], p["position"]) for p in _policies().values()]
+    assert len(pairs) == len(set(pairs)), "duplicate probe rank/position"
 
 
-def test_probe_priority_matches_fastapi_bootstrap_order() -> None:
-    assert _ranked() == EXPECTED_PRIORITIES
-    catalog_ids = {item["id"] for item in _catalog_by_name().values()}
-    assert not ABSENT_FROM_CATALOG & catalog_ids, "rank the newly cataloged service explicitly"
-
-
-def test_garage_ranks_follow_deployment_unit_probe_order() -> None:
-    # PR #257 orders endpoints inside the Garage unit; probePriority is the only
-    # global rank and must not contradict it.
-    ranked = _ranked()
-    assert ranked["garage"] < ranked["garage-admin"] < ranked["garage-webui"]
-
-
-def test_overrides_validate_against_schema() -> None:
-    jsonschema = pytest.importorskip("jsonschema")
-    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-    jsonschema.Draft202012Validator.check_schema(schema)
-    jsonschema.validate(json.loads(OVERRIDES.read_text(encoding="utf-8")), schema)
-
-
-# JSON Schema treats 1.0 as an integer; the strict Python check above covers it.
-@pytest.mark.parametrize("invalid", [True, False, -1, 1001, "1"])
-def test_schema_rejects_invalid_probe_priority(invalid: object) -> None:
-    jsonschema = pytest.importorskip("jsonschema")
-    schema = json.loads(SCHEMA.read_text(encoding="utf-8"))
-    with pytest.raises(jsonschema.ValidationError):
-        jsonschema.validate({"services": [{"name": "Garage S3 API", "probePriority": invalid}]}, schema)
+def test_garage_unit_keeps_its_internal_probe_order() -> None:
+    policies = _policies()
+    assert policies["garage"]["position"] < policies["garage-admin"]["position"] < policies["garage-webui"]["position"]

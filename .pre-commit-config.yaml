@@ -337,7 +337,7 @@ repos:
         additional_dependencies: ["pytest==9.1.1", "PyYAML==6.0.3"]
         pass_filenames: false
         files: >-
-          ^(catalog/(?:business-criticality-policy[.]yaml|catalog-info[.]yaml|homelab-services[.]json|homelab-exposure-overrides[.]json)|docker-compose(?:-truenas)?[.]yml|apps/[^/]+/(?:catalog-info[.]yaml|(?:compose|docker-compose)(?:[.][^.]*)?[.]ya?ml)|scripts/(?:audit-service-catalog-v2-parity[.]py|generate-catalog-v2-artifacts[.]py|nabla_ops/(?:business_criticality|catalog_exports|catalog_v2|compose_paths)[.]py)|tests/(?:test_business_criticality|test_catalog_v2_exports|test_catalog_security_inventory|test_catalog_v2_parity)[.]py|docs/(?:service-catalog-v2-normalization|service-catalog-security-graph|roadmap)[.]md)$
+          ^(catalog/(?:business-criticality-policy[.]yaml|catalog-info[.]yaml)|docker-compose(?:-truenas)?[.]yml|apps/[^/]+/(?:catalog-info[.]yaml|(?:compose|docker-compose)(?:[.][^.]*)?[.]ya?ml)|scripts/(?:audit-service-catalog-v2-parity[.]py|generate-catalog-v2-artifacts[.]py|nabla_ops/(?:business_criticality|catalog_exports|catalog_v2|compose_paths)[.]py)|tests/(?:test_business_criticality|test_catalog_v2_exports|test_catalog_security_inventory|test_catalog_v2_parity)[.]py|docs/(?:service-catalog-v2-normalization|service-catalog-security-graph|roadmap)[.]md)$
 
       - id: catalog-v2-native-identity-contract
         name: "🕸️ catalog · Verify Backstage/native provider identity joins and restart plan"
@@ -353,7 +353,7 @@ repos:
         entry: python -m unittest tests.test_business_criticality tests.test_catalog_v2_parity tests.test_catalog_v2_pilot -v
         pass_filenames: false
         files: >-
-          ^(catalog/(?:business-criticality-policy[.]yaml|catalog-info[.]yaml|homelab-services[.]json|homelab-exposure-overrides[.]json)|apps/(?:neo4j|cartography|sample|traefik|postgres)/(?:catalog-info[.]yaml|compose[.]yml)|scripts/(?:audit-service-catalog-v2-parity[.]py|nabla_ops/(?:business_criticality|catalog_v2)[.]py)|tests/(?:test_business_criticality|test_catalog_v2_(?:parity|pilot))[.]py|docs/(?:service-catalog-v2-normalization|service-catalog-security-graph|roadmap)[.]md)$
+          ^(catalog/(?:business-criticality-policy[.]yaml|catalog-info[.]yaml)|apps/(?:neo4j|cartography|sample|traefik|postgres)/(?:catalog-info[.]yaml|compose[.]yml)|scripts/(?:audit-service-catalog-v2-parity[.]py|nabla_ops/(?:business_criticality|catalog_v2)[.]py)|tests/(?:test_business_criticality|test_catalog_v2_(?:parity|pilot))[.]py|docs/(?:service-catalog-v2-normalization|service-catalog-security-graph|roadmap)[.]md)$
 
       - id: observability-contract
         name: "📊 observability · Validate lightweight logging contract"

@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 class WorkstationVmContract(unittest.TestCase):
     def test_taloswkws_is_monitored_and_hosted_by_the_workstation(self):
-        for name in ("service-topology.static.json", "generated/operator-inventory.json"):
+        for name in ("generated/operator-inventory.json",):
             with self.subTest(source=name):
                 data = json.loads((ROOT / "catalog" / name).read_text(encoding="utf-8"))
                 node = next(n for n in data["nodes"] if n["id"] == "talos-worker-ws")

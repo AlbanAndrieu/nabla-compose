@@ -228,6 +228,64 @@ services:
         self.assertNotIn("helper", services)
         self.assertIn(("declared", "docker", "hostedBy"), relations)
 
+    def test_backstage_topology_derives_node_fields_from_entity_metadata(self) -> None:
+        descriptor = """
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: fixture
+  title: Fixture service
+  description: Described once, in Backstage.
+  labels:
+    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-criticality: high
+spec:
+  type: service
+x-nabla:
+  topology:
+    kind: application
+    category: test
+    runtime:
+      provider: external
+  relations:
+  - target: host
+    type: hostedBy
+    strength: required
+""".lstrip()
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "catalog").mkdir()
+            catalog = root / "catalog" / "catalog-info.yaml"
+            catalog.write_text(descriptor, encoding="utf-8")
+            nodes: dict[str, dict] = {}
+            relations: dict[tuple[str, str, str], dict] = {}
+            with patch.object(MODULE, "ROOT", root):
+                MODULE.load_backstage_topology(nodes, relations)
+                # Le nom vient de metadata.title : le redéclarer est refusé.
+                catalog.write_text(
+                    descriptor.replace("    kind: application", "    name: Copy\n    kind: application"),
+                    encoding="utf-8",
+                )
+                with self.assertRaisesRegex(ValueError, "must not redeclare Backstage fields: name"):
+                    MODULE.load_backstage_topology({}, {})
+
+        self.assertEqual(
+            nodes["fixture"],
+            {
+                "id": "fixture",
+                "name": "Fixture service",
+                "kind": "application",
+                "category": "test",
+                "sourcePath": "catalog/catalog-info.yaml",
+                "description": "Described once, in Backstage.",
+                "criticality": "high",
+                "status": "planned",
+                "runtime": {"provider": "external"},
+            },
+        )
+        relation = relations[("fixture", "host", "hostedBy")]
+        self.assertEqual(relation["evidence"], ["catalog/catalog-info.yaml:x-nabla.relations[0]"])
+
     def test_each_tracked_app_compose_declares_a_catalog_service_or_overlay(self) -> None:
         missing: list[str] = []
         tracked = set(MODULE.tracked_compose_paths())
@@ -443,7 +501,7 @@ services:
 
         node = MODULE.topology_node(
             metadata,
-            "catalog/service-topology.static.json",
+            "catalog/catalog-info.yaml",
             "fixture.x-nabla",
         )
 
@@ -466,7 +524,7 @@ services:
         ):
             MODULE.topology_node(
                 metadata,
-                "catalog/service-topology.static.json",
+                "catalog/catalog-info.yaml",
                 "fixture.x-nabla",
             )
 
@@ -601,7 +659,7 @@ services:
 
         node = MODULE.topology_node(
             metadata,
-            "catalog/service-topology.static.json",
+            "catalog/catalog-info.yaml",
             "fixture",
         )
 
@@ -622,7 +680,7 @@ services:
                     "category": "infrastructure",
                     "runtime": {"provider": "truenas-vm"},
                 },
-                "catalog/service-topology.static.json",
+                "catalog/catalog-info.yaml",
                 "fixture",
             )
 
