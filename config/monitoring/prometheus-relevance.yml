@@ -8,7 +8,7 @@
 #   1. explicit `monitored:` below, for intentional drift the deployment state
 #      does not capture (e.g. Sentry stopped by the owner, kept declared running);
 #   2. config/truenas/custom-apps.yml `state` (running -> monitored, stopped -> not);
-#   3. catalog/services.json `status` (disabled / planned -> not monitored);
+#   3. catalog/generated/operator-inventory.json `status` (disabled / planned -> not monitored);
 #   4. otherwise monitored.
 #
 # Only services listed here are toggled. Everything else is always-on, including

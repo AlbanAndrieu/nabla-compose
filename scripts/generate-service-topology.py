@@ -23,8 +23,6 @@ from nabla_ops.compose_paths import tracked_compose_paths as discover_compose_pa
 ROOT = SCRIPTS_DIR.parent
 STATIC_TOPOLOGY = ROOT / "catalog" / "service-topology.static.json"
 ICON_CATALOG = ROOT / "catalog" / "service-icons.json"
-OUTPUT_TOPOLOGY = ROOT / "catalog" / "service-topology.json"
-OUTPUT_SERVICES = ROOT / "catalog" / "services.json"
 IDENTIFIER_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 RUNTIME_PROVIDERS = {"truenas-app", "truenas-vm", "logical", "external", "host"}
 PRESENTATION_ROLES = {"service", "core", "support"}
@@ -787,14 +785,12 @@ def generate_catalog() -> tuple[dict[str, Any], dict[str, Any]]:
             )
 
     topology = {
-        "$schema": "./service-topology.schema.json",
         "version": 1,
         "name": "Nabla homelab declared topology",
         "nodes": [nodes[node_id] for node_id in sorted(nodes)],
         "relations": [relations[key] for key in sorted(relations)],
     }
     service_catalog = {
-        "$schema": "./services.schema.json",
         "version": 1,
         "catalogRevision": catalog_revision(services, nodes, relations),
         "topologyVersion": topology["version"],
@@ -808,94 +804,26 @@ def render_json(payload: dict[str, Any]) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
 
 
-def _identity(item: dict[str, Any], key: str) -> str:
-    """Safe diagnostic identity; never display URLs, credentials or payloads."""
-    if key == "relations":
-        return " -> ".join(str(item.get(part, "?")) for part in ("source", "target", "type"))
-    return str(item.get("id", "?"))
-
-
-def _drift_categories(current: str, expected: str) -> list[str]:
-    """Explain generated artifact drift using only counts and public entity IDs."""
-    try:
-        recorded = json.loads(current)
-        generated = json.loads(expected)
-    except (json.JSONDecodeError, TypeError):
-        return ["tracked generated file is absent or not valid JSON"]
-
-    if not isinstance(recorded, dict) or not isinstance(generated, dict):
-        return ["tracked generated file root is not a JSON object"]
-
-    findings: list[str] = []
-    if recorded.get("catalogRevision") != generated.get("catalogRevision"):
-        if "catalogRevision" in generated:
-            findings.append("catalogRevision changed")
-    for key in ("nodes", "relations", "services"):
-        old, new = recorded.get(key), generated.get(key)
-        if not isinstance(old, list) or not isinstance(new, list):
-            continue
-        old_index = {_identity(v, key): v for v in old if isinstance(v, dict)}
-        new_index = {_identity(v, key): v for v in new if isinstance(v, dict)}
-        added = sorted(new_index.keys() - old_index.keys())
-        removed = sorted(old_index.keys() - new_index.keys())
-        changed = sorted(
-            name for name in old_index.keys() & new_index.keys()
-            if old_index[name] != new_index[name]
-        )
-        if old != new:
-            findings.append(
-                f"{key}: recorded={len(old)} expected={len(new)} "
-                f"added={len(added)} removed={len(removed)} changed={len(changed)}"
-            )
-            # Names/IDs only; never show any service value or its URL.
-            for label, values in (("added", added), ("removed", removed), ("changed", changed)):
-                if values:
-                    findings.append(f"{key}.{label}_ids={','.join(values[:5])}"
-                                    + (" (more omitted)" if len(values) > 5 else ""))
-    if not findings:
-        findings.append("metadata or deterministic serialization differs")
-    return findings
-
-
-def check_output(path: Path, expected: str) -> bool:
-    current = path.read_text(encoding="utf-8") if path.exists() else ""
-    if current == expected:
-        return True
-    print(
-        f"{path.relative_to(ROOT)} is stale; run python scripts/generate-service-topology.py",
-        file=sys.stderr,
-    )
-    for detail in _drift_categories(current, expected):
-        print(f"  topology_drift: {detail}", file=sys.stderr)
-    return False
-
-
 def main() -> int:
+    """Validate the declared catalog; its only export is operator-inventory.json.
+
+    catalog/services.json and catalog/service-topology.json were retired
+    (P2.1.f): generate-catalog-v2-artifacts.py projects generate_catalog()
+    into catalog/generated/operator-inventory.json.
+    """
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "--check",
         action="store_true",
-        help="fail if generated inventory or topology is stale",
+        help="kept for callers: validation is the only mode",
     )
-    args = parser.parse_args()
+    parser.parse_args()
     try:
-        topology, services = generate_catalog()
-        expected_topology = render_json(topology)
-        expected_services = render_json(services)
+        generate_catalog()
     except (OSError, subprocess.CalledProcessError, ValueError, yaml.YAMLError) as exc:
         print(f"service catalog generation failed: {exc}", file=sys.stderr)
         return 1
-    if args.check:
-        topology_ok = check_output(OUTPUT_TOPOLOGY, expected_topology)
-        services_ok = check_output(OUTPUT_SERVICES, expected_services)
-        if not topology_ok or not services_ok:
-            return 1
-        print("declared service catalog and topology are synchronized")
-        return 0
-    OUTPUT_TOPOLOGY.write_text(expected_topology, encoding="utf-8")
-    OUTPUT_SERVICES.write_text(expected_services, encoding="utf-8")
-    print(f"wrote {OUTPUT_TOPOLOGY.relative_to(ROOT)}")
-    print(f"wrote {OUTPUT_SERVICES.relative_to(ROOT)}")
+    print("declared service catalog and topology are valid")
     return 0
 
 

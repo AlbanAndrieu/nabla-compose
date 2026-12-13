@@ -20,14 +20,12 @@ Changes to Compose `x-nabla`, `catalog/service-icons.json`, `catalog/service-top
 ```bash
 python scripts/generate-service-topology.py
 python scripts/generate-service-topology.py --check
-python -m json.tool catalog/services.json >/dev/null
-python -m json.tool catalog/service-topology.json >/dev/null
+python -m json.tool catalog/generated/operator-inventory.json >/dev/null
 ```
 
 The generated files are:
 
-- `catalog/services.json`;
-- `catalog/service-topology.json`.
+- `catalog/generated/operator-inventory.json` (projected by `scripts/generate-catalog-v2-artifacts.py`).
 
 Never hand-edit these contracts as the primary source of truth. Update Compose `x-nabla` or the static overlay and regenerate them.
 

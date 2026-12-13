@@ -869,7 +869,7 @@ class CatalogV2ParityTests(unittest.TestCase):
                 )
             ),
             json.loads(
-                (ROOT / "catalog" / "services.json").read_text(encoding="utf-8")
+                (ROOT / "catalog" / "generated" / "operator-inventory.json").read_text(encoding="utf-8")
             ),
             backstage_entities,
         )

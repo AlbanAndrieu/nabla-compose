@@ -4,7 +4,7 @@ The current v1 runtime still contains:
 
 - `catalog/homelab-services.json`;
 - `catalog/homelab-exposure-overrides.json`;
-- `catalog/service-topology.json`.
+- `catalog/generated/operator-inventory.json`.
 
 These files remain operational until the coordinated catalog-v2 cutover, but
 **they are not the target architecture**.

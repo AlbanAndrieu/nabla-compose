@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def test_languagetool_monitoring_is_exported_from_x_nabla() -> None:
-    payload = json.loads((ROOT / "catalog/services.json").read_text(encoding="utf-8"))
+    payload = json.loads((ROOT / "catalog/generated/operator-inventory.json").read_text(encoding="utf-8"))
     service = next(item for item in payload["services"] if item["id"] == "languagetool")
     assert service["monitoring"] == {
         "type": "http",

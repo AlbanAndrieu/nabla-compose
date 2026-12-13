@@ -1,6 +1,6 @@
 # Nabla service topology
 
-`service-topology.json` is the **legacy v1** generated design-time graph. It remains operational until the coordinated v2 cutover.
+`generated/operator-inventory.json` is the generated design-time graph (nodes, relations, services). The v1 `services.json` / `service-topology.json` exports were retired on 2026-12-13.
 
 The v2 target is Backstage-native: `catalog-info.yaml` owns entity identity and standard relations, Docker Compose owns runtime facts, provider resources own routing/exposure, and FastAPI derives observed state. See `docs/service-catalog-v2-normalization.md`.
 
@@ -63,7 +63,7 @@ Retire them after the last v1 consumer migrates.
 ### Current v1
 
 Current generation still reads service-local `x-nabla` plus transitional static
-topology and emits `services.json` / `service-topology.json`.
+topology; `generate-catalog-v2-artifacts.py` projects it into `catalog/generated/operator-inventory.json`.
 
 ### Target v2
 
@@ -154,21 +154,13 @@ A display name, hostname, IP address or suffix must never imply an environment.
 
 - one logical service may expose multiple named environments (for example
   FastAPI Sample has `production` and `staging` instances);
-- consumers should use generated `catalog/services.json` or
-  `catalog/service-topology.json` environment metadata first;
+- consumers should use generated `catalog/generated/operator-inventory.json` environment metadata first;
 - legacy presentation entries without topology environment metadata default to
   `production` until explicitly reviewed;
 - `dev` and `staging` are never inferred from a service display name.
 
 The fallback is presentation-only metadata. It does not change Docker lifecycle,
 Cloudflare exposure, runtime health propagation, or dependency semantics.
-
-Use the audit helper to review entries that are still relying on the production
-default:
-
-```bash
-python scripts/audit-homelab-environments.py
-```
 
 ## Boot / reconciliation policy
 
@@ -213,7 +205,7 @@ Verify that the committed artifact is synchronized with its sources with:
 python scripts/generate-service-topology.py --check
 ```
 
-The pre-commit policy runs the generator whenever relevant Compose metadata, the transitional static topology, or the generator itself changes. `catalog/service-topology.json` and `catalog/services.json` are generated artifacts and must not be edited manually.
+The pre-commit policy runs the generator whenever relevant Compose metadata, the transitional static topology, or the generator itself changes. `catalog/generated/operator-inventory.json` is a generated artifact and must not be edited manually.
 
 During the incremental migration, `service-topology.static.json` retains nodes and relations that have not yet moved into service-local `x-nabla` blocks. It is merged with `x-nabla` metadata by the generator. The target state is to remove that transitional file once all useful relations are co-located with their deployment configuration.
 
