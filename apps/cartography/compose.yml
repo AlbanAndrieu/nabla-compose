@@ -39,12 +39,6 @@ services:
       runtime:
         provider: truenas-app
         containerService: cartography
-      relations:
-        - target: neo4j-security
-          type: storesIn
-          strength: required
-          evidence:
-            - apps/cartography/compose.yml:NEO4J_URL
     # Intentionally no default sync arguments. Run a bounded provider-specific job, e.g.:
     # docker compose -f apps/cartography/compose.yml --profile manual run --rm cartography \
     #   --neo4j-uri=bolt://neo4j-security:7687 <provider sync flags>

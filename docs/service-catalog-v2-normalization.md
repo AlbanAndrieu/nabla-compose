@@ -18,6 +18,12 @@ schema while keeping the operational semantics needed by the homelab.
   `homelab-services.json`, `homelab-exposure-overrides.json`) remain for other
   scripts and repositories: destructive cleanup (P2.1.f) is **not done** and
   stays gated on the parity audit (see *Materialization debt workflow*).
+- 2026-12-13: `x-nabla.status` is gone (operational state = Backstage label) and
+  the 63 `x-nabla.relations` copies of `spec.dependsOn` were deleted:
+  `generate-service-topology.py` now derives a required `dependsOn` relation
+  from every `spec.dependsOn` whose ends are topology nodes (an existing
+  `x-nabla` dependency relation for the pair keeps its type/strength).
+  Audit `relation-debt=0`.
 - Pre-commit hooks `catalog-v2-preparation-contract`,
   `catalog-v2-native-identity-contract` and `catalog-v2-pilot-contract` run the
   parity audit and the catalog tests when these sources change.

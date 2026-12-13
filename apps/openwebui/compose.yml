@@ -71,13 +71,6 @@ services:
           access:
             required: true
       relations:
-        - target: litellm
-          type: consumesApi
-          strength: required
-          description: Open WebUI sends chat and RAG OpenAI-compatible requests through LiteLLM.
-          evidence:
-            - apps/openwebui/compose.yml:OPENAI_API_BASE_URL
-            - apps/openwebui/compose.yml:RAG_OPENAI_API_BASE_URL
         - target: searxng
           type: consumesApi
           strength: optional

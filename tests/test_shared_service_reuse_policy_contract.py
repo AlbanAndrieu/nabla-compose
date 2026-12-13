@@ -1,4 +1,5 @@
 from pathlib import Path
+from tests._catalog_state import depends_on
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +31,6 @@ def test_scanopy_reuses_canonical_postgresql_node() -> None:
     compose = SCANOPY_COMPOSE.read_text(encoding="utf-8")
 
     assert "scanopy-postgres:" not in compose
-    assert "target: postgresql" in compose
+    assert "postgresql" in depends_on("scanopy")
     assert "SCANOPY_DATABASE_URL" in compose
     assert "/mnt/cpool/scanopy/postgres" not in compose

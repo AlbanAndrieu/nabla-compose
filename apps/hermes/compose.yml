@@ -22,13 +22,6 @@ services:
         appId: hermes-agent
         containerService: hermes
       relations:
-        - target: litellm
-          type: consumesApi
-          strength: required
-          description: Hermes sends model requests to LiteLLM with its dedicated hermes virtual key.
-          evidence:
-            - config/hermes/config.yaml:model.base_url
-            - config/hermes/litellm-key-policy.json:key_alias
         - target: prometheus
           type: consumesApi
           strength: optional

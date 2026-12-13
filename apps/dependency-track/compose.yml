@@ -65,12 +65,6 @@ services:
           description: Prometheus scrapes the Dependency-Track API server metrics endpoint.
           evidence:
             - apps/dependency-track/compose.yml:DT_METRICS_ENABLED
-        - target: postgresql
-          type: storesIn
-          strength: required
-          evidence:
-            - apps/dependency-track/compose.yml:DT_DATASOURCE_URL
-
   dependency-track:
     logging: *nabla-logging
     image: ghcr.io/dependencytrack/frontend:5.2.2

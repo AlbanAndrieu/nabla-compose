@@ -37,12 +37,6 @@ services:
         phase: applications
         priority: 90
       relations:
-        - target: qbittorrent
-          type: consumesApi
-          strength: required
-          description: The exporter reads the qBittorrent WebUI API with a dedicated API key.
-          evidence:
-            - apps/qbittorrent-exporter/compose.yml:QBITTORRENT_BASE_URL
         - target: prometheus
           type: observedBy
           strength: optional

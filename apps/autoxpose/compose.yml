@@ -26,13 +26,6 @@ services:
       monitoring:
         type: http
         target: http://172.17.0.24:4949/api/settings/status
-      relations:
-        - target: docker-socket-proxy
-          type: consumesApi
-          strength: required
-          description: AutoXpose discovers containers through the restricted Docker API proxy.
-          evidence:
-            - apps/autoxpose/compose.yml:DOCKER_HOST=tcp://docker-socket-proxy:2375
       exposure:
         - name: lan
           protocol: HTTP

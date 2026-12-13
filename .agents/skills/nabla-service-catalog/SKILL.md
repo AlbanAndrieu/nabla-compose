@@ -46,7 +46,11 @@ python scripts/check-service-migration-bundle.py --app <service>
 ```
 
 Keep standard Backstage relations in `catalog-info.yaml` when their target
-entity already resolves. If a legacy logical target is not materialized yet,
+entity already resolves. A required dependency is declared once, in
+`spec.dependsOn`: the generator derives the topology `dependsOn` relation
+(`strength: required`) from it, so never copy it into `x-nabla.relations`.
+Keep an `x-nabla` relation only for a nuance `spec.dependsOn` cannot carry
+(`strength: optional`, `observedBy`, `exposedBy`, `providesApi`, `partOf`). If a legacy logical target is not materialized yet,
 keep the proven legacy relation until that target can be represented without an
 unresolved Backstage or runtime binding. Avoid inventing placeholder entities
 only to make the graph green.

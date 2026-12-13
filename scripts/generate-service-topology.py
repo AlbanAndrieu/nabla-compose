@@ -17,7 +17,7 @@ import yaml
 SCRIPTS_DIR = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS_DIR))
 
-from nabla_ops.compose_paths import operational_states  # noqa: E402
+from nabla_ops.compose_paths import backstage_dependencies, operational_states  # noqa: E402
 from nabla_ops.compose_paths import tracked_compose_paths as discover_compose_paths  # noqa: E402
 
 ROOT = SCRIPTS_DIR.parent
@@ -722,6 +722,38 @@ def apply_service_icons(
         fail("service icon catalog references unknown nodes: " + ", ".join(sorted(unknown_ids)))
 
 
+DEPENDENCY_RELATION_TYPES = {
+    "dependsOn", "consumesApi", "storesIn", "authenticatesVia", "routesTo", "automates",
+}
+
+
+def add_backstage_dependencies(
+    nodes: dict[str, dict[str, Any]],
+    relations: dict[tuple[str, str, str], dict[str, Any]],
+) -> None:
+    """Dérive chaque spec.dependsOn Backstage en relation dependsOn obligatoire.
+
+    Backstage est l'autorité des dépendances ; une relation x-nabla de
+    dépendance déjà déclarée pour la même paire garde son type et sa force
+    (ex. optional). hostedBy, observedBy… ne couvrent pas la dépendance.
+    """
+    declared = {
+        (item["source"], item["target"])
+        for item in relations.values()
+        if item["type"] in DEPENDENCY_RELATION_TYPES
+    }
+    for source, target, path in backstage_dependencies(ROOT):
+        if source in nodes and target in nodes and (source, target) not in declared:
+            declared.add((source, target))
+            relations[(source, target, "dependsOn")] = {
+                "source": source,
+                "target": target,
+                "type": "dependsOn",
+                "strength": "required",
+                "evidence": [f"{path}:spec.dependsOn"],
+            }
+
+
 def catalog_revision(
     services: dict[str, dict[str, Any]],
     nodes: dict[str, dict[str, Any]],
@@ -743,6 +775,7 @@ def generate_catalog() -> tuple[dict[str, Any], dict[str, Any]]:
     services: dict[str, dict[str, Any]] = {}
     load_static_topology(nodes, relations)
     load_compose_extensions(nodes, relations, services)
+    add_backstage_dependencies(nodes, relations)
     apply_service_icons(nodes, services)
 
     known_nodes = set(nodes)

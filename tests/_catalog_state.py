@@ -20,3 +20,10 @@ def _states() -> dict[str, str]:
 def operational_state(entity: str) -> str:
     """Label albandrieu.com/operational-state de l'entité (active par défaut)."""
     return _states().get(entity, "active")
+
+
+def depends_on(entity: str) -> set[str]:
+    """Noms des cibles spec.dependsOn Backstage de l'entité (autorité des dépendances)."""
+    from nabla_ops.compose_paths import backstage_dependencies
+
+    return {target for source, target, _ in backstage_dependencies(ROOT) if source == entity}

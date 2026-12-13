@@ -39,12 +39,6 @@ services:
         conditions:
           - "[STATUS] == 200"
       relations:
-        - target: gluetun
-          type: dependsOn
-          strength: required
-          description: Prowlarr sends indexer traffic only through the Gluetun HTTP proxy (Settings > General > Proxy).
-          evidence:
-            - docs/arr-media-library-roadmap.md:P3 proxy gluetun:8888
         - target: radarr
           type: consumesApi
           strength: optional
@@ -147,12 +141,6 @@ services:
         phase: applications
         priority: 90
       relations:
-        - target: prowlarr
-          type: consumesApi
-          strength: required
-          description: The exporter reads the Prowlarr API with the instance API key.
-          evidence:
-            - apps/prowlarr/compose.yml:URL=http://prowlarr:9696
         - target: prometheus
           type: observedBy
           strength: optional

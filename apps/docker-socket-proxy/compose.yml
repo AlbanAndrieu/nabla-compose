@@ -33,13 +33,6 @@ services:
       lifecycle:
         phase: bootstrap-runtime
         priority: 0
-      relations:
-        - target: docker
-          type: consumesApi
-          strength: required
-          description: The proxy consumes the local Docker Engine API and exposes an allowlisted subset to trusted clients.
-          evidence:
-            - apps/docker-socket-proxy/compose.yml:/var/run/docker.sock:ro
     restart: unless-stopped
     environment:
       # GET endpoints needed by pihole-dns-sync, AutoXpose, Homarr, Dozzle, Gatus
