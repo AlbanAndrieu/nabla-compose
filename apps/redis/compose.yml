@@ -39,6 +39,9 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: redis
+      # endoflife.date pkg:docker/library/redis
+      releasePolicy:
+        ltsProduct: redis
     restart: unless-stopped
     mem_limit: 128m
     # REDIS_AUTH comes from the container env, not Compose interpolation of a

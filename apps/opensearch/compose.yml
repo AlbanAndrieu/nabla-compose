@@ -99,6 +99,9 @@ services:
       lifecycle:
         phase: secondary-data
         priority: 30
+      # endoflife.date pkg:docker/opensearchproject/opensearch
+      releasePolicy:
+        ltsProduct: opensearch
     environment:
       DISABLE_INSTALL_DEMO_CONFIG: "true"
       DISABLE_SECURITY_PLUGIN: "true"
