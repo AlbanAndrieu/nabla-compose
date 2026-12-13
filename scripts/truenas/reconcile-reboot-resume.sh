@@ -251,7 +251,7 @@ start_or_wait_app() {
 blocks_later_waves() {
   local app="$1"
   jq -e --arg app "${app}" \
-    '(.lifecycle_phase_by_app[$app].blocksLaterWaves // true) == true' \
+    '.lifecycle_phase_by_app[$app].blocksLaterWaves != false' \
     "${state_dir}/resume-plan.json" >/dev/null
 }
 
