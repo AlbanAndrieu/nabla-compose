@@ -47,25 +47,33 @@ def test_bootstrap_scopes_the_v1_user_and_hides_secrets() -> None:
     assert "-u " not in script and "--user" not in script
 
 
-def test_control_sends_only_serious_non_flow_alerts_to_slack() -> None:
+def test_control_sends_only_serious_non_flow_alerts_to_syslog() -> None:
     script = CONTROL.read_text(encoding="utf-8")
-    assert "bw_field nabla/prod/prometheus ALERTMANAGER_SLACK_WEBHOOK_URL" in script
-    assert "slack_webhook: $ENV.WEBHOOK" in script
+    # One alert path (H05): ntopng -> Alloy syslog -> Loki ruler -> Alertmanager -> Apprise.
+    assert 'endpoint_conf_type: "syslog"' in script
+    assert 'syslog_alert_format: "plaintextrfc"' in script  # RFC 5424, what Alloy parses
+    assert "SYSLOG_HOST=172.17.0.24" in script and "SYSLOG_PORT=1514" in script
     assert 'recipient_minimum_severity: "5"' in script
     assert 'recipient_check_entities: "0,1,2,9"' in script  # 4 = flow, kept off
-    assert "jq -nc '{JSON: $ENV.ENVELOPE}'" in script
+    # No direct Slack webhook any more.
+    assert "ALERTMANAGER_SLACK_WEBHOOK_URL" not in script
+    assert "slack_webhook" not in script
+    rule = (ROOT / "apps/grafana/config/loki-rules/ntopng.yml").read_text(encoding="utf-8")
+    assert '{job="syslog", app="ntopng"}' in rule
 
 
-def test_control_creates_the_recipient_outside_the_buggy_import() -> None:
+def test_control_replaces_slack_only_once_syslog_delivers() -> None:
     script = CONTROL.read_text(encoding="utf-8")
-    # ntopng 7.0 import creates the endpoint, then fails every recipient (HTTP 409).
-    assert "recipients: []" in script
     assert "POST /lua/edit_notification_recipient.lua" in script
-    # The state is ok only once the recipient exists, so a half import is repaired.
-    assert "SLACK=no-recipient" in script
-    assert script.index('if [[ "${SLACK}" == absent ]]') < script.index(
-        'if [[ "${SLACK}" == no-recipient ]]'
-    )
+    # The state is ok only once the recipient exists, so a half creation is repaired.
+    assert "SYSLOG=no-recipient" in script
+    assert script.index('if [[ "${SYSLOG}" == absent ]]') < script.index(
+        'if [[ "${SYSLOG}" == no-recipient ]]'
+    ) < script.index('if [[ "${SLACK}" == present && "${SYSLOG}" == ok ]]')
+    # Slack goes only once the ruler serves the rule, so alerts never stop.
+    assert script.index("! ruler_has_ntopng") < script.index('action: "remove"')
+    # A remaining Slack endpoint is drift: check never reports CONVERGED with two paths.
+    assert '"${SLACK}" == absent ]] || status=DRIFT' in script
     assert "--app ntopng --apply --update-existing" in script
 
 

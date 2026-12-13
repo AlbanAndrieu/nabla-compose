@@ -98,7 +98,7 @@ REQUIRED: dict[str, tuple[str | None, tuple[str, ...]]] = {
             # current operator-approved gate sequence without pinning superseded headings.
             # The unique H01-H21 backlog remains in roadmap-portfolio.md.
             "## Règles d'acceptation",
-            "## Priorités exécutables — décision du 5 décembre",
+            "## Priorités exécutables — décision du 13 décembre",
             "## Maintenance et réconciliation",
             "roadmap-portfolio.md",
             "runbooks/2026-12-04-roadmap-loop-state.md",

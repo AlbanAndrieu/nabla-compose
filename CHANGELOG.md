@@ -1,3 +1,10 @@
+# [0.177.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.176.2...0.177.0) (2026-12-13)
+
+
+### Features
+
+* **ntopng:** alertes via syslog → Loki → Apprise, provenance H17 ([#595](https://github.com/AlbanAndrieu/nabla-compose/issues/595)) ([a1659fe](https://github.com/AlbanAndrieu/nabla-compose/commit/a1659fed5a2c79c880e3809777e77494a75b8216))
+
 ## [0.176.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.176.1...0.176.2) (2026-12-13)
 
 

@@ -103,7 +103,7 @@ class BigBangUpgradeContractTest(unittest.TestCase):
         self.assertEqual(len(re.findall(r"^\| H[0-9]{2} \|", portfolio, re.M)), 21)
         active = source("docs/roadmap.md")
         self.assertIn("Autorisation opérateur — upgrade Big Bang", active)
-        self.assertIn("H17 → H05 → H13 → H10 → H04 → H19 → H18", active)
+        self.assertIn("H17 → H05 → H13 → H10 → H16 → H04 → H19 → H18", active)
 
     def test_megalinter_major_upgrade_preserves_pinned_actions(self):
         required = "oxsecurity/megalinter@f2fe8c1cba37091848df3e524066c8c23ef353ed # v10.2.0"

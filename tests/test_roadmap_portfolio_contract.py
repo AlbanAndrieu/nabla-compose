@@ -41,7 +41,7 @@ def test_active_roadmap_has_a_single_canonical_worklist() -> None:
     assert len(active) < 20_000
     assert "## Backlog arbitrable" not in active
     assert "[portefeuille H01–H21](roadmap-portfolio.md)" in active
-    assert "## Ordre opérateur — 5 décembre 2026" in portfolio
+    assert "## Ordre opérateur — 13 décembre 2026" in portfolio
     assert "| H17 | P0 |" in portfolio
     assert "| H13 | P0 |" in portfolio
     assert "| H18 | P1 |" in portfolio
@@ -85,7 +85,7 @@ def test_cli_json_and_check_are_read_only() -> None:
         elif option == "--json":
             assert [item["id"] for item in json.loads(result.stdout)] == [f"H{i:02d}" for i in range(1, 22)]
         else:
-            assert [item["id"] for item in json.loads(result.stdout)] == ["H17", "H05", "H13", "H10", "H04", "H19", "H18"]
+            assert [item["id"] for item in json.loads(result.stdout)] == ["H17", "H05", "H13", "H10", "H16", "H04", "H19", "H18"]
         assert portfolio.read_bytes() == before
 
 
@@ -181,7 +181,7 @@ def test_owner_order_and_triage_priority_never_diverge() -> None:
                               for target in node.targets))
     projects = ast.literal_eval(assignment.value)
     assert projects["nabla-compose"]["priorities"] == module.ACTIVE_ORDER
-    assert module.ACTIVE_ORDER == ("H17", "H05", "H13", "H10", "H04", "H19", "H18")
+    assert module.ACTIVE_ORDER == ("H17", "H05", "H13", "H10", "H16", "H04", "H19", "H18")
 
 
 def test_owner_priority_table_rejects_reordering(tmp_path: Path) -> None:
@@ -202,7 +202,7 @@ def test_short_execution_index_has_exactly_the_approved_gate_order() -> None:
     module = load_module()
     active = (ROOT / "docs/roadmap.md").read_text(encoding="utf-8")
     ranks = re.findall(
-        r"^\| \*\*([1-7])\*\* \| \*\*(H[0-9]{2}) —", active, re.M
+        r"^\| \*\*([1-8])\*\* \| \*\*(H[0-9]{2}) —", active, re.M
     )
     assert ranks == [(str(rank), item) for rank, item in enumerate(module.ACTIVE_ORDER, 1)]
     assert "H19" == ranks[-2][1]
