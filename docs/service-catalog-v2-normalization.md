@@ -24,6 +24,13 @@ schema while keeping the operational semantics needed by the homelab.
   from every `spec.dependsOn` whose ends are topology nodes (an existing
   `x-nabla` dependency relation for the pair keeps its type/strength).
   Audit `relation-debt=0`.
+- 2026-12-13: `catalog/services.json`, `catalog/service-topology.json` and their
+  schemas are retired. Every reader (kill-switch, Prometheus relevance,
+  service-initialization audit, parity audit, tests) reads
+  `catalog/generated/operator-inventory.json`, whose `services`, `nodes` and
+  `relations` were byte-identical. FastAPI Sample and Site Alban had no reader
+  left. `homelab-services.json`, `homelab-exposure-overrides.json` and
+  `service-topology.static.json` remain (identity debt still open).
 - Pre-commit hooks `catalog-v2-preparation-contract`,
   `catalog-v2-native-identity-contract` and `catalog-v2-pilot-contract` run the
   parity audit and the catalog tests when these sources change.

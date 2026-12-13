@@ -15,7 +15,7 @@ import sys
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-CATALOG = ROOT / "catalog" / "services.json"
+CATALOG = ROOT / "catalog" / "generated" / "operator-inventory.json"
 MANIFEST = ROOT / "config" / "secrets" / "manifest.json"
 
 sys.path.insert(0, str(ROOT / "scripts"))

@@ -126,7 +126,7 @@ A high observability component such as Prometheus can therefore be operationally
 
 ## Generated contracts
 
-Never hand-edit `catalog/services.json` or `catalog/service-topology.json` as the source of truth. After Compose metadata or static logical nodes/relations change, run:
+Never hand-edit `catalog/generated/operator-inventory.json` as the source of truth. After Compose metadata or static logical nodes/relations change, run:
 
 ```bash
 python scripts/generate-service-topology.py
@@ -141,7 +141,7 @@ Homarr, Heimdall, Gatus, Uptime Kuma/AutoKuma and future portals or status pages
 
 When implementing or updating one of these integrations:
 
-- derive identity, name, category, URL, description, icon and declared `status` from `x-nabla` / `catalog/services.json`; treat missing status as `active`;
+- derive identity, name, category, URL, description, icon and declared `status` from `x-nabla` / `catalog/generated/operator-inventory.json`; treat missing status as `active`;
 - use stable `x-nabla.id` values as reconciliation identifiers;
 - do not make a Homarr board, Heimdall database/export, Gatus YAML file, Uptime Kuma database, AutoKuma file or Docker label the authoritative service definition;
 - do not infer a health endpoint merely from a dashboard `url`;

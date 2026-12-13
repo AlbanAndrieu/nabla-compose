@@ -167,7 +167,7 @@ During the v2 preparation period, keep all of these synchronized:
 - `com.albandrieu.nabla.entity-ref` runtime binding;
 - service-local `x-nabla` compatibility metadata only while legacy generators
   still consume it;
-- generated `catalog/services.json` and `catalog/service-topology.json`;
+- generated `catalog/generated/operator-inventory.json`;
 - repository-managed Homarr/Gatus/AutoKuma consumers.
 
 Do not hand-maintain generated consumer inventories as independent sources of

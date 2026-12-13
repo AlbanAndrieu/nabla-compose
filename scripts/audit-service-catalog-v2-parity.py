@@ -35,7 +35,7 @@ from nabla_ops.compose_paths import tracked_compose_paths as discover_compose_pa
 
 LEGACY_CATALOG = ROOT / "catalog" / "homelab-services.json"
 EXPOSURE_OVERRIDES = ROOT / "catalog" / "homelab-exposure-overrides.json"
-GENERATED_CATALOG = ROOT / "catalog" / "services.json"
+GENERATED_CATALOG = ROOT / "catalog" / "generated" / "operator-inventory.json"
 GENERATED_ENTITIES = ROOT / "catalog" / "generated" / "entities.json"
 BUSINESS_CRITICALITY_POLICY = ROOT / "catalog" / "business-criticality-policy.yaml"
 

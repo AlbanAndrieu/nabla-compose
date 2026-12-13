@@ -345,7 +345,7 @@ Recommended J0-30 metrics:
 
 ### `nabla-compose`
 
-- `catalog/README.md`, `catalog/services.json`, `catalog/service-topology.json`
+- `catalog/README.md`, `catalog/generated/operator-inventory.json`
 - `.mega-linter.yml`, `.gitleaks.toml`, `.grype.yaml`, `Makefile`
 - `.github/workflows/{codeql,pre-commit,production-security,...}.yml`
 - `apps/{wazuh,suricata,crowdsec,cyberbro,keycloak,2fauth,opconnect,vaultwarden,opensearch,scanopy}/`

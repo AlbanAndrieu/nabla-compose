@@ -5,7 +5,7 @@
 ## 1. Contrats source, avant le runtime
 
 - `apps/sentry/compose.yml`, service `nginx`, porte `x-nabla.runtime: {provider: truenas-app, appId: sentry, containerService: nginx}`. Le conteneur `nginx` est partagé nominalement par plusieurs Apps TrueNAS ; sans `appId`, le rapprochement FastAPI retourne `binding_conflict` même avec un `entityRef` unique.
-- Les projections `catalog/generated/entities.json` et `catalog/generated/identity-map.json` sont produites depuis les sources canonisées ; `catalog/services.json`, `catalog/service-topology.json`, Gatus/Homarr/AutoKuma sont encore nécessaires pendant le cutover.
+- Les projections `catalog/generated/entities.json` et `catalog/generated/identity-map.json` sont produites depuis les sources canonisées  ; `catalog/generated/operator-inventory.json` porte le graphe opérateur (les exports V1 `services.json` / `service-topology.json` sont retirés depuis le 13/12/2026).
 - `composeProfiles` est lu par Sample depuis les entités V2 et doit produire `on_demand`, **pas `DOWN`**, pour un job volontairement arrêté. Les versions publiées de Sample et du Site possèdent déjà les lecteurs V2 ; il faut confirmer leur déploiement réel.
 
 ```bash
@@ -35,7 +35,7 @@ Comparer l'en-tête avec `catalogRevision` de Compose et Sample pour les **SHAs 
 
 ## 4. Retrait des exports legacy (gate destructive)
 
-Ne supprimer `services.json`, `service-topology.json`, `homelab-services.json` ou `homelab-exposure-overrides.json` **qu'après** :
+`services.json` et `service-topology.json` sont retirés (13/12/2026, aucun lecteur exécutable restant dans les trois dépôts). Ne supprimer `homelab-services.json` ou `homelab-exposure-overrides.json` **qu'après** :
 
 - inventaire des lecteurs exécutables (scripts opérateur, synchronisation Homarr/Gatus/AutoKuma, FastAPI, Site) et changement coordonné de chacun ;
 - parité et tests négatifs automatisés sur les vues V2, absence de `binding_conflict` pour les workloads obligatoires ;

@@ -401,7 +401,7 @@ Gatus exposes the generated black-box checks as Prometheus metrics on
 
 Every generated endpoint carries a stable `nabla_monitor_id`. Only endpoints
 backed by declared service-local `x-nabla` metadata — the same contract used
-to generate `catalog/services.json` — additionally carry `nabla_service_id`.
+to generate `catalog/generated/operator-inventory.json` — additionally carry `nabla_service_id`.
 Fallback Compose monitors and static logical/core probes therefore remain
 visible without being mislabeled as services. Stable service recording rules
 expose:

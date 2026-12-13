@@ -107,7 +107,7 @@ Acceptance: a catalog edit is enough to regenerate observers and update policy; 
 - `apps/garage/compose.yml`: one high-risk unit; both containers explicitly ineligible for Watchtower updates. The separate Admin endpoint remains attached to the Garage container and retains its own health/exposure identity.
 - `truenas-file-structure.sh`: remove unsafe legacy Watchtower definition to avoid a second, unrestricted updater.
 - `scripts/security/check-watchtower-unit-policy.py --check`: reject auto-update for multi-container, stateful, medium/high/critical units or missing unit metadata. Synthetic tests cover selection and rejection.
-- The `x-nabla.deploymentUnit` blocks are **metadata staging** for the canonical generator; the current `scripts/generate-service-topology.py` does not yet export them to `catalog/services.json`. The coordinated catalog-v2 cutover is still pending. Do not treat this metadata as an effective FastAPI runtime change.
+- The `x-nabla.deploymentUnit` blocks are **metadata staging** for the canonical generator; the current `scripts/generate-service-topology.py` does not yet export them to `catalog/generated/operator-inventory.json`. The coordinated catalog-v2 cutover is still pending. Do not treat this metadata as an effective FastAPI runtime change.
 
 ## FastAPI / health probe integration contract
 
@@ -133,7 +133,7 @@ References: https://github.com/nicholas-fedor/watchtower/releases/tag/v1.23.1 an
 
 ## 2026-10-17: offline preparation delivered
 
-The PR now contains `scripts/security/audit-deployment-units.py`, a **read-only preview** of canonical Compose `x-nabla` units; it does not modify `catalog/services.json`, Docker, TrueNAS or FastAPI. Execute on a normal local clone when available:
+The PR now contains `scripts/security/audit-deployment-units.py`, a **read-only preview** of canonical Compose `x-nabla` units; it does not modify `catalog/generated/operator-inventory.json`, Docker, TrueNAS or FastAPI. Execute on a normal local clone when available:
 
 ```bash
 python3 scripts/security/audit-deployment-units.py

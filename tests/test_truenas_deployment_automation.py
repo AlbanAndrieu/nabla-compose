@@ -17,8 +17,8 @@ DEV_TOOLS = ROOT / "scripts" / "truenas" / "bootstrap-dev-tools.sh"
 DOCKER_PRUNE = ROOT / "scripts" / "truenas" / "prune-docker-images.sh"
 DOC = ROOT / "docs" / "truenas-deployment-automation.md"
 ROOT_CATALOG = ROOT / "catalog" / "catalog-info.yaml"
-GENERATED_SERVICES = ROOT / "catalog" / "services.json"
-GENERATED_TOPOLOGY = ROOT / "catalog" / "service-topology.json"
+GENERATED_SERVICES = ROOT / "catalog" / "generated" / "operator-inventory.json"
+GENERATED_TOPOLOGY = ROOT / "catalog" / "generated" / "operator-inventory.json"
 
 
 def test_cron_is_branch_bounded_and_non_destructive() -> None:

@@ -262,7 +262,7 @@ The repository catalog now follows the same ownership boundary:
 `docker-compose-truenas.yml` is the only Doco-CD Compose source that carries
 `x-nabla` and `com.albandrieu.nabla.entity-ref`. The workstation definition
 remains runnable but does not author catalog/runtime identity. Generated
-`catalog/services.json` and `catalog/service-topology.json` therefore point
+`catalog/generated/operator-inventory.json` therefore point
 to `docker-compose-truenas.yml`, and Backstage
 `component:default/doco-cd` declares the required
 `component:default/docker-socket-proxy` dependency. The TrueNAS container also

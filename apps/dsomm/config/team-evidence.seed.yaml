@@ -9,7 +9,7 @@ evidence:
         - Nabla Platform
         - Nabla Applications
       title: GitHub repositories are the canonical source-control system
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         nabla-compose, fastapi-sample, nabla-site-alban and
         nabla-site-bababou are actively versioned GitHub repositories with
@@ -29,7 +29,7 @@ evidence:
         - Nabla Platform
         - Nabla Applications
       title: Repository-owned reproducible build and validation workflows
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         Compose validation, Docker build, application CI, Playwright and local
         quality-gate workflows define repeatable build/validation paths across
@@ -47,7 +47,7 @@ evidence:
         - Nabla Platform
         - Nabla Applications
       title: Automated and local-first test gates exist across Nabla repositories
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         Automated test workflows, Pre-commit contracts, Playwright and
         repository-specific security checks exist. GitHub Actions credits are
@@ -65,7 +65,7 @@ evidence:
         - Nabla Platform
         - Nabla Applications
       title: Secret scanning is repository-integrated
-      evidenceRecorded: '2026-10-06'
+      evidenceRecorded: "2026-10-06"
       description: >-
         The nabla-compose PR configures Betterleaks v1.9.0 as the only active
         pre-commit secrets detector, using the reviewed Gitleaks-format policy
@@ -86,7 +86,7 @@ evidence:
         - Nabla Platform
         - Nabla Applications
       title: Runtime secrets are separated from declarative configuration
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         nabla-compose defines a metadata-only secret manifest and runtime
         materialization flow backed by Vaultwarden, while application
@@ -104,7 +104,7 @@ evidence:
       teams:
         - Nabla Platform
       title: Canonical service and resource inventory
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         x-nabla metadata, Backstage entities and generated service catalog
         artifacts inventory services/resources, ownership, runtime provider,
@@ -112,7 +112,7 @@ evidence:
         for some planned/native services.
       attachment:
         - type: link
-          externalLink: https://github.com/AlbanAndrieu/nabla-compose/blob/master/catalog/services.json
+          externalLink: https://github.com/AlbanAndrieu/nabla-compose/blob/master/catalog/generated/operator-inventory.json
         - type: link
           externalLink: https://github.com/AlbanAndrieu/nabla-compose/blob/master/catalog/catalog-info.yaml
 
@@ -121,21 +121,21 @@ evidence:
       teams:
         - Nabla Platform
       title: Dependency topology is generated from declarative ownership
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         service-topology.json captures required/optional relations and is used
         by lifecycle/recovery planning. Catalog v2 migration and observed-vs-
         declared reconciliation are still ongoing.
       attachment:
         - type: link
-          externalLink: https://github.com/AlbanAndrieu/nabla-compose/blob/master/catalog/service-topology.json
+          externalLink: https://github.com/AlbanAndrieu/nabla-compose/blob/master/catalog/generated/operator-inventory.json
 
   8b994601-575e-4ea5-b228-accb18c8e514: # Infrastructure as Code
     - id: 7448594c-d2d5-5622-9166-179b1573f595
       teams:
         - Nabla Platform
       title: TrueNAS/Talos and supporting infrastructure have declarative code
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         Terraform/OpenTofu, Terragrunt, Talos generation, Compose and
         repository-owned lifecycle scripts encode infrastructure state and
@@ -152,7 +152,7 @@ evidence:
       teams:
         - Nabla Platform
       title: Container and deployment definitions are statically validated
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         Hadolint, Compose config validation, Trivy/Checkov-related configuration
         and repository contracts test container/deployment definitions. Runtime
@@ -166,7 +166,7 @@ evidence:
       teams:
         - Nabla Platform
       title: TrueNAS PRA has BIA targets and a tested recovery path
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         TrueNAS is catalogued as critical with MTPD PT4H, RTO PT1H and RPO
         PT1H. The 2026-10-03 PRA recovered FOUNDATION Apps, Talos/Kubernetes
@@ -185,7 +185,7 @@ evidence:
       teams:
         - Nabla Platform
       title: Backup and restore objectives are documented but not fully accepted
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         OpenWebUI and platform PRA documentation defines snapshot, independent
         backup, retention and isolated restore-drill requirements. The TrueNAS
@@ -202,7 +202,7 @@ evidence:
       teams:
         - Nabla Platform
       title: Central logging components and ingestion paths are repository-managed
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         Wazuh, OpenSearch, Grafana/Loki/Alloy and pfSense/syslog validation
         paths exist, but the observability migration and cross-signal acceptance
@@ -218,7 +218,7 @@ evidence:
       teams:
         - Nabla Platform
       title: Metrics visualization is present with migration acceptance outstanding
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         Prometheus and Grafana definitions plus observability contracts exist,
         but Grafana native-to-Compose migration and final cross-signal
@@ -234,7 +234,7 @@ evidence:
       teams:
         - Nabla Applications
       title: Server-side SAST exists for FastAPI
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         fastapi-sample has CodeQL/Bandit/Semgrep-related security analysis.
         Equivalent evidence is not yet demonstrated across every repository in
@@ -248,7 +248,7 @@ evidence:
       teams:
         - Nabla Applications
       title: Client-side repositories run lint/static security-oriented gates
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         Both Nabla web repositories carry MegaLinter/Biome/ESLint quality and
         security-related checks. Dedicated CodeQL was not observed for those
@@ -262,7 +262,7 @@ evidence:
       teams:
         - Nabla Applications
       title: Server-side dependency scanning evidence is present but not uniform
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         fastapi-sample contains Trivy/Grype and dependency automation evidence.
         Dependency-Track is still planned for centralized SBOM risk inventory,
@@ -276,7 +276,7 @@ evidence:
       teams:
         - Nabla Applications
       title: Client dependency automation exists; SCA proof remains incomplete
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         Renovate and dependency manifests exist for the web applications, but
         current evidence does not prove a recurrent vulnerability-analysis
@@ -292,7 +292,7 @@ evidence:
       teams:
         - Nabla Applications
       title: Application DAST is repository-owned
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         fastapi-sample owns its ZAP workflow; both web repositories contain
         production DAST and preview ZAP workflows. Current execution freshness
@@ -309,7 +309,7 @@ evidence:
       teams:
         - Nabla Applications
       title: SBOM evidence exists for FastAPI but not all application repositories
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         fastapi-sample can emit and carries CycloneDX/Trivy SBOM evidence.
         Dependency-Track ingestion and fresh SBOM coverage for all Nabla
@@ -324,7 +324,7 @@ evidence:
         - Nabla Platform
         - Nabla Applications
       title: Risk-driven DevSecOps targets are documented
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         The Notion page "Nabla — Système opérationnel DevSecOps sur 90 jours"
         defines measurable inventory, SAST/SCA/secrets/IaC/container/Kubernetes/
@@ -341,7 +341,7 @@ evidence:
         - Nabla Platform
         - Nabla Applications
       title: Criticality and BIA drive protection priorities
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         The catalog carries operational/business criticality and BIA impact
         metadata, including TrueNAS RTO/RPO/MTPD. The Notion 90-day plan
@@ -360,7 +360,7 @@ evidence:
         - Nabla Platform
         - Nabla Applications
       title: Pull-request review is practiced but not enforced by branch policy
-      evidenceRecorded: '2026-10-04'
+      evidenceRecorded: "2026-10-04"
       description: >-
         Active PR-based development provides review evidence. However, GitHub
         reports master as unprotected and the repository rulesets endpoint

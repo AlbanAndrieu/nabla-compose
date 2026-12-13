@@ -75,7 +75,7 @@ def test_operational_catalog_uses_canonical_probe_targets() -> None:
 
 def test_active_operator_truenas_services_are_projected() -> None:
     generated = json.loads(
-        (ROOT / "catalog" / "services.json").read_text(encoding="utf-8")
+        (ROOT / "catalog" / "generated" / "operator-inventory.json").read_text(encoding="utf-8")
     )
     legacy = json.loads(CATALOG.read_text(encoding="utf-8"))
 

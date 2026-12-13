@@ -230,8 +230,8 @@ services:
                 build_standard_artifacts([descriptor], [compose], root)
 
     def test_generated_runtime_matches_every_legacy_service_binding(self) -> None:
-        # P2.1.f gate: services.json may only go once entities.json carries its runtime join.
-        legacy = json.loads((ROOT / "catalog/services.json").read_text(encoding="utf-8"))
+        # P2.1.f : entities.json porte la jointure runtime de l'ex-services.json.
+        legacy = json.loads((ROOT / "catalog/generated/operator-inventory.json").read_text(encoding="utf-8"))
         entities = json.loads((ROOT / "catalog/generated/entities.json").read_text(encoding="utf-8"))
         identity = json.loads((ROOT / "catalog/generated/identity-map.json").read_text(encoding="utf-8"))
         ref_by_source = {
@@ -363,8 +363,11 @@ class OperatorInventoryTests(unittest.TestCase):
 
         catalog = read("catalog/generated/entities.json")
         crosswalk = read("catalog/generated/identity-map.json")
-        topology = read("catalog/service-topology.json")
-        declarations = read("catalog/services.json")
+        import runpy
+
+        topology, declarations = runpy.run_path(
+            str(ROOT / "scripts/generate-service-topology.py")
+        )["generate_catalog"]()
         expected = operator_inventory_projection(catalog, crosswalk, topology, declarations)
         generated = read("catalog/generated/operator-inventory.json")
         self.assertEqual(generated, expected)
