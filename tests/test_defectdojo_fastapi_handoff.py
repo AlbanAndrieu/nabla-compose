@@ -26,7 +26,7 @@ spec.loader.exec_module(poll)
 
 def native_report(*, include_secret=False, findings=True):
     row = {
-        "Target": "ghcr.io/albanandrieu/fastapi-sample:master",
+        "Target": "ghcr.io/albanandrieu/fastapi-sample:latest",
         "Class": "os-pkgs", "Type": "debian",
         "Vulnerabilities": ([{"VulnerabilityID": "CVE-2026-12345",
                              "PkgName": "fixture", "Severity": "CRITICAL",
@@ -35,7 +35,12 @@ def native_report(*, include_secret=False, findings=True):
     }
     if include_secret:
         row["Secrets"] = [{"Match": "MUST_NOT_IMPORT"}]
-    return json.dumps({"SchemaVersion": 2, "Results": [row]}).encode()
+    return json.dumps({
+        "SchemaVersion": 2,
+        "ArtifactType": "container_image",
+        "ArtifactName": "ghcr.io/albanandrieu/fastapi-sample:latest",
+        "Results": [row],
+    }).encode()
 
 
 def archive(data, extra=False):
@@ -73,6 +78,22 @@ class FastapiSharedCollectorContract(unittest.TestCase):
                     b'{"SchemaVersion":2,"Results":[{"Misconfigurations":[{"ID":"x"}]}]}'):
             with self.subTest(bad=bad[:45]), self.assertRaises(SystemExit):
                 poll.validate_fastapi_handoff(bad)
+
+    def test_staging_uses_same_native_image_scope_as_import(self):
+        for field, value in (
+            ("ArtifactName", "unapproved:latest"),
+            ("ArtifactType", "filesystem"),
+            ("Results", []),
+            ("Results", [{"Target": "fixture", "Vulnerabilities": {}}]),
+            ("Results", [{"Target": "fixture", "Licenses": [{"Severity": "HIGH"}]}]),
+            ("Results", [{"Target": "fixture", "Vulnerabilities": [
+                {"VulnerabilityID": "fixture", "PkgName": "pkg", "Severity": "INVALID"},
+            ]}]),
+        ):
+            report = json.loads(native_report())
+            report[field] = value
+            with self.subTest(field=field), self.assertRaises(SystemExit):
+                poll.validate_fastapi_handoff(json.dumps(report).encode())
 
     def test_zip_members_and_run_provenance_required(self):
         run = {"id": 104, "head_sha": "a"*40, "head_branch": "master",

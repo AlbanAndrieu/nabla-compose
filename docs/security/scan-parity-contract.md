@@ -55,3 +55,42 @@ a dependency. No commercial add-on or parallel service required.
 - Producer and collector share `scripts/security/pqc_tls_contract.py` and the existing private I/O module. The runner writes an exclusive 0600 receipt; incomplete runs exit 3 and do not claim zero findings. No extra scan or new dependency.
 - The collector accepts the legacy single TLS member (TLS evidence only) and the existing exact TLS/PQC bundle. A companion must match the GitHub run ID and full scope. Unexpected files, duplicate ZIP names and invalid or incomplete companion reports are refused. No fallback to a previous successful run. The whole job remains fail-closed if either scanner fails; independent TLS/PQC coverage projection is a future contract change.
 - Run `python3 -B tests/test_pqc_tls_contract.py -v` plus existing crypto/CTEM tests. L2/L3, pinned binary format in live execution, GitHub artifact retrieval and private dashboard acceptance remain NOT_RUN. No authorization, negotiation or compliance certification is inferred.
+
+## Cross-repository convergence — 2026-12-13
+
+Compose owns scanner report schemas, import allowlists, provenance and
+DefectDojo reconciliation. FastAPI is a producer and an OWNER read-model,
+not a remote validation API for CI. Keep producer-side fail-closed checks
+before artifact publication and independent consumer trust-boundary checks;
+share their implementation by immutable, reviewed offline tooling where
+profiles agree. Do not copy entire validators or introduce a network service.
+
+- Native FastAPI image staging and import now share the same Compose profile;
+  valid zero-finding reports may be observed but not imported by this path.
+  The existing FastAPI producer must still prevent publication of raw secrets.
+- [Alban #390](https://github.com/AlbanAndrieu/nabla-site-alban/pull/390)
+  is merged. Its HTTP v1 vectors are the starting point for Bababou parity,
+  retaining Bababou's 2xx policy and authenticated ZAP/OIDC boundary.
+- Bababou's real workflow is `master-dast.yml` (Production DAST), not
+  `production-dast.yml`. It emits `zap-production-safe-<run_id>` containing
+  minimized SARIF, HTML and summary; the shared collector currently accepts
+  only the one-member `zap-production-report/report_json.json` profile.
+  Do not reinterpret Bababou SARIF as native XML, invent an affected URL,
+  widen the import allowlist or accept raw ZIP members. Converge on an
+  explicitly reviewed shared producer profile before enabling ingestion;
+  retain MEDIUM/HIGH for Bababou presentation and HIGH-only import policy.
+- Migrate FastAPI's historical LAN import CLI only after all native report
+  profiles, private receipt checks, LAN TLS/RBAC and call sites are covered
+  by the Compose importer. Until then retain it; no second scheduler.
+  Move SARIF baseline aggregation to Compose before replacing the FastAPI
+  raw-baseline reader with a bounded aggregate/receipt contract. Keep API
+  authorization, shape/freshness checks and fail-closed projection in FastAPI.
+- Distribution candidate: reviewed versioned offline CLI and shared CI
+  entrypoint pinned to an immutable revision, with the 38-vector corpus
+  and report fixtures; no download at scanner runtime, no new daemon.
+  Preserve native scanner gates, profiles, credentials and artifact names
+  until migration tests and private import/reimport acceptance pass.
+
+Acceptance: offline shared collector and import-policy tests, producer
+parity for all three repos, then approved TrueNAS receipt and negative
+RBAC checks. No live scan, import or deployment in this change.
