@@ -15,7 +15,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[2]
 RELATIVE = Path("docs/roadmap-portfolio.md")
 HEADER = "## Backlog arbitrable"
-CURRENT_ORDER_HEADER = "## Ordre opérateur — 5 décembre 2026"
+CURRENT_ORDER_HEADER = "## Ordre opérateur — 13 décembre 2026"
 FIELDS = ("id", "priority", "owner", "code", "runtime", "next_proof")
 PRIORITIES = {"P0", "P1", "P2"}
 CODE_STATES = {"CODED", "TESTED", "DEPLOYED", "PARTIAL", "PLANNED", "NOT_VERIFIED"}
@@ -23,7 +23,7 @@ RUNTIME_STATES = {"ACCEPTED", "NOT_VERIFIED", "PARTIAL"}
 APPROVED_ORDER = ("H01", "H02", "H04", "H05", "H12", "H13", "H16")
 # Historical approved sequence above is frozen for traceability only.
 # --worklist is the *current* operator order, not the completed 14/11 gates.
-ACTIVE_ORDER = ("H17", "H05", "H13", "H10", "H04", "H19", "H18")
+ACTIVE_ORDER = ("H17", "H05", "H13", "H10", "H16", "H04", "H19", "H18")
 EXPECTED_IDS = {f"H{item:02d}" for item in range(1, 22)}
 ROW = re.compile(r"^H[0-9]{2}$")
 LINK = re.compile(r"\[[^]]+\]\(([^)]+)\)")
@@ -92,7 +92,7 @@ def audit(root: Path) -> tuple[list[dict[str, str]], list[str]]:
     else:
         section = source.split(CURRENT_ORDER_HEADER, 1)[1].split("\n## ", 1)[0]
         ranked = tuple(re.findall(
-            r"^\|\s*\*\*([1-7])\*\*\s*\|\s*\*\*(H[0-9]{2})\s+—", section, re.M
+            r"^\|\s*\*\*([1-8])\*\*\s*\|\s*\*\*(H[0-9]{2})\s+—", section, re.M
         ))
         expected = tuple((str(i), identifier) for i, identifier in enumerate(ACTIVE_ORDER, 1))
         if ranked != expected:

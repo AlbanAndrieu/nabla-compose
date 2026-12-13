@@ -61,6 +61,13 @@ class KubernetesPlatformToolsContractTests(unittest.TestCase):
             script.index("helm upgrade --install vault"),
         )
 
+    def test_legacy_vault_install_is_blocked_before_platform_mutation(self) -> None:
+        script = (ROOT / "scripts/talos/install-platform-tools.sh").read_text()
+        guard = 'if [[ "${MODE}" == "--apply" && "${TARGET}" == "vault" ]]; then'
+        self.assertIn(guard, script)
+        self.assertIn("Vault installation blocked: ESO is the approved H16 target", script)
+        self.assertLess(script.index(guard), script.index("helm upgrade --install vault"))
+
     def test_falco_uses_modern_ebpf_explicit_exception_and_real_metrics(self) -> None:
         values = yaml.safe_load(
             (ROOT / "kubernetes/platform-tools/falco-values.yaml").read_text()
