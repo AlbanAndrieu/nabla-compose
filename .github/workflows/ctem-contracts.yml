@@ -118,6 +118,8 @@ on:
       - "tests/test_ctem_private_dashboard.py"
       - "tests/test_security_control_rollup.py"
       - "tests/test_crypto_scan_evidence.py"
+      - "scripts/truenas/check-ssh-crypto-policy.py"
+      - "tests/test_truenas_ssh_crypto_policy.py"
       - "scripts/security/refresh-ctem-private-evidence.py"
       - "catalog/generated/entities.json"
 
@@ -213,6 +215,7 @@ jobs:
             tests.test_honeypot_contract \
             tests.test_honeypot_log_summary \
             tests.test_crypto_scan_evidence \
+            tests.test_truenas_ssh_crypto_policy \
             tests.test_crypto_consolidation \
             tests.test_ctem_tls_audit \
             tests.test_pqc_tls_contract \

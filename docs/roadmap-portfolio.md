@@ -182,7 +182,7 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
 
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
-**CRYPTO-03 (14/12) — durcissement immédiat réversible, CODED.** Socle Traefik TLS 1.2 AEAD/ECDHE par défaut ; profil hybride strict en attente upgrade et recette ; Cloudflare adoption de trois paramètres avant hardening, fragment cloudflared PQC strict, testssl par suite/protocole sur profil manuel et projection CBOM v3. Garder H17/H05/H13 ; canari, CA/hostname, preuves négatives, L2/L3 et runtime NOT_RUN. Voir [CRYPTO-03](security/homelab-crypto-agility-audit.md#11-crypto-03--accélération-opérateur-du-14122026).
+**CRYPTO-03 (14/12) — durcissement immédiat réversible, CODED.** Socle Traefik TLS 1.2 AEAD/ECDHE par défaut ; profil hybride strict en attente upgrade et recette ; Cloudflare adoption de trois paramètres avant hardening, fragment cloudflared PQC strict, contrôle effectif SSH TrueNAS et retrait weak_ciphers sur console avec accord, testssl par suite/protocole sur profil manuel et projection CBOM v3. Garder H17/H05/H13 ; canari, CA/hostname, preuves négatives, L2/L3 et runtime NOT_RUN. Voir [CRYPTO-03](security/homelab-crypto-agility-audit.md#11-crypto-03--accélération-opérateur-du-14122026).
 
 **CRYPTO-02 (07/12) — consolidation CI / LAN / WAN (CODED ; réception NOT_RUN).**
 Après #542 fusionnée : projection de reçus SSH par segment, inventaire des clés publiques,

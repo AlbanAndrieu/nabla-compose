@@ -534,3 +534,30 @@ Sources : [Traefik 3.7 migration](https://doc.traefik.io/traefik/v3.7/migrate/v3
 [Cloudflare Tunnel run parameters](https://developers.cloudflare.com/tunnel/reference/run-parameters/),
 [Cloudflare zone_setting v5.28.1](https://github.com/cloudflare/terraform-provider-cloudflare/blob/v5.28.1/docs/resources/zone_setting.md),
 [testssl](https://github.com/testssl/testssl.sh).
+
+### TrueNAS — contrôle SSH local et retrait des weak ciphers
+
+`scripts/truenas/check-ssh-crypto-policy.py --check` lit uniquement
+`sshd -T` (algorithmes effectifs globaux, seuil RSA, fallback classique).
+Le check ne prouve ni Match effectif, ni offre réseau, ni négociation.
+Depuis la console TrueNAS, avec version et schéma middleware revus,
+configuration TrueNAS sauvegardée et accès de récupération testé :
+
+```bash
+sudo env AGENT_EXECUTION_MODE=workstation \\
+  python3 scripts/truenas/check-ssh-crypto-policy.py --check
+sudo env AGENT_EXECUTION_MODE=workstation NABLA_RUNTIME_CHANGE_APPROVED=yes \\
+  python3 scripts/truenas/check-ssh-crypto-policy.py --apply --console-confirmed
+````
+
+L'apply est borné au champ natif `ssh.update {"weak_ciphers":[]}` si
+AES128-CBC/NONE est observé ; le retour middleware est détruit car il
+peut contenir des clés privées. Le script ne lit pas ssh.config. Pas de
+redémarrage explicite ni d'écriture /etc/ssh ; le middleware peut toutefois
+redémarrer son service. Ne pas lancer via SSH ; pas de rollback automatique
+vers un chiffrement faible. En cas d'échec, utiliser console et configuration
+sauvegardée, puis contrôler les sauvegardes/SFTP/FIDO2 et relancer ssh-audit.
+Le code 2 indique un écart ou une preuve incomplète, y compris RSA < 3072
+ou absence ML-KEM, même si weak_ciphers a été retiré. Les KEX/MAC/signatures
+restants nécessitent une politique supportée et une recette distincte.
+Schéma de référence : [TrueNAS 27.1 ssh.update](https://api.truenas.com/v27.1/api_methods_ssh.update.html).
