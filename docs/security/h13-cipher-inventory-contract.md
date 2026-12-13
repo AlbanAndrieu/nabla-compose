@@ -69,5 +69,5 @@ TrueNAS, sans scan non approuvé.
 
 Références : [testssl.sh](https://github.com/testssl/testssl.sh),
 [ssh-audit](https://github.com/jtesta/ssh-audit),
-[PQCscan](https://github.com/ZeroDayLab/pqcscan),
+[pqcscan — Anvil Secure](https://github.com/anvilsecure/pqcscan),
 [ANSSI — mécanismes cryptographiques](https://messervices.cyber.gouv.fr/guides/mecanismes-cryptographiques).
