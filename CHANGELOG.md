@@ -1,3 +1,10 @@
+## [0.177.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.177.1...0.177.2) (2026-12-13)
+
+
+### Bug Fixes
+
+* **cloudflare:** drop the shared monitor token from the /api Access app ([#596](https://github.com/AlbanAndrieu/nabla-compose/issues/596)) ([f20e601](https://github.com/AlbanAndrieu/nabla-compose/commit/f20e6018577f84c4681f6d31b919539cacf58999))
+
 ## [0.177.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.177.0...0.177.1) (2026-12-13)
 
 
