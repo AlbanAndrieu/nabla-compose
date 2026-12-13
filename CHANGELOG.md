@@ -1,3 +1,10 @@
+## [0.179.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.179.0...0.179.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **ctem:** share native image validation and reconcile Bababou workflow ([#600](https://github.com/AlbanAndrieu/nabla-compose/issues/600)) ([8187e79](https://github.com/AlbanAndrieu/nabla-compose/commit/8187e791cce6af40ce3651928db355023ff025eb))
+
 # [0.179.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.178.0...0.179.0) (2026-12-13)
 
 
