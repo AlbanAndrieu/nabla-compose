@@ -34,6 +34,8 @@ RESUME_RECONCILER="${NABLA_REBOOT_RESUME_RECONCILER:-${SCRIPT_DIR}/reconcile-reb
 ORPHAN_SHIMS="${NABLA_ORPHAN_SHIM_DIAGNOSTIC:-${SCRIPT_DIR}/diagnose-docker-orphan-shims.sh}"
 GHOST_RECOVERY="${NABLA_APP_GHOST_RECOVERY_HELPER:-${SCRIPT_DIR}/recover-app-after-docker-ghost.sh}"
 DOCKER_STORAGE_AUDIT="${NABLA_DOCKER_STORAGE_AUDIT:-${SCRIPT_DIR}/audit-docker-storage-debt.sh}"
+HOST_READINESS="${NABLA_HOST_READINESS_CHECK:-${SCRIPT_DIR}/preflight-host-readiness.sh}"
+TALOS_API_ATTEMPTS="${NABLA_TALOS_API_ATTEMPTS:-3}"
 # FastAPI, DSOMM, Pyroscope and ingress gates need resumed Apps: they run in --verify only.
 SERVICE_HEALTH_CHECK="${NABLA_SERVICE_HEALTH_CHECK:-${SCRIPT_DIR}/check-homelab-services.sh}"
 [[ -f "${PLANNER}" ]] || PLANNER="${REPO_ROOT}/scripts/truenas/plan-app-lifecycle-order.py"
@@ -42,6 +44,7 @@ SERVICE_HEALTH_CHECK="${NABLA_SERVICE_HEALTH_CHECK:-${SCRIPT_DIR}/check-homelab-
 [[ -f "${ORPHAN_SHIMS}" ]] || ORPHAN_SHIMS="${REPO_ROOT}/scripts/truenas/diagnose-docker-orphan-shims.sh"
 [[ -f "${GHOST_RECOVERY}" ]] || GHOST_RECOVERY="${REPO_ROOT}/scripts/truenas/recover-app-after-docker-ghost.sh"
 [[ -f "${DOCKER_STORAGE_AUDIT}" ]] || DOCKER_STORAGE_AUDIT="${REPO_ROOT}/scripts/truenas/audit-docker-storage-debt.sh"
+[[ -f "${HOST_READINESS}" ]] || HOST_READINESS="${REPO_ROOT}/scripts/truenas/preflight-host-readiness.sh"
 
 usage() {
   cat <<'EOF'
@@ -296,18 +299,25 @@ vm_name_for_talos_node() {
   esac
 }
 
+# Essais bornés : le 13/12/2026 un premier appel a expiré sous charge 20, puis a réussi.
 talos_api_check() {
-  local node="$1" seconds="${2:-30}" phase="${3:-preflight}" output
-  output="$(
-    run_operator timeout "${seconds}" "${TALOSCTL}" \
-      --endpoints "${TALOS_ENDPOINT}" \
-      --nodes "${node}" \
-      version 2>&1
-  )" || {
-    printf 'Talos API %s failed target=%s endpoint=%s\n%s\n' \
-      "${phase}" "${node}" "${TALOS_ENDPOINT}" "${output}" >&2
-    return 1
-  }
+  local node="$1" seconds="${2:-30}" phase="${3:-preflight}" output attempt
+  for ((attempt = 1; attempt <= TALOS_API_ATTEMPTS; attempt++)); do
+    output="$(
+      run_operator timeout "${seconds}" "${TALOSCTL}" \
+        --endpoints "${TALOS_ENDPOINT}" \
+        --nodes "${node}" \
+        version 2>&1
+    )" && return 0
+    printf 'Talos API %s attempt %s/%s failed target=%s endpoint=%s\n%s\n' \
+      "${phase}" "${attempt}" "${TALOS_API_ATTEMPTS}" "${node}" "${TALOS_ENDPOINT}" "${output}" >&2
+  done
+  return 1
+}
+
+host_readiness_preflight() {
+  [[ -f "${HOST_READINESS}" ]] || fail "host readiness helper not found: ${HOST_READINESS}"
+  bash "${HOST_READINESS}"
 }
 
 cluster_client_preflight() {
@@ -333,7 +343,7 @@ cluster_client_preflight() {
   fi
 
   run_operator "${KUBECTL}" get nodes -o wide
-  for node in 172.17.0.50 172.17.0.51 172.17.0.52; do
+  for node in "${TALOS_NODES[@]}"; do
     talos_api_check "${node}" 30 preflight ||
       fail "Talos API preflight failed for ${node} via endpoint ${TALOS_ENDPOINT}"
   done
@@ -738,6 +748,7 @@ if [[ "${MODE}" == --check ]]; then
   print_plan_summary "${tmp}"
   vm_policy_gate
   cluster_client_preflight
+  host_readiness_preflight
   docker_storage_debt_preflight
   printf 'READ-ONLY: reboot preflight passed; no App or VM changed.\n'
   exit 0
@@ -747,6 +758,7 @@ if [[ "${MODE}" == --prepare ]]; then
   truenas_ready || fail "TrueNAS system.ready is not true"
   vm_policy_gate
   cluster_client_preflight
+  host_readiness_preflight
   guard_no_incomplete_prepare
 
   mkdir -p "${STATE_ROOT}"
@@ -834,7 +846,7 @@ if [[ "${MODE}" == --post-reboot-check ]]; then
   if ! talos_parked; then
     printf 'Waiting for Talos VM autostart (timeout=%ss)...\n' "${VM_START_WAIT}"
     wait_talos_vms_running
-    for node in 172.17.0.50 172.17.0.51 172.17.0.52; do
+    for node in "${TALOS_NODES[@]}"; do
       talos_api_check "${node}" 60 post-reboot || fail "Talos API not ready: ${node}"
     done
     run_operator "${KUBECTL}" wait --for=condition=Ready node --all --timeout=5m

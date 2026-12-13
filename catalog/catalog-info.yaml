@@ -867,6 +867,12 @@ x-nabla:
       visibility: lan
       gatewayRef: resource:default/truenas
       backend: http://172.17.0.24:30317
+  topology:
+    kind: monitoring
+    category: network
+    runtime:
+      provider: truenas-app
+      appId: domain-watchdog
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -1023,6 +1029,9 @@ x-nabla:
     kind: dashboard
     category: operations
     presentationRole: support
+    runtime:
+      provider: truenas-app
+      appId: heimdall
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -1666,6 +1675,12 @@ x-nabla:
       visibility: lan
       gatewayRef: resource:default/truenas
       backend: http://172.17.0.24:30226
+  topology:
+    kind: ai-service
+    category: ai
+    runtime:
+      provider: truenas-app
+      appId: paperless-ai
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -1702,6 +1717,12 @@ x-nabla:
       visibility: lan
       gatewayRef: resource:default/truenas
       backend: http://172.17.0.24:30070
+  topology:
+    kind: document-management
+    category: productivity
+    runtime:
+      provider: truenas-app
+      appId: paperless-ngx
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component

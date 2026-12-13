@@ -378,6 +378,11 @@ sudo env \
 Acceptance:
 
 - bundle integrity is valid;
+- host readiness (`preflight-host-readiness.sh`, also run by `--prepare` before
+  any mutation): every pool `ONLINE` below 85 % capacity, at least 10 GiB free on
+  `boot-pool` (an upgrade adds a boot environment) and 50 GiB on `cpool/ix-apps`,
+  `br0=172.17.0.24/24`, default gateway answering, DNS and TCP 443 to
+  `github.com`/`ghcr.io`; all problems are listed before the single failure;
 - Talos VMs match autostart/shutdown policy;
 - if all three Talos VMs are `RUNNING`, Kubernetes and all three Talos APIs must be reachable through `.50`;
 - if all three Talos VMs are already `STOPPED`, the preflight accepts that quiesced state for shutdown-only preparation, records an explicit unavailable Kubernetes snapshot marker, and does not attempt Talos API calls;
@@ -757,6 +762,24 @@ sudo midclt call -j system.reboot \
 
 Using `-j` is intentional because `system.reboot` is a job method. The SSH
 session is expected to disconnect once the reboot begins.
+
+## TrueNAS OS upgrade variant
+
+An OS upgrade is the same transaction with the reboot boundary replaced:
+
+```bash
+# Before --prepare, while Apps still run: fetch the image (no change applied).
+sudo midclt call -j update.download '{"version":"<target>"}'
+# After PREPARED: install into a new boot environment and reboot.
+sudo midclt call -j update.run '{"version":"<target>","reboot":true}'
+```
+
+Rollback is the previous boot environment
+(`boot.environment.activate`, then `system.reboot`), followed by the normal
+post-reboot gate and resume from the same manifest. Never run
+`docker buildx history` on the host: Docker 29.0.4 (buildkit v0.25.2) panics in
+`filterHistoryEvents` and takes every container down (13/12/2026; fixed in
+buildkit v0.29.0, Docker 29.4.0).
 
 ## Phase 2 — post-reboot infrastructure gate
 

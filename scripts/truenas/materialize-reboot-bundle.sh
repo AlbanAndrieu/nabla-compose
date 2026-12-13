@@ -81,6 +81,7 @@ FILES=(
   scripts/truenas/check-docker-address-pool.py
   scripts/truenas/audit-docker-network-migration.sh
   scripts/truenas/audit-docker-storage-debt.sh
+  scripts/truenas/preflight-host-readiness.sh
   scripts/truenas/diagnose-docker-orphan-shims.sh
   scripts/truenas/recover-app-after-docker-ghost.sh
   scripts/truenas/recovery-reboot-homelab.sh
@@ -127,6 +128,8 @@ validate_stage() {
     fail "materialized reboot script lacks bounded Docker ghost recovery"
   grep -q -- 'audit-docker-storage-debt.sh' "${STAGE}/scripts/truenas/reboot-homelab.sh" ||
     fail "materialized reboot script lacks pre-shutdown Docker storage-debt audit"
+  grep -q -- 'preflight-host-readiness.sh' "${STAGE}/scripts/truenas/reboot-homelab.sh" ||
+    fail "materialized reboot script lacks host disk/network readiness preflight"
   grep -q -- 'reboot transaction is not VERIFIED' "${STAGE}/scripts/truenas/archive-reboot-evidence.sh" ||
     fail "materialized evidence archive does not require VERIFIED lifecycle state"
   grep -q -- 'READY_TO_REBOOT' "${STAGE}/scripts/truenas/recovery-reboot-homelab.sh" ||

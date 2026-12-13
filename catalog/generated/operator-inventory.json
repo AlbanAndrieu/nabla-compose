@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:82b22cdda43453d8a03a2771529d2b9f08a10f5fbb9a79421fa7ce23ac19af2f",
+  "catalogRevision": "sha256:6d61c5acda6e2d622d28ddb8854bfb0eb676d1b0c09ce478559a0231659714b5",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -931,6 +931,19 @@
       "status": "disabled"
     },
     {
+      "category": "network",
+      "criticality": "low",
+      "description": "Domain registration monitoring, installed as a TrueNAS catalog App.",
+      "id": "domain-watchdog",
+      "kind": "monitoring",
+      "name": "Domain Watchdog",
+      "runtime": {
+        "appId": "domain-watchdog",
+        "provider": "truenas-app"
+      },
+      "sourcePath": "catalog/catalog-info.yaml"
+    },
+    {
       "category": "observability",
       "criticality": "medium",
       "description": "Live Docker log viewer and MCP-enabled operations UI.",
@@ -1295,6 +1308,10 @@
       "kind": "dashboard",
       "name": "Heimdall",
       "presentationRole": "support",
+      "runtime": {
+        "appId": "heimdall",
+        "provider": "truenas-app"
+      },
       "sourcePath": "catalog/catalog-info.yaml",
       "url": "https://heimdall.albandrieu.com"
     },
@@ -1746,7 +1763,7 @@
       "kind": "metrics-exporter",
       "lifecycle": {
         "phase": "applications",
-        "priority": 90
+        "priority": 75
       },
       "name": "Lidarr exporter",
       "presentationRole": "support",
@@ -2497,6 +2514,32 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/openwebui/compose.yml"
+    },
+    {
+      "category": "ai",
+      "criticality": "low",
+      "description": "AI document tagging for Paperless-ngx, installed as a TrueNAS catalog App.",
+      "id": "paperless-ai",
+      "kind": "ai-service",
+      "name": "Paperless AI",
+      "runtime": {
+        "appId": "paperless-ai",
+        "provider": "truenas-app"
+      },
+      "sourcePath": "catalog/catalog-info.yaml"
+    },
+    {
+      "category": "productivity",
+      "criticality": "low",
+      "description": "Document management system, installed as a TrueNAS catalog App.",
+      "id": "paperless-ngx",
+      "kind": "document-management",
+      "name": "Paperless-ngx",
+      "runtime": {
+        "appId": "paperless-ngx",
+        "provider": "truenas-app"
+      },
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "network",
@@ -3823,6 +3866,7 @@
     "cert-manager",
     "cloudflare-tunnel",
     "docker",
+    "domain-watchdog",
     "etcd",
     "external-secrets",
     "freshrss",
@@ -3841,6 +3885,8 @@
     "open-terminal",
     "openclaw",
     "openclaw-devbox",
+    "paperless-ai",
+    "paperless-ngx",
     "pfsense",
     "pfsense-unbound",
     "postgresql",
@@ -3860,7 +3906,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:8e56c0d3087e70e5e709132ce9ec495601e839667d1bd4329ec7ab2f204504c5",
+  "operatorRevision": "sha256:ffd131e7565427d565eca2ab0942df8a57fdb5aae2e30e50ec29c37e2782f9f5",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -9189,7 +9235,7 @@
       "kind": "metrics-exporter",
       "lifecycle": {
         "phase": "applications",
-        "priority": 90
+        "priority": 75
       },
       "name": "Lidarr exporter",
       "presentationRole": "support",
