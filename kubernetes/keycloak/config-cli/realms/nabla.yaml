@@ -68,6 +68,28 @@ clients:
     webOrigins: []
     attributes:
       oauth2.device.authorization.grant.enabled: "true"
+  # Public browser client for the fastapi-sample owner pages: Authorization Code
+  # with PKCE S256 only, the backend exchanges the code (no CORS origin needed).
+  # fastapi-sample accepts its access tokens only when azp is this client and the
+  # subject is listed in KEYCLOAK_OWNER_SUBJECTS. Exact redirect URIs, no wildcard.
+  - clientId: fastapi-sample
+    name: fastapi-sample (owner pages)
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    frontchannelLogout: false
+    redirectUris:
+      - https://fastapi-sample.albandrieu.com/api/ui/session/keycloak/callback
+      - https://fastapi-sample.fastapicloud.dev/api/ui/session/keycloak/callback
+      - https://sample.int.albandrieu.com/api/ui/session/keycloak/callback
+    webOrigins: []
+    attributes:
+      pkce.code.challenge.method: S256
+      oauth2.device.authorization.grant.enabled: "false"
 # Upstream identity providers (brokering). Keycloak stays the only issuer
 # fastapi-sample trusts. Each IdP stays disabled until
 # scripts/talos/materialize-keycloak-idp-secret.py has put its client

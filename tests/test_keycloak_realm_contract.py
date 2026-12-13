@@ -83,6 +83,22 @@ def test_cli_client_is_public_device_flow_only() -> None:
     assert client["redirectUris"] == [] and client["webOrigins"] == []
 
 
+def test_owner_browser_client_is_pkce_only_with_exact_https_redirects() -> None:
+    realm = yaml.safe_load(REALM.read_text(encoding="utf-8"))
+    (client,) = [c for c in realm["clients"] if c["clientId"] == "fastapi-sample"]
+
+    assert client["publicClient"] is True and client["standardFlowEnabled"] is True
+    assert client["attributes"]["pkce.code.challenge.method"] == "S256"
+    for flow in ("implicitFlowEnabled", "directAccessGrantsEnabled", "serviceAccountsEnabled"):
+        assert client[flow] is False, flow
+    # Exact HTTPS callbacks only: a wildcard would let any path receive the code.
+    assert client["redirectUris"]
+    for uri in client["redirectUris"]:
+        assert uri.startswith("https://") and "*" not in uri
+        assert uri.endswith("/api/ui/session/keycloak/callback")
+    assert client["webOrigins"] == []
+
+
 def test_talos_job_reads_the_admin_secret_from_the_cluster_and_is_locked_down() -> None:
     docs = [
         d
