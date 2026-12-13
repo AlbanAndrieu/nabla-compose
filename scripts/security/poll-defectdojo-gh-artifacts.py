@@ -47,7 +47,7 @@ SOURCES = {
     },
     "bababou": {
         "repository": "AlbanAndrieu/nabla-site-bababou",
-        "workflow_files": {"zap": "production-dast.yml"},
+        "workflow_files": {"zap": "master-dast.yml"},
         "workflows": {"zap": ("Production DAST", "ZAP Scan")},
     },
     # Same TrueNAS collector and GitHub App; repository-specific installation
@@ -77,29 +77,21 @@ def validate_fastapi_handoff(report: bytes) -> bool:
     """
     if not 0 < len(report) <= 8_000_000:
         fail("native Trivy report outside allowed size")
+    # Use the same profile at staging and import. The only difference is
+    # that a valid report with no findings is observed, never submitted.
+    spec = importlib.util.spec_from_file_location(
+        "defectdojo_report_policy", SECURITY / "validate-defectdojo-report.py"
+    )
+    if spec is None or spec.loader is None:
+        fail("missing canonical import validator")
+    validator = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(validator)
     try:
-        value = json.loads(report)
+        return validator.validate_fastapi_image(
+            json.loads(report), require_actionable=False
+        )
     except (ValueError, UnicodeError):
-        fail("malformed native Trivy JSON")
-    if (not isinstance(value, dict)
-            or value.get("SchemaVersion") != 2
-            or not isinstance(value.get("Results"), list)
-            or len(value["Results"]) > 1000):
-        fail("unexpected native Trivy schema")
-    actionable = False
-    for result in value["Results"]:
-        if not isinstance(result, dict):
-            fail("invalid native Trivy result")
-        if result.get("Secrets") or result.get("Misconfigurations"):
-            fail("secret/config evidence not permitted in GitHub artifact")
-        findings = result.get("Vulnerabilities") or []
-        if not isinstance(findings, list) or len(findings) > 5000:
-            fail("invalid Trivy vulnerabilities")
-        for finding in findings:
-            if not isinstance(finding, dict) or not isinstance(finding.get("VulnerabilityID"), str):
-                fail("invalid native Trivy vulnerability")
-            actionable = True
-    return actionable
+        fail("invalid native Trivy image report")
 
 
 COMPOSE_REPORT = "trivy-compose-master.json"
