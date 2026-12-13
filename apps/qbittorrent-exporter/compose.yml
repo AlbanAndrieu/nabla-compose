@@ -24,7 +24,6 @@ services:
       name: qBittorrent exporter
       kind: metrics-exporter
       category: observability
-      status: planned
       presentationRole: support
       criticality: low
       description: >-

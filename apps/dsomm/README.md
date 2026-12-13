@@ -266,8 +266,9 @@ initial registration, but still validates Compose and generated contracts.
 `--apply` reconciles the Custom App through TrueNAS middleware, waits for
 `RUNNING`, then requires the HTTP endpoint to answer.
 
-DSOMM remains `x-nabla.status: planned` until that runtime acceptance has been
-reviewed. After acceptance, change the UI service to `status: active`, regenerate
+DSOMM remains `albandrieu.com/operational-state: planned` until that runtime
+acceptance has been reviewed. After acceptance, set that label to `active` in
+`catalog-info.yaml`, regenerate
 catalog/consumers and rerun the local quality gate. This prevents Gatus/AutoKuma
 from reporting a service as DOWN before it is actually deployed.
 

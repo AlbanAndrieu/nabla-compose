@@ -39,7 +39,6 @@ services:
       category: security
       presentationRole: support
       criticality: low
-      status: planned
       securityFunctions:
         - identify
       description: Read-only Model Context Protocol server over the Microsoft Entra ID directory (Microsoft Graph, Lokka), LAN-only behind a bearer.

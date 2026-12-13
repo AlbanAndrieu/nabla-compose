@@ -59,5 +59,5 @@ the listening port and network interface.
 
 Run the anonymity battery of the roadmap section 9 (public IP, IPv6, kill
 switch, DNS capture inside the namespace, torrent IP check, port forwarding)
-before switching `status: planned` to `active` in `compose.yml` and
-`catalog-info.yaml`.
+before switching the `albandrieu.com/operational-state` label from `planned`
+to `active` in `catalog-info.yaml`.

@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 
 import yaml
+from tests._catalog_state import operational_state
 
 ROOT = Path(__file__).resolve().parents[1] / "apps" / "apisix"
 
@@ -39,7 +40,7 @@ class ApisixContract(unittest.TestCase):
         self.assertEqual(self.compose["name"], "apisix")
         apisix = self.compose["services"]["apisix"]
         self.assertEqual(apisix["x-nabla"]["id"], "apisix")
-        self.assertEqual(apisix["x-nabla"]["status"], "planned")
+        self.assertEqual(operational_state("apisix"), "planned")
         self.assertEqual(
             apisix["labels"]["com.albandrieu.nabla.entity-ref"],
             "component:default/apisix",

@@ -98,8 +98,9 @@ class TrueNASGenericLiteLLMTests(unittest.TestCase):
                      "text-embedding-ada-002", "workstation-qwen"):
             self.assertIn('- { "%s": [] }' % name, SOURCE)
         ollama = (CONFIG.parents[1] / "ollama/compose.yml").read_text(encoding="utf-8")
-        self.assertIn("status: disabled", ollama)
         self.assertIn('restart: "no"', ollama)
+        catalog = (CONFIG.parents[1] / "ollama/catalog-info.yaml").read_text(encoding="utf-8")
+        self.assertIn("albandrieu.com/operational-state: disabled", catalog)
         manifest = (CONFIG.parents[2] / "config/truenas/custom-apps.yml").read_text(encoding="utf-8")
         self.assertRegex(manifest, r"(?m)^  - name: ollama\n    include:\n      - apps/ollama/compose.yml\n    state: stopped$")
         # Simple prompts stay free and local; only harder tiers use the paid mini model.

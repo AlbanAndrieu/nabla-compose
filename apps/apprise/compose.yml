@@ -20,7 +20,6 @@ services:
       name: Apprise API
       kind: notification-gateway
       category: observability
-      status: active
       runtime:
         provider: truenas-app
         appId: apprise
