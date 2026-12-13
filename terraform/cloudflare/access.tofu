@@ -88,16 +88,12 @@ resource "cloudflare_zero_trust_access_application" "fastapi_sample_api" {
   http_only_cookie_attribute = false
   name                       = "fastapi-sample-api"
   options_preflight_bypass   = false
-  # Same reusable policies as the host app: its service-token policy (ZAP DAST,
-  # dast-truenas) was missing here, so /api answered the Access login (302).
+  # ZAP DAST a son propre jeton (zap-dast-service-auth) : le jeton monitor
+  # partagé n'a plus accès à /api (décision du propriétaire du 13/12/2026).
   policies = concat([
     {
       id         = local.access_policy_nabla_id
       precedence = 1
-    },
-    {
-      id         = local.access_policy_fastapi_sample_monitor_id
-      precedence = 2
     },
   ], local.zap_dast_policies)
   session_duration = "24h"
