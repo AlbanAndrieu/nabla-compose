@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import argparse
+import json
 from pathlib import Path
 import runpy
 
 HERE = Path(__file__).resolve().parent
-VERSION = "1.0.0"
+VERSION = "1.1.0"
 
 
 def http_preflight(status: str, headers: Path, mode: str) -> str:
@@ -48,6 +49,23 @@ def import_check(report: Path, service: str, scan_type: str) -> None:
     policy["validate"](service, scan_type, data)
 
 
+def zap_project(report: Path, output: Path, service: str) -> None:
+    profile = runpy.run_path(str(HERE / "zap_report_contract.py"))
+    policy = runpy.run_path(str(HERE / "validate-defectdojo-report.py"))
+    private = runpy.run_path(str(HERE / "sast-sarif.py"))
+    allowed = json.loads(policy["POLICY"].read_text(encoding="utf-8"))
+    entry = allowed["producers"].get(service, {})
+    if not allowed.get("defaultDeny") or "ZAP Scan" not in entry.get("allow", []):
+        raise ValueError("unapproved ZAP producer")
+    hosts = set(entry["hosts"])
+    raw = private["private_read"](report, profile["MAX_RAW_BYTES"])
+    safe = profile["project"](profile["decode_report"](raw), hosts)
+    profile["validate_minimized"](safe, hosts)
+    payload = (json.dumps(safe, separators=(",", ":")) + "\n").encode()
+    private["private_directory"](output.parent)
+    private["private_io"].write_private_bytes(output, payload, profile["MAX_SAFE_BYTES"])
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--version", action="version", version=VERSION)
@@ -64,6 +82,10 @@ def main() -> int:
     check.add_argument("report", type=Path)
     check.add_argument("--service", required=True)
     check.add_argument("--scan-type", required=True)
+    zap = commands.add_parser("zap-project")
+    zap.add_argument("report", type=Path)
+    zap.add_argument("output", type=Path)
+    zap.add_argument("--service", required=True)
     args = parser.parse_args()
     try:
         if args.command == "http-preflight":
@@ -72,8 +94,10 @@ def main() -> int:
             return 0 if verdict == "OK" else 1
         if args.command == "sarif-validate":
             validate_sarif(args.report, args.schema, args.tool)
-        else:
+        elif args.command == "import-check":
             import_check(args.report, args.service, args.scan_type)
+        else:
+            zap_project(args.report, args.output, args.service)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError):
         print("EVIDENCE_REJECTED")
         return 1

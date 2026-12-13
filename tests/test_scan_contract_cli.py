@@ -67,6 +67,50 @@ class ScanContractCli(unittest.TestCase):
             self.assertEqual(result.returncode, 1)
             self.assertEqual(result.stdout.strip(), "EVIDENCE_REJECTED")
 
+    def test_zap_project_shared_profile(self):
+        collector = runpy.run_path(str(ROOT / "scripts/security/pull-site-alban-security-report.py"))
+        for service, host in (
+            ("nabla-site-alban", "www.albanandrieu.com"),
+            ("nabla-site-bababou", "www.bababou.com"),
+        ):
+            with self.subTest(service=service), tempfile.TemporaryDirectory() as directory:
+                source = Path(directory) / "raw.json"
+                target = Path(directory) / "safe.json"
+                report = {"site": [{"@name": f"https://{host}", "alerts": [
+                    {"pluginid": "10035", "riskcode": "3", "alert": "PRIVATE",
+                     "instances": [{"uri": "PRIVATE"}]},
+                    {"pluginid": "10035", "riskcode": "3"},
+                    {"pluginid": "10055", "riskcode": "2"},
+                ]}]}
+                source.write_text(json.dumps(report))
+                source.chmod(0o600)
+                CLI["zap_project"](source, target, service)
+                data = target.read_bytes()
+                self.assertNotIn(b"PRIVATE", data)
+                self.assertNotIn(b"10055", data)
+                self.assertEqual(len(json.loads(data)["site"][0]["alerts"]), 1)
+                self.assertEqual(target.stat().st_mode & 0o777, 0o600)
+                xml = collector["filter_findings"]("zap", data, {host})
+                self.assertIn(b"OWASPZAPReport", xml)
+                self.assertIn(b"10035", xml)
+                with self.assertRaises((ValueError, OSError)):
+                    CLI["zap_project"](source, target, service)
+
+    def test_zap_project_refuses_wrong_scope_and_malformed_scan(self):
+        profile = runpy.run_path(str(ROOT / "scripts/security/zap_report_contract.py"))
+        for sites in ([], [{"@name": "https://other.invalid", "alerts": []}],
+                      [{"@name": "https://www.bababou.com", "alerts": None}],
+                      [{"@name": "https://www.bababou.com", "alerts": [{}]}]):
+            with self.subTest(sites=sites), self.assertRaises(ValueError):
+                profile["project"]({"site": sites}, {"www.bababou.com"})
+        with self.assertRaises(ValueError):
+            profile["decode_report"](b'{"site":[],"site":[]}')
+        valid = {"site": [{"@name": "https://www.bababou.com", "alerts": []}]}
+        profile["validate_minimized"](valid, {"www.bababou.com"})
+        valid["site"][0]["raw"] = "PRIVATE"
+        with self.assertRaises(ValueError):
+            profile["validate_minimized"](valid, {"www.bababou.com"})
+
 
 if __name__ == "__main__":
     unittest.main()
