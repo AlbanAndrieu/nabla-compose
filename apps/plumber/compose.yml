@@ -38,7 +38,6 @@ services:
       category: development
       presentationRole: service
       criticality: medium
-      status: active
       securityFunctions:
         - identify
         - protect
@@ -114,7 +113,6 @@ services:
       category: development
       presentationRole: support
       criticality: medium
-      status: active
       securityFunctions:
         - identify
         - protect
@@ -166,7 +164,6 @@ services:
       category: development
       presentationRole: support
       criticality: low
-      status: active
       runtime:
         provider: truenas-app
         containerService: plumber-worker

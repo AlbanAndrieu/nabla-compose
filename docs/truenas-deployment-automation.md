@@ -14,8 +14,8 @@ TrueNAS and the workstation** for now, because it never worked end to end:
   `apps/fastapi-sample` submodule used an SSH URL while Doco-CD only holds an
   HTTPS token (submodule switched to HTTPS on 2026-11-06).
 
-- `docker-compose-truenas.yml` declares `x-nabla.status: disabled` and the
-  Backstage entity `component:default/doco-cd` is `disabled`. Lifecycle and
+- The Backstage entity `component:default/doco-cd` carries
+  `albandrieu.com/operational-state: disabled`, the only declared intent. Lifecycle and
   monitoring consumers therefore no longer expect it.
 - The workstation definitions in `docker-compose.yml` and
   `docker-compose-albandrieu.yml` sit behind the opt-in profile

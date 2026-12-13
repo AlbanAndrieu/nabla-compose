@@ -32,7 +32,6 @@ services:
       name: Gluetun
       kind: vpn-gateway
       category: media
-      status: planned
       presentationRole: support
       criticality: medium
       securityFunctions:
@@ -127,7 +126,6 @@ services:
       name: qBittorrent
       kind: download-client
       category: media
-      status: planned
       presentationRole: service
       criticality: low
       description: >-

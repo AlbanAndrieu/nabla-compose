@@ -12,7 +12,7 @@ class ServiceIntent(StrEnum):
 
 
 def normalize_service_intent(value: object) -> ServiceIntent:
-    """Normalize x-nabla status with the repository compatibility fallback."""
+    """Normalize a service intent (catalog operational-state) with the active fallback."""
 
     if value is None or value == "":
         return ServiceIntent.ACTIVE

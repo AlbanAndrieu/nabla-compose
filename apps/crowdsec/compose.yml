@@ -6,7 +6,6 @@ x-nabla:
       kind: firewall
       category: network
       presentationRole: core
-      status: disabled
       securityFunctions:
         - protect
         - respond
@@ -38,7 +37,6 @@ services:
       name: CrowdSec
       kind: security-agent
       category: security
-      status: active
       securityFunctions:
         - detect
         - respond

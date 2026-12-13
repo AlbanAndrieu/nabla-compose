@@ -20,7 +20,8 @@ port 5000
 ```
 
 and currently publishes no GitHub release. Therefore this service remains
-`status: planned` while the default image is floating. **Before activation,
+`albandrieu.com/operational-state: planned` (in `catalog-info.yaml`) while the
+default image is floating. **Before activation,
 replace `latest` with a reviewed immutable version/digest.**
 
 The default Nabla profile is deliberately read-mostly:

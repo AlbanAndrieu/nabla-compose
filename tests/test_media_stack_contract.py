@@ -11,6 +11,7 @@ from pathlib import Path
 import re
 
 import yaml
+from tests._catalog_state import operational_state
 
 ROOT = Path(__file__).resolve().parents[1]
 MEDIA_APPS = (
@@ -48,7 +49,7 @@ def test_every_media_service_is_planned_pinned_and_catalogued() -> None:
         assert meta["id"] == name
         expected = "observability" if name.endswith("-exporter") else "media"
         assert meta["category"] == expected, name
-        assert meta["status"] == "planned", "activate only after the roadmap acceptance tests"
+        assert operational_state(name) == "planned", "activate only after the roadmap acceptance tests"
         assert meta["runtime"] == {"provider": "truenas-app", "containerService": name}
         labels = service["labels"]
         ref = labels["com.albandrieu.nabla.entity-ref"]

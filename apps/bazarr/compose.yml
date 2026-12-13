@@ -21,7 +21,6 @@ services:
       name: Bazarr
       kind: subtitle-manager
       category: media
-      status: planned
       presentationRole: service
       criticality: low
       description: >-
@@ -113,7 +112,6 @@ services:
       name: Bazarr exporter
       kind: metrics-exporter
       category: observability
-      status: planned
       presentationRole: support
       criticality: low
       description: >-

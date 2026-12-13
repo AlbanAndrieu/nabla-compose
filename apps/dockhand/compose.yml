@@ -20,8 +20,6 @@ services:
       presentationRole: service
       criticality: medium
       description: Docker inventory UI with a restricted read-only API intermediary.
-      # Remain disabled until the restricted API and runtime isolation are accepted.
-      status: disabled
       runtime:
         provider: truenas-app
         appId: dockhand

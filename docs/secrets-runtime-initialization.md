@@ -485,7 +485,9 @@ This is a security boundary, not a missing convenience feature.
 ## Declared service intent
 
 Runtime observation and repository intent are separate dimensions. The generated
-catalog accepts optional `x-nabla.status` values:
+catalog reads the `albandrieu.com/operational-state` label of each
+`catalog-info.yaml` entity (`retired` reads as `disabled`); Compose `x-nabla.status`
+was removed and is refused by the generator. Values:
 
 - `active` — normal service; missing status falls back to this value;
 - `planned` — tracked for future activation, but absence/stopped state is not an

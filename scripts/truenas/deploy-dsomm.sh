@@ -290,7 +290,7 @@ printf 'OK: DSOMM runtime NET_BIND_SERVICE capability present\n'
 if probe_http_wait "${DSOMM_URL}" "${WAIT_SECONDS}" 4 3 8; then
   printf 'OK: DSOMM HTTP ready: %s\n' "${DSOMM_URL}"
   printf '%s%s\n' \
-    'INFO: x-nabla.status remains planned until runtime acceptance is reviewed ' \
+    'INFO: operational-state remains planned until runtime acceptance is reviewed ' \
     'and committed as active.'
   exit 0
 fi

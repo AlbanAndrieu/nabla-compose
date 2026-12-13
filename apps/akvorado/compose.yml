@@ -28,7 +28,6 @@ services:
       category: observability
       presentationRole: support
       criticality: high
-      status: disabled
       securityFunctions:
         - identify
         - detect
@@ -64,7 +63,6 @@ services:
       category: observability
       presentationRole: support
       criticality: high
-      status: disabled
       securityFunctions:
         - identify
         - detect
@@ -103,7 +101,6 @@ services:
       category: observability
       presentationRole: support
       criticality: high
-      status: disabled
       securityFunctions:
         - identify
         - detect
@@ -153,7 +150,6 @@ services:
       category: observability
       presentationRole: service
       criticality: medium
-      status: disabled
       securityFunctions:
         - identify
         - detect

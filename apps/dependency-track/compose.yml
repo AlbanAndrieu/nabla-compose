@@ -52,7 +52,6 @@ services:
       category: security
       presentationRole: support
       criticality: medium
-      status: active
       securityFunctions:
         - identify
         - detect
@@ -100,7 +99,6 @@ services:
       category: security
       presentationRole: service
       criticality: medium
-      status: active
       securityFunctions:
         - identify
         - detect

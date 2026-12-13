@@ -451,7 +451,7 @@
       "dockerManaged": true,
       "href": null,
       "syncEligible": false,
-      "description": "Planned evidence scanner producing supporting DSOMM baseline reports for human review."
+      "description": "Evidence scanner producing supporting DSOMM baseline reports for human review."
     },
     {
       "id": "fastapi-sample",

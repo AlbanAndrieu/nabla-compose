@@ -23,7 +23,6 @@ services:
       name: Recyclarr
       kind: config-sync
       category: media
-      status: planned
       presentationRole: support
       criticality: low
       description: >-

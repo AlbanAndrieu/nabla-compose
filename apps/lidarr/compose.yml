@@ -21,7 +21,6 @@ services:
       name: Lidarr
       kind: media-manager
       category: media
-      status: planned
       presentationRole: service
       criticality: low
       description: >-
@@ -125,7 +124,6 @@ services:
       name: Lidarr exporter
       kind: metrics-exporter
       category: observability
-      status: planned
       presentationRole: support
       criticality: low
       description: >-

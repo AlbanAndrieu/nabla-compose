@@ -32,11 +32,16 @@ import subprocess
 import sys
 import tempfile
 import time
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from nabla_ops.compose_paths import operational_states  # noqa: E402
+
 PLANNER = ROOT / "scripts/truenas/plan-app-lifecycle-order.py"
 MANIFEST = ROOT / "config/truenas/custom-apps.yml"
 ACK = "I_ACCEPT_TRUENAS_CUSTOM_APP_RECONCILE"
@@ -115,6 +120,11 @@ def render_manifest(data: dict) -> str:
 
 
 # -------------------------------------------------------------- repository --
+@lru_cache(maxsize=None)
+def _operational_states(repo: Path) -> dict[str, str]:
+    return operational_states(repo)
+
+
 def compose_facts(repo: Path, rel: str) -> dict | None:
     path = repo / rel
     if not path.is_file():
@@ -124,13 +134,15 @@ def compose_facts(repo: Path, rel: str) -> dict | None:
     declared = [svc["x-nabla"] for svc in services.values()
                 if isinstance(svc, dict)
                 and ((svc.get("x-nabla") or {}).get("runtime") or {}).get("provider") == "truenas-app"]
+    states = _operational_states(repo)
     return {
         "containers": sorted(str(s["container_name"]) for s in services.values()
                              if isinstance(s, dict) and s.get("container_name")),
         "named_volumes": sorted(n for n, v in (data.get("volumes") or {}).items()
                                 if not (isinstance(v, dict) and v.get("external"))),
         "app_ids": sorted({str(x["runtime"]["appId"]) for x in declared if x["runtime"].get("appId")}),
-        "statuses": sorted({str(x.get("status") or "active") for x in declared}),
+        # Intention déclarée dans catalog-info.yaml (seule autorité).
+        "statuses": sorted({states.get(str(x.get("id")), "active") for x in declared}),
         "truenas": bool(declared),
     }
 

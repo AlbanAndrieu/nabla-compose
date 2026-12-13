@@ -1,0 +1,22 @@
+"""Lecture, pour les tests de contrat, de l'état opérationnel déclaré au catalogue."""
+
+from __future__ import annotations
+
+import sys
+from functools import lru_cache
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from nabla_ops.compose_paths import operational_states  # noqa: E402
+
+
+@lru_cache(maxsize=1)
+def _states() -> dict[str, str]:
+    return operational_states(ROOT)
+
+
+def operational_state(entity: str) -> str:
+    """Label albandrieu.com/operational-state de l'entité (active par défaut)."""
+    return _states().get(entity, "active")
