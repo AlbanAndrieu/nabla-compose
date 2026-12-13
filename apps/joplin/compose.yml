@@ -47,12 +47,6 @@ services:
         conditions:
           - "[STATUS] == 200"
       relations:
-        - target: postgresql
-          type: dependsOn
-          strength: required
-          description: Joplin persists notes, users and synchronization state in the shared PostgreSQL service.
-          evidence:
-            - apps/joplin/compose.yml:POSTGRES_HOST
         - target: cloudflare-tunnel
           type: exposedBy
           strength: required

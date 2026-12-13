@@ -5,6 +5,8 @@ import unittest
 
 import yaml
 
+from tests._catalog_state import depends_on as backstage_depends_on
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -107,12 +109,9 @@ class CatalogV2PilotTests(unittest.TestCase):
             _labels(service)["com.albandrieu.nabla.entity-ref"],
             "component:default/cartography",
         )
-        # v1 remains until the coordinated cutover so the current generator is not
-        # silently changed by the pilot.
-        self.assertEqual(
-            service["x-nabla"]["relations"][0]["target"],
-            "neo4j-security",
-        )
+        # La dépendance vit dans spec.dependsOn ; le générateur la dérive.
+        self.assertNotIn("relations", service["x-nabla"])
+        self.assertIn("neo4j-security", backstage_depends_on("cartography"))
 
     def test_neo4j_uses_named_long_syntax_ports_and_entity_ref(self) -> None:
         compose = yaml.safe_load(

@@ -40,13 +40,6 @@ services:
       lifecycle:
         phase: platform-services
         priority: 40
-      relations:
-        - target: postgresql
-          type: dependsOn
-          strength: required
-          description: Dumps the listed databases from the shared PostgreSQL service with the read-only pgbackup role.
-          evidence:
-            - apps/postgresbackup/compose.yml:POSTGRES_HOST
     # TrueNAS apps user: owns /mnt/cpool/backup/postgres.
     user: "568:568"
     env_file:

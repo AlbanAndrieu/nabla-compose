@@ -93,12 +93,6 @@ services:
         host: 172.17.0.24
         port: 60072
       relations:
-        - target: postgresql
-          type: storesIn
-          strength: required
-          description: Scanopy stores topology, inventory, and discovery history in its dedicated scanopy database on the shared PostgreSQL service.
-          evidence:
-            - apps/scanopy/compose.yml:SCANOPY_DATABASE_URL
         - target: scanopy-daemon
           type: consumesApi
           strength: required

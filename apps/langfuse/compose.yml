@@ -55,13 +55,6 @@ services:
           description: Langfuse Worker stores analytical event data in ClickHouse.
           evidence:
             - apps/langfuse/compose.yml:CLICKHOUSE_URL
-        - target: minio
-          type: storesIn
-          strength: required
-          description: Langfuse Worker uses S3-compatible object storage for event, media and export data.
-          evidence:
-            - apps/langfuse/compose.yml:LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT
-            - apps/langfuse/compose.yml:LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT
         - target: redis
           type: dependsOn
           strength: required
@@ -161,12 +154,6 @@ services:
           description: Langfuse Web reads and writes analytical event data in ClickHouse.
           evidence:
             - apps/langfuse/compose.yml:CLICKHOUSE_URL
-        - target: minio
-          type: storesIn
-          strength: required
-          description: Langfuse Web uses S3-compatible object storage for media and exports.
-          evidence:
-            - apps/langfuse/compose.yml:LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT
         - target: redis
           type: dependsOn
           strength: required

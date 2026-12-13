@@ -133,9 +133,7 @@ def test_doco_cd_catalog_authority_is_owned_by_truenas_compose() -> None:
     assert doco_relations[("hostedBy", "docker")]["evidence"] == [
         "docker-compose-truenas.yml:doco-cd.x-nabla.runtime.containerService"
     ]
-    assert doco_relations[("consumesApi", "docker-socket-proxy")]["evidence"] == [
-        "docker-compose-truenas.yml:DOCKER_HOST=tcp://docker-socket-proxy:2375"
-    ]
+    assert doco_relations[("dependsOn", "docker-socket-proxy")]["strength"] == "required"
 
 
 def test_bootstrap_doco_cd_polls_real_master_with_pinned_image() -> None:

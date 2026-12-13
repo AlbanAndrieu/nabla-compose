@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import yaml
+from tests._catalog_state import depends_on
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -60,7 +61,7 @@ def test_joplin_uses_shared_postgres_and_private_ingress() -> None:
     assert metadata["monitoring"]["target"].endswith(":22300/api/ping")
 
     relations = {(item["target"], item["type"]) for item in metadata["relations"]}
-    assert ("postgresql", "dependsOn") in relations
+    assert "postgresql" in depends_on("joplin")
     assert ("traefik", "exposedBy") in relations
     assert ("cloudflare-tunnel", "exposedBy") in relations
     assert service["environment"]["APP_BASE_URL"] == "https://joplin.albandrieu.com"

@@ -46,6 +46,24 @@ def operational_states(root: Path) -> dict[str, str]:
     return states
 
 
+def backstage_dependencies(root: Path) -> list[tuple[str, str, str]]:
+    """(source, cible, chemin) des spec.dependsOn Backstage, par metadata.name."""
+    import yaml
+
+    edges: list[tuple[str, str, str]] = []
+    for path in (*app_catalog_descriptors(root), root / "catalog" / "catalog-info.yaml"):
+        if not path.is_file():
+            continue
+        for doc in yaml.safe_load_all(path.read_text(encoding="utf-8")):
+            name = ((doc or {}).get("metadata") or {}).get("name")
+            for target in ((doc or {}).get("spec") or {}).get("dependsOn") or []:
+                if name and isinstance(target, str) and target.strip():
+                    # component:default/x, resource:x ou x : seul le nom joint la topologie.
+                    target_name = target.strip().rsplit("/", 1)[-1].rsplit(":", 1)[-1]
+                    edges.append((str(name), target_name, path.relative_to(root).as_posix()))
+    return edges
+
+
 def _archive_compose_paths(root: Path) -> list[Path]:
     """Discover Compose files from an immutable source archive without .git."""
     candidates = set(root.rglob("*.yml")) | set(root.rglob("*.yaml"))

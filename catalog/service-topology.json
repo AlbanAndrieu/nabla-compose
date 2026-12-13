@@ -3665,9 +3665,8 @@
       "target": "clickhouse",
       "type": "dependsOn",
       "strength": "required",
-      "description": "The Akvorado console queries flow history from the shared ClickHouse service.",
       "evidence": [
-        "apps/akvorado/config/akvorado.yaml:clickhousedb"
+        "apps/akvorado/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -3693,21 +3692,19 @@
     {
       "source": "akvorado-inlet",
       "target": "kafka",
-      "type": "routesTo",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Decoded IPFIX/NetFlow records are published to the dedicated Akvorado Kafka topic.",
       "evidence": [
-        "apps/akvorado/config/akvorado.yaml:kafka.topic"
+        "apps/akvorado/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
       "source": "akvorado-orchestrator",
       "target": "clickhouse",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Akvorado manages and queries its dedicated schema in the shared ClickHouse service.",
       "evidence": [
-        "apps/akvorado/config/akvorado.yaml:clickhousedb"
+        "apps/akvorado/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -3725,19 +3722,17 @@
       "target": "kafka",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Akvorado uses the shared Kafka broker for its dedicated flow topic.",
       "evidence": [
-        "apps/akvorado/config/akvorado.yaml:kafka"
+        "apps/akvorado/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
       "source": "akvorado-outlet",
       "target": "clickhouse",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Enriched network-flow records are persisted in the dedicated Akvorado ClickHouse database.",
       "evidence": [
-        "apps/akvorado/config/akvorado.yaml:clickhousedb"
+        "apps/akvorado/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -3755,9 +3750,8 @@
       "target": "kafka",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Akvorado Outlet consumes the dedicated flow topic from shared Kafka.",
       "evidence": [
-        "apps/akvorado/config/akvorado.yaml:kafka"
+        "apps/akvorado/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -3883,11 +3877,10 @@
     {
       "source": "autoxpose",
       "target": "docker-socket-proxy",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "AutoXpose discovers containers through the restricted Docker API proxy.",
       "evidence": [
-        "apps/autoxpose/compose.yml:DOCKER_HOST=tcp://docker-socket-proxy:2375"
+        "apps/autoxpose/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -3903,21 +3896,19 @@
     {
       "source": "bazarr",
       "target": "radarr",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Bazarr reads the movie library through the Radarr API.",
       "evidence": [
-        "docs/arr-media-library-roadmap.md:P5 Bazarr"
+        "apps/bazarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
       "source": "bazarr",
       "target": "sonarr",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Bazarr reads the series library through the Sonarr API.",
       "evidence": [
-        "docs/arr-media-library-roadmap.md:P5 Bazarr"
+        "apps/bazarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -3933,11 +3924,10 @@
     {
       "source": "bazarr-exporter",
       "target": "bazarr",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "The exporter reads the Bazarr API with the instance API key.",
       "evidence": [
-        "apps/bazarr/compose.yml:URL=http://bazarr:6767"
+        "apps/bazarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -3993,10 +3983,10 @@
     {
       "source": "cartography",
       "target": "neo4j-security",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
       "evidence": [
-        "apps/cartography/compose.yml:NEO4J_URL"
+        "apps/cartography/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4007,6 +3997,15 @@
       "description": "cert-manager runs as a workload on the Talos Kubernetes cluster.",
       "evidence": [
         "config/kubara/config.candidate.yaml:services.cert-manager"
+      ]
+    },
+    {
+      "source": "clamav",
+      "target": "docker",
+      "type": "dependsOn",
+      "strength": "required",
+      "evidence": [
+        "apps/clamav/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4139,6 +4138,15 @@
     {
       "source": "ddns-updater",
       "target": "docker",
+      "type": "dependsOn",
+      "strength": "required",
+      "evidence": [
+        "apps/ddns-updater/catalog-info.yaml:spec.dependsOn"
+      ]
+    },
+    {
+      "source": "ddns-updater",
+      "target": "docker",
       "type": "hostedBy",
       "strength": "required",
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -4178,19 +4186,19 @@
     {
       "source": "defectdojo-api",
       "target": "postgresql",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
       "evidence": [
-        "apps/defectdojo/compose.yml:DD_DATABASE_URL"
+        "apps/defectdojo/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
       "source": "defectdojo-api",
       "target": "redis",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
       "evidence": [
-        "apps/defectdojo/compose.yml:DD_CELERY_BROKER_URL"
+        "apps/defectdojo/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4225,10 +4233,10 @@
     {
       "source": "defectdojo-initializer",
       "target": "postgresql",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
       "evidence": [
-        "apps/defectdojo/compose.yml:DD_DATABASE_URL"
+        "apps/defectdojo/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4282,10 +4290,10 @@
     {
       "source": "dependency-track-api",
       "target": "postgresql",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
       "evidence": [
-        "apps/dependency-track/compose.yml:DT_DATASOURCE_URL"
+        "apps/dependency-track/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4311,11 +4319,10 @@
     {
       "source": "docker-socket-proxy",
       "target": "docker",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "The proxy consumes the local Docker Engine API and exposes an allowlisted subset to trusted clients.",
       "evidence": [
-        "apps/docker-socket-proxy/compose.yml:/var/run/docker.sock:ro"
+        "catalog/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4341,10 +4348,10 @@
     {
       "source": "dockhand",
       "target": "docker-socket-proxy",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
       "evidence": [
-        "apps/dockhand/docker-api.cfg"
+        "apps/dockhand/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4390,11 +4397,10 @@
     {
       "source": "doco-cd",
       "target": "docker-socket-proxy",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Doco-CD performs Docker discovery and deployments through the restricted proxy.",
       "evidence": [
-        "docker-compose-truenas.yml:DOCKER_HOST=tcp://docker-socket-proxy:2375"
+        "catalog/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4410,11 +4416,10 @@
     {
       "source": "dozzle",
       "target": "docker-socket-proxy",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Dozzle reads containers, events and logs through the read-only Docker API proxy.",
       "evidence": [
-        "apps/dozzle/compose.yml:DOCKER_HOST=tcp://docker-socket-proxy:2375"
+        "apps/dozzle/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4524,9 +4529,8 @@
       "target": "postgresql",
       "type": "dependsOn",
       "strength": "required",
-      "description": "TrueNAS staging uses the always-on shared PostgreSQL service; Supabase remains a separate cloud integration and must not overload the local POSTGRES_* identity.",
       "evidence": [
-        "apps/sample/README.md:Local PostgreSQL staging policy"
+        "apps/sample/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4727,19 +4731,17 @@
       "target": "mongo",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Graylog stores application configuration and metadata in the shared MongoDB service.",
       "evidence": [
-        "apps/graylog/compose.yml:GRAYLOG_MONGODB_URI"
+        "apps/graylog/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
       "source": "graylog",
       "target": "opensearch-security",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Graylog stores log indices in the shared OpenSearch 2.x security cluster.",
       "evidence": [
-        "apps/graylog/compose.yml:GRAYLOG_ELASTICSEARCH_HOSTS"
+        "apps/graylog/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4795,12 +4797,10 @@
     {
       "source": "hermes",
       "target": "litellm",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Hermes sends model requests to LiteLLM with its dedicated hermes virtual key.",
       "evidence": [
-        "config/hermes/config.yaml:model.base_url",
-        "config/hermes/litellm-key-policy.json:key_alias"
+        "apps/hermes/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4831,6 +4831,15 @@
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
       "evidence": [
         "apps/homarr/compose.yml:homarr.x-nabla.runtime.containerService"
+      ]
+    },
+    {
+      "source": "homarr",
+      "target": "docker-socket-proxy",
+      "type": "dependsOn",
+      "strength": "required",
+      "evidence": [
+        "apps/homarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -4948,9 +4957,8 @@
       "target": "postgresql",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Joplin persists notes, users and synchronization state in the shared PostgreSQL service.",
       "evidence": [
-        "apps/joplin/compose.yml:POSTGRES_HOST"
+        "apps/joplin/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -5098,9 +5106,8 @@
       "target": "opensearch",
       "type": "dependsOn",
       "strength": "required",
-      "description": "The OpenRAG Langflow runtime accesses the shared OpenSearch service.",
       "evidence": [
-        "apps/langflow/compose.yml:OPENSEARCH_HOST"
+        "apps/langflow/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -5146,11 +5153,10 @@
     {
       "source": "langfuse-web",
       "target": "minio",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Langfuse Web uses S3-compatible object storage for media and exports.",
       "evidence": [
-        "apps/langfuse/compose.yml:LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT"
+        "apps/langfuse/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -5206,12 +5212,10 @@
     {
       "source": "langfuse-worker",
       "target": "minio",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Langfuse Worker uses S3-compatible object storage for event, media and export data.",
       "evidence": [
-        "apps/langfuse/compose.yml:LANGFUSE_S3_EVENT_UPLOAD_ENDPOINT",
-        "apps/langfuse/compose.yml:LANGFUSE_S3_MEDIA_UPLOAD_ENDPOINT"
+        "apps/langfuse/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -5267,11 +5271,10 @@
     {
       "source": "lidarr",
       "target": "qbittorrent",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Lidarr sends releases to qBittorrent through gluetun:8080.",
       "evidence": [
-        "docs/arr-media-library-roadmap.md:P4 download client gluetun:8080"
+        "apps/lidarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -5297,11 +5300,10 @@
     {
       "source": "lidarr-exporter",
       "target": "lidarr",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "The exporter reads the Lidarr API with the instance API key.",
       "evidence": [
-        "apps/lidarr/compose.yml:URL=http://lidarr:8686"
+        "apps/lidarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -5327,11 +5329,10 @@
     {
       "source": "litellm",
       "target": "gpu-openai-compatible-inference",
-      "type": "routesTo",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "LiteLLM routes local chat/embedding requests to the workstation GPU Ollama (172.17.0.57:11434); the TrueNAS ollama App is disabled after the resource offload (#487).",
       "evidence": [
-        "apps/litellm/config.yaml:api_base"
+        "apps/litellm/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -5423,6 +5424,15 @@
       "description": "LiteLLM can use Redis for its response cache.",
       "evidence": [
         "apps/litellm/config.yaml:cache_params.redis_url"
+      ]
+    },
+    {
+      "source": "litellm-albandrieu",
+      "target": "workstation",
+      "type": "dependsOn",
+      "strength": "required",
+      "evidence": [
+        "catalog/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -5719,10 +5729,10 @@
     {
       "source": "netbox",
       "target": "postgresql",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
       "evidence": [
-        "apps/netbox/compose.yml:DB_HOST"
+        "apps/netbox/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -5738,10 +5748,10 @@
     {
       "source": "netbox",
       "target": "redis",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
       "evidence": [
-        "apps/netbox/compose.yml:REDIS_HOST"
+        "apps/netbox/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -5986,6 +5996,15 @@
     },
     {
       "source": "openrag-backend",
+      "target": "gpu-openai-compatible-inference",
+      "type": "dependsOn",
+      "strength": "required",
+      "evidence": [
+        "apps/openrag/catalog-info.yaml:spec.dependsOn"
+      ]
+    },
+    {
+      "source": "openrag-backend",
       "target": "langflow",
       "type": "dependsOn",
       "strength": "required",
@@ -6117,11 +6136,10 @@
     {
       "source": "opensearch-security-exporter",
       "target": "opensearch-security",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "The exporter collects metrics from the shared OpenSearch 2.x security cluster.",
       "evidence": [
-        "apps/opensearch-exporter/compose.yml:opensearch-security:9200"
+        "apps/opensearch-exporter/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6167,12 +6185,10 @@
     {
       "source": "openwebui",
       "target": "litellm",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Open WebUI sends chat and RAG OpenAI-compatible requests through LiteLLM.",
       "evidence": [
-        "apps/openwebui/compose.yml:OPENAI_API_BASE_URL",
-        "apps/openwebui/compose.yml:RAG_OPENAI_API_BASE_URL"
+        "apps/openwebui/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6182,7 +6198,16 @@
       "strength": "optional",
       "description": "Open WebUI agents can invoke the Open Terminal tool API.",
       "evidence": [
-        "apps/openwebui/compose.yml:x-nabla.relations[2]"
+        "apps/openwebui/compose.yml:x-nabla.relations[1]"
+      ]
+    },
+    {
+      "source": "openwebui",
+      "target": "openrag-backend",
+      "type": "dependsOn",
+      "strength": "required",
+      "evidence": [
+        "apps/openwebui/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6192,7 +6217,7 @@
       "strength": "optional",
       "description": "Open WebUI can delegate web search to the SearXNG integration.",
       "evidence": [
-        "apps/openwebui/compose.yml:x-nabla.relations[1]"
+        "apps/openwebui/compose.yml:x-nabla.relations[0]"
       ]
     },
     {
@@ -6259,11 +6284,10 @@
     {
       "source": "pihole-dns-sync",
       "target": "docker-socket-proxy",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "DNS Sync discovers services through the restricted Docker socket proxy.",
       "evidence": [
-        "apps/pihole/compose.yml:DOCKER_HOST=tcp://docker-socket-proxy:2375"
+        "apps/pihole/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6309,10 +6333,10 @@
     {
       "source": "plumber",
       "target": "plumber-api",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
       "evidence": [
-        "apps/plumber/compose.yml:API_DOMAIN"
+        "apps/plumber/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6328,19 +6352,19 @@
     {
       "source": "plumber-api",
       "target": "postgresql",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
       "evidence": [
-        "apps/plumber/compose.yml:JOBS_DB_HOST"
+        "apps/plumber/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
       "source": "plumber-api",
       "target": "redis",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
       "evidence": [
-        "apps/plumber/compose.yml:JOBS_REDIS_HOST"
+        "apps/plumber/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6360,6 +6384,15 @@
       "strength": "required",
       "evidence": [
         "apps/plumber/compose.yml:plumber-worker"
+      ]
+    },
+    {
+      "source": "portracker",
+      "target": "docker",
+      "type": "dependsOn",
+      "strength": "required",
+      "evidence": [
+        "apps/portracker/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6387,9 +6420,8 @@
       "target": "postgresql",
       "type": "dependsOn",
       "strength": "required",
-      "description": "The exporter queries the shared PostgreSQL service.",
       "evidence": [
-        "apps/postgres-exporter/compose.yml:DATA_SOURCE_NAME"
+        "apps/postgres-exporter/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6397,9 +6429,8 @@
       "target": "postgresql",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Dumps the listed databases from the shared PostgreSQL service with the read-only pgbackup role.",
       "evidence": [
-        "apps/postgresbackup/compose.yml:POSTGRES_HOST"
+        "apps/postgresbackup/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6457,9 +6488,8 @@
       "target": "gluetun",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Prowlarr sends indexer traffic only through the Gluetun HTTP proxy (Settings > General > Proxy).",
       "evidence": [
-        "docs/arr-media-library-roadmap.md:P3 proxy gluetun:8888"
+        "apps/prowlarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6525,11 +6555,10 @@
     {
       "source": "prowlarr-exporter",
       "target": "prowlarr",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "The exporter reads the Prowlarr API with the instance API key.",
       "evidence": [
-        "apps/prowlarr/compose.yml:URL=http://prowlarr:9696"
+        "apps/prowlarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6615,11 +6644,10 @@
     {
       "source": "qbittorrent-exporter",
       "target": "qbittorrent",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "The exporter reads the qBittorrent WebUI API with a dedicated API key.",
       "evidence": [
-        "apps/qbittorrent-exporter/compose.yml:QBITTORRENT_BASE_URL"
+        "apps/qbittorrent-exporter/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6645,11 +6673,10 @@
     {
       "source": "radarr",
       "target": "qbittorrent",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Radarr sends releases to qBittorrent through gluetun:8080.",
       "evidence": [
-        "docs/arr-media-library-roadmap.md:P4 download client gluetun:8080"
+        "apps/radarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6685,11 +6712,10 @@
     {
       "source": "radarr-exporter",
       "target": "radarr",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "The exporter reads the Radarr API with the instance API key.",
       "evidence": [
-        "apps/radarr/compose.yml:URL=http://radarr:7878"
+        "apps/radarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6715,21 +6741,19 @@
     {
       "source": "recyclarr",
       "target": "radarr",
-      "type": "automates",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Recyclarr rewrites Radarr quality profiles and custom-format scores.",
       "evidence": [
-        "apps/recyclarr/config/recyclarr.yml:radarr"
+        "apps/recyclarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
       "source": "recyclarr",
       "target": "sonarr",
-      "type": "automates",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Recyclarr rewrites Sonarr quality profiles and custom-format scores.",
       "evidence": [
-        "apps/recyclarr/config/recyclarr.yml:sonarr"
+        "apps/recyclarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6755,11 +6779,10 @@
     {
       "source": "scanopy",
       "target": "postgresql",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Scanopy stores topology, inventory, and discovery history in its dedicated scanopy database on the shared PostgreSQL service.",
       "evidence": [
-        "apps/scanopy/compose.yml:SCANOPY_DATABASE_URL"
+        "apps/scanopy/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6805,11 +6828,10 @@
     {
       "source": "scrutiny",
       "target": "influxdb",
-      "type": "storesIn",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Scrutiny stores SMART history in the shared InfluxDB service.",
       "evidence": [
-        "apps/scrutiny/compose.yml:SCRUTINY_WEB_INFLUXDB_HOST"
+        "apps/scrutiny/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6845,31 +6867,28 @@
     {
       "source": "seerr",
       "target": "jellyfin",
-      "type": "authenticatesVia",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Seerr signs users in with their Jellyfin accounts and reads the library.",
       "evidence": [
-        "docs/arr-media-library-roadmap.md:P5 Seerr"
+        "apps/seerr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
       "source": "seerr",
       "target": "radarr",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Seerr sends approved movie requests to Radarr.",
       "evidence": [
-        "docs/arr-media-library-roadmap.md:P5 Seerr"
+        "apps/seerr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
       "source": "seerr",
       "target": "sonarr",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Seerr sends approved series requests to Sonarr.",
       "evidence": [
-        "docs/arr-media-library-roadmap.md:P5 Seerr"
+        "apps/seerr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6897,9 +6916,8 @@
       "target": "kafka",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Sentry publishes and consumes event streams through shared Kafka.",
       "evidence": [
-        "apps/sentry/compose.yml:SENTRY_EVENTSTREAM"
+        "apps/sentry/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6907,9 +6925,8 @@
       "target": "postgresql",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Sentry application metadata is stored in the dedicated sentry PostgreSQL database.",
       "evidence": [
-        "apps/sentry/compose.yml:SENTRY_POSTGRES_HOST=172.17.0.24"
+        "apps/sentry/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6917,9 +6934,8 @@
       "target": "redis",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Sentry uses the shared Redis database 3.",
       "evidence": [
-        "apps/sentry/compose.yml:SENTRY_REDIS_HOST=redis"
+        "apps/sentry/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6987,9 +7003,8 @@
       "target": "kafka",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Relay publishes processing traffic to shared Kafka.",
       "evidence": [
-        "apps/sentry/compose.yml:RELAY_KAFKA_BROKER_URL=kafka:9092"
+        "apps/sentry/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -6997,9 +7012,8 @@
       "target": "redis",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Relay uses the shared Redis service.",
       "evidence": [
-        "/mnt/cpool/secrets/runtime/sentry/.env.secrets:RELAY_REDIS_URL"
+        "apps/sentry/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -7027,9 +7041,8 @@
       "target": "kafka",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Snuba consumes Sentry event streams from shared Kafka.",
       "evidence": [
-        "apps/sentry/compose.yml:DEFAULT_BROKERS=kafka:9092"
+        "apps/sentry/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -7037,9 +7050,8 @@
       "target": "redis",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Snuba uses the shared Redis service for runtime state.",
       "evidence": [
-        "apps/sentry/compose.yml:REDIS_HOST=redis"
+        "apps/sentry/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -7047,9 +7059,8 @@
       "target": "sentry-clickhouse",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Snuba reads and writes Sentry analytical state in ClickHouse.",
       "evidence": [
-        "apps/sentry/compose.yml:CLICKHOUSE_HOST=sentry-clickhouse"
+        "apps/sentry/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -7067,9 +7078,8 @@
       "target": "kafka",
       "type": "dependsOn",
       "strength": "required",
-      "description": "Taskbroker persists task streams through shared Kafka.",
       "evidence": [
-        "apps/sentry/compose.yml:TASKBROKER_KAFKA_CLUSTERS__DEFAULT__ADDRESS=kafka:9092"
+        "apps/sentry/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -7156,11 +7166,10 @@
     {
       "source": "sonarr",
       "target": "qbittorrent",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "Sonarr sends releases to qBittorrent through gluetun:8080.",
       "evidence": [
-        "docs/arr-media-library-roadmap.md:P4 download client gluetun:8080"
+        "apps/sonarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {
@@ -7196,11 +7205,10 @@
     {
       "source": "sonarr-exporter",
       "target": "sonarr",
-      "type": "consumesApi",
+      "type": "dependsOn",
       "strength": "required",
-      "description": "The exporter reads the Sonarr API with the instance API key.",
       "evidence": [
-        "apps/sonarr/compose.yml:URL=http://sonarr:8989"
+        "apps/sonarr/catalog-info.yaml:spec.dependsOn"
       ]
     },
     {

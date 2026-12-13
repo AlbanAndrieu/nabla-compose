@@ -39,18 +39,6 @@ services:
         conditions:
           - "[STATUS] == 200"
       relations:
-        - target: radarr
-          type: consumesApi
-          strength: required
-          description: Bazarr reads the movie library through the Radarr API.
-          evidence:
-            - docs/arr-media-library-roadmap.md:P5 Bazarr
-        - target: sonarr
-          type: consumesApi
-          strength: required
-          description: Bazarr reads the series library through the Sonarr API.
-          evidence:
-            - docs/arr-media-library-roadmap.md:P5 Bazarr
         - target: traefik
           type: exposedBy
           strength: optional
@@ -124,12 +112,6 @@ services:
         phase: applications
         priority: 90
       relations:
-        - target: bazarr
-          type: consumesApi
-          strength: required
-          description: The exporter reads the Bazarr API with the instance API key.
-          evidence:
-            - apps/bazarr/compose.yml:URL=http://bazarr:6767
         - target: prometheus
           type: observedBy
           strength: optional

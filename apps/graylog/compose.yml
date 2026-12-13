@@ -38,19 +38,6 @@ services:
           gatewayRef: resource:default/truenas
           # The live App answers on 30319 (TLS), not this file's 9003 default.
           backend: https://172.17.0.24:30319
-      relations:
-        - target: mongo
-          type: dependsOn
-          strength: required
-          description: Graylog stores application configuration and metadata in the shared MongoDB service.
-          evidence:
-            - apps/graylog/compose.yml:GRAYLOG_MONGODB_URI
-        - target: opensearch-security
-          type: storesIn
-          strength: required
-          description: Graylog stores log indices in the shared OpenSearch 2.x security cluster.
-          evidence:
-            - apps/graylog/compose.yml:GRAYLOG_ELASTICSEARCH_HOSTS
     env_file:
       - /mnt/cpool/secrets/runtime/graylog/.env.secrets
     environment:

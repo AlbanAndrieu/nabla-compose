@@ -138,25 +138,6 @@ services:
       runtime:
         provider: truenas-app
         containerService: snuba-api
-      relations:
-        - target: sentry-clickhouse
-          type: dependsOn
-          strength: required
-          description: Snuba reads and writes Sentry analytical state in ClickHouse.
-          evidence:
-            - apps/sentry/compose.yml:CLICKHOUSE_HOST=sentry-clickhouse
-        - target: kafka
-          type: dependsOn
-          strength: required
-          description: Snuba consumes Sentry event streams from shared Kafka.
-          evidence:
-            - apps/sentry/compose.yml:DEFAULT_BROKERS=kafka:9092
-        - target: redis
-          type: dependsOn
-          strength: required
-          description: Snuba uses the shared Redis service for runtime state.
-          evidence:
-            - apps/sentry/compose.yml:REDIS_HOST=redis
     depends_on:
       snuba-migrate:
         condition: service_completed_successfully
@@ -387,24 +368,6 @@ services:
           description: Sentry queries event data through Snuba.
           evidence:
             - apps/sentry/compose.yml:SNUBA=http://snuba-api:1218
-        - target: redis
-          type: dependsOn
-          strength: required
-          description: Sentry uses the shared Redis database 3.
-          evidence:
-            - apps/sentry/compose.yml:SENTRY_REDIS_HOST=redis
-        - target: kafka
-          type: dependsOn
-          strength: required
-          description: Sentry publishes and consumes event streams through shared Kafka.
-          evidence:
-            - apps/sentry/compose.yml:SENTRY_EVENTSTREAM
-        - target: postgresql
-          type: dependsOn
-          strength: required
-          description: Sentry application metadata is stored in the dedicated sentry PostgreSQL database.
-          evidence:
-            - apps/sentry/compose.yml:SENTRY_POSTGRES_HOST=172.17.0.24
     command: ["run", "web"]
     depends_on:
       sentry-migrate:
@@ -513,13 +476,6 @@ services:
       runtime:
         provider: truenas-app
         containerService: taskbroker
-      relations:
-        - target: kafka
-          type: dependsOn
-          strength: required
-          description: Taskbroker persists task streams through shared Kafka.
-          evidence:
-            - apps/sentry/compose.yml:TASKBROKER_KAFKA_CLUSTERS__DEFAULT__ADDRESS=kafka:9092
     restart: unless-stopped
     mem_limit: 128m
     environment:
@@ -605,18 +561,6 @@ services:
           description: Relay forwards accepted traffic to Sentry web.
           evidence:
             - apps/sentry/compose.yml:RELAY_UPSTREAM_URL=http://sentry-web:9000/
-        - target: kafka
-          type: dependsOn
-          strength: required
-          description: Relay publishes processing traffic to shared Kafka.
-          evidence:
-            - apps/sentry/compose.yml:RELAY_KAFKA_BROKER_URL=kafka:9092
-        - target: redis
-          type: dependsOn
-          strength: required
-          description: Relay uses the shared Redis service.
-          evidence:
-            - /mnt/cpool/secrets/runtime/sentry/.env.secrets:RELAY_REDIS_URL
     restart: unless-stopped
     mem_limit: 640m
     env_file:

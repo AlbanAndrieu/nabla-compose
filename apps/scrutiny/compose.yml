@@ -28,13 +28,6 @@ services:
       runtime:
         provider: truenas-app
         containerService: scrutiny
-      relations:
-        - target: influxdb
-          type: storesIn
-          strength: required
-          description: Scrutiny stores SMART history in the shared InfluxDB service.
-          evidence:
-            - apps/scrutiny/compose.yml:SCRUTINY_WEB_INFLUXDB_HOST
       exposure:
         - name: public
           hostnames:
