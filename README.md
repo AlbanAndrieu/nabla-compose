@@ -73,7 +73,9 @@ just quality
 
 Ces commandes s'exécutent **séparément** sur un worktree de développement,
 et non dans le checkout canonique TrueNAS. Préférer une PR Draft,
-des commits `[skip ci]` et les gates locales avant toute CI distante.
+les gates locales et des commits sans directive de skip CI. Les contrôles
+obligatoires s'exécutent aussi en Draft ; seuls les jobs facultatifs peuvent
+être différés.
 La gate complète doit être exécutée sur le **HEAD exact** publié.
 
 ## Historique

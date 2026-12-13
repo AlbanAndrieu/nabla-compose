@@ -100,8 +100,11 @@ changes, then rerun `agent-pre-push`.
 Remote checks are evidence, not an editor.
 
 - Do not manually rerun CI to discover a local formatter, lint or unit failure.
-- With constrained credits, use the accepted `[skip ci]` convention and keep
-  the PR Draft; never disable required security controls.
+- Keep Draft and batch publication to save credits. Never use global CI skip
+  directives in PR commit or synchronization messages. Required checks must
+  execute even in Draft; defer only optional jobs via workflow conditions.
+  Release bot commits on master are a separate exception; use an explicit
+  neutral merge message when synchronizing master.
 - Inspect status, then the first failing job/step, then bounded logs. Expand
   only when the smaller evidence is inconclusive.
 - API-only fallback must disclose that the local gate did not run. Use an
