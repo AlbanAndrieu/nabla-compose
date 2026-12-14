@@ -174,7 +174,12 @@ class OperatorScriptRefactorContractTests(unittest.TestCase):
         self.assertIn("verify-app-runtime-health.sh", text)
         self.assertIn("dependency barrier", text)
         self.assertIn("diagnose_app", text)
-        self.assertNotIn("docker restart", text)
+        # Seul redémarrage permis : un essai borné des conteneurs unhealthy, désactivable ;
+        # jamais de relance aveugle d'une App CRASHED/ERROR.
+        self.assertEqual(text.count("docker restart"), 1)
+        self.assertIn("--filter health=unhealthy", text)
+        self.assertIn("NABLA_RESUME_RESTART_UNHEALTHY", text)
+        self.assertIn("refusing blind automatic restart", text)
         self.assertNotIn("app.redeploy", text)
 
     def test_platform_diagnostic_includes_resume_and_functional_acceptance(self) -> None:

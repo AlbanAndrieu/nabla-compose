@@ -12,6 +12,7 @@ APP_JOB_TIMEOUT="${NABLA_APP_JOB_TIMEOUT_SECONDS:-900}"
 APP_WAIT="${NABLA_APP_START_WAIT_SECONDS:-600}"
 POLL_SECONDS="${NABLA_APP_POLL_SECONDS:-5}"
 LOG_TAIL="${NABLA_APP_DIAGNOSTIC_LOG_TAIL:-80}"
+RESTART_UNHEALTHY="${NABLA_RESUME_RESTART_UNHEALTHY:-true}"
 MAX_MANIFEST_AGE="${NABLA_REBOOT_MAX_MANIFEST_AGE_SECONDS:-172800}"
 HEALTH_GATE="${NABLA_APP_HEALTH_GATE:-${SCRIPT_DIR}/verify-app-runtime-health.sh}"
 OPENSEARCH_PERMISSIONS="${NABLA_OPENSEARCH_PERMISSIONS_HELPER:-${SCRIPT_DIR}/repair-opensearch-security-permissions.sh}"
@@ -32,6 +33,7 @@ Timeouts:
   NABLA_APP_START_WAIT_SECONDS      post-job RUNNING acceptance, default 600
   NABLA_APP_START_WAIT_OVERRIDES    optional "app=seconds app=seconds" overrides
   NABLA_RESUME_ALLOW_SAME_BOOT      true only for an App-only stop cycle (no reboot)
+  NABLA_RESUME_RESTART_UNHEALTHY    one bounded restart of unhealthy containers, default true
 EOF
 }
 
@@ -101,18 +103,7 @@ app_state() {
 }
 
 app_timeout() {
-  local app="$1" key value pair
-  local -a overrides=()
-  read -r -a overrides <<<"${NABLA_APP_START_WAIT_OVERRIDES:-}"
-  for pair in "${overrides[@]}"; do
-    key="${pair%%=*}"
-    value="${pair#*=}"
-    if [[ "${key}" == "${app}" && "${value}" =~ ^[1-9][0-9]*$ ]]; then
-      printf '%s\n' "${value}"
-      return
-    fi
-  done
-  printf '%s\n' "${APP_WAIT}"
+  nabla_app_start_wait "$1" "${APP_WAIT}"
 }
 
 diagnose_app() {
@@ -194,6 +185,21 @@ verify_app_contracts() {
       ;;
   esac
 }
+# Un conteneur unhealthy figé se rétablit souvent par un redémarrage (langfuse-worker
+# le 14/12/2026 : jamais à l'écoute, healthcheck en échec x51, sain après restart).
+# Un seul essai par App, puis la porte de santé décide.
+restart_unhealthy_once() {
+  local app="$1"
+  local -a names=()
+  [[ "${RESTART_UNHEALTHY}" == "true" ]] || return 1
+  mapfile -t names < <(docker ps --filter "label=com.docker.compose.project=ix-${app}" \
+    --filter health=unhealthy --format '{{.Names}}')
+  ((${#names[@]} > 0)) || return 1
+  printf '%s RESTART %s unhealthy: %s\n' "$(date +%T)" "${app}" "${names[*]}"
+  docker restart -t 60 "${names[@]}" >/dev/null || return 1
+  NABLA_APP_HEALTH_TIMEOUT_SECONDS="$(app_timeout "${app}")" bash "${HEALTH_GATE}" "${app}"
+}
+
 start_or_wait_app() {
   local app="$1" state started="${SECONDS}"
   state="$(app_state "${app}")"
@@ -233,7 +239,7 @@ start_or_wait_app() {
     return 1
   fi
 
-  if ! NABLA_APP_HEALTH_TIMEOUT_SECONDS="$(app_timeout "${app}")"     bash "${HEALTH_GATE}" "${app}"; then
+  if ! NABLA_APP_HEALTH_TIMEOUT_SECONDS="$(app_timeout "${app}")"     bash "${HEALTH_GATE}" "${app}" && ! restart_unhealthy_once "${app}"; then
     warn "${app}: middleware RUNNING but container health did not converge"
     diagnose_app "${app}"
     return 1

@@ -205,18 +205,7 @@ app_state() {
 }
 
 app_timeout() {
-  local app="$1" key value pair
-  local -a overrides=()
-  read -r -a overrides <<<"${NABLA_APP_START_WAIT_OVERRIDES:-}"
-  for pair in "${overrides[@]}"; do
-    key="${pair%%=*}"
-    value="${pair#*=}"
-    if [[ "${key}" == "${app}" && "${value}" =~ ^[1-9][0-9]*$ ]]; then
-      printf '%s\n' "${value}"
-      return
-    fi
-  done
-  printf '%s\n' "${APP_WAIT}"
+  nabla_app_start_wait "$1" "${APP_WAIT}"
 }
 
 diagnose_app() {
