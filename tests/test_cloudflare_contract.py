@@ -83,9 +83,9 @@ class CloudflareContract(unittest.TestCase):
                 self.assertIn(f"to       = {kind}.{name}[each.key]", imports)
                 continue
             if f"{kind}.{name}" == "cloudflare_zone_setting.crypto_edge":
-                # Réglages de zone adoptés depuis leur propre fichier, avant tout durcissement (H13).
-                self.assertIn(f"to       = {kind}.{name}[each.key]",
-                              (TF / "crypto-edge.tofu").read_text(encoding="utf-8"))
+                # Import for_each colocalisé dans crypto-edge.tofu (#617), pas dans imports.tofu.
+                self.assertIn(f"to       = {kind}.{name}[each.key]", module_source())
+                self.assertNotIn(f"to = {kind}.{name}\n", imports)
                 continue
             if f"{kind}.{name}" in created:
                 self.assertNotIn(f"to = {kind}.{name}\n", imports)

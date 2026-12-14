@@ -117,7 +117,7 @@ class CtemTlsAuditTest(unittest.TestCase):
                 json.dumps([{"id": "TLS1_3", "severity": "OK"}]))
             return type("Exit", (), {"returncode": 0})()
 
-        # L'attribution exige GITHUB_RUN_ID : sans lui, aucun scan ne part hors CI.
+        # Hors CI, l'attribution du scan exige un identifiant de run explicite.
         with patch.dict(os.environ, {"GITHUB_RUN_ID": "12345"}):
             with patch.object(MODULE.subprocess, "run", side_effect=fake_scan):
                 report = MODULE.audit(Path("testssl.sh"), deep_ciphers=True)

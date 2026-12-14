@@ -147,3 +147,14 @@ jamais conversion implicite. Ne pas supprimer les gates applicatifs,
 les chemins ZFS ni les preuves. Aucun nouveau daemon ni bibliothèque.
 Les scripts FastAPI/DSOMM restent candidats (payload et cycle de vie distincts).
 Recette locale synthétique du moteur : 16 scénarios ; L2/L3 et TrueNAS NOT_RUN.
+
+## Lot 4 — FastAPI Sample et DSOMM (14/12)
+
+Le moteur commun de #581 couvre aussi le JSON structuré de DSOMM (update
+objet, create chaîne) et le flux include de Sample (redeploy uniquement
+si existant). Sample conserve sa requête sudo et son journal privé
+via des fonctions limitées au sous-shell de réconciliation. Aucun
+changement des étapes de build, stockage, secrets, smoke Caddy ou
+acceptation. Le contrôle `custom_app == true` reste fail-closed.
+Tests de payload et refus JSON ajoutés ; runtime et L2/L3 NOT_RUN.
+Rollback : revert du lot uniquement, sans revenir sur #581.
