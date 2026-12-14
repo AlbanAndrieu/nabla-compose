@@ -119,6 +119,113 @@ class CryptoEvidenceTest(unittest.TestCase):
         self.assertFalse(pqc["compliance_verified"])
 
 
+    def test_cbom_symmetric_and_signature_inventory(self):
+        assets = []
+        for name, primitive in (("AES-256-GCM", "ae"), ("RC4", "stream-cipher"),
+                                ("AES-128", "block-cipher"), ("SLH-DSA-SHA2-256s", "signature")):
+            assets.append({"type": "cryptographic-asset", "name": name,
+                           "cryptoProperties": {"assetType": "algorithm",
+                                                "algorithmProperties": {"primitive": primitive}}})
+        report = MODULE.policy_projection("cbomkit-theia", {"components": assets})
+        self.assertEqual(report["counts"], {"MODERN_INVENTORY": 1, "FIPS205_ALGORITHM_INVENTORY": 1,
+                                            "LEGACY_REVIEW": 1, "PQ_MARGIN_REVIEW": 1})
+        self.assertFalse(report["compliance_verified"])
+
+    def test_cbom_nested_certificates_protocols_kdf_no_secrets(self):
+        def asset(kind, **fields):
+            return {"type": "cryptographic-asset", "name": "PRIVATE_NAME",
+                    "cryptoProperties": {"assetType": kind, **fields}}
+        stamp = datetime(2026, 12, 14, tzinfo=timezone.utc)
+        data = {"metadata": {"component": {"type": "application", "components": [
+            asset("certificate", certificateProperties={
+                "notValidBefore": "2025-01-01T00:00:00Z",
+                "notValidAfter": "2026-12-01T00:00:00Z",
+                "subjectName": "PRIVATE_SUBJECT"}),
+            asset("protocol", protocolProperties={"type": "tls", "version": "1.0"}),
+            {"type": "cryptographic-asset", "name": "Argon2id",
+             "cryptoProperties": {"assetType": "algorithm",
+                                  "algorithmProperties": {"primitive": "kdf"}}},
+            asset("related-crypto-material", relatedCryptoMaterialProperties={
+                "type": "private-key", "value": "PRIVATE_KEY"}),
+        ]}}}
+        report = MODULE.policy_projection("cbomkit-theia", data, observed_at=stamp)
+        self.assertEqual(report["counts"], {"CERTIFICATE_INVENTORY": 1,
+                                            "CERTIFICATE_EXPIRED_REVIEW": 1,
+                                            "LEGACY_REVIEW": 1, "KDF_PARAMETERS_REVIEW": 1})
+        self.assertEqual(report["missing_or_invalid_fields"], 0)
+        self.assertNotIn("PRIVATE_", json.dumps(report))
+        self.assertFalse(report["negotiation_verified"])
+
+    def test_cbom_missing_and_expiring_certificate(self):
+        stamp = datetime(2026, 12, 14, tzinfo=timezone.utc)
+        report = MODULE.policy_projection("cbomkit-theia", {"components": [
+            {"type": "cryptographic-asset", "cryptoProperties": {"assetType": "certificate",
+             "certificateProperties": {"notValidBefore": "2026-01-01T00:00:00Z",
+                                       "notValidAfter": "2026-12-20T00:00:00Z"}}},
+            {"type": "cryptographic-asset", "cryptoProperties": {"assetType": "protocol"}},
+        ]}, observed_at=stamp)
+        self.assertEqual(report["counts"], {"CERTIFICATE_INVENTORY": 1,
+                                            "CERTIFICATE_EXPIRING_REVIEW": 1})
+        self.assertEqual(report["missing_or_invalid_fields"], 1)
+        with self.assertRaises(ValueError):
+            MODULE.shape("cbomkit-theia", {"bomFormat": "CycloneDX", "specVersion": "1.7"})
+        self.assertEqual(MODULE.policy_projection("cbomkit-theia", {"components": []})
+                         ["missing_or_invalid_fields"], 1)
+
+    def test_cbom_depth_bounded(self):
+        data = {"type": "application"}
+        for _ in range(66):
+            data = {"type": "application", "components": [data]}
+        with self.assertRaisesRegex(ValueError, "depth"):
+            MODULE.policy_projection("cbomkit-theia", {"components": [data]})
+
+    def test_private_pqc_tls_reuses_pinned_contract(self):
+        target = "private.example:443"
+        raw = {"version": "0.8.0", "scan_type": "Tls", "results": [{"Tls": {
+            "targetspec": {"host": "private.example", "port": 443},
+            "error": None, "pqc_supported": True,
+            "hybrid_algos": ["X25519MLKEM768"], "pqc_algos": []}}]}
+        projection = MODULE.policy_projection("pqcscan-tls", raw, expected_target=target)
+        self.assertEqual(projection["basis"], "PQC_TLS_ADVERTISED_ONLY")
+        self.assertEqual(projection["counts"], {"FIPS203_HYBRID_OFFER": 1})
+        self.assertNotIn(target, json.dumps(projection))
+        self.assertFalse(projection["negotiation_verified"])
+        for wrong in ("other.example:443", "private.example:0"):
+            with self.assertRaises(ValueError):
+                MODULE.policy_projection("pqcscan-tls", raw, expected_target=wrong)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            receipts = root / "receipts"
+            receipts.mkdir(mode=0o700)
+            path = root / "raw.json"
+            path.write_text(json.dumps(raw))
+            path.chmod(0o600)
+            kwargs = dict(entity="component:default/example", revision="abc",
+                          catalog=TEST_CATALOG, segment="origin", version="0.8.0",
+                          observed_at=datetime.now(timezone.utc).isoformat(),
+                          exit_code=0, expected_target=target)
+            receipt = MODULE.stage("pqcscan-tls", path, receipts, **kwargs)
+            self.assertEqual(receipt["policy"]["basis"], "PQC_TLS_ADVERTISED_ONLY")
+            self.assertNotIn(target, json.dumps(receipt))
+            report = MODULE.summarize(receipts, datetime.now(timezone.utc), catalog=TEST_CATALOG)
+            self.assertEqual(report["policy"]["counts"], {"FIPS203_HYBRID_OFFER": 1})
+            raw["results"][0]["Tls"]["error"] = "PRIVATE_ERROR"
+            path.write_text(json.dumps(raw))
+            result = MODULE.stage("pqcscan-tls", path, receipts, **kwargs)
+            self.assertEqual(result["status"], "INCOMPLETE")
+            self.assertNotIn("PRIVATE_ERROR", json.dumps(result))
+
+    def test_private_pqc_tls_absence_not_negotiation(self):
+        raw = {"version": "0.8.0", "scan_type": "Tls", "results": [{"Tls": {
+            "targetspec": {"host": "private.example", "port": 443},
+            "error": None, "pqc_supported": False, "hybrid_algos": [], "pqc_algos": []}}]}
+        projection = MODULE.policy_projection("pqcscan-tls", raw, expected_target="private.example:443")
+        self.assertEqual(projection["counts"], {"PQC_NO_GROUP_OFFER_REVIEW": 1,
+                                                "PQC_HYBRID_NOT_INDICATED_REVIEW": 1})
+        raw["results"].clear()
+        with self.assertRaises(ValueError):
+            MODULE.policy_projection("pqcscan-tls", raw, expected_target="private.example:443")
+
     def test_digest_verified_and_disabled_entities_not_eligible(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "entities.json"
