@@ -49,7 +49,9 @@ services:
           gatewayRef: resource:default/truenas
           backendPort: web
     restart: unless-stopped
-    mem_limit: 320m
+    # 320m tuait Pyroscope 2.3.0 en boucle (12 OOM du cgroup en 48 h, RSS ~318 Mo
+    # au moment du kill, 13-14/12/2026) et déclenchait TrueNASHostOomKill.
+    mem_limit: 768m
     labels:
       com.albandrieu.nabla.entity-ref: component:default/pyroscope
     ports:
