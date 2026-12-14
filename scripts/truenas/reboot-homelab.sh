@@ -150,26 +150,29 @@ bundle_identity() {
   printf '%s %s\n' "${source}" "$(sha256sum "${BASH_SOURCE[0]}" | awk '{print $1}')"
 }
 
+# Chaîne de hotfix : chaque reprise sur un bundle différent ajoute un maillon
+# (le 14/12/2026, deux hotfix successifs ont dû renommer le sidecar à la main).
+# L'ancien format à un seul enregistrement est lu comme une chaîne d'un maillon.
 validate_or_record_resume_bundle_identity() {
-  local dir="$1" prepared current sidecar operator recorded_at tmp
+  local dir="$1" prepared current sidecar chain operator recorded_at tmp
 
   prepared="$(cat "${dir}/orchestrator-identity.txt")"
   current="$(bundle_identity)"
   [[ "${prepared}" == "${current}" ]] && return 0
 
   sidecar="${dir}/resume-bundle-hotfix.json"
+  chain='[]'
   if [[ -f "${sidecar}" ]]; then
-    jq -e \
-      --arg prepared "${prepared}" \
-      --arg current "${current}" \
-      '.preparedIdentity == $prepared and .resumeIdentity == $current' \
-      "${sidecar}" >/dev/null ||
-      fail "resume bundle identity differs from recorded hotfix sidecar: ${sidecar}"
-    return 0
+    chain="$(jq -c 'if has("hotfixes") then .hotfixes else [.] end' "${sidecar}")" ||
+      fail "unreadable resume bundle hotfix sidecar: ${sidecar}"
+    jq -e --arg prepared "${prepared}" '.[0].preparedIdentity == $prepared' <<<"${chain}" >/dev/null ||
+      fail "resume bundle hotfix sidecar does not start from the prepared identity: ${sidecar}"
+    jq -e --arg current "${current}" '.[-1].resumeIdentity == $current' <<<"${chain}" >/dev/null &&
+      return 0
   fi
 
   [[ "${ALLOW_BUNDLE_HOTFIX}" == "true" ]] ||
-    fail "bundle identity changed since --prepare; set NABLA_REBOOT_ALLOW_BUNDLE_HOTFIX=true with NABLA_REBOOT_HOTFIX_NOTE to record an explicit resume hotfix"
+    fail "bundle identity changed since --prepare (or since the last recorded hotfix); set NABLA_REBOOT_ALLOW_BUNDLE_HOTFIX=true with NABLA_REBOOT_HOTFIX_NOTE to record an explicit resume hotfix"
   [[ -n "${HOTFIX_NOTE//[[:space:]]/}" ]] ||
     fail "NABLA_REBOOT_HOTFIX_NOTE is required when allowing a resume bundle hotfix"
 
@@ -177,22 +180,25 @@ validate_or_record_resume_bundle_identity() {
   recorded_at="$(date -Iseconds)"
   tmp="$(mktemp "${dir}/.resume-bundle-hotfix.XXXXXX")"
   jq -n \
+    --argjson chain "${chain}" \
     --arg recordedAt "${recorded_at}" \
     --arg operator "${operator}" \
     --arg note "${HOTFIX_NOTE}" \
     --arg preparedIdentity "${prepared}" \
     --arg resumeIdentity "${current}" \
     '{
-      schemaVersion: 1,
-      recordedAt: $recordedAt,
-      operator: $operator,
-      note: $note,
-      preparedIdentity: $preparedIdentity,
-      resumeIdentity: $resumeIdentity
+      schemaVersion: 2,
+      hotfixes: ($chain + [{
+        recordedAt: $recordedAt,
+        operator: $operator,
+        note: $note,
+        preparedIdentity: $preparedIdentity,
+        resumeIdentity: $resumeIdentity
+      }])
     }' >"${tmp}"
   chmod 600 "${tmp}"
   mv "${tmp}" "${sidecar}"
-  printf 'RECORDED: resume bundle hotfix evidence=%s\n' "${sidecar}"
+  printf 'RECORDED: resume bundle hotfix #%s evidence=%s\n' "$(jq '.hotfixes | length' "${sidecar}")" "${sidecar}"
 }
 
 verify_bundle_integrity() {

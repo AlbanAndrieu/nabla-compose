@@ -71,3 +71,22 @@ require_commands() {
     command -v "${required}" >/dev/null 2>&1 || fail "${required} is required"
   done
 }
+
+# Délais d'acceptation RUNNING versionnés, observés à la reprise du 13-14/12/2026
+# (ARC froid, RAIDZ2 HDD) : n8n et openwebui > 600 s, gateway OpenClaw 449 s.
+NABLA_APP_START_WAIT_DEFAULTS="n8n=1500 openwebui=1500 openclaw-gateway=900 openrag=900"
+
+# Délai de démarrage d'une App : NABLA_APP_START_WAIT_OVERRIDES prime, puis les
+# valeurs versionnées ci-dessus, sinon le délai par défaut passé en second argument.
+nabla_app_start_wait() {
+  local app="$1" fallback="$2" pair
+  local -a pairs=()
+  read -r -a pairs <<<"${NABLA_APP_START_WAIT_OVERRIDES:-} ${NABLA_APP_START_WAIT_DEFAULTS}"
+  for pair in "${pairs[@]}"; do
+    if [[ "${pair%%=*}" == "${app}" && "${pair#*=}" =~ ^[1-9][0-9]*$ ]]; then
+      printf '%s\n' "${pair#*=}"
+      return
+    fi
+  done
+  printf '%s\n' "${fallback}"
+}
