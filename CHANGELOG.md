@@ -1,3 +1,10 @@
+# [0.183.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.182.4...0.183.0) (2026-12-14)
+
+
+### Features
+
+* **sample:** relay inactive service states to FastAPI Cloud (H05) ([#627](https://github.com/AlbanAndrieu/nabla-compose/issues/627)) ([ed0798d](https://github.com/AlbanAndrieu/nabla-compose/commit/ed0798dd976559aac897b9ca4d4e17f015782101))
+
 ## [0.182.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.182.3...0.182.4) (2026-12-14)
 
 
