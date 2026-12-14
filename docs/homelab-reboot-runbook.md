@@ -864,6 +864,21 @@ resume result and strict `--verify` remain red until Vaultwarden itself is
 healthy. Required topology dependencies are never bypassed by this policy.
 Historically stopped or failed Apps are not blanket-started.
 
+Lessons from the TrueNAS 27.0.0 resume (13-14/12/2026, cold ARC on RAIDZ2 HDD):
+
+- slow first starts get a versioned RUNNING wait in `scripts/lib/common.sh`
+  (`NABLA_APP_START_WAIT_DEFAULTS`: n8n and openwebui 1500 s, openclaw-gateway and
+  openrag 900 s); `NABLA_APP_START_WAIT_OVERRIDES="app=seconds ..."` still wins;
+- an App whose middleware is RUNNING but whose containers stay `unhealthy` gets
+  one bounded `docker restart -t 60` of those containers before failing
+  (langfuse-worker case); `NABLA_RESUME_RESTART_UNHEALTHY=false` disables it.
+  CRASHED/ERROR Apps are still never restarted blindly;
+- each `NABLA_REBOOT_ALLOW_BUNDLE_HOTFIX` resume on a new bundle appends to the
+  `hotfixes` chain of `resume-bundle-hotfix.json` (a legacy single record is
+  read as a one-link chain); no manual sidecar rename;
+- `check-homelab-services.sh` bounds each DSOMM/Pyroscope/FastAPI/ingress probe
+  with `NABLA_CHECK_GATE_TIMEOUT_SECONDS` (default 300).
+
 The immutable reboot bundle includes
 `verify-app-runtime-health.sh`; therefore post-reboot acceptance does not
 depend on the mutable repository checkout. Application-specific HTTP/TCP
