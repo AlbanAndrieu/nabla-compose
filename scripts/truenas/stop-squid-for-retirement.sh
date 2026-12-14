@@ -24,7 +24,8 @@ app_state() {
 }
 
 python3 "${SCRIPT_DIR}/plan-squid-retirement.py"
-printf 'Squid App state=%s; consumers and resource gain NOT_VERIFIED by this script\n' "$(app_state)"
+state="$(app_state)"
+printf 'Squid App state=%s; consumers and resource gain NOT_VERIFIED by this script\n' "${state}"
 [[ "${MODE}" == --apply ]] || exit 0
 
 [[ "${NABLA_RUNTIME_CHANGE_APPROVED:-}" == yes &&
