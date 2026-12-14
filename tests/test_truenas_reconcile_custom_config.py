@@ -138,3 +138,28 @@ def test_scrutiny_yaml_wrapper_preserves_devices_without_implicit_redeploy(query
         assert len(lines) == 3
         assert lines[:2] == ["app.update", "fixture"]
         assert json.loads(lines[2]) == {"custom_compose_config_string": compose}
+
+
+@pytest.mark.parametrize("query", ["[]", EXISTING])
+def test_structured_dsomm_compose_payload(query):
+    compose = '{"services":{"dsomm":{"image":"fixture"}}}'
+    result = invoke(query, compose, kind="json")
+    assert result.returncode == 0, result.stderr
+    lines = result.stdout.splitlines()
+    if query == "[]":
+        assert lines[0] == "app.create"
+        assert json.loads(lines[1]) == {
+            "app_name": "fixture",
+            "custom_app": True,
+            "custom_compose_config_string": compose,
+        }
+    else:
+        assert lines[:2] == ["app.update", "fixture"]
+        assert json.loads(lines[2]) == {"custom_compose_config": json.loads(compose)}
+
+
+@pytest.mark.parametrize("compose", ["bad", "[]", "{}\n{}"])
+def test_structured_compose_rejects_invalid_input(compose):
+    result = invoke(EXISTING, compose, kind="json")
+    assert result.returncode != 0
+    assert not result.stdout
