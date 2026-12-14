@@ -27,18 +27,22 @@ def plan(inventory, manifest, optional):
         raise ValueError("ambiguous Squid identity")
     # Conservative: review all inbound non-observational references, even optional.
     incoming = [
-        item for item in inventory["relations"]
+        item
+        for item in inventory["relations"]
         if item["target"] in {"squid", "component:default/squid"}
         and item["type"] not in {"observedBy"}
     ]
     status = services[0].get("status", "active")
     desired = apps[0]["state"]
     if status not in {"active", "disabled", "planned"} or desired not in {
-        "running", "stopped"
+        "running",
+        "stopped",
     }:
         raise ValueError("unknown declared Squid state")
     scheduled = "squid" in optional
-    ready = status == "disabled" and desired == "stopped" and not scheduled and not incoming
+    ready = (
+        status == "disabled" and desired == "stopped" and not scheduled and not incoming
+    )
     return {
         "schemaVersion": 1,
         "entityRef": "component:default/squid",
@@ -62,12 +66,11 @@ def main():
         inventory = json.loads(
             (ROOT / "catalog/generated/operator-inventory.json").read_text()
         )
-        manifest = yaml.safe_load(
-            (ROOT / "config/truenas/custom-apps.yml").read_text()
-        )
+        manifest = yaml.safe_load((ROOT / "config/truenas/custom-apps.yml").read_text())
+        optional_file = ROOT / "config/truenas/restore-optional-apps.txt"
         optional = {
             line.partition("#")[0].strip()
-            for line in (ROOT / "config/truenas/restore-optional-apps.txt").read_text().splitlines()
+            for line in optional_file.read_text().splitlines()
         }
         result = plan(inventory, manifest, optional)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, yaml.YAMLError):
