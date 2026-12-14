@@ -1,0 +1,11 @@
+# Not loaded by the current file provider (dynamic/).
+# Copy into dynamic/ only after Traefik >= 3.7.21 and reviewed canary readiness.
+# Attach nabla-pqc-strict@file to one existing authorized LAN router.
+tls:
+  options:
+    nabla-pqc-strict:
+      minVersion: VersionTLS13
+      curvePreferences:
+        - X25519MLKEM768
+        - SecP256r1MLKEM768
+        - SecP384r1MLKEM1024
