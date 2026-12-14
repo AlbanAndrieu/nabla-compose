@@ -107,7 +107,7 @@ OWNER dans Git, une issue publique ou un artifact Actions.
 | Sentry | `sentry-edge` lié uniquement à `sentry/nginx`, aucun conflit | `NOT_VERIFIED` |
 | Accès | OWNER/SERVICE autorisé et test anonyme refusé sur les routes privées | `NOT_VERIFIED` |
 | États non exécutés | Profil `on_demand` reconnu sans traduction en `DOWN` | `NOT_VERIFIED` |
-| Retrait V1 | Inventaire des lecteurs, sauvegarde des exports, rollback testé | `BLOCKED` pour suppression V1 |
+| Retrait V1 | Inventaire des lecteurs, sauvegarde des exports, rollback testé | `CODED` : exports supprimés de master par #599/#602 (décision du propriétaire, 13/12) ; aucun lecteur restant ; rollback = `git revert` de #602, non testé |
 
 **Règle de décision :** `CONTRACT_PASS` ne couvre que la parité des reçus.
 La recette H17 est `ACCEPTED` uniquement si **toutes** les gates sont étayées
@@ -116,9 +116,9 @@ Une indisponibilité de la vantage ou un refus d'accès ne constitue pas un
 incident applicatif. Une divergence d'identité confirmée est un échec de
 **parité** à investiguer, sans inférer automatiquement l'état de santé du service.
 
-**Rollback :** conserver les exports V1 et leur chemin de restauration
-jusqu'à ce qu'un essai documenté démontre que les lecteurs V2 fonctionnent
-sans eux. En cas de divergence après cutover, rétablir les lectures anciennes
+**Rollback :** les exports V1 ne sont plus conservés dans master depuis le
+13/12 ; leur chemin de restauration est le `git revert` de #602 puis la
+régénération, à essayer avant de déclarer la recette `ACCEPTED`. En cas de divergence après cutover, rétablir les lectures anciennes
 selon la procédure approuvée ; ne pas régénérer les données à partir d'une
 révision Git non déployée et ne pas changer de secrets dans ce diagnostic.
 
