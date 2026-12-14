@@ -117,8 +117,10 @@ class CtemTlsAuditTest(unittest.TestCase):
                 json.dumps([{"id": "TLS1_3", "severity": "OK"}]))
             return type("Exit", (), {"returncode": 0})()
 
-        with patch.object(MODULE.subprocess, "run", side_effect=fake_scan):
-            report = MODULE.audit(Path("testssl.sh"), deep_ciphers=True)
+        # L'attribution exige GITHUB_RUN_ID : sans lui, aucun scan ne part hors CI.
+        with patch.dict(os.environ, {"GITHUB_RUN_ID": "12345"}):
+            with patch.object(MODULE.subprocess, "run", side_effect=fake_scan):
+                report = MODULE.audit(Path("testssl.sh"), deep_ciphers=True)
         self.assertTrue(report["cipher_enumeration_requested"])
         self.assertEqual([command[-1] for command, _ in calls], list(MODULE.TARGETS))
         self.assertTrue(all("-E" in command and kw["timeout"] == 600
