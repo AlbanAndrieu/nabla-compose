@@ -474,6 +474,52 @@ class TestSastSarif(unittest.TestCase):
         with self.assertRaises(ValueError):
             review(p={**plan, "import_authorized": True})
 
+        # Exercise the complete offline mapping flow with real private files.
+        # The schema validator is mocked here; real OASIS schema tests are separate.
+        snapshot = self.fixture("mapping-snapshot", [finding("a")],
+                                project=MODULE.PILOT_PROJECT, revision=plan["revision"])
+        _, raw, _, _ = MODULE.read_snapshot(snapshot)
+        matched_plan = {**plan, "report_sha256": MODULE.digest(raw), "observed_findings": 1}
+        matched_plan["request_key"] = MODULE.canonical_digest(
+            [matched_plan["binding_sha256"], matched_plan["revision"], matched_plan["report_sha256"]])
+        matched_plan["request_preview"] = {**plan["request_preview"], "form": {
+            **plan["request_preview"]["form"], "build_id": matched_plan["request_key"]}}
+        matched_history = {**history, "build_id": matched_plan["request_key"],
+                           "test_import_finding_action_set": [{"finding": 32, "action": "N"}]}
+        review(p=matched_plan, h=matched_history)
+        finding_path = self.root / "finding.json"
+        finding_path.write_text(json.dumps({
+            "id": 32, "test": 17, "active": True, "verified": True, "static_finding": True,
+            "false_p": False, "duplicate": False, "out_of_scope": False, "risk_accepted": False,
+            "is_mitigated": False, "unique_id_from_tool": "a" * 128 + "_0",
+        }))
+        finding_path.chmod(0o600)
+        output = self.root / "mapping.json"
+        schema = self.root / "schema.json"
+        with patch.object(MODULE, "oasis_validator") as validator:
+            validator.return_value.is_valid.return_value = True
+            result = MODULE.prepare_finding_mapping(snapshot, schema, *paths, finding_path, 32, output)
+            validator.assert_called_once_with(schema)
+            self.assertEqual(result["state"], "MAPPING_OBSERVED_UNVERIFIED")
+            mapping = json.loads(output.read_text())
+            self.assertEqual(set(mapping), {"finding_id", "project", "revision", "report_sha256",
+                                            "rule_id", "fingerprint"})
+            self.assertEqual(mapping["fingerprint"], "a" * 128 + "_0")
+            self.assertEqual(result["finding_sha256"], MODULE.canonical_digest(
+                [mapping["project"], mapping["rule_id"], mapping["fingerprint"]]))
+            self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+            self.assertEqual(result["mapping_sha256"], MODULE.digest(output.read_bytes()))
+            self.assertNotIn(mapping["fingerprint"], json.dumps(result))
+            self.assertFalse(result["start_authorized"])
+            self.assertFalse(result["publication_authorized"])
+            with self.assertRaises(FileExistsError):
+                MODULE.prepare_finding_mapping(snapshot, schema, *paths, finding_path, 32, output)
+            validator.return_value.is_valid.return_value = False
+            rejected = self.root / "rejected.json"
+            with self.assertRaises(ValueError):
+                MODULE.prepare_finding_mapping(snapshot, schema, *paths, finding_path, 32, rejected)
+            self.assertFalse(rejected.exists())
+
     def test_unapproved_schema_digest_rejected(self):
         schema = self.root / "schema.json"
         schema.write_text("{}")

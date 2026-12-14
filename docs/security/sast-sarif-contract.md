@@ -305,3 +305,9 @@ import, du catalogue, de la tête Git et du contexte privé. Les archives
 ne sont pas signées ; aucun droit d'exécution ou de publication n'est donné.
 Réutilisation du module `nabla_ops/private_io.py` et du parser natif,
 aucun nouvel outil/service. CODED ; tests ajoutés, recette réelle NOT_RUN.
+
+Le workflow CTEM existant exécute désormais explicitement `tests.test_sast_sarif`
+(y compris modification du test seul). Le test de raccordement utilise un
+validateur simulé et de vrais fichiers privés ; la recette avec le schéma
+OASIS épinglé reste conditionnée à `SAST_OASIS_SCHEMA`, jamais remplacée
+par ce mock. Aucun téléchargement automatique de schéma ni scan CI.
