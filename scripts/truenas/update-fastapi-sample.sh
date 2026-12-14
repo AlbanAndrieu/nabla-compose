@@ -30,6 +30,8 @@ diag_ui_init "${FASTAPI_SAMPLE_COLOR:-auto}" "${FASTAPI_SAMPLE_ICONS:-auto}"
 guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=operational-profile-guard.sh
 source "${guard_dir}/operational-profile-guard.sh"
+# shellcheck source=../lib/truenas.sh
+source "${guard_dir}/../lib/truenas.sh"
 nabla_profile_guard_legacy_mutation "${guard_dir}" || fail "profile guard refused Sample update"
 
 for command in git docker jq curl sudo midclt stat awk grep mktemp tee cmp; do
@@ -568,32 +570,18 @@ run_docker rm -f "${CONTAINER}" 2>/dev/null || true
 
 compose_path="${ROOT}/apps/sample/compose.yml"
 
-if sudo midclt call app.query "[[\"id\",\"=\",\"${APP_ID}\"]]" |
-    jq -e 'length == 1' >/dev/null; then
-    run_midclt_job_quiet "FastAPI Sample app.update completed" \
-        app.update "${APP_ID}" "$(
-            jq -cn --arg include "${compose_path}" '{
-              custom_compose_config: {
-                include: [$include]
-              }
-            }'
+# Preserve Sample's sudo query and private failure logs while sharing payloads.
+(
+    truenas_app_query_by_id() {
+        sudo midclt call app.query "$(
+            jq -cn --arg id "$1" '[["id","=",$id]]'
         )"
-
-    run_midclt_job_quiet "FastAPI Sample app.redeploy completed" \
-        app.redeploy "${APP_ID}"
-else
-    # A deleted App (manual removal or prune) made app.update fail with ENOENT.
-    summary_warn "TrueNAS App ${APP_ID} is missing; recreating it from ${compose_path}."
-    run_midclt_job_quiet "FastAPI Sample app.create completed" \
-        app.create "$(
-            jq -cn --arg app_name "${APP_ID}" \
-                --arg compose "$(printf 'include:\n  - %s\n' "${compose_path}")" '{
-              app_name: $app_name,
-              custom_app: true,
-              custom_compose_config_string: $compose
-            }'
-        )"
-fi
+    }
+    truenas_job_compact() {
+        run_midclt_job_quiet "FastAPI Sample $1 completed" "$@"
+    }
+    truenas_reconcile_custom_app "${APP_ID}" "${compose_path}" --redeploy-existing
+)
 
 # 6 min: under cpool write latency the Python imports alone took over 4 min (10/11).
 printf 'Waiting for FastAPI Sample health on :8091...\n'
