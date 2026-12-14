@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import importlib.util
+import os
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -86,3 +88,23 @@ def test_main_mutators_reference_common_guard():
     bundle = (scripts / "materialize-reboot-bundle.sh").read_text()
     assert "scripts/truenas/operational_profile_state.py" in bundle
     assert "scripts/truenas/operational-profile-guard.sh" in bundle
+
+
+@pytest.mark.parametrize(("phase", "active"), [
+    ("PREPARING", True), ("PREPARED", True), ("RESUMED", True), ("VERIFIED", False), (None, False),
+])
+def test_scheduled_jobs_skip_during_reboot_transaction(tmp_path, phase, active):
+    # 14/12/2026 : la fenêtre de nuit a démarré 5 Apps hors manifeste en pleine reprise.
+    guard = ROOT / "scripts/truenas/operational-profile-guard.sh"
+    if phase:
+        tx = tmp_path / "tx"
+        tx.mkdir()
+        (tx / "phase").write_text(phase + "\n")
+        (tmp_path / "latest").write_text(f"{tx}\n")
+    result = subprocess.run(
+        ["bash", "-c", f'source "{guard}"; nabla_reboot_transaction_active'],
+        env={**os.environ, "NABLA_REBOOT_STATE_ROOT": str(tmp_path)},
+        capture_output=True, text=True, check=False)
+    assert (result.returncode == 0) is active
+    for name in ("restore-optional-apps.sh", "clamav-scan.sh"):
+        assert "nabla_reboot_transaction_active" in (ROOT / "scripts/truenas" / name).read_text()
