@@ -1,3 +1,10 @@
+## [0.182.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.182.3...0.182.4) (2026-12-14)
+
+
+### Bug Fixes
+
+* **pyroscope:** relever mem_limit à 768m, tué en boucle à 320m ([#624](https://github.com/AlbanAndrieu/nabla-compose/issues/624)) ([603d5b5](https://github.com/AlbanAndrieu/nabla-compose/commit/603d5b5586a8cd32db814b248d34f475b3b50b25))
+
 ## [0.182.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.182.2...0.182.3) (2026-12-14)
 
 
