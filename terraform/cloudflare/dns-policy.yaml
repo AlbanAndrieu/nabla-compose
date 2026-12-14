@@ -33,6 +33,8 @@ version: 1
 # Ninth round (14/12/2026): unproxied CNAMEs flagged by the scheduled takeover
 # scan. github points to albandrieu.github.io, which serves no Pages site (a
 # takeover fingerprint); gitlab points to a URL path, not a host (dangling).
+# github was deleted by API on 14/12/2026 at the owner's request (live takeover
+# risk): no record id left to adopt, only gitlab goes through adopt/retire.
 retired_hostnames:
   - account.albandrieu.com
   - anythingllm-albandrieu.albandrieu.com
