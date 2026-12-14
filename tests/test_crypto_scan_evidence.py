@@ -127,9 +127,57 @@ class CryptoEvidenceTest(unittest.TestCase):
                            "cryptoProperties": {"assetType": "algorithm",
                                                 "algorithmProperties": {"primitive": primitive}}})
         report = MODULE.policy_projection("cbomkit-theia", {"components": assets})
-        self.assertEqual(report["counts"], {"MODERN_INVENTORY": 2,
+        self.assertEqual(report["counts"], {"MODERN_INVENTORY": 1, "FIPS205_ALGORITHM_INVENTORY": 1,
                                             "LEGACY_REVIEW": 1, "PQ_MARGIN_REVIEW": 1})
         self.assertFalse(report["compliance_verified"])
+
+    def test_cbom_nested_certificates_protocols_kdf_no_secrets(self):
+        def asset(kind, **fields):
+            return {"type": "cryptographic-asset", "name": "PRIVATE_NAME",
+                    "cryptoProperties": {"assetType": kind, **fields}}
+        stamp = datetime(2026, 12, 14, tzinfo=timezone.utc)
+        data = {"metadata": {"component": {"type": "application", "components": [
+            asset("certificate", certificateProperties={
+                "notValidBefore": "2025-01-01T00:00:00Z",
+                "notValidAfter": "2026-12-01T00:00:00Z",
+                "subjectName": "PRIVATE_SUBJECT"}),
+            asset("protocol", protocolProperties={"type": "tls", "version": "1.0"}),
+            {"type": "cryptographic-asset", "name": "Argon2id",
+             "cryptoProperties": {"assetType": "algorithm",
+                                  "algorithmProperties": {"primitive": "kdf"}}},
+            asset("related-crypto-material", relatedCryptoMaterialProperties={
+                "type": "private-key", "value": "PRIVATE_KEY"}),
+        ]}}}
+        report = MODULE.policy_projection("cbomkit-theia", data, observed_at=stamp)
+        self.assertEqual(report["counts"], {"CERTIFICATE_INVENTORY": 1,
+                                            "CERTIFICATE_EXPIRED_REVIEW": 1,
+                                            "LEGACY_REVIEW": 1, "KDF_PARAMETERS_REVIEW": 1})
+        self.assertEqual(report["missing_or_invalid_fields"], 0)
+        self.assertNotIn("PRIVATE_", json.dumps(report))
+        self.assertFalse(report["negotiation_verified"])
+
+    def test_cbom_missing_and_expiring_certificate(self):
+        stamp = datetime(2026, 12, 14, tzinfo=timezone.utc)
+        report = MODULE.policy_projection("cbomkit-theia", {"components": [
+            {"type": "cryptographic-asset", "cryptoProperties": {"assetType": "certificate",
+             "certificateProperties": {"notValidBefore": "2026-01-01T00:00:00Z",
+                                       "notValidAfter": "2026-12-20T00:00:00Z"}}},
+            {"type": "cryptographic-asset", "cryptoProperties": {"assetType": "protocol"}},
+        ]}, observed_at=stamp)
+        self.assertEqual(report["counts"], {"CERTIFICATE_INVENTORY": 1,
+                                            "CERTIFICATE_EXPIRING_REVIEW": 1})
+        self.assertEqual(report["missing_or_invalid_fields"], 1)
+        with self.assertRaises(ValueError):
+            MODULE.shape("cbomkit-theia", {"bomFormat": "CycloneDX", "specVersion": "1.7"})
+        self.assertEqual(MODULE.policy_projection("cbomkit-theia", {"components": []})
+                         ["missing_or_invalid_fields"], 1)
+
+    def test_cbom_depth_bounded(self):
+        data = {"type": "application"}
+        for _ in range(66):
+            data = {"type": "application", "components": [data]}
+        with self.assertRaisesRegex(ValueError, "depth"):
+            MODULE.policy_projection("cbomkit-theia", {"components": [data]})
 
     def test_digest_verified_and_disabled_entities_not_eligible(self):
         with tempfile.TemporaryDirectory() as folder:

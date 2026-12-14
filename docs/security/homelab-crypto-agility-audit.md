@@ -561,3 +561,26 @@ Le code 2 indique un écart ou une preuve incomplète, y compris RSA < 3072
 ou absence ML-KEM, même si weak_ciphers a été retiré. Les KEX/MAC/signatures
 restants nécessitent une politique supportée et une recette distincte.
 Schéma de référence : [TrueNAS 27.1 ssh.update](https://api.truenas.com/v27.1/api_methods_ssh.update.html).
+
+## 12. CRYPTO-04/06 — inventaire cryptographique approfondi
+
+[ADR 0006](../adr/0006-crypto-agility.md) fixe la politique ; la matrice de
+sous-gates H13 du portefeuille fixe l'ordre et les critères de réception.
+La projection privée CBOM v4 exploite la hiérarchie native CycloneDX
+`components` et `metadata.component`, avec limite de profondeur et de nombre.
+Elle classe KDF (paramètres à examiner), versions de protocoles déclarées,
+les douze variantes SLH-DSA et les certificats, y compris les expirations
+et les échéances à 30 jours **à la date du reçu**, non à celle du restaging.
+Aucun nom de certificat, identifiant, matériel de clé ou valeur n'est projeté.
+Un certificat compte par occurrence ; les algorithmes/protocoles sont
+dédupliqués par rôle et nom. Une entrée malformée incrémente
+missing_or_invalid_fields ; un CBOM vide n'atteste aucune absence.
+Le comptage n'est pas une validation complète du schéma ni une vérification
+de chaîne, de révocation, de SAN, de signature ou de négociation. Résolution
+des références CycloneDX 1.6/1.7, tailles de clés, modes/KDF détaillés,
+PQCscan privé et couverture TLS réelle restent à réceptionner.
+Les reçus v2/v3 restent lisibles mais leurs comptes de politique ne sont pas
+agrégés avec v4 ; conserver le brut privé et son horodatage lors du restaging.
+
+Source : [CycloneDX 1.7 JSON](https://cyclonedx.org/docs/1.7/json/).
+Code et tests synthétiques ajoutés ; full gate workstation et runtime NOT_RUN.

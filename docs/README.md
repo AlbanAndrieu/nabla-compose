@@ -10,7 +10,7 @@ Lisez **uniquement le document correspondant à la tâche** : ne préchargez pas
 | Quelles règles pour l'agent ? | [AGENTS.md](../AGENTS.md), puis [playbook à la demande](agent-execution-playbook.md) |
 | Quelle architecture ? | [Topologie](homelab-network-topology.md), [DNS/ingress](dns-ingress-ownership.md), [Talos/TrueNAS](truenas-talos-bootstrap.md), [architecture de sécurité](security-tooling-control-architecture.md), [buts communs et open source](architecture/common-goals-oss.md) |
 | Quel contrat de catalogue ? | [Normalisation V2](service-catalog-v2-normalization.md), [consommateurs](service-catalog-consumers.md) |
-| Quelles contraintes de sécurité ? | [Secrets runtime](secrets-runtime-initialization.md), [accès privé](private-homelab-access-architecture.md), [CTEM](adr/0004-ctem.md) |
+| Quelles contraintes de sécurité ? | [Secrets runtime](secrets-runtime-initialization.md), [accès privé](private-homelab-access-architecture.md), [CTEM](adr/0004-ctem.md), [Crypto-agilité/PQC](adr/0006-crypto-agility.md) |
 | Quelle preuve historique ? | [Journal 28/11](runbooks/2026-11-28-roadmap-loop-state.md), [incidents](incidents/), [archives](archive/) |
 | Comment restaurer ? | [Reboot et restauration](homelab-reboot-runbook.md), [G1 PostgreSQL](runbooks/postgres-g1-restore-and-secret-rotation.md), [OpenWebUI PRA](openwebui-backup-pra.md) |
 
