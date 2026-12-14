@@ -1720,6 +1720,12 @@ x-nabla:
   topology:
     kind: document-management
     category: productivity
+    lifecycle:
+      phase: applications
+      priority: 50
+      # Aucune App ne dépend de Paperless : le 14/12, son premier démarrage (usermod
+      # récursif sur overlay2) a dépassé 600 s et bloquait les vagues 12 à 16.
+      blocksLaterWaves: false
     runtime:
       provider: truenas-app
       appId: paperless-ngx

@@ -195,7 +195,7 @@ verify_app_contracts() {
   esac
 }
 start_or_wait_app() {
-  local app="$1" state
+  local app="$1" state started="${SECONDS}"
   state="$(app_state "${app}")"
   case "${state}" in
     RUNNING)
@@ -203,7 +203,7 @@ start_or_wait_app() {
       ;;
     STOPPED)
       prepare_app_storage "${app}" || return 1
-      printf 'START %s\n' "${app}"
+      printf '%s START %s\n' "$(date +%T)" "${app}"
       if ! timeout "${APP_JOB_TIMEOUT}" midclt call -j app.start "${app}" >/dev/null; then
         warn "${app}: app.start client/job did not complete within ${APP_JOB_TIMEOUT}s"
         diagnose_app "${app}"
@@ -244,14 +244,14 @@ start_or_wait_app() {
     return 1
   fi
 
-  printf 'READY %s\n' "${app}"
+  printf '%s READY %s in %ss\n' "$(date +%T)" "${app}" "$((SECONDS - started))"
   return 0
 }
 
 blocks_later_waves() {
   local app="$1"
   jq -e --arg app "${app}" \
-    '(.lifecycle_phase_by_app[$app].blocksLaterWaves // true) == true' \
+    '.lifecycle_phase_by_app[$app].blocksLaterWaves != false' \
     "${state_dir}/resume-plan.json" >/dev/null
 }
 
@@ -273,7 +273,7 @@ for ((i=0; i<wave_count; i++)); do
   wave_failures=0
   blocking_failures=0
   non_blocking_failures=0
-  printf '\nRESUME WAVE %s/%s (%s Apps)\n' "$((i + 1))" "${wave_count}" "${#wave[@]}"
+  printf '\n%s RESUME WAVE %s/%s (%s Apps)\n' "$(date +%T)" "$((i + 1))" "${wave_count}" "${#wave[@]}"
 
   for app in "${wave[@]}"; do
     app_failed=0

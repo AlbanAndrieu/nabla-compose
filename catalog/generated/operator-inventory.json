@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:6d61c5acda6e2d622d28ddb8854bfb0eb676d1b0c09ce478559a0231659714b5",
+  "catalogRevision": "sha256:1082451f0e72947fa56a13fedc4b958002d25afbf7e6a0225dbfc6df920ef60b",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -2534,6 +2534,11 @@
       "description": "Document management system, installed as a TrueNAS catalog App.",
       "id": "paperless-ngx",
       "kind": "document-management",
+      "lifecycle": {
+        "blocksLaterWaves": false,
+        "phase": "applications",
+        "priority": 50
+      },
       "name": "Paperless-ngx",
       "runtime": {
         "appId": "paperless-ngx",
@@ -3906,7 +3911,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:ffd131e7565427d565eca2ab0942df8a57fdb5aae2e30e50ec29c37e2782f9f5",
+  "operatorRevision": "sha256:7a4e6fbced3c2e4c3050a015c8059bc32ad56d76715cefeb1a79b76f4d7129f5",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",

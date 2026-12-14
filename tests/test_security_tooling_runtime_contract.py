@@ -83,9 +83,9 @@ def test_reboot_resume_requires_container_stability() -> None:
     reconcile = RECONCILE.read_text(encoding="utf-8")
 
     assert "RUNNING with stable containers" in health
-    assert "healthy | none" in health
-    assert "exited" in health
-    assert 'if [[ "${exit_code}" != "0" ]]' in health
+    # Comportement couvert par tests/test_verify_app_runtime_health.py.
+    assert 'IN("healthy", "none", "starting")' in health
+    assert '.status == "exited" and .exit != 0' in health
     assert "verify-app-runtime-health.sh" in reconcile
     assert "middleware RUNNING but container health did not converge" in reconcile
     assert "RUNNING and container-stable" in reconcile

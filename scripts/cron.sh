@@ -29,6 +29,7 @@ FASTAPI_REMOTE="${NABLA_CRON_FASTAPI_REMOTE:-https://github.com/AlbanAndrieu/fas
 FASTAPI_SUBMODULE="${FASTAPI_SAMPLE_SUBMODULE:-apps/fastapi-sample}"
 FASTAPI_TIMEOUT="${NABLA_CRON_FASTAPI_TIMEOUT:-50m}"
 OPS_LOG_DIR="${NABLA_CRON_LOG_DIR:-/mnt/cpool/var/nabla/ops-logs}"
+REBOOT_STATE_ROOT="${NABLA_REBOOT_STATE_ROOT:-/mnt/cpool/var/nabla/reboot}"
 # Fully healthy = top-level status and every component healthy, as update-fastapi-sample.sh requires locally.
 FASTAPI_HEALTHY_FILTER='.status == "healthy" and ([.components[]?.status] | length > 0 and all(. == "healthy"))'
 
@@ -408,6 +409,16 @@ run_daily_opentofu_drift() {
   return "${rc}"
 }
 
+# Pendant un reboot/upgrade ordonné, aucun build ni convergence ne doit relancer
+# une App (13/12/2026 : builds Sample relancés par le cron pendant la préparation).
+reboot_transaction_phase() {
+  local latest state_dir
+  latest="$(sudo -n cat "${REBOOT_STATE_ROOT}/latest" 2>/dev/null || true)"
+  [[ -n "${latest}" ]] || return 0
+  state_dir="${latest%/}"
+  sudo -n cat "${state_dir}/phase" 2>/dev/null || true
+}
+
 status=0
 synced=true
 sync_checkout || {
@@ -416,6 +427,13 @@ sync_checkout || {
 }
 report_apps
 report_recent_containers
+reboot_phase="$(reboot_transaction_phase)"
+case "${reboot_phase}" in
+  PREPARING | PREPARED | RESUMED)
+    log_info "Reboot transaction active (phase=${reboot_phase}): convergence, scans and FastAPI Sample update skipped until VERIFIED."
+    synced=false
+    ;;
+esac
 if [[ "${synced}" == true ]]; then
   # Second exception to "plan only", after the Prometheus reload.
   converge reconcile-mail-settings.py || status=1

@@ -33,6 +33,10 @@ guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=operational-profile-guard.sh
 source "${guard_dir}/operational-profile-guard.sh" || exit 2
 nabla_profile_guard_legacy_mutation "${guard_dir}" || exit 2
+if reboot_phase="$(nabla_reboot_transaction_active)"; then
+  echo "SKIP: reboot transaction active (phase=${reboot_phase}); no App change before VERIFIED"
+  exit 0
+fi
 
 exec 9>"${LOCK}"
 flock -n 9 || {

@@ -769,7 +769,8 @@ An OS upgrade is the same transaction with the reboot boundary replaced:
 
 ```bash
 # Before --prepare, while Apps still run: fetch the image (no change applied).
-sudo midclt call -j update.download '{"version":"<target>"}'
+# Positional arguments (train, version); an object is rejected with EINVAL.
+sudo midclt call -j update.download TrueNAS-27 <target>
 # After PREPARED: install into a new boot environment and reboot.
 sudo midclt call -j update.run '{"version":"<target>","reboot":true}'
 ```
