@@ -401,6 +401,15 @@ def load_catalog(path: Path) -> dict:
     return mod.load_catalog(path)
 
 
+def require_unique_parser_fingerprints(document: dict) -> None:
+    """Only the qualified one-fingerprint-per-result parser profile."""
+    results = document["runs"][0]["results"]
+    fingerprints = [r["fingerprints"][FINGERPRINT] for r in results]
+    require(len(set(fingerprints)) == len(fingerprints) and all(
+        set(r["fingerprints"]) == {FINGERPRINT} and not r.get("partialFingerprints")
+        for r in results), "ambiguous parser fingerprint")
+
+
 def prepare_reimport(folder: Path, schema: Path, binding_path: Path,
                      observation_path: Path, *, catalog_path: Path = CATALOG,
                      now: datetime | None = None) -> dict:
@@ -413,11 +422,7 @@ def prepare_reimport(folder: Path, schema: Path, binding_path: Path,
     receipt, raw, keys, _ = read_snapshot(folder)
     document = strict_json(raw)
     require(validator.is_valid(document), "input not valid OASIS SARIF")
-    # DefectDojo's parser can choose among fingerprints; qualify one unambiguous ID.
-    fingerprints = [r["fingerprints"][FINGERPRINT] for r in document["runs"][0]["results"]]
-    require(len(set(fingerprints)) == len(fingerprints) and all(
-        set(r["fingerprints"]) == {FINGERPRINT} and not r.get("partialFingerprints")
-        for r in document["runs"][0]["results"]), "ambiguous parser fingerprint")
+    require_unique_parser_fingerprints(document)
     binding = strict_json(private_read(binding_path, 8192))
     exact(binding, {"schema_version", "project", "entityRef", "catalogRevision", "branch",
                     "scope", "rules_sha256", "scanner_version", "test_id", "engagement_id",
@@ -517,7 +522,7 @@ def prepare_reimport(folder: Path, schema: Path, binding_path: Path,
 
 
 def reconcile_reimport(plan_path: Path, response_path: Path, test_path: Path,
-                       history_path: Path) -> dict:
+                       history_path: Path, *, selected_finding_id: int | None = None) -> dict:
     """Compare archived API evidence, never fetch a Test or retry a submission.
 
     Only the Test Import ID from the synchronous response is accepted, not
@@ -598,7 +603,62 @@ def reconcile_reimport(plan_path: Path, response_path: Path, test_path: Path,
     require(isinstance(settings, dict), "import settings missing")
     if settings.get("close_old_findings") is not False or counts["closed"]:
         return {**common, "state": "POLICY_VIOLATION_REVIEW_REQUIRED", "action_counts": counts}
+    if selected_finding_id is not None:
+        require(positive_id(selected_finding_id) and selected_finding_id in seen,
+                "finding absent from exact import history")
     return {**common, "state": "PROCESSED_OBSERVED_UNVERIFIED", "action_counts": counts}
+
+
+def finding_mapping(receipt: dict, keys: set[tuple[str, str]], finding: dict,
+                    reconciled: dict, finding_id: int) -> dict:
+    """Construct the existing OpenClaw mapping from independently archived data."""
+    require(reconciled["state"] == "PROCESSED_OBSERVED_UNVERIFIED"
+            and positive_id(reconciled["import_id"])
+            and receipt["project"] == reconciled["project"] == PILOT_PROJECT
+            and receipt["revision"] == reconciled["revision"]
+            and receipt["report_sha256"] == reconciled["report_sha256"],
+            "unreconciled snapshot or import")
+    require(isinstance(finding, dict) and positive_id(finding_id)
+            and type(finding.get("id")) is int and finding["id"] == finding_id
+            and type(finding.get("test")) is int and finding["test"] == reconciled["test_id"]
+            and all(finding.get(k) is True for k in ("active", "verified", "static_finding"))
+            and all(finding.get(k) is False for k in (
+                "false_p", "duplicate", "out_of_scope", "risk_accepted", "is_mitigated")),
+            "finding not eligible for remediation")
+    fingerprint = finding.get("unique_id_from_tool")
+    require(isinstance(fingerprint, str), "native fingerprint missing")
+    matches = [(rule, fp) for rule, fp in keys if fp == fingerprint]
+    require(len(matches) == 1, "native fingerprint not unique in report")
+    rule, fp = matches[0]
+    return {"finding_id": finding_id, "project": receipt["project"],
+            "revision": receipt["revision"], "report_sha256": receipt["report_sha256"],
+            "rule_id": rule, "fingerprint": fp}
+
+
+def prepare_finding_mapping(folder: Path, schema: Path, plan_path: Path,
+                            response_path: Path, test_path: Path, history_path: Path,
+                            finding_path: Path, finding_id: int, output: Path) -> dict:
+    """Offline evidence consistency only; no authenticated transport or permission."""
+    validator = oasis_validator(schema)
+    receipt, raw, keys, _ = read_snapshot(folder)
+    document = strict_json(raw)
+    require(validator.is_valid(document), "input not valid OASIS SARIF")
+    require_unique_parser_fingerprints(document)
+    finding = strict_json(private_read(finding_path, 1024 * 1024))
+    reconciled = reconcile_reimport(plan_path, response_path, test_path, history_path,
+                                    selected_finding_id=finding_id)
+    mapping = finding_mapping(receipt, keys, finding, reconciled, finding_id)
+    private_directory(output.parent)
+    require(output.is_absolute() and output.resolve() == output
+            and not output.is_relative_to(folder), "mapping must be outside snapshot")
+    data = (json.dumps(mapping, sort_keys=True, ensure_ascii=True) + "\n").encode()
+    private_io.write_private_bytes(output, data, 8192)
+    return {"state": "MAPPING_OBSERVED_UNVERIFIED", "finding_id": finding_id,
+            "finding_sha256": canonical_digest([mapping["project"], mapping["rule_id"],
+                                                mapping["fingerprint"]]),
+            "mapping_sha256": digest(data), "runtime_verified": False,
+            "provenance_verified": False, "start_authorized": False,
+            "publication_authorized": False, "closure_authorized": False}
 
 
 def export_baseline(before: Path, after: Path, output: Path, schema: Path) -> dict:
@@ -697,6 +757,12 @@ def main() -> int:
     reconcile.add_argument("--response", type=Path, required=True)
     reconcile.add_argument("--test", type=Path, required=True)
     reconcile.add_argument("--history", type=Path, required=True)
+    mapping = commands.add_parser("prepare-finding-mapping")
+    mapping.add_argument("snapshot", type=Path)
+    mapping.add_argument("--schema", type=Path, required=True)
+    for name in ("plan", "response", "test", "history", "finding", "output"):
+        mapping.add_argument("--" + name, type=Path, required=True)
+    mapping.add_argument("--finding-id", type=int, required=True)
     baseline = commands.add_parser("baseline")
     baseline.add_argument("before", type=Path)
     baseline.add_argument("after", type=Path)
@@ -716,6 +782,10 @@ def main() -> int:
             result = prepare_reimport(args.snapshot, args.schema, args.binding, args.observation)
         elif args.command == "reconcile-reimport":
             result = reconcile_reimport(args.plan, args.response, args.test, args.history)
+        elif args.command == "prepare-finding-mapping":
+            result = prepare_finding_mapping(args.snapshot, args.schema, args.plan, args.response,
+                                             args.test, args.history, args.finding, args.finding_id,
+                                             args.output)
         elif args.command == "baseline":
             result = export_baseline(args.before, args.after, args.output, args.schema)
         else:
