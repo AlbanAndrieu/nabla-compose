@@ -570,13 +570,8 @@ run_docker rm -f "${CONTAINER}" 2>/dev/null || true
 
 compose_path="${ROOT}/apps/sample/compose.yml"
 
-# Preserve Sample's sudo query and private failure logs while sharing payloads.
+# Preserve Sample's private failure logs while sharing payloads.
 (
-    truenas_app_query_by_id() {
-        sudo midclt call app.query "$(
-            jq -cn --arg id "$1" '[["id","=",$id]]'
-        )"
-    }
     truenas_job_compact() {
         run_midclt_job_quiet "FastAPI Sample $1 completed" "$@"
     }
