@@ -1,3 +1,10 @@
+## [0.182.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.182.1...0.182.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* **reboot:** délais versionnés, redémarrage borné des unhealthy, chaîne de hotfix ([#623](https://github.com/AlbanAndrieu/nabla-compose/issues/623)) ([416ff4e](https://github.com/AlbanAndrieu/nabla-compose/commit/416ff4e4ed3b2b1a7fdfeb9c3860c17848ec527f))
+
 ## [0.182.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.182.0...0.182.1) (2026-12-14)
 
 
