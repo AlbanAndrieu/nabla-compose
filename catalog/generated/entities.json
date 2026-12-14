@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:1082451f0e72947fa56a13fedc4b958002d25afbf7e6a0225dbfc6df920ef60b",
+  "catalogRevision": "sha256:94ff85d10497e8ac5eb500765adc472cd680e4c455912e16e19a8d6e70bd7f3c",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -10155,7 +10155,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "wazuh.dashboard",
-          "image": "wazuh/wazuh-dashboard:4.14.11",
+          "image": "wazuh/wazuh-dashboard:4.14.11@sha256:af5d20412a212fe26cabce3e25325ed374d878c5a394524870709697d437d3b4",
           "provider": "truenas-app",
           "source": "apps/wazuh/compose.yml#services/wazuh.dashboard"
         }
@@ -10224,7 +10224,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "wazuh.indexer",
-          "image": "wazuh/wazuh-indexer:4.14.11",
+          "image": "wazuh/wazuh-indexer:4.14.11@sha256:d7ebaad728e966403060912bc015a2618e152ac0459b66e8cc91db9ef06eeaea",
           "provider": "truenas-app",
           "source": "apps/wazuh/compose.yml#services/wazuh.indexer"
         }
@@ -10270,7 +10270,7 @@
         ],
         "runtime": {
           "containerService": "wazuh.manager",
-          "image": "wazuh/wazuh-manager:4.14.11",
+          "image": "wazuh/wazuh-manager:4.14.11@sha256:5294323d7623bc9e20a80f89332a9c8553e21e99fb31a69a91377fa2dec013d2",
           "provider": "truenas-app",
           "source": "apps/wazuh/compose.yml#services/wazuh.manager"
         }

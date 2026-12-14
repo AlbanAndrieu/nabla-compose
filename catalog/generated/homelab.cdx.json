@@ -1093,7 +1093,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:1082451f0e72947fa56a13fedc4b958002d25afbf7e6a0225dbfc6df920ef60b"
+        "value": "sha256:94ff85d10497e8ac5eb500765adc472cd680e4c455912e16e19a8d6e70bd7f3c"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1101,7 +1101,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:1082451f-0e72-947f-a56a-13fedc4b9580",
+  "serialNumber": "urn:uuid:94ff85d1-0497-e8ac-5eb5-00765adc472c",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
