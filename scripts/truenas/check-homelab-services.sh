@@ -19,14 +19,21 @@ YELLOW="${NABLA_UI_YELLOW}" RESET="${NABLA_UI_RESET}"
 
 failed=0
 warnings=0
+# Chaque sonde est bornée : sous IO, le diagnostic entier dépassait 15 min et
+# Pyroscope/FastAPI n'étaient jamais atteints (14/12/2026).
+GATE_TIMEOUT="${NABLA_CHECK_GATE_TIMEOUT_SECONDS:-300}"
+[[ "${GATE_TIMEOUT}" =~ ^[1-9][0-9]*$ ]] || { echo 'NABLA_CHECK_GATE_TIMEOUT_SECONDS must be a positive integer' >&2; exit 2; }
 
 run_gate() {
   local name="${1}"
   shift
-  if "${@}" >"${runtime_tmp}/${name}.log" 2>&1; then
+  local rc=0
+  timeout "${GATE_TIMEOUT}" "${@}" >"${runtime_tmp}/${name}.log" 2>&1 || rc=$?
+  if ((rc == 0)); then
     [[ "${VERBOSE}" == true ]] && cat "${runtime_tmp}/${name}.log"
     printf '%s✅ PASS %s%s\n' "${GREEN}" "${name}" "${RESET}"
   else
+    ((rc == 124)) && printf '%s⏱️ TIMEOUT %s after %ss%s\n' "${RED}" "${name}" "${GATE_TIMEOUT}" "${RESET}"
     printf '%s❌ FAIL %s%s\n' "${RED}" "${name}" "${RESET}"
     tail -n 12 "${runtime_tmp}/${name}.log"
     failed=$((failed + 1))
