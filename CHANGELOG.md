@@ -1,3 +1,10 @@
+# [0.181.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.180.4...0.181.0) (2026-12-14)
+
+
+### Features
+
+* **security:** immediate crypto hardening and PQC readiness (H13) ([#617](https://github.com/AlbanAndrieu/nabla-compose/issues/617)) ([9329066](https://github.com/AlbanAndrieu/nabla-compose/commit/932906635b0dd020b73a49bee65c7844efd699ae))
+
 ## [0.180.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.180.3...0.180.4) (2026-12-13)
 
 

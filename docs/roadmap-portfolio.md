@@ -186,6 +186,20 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
 
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 
+**ADR et gates crypto (14/12)** — [ADR 0006](adr/0006-crypto-agility.md), orientation opérateur acceptée, recette NOT_RUN. Les lots suivants constituent les sous-gates H13, pas un portefeuille parallèle.
+
+| Lot | Priorité | Durcissement et audits | Preuve de réception / état |
+| --- | --- | --- | --- |
+| CRYPTO-03a | P0 | Cloudflare edge (TLS >=1.2, 1.3 on, 0-RTT off), cloudflared hybride strict, Traefik TLS AEAD, upgrade et canari ML-KEM | Plan import-first, tests accès/refus, scan TLS/SSH/PQC par liaison (reçu TLS privé 0.8.0 lié à une cible) ; CODED, runtime NOT_RUN |
+| CRYPTO-03b | P0 | SSH/SFTP TrueNAS et Ubuntu, clés hôte/utilisateur/CA, RSA >=3072 local, refus SHA1/CBC/RC4, FIDO2 préservé | sshd -T, ssh-audit, pqcscan, vraie connexion hybride, contrôle console/rollback ; CODED, runtime NOT_RUN |
+| CRYPTO-04 | P0 | PostgreSQL verify-full, Redis, Garage, NetBox, APIs internes, Talos/etcd et mTLS, origines HTTP à recenser | Inventaire flux/catalogRevision, CA/SAN et négociation ; H09/H16, NOT_RUN |
+| CRYPTO-05 | P1 | ZFS, LUKS2, age, Vaultwarden, sauvegardes, KDF et crypto-périodes | Métadonnées sans clé, chiffrement/restauration et récupération testés ; NOT_RUN |
+| CRYPTO-06 | P1 | PKI/JWT/JWKS, Entra, Keycloak, YubiKey, Cosign, GitHub, signatures et certificats | Inventaire algorithmes/échéances, double confiance et migration ML-DSA/SLH-DSA quand supportée ; CBOM v4 CODED, runtime NOT_RUN |
+| CRYPTO-07 | P1 | SMTP STARTTLS, DNSSEC/DoT/DoH, Wi-Fi et IoT, bibliothèques et code, stockage de preuves | testssl/CBOMkit/OpenGrep/CodeQL/Trivy et contrôles natifs bornés ; trous de couverture explicites ; PARTIAL |
+| CRYPTO-08 | P1 | CTEM/FastAPI OWNER, Wazuh/Suricata alert-only puis enforcement aux endpoints | Reçus frais V2, import/réimport dédupliqué, exceptions expirées, re-scan ; NOT_RUN |
+
+**CRYPTO-03 (14/12) — durcissement immédiat réversible, CODED.** Socle Traefik TLS 1.2 AEAD/ECDHE par défaut ; profil hybride strict en attente upgrade et recette ; Cloudflare adoption de trois paramètres avant hardening, fragment cloudflared PQC strict, contrôle effectif SSH TrueNAS et retrait weak_ciphers sur console avec accord, testssl par suite/protocole sur profil manuel et projection CBOM v3. Garder H17/H05/H13 ; canari, CA/hostname, preuves négatives, L2/L3 et runtime NOT_RUN. Voir [CRYPTO-03](security/homelab-crypto-agility-audit.md#11-crypto-03--accélération-opérateur-du-14122026).
+
 **CRYPTO-02 (07/12) — consolidation CI / LAN / WAN (CODED ; réception NOT_RUN).**
 Après #542 fusionnée : projection de reçus SSH par segment, inventaire des clés publiques,
 collecteur borné SSH LAN opt-in, récupération de la dernière tentative TLS manuelle

@@ -108,6 +108,22 @@ class CtemTlsAuditTest(unittest.TestCase):
             self.assertIn("Nabla-Security-Scan/1.0 (nabla-compose; testssl)", command)
         self.assertNotIn("X-Nabla-Scan", json.dumps(report))
 
+    def test_deep_ciphers_keeps_scope_and_timeout(self):
+        calls = []
+
+        def fake_scan(command, **kwargs):
+            calls.append((command, kwargs))
+            Path(command[command.index("--jsonfile") + 1]).write_text(
+                json.dumps([{"id": "TLS1_3", "severity": "OK"}]))
+            return type("Exit", (), {"returncode": 0})()
+
+        with patch.object(MODULE.subprocess, "run", side_effect=fake_scan):
+            report = MODULE.audit(Path("testssl.sh"), deep_ciphers=True)
+        self.assertTrue(report["cipher_enumeration_requested"])
+        self.assertEqual([command[-1] for command, _ in calls], list(MODULE.TARGETS))
+        self.assertTrue(all("-E" in command and kw["timeout"] == 600
+                            for command, kw in calls))
+
     def test_timeout_is_not_zero_findings(self):
         with patch.dict(os.environ, {"GITHUB_RUN_ID": "12345"}):
             with patch.object(MODULE.subprocess, "run",

@@ -406,7 +406,7 @@ jobs:
     name: Manual public TLS protocol and certificate audit
     if: ${{ github.event_name == 'workflow_dispatch' && (inputs.scan_profile == 'tls' || inputs.scan_profile == 'all') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 65
     steps:
       - name: Checkout owned scope
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -422,7 +422,7 @@ jobs:
       - name: Audit public TLS frontends; minimize results before upload
         run: |
           python3 scripts/security/run-public-tls-audit.py \
-            --scanner .ctem/testssl/testssl.sh --output public-tls-audit.json
+            --scanner .ctem/testssl/testssl.sh --deep-ciphers --output public-tls-audit.json
       - name: Install pinned pqcscan
         if: always()
         run: bash scripts/security/install-pinned-pqcscan.sh "${RUNNER_TEMP}/pqcscan"

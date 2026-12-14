@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import stat
 import sys
 import tempfile
@@ -30,12 +31,15 @@ LIMIT = 16 * 1024 * 1024
 CATALOG = Path(__file__).resolve().parents[2] / "catalog/generated/entities.json"
 CATALOG_LIMIT = 8 * 1024 * 1024
 CATALOG_REVISION = re.compile(r"sha256:[0-9a-f]{64}\Z")
+PQC_TLS = runpy.run_path(str(Path(__file__).with_name("pqc_tls_contract.py")))
+TARGET = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,252}:([0-9]{1,5})")
 
 
 
 # Local triage profile, not a normative compliance verdict. Exact names only:
 # unknown or ambiguous tokens are counted, never published or silently accepted.
-POLICY_REVISION = "nabla-crypto-2026-12-07-v2"
+POLICY_REVISION = "nabla-crypto-2026-12-14-v4"
+PREVIOUS_POLICY_REVISIONS = {"nabla-crypto-2026-12-07-v2", "nabla-crypto-2026-12-14-v3"}
 POLICY_GROUPS = {
     "kex": {
         "FIPS203_HYBRID_OFFER": {"mlkem768x25519-sha256", "x25519mlkem768", "mlkem768nistp256-sha256", "mlkem1024nistp384-sha384"},
@@ -76,12 +80,36 @@ POLICY_GROUPS = {
     "kem": {
         "FIPS203_ALGORITHM_INVENTORY": {"ml-kem-512", "ml-kem-768", "ml-kem-1024"},
     },
+    "symmetric": {
+        "LEGACY_REVIEW": {"des", "3des", "triple-des", "rc4", "arcfour"},
+        "MODE_REVIEW": {"aes-128-cbc", "aes-192-cbc", "aes-256-cbc"},
+        "PQ_MARGIN_REVIEW": {"aes-128", "aes-192", "aes-128-gcm", "aes-192-gcm"},
+        "MODERN_INVENTORY": {"aes-256", "aes-256-gcm", "chacha20-poly1305"},
+    },
+    "kdf": {
+        "KDF_PARAMETERS_REVIEW": {"argon2id", "argon2i", "scrypt", "pbkdf2", "hkdf", "bcrypt",
+                                  "pbkdf2-hmac-sha256", "pbkdf2-hmac-sha512"},
+    },
+    "protocol": {
+        "LEGACY_REVIEW": {"ssl:2.0", "ssl:3.0", "tls:1.0", "tls:1.1", "ssh:1.0"},
+        "PROTOCOL_CONTEXT_REVIEW": {"tls:1.2", "tls:1.3", "ssh:2.0", "dtls:1.2", "dtls:1.3"},
+    },
     "signature": {
         "CLASSICAL_MIGRATION": {"rsa", "ecdsa", "ed25519", "rsassa-pkcs1-v1_5", "rsassa-pss"},
         "FIPS204_ALGORITHM_INVENTORY": {"ml-dsa-44", "ml-dsa-65", "ml-dsa-87"},
+        "FIPS205_ALGORITHM_INVENTORY": {
+            f"slh-dsa-{family}-{strength}{variant}"
+            for family in ("sha2", "shake") for strength in (128, 192, 256)
+            for variant in ("s", "f")
+        },
     },
 }
-POLICY_CLASSES = {"UNKNOWN_REVIEW", "KEY_BELOW_TARGET"} | {
+POLICY_CLASSES = {
+    "UNKNOWN_REVIEW", "KEY_BELOW_TARGET", "CERTIFICATE_INVENTORY",
+    "CERTIFICATE_EXPIRED_REVIEW", "CERTIFICATE_NOT_YET_VALID_REVIEW",
+    "CERTIFICATE_EXPIRING_REVIEW", "PQC_NO_GROUP_OFFER_REVIEW",
+    "PQC_HYBRID_NOT_INDICATED_REVIEW",
+} | {
     group for groups in POLICY_GROUPS.values() for group in groups
 }
 
@@ -93,7 +121,9 @@ def classify(role: str, name: str) -> str:
     return "UNKNOWN_REVIEW"
 
 
-def policy_projection(scanner: str, data: object) -> dict:
+def policy_projection(scanner: str, data: object, *,
+                      observed_at: datetime | None = None,
+                      expected_target: str | None = None) -> dict:
     """Only count explicit algorithm fields; never echo source strings."""
     counts: dict[str, int] = {}
     seen: set[tuple[str, str]] = set()
@@ -126,24 +156,108 @@ def policy_projection(scanner: str, data: object) -> dict:
         counts = key_inventory_counts(data)
     elif scanner == "cbomkit-theia" and isinstance(data, dict):
         basis = "CBOM_DECLARED_ONLY"
-        items = data.get("components", [])
-        if not isinstance(items, list):
+        # Traverse only the native CycloneDX component hierarchy. Do not recurse
+        # through arbitrary metadata or related key material.
+        pending: list[tuple[object, int]] = []
+        components = data.get("components", [])
+        if not isinstance(components, list):
             missing += 1
-            items = []
-        # Top-level algorithm assets only, not certificates, nested assets or key material.
-        for item in items:
-            if not isinstance(item, dict) or item.get("type") != "cryptographic-asset":
+        else:
+            pending.extend((item, 0) for item in components)
+        metadata = data.get("metadata")
+        if isinstance(metadata, dict) and "component" in metadata:
+            pending.append((metadata["component"], 0))
+        visited = 0
+        assets = 0
+
+        def increment(group: str) -> None:
+            counts[group] = counts.get(group, 0) + 1
+
+        while pending:
+            if len(pending) + visited > 20000:
+                raise ValueError("CBOM component budget exceeded")
+            item, depth = pending.pop()
+            visited += 1
+            if depth > 64:
+                raise ValueError("CBOM component depth exceeded")
+            if not isinstance(item, dict):
+                missing += 1
                 continue
+            children = item.get("components", [])
+            if not isinstance(children, list):
+                missing += 1
+            else:
+                pending.extend((child, depth + 1) for child in children)
+            if item.get("type") != "cryptographic-asset":
+                continue
+            assets += 1
             props = item.get("cryptoProperties")
-            if not isinstance(props, dict) or props.get("assetType") != "algorithm":
+            if not isinstance(props, dict):
+                missing += 1
                 continue
-            algorithm = props.get("algorithmProperties")
-            primitive = algorithm.get("primitive") if isinstance(algorithm, dict) else None
-            role = {"hash": "hash", "kem": "kem", "signature": "signature",
-                    "key-agree": "kex", "mac": "mac"}.get(
-                        primitive if isinstance(primitive, str) else "", "unknown")
-            add(role, item.get("name"))
-    # pqcscan schema varies by release; do not infer support from arbitrary JSON.
+            kind = props.get("assetType")
+            if kind == "algorithm":
+                algorithm = props.get("algorithmProperties")
+                primitive = algorithm.get("primitive") if isinstance(algorithm, dict) else None
+                if not isinstance(primitive, str):
+                    missing += 1
+                role = {"hash": "hash", "kem": "kem", "signature": "signature",
+                        "key-agree": "kex", "mac": "mac", "block-cipher": "symmetric",
+                        "stream-cipher": "symmetric", "ae": "symmetric", "kdf": "kdf"}.get(
+                            primitive if isinstance(primitive, str) else "", "unknown")
+                add(role, item.get("name"))
+            elif kind == "protocol":
+                protocol = props.get("protocolProperties")
+                if not isinstance(protocol, dict):
+                    missing += 1
+                    continue
+                name, version = protocol.get("type"), protocol.get("version")
+                if not isinstance(name, str) or not isinstance(version, str):
+                    missing += 1
+                    continue
+                add("protocol", f"{name}:{version}")
+            elif kind == "certificate":
+                increment("CERTIFICATE_INVENTORY")
+                certificate = props.get("certificateProperties")
+                try:
+                    if not isinstance(certificate, dict):
+                        raise ValueError("certificate metadata missing")
+                    start, end = (datetime.fromisoformat(certificate[key].replace("Z", "+00:00"))
+                                  for key in ("notValidBefore", "notValidAfter"))
+                    if start.tzinfo is None or end.tzinfo is None or start >= end:
+                        raise ValueError("invalid validity")
+                    if observed_at is not None:
+                        if observed_at < start:
+                            increment("CERTIFICATE_NOT_YET_VALID_REVIEW")
+                        elif observed_at >= end:
+                            increment("CERTIFICATE_EXPIRED_REVIEW")
+                        elif end - observed_at <= timedelta(days=30):
+                            increment("CERTIFICATE_EXPIRING_REVIEW")
+                except (ValueError, KeyError, TypeError, AttributeError):
+                    missing += 1
+            elif kind != "related-crypto-material":
+                missing += 1
+            # Never include names, values, identifiers or fingerprints of key material.
+        if not assets:
+            missing += 1
+    elif scanner == "pqcscan-tls" and expected_target is not None:
+        match = TARGET.fullmatch(expected_target)
+        if not match or not 1 <= int(match.group(1)) <= 65535:
+            raise ValueError("invalid expected TLS target")
+        rows = PQC_TLS["project"](data, (expected_target,))
+        if len(rows) != 1 or rows[0]["status"] != PQC_TLS["OBSERVED"]:
+            raise ValueError("missing or failed TLS target")
+        row = rows[0]
+        basis = "PQC_TLS_ADVERTISED_ONLY"
+        if row["hybrid_algos"]:
+            counts["FIPS203_HYBRID_OFFER"] = len(row["hybrid_algos"])
+        else:
+            counts["PQC_HYBRID_NOT_INDICATED_REVIEW"] = 1
+        if row["pqc_algos"]:
+            counts["FIPS203_ALGORITHM_INVENTORY"] = len(row["pqc_algos"])
+        if not row["pqc_supported"]:
+            counts["PQC_NO_GROUP_OFFER_REVIEW"] = 1
+    # Other pqcscan versions/SSH or unbound TLS remain unvalidated.
     return {"revision": POLICY_REVISION, "basis": basis,
             "counts": counts, "missing_or_invalid_fields": missing,
             "negotiation_verified": False, "compliance_verified": False}
@@ -180,9 +294,10 @@ def valid_policy(value: object) -> bool:
     if not isinstance(value, dict):
         return False
     counts = value.get("counts")
-    return (value.get("revision") == POLICY_REVISION
+    return (value.get("revision") in {POLICY_REVISION, *PREVIOUS_POLICY_REVISIONS}
             and value.get("basis") in {"SSH_ADVERTISED_ONLY", "CBOM_DECLARED_ONLY",
-                                       "UNVALIDATED_FORMAT", "SSH_PUBLIC_FILES_ONLY"}
+                                       "UNVALIDATED_FORMAT", "SSH_PUBLIC_FILES_ONLY",
+                                       "PQC_TLS_ADVERTISED_ONLY"}
             and isinstance(counts, dict)
             and all(k in POLICY_CLASSES and type(v) is int and 0 < v <= 100000
                     for k, v in counts.items())
@@ -266,7 +381,9 @@ def shape(scanner: str, data: object) -> str:
     if scanner == "cbomkit-theia":
         if (isinstance(data, dict) and data.get("bomFormat") == "CycloneDX"
                 and data.get("specVersion") in {"1.6", "1.7"}
-                and isinstance(data.get("components", []), list)):
+                and (isinstance(data.get("components"), list)
+                     or isinstance(data.get("metadata"), dict)
+                     and isinstance(data["metadata"].get("component"), dict))):
             return "CBOM_ENVELOPE_ONLY"
     elif scanner == "ssh-key-inventory":
         if isinstance(data, dict):
@@ -287,7 +404,8 @@ def identity(scanner: str, entity: str, segment: str) -> str:
 
 def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
           revision: str, segment: str, version: str, exit_code: int,
-          observed_at: str, catalog: dict | None = None) -> dict:
+          observed_at: str, catalog: dict | None = None,
+          expected_target: str | None = None) -> dict:
     private_dir(directory)
     source = catalog if catalog is not None else load_catalog()
     if revision != source["revision"] or entity not in source["active_refs"]:
@@ -296,6 +414,8 @@ def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
             or any(not TOKEN.fullmatch(x) for x in (entity, revision, version))
             or not entity.startswith(("component:", "resource:", "api:", "system:"))):
         raise ValueError("invalid scope metadata")
+    if expected_target is not None and (scanner != "pqcscan-tls" or version != PQC_TLS["VERSION"]):
+        raise ValueError("expected target requires pinned TLS scanner version")
     stamp = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
     now = datetime.now(timezone.utc)
     if stamp.tzinfo is None or not timedelta(0) <= now - stamp <= timedelta(days=8):
@@ -314,8 +434,9 @@ def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
         try:
             parsed = json.loads(data)
             envelope = shape(scanner, parsed)
-            projection = policy_projection(scanner, parsed)
-        except (ValueError, UnicodeError):
+            projection = policy_projection(scanner, parsed, observed_at=stamp,
+                                           expected_target=expected_target)
+        except (ValueError, UnicodeError, RecursionError):
             envelope = "INVALID_JSON_OR_ENVELOPE"
     status = ("STAGED_NOT_VALIDATED" if exit_code == 0
               and envelope not in {"INVALID_JSON_OR_ENVELOPE", "NO_REPORT"} else "INCOMPLETE")
@@ -389,7 +510,8 @@ def summarize(directory: Path, now: datetime, catalog: dict | None = None) -> di
                     segment_rows[(scanner, item["segment"])]["incomplete"] += 1
                     # A non-zero ssh-audit exit may be a policy warning/failure.
                     # Retain known adverse offers separately; not verified coverage.
-                    if policy is not None and policy["basis"] == "SSH_ADVERTISED_ONLY":
+                    if (policy is not None and policy["revision"] == POLICY_REVISION
+                            and policy["basis"] == "SSH_ADVERTISED_ONLY"):
                         for group in ("LEGACY_REVIEW", "MODE_REVIEW", "UNKNOWN_REVIEW"):
                             if group in policy["counts"]:
                                 incomplete_review[group] = (
@@ -397,7 +519,8 @@ def summarize(directory: Path, now: datetime, catalog: dict | None = None) -> di
                 else:
                     rows[scanner]["staged"] += 1
                     segment_rows[(scanner, item["segment"])]["staged"] += 1
-                    if policy is not None and policy["basis"] != "UNVALIDATED_FORMAT":
+                    if (policy is not None and policy["revision"] == POLICY_REVISION
+                            and policy["basis"] != "UNVALIDATED_FORMAT"):
                         policy_receipts += 1
                         for group, count in policy["counts"].items():
                             policy_counts[group] = policy_counts.get(group, 0) + count
@@ -442,6 +565,7 @@ def main() -> int:
     parser.add_argument("--version")
     parser.add_argument("--exit-code", type=int)
     parser.add_argument("--observed-at")
+    parser.add_argument("--expected-target", help="exact operator-approved host:port for pinned PQC TLS evidence")
     args = parser.parse_args()
     catalog = load_catalog(args.catalog)
     if args.report:
@@ -454,7 +578,8 @@ def main() -> int:
         parser.error("--stage requires report and observation metadata")
     receipt = stage(args.stage, args.raw, args.evidence_dir, entity=args.entity_ref,
                     revision=args.catalog_revision, segment=args.segment, version=args.version,
-                    exit_code=args.exit_code, observed_at=args.observed_at, catalog=catalog)
+                    exit_code=args.exit_code, observed_at=args.observed_at, catalog=catalog,
+                    expected_target=args.expected_target)
     print(receipt["status"])
     return 3 if receipt["status"] == "INCOMPLETE" else 0
 

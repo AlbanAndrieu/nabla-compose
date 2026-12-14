@@ -70,6 +70,7 @@ on:
       - "scripts/security/pull-site-alban-security-report.py"
       - "tests/test_defectdojo_artifact_collector.py"
       - "scripts/security/sast-sarif.py"
+      - "tests/test_sast_sarif.py"
       - "tests/test_scan_contract_cli.py"
       - "scripts/security/scan_attribution.py"
       - "scripts/security/scan-public-js-libraries.py"
@@ -118,6 +119,8 @@ on:
       - "tests/test_ctem_private_dashboard.py"
       - "tests/test_security_control_rollup.py"
       - "tests/test_crypto_scan_evidence.py"
+      - "scripts/truenas/check-ssh-crypto-policy.py"
+      - "tests/test_truenas_ssh_crypto_policy.py"
       - "scripts/security/refresh-ctem-private-evidence.py"
       - "catalog/generated/entities.json"
 
@@ -213,11 +216,13 @@ jobs:
             tests.test_honeypot_contract \
             tests.test_honeypot_log_summary \
             tests.test_crypto_scan_evidence \
+            tests.test_truenas_ssh_crypto_policy \
             tests.test_crypto_consolidation \
             tests.test_ctem_tls_audit \
             tests.test_pqc_tls_contract \
             tests.test_http_preflight_vectors \
             tests.test_scan_contract_cli \
+            tests.test_sast_sarif \
             tests.test_defectdojo_import_policy \
             tests.test_defectdojo_artifact_collector \
             tests.test_scan_attribution \

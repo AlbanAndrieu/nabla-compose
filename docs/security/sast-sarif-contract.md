@@ -275,3 +275,39 @@ Tests synthétiques uniquement, aucun import ni déploiement.
 
 Statut initial : source et fixtures, sans exécution scanner réel, sans
 import ou déploiement. L2/L3 Workstation et recette runtime `NOT_RUN`.
+
+## P1 — raccordement du mapping DefectDojo/SARIF à OpenClaw (14/12)
+
+`prepare-finding-mapping` réutilise la validation OASIS, le profil de
+fingerprints uniques et le rapprochement du Test Import exact. À partir du
+GET privé archivé `/api/v2/findings/{id}/`, il exige un finding actif,
+vérifié, statique, non mitigé, non dupliqué, non faux positif, non hors
+périmètre et non couvert par une acceptation de risque. L'ID doit figurer
+dans l'historique exact et `unique_id_from_tool` correspondre à un seul
+fingerprint natif du rapport. Si le parseur installé transforme les IDs,
+le pilote refuse : qualifier la version réelle plutôt que deviner.
+
+```bash
+python3 scripts/security/sast-sarif.py prepare-finding-mapping /absolute/private/sast-b \
+  --schema /absolute/reviewed/sarif-schema-2.1.0.json \
+  --plan /absolute/private/reimport-plan.json --response /absolute/private/import-response.json \
+  --test /absolute/private/test-response.json --history /absolute/private/test-import-response.json \
+  --finding /absolute/private/finding-response.json --finding-id "$FINDING_ID" \
+  --output /absolute/private/mapping.json
+```
+
+La sortie privée exclusive 0600 correspond aux six champs attendus par
+[OpenClaw #79](https://github.com/AlbanAndrieu/nabla-openclaw/pull/79),
+`prepare-sast --mapping`. Ne pas transmettre ce fichier au LLM. Le reçu
+stdout ne contient ni fingerprint brut, règle, code ni chemin. Le contrôleur
+reste responsable de l'authentification des GET, de la fraîcheur, du dernier
+import, du catalogue, de la tête Git et du contexte privé. Les archives
+ne sont pas signées ; aucun droit d'exécution ou de publication n'est donné.
+Réutilisation du module `nabla_ops/private_io.py` et du parser natif,
+aucun nouvel outil/service. CODED ; tests ajoutés, recette réelle NOT_RUN.
+
+Le workflow CTEM existant exécute désormais explicitement `tests.test_sast_sarif`
+(y compris modification du test seul). Le test de raccordement utilise un
+validateur simulé et de vrais fichiers privés ; la recette avec le schéma
+OASIS épinglé reste conditionnée à `SAST_OASIS_SCHEMA`, jamais remplacée
+par ce mock. Aucun téléchargement automatique de schéma ni scan CI.
