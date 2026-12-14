@@ -600,3 +600,79 @@ manquant/étranger/en erreur = INCOMPLETE. Le JSON brut et la cible ne
 sont pas réexportés ; entityRef et cible restent liés par déclaration
 opérateur, pas une preuve de possession. Les reçus sans cible explicite
 et pqcscan SSH restent UNVALIDATED_FORMAT. Aucun scan déclenché.
+
+## 13. CRYPTO-06 — PKI P-256 et mutualisation des certificats
+
+Extension du lot existant CRYPTO-06 et de l'ADR 0006, pas de nouveau backlog.
+Cibles opérateur proposées : audit public avant le 15/01/2027, migration
+des chaînes effectivement concernées avant le 15/02/2027 (marge avant
+l'échéance Chrome du 15/03/2027). Aucune migration, émission ni révocation
+effectuée. L'ordre des gates H17/H05/H13 reste inchangé.
+
+### Périmètre des annonces
+
+- [Chrome 03/12, clarification 11/12/2026](https://blog.google/security/keeping-https-connections-safe-in-chrome/) : CA P-256 dans les chaînes vers le Chrome Root Store ; une CA privée localement approuvée n'est pas visée par cette règle. Examiner racines, intermédiaires et chemins alternatifs ; leaf P-256 à migrer par prudence, non bloqué par cette seule règle.
+- [GlobalSign 09/12/2026](https://www.globalsign.com/en/blog/preparing-for-the-post-quantum-shift) : l'émission publique annoncée non affectée ; ne pas supposer que le wildcard hypothétique de l'opérateur est déployé ni que toutes ses chaînes historiques sont validées.
+- AES-256, SHA-256, HMAC-SHA256 ne sont pas concernés par cette annonce.
+  EC384/RSA >=3072 sont des mesures transitoires classiques ; ML-KEM hybride
+  protège l'échange de clés, pas la signature du certificat. MTC/ML-DSA
+  selon prise en charge effective des clients et CA.
+
+### Choix architectural
+
+Mutualiser la gestion et l'autorité, pas la clé au-delà d'une frontière
+de confiance. Wildcard public possible sur Cloudflare/terminaison dédiée ;
+wildcard LAN limité à Traefik si utile ; ne pas exporter la clé publique
+d'authentification TLS sous forme de clé privée vers les services.
+Les connexions TLS réinitiées vers l'origine et les backends sensibles
+doivent vérifier CA et SAN, avec certificats et clés indépendants.
+PostgreSQL, TrueNAS admin, Talos API/etcd, SPIRE/mTLS, Keycloak JWT et SSH
+restent des identités distinctes. Un backend HTTP isolé derrière un proxy
+peut être une exception documentée selon risque, pas un flux chiffré.
+Pas de clé CA, wildcard de production ou accès au coffre dans le honeypot.
+Un wildcard couvre un seul niveau DNS ; *.example.com ne couvre pas
+example.com ni a.b.example.com sans SAN supplémentaire (RFC 9525).
+Des wildcards réémis avec des clés distinctes évitent le partage matériel
+mais conservent le droit d'usurper tous les noms couverts.
+
+### Contrôles à implémenter dans la chaîne existante
+
+| Contrôle | Source / preuve | Critère |
+| --- | --- | --- |
+| Inventaire des terminaisons | Backstage V2, NetBox, Traefik, Cloudflare, fournisseurs | entityRef, placement, frontière, SNI, propriétaire ; périmètre explicite |
+| Chaînes X.509 | testssl.sh + OpenSSL / bibliothèque X.509 maintenue | clés de chaque CA et leaf, basicConstraints, SAN, échéances, signature, algorithme et taille ; vérifier le chemin construit avec le trust store client, ne pas confondre avec la liste envoyée |
+| Réutilisation des clés | empreinte SHA-256 du SPKI DER public | regrouper occurrences privées par frontière ; distinguer partage autorisé d'un réplica et réutilisation entre services indépendants |
+| Capacité PQC | pqcscan + connexion TLS 1.3 vérifiée | vérifier le groupe négocié et la chaîne séparément ; aucune déduction PQC de P-384 |
+| Renouvellement | Traefik ACME, GlobalSign API/ACME si contrat compatible, cert-manager existant si applicable | canari EC384/RSA3072, nouvelle clé, chaîne compatible, reload et smoke sans suppression acme.json |
+| Certificats internes | CBOM, CA privée, inventaire Kubernetes et bases | séparation des clés, double confiance et rotation avec preuve verify-full/mTLS ; pas de migration massive automatique |
+| Restitution CTEM | reçus privés existants, CBOM/SARIF et DefectDojo | compteurs OWNER, aucune clé ni SAN privé en public, échec/absence NOT_VERIFIED, ré-audit après renouvellement |
+
+L'empreinte SPKI n'est pas une preuve de possession, de fuite ou de
+localisation de la clé privée. Deux points d'accès Cloudflare peuvent
+présenter la même clé de bordure sans partager de secret dans les backends.
+Comparer des frontières réelles, pas simplement les DNS ; n'exposer aucun
+fingerprint nominatif dans les vues publiques. Inventorier par interface
+et protocole (HTTPS, SMTP STARTTLS, DB TLS, API, mTLS) sans ajouter de
+cibles WAN non approuvées ni de nouvelle plateforme d'inventaire.
+
+### Exploitation et rollback
+
+- Vérifier les chaînes réelles avant de changer une autorité, un keyType
+  ACME ou un certificat GlobalSign ; l'émission d'une nouvelle clé leaf
+  ne répare pas une CA intermédiaire P-256.
+- Retenir un seul gestionnaire de renouvellement par terminaison. Pour
+  ACME DNS-01 : jeton DNS limité, stockage protégé, sauvegarde selon
+  politique, pas de copie générale d'acme.json (contient des clés privées).
+- Sur un canari, installer la chaîne complète et vérifier hostname, trust
+  store et clients historiques ; conserver un chemin de repli compatible.
+  Ne jamais revenir à une clé compromise/révoquée ou désactiver la
+  validation TLS pour rétablir un accès.
+- Sur compromission de clé wildcard : considérer tous les noms couverts
+  à risque, réémettre avec des clés neuves, révoquer après coordination,
+  investiguer les accès. Cela ne démontre pas à lui seul un déchiffrement
+  rétroactif des sessions ECDHE à confidentialité persistante.
+
+Sources : [NSA wildcard TLS](https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/2804293/avoid-dangers-of-wildcard-tls-certificates-the-alpaca-technique/),
+[OWASP TLS](https://cheatsheetseries.owasp.org/cheatsheets/Transport_Layer_Security_Cheat_Sheet.html),
+[RFC 9525](https://www.rfc-editor.org/rfc/rfc9525.html),
+[NIST SP 1800-16](https://www.nccoe.nist.gov/publication/1800-16/VolB/index.html).
