@@ -200,6 +200,11 @@ truenas_reconcile_custom_config() {
     wrapper="$(printf 'include:\n  - %s\n' "${compose}")"
     ;;
   yaml) wrapper="${compose}" ;;
+  json)
+    # DSOMM renders a single Compose object; preserve the structured update.
+    jq -se 'length == 1 and (.[0] | type == "object")' <<<"${compose}" >/dev/null || return 1
+    wrapper="${compose}"
+    ;;
   *) return 2 ;;
   esac
 
@@ -215,6 +220,8 @@ truenas_reconcile_custom_config() {
   if [[ "${count}" == 1 ]]; then
     if [[ "${kind}" == include ]]; then
       payload="$(jq -cn --arg include "${compose}" '{custom_compose_config: {include: [$include]}}')" || return 1
+    elif [[ "${kind}" == json ]]; then
+      payload="$(jq -cn --argjson compose "${wrapper}" '{custom_compose_config: $compose}')" || return 1
     else
       payload="$(jq -cn --arg compose "${wrapper}" '{custom_compose_config_string: $compose}')" || return 1
     fi

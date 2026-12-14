@@ -1,3 +1,10 @@
+## [0.182.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.182.0...0.182.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **truenas:** enseignements de l'upgrade TrueNAS 27.0.0 (reboot, reprise, santé, gardes) ([#621](https://github.com/AlbanAndrieu/nabla-compose/issues/621)) ([21c2368](https://github.com/AlbanAndrieu/nabla-compose/commit/21c23687354f6699437d4726c2b357f58288de70)), closes [#617](https://github.com/AlbanAndrieu/nabla-compose/issues/617) [#617](https://github.com/AlbanAndrieu/nabla-compose/issues/617)
+
 # [0.182.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.181.0...0.182.0) (2026-12-14)
 
 

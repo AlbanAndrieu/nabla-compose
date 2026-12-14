@@ -36,6 +36,9 @@ GHOST_RECOVERY="${NABLA_APP_GHOST_RECOVERY_HELPER:-${SCRIPT_DIR}/recover-app-aft
 DOCKER_STORAGE_AUDIT="${NABLA_DOCKER_STORAGE_AUDIT:-${SCRIPT_DIR}/audit-docker-storage-debt.sh}"
 HOST_READINESS="${NABLA_HOST_READINESS_CHECK:-${SCRIPT_DIR}/preflight-host-readiness.sh}"
 TALOS_API_ATTEMPTS="${NABLA_TALOS_API_ATTEMPTS:-3}"
+# Apps arrêtées en parallèle au sein d'une vague (aucune dépendance interne) ;
+# 1 rétablit l'arrêt séquentiel. 13/12/2026 : ~20 s par App, 59 Apps en série.
+STOP_PARALLEL="${NABLA_REBOOT_STOP_PARALLEL:-4}"
 # FastAPI, DSOMM, Pyroscope and ingress gates need resumed Apps: they run in --verify only.
 SERVICE_HEALTH_CHECK="${NABLA_SERVICE_HEALTH_CHECK:-${SCRIPT_DIR}/check-homelab-services.sh}"
 [[ -f "${PLANNER}" ]] || PLANNER="${REPO_ROOT}/scripts/truenas/plan-app-lifecycle-order.py"
@@ -79,6 +82,9 @@ if [[ "${MODE}" != --check ]]; then
   nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused reboot mutation"
 fi
 require_commands midclt jq docker python3 timeout getent awk tr sha256sum cmp stat date
+[[ "${STOP_PARALLEL}" =~ ^([1-9]|1[0-6])$ ]] || fail "NABLA_REBOOT_STOP_PARALLEL must be 1..16"
+((BASH_VERSINFO[0] > 5 || (BASH_VERSINFO[0] == 5 && BASH_VERSINFO[1] >= 1))) ||
+  fail "bash >= 5.1 required (wait -n -p)"
 [[ -f "${PLANNER}" ]] || fail "lifecycle planner not found: ${PLANNER}"
 [[ -f "${REPO_ROOT}/catalog/generated/operator-inventory.json" ]] || fail "services catalog not found under ${REPO_ROOT}"
 [[ -f "${REPO_ROOT}/catalog/generated/operator-inventory.json" ]] || fail "topology catalog not found under ${REPO_ROOT}"
@@ -569,37 +575,73 @@ wait_app_stopped() {
   return 1
 }
 
+# Arrête une App ; tourne dans un sous-shell, donc fail() ne termine que cette App.
+stop_one_app() {
+  local app="$1" state started="${SECONDS}"
+  state="$(app_state "${app}")"
+  if [[ "${state}" == STOPPED ]]; then
+    printf 'SKIP %s already STOPPED\n' "${app}"
+    return 0
+  fi
+  printf '%s STOP %s state=%s\n' "$(date +%T)" "${app}" "${state}"
+  if ! timeout "${APP_JOB_TIMEOUT}" midclt call -j app.stop "${app}" >/dev/null 2>&1; then
+    diagnose_app_runtime "${app}"
+    if [[ "${AUTO_RECOVER_GHOSTS}" == "true" && -f "${GHOST_RECOVERY}" ]]; then
+      warn "${app}: attempting bounded App-scoped Docker ghost recovery"
+      NABLA_GHOST_RECOVERY_ALLOW_ACTIVE=true bash "${GHOST_RECOVERY}" --recover-app "${app}" ||
+        fail "${app}: app.stop and bounded ghost recovery failed"
+    else
+      fail "${app}: app.stop failed/timed out"
+    fi
+  fi
+  wait_app_stopped "${app}" || fail "${app}: did not reach STOPPED"
+  printf '%s STOPPED %s in %ss\n' "$(date +%T)" "${app}" "$((SECONDS - started))"
+}
+
+# Les vagues restent strictement séquentielles : une vague ne démarre qu'une fois
+# la précédente entièrement STOPPED.
+stop_apps_by_wave() {
+  local dir="$1" line app index=0 running reaped rc
+  local -a wave failed
+  local -A names
+  while IFS= read -r line; do
+    index=$((index + 1))
+    read -r -a wave <<<"${line}"
+    printf '%s stop wave %s: %s\n' "$(date +%T)" "${index}" "${line}"
+    names=()
+    failed=()
+    running=0
+    for app in "${wave[@]}"; do
+      if ((running >= STOP_PARALLEL)); then
+        rc=0
+        wait -n -p reaped || rc=$?
+        running=$((running - 1))
+        ((rc == 0)) || failed+=("${names[${reaped}]}")
+      fi
+      stop_one_app "${app}" &
+      names[$!]="${app}"
+      running=$((running + 1))
+    done
+    while ((running > 0)); do
+      rc=0
+      wait -n -p reaped || rc=$?
+      running=$((running - 1))
+      ((rc == 0)) || failed+=("${names[${reaped}]}")
+    done
+    ((${#failed[@]} == 0)) ||
+      fail "stop wave ${index} failed for: ${failed[*]}; preserve manifest and use --continue-prepare"
+  done < <(jq -r '.stop_waves[] | join(" ")' "${dir}/shutdown-plan.json")
+}
+
 continue_prepare() {
-  local dir="$1" app state node deadline running
-  local -a apps=() leftovers=()
+  local dir="$1" node deadline running
+  local -a leftovers=()
   validate_prepare_manifest "${dir}"
   printf 'PREPARING\n' >"${dir}/phase"
   record_prepare_history "${dir}" continue-prepare
 
-  printf '\nStopping TrueNAS Apps in reverse dependency/phase order...\n'
-  mapfile -t apps < <(jq -r '.stop_order[]' "${dir}/shutdown-plan.json")
-  for app in "${apps[@]}"; do
-    state="$(app_state "${app}")"
-    if [[ "${state}" == STOPPED ]]; then
-      printf 'SKIP %s already STOPPED\n' "${app}"
-      continue
-    fi
-    printf 'STOP %s state=%s\n' "${app}" "${state}"
-    if ! timeout "${APP_JOB_TIMEOUT}" midclt call -j app.stop "${app}" >/dev/null; then
-      diagnose_app_runtime "${app}"
-      if [[ "${AUTO_RECOVER_GHOSTS}" == "true" && -f "${GHOST_RECOVERY}" ]]; then
-        warn "${app}: attempting bounded App-scoped Docker ghost recovery"
-        if ! NABLA_GHOST_RECOVERY_ALLOW_ACTIVE=true \
-          bash "${GHOST_RECOVERY}" --recover-app "${app}"; then
-          fail "${app}: app.stop and bounded ghost recovery failed; preserve manifest and use --continue-prepare"
-        fi
-      else
-        fail "${app}: app.stop failed/timed out; preserve manifest and use --continue-prepare"
-      fi
-    fi
-    wait_app_stopped "${app}" ||
-      fail "${app}: did not reach STOPPED; preserve manifest and use --continue-prepare"
-  done
+  printf '\nStopping TrueNAS Apps in reverse dependency/phase order (parallel=%s per wave)...\n' "${STOP_PARALLEL}"
+  stop_apps_by_wave "${dir}"
 
   mapfile -t leftovers < <(docker ps --format '{{.Names}}')
   if ((${#leftovers[@]})); then
@@ -637,7 +679,8 @@ continue_prepare() {
   while ((SECONDS < deadline)); do
     running="$(
       midclt_bounded vm.query |
-        jq '[.[]|select((.name=="taloscp01" or .name=="taloswk01" or .name=="taloswk02") and (.status.state//"UNKNOWN")!="STOPPED")]|length'
+        jq --args '[.[]|select((.name|IN($ARGS.positional[])) and (.status.state//"UNKNOWN")!="STOPPED")]|length' \
+          "${VM_NAMES[@]}"
     )"
     ((running == 0)) && break
     sleep 5

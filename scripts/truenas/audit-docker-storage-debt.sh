@@ -93,6 +93,21 @@ else
   printf 'WARN: dangling-image inventory did not answer within %ss.\n' "${CLI_TIMEOUT}"
 fi
 
+# Une image orpheline encore utilisée n'est pas supprimable : le conteneur tourne
+# sur une version dont le tag a été déplacé (13/12/2026 : 35/52, dont gateway et litellm).
+if superseded="$(
+  comm -12 \
+    <(timeout "${CLI_TIMEOUT}" docker image ls --filter dangling=true -q --no-trunc 2>/dev/null | sort -u) \
+    <(timeout "${CLI_TIMEOUT}" docker ps -aq 2>/dev/null |
+      xargs -r timeout "${CLI_TIMEOUT}" docker inspect --format '{{.Image}}' 2>/dev/null | sort -u) |
+    awk 'NF {count++} END {print count+0}'
+)"; then
+  printf 'dangling_images_in_use=%s (containers still run a superseded tag; recreate them to adopt the new image)\n' \
+    "${superseded}"
+else
+  printf 'WARN: superseded-image inventory did not answer within %ss.\n' "${CLI_TIMEOUT}"
+fi
+
 if exited_count="$(
   timeout "${CLI_TIMEOUT}" docker container ls -a --filter status=exited -q 2>/dev/null |
     awk 'NF {count++} END {print count+0}'

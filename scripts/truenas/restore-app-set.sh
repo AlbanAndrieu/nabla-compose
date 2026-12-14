@@ -354,7 +354,7 @@ for ((i=0; i<wave_count; i++)); do
     fi
 
     total_failures=$((total_failures + 1))
-    if jq -e --arg app "${app}"       '(.lifecycle_phase_by_app[$app].blocksLaterWaves // true) == true'       "${PLAN_JSON}" >/dev/null; then
+    if jq -e --arg app "${app}"       '.lifecycle_phase_by_app[$app].blocksLaterWaves != false'       "${PLAN_JSON}" >/dev/null; then
       blocking_failures=$((blocking_failures + 1))
     else
       non_blocking_failures=$((non_blocking_failures + 1))

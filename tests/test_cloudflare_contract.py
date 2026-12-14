@@ -82,6 +82,11 @@ class CloudflareContract(unittest.TestCase):
                                     "cloudflare_zero_trust_access_application.route"}:
                 self.assertIn(f"to       = {kind}.{name}[each.key]", imports)
                 continue
+            if f"{kind}.{name}" == "cloudflare_zone_setting.crypto_edge":
+                # Import for_each colocalisé dans crypto-edge.tofu (#617), pas dans imports.tofu.
+                self.assertIn(f"to       = {kind}.{name}[each.key]", module_source())
+                self.assertNotIn(f"to = {kind}.{name}\n", imports)
+                continue
             if f"{kind}.{name}" in created:
                 self.assertNotIn(f"to = {kind}.{name}\n", imports)
                 continue

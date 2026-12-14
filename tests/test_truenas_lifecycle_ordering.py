@@ -245,6 +245,23 @@ class TrueNASLifecycleOrderingTests(unittest.TestCase):
         self.assertIn("lifecycle.blocksLaterWaves=false", reconciler)
         self.assertIn("blocking_failures", reconciler)
 
+    def test_reconciler_honours_explicit_false_blocks_later_waves(self) -> None:
+        # Régression 14/12/2026 : `false // true` vaut true en jq, donc aucune
+        # politique blocksLaterWaves=false n'était appliquée par la reprise.
+        text = RECONCILER.read_text(encoding="utf-8")
+        start = text.index("blocks_later_waves() {")
+        function = text[start:text.index("\n}\n", start) + 3]
+        plan = {"lifecycle_phase_by_app": {
+            "leaf": {"blocksLaterWaves": False}, "core": {"blocksLaterWaves": True}, "plain": {}}}
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / "resume-plan.json").write_text(json.dumps(plan), encoding="utf-8")
+            for app, blocks in (("leaf", False), ("core", True), ("plain", True)):
+                result = subprocess.run(
+                    ["bash", "-c", f'state_dir={temp}\n{function}\nblocks_later_waves {app}'],
+                    capture_output=True, text=True, check=False)
+                with self.subTest(app=app):
+                    self.assertEqual(result.returncode == 0, blocks, result.stderr)
+
     def test_non_blocking_resume_policy_cannot_bypass_required_dependency(self) -> None:
         apps = [
             {"id": "vaultwarden", "state": "RUNNING"},

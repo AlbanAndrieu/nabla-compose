@@ -179,6 +179,10 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
   AutoKuma/Wazuh/Cyberbro/Scrutiny au profit du middleware commun (include/YAML,
   redeploy opt-in). [Décision](architecture/opensource-reuse.md#lot-3--réduction-du-code-dorchestration-truenas-1212).
   L1 synthétique moteur : 16 scénarios ; recette middleware réel, L2/L3 NOT_RUN.
+- Lot 4 (14/12) : Sample et DSOMM utilisent le même moteur de réconciliation,
+  avec JSON structuré et journal privé Sample préservés. 17 lignes shell nettes
+  supprimées ; L1 synthétique du moteur 21/21, L2/L3 et runtime NOT_RUN.
+  [Décision](architecture/opensource-reuse.md#lot-4--fastapi-sample-et-dsomm-1412).
 
 ### Notes de réception H13 — crypto/PQC et DefectDojo
 

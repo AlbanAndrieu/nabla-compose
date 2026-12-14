@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:6d61c5acda6e2d622d28ddb8854bfb0eb676d1b0c09ce478559a0231659714b5",
+  "catalogRevision": "sha256:1082451f0e72947fa56a13fedc4b958002d25afbf7e6a0225dbfc6df920ef60b",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -6684,6 +6684,11 @@
         "topology": {
           "category": "productivity",
           "kind": "document-management",
+          "lifecycle": {
+            "blocksLaterWaves": false,
+            "phase": "applications",
+            "priority": 50
+          },
           "runtime": {
             "appId": "paperless-ngx",
             "provider": "truenas-app"

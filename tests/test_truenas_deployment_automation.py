@@ -256,6 +256,19 @@ def test_docker_image_cleanup_is_separate_bounded_maintenance() -> None:
     assert syntax.returncode == 0, syntax.stderr
 
 
+def test_docker_prune_skips_running_builds_and_bounds_build_cache() -> None:
+    # 13/12/2026 : prune pendant un déploiement Sample, 145 Gio de cache de build.
+    script = DOCKER_PRUNE.read_text(encoding="utf-8")
+    assert "update-fastapi-sample" in script
+    assert 'skip "a Docker build or FastAPI Sample update is running"' in script
+    assert 'BUILD_CACHE_MIN_AGE_HOURS="${NABLA_DOCKER_BUILD_CACHE_MIN_AGE_HOURS:-0}"' in script
+    assert 'docker builder prune -f --filter "until=${BUILD_CACHE_MIN_AGE_HOURS}h"' in script
+    assert "docker builder prune -a" not in script
+    assert "docker buildx history" not in script
+    audit = (ROOT / "scripts/truenas/audit-docker-storage-debt.sh").read_text(encoding="utf-8")
+    assert "dangling_images_in_use=" in audit
+
+
 def test_docker_prune_cron_uses_single_line_without_escaped_spaces() -> None:
     document = DOC.read_text(encoding="utf-8")
     canonical = (
@@ -304,6 +317,11 @@ def _git(cwd: Path, *args: str) -> str:
             id="healthy-cloud-updates",
         ),
         pytest.param(
+            '{"status":"healthy","components":{"api":{"status":"healthy"}}}',
+            "Reboot transaction active (phase=PREPARED)",
+            id="reboot-transaction-skips",
+        ),
+        pytest.param(
             '{"status":"degraded","components":{"api":{"status":"healthy"},"sensor":{"status":"unhealthy"}}}',
             "FastAPI Cloud is not fully healthy (status=degraded, failing: sensor)",
             id="degraded-cloud-skips",
@@ -349,6 +367,7 @@ def test_cron_reports_runtime_and_gates_fastapi_on_cloud_health(tmp_path: Path, 
         "sudo",
         """case "$*" in
   *update-fastapi-sample.sh) echo "update-fastapi-sample.sh ran" ;;
+  "-n cat "*) exec cat "${@:3}" ;;
   *) echo "sudo must not run: $*" >&2; exit 97 ;;
 esac""",
     )
@@ -388,7 +407,13 @@ esac""",
         # The daily drift plan fires at 09:00 local time: keep this test clock-independent.
         "NABLA_CRON_OPENTOFU_DRIFT_ENABLED": "false",
         "NABLA_CRON_CONVERGE_ENABLED": "false",
+        "NABLA_REBOOT_STATE_ROOT": str(tmp_path / "reboot"),
     }
+    if "Reboot transaction active" in expected:
+        state = tmp_path / "reboot" / "tx"
+        state.mkdir(parents=True)
+        (state / "phase").write_text("PREPARED\n", encoding="utf-8")
+        (tmp_path / "reboot" / "latest").write_text(f"{state}\n", encoding="utf-8")
     result = subprocess.run(
         ["bash", str(CRON), str(checkout)],
         capture_output=True,
