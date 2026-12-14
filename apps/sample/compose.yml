@@ -132,6 +132,10 @@ services:
       # Answers 503 until both MODEL_SECURITY_EVAL_* secrets are materialized by
       # scripts/secrets/provision-model-security-eval.py. Semantic cases stay off.
       MODEL_SECURITY_EVAL_ENABLED: "true"
+      # H05 (fastapi-sample runbook cloud-probe-evidence-coverage) : le relais
+      # signé émet aussi l'état `inactive`. FastAPI Cloud >= 1.67.0 l'accepte ;
+      # un Cloud plus ancien rejetterait tout le payload. Retour arrière : "false".
+      TRUENAS_SERVICE_STATUS_RELAY_SEND_INACTIVE: "true"
       # home.albandrieu.com is pinned below to pfSense LAN 172.17.0.1.
       # Keep both dedicated identities on verified TLS; explicit compose values
       # override any stale per-identity false values in the runtime env files.
