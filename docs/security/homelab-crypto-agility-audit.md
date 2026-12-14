@@ -584,3 +584,19 @@ agrégés avec v4 ; conserver le brut privé et son horodatage lors du restaging
 
 Source : [CycloneDX 1.7 JSON](https://cyclonedx.org/docs/1.7/json/).
 Code et tests synthétiques ajoutés ; full gate workstation et runtime NOT_RUN.
+
+### Reçus TLS PQC privés liés à une cible (CODED)
+
+Pour la version épinglée pqcscan 0.8.0, le stagiaire réutilise désormais
+le même contrat `pqc_tls_contract.py` que le scan WAN. Après exécution
+autorisée sur une cible exacte et conservation du JSON brut privé 0600,
+ajouter `--expected-target "$TARGET_TLS"` à la commande existante
+`crypto-scan-evidence.py --stage pqcscan-tls ... --version 0.8.0`
+(hôte DNS/IPv4 et port explicite, sans URL ; IPv6 à traiter séparément).
+Une ligne attendue, sans erreur, doit correspondre exactement à cette
+cible ; seules les catégories de groupes sont agrégées. Absence de
+groupe ou d'hybride = revue, pas une vulnérabilité certifiée. Rapport
+manquant/étranger/en erreur = INCOMPLETE. Le JSON brut et la cible ne
+sont pas réexportés ; entityRef et cible restent liés par déclaration
+opérateur, pas une preuve de possession. Les reçus sans cible explicite
+et pqcscan SSH restent UNVALIDATED_FORMAT. Aucun scan déclenché.

@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import stat
 import sys
 import tempfile
@@ -30,6 +31,8 @@ LIMIT = 16 * 1024 * 1024
 CATALOG = Path(__file__).resolve().parents[2] / "catalog/generated/entities.json"
 CATALOG_LIMIT = 8 * 1024 * 1024
 CATALOG_REVISION = re.compile(r"sha256:[0-9a-f]{64}\Z")
+PQC_TLS = runpy.run_path(str(Path(__file__).with_name("pqc_tls_contract.py")))
+TARGET = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,252}:([0-9]{1,5})")
 
 
 
@@ -104,7 +107,8 @@ POLICY_GROUPS = {
 POLICY_CLASSES = {
     "UNKNOWN_REVIEW", "KEY_BELOW_TARGET", "CERTIFICATE_INVENTORY",
     "CERTIFICATE_EXPIRED_REVIEW", "CERTIFICATE_NOT_YET_VALID_REVIEW",
-    "CERTIFICATE_EXPIRING_REVIEW",
+    "CERTIFICATE_EXPIRING_REVIEW", "PQC_NO_GROUP_OFFER_REVIEW",
+    "PQC_HYBRID_NOT_INDICATED_REVIEW",
 } | {
     group for groups in POLICY_GROUPS.values() for group in groups
 }
@@ -118,7 +122,8 @@ def classify(role: str, name: str) -> str:
 
 
 def policy_projection(scanner: str, data: object, *,
-                      observed_at: datetime | None = None) -> dict:
+                      observed_at: datetime | None = None,
+                      expected_target: str | None = None) -> dict:
     """Only count explicit algorithm fields; never echo source strings."""
     counts: dict[str, int] = {}
     seen: set[tuple[str, str]] = set()
@@ -235,7 +240,24 @@ def policy_projection(scanner: str, data: object, *,
             # Never include names, values, identifiers or fingerprints of key material.
         if not assets:
             missing += 1
-    # pqcscan schema varies by release; do not infer support from arbitrary JSON.
+    elif scanner == "pqcscan-tls" and expected_target is not None:
+        match = TARGET.fullmatch(expected_target)
+        if not match or not 1 <= int(match.group(1)) <= 65535:
+            raise ValueError("invalid expected TLS target")
+        rows = PQC_TLS["project"](data, (expected_target,))
+        if len(rows) != 1 or rows[0]["status"] != PQC_TLS["OBSERVED"]:
+            raise ValueError("missing or failed TLS target")
+        row = rows[0]
+        basis = "PQC_TLS_ADVERTISED_ONLY"
+        if row["hybrid_algos"]:
+            counts["FIPS203_HYBRID_OFFER"] = len(row["hybrid_algos"])
+        else:
+            counts["PQC_HYBRID_NOT_INDICATED_REVIEW"] = 1
+        if row["pqc_algos"]:
+            counts["FIPS203_ALGORITHM_INVENTORY"] = len(row["pqc_algos"])
+        if not row["pqc_supported"]:
+            counts["PQC_NO_GROUP_OFFER_REVIEW"] = 1
+    # Other pqcscan versions/SSH or unbound TLS remain unvalidated.
     return {"revision": POLICY_REVISION, "basis": basis,
             "counts": counts, "missing_or_invalid_fields": missing,
             "negotiation_verified": False, "compliance_verified": False}
@@ -274,7 +296,8 @@ def valid_policy(value: object) -> bool:
     counts = value.get("counts")
     return (value.get("revision") in {POLICY_REVISION, *PREVIOUS_POLICY_REVISIONS}
             and value.get("basis") in {"SSH_ADVERTISED_ONLY", "CBOM_DECLARED_ONLY",
-                                       "UNVALIDATED_FORMAT", "SSH_PUBLIC_FILES_ONLY"}
+                                       "UNVALIDATED_FORMAT", "SSH_PUBLIC_FILES_ONLY",
+                                       "PQC_TLS_ADVERTISED_ONLY"}
             and isinstance(counts, dict)
             and all(k in POLICY_CLASSES and type(v) is int and 0 < v <= 100000
                     for k, v in counts.items())
@@ -381,7 +404,8 @@ def identity(scanner: str, entity: str, segment: str) -> str:
 
 def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
           revision: str, segment: str, version: str, exit_code: int,
-          observed_at: str, catalog: dict | None = None) -> dict:
+          observed_at: str, catalog: dict | None = None,
+          expected_target: str | None = None) -> dict:
     private_dir(directory)
     source = catalog if catalog is not None else load_catalog()
     if revision != source["revision"] or entity not in source["active_refs"]:
@@ -390,6 +414,8 @@ def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
             or any(not TOKEN.fullmatch(x) for x in (entity, revision, version))
             or not entity.startswith(("component:", "resource:", "api:", "system:"))):
         raise ValueError("invalid scope metadata")
+    if expected_target is not None and (scanner != "pqcscan-tls" or version != PQC_TLS["VERSION"]):
+        raise ValueError("expected target requires pinned TLS scanner version")
     stamp = datetime.fromisoformat(observed_at.replace("Z", "+00:00"))
     now = datetime.now(timezone.utc)
     if stamp.tzinfo is None or not timedelta(0) <= now - stamp <= timedelta(days=8):
@@ -408,7 +434,8 @@ def stage(scanner: str, raw: Path, directory: Path, *, entity: str,
         try:
             parsed = json.loads(data)
             envelope = shape(scanner, parsed)
-            projection = policy_projection(scanner, parsed, observed_at=stamp)
+            projection = policy_projection(scanner, parsed, observed_at=stamp,
+                                           expected_target=expected_target)
         except (ValueError, UnicodeError, RecursionError):
             envelope = "INVALID_JSON_OR_ENVELOPE"
     status = ("STAGED_NOT_VALIDATED" if exit_code == 0
@@ -538,6 +565,7 @@ def main() -> int:
     parser.add_argument("--version")
     parser.add_argument("--exit-code", type=int)
     parser.add_argument("--observed-at")
+    parser.add_argument("--expected-target", help="exact operator-approved host:port for pinned PQC TLS evidence")
     args = parser.parse_args()
     catalog = load_catalog(args.catalog)
     if args.report:
@@ -550,7 +578,8 @@ def main() -> int:
         parser.error("--stage requires report and observation metadata")
     receipt = stage(args.stage, args.raw, args.evidence_dir, entity=args.entity_ref,
                     revision=args.catalog_revision, segment=args.segment, version=args.version,
-                    exit_code=args.exit_code, observed_at=args.observed_at, catalog=catalog)
+                    exit_code=args.exit_code, observed_at=args.observed_at, catalog=catalog,
+                    expected_target=args.expected_target)
     print(receipt["status"])
     return 3 if receipt["status"] == "INCOMPLETE" else 0
 

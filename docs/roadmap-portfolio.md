@@ -186,7 +186,7 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
 
 | Lot | Priorité | Durcissement et audits | Preuve de réception / état |
 | --- | --- | --- | --- |
-| CRYPTO-03a | P0 | Cloudflare edge (TLS >=1.2, 1.3 on, 0-RTT off), cloudflared hybride strict, Traefik TLS AEAD, upgrade et canari ML-KEM | Plan import-first, tests accès/refus, scan TLS/SSH/PQC par liaison ; CODED, runtime NOT_RUN |
+| CRYPTO-03a | P0 | Cloudflare edge (TLS >=1.2, 1.3 on, 0-RTT off), cloudflared hybride strict, Traefik TLS AEAD, upgrade et canari ML-KEM | Plan import-first, tests accès/refus, scan TLS/SSH/PQC par liaison (reçu TLS privé 0.8.0 lié à une cible) ; CODED, runtime NOT_RUN |
 | CRYPTO-03b | P0 | SSH/SFTP TrueNAS et Ubuntu, clés hôte/utilisateur/CA, RSA >=3072 local, refus SHA1/CBC/RC4, FIDO2 préservé | sshd -T, ssh-audit, pqcscan, vraie connexion hybride, contrôle console/rollback ; CODED, runtime NOT_RUN |
 | CRYPTO-04 | P0 | PostgreSQL verify-full, Redis, Garage, NetBox, APIs internes, Talos/etcd et mTLS, origines HTTP à recenser | Inventaire flux/catalogRevision, CA/SAN et négociation ; H09/H16, NOT_RUN |
 | CRYPTO-05 | P1 | ZFS, LUKS2, age, Vaultwarden, sauvegardes, KDF et crypto-périodes | Métadonnées sans clé, chiffrement/restauration et récupération testés ; NOT_RUN |

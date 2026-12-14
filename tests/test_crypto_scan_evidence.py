@@ -179,6 +179,53 @@ class CryptoEvidenceTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "depth"):
             MODULE.policy_projection("cbomkit-theia", {"components": [data]})
 
+    def test_private_pqc_tls_reuses_pinned_contract(self):
+        target = "private.example:443"
+        raw = {"version": "0.8.0", "scan_type": "Tls", "results": [{"Tls": {
+            "targetspec": {"host": "private.example", "port": 443},
+            "error": None, "pqc_supported": True,
+            "hybrid_algos": ["X25519MLKEM768"], "pqc_algos": []}}]}
+        projection = MODULE.policy_projection("pqcscan-tls", raw, expected_target=target)
+        self.assertEqual(projection["basis"], "PQC_TLS_ADVERTISED_ONLY")
+        self.assertEqual(projection["counts"], {"FIPS203_HYBRID_OFFER": 1})
+        self.assertNotIn(target, json.dumps(projection))
+        self.assertFalse(projection["negotiation_verified"])
+        for wrong in ("other.example:443", "private.example:0"):
+            with self.assertRaises(ValueError):
+                MODULE.policy_projection("pqcscan-tls", raw, expected_target=wrong)
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            receipts = root / "receipts"
+            receipts.mkdir(mode=0o700)
+            path = root / "raw.json"
+            path.write_text(json.dumps(raw))
+            path.chmod(0o600)
+            kwargs = dict(entity="component:default/example", revision="abc",
+                          catalog=TEST_CATALOG, segment="origin", version="0.8.0",
+                          observed_at=datetime.now(timezone.utc).isoformat(),
+                          exit_code=0, expected_target=target)
+            receipt = MODULE.stage("pqcscan-tls", path, receipts, **kwargs)
+            self.assertEqual(receipt["policy"]["basis"], "PQC_TLS_ADVERTISED_ONLY")
+            self.assertNotIn(target, json.dumps(receipt))
+            report = MODULE.summarize(receipts, datetime.now(timezone.utc), catalog=TEST_CATALOG)
+            self.assertEqual(report["policy"]["counts"], {"FIPS203_HYBRID_OFFER": 1})
+            raw["results"][0]["Tls"]["error"] = "PRIVATE_ERROR"
+            path.write_text(json.dumps(raw))
+            result = MODULE.stage("pqcscan-tls", path, receipts, **kwargs)
+            self.assertEqual(result["status"], "INCOMPLETE")
+            self.assertNotIn("PRIVATE_ERROR", json.dumps(result))
+
+    def test_private_pqc_tls_absence_not_negotiation(self):
+        raw = {"version": "0.8.0", "scan_type": "Tls", "results": [{"Tls": {
+            "targetspec": {"host": "private.example", "port": 443},
+            "error": None, "pqc_supported": False, "hybrid_algos": [], "pqc_algos": []}}]}
+        projection = MODULE.policy_projection("pqcscan-tls", raw, expected_target="private.example:443")
+        self.assertEqual(projection["counts"], {"PQC_NO_GROUP_OFFER_REVIEW": 1,
+                                                "PQC_HYBRID_NOT_INDICATED_REVIEW": 1})
+        raw["results"].clear()
+        with self.assertRaises(ValueError):
+            MODULE.policy_projection("pqcscan-tls", raw, expected_target="private.example:443")
+
     def test_digest_verified_and_disabled_entities_not_eligible(self):
         with tempfile.TemporaryDirectory() as folder:
             target = Path(folder) / "entities.json"
