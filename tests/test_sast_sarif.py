@@ -372,6 +372,43 @@ class TestSastSarif(unittest.TestCase):
         with self.assertRaises(ValueError):
             prepare(target=duplicate)
 
+    def test_finding_mapping_rejects_nonconfirmed_or_foreign_evidence(self):
+        receipt = {"project": MODULE.PILOT_PROJECT, "revision": "a" * 40,
+                   "report_sha256": "b" * 64}
+        fp = "c" * 128 + "_0"
+        finding = {"id": 32, "test": 17, "unique_id_from_tool": fp,
+                   "active": True, "verified": True, "static_finding": True,
+                   "false_p": False, "duplicate": False, "out_of_scope": False,
+                   "risk_accepted": False, "is_mitigated": False,
+                   "description": "PRIVATE_SOURCE"}
+        reconciled = {**receipt, "state": "PROCESSED_OBSERVED_UNVERIFIED",
+                      "test_id": 17, "import_id": 31}
+        keys = {("fixture-rule", fp)}
+
+        def build(f=finding, r=reconciled, k=keys, i=32):
+            return MODULE.finding_mapping(receipt, k, f, r, i)
+
+        result = build()
+        self.assertEqual(result, {"finding_id": 32, **receipt, "rule_id": "fixture-rule",
+                                  "fingerprint": fp})
+        self.assertNotIn("PRIVATE_SOURCE", json.dumps(result))
+        for change in ({"verified": False}, {"active": False}, {"static_finding": False},
+                       {"test": 18}, {"id": True}, {"id": 33},
+                       {"unique_id_from_tool": "other"}, {"false_p": True},
+                       {"duplicate": True}, {"out_of_scope": True},
+                       {"risk_accepted": True}, {"is_mitigated": True}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                build(f={**finding, **change})
+        for change in ({"state": "RECONCILE_REQUIRED"}, {"import_id": None},
+                       {"project": "owner/other"}, {"revision": "d" * 40},
+                       {"report_sha256": "e" * 64}):
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                build(r={**reconciled, **change})
+        with self.assertRaises(ValueError):
+            build(k={("first", fp), ("second", fp)})
+        with self.assertRaises(ValueError):
+            build(i=True)
+
     def test_reconcile_exact_import_id_and_action_history(self):
         plan = {
             "schema_version": 1, "project": MODULE.PILOT_PROJECT, "entityRef": MODULE.PILOT_ENTITY,
@@ -413,6 +450,10 @@ class TestSastSarif(unittest.TestCase):
         self.assertFalse(result["retry_authorized"])
         self.assertFalse(result["closure_authorized"])
         self.assertNotIn("do not export", json.dumps(result))
+        paths = [self.root / (name + ".json") for name in ("plan", "response", "test", "history")]
+        self.assertEqual(MODULE.reconcile_reimport(*paths, selected_finding_id=32), result)
+        with self.assertRaises(ValueError):
+            MODULE.reconcile_reimport(*paths, selected_finding_id=99)
         for change in ({"background_import": True}, {"test_import_id": None},
                        {"deduplication_complete": False}):
             self.assertEqual(review(r={**response, **change})["state"], "RECONCILE_REQUIRED")
