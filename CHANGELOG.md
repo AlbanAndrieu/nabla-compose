@@ -1,3 +1,10 @@
+## [0.183.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.183.1...0.183.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **dns:** github déjà supprimé par API, seul gitlab reste à adopter ([#631](https://github.com/AlbanAndrieu/nabla-compose/issues/631)) ([e092c2e](https://github.com/AlbanAndrieu/nabla-compose/commit/e092c2ec03c14ffe850487132a6a264c05dcf4e7))
+
 ## [0.183.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.183.0...0.183.1) (2026-12-15)
 
 
