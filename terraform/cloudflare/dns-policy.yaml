@@ -30,6 +30,9 @@ version: 1
 # receive-only Project Honey Pot MX donation created by the owner on 27/12/2025
 # (Cloudflare audit log); the only declared exception of the Google-only mail
 # scan (config/security/public-mail-domains.json, mx_exceptions).
+# Ninth round (14/12/2026): unproxied CNAMEs flagged by the scheduled takeover
+# scan. github points to albandrieu.github.io, which serves no Pages site (a
+# takeover fingerprint); gitlab points to a URL path, not a host (dangling).
 retired_hostnames:
   - account.albandrieu.com
   - anythingllm-albandrieu.albandrieu.com
@@ -37,6 +40,8 @@ retired_hostnames:
   - api.albandrieu.com
   - autoxpose.albandrieu.com
   - drawio.albandrieu.com
+  - github.albandrieu.com
+  - gitlab.albandrieu.com
   - honeypot-albandrieu.albandrieu.com
   - index.albandrieu.com
   - localai-gpu-albandrieu.albandrieu.com
