@@ -35,7 +35,7 @@ x-snuba-env: &snuba-env
   SENTRY_KAFKA_MAX_POLL_INTERVAL_MS: "300000"
 
 x-sentry-service: &sentry-service
-  image: ghcr.io/getsentry/sentry:26.11.0
+  image: ghcr.io/getsentry/sentry:26.11.0@sha256:f62e403de4bc0fd68c17f6b9c0e3ff41c9f98350b2ddfa6933dbb3576205d9e1
   restart: unless-stopped
   env_file:
     - /mnt/cpool/secrets/runtime/sentry/.env.secrets
@@ -50,7 +50,7 @@ x-sentry-service: &sentry-service
     - intranet
 
 x-snuba-service: &snuba-service
-  image: ghcr.io/getsentry/snuba:26.11.0
+  image: ghcr.io/getsentry/snuba:26.11.0@sha256:d87ebd89f454b34ffb87f70963c83f4346d76614b63bcd785536617d28374293
   restart: unless-stopped
   env_file:
     - /mnt/cpool/secrets/runtime/sentry/.env.secrets
@@ -92,7 +92,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-memcached
-    image: memcached:1.6.45-alpine
+    image: memcached:1.6.46-alpine@sha256:9924dbe5afe16c70bec5e61ff080891a2d7717c4b8ff0326982d0c3639dfd673
     restart: unless-stopped
     mem_limit: 128m
     command: ["-I", "1M"]
@@ -463,7 +463,7 @@ services:
 
   taskbroker:
     logging: *nabla-logging
-    image: ghcr.io/getsentry/taskbroker:26.11.0
+    image: ghcr.io/getsentry/taskbroker:26.11.0@sha256:451c37d9f36f8840225207cc5887a1900fc51dd3b5dd87ba508b91039e443f2f
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-taskbroker
     x-nabla:
@@ -541,7 +541,7 @@ services:
 
   relay:
     logging: *nabla-logging
-    image: ghcr.io/getsentry/relay:26.11.0
+    image: ghcr.io/getsentry/relay:26.11.0@sha256:730b1adebcb8b2ee560c35a7804e905dc60a9d82959640a80d69db32c706285c
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-relay
     x-nabla:
@@ -581,7 +581,7 @@ services:
 
   nginx:
     logging: *nabla-logging
-    image: nginx:1.31.3-alpine
+    image: nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-edge
       # LAN HTTPS name; pihole-dns-sync publishes it in the private *.int zone.
