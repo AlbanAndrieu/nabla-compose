@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:94ff85d10497e8ac5eb500765adc472cd680e4c455912e16e19a8d6e70bd7f3c",
+  "catalogRevision": "sha256:002823618728ff034afc233c51e60d3f4a578bae01f3cb710a388d606f6ddd3f",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -8517,7 +8517,7 @@
         },
         "runtime": {
           "containerService": "sentry-web",
-          "image": "ghcr.io/getsentry/sentry:26.11.0",
+          "image": "ghcr.io/getsentry/sentry:26.11.0@sha256:f62e403de4bc0fd68c17f6b9c0e3ff41c9f98350b2ddfa6933dbb3576205d9e1",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/sentry-web"
         }
@@ -8552,7 +8552,7 @@
         "runtime": {
           "appId": "sentry",
           "containerService": "nginx",
-          "image": "nginx:1.31.3-alpine",
+          "image": "nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/nginx"
         }
@@ -8618,7 +8618,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "relay",
-          "image": "ghcr.io/getsentry/relay:26.11.0",
+          "image": "ghcr.io/getsentry/relay:26.11.0@sha256:730b1adebcb8b2ee560c35a7804e905dc60a9d82959640a80d69db32c706285c",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/relay"
         }
@@ -8798,7 +8798,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "snuba-api",
-          "image": "ghcr.io/getsentry/snuba:26.11.0",
+          "image": "ghcr.io/getsentry/snuba:26.11.0@sha256:d87ebd89f454b34ffb87f70963c83f4346d76614b63bcd785536617d28374293",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/snuba-api"
         }
@@ -9030,7 +9030,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "taskbroker",
-          "image": "ghcr.io/getsentry/taskbroker:26.11.0",
+          "image": "ghcr.io/getsentry/taskbroker:26.11.0@sha256:451c37d9f36f8840225207cc5887a1900fc51dd3b5dd87ba508b91039e443f2f",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/taskbroker"
         }
@@ -9063,7 +9063,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "sentry-taskworker",
-          "image": "ghcr.io/getsentry/sentry:26.11.0",
+          "image": "ghcr.io/getsentry/sentry:26.11.0@sha256:f62e403de4bc0fd68c17f6b9c0e3ff41c9f98350b2ddfa6933dbb3576205d9e1",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/sentry-taskworker"
         }
