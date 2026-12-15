@@ -76,6 +76,50 @@ def check_bypass_rule(rule: dict) -> None:
             "BYPASS_ACTION_DRIFT")
 
 
+def inventory(payload: dict, site: str) -> dict:
+    """Summarize existing exceptions without accepting drift or emitting values."""
+    require(site in SITES, "UNKNOWN_SITE")
+    if isinstance(payload, dict) and isinstance(payload.get("result"), dict):
+        payload = payload["result"]
+    require(isinstance(payload, dict), "INVALID_PAYLOAD")
+    require(payload.get("projectKey") == SITES[site][0] + "#active",
+            "WRONG_PROJECT_OR_VERSION")
+    require(payload.get("ownerId") == TEAM, "WRONG_TEAM")
+    require(payload.get("firewallEnabled") is True, "FIREWALL_DISABLED")
+    rules = payload.get("rules")
+    ips = payload.get("ips")
+    require(isinstance(rules, list) and isinstance(ips, list), "MISSING_RULE_INVENTORY")
+    counts = {
+        "custom_rules": len(rules),
+        "ip_rules": len(ips),
+        "active_bypass": 0,
+        "inactive_bypass": 0,
+        "nuclei_contract_matches": 0,
+        "other_active_bypass": 0,
+    }
+    for rule in rules:
+        require(isinstance(rule, dict) and isinstance(rule.get("active"), bool),
+                "INVALID_CUSTOM_RULE")
+        mitigation = mitigation_of(rule)
+        require(isinstance(mitigation.get("action"), str), "INVALID_CUSTOM_RULE")
+        if mitigation["action"] != "bypass":
+            continue
+        if not rule["active"]:
+            counts["inactive_bypass"] += 1
+            continue
+        counts["active_bypass"] += 1
+        if site == "bababou":
+            try:
+                check_bypass_rule(rule)
+            except PolicyViolation:
+                pass
+            else:
+                counts["nuclei_contract_matches"] += 1
+                continue
+        counts["other_active_bypass"] += 1
+    return counts
+
+
 def evaluate(payload: dict, phase: str, site: str = "bababou", bypass: bool = False) -> None:
     """Check the entire scoped active WAF, not only changes intended by IaC.
 
@@ -164,7 +208,10 @@ def read_live(project: str) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("baseline", "rate-only", "enforced"), required=True)
+    operation = parser.add_mutually_exclusive_group(required=True)
+    operation.add_argument("--phase", choices=("baseline", "rate-only", "enforced"))
+    operation.add_argument("--inventory", action="store_true",
+                           help="Count existing custom exceptions; not a policy acceptance")
     parser.add_argument("--site", choices=sorted(SITES), default="bababou")
     parser.add_argument("--with-bypass", action="store_true",
                         help="Also expect the Nuclei scan bypass rule (bababou, not baseline)")
@@ -173,6 +220,8 @@ def main(argv=None) -> int:
     sources.add_argument("--file", type=Path, help="Private Vercel API JSON snapshot")
     sources.add_argument("--stdin", action="store_true", help="Read JSON via stdin")
     args = parser.parse_args(argv)
+    if args.inventory and args.with_bypass:
+        parser.error("--with-bypass requires --phase")
     try:
         if args.live:
             payload = read_live(SITES[args.site][0])
@@ -181,6 +230,10 @@ def main(argv=None) -> int:
         else:
             with args.file.open(encoding="utf-8") as source:
                 payload = json.load(source)
+        if args.inventory:
+            counts = inventory(payload, args.site)
+            print("WAF_INVENTORY_ONLY: " + args.site + " " + json.dumps(counts, sort_keys=True))
+            return 0
         evaluate(payload, args.phase, args.site, args.with_bypass)
     except PolicyViolation as exc:
         print("WAF_PREFLIGHT_FAIL: " + str(exc), file=sys.stderr)

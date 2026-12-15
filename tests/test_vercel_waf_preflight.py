@@ -160,6 +160,58 @@ class WafPreflightTests(unittest.TestCase):
         with self.assertRaises(waf.PolicyViolation):
             waf.evaluate(data, "baseline")  # Bababou's project is not Alban's
 
+    def test_inventory_alban_existing_rule_is_not_acceptance(self):
+        data = baseline()
+        data["projectKey"] = waf.SITES["alban"][0] + "#active"
+        data["rules"] = [bypass_rule()]
+        counts = waf.inventory(data, "alban")
+        self.assertEqual(counts["active_bypass"], 1)
+        self.assertEqual(counts["other_active_bypass"], 1)
+        self.assertEqual(counts["nuclei_contract_matches"], 0)
+        with self.assertRaises(waf.PolicyViolation):
+            waf.evaluate(data, "baseline", "alban")
+
+    def test_inventory_distinguishes_matching_and_other_bypass(self):
+        data = with_bypass()
+        other = bypass_rule()
+        other["conditionGroup"][0]["conditions"][0]["value"] = "other.example"
+        inactive = bypass_rule()
+        inactive["active"] = False
+        data["rules"].extend([other, inactive])
+        counts = waf.inventory({"result": data}, "bababou")
+        self.assertEqual(counts["custom_rules"], 4)
+        self.assertEqual(counts["active_bypass"], 2)
+        self.assertEqual(counts["inactive_bypass"], 1)
+        self.assertEqual(counts["nuclei_contract_matches"], 1)
+        self.assertEqual(counts["other_active_bypass"], 1)
+
+    def test_inventory_rejects_wrong_project_or_missing_rules(self):
+        data = baseline()
+        with self.assertRaises(waf.PolicyViolation):
+            waf.inventory(data, "alban")
+        del data["rules"]
+        with self.assertRaises(waf.PolicyViolation):
+            waf.inventory(data, "bababou")
+
+    def test_inventory_cli_does_not_print_rule_metadata(self):
+        import contextlib
+        import io
+        import tempfile
+        data = with_bypass()
+        data["rules"][1]["name"] = "private-rule-name"
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as handle:
+            json.dump(data, handle)
+        self.addCleanup(Path(handle.name).unlink)
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+            self.assertEqual(waf.main(["--inventory", "--file", handle.name]), 0)
+        output = out.getvalue() + err.getvalue()
+        self.assertIn("WAF_INVENTORY_ONLY", output)
+        self.assertNotIn("WAF_PREFLIGHT_PASS", output)
+        self.assertNotIn(FAKE_TOKEN, output)
+        self.assertNotIn("private-rule-name", output)
+        self.assertNotIn(waf.BYPASS_HOST, output)
+
     def test_alban_has_no_rate_rule_yet(self):
         data = enforced()
         data["projectKey"] = waf.SITES["alban"][0] + "#active"

@@ -67,6 +67,68 @@ the Langfuse Access application's policies have been extended in IaC, but
 that change also requires a separate OpenTofu plan/apply and valid Langfuse
 project API keys in the Vercel Production environment.
 
+## Contrat commun des accès DAST — Alban, Bababou et FastAPI Sample
+
+**15/12/2026 — audit de configuration, pas de recette runtime.** Ne pas
+dupliquer une exception déjà disponible. Distinguer l'authentification
+machine, la protection des déploiements, le WAF et les droits applicatifs.
+
+| Cible canonique | Mécanisme existant (code) | Action avant tout ajout |
+| --- | --- | --- |
+| `www.albanandrieu.com` | `VERCEL_AUTOMATION_BYPASS_SECRET`, en-tête `x-vercel-protection-bypass` dans Nuclei et ZAP production ; OIDC de secours en Preview | Réutiliser, confirmer le préflight et inventorier le WAF |
+| `www.bababou.com` | Automation Bypass / OIDC dans ZAP ; `NUCLEI_WAF_BYPASS_TOKEN` et `X-Nabla-Scan-Token` dans Nuclei | Tester d'abord le mécanisme natif dans un lot consommateur ; garder la règle custom de cette PR comme alternative non appliquée |
+| `fastapi-sample.albandrieu.com` | Cloudflare Access Service Auth `zap-dast-service-auth`, secrets `CF_ACCESS_CLIENT_ID` et `CF_ACCESS_CLIENT_SECRET`, environnement GitHub `dast-truenas` | Vérifier les destinations Access, la présence du token dédié et la recette ZAP ; ne pas créer de règle Everyone/Bypass |
+| `fastapi-sample.fastapicloud.dev` | ZAP Cloud public, préflight HTTP commun | Conserver sans exception tant qu'un blocage edge réel n'est pas démontré |
+
+Sources des consommateurs : [Alban Nuclei](https://github.com/AlbanAndrieu/nabla-site-alban/blob/master/.github/workflows/nuclei-public.yml),
+[Bababou Nuclei](https://github.com/AlbanAndrieu/nabla-site-bababou/blob/master/.github/workflows/security-deep.yml),
+[Bababou ZAP](https://github.com/AlbanAndrieu/nabla-site-bababou/blob/master/.github/workflows/master-dast.yml),
+[FastAPI ZAP](https://github.com/AlbanAndrieu/fastapi-sample/blob/master/.github/workflows/security-zap.yml),
+[FastAPI Access](https://github.com/AlbanAndrieu/fastapi-sample/blob/master/docs/runbooks/zap-cloudflare-access.md).
+La configuration Access reste dans [access.tofu](../cloudflare/access.tofu).
+
+**Drift observé le 15/12 :** la lecture API du WAF actif Alban retourne une
+règle custom active d'action bypass (conditions path et ip_address), absente
+de l'IaC de ce module. Le WAF Bababou ne retourne aucune règle custom.
+Ne pas supprimer, élargir, recopier ni accepter implicitement cette règle
+Alban : réconcilier sa justification et son état dans un lot distinct avant
+un plan global. Le garde-fou strict reste inchangé et doit refuser un
+changement Alban dans le plan Bababou. L'inventaire ci-dessous est purement
+descriptif : il ne valide ni la règle, ni les secrets d'automatisation, ni les
+System Bypass Rules (API distincte), ni le runtime des scanners.
+
+```bash
+python3 scripts/security/check_vercel_waf.py --site alban --inventory --live
+python3 scripts/security/check_vercel_waf.py --site bababou --inventory --live
+```
+
+Le résultat `WAF_INVENTORY_ONLY` fournit des compteurs expurgés sans nom de
+règle, valeur d'en-tête, IP ni chemin. Ce n'est pas un `WAF_PREFLIGHT_PASS`.
+Conserver le garde-fou de phase et celui du plan avant chaque apply.
+
+Vercel [Protection Bypass for Automation](https://vercel.com/docs/deployment-protection/methods-to-bypass-deployment-protection/protection-bypass-automation)
+documente l'évitement de Bot Protection et de certaines mitigations système,
+mais pas des mitigations et limites liées à une attaque active. Ce secret
+s'applique à tous les déploiements du projet : il est plus large que la
+règle custom à trois conditions. Préférer un secret distinct par projet et
+outil, jamais une valeur commune aux deux sites ; stocker dans Vaultwarden
+et GitHub Secrets, uniquement en en-tête HTTPS vers l'origine autorisée.
+Ne pas réutiliser les secrets Vercel sur FastAPI et ne pas les mettre dans
+l'état Garage. Si l'accès natif couvre Nuclei Bababou, retirer la règle
+custom proposée dans un lot revu avant tout apply, plutôt que cumuler les
+deux exceptions. Si le custom est nécessaire, utiliser le plan borné décrit
+ci-dessous ; la décision reste bloquée sans preuve du mécanisme natif.
+
+Recette commune : préflight sans puis avec l'identité machine autorisée,
+en-têtes et code HTTP évalués via `scan-contract.py http-preflight`, même
+identité dans le scanner, aucun suivi de redirection avec credentials,
+débit borné, rapports expurgés. Une réponse de mitigation ou un refus
+d'authentification reste une couverture bloquée (NOT_RUN), pas une
+vulnérabilité applicative ni un PASS. Le test négatif doit aussi vérifier
+que les endpoints privés, l'autorisation OWNER, le quota du chatbot et
+les contrôles WAF non concernés demeurent inchangés. Aucun changement de
+facturation, de protection globale ou de droits applicatifs.
+
 ## Bypass du scan Nuclei (15 décembre 2026)
 
 **CODED, NOT APPLIED / NOT VERIFIED.** La Bot Protection (`challenge`) bloque le scan
