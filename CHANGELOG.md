@@ -1,3 +1,10 @@
+## [0.183.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.183.0...0.183.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **dns:** retire github et gitlab, signalés par le scan de takeover ([#626](https://github.com/AlbanAndrieu/nabla-compose/issues/626)) ([2e8da74](https://github.com/AlbanAndrieu/nabla-compose/commit/2e8da748ccf560140fd5ec352c58c4bfb14b24a4))
+
 # [0.183.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.182.4...0.183.0) (2026-12-14)
 
 
