@@ -19,7 +19,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/wazuh-manager
-    image: wazuh/wazuh-manager:4.14.11
+    image: wazuh/wazuh-manager:4.14.11@sha256:5294323d7623bc9e20a80f89332a9c8553e21e99fb31a69a91377fa2dec013d2
     container_name: wazuh-manager
     hostname: wazuh.manager
     restart: unless-stopped
@@ -120,7 +120,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/wazuh-indexer
-    image: wazuh/wazuh-indexer:4.14.11
+    image: wazuh/wazuh-indexer:4.14.11@sha256:d7ebaad728e966403060912bc015a2618e152ac0459b66e8cc91db9ef06eeaea
     container_name: wazuh-indexer
     hostname: wazuh.indexer
     restart: unless-stopped
@@ -195,7 +195,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/wazuh-dashboard
-    image: wazuh/wazuh-dashboard:4.14.11
+    image: wazuh/wazuh-dashboard:4.14.11@sha256:af5d20412a212fe26cabce3e25325ed374d878c5a394524870709697d437d3b4
     container_name: wazuh-dashboard
     hostname: wazuh.dashboard
     restart: unless-stopped
