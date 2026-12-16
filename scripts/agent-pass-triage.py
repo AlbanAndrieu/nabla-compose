@@ -219,7 +219,11 @@ def observe(root: Path) -> tuple[list[dict] | None, list[dict] | None]:
     prs = gh(root, "pr", "list", "--state", "open", "--limit", "50", "--json",
              "number,title,headRefName,baseRefName,mergeable,mergeStateStatus,statusCheckRollup,isDraft,url")
     runs = gh(root, "run", "list", "--branch", "master", "--limit", "30",
-              "--json", "workflowName,conclusion,databaseId,headSha")
+              "--json", "workflowName,conclusion,databaseId,headSha,event")
+    # Les runs « dynamic » (Dependabot Updates, CodeQL par défaut) sont gérés par
+    # GitHub, sans workflow ni journal dans le dépôt : ils ne sont pas la CI master.
+    if runs is not None:
+        runs = [r for r in runs if r.get("event") != "dynamic"]
     return prs, runs
 
 
