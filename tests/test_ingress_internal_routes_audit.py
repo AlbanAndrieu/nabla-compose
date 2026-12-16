@@ -75,3 +75,24 @@ def test_routed_lan_service_is_not_a_candidate(tmp_path: Path) -> None:
     code, output = run_on(tmp_path)
     assert code == 0
     assert output["catalog_lan_web_candidates_for_manual_review"] == []
+
+
+def test_non_ui_entities_and_duplicate_origins_are_not_candidates(tmp_path: Path) -> None:
+    write_tree(tmp_path, {}, [])
+    entities = json.loads((tmp_path / "entities.json").read_text())["entities"]
+    web = entities[0]["x-nabla"]["exposure"][0]
+    entities[0]["x-nabla"]["exposure"].append({**web, "hostnames": ["alias.albandrieu.com"]})
+    entities.append({"metadata": {"name": "squid"}, "x-nabla": {"exposure": [web]}})
+    (tmp_path / "entities.json").write_text(json.dumps({"entities": entities}), encoding="utf-8")
+    (tmp_path / "apps").mkdir()
+    code, output = run_on(tmp_path)
+    assert code == 0
+    assert [c["entity"] for c in output["catalog_lan_web_candidates_for_manual_review"]] == ["web"]
+
+
+def test_current_catalog_candidates_exclude_non_ui_and_duplicates() -> None:
+    result = subprocess.run([sys.executable, str(SCRIPT)], capture_output=True, text=True, check=True)
+    candidates = json.loads(result.stdout)["catalog_lan_web_candidates_for_manual_review"]
+    entities = [c["entity"] for c in candidates]
+    assert not {"squid", "opensearch"} & set(entities)
+    assert entities.count("pfsense") == 1
