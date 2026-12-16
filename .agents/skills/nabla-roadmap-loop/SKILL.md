@@ -18,7 +18,11 @@ Le job résout le clone avant tout appel. Depuis la **racine du clone** :
 python3 scripts/agent-pass-triage.py start --repo-root "$PWD" --run-id "$PASS_RUN_ID"
 ```
 
-L'`ITEM` renvoyé est l'unique tâche à traiter avant toute optimisation libre.
+La liste `ITEMS` renvoyée (jusqu'à `AGENT_PASS_MAX_ITEMS`, 5 par défaut, dans
+l'ordre de priorité) est le travail de la passe, avant toute optimisation
+libre : traiter chaque élément dans l'ordre, relancer `check` après chaque
+commit et s'arrêter sur un élément bloquant (porte, secret, matériel).
+Un élément déjà pris par une autre session ou PR est sauté, pas dupliqué.
 Le modèle reproduit la défaillance avec le test ciblé et corrige le code, la
 configuration ou le contrat concerné ; les modifications restent petites,
 réversibles et accompagnées d'un test négatif adapté. Une erreur de CI prouvée
