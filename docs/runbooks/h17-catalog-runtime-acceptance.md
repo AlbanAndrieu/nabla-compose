@@ -50,6 +50,14 @@ compare trois instantanés HTTP V2 et la réconciliation OWNER du **même déplo
 Il vérifie le hash du graphe source, l'égalité des `entityRef` et
 `catalogRevision`, l'absence de `bindingConflicts`, la fraîcheur de
 `checkedAt` (30 minutes) et le binding `sentry-edge → App sentry`.
+Une preuve indépendante `onDemandVerification` compare les profils Compose
+aux lignes OWNER `on_demand` ou `ComposeProfileStopped` et à
+`driftSummary.notRunningServices`, sans afficher d'identité privée.
+`PASS` exige au moins un exemple réel et des liaisons source exactes ;
+`FAIL` signale une contradiction, `NOT_VERIFIED` un ancien reçu sans
+compteurs ou l'absence d'exemple. Le paramètre `--require-on-demand`
+renvoie 2 si cette preuve n'est pas PASS, sans confondre ce verdict avec
+la parité V2. Il ne valide pas les états de l'UI publique.
 Aucun contenu brut de preuve n'est imprimé en cas de refus.
 
 Depuis un poste autorisé, avec une clé SERVICE / OWNER récupérée du coffre,
@@ -129,7 +137,7 @@ et la référence privée de preuve **sans recopier les données sensibles**.
 ## 7. Lot de réception prioritaire — décision du 5 décembre 2026
 
 Cette gate **H17 est la première** de la nouvelle séquence
-H17 → H05 → H13 → H10 → H04 → H19 → H18. L'objectif est de **fermer la
+H17 → H05 → H13 → H10 → H16 → H04 → H19 → H18. L'objectif est de **fermer la
 recette des trois consommateurs**, pas de supprimer les anciennes données ni
 de relancer une migration. Aucun accès privé n'est supposé depuis une session
 GitHub distante ; la preuve du poste autorisé demeure `NOT_RUN` ici.
@@ -157,7 +165,8 @@ python3 scripts/quality/check-h17-runtime-receipts.py \
   --compose "$H17_RECEIPTS_DIR/compose.json" \
   --fastapi "$H17_RECEIPTS_DIR/sample.json" \
   --site "$H17_RECEIPTS_DIR/site.json" \
-  --status "$H17_RECEIPTS_DIR/status.json"
+  --status "$H17_RECEIPTS_DIR/status.json" \
+  --require-on-demand
 ```
 
 Le reçu produit automatiquement reste `runtimeAcceptance=NOT_VERIFIED`
