@@ -1,3 +1,10 @@
+# [0.185.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.184.0...0.185.0) (2026-12-16)
+
+
+### Features
+
+* **defectdojo:** importer les runs security-audit de la devbox comme non vérifiés ([#633](https://github.com/AlbanAndrieu/nabla-compose/issues/633)) ([915e23a](https://github.com/AlbanAndrieu/nabla-compose/commit/915e23a50aa1850ecf81f0a8539f6d3003e7ef85))
+
 # [0.184.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.183.2...0.184.0) (2026-12-16)
 
 
