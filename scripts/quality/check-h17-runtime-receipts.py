@@ -55,6 +55,103 @@ def catalog_refs(payload: dict[str, Any]) -> tuple[str, set[str]]:
     return revision, set(refs)
 
 
+def verify_on_demand(
+    entities: list[dict[str, Any]], rows: list[Any], summary: dict[str, Any],
+) -> dict[str, Any]:
+    """Independently verify expected stops against canonical runtime bindings.
+
+    FastAPI's OWNER status IDs are metadata.name, not entityRef. Match the
+    exact Compose source and container binding too; never trust a label alone.
+    """
+    result = {"onDemandVerification": "NOT_VERIFIED", "onDemandRows": 0, "profileStoppedRows": 0}
+    not_running = summary.get("notRunningServices")
+    if not isinstance(not_running, list) or not all(isinstance(item, str) for item in not_running):
+        return result  # Older receipt: parity is still meaningful.
+    if (
+        len(set(not_running)) != len(not_running)
+        or type(summary.get("notRunning")) is not int
+        or summary["notRunning"] != len(not_running)
+        or type(summary.get("onDemand")) is not int
+    ):
+        return {**result, "onDemandVerification": "FAIL"}
+
+    by_name: dict[str, list[dict[str, Any]]] = {}
+    for entity in entities:
+        metadata = entity.get("metadata")
+        extension = entity.get("x-nabla")
+        if (
+            isinstance(metadata, dict) and isinstance(metadata.get("name"), str)
+            and isinstance(extension, dict) and isinstance(extension.get("runtime"), dict)
+        ):
+            by_name.setdefault(metadata["name"], []).append(entity)
+
+    claims = []
+    ids = set()
+    for row in rows:
+        if not isinstance(row, dict) or not isinstance(row.get("id"), str) or row["id"] in ids:
+            return {**result, "onDemandVerification": "FAIL"}
+        ids.add(row["id"])
+        conditions = row.get("conditions", [])
+        if not isinstance(conditions, list) or not all(isinstance(c, dict) for c in conditions):
+            return {**result, "onDemandVerification": "FAIL"}
+        running = [c for c in conditions if c.get("type") == "Running"]
+        absent = row.get("reconciliation") == "on_demand"
+        stopped = any(c.get("reason") == "ComposeProfileStopped" for c in running)
+        if absent or stopped:
+            claims.append((row, conditions, running, absent, stopped))
+    if summary["onDemand"] != sum(claim[3] for claim in claims):
+        return {**result, "onDemandVerification": "FAIL"}
+    for row, conditions, running, absent, stopped in claims:
+        matches = by_name.get(row["id"], [])
+        if len(matches) != 1 or row["id"] in not_running or row.get("declared") is not True:
+            return {**result, "onDemandVerification": "FAIL"}
+        extension = matches[0].get("x-nabla")
+        binding = extension.get("runtime") if isinstance(extension, dict) else None
+        if not isinstance(binding, dict) or binding.get("provider") != "truenas-app":
+            return {**result, "onDemandVerification": "FAIL"}
+        profiles = binding.get("composeProfiles")
+        source = binding.get("source")
+        if (
+            not isinstance(profiles, list) or not profiles
+            or not all(isinstance(profile, str) and profile for profile in profiles)
+            or not isinstance(source, str)
+        ):
+            return {**result, "onDemandVerification": "FAIL"}
+        source_path, separator, compose_service = source.partition("#services/")
+        expected_binding = {
+            key: binding[key] for key in ("provider", "appId", "containerService", "networks")
+            if key in binding
+        }
+        if (
+            not separator or not compose_service or row.get("sourcePath") != source_path
+            or row.get("composeService") != compose_service
+            or row.get("runtimeBinding") != expected_binding
+        ):
+            return {**result, "onDemandVerification": "FAIL"}
+        if absent:
+            reconciled = [c for c in conditions if c.get("type") == "Reconciled"]
+            if (
+                stopped or running or row.get("observed") is not None
+                or len(reconciled) != 1 or reconciled[0].get("status") != "True"
+                or reconciled[0].get("reason") != "ComposeProfile"
+            ):
+                return {**result, "onDemandVerification": "FAIL"}
+            result["onDemandRows"] += 1
+        else:
+            observed = row.get("observed")
+            if (
+                row.get("reconciliation") != "in_sync" or len(running) != 1
+                or running[0].get("status") != "False"
+                or not isinstance(observed, dict) or observed.get("appState") != "STOPPED"
+                or (binding.get("appId") and observed.get("appId") != binding["appId"])
+            ):
+                return {**result, "onDemandVerification": "FAIL"}
+            result["profileStoppedRows"] += 1
+    if claims:
+        result["onDemandVerification"] = "PASS"
+    return result
+
+
 def verify(
     compose: dict[str, Any],
     sample: dict[str, Any],
@@ -124,6 +221,7 @@ def verify(
         "catalogRevision": revision,
         "entityRefs": len(source_refs),
         "sentryEdge": "in_sync",
+        **verify_on_demand(sorted_entities, rows, summary),
         "runtimeObservedAt": checked.isoformat(),
         "deploymentShaVerification": "NOT_VERIFIED",
         "runtimeAcceptance": "NOT_VERIFIED",
@@ -136,6 +234,8 @@ def main() -> int:
     parser.add_argument("--fastapi", type=Path, required=True)
     parser.add_argument("--site", type=Path, required=True)
     parser.add_argument("--status", type=Path, required=True)
+    parser.add_argument("--require-on-demand", action="store_true",
+                        help="fail if the independent expected-stop evidence is not PASS")
     args = parser.parse_args()
     try:
         report = verify(
@@ -148,6 +248,8 @@ def main() -> int:
         print(json.dumps({"result": "CONTRACT_FAIL", "runtimeAcceptance": "NOT_VERIFIED"}))
         return 2
     print(json.dumps(report, sort_keys=True))
+    if args.require_on_demand and report["onDemandVerification"] != "PASS":
+        return 2
     return 0
 
 
