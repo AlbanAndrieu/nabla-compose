@@ -98,11 +98,37 @@ def atomic_write(path, data, mode, uid, gid):
         raise
 
 
+def remove(path, names, apply):
+    """Retire les lignes NAME= du fichier runtime, avec la même sauvegarde 0600 que l'ajout."""
+    stat = path.stat()
+    content = path.read_text(encoding="utf-8")
+    lines = content.splitlines()
+    kept = [line for line in lines if line.strip().partition("=")[0] not in names]
+    present = {line.strip().partition("=")[0] for line in lines} & set(names)
+    for name in names:
+        print(f"{name}={'remove' if name in present else 'absent'}")
+    if not present:
+        print("runtime_file=already_aligned")
+        return 0
+    if not apply:
+        print("runtime_file=plan_only (rerun with --apply)")
+        return 0
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    atomic_write(path.with_name(f"{path.name}.bak-{stamp}"), content, 0o600, stat.st_uid, stat.st_gid)
+    atomic_write(path, "\n".join(kept) + "\n", stat.st_mode & 0o777, stat.st_uid, stat.st_gid)
+    print("runtime_file=updated (redeploy the litellm App to load it)")
+    return 0
+
+
 def main(argv=None, stdin=sys.stdin, path=LITELLM_ENV):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--replace", action="append", default=[], choices=NAMES)
+    # Coupe un fournisseur sans lire stdin (décision du 16/12/2026 : plus d'Anthropic).
+    parser.add_argument("--remove", action="append", default=[], choices=NAMES)
     args = parser.parse_args(argv)
+    if args.remove:
+        return remove(path, args.remove, args.apply)
     try:
         values = parse_input(stdin.read())
     except ValueError as error:
