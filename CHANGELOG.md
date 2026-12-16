@@ -1,3 +1,10 @@
+# [0.186.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.185.2...0.186.0) (2026-12-16)
+
+
+### Features
+
+* **litellm:** couper Anthropic en retirant ANTHROPIC_API_KEY du runtime ([#638](https://github.com/AlbanAndrieu/nabla-compose/issues/638)) ([14c3046](https://github.com/AlbanAndrieu/nabla-compose/commit/14c30463bfd96c354afecb67acc0fd4077d2eca8))
+
 ## [0.185.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.185.1...0.185.2) (2026-12-16)
 
 
