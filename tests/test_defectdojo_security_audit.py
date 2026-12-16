@@ -97,5 +97,68 @@ class ImporterContextTests(unittest.TestCase):
             self.assertIn("endpoint=import-scan/", first.stdout)
 
 
+
+class DevboxRunImportTests(unittest.TestCase):
+    """Décision du 15/12 : runs scellés de la devbox -> DefectDojo, non vérifiés."""
+
+    def setUp(self):
+        import tempfile
+        self.importer = runpy.run_path(str(ROOT / "scripts/security/import-devbox-security-audit.py"))
+        self.tmp = tempfile.TemporaryDirectory()
+        self.root = Path(self.tmp.name)
+        self.run = self.root / "runs/fastapi-sample/run-2026-12-15"
+        self.run.mkdir(parents=True)
+        self.needs = {"verdict": "needs_validation", "fingerprint": "ssrf/probe", "title": "Probe SSRF",
+                      "description": "Maybe.", "claimed_root_cause": "Unvalidated URL.",
+                      "trace": trace("nabla/api/probe.py", 7), "evidence": [], "blockers": [],
+                      "validation_plan": []}
+        self.seal([self.needs])
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def seal(self, records):
+        import hashlib
+        data = json.dumps(records).encode()
+        (self.run / "findings.json").write_bytes(data)
+        (self.run / "manifest.json").write_text(json.dumps({"findings.json": hashlib.sha256(data).hexdigest()}))
+        (self.run / "summary.json").write_text("{}")
+
+    def pending(self, repos=None):
+        repos = repos or {"fastapi-sample": {"engagementId": 3}, "nabla-compose": None}
+        return list(self.importer["pending"](self.root / "runs", self.root / "inbox", repos))
+
+    def test_sealed_run_exports_unverified_info(self):
+        [(repo, _, run, staged)] = self.pending()
+        self.assertEqual(staged.name, "fastapi-sample-2026-12-15-security-audit.json")
+        report = EXPORT(repo, self.importer["needs_validation"](run))
+        check(report)
+        self.assertEqual([(r["severity"], r["verified"]) for r in report["findings"]], [("Info", False)])
+
+    def test_unsealed_receipted_or_unconfigured_runs_are_skipped(self):
+        (self.root / "inbox").mkdir()
+        (self.root / "inbox/fastapi-sample-2026-12-15-security-audit.import-response.json").write_text("{}")
+        self.assertEqual(self.pending(), [])
+        (self.root / "inbox/fastapi-sample-2026-12-15-security-audit.import-response.json").unlink()
+        (self.run / "summary.json").unlink()
+        self.assertEqual(self.pending(), [])
+        self.assertEqual(self.pending({"fastapi-sample": None}), [])
+
+    def test_confirmed_or_tampered_findings_are_refused(self):
+        self.seal([{**self.needs, "verdict": "confirmed"}])
+        with self.assertRaises(ValueError):
+            self.importer["needs_validation"](self.run)
+        self.seal([self.needs])
+        (self.run / "findings.json").write_text("[]")
+        with self.assertRaises(ValueError):
+            self.importer["needs_validation"](self.run)
+
+    def test_every_configured_repo_has_an_import_producer(self):
+        config = json.loads((ROOT / "config/security/security-audit-engagements.json").read_text())
+        for repo in config["repos"]:
+            VALIDATE(f"{repo}-security-audit", "Generic Findings Import",
+                     json.dumps(EXPORT(repo, [self.needs])).encode())
+
+
 if __name__ == "__main__":
     unittest.main()

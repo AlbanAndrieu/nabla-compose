@@ -1,3 +1,24 @@
+## [0.185.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.185.1...0.185.2) (2026-12-16)
+
+
+### Bug Fixes
+
+* **deps:** forcer node-forge, multer, semver et tmp corrigés via overrides ([#639](https://github.com/AlbanAndrieu/nabla-compose/issues/639)) ([9b83312](https://github.com/AlbanAndrieu/nabla-compose/commit/9b83312b39d1e739c0ecb5de3b2bc60efa277441))
+
+## [0.185.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.185.0...0.185.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **dns:** retirer l'id gitlab des imports adopt, supprimé par API ([#637](https://github.com/AlbanAndrieu/nabla-compose/issues/637)) ([8a4b20b](https://github.com/AlbanAndrieu/nabla-compose/commit/8a4b20bec6e8b3f126f1d08ff636e810772b6c53)), closes [#631](https://github.com/AlbanAndrieu/nabla-compose/issues/631)
+
+# [0.185.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.184.0...0.185.0) (2026-12-16)
+
+
+### Features
+
+* **defectdojo:** importer les runs security-audit de la devbox comme non vérifiés ([#633](https://github.com/AlbanAndrieu/nabla-compose/issues/633)) ([915e23a](https://github.com/AlbanAndrieu/nabla-compose/commit/915e23a50aa1850ecf81f0a8539f6d3003e7ef85))
+
 # [0.184.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.183.2...0.184.0) (2026-12-16)
 
 
