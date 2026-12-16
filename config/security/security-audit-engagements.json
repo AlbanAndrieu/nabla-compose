@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "notice": "Engagements DefectDojo des runs security-audit-daily de la devbox OpenClaw. null : pas d'engagement « Security audit skill » ni de Test encore, premier import manuel (docs/defectdojo-private-scan-ingestion.md), puis renseigner l'entrée.",
+  "runsRoot": "/mnt/cpool/openclaw-devbox/home/security-audit-skill",
+  "repos": {
+    "fastapi-sample": {
+      "product": "fastapi-sample",
+      "engagement": "Security audit skill",
+      "engagementId": 3
+    },
+    "nabla-compose": null,
+    "nabla-site-alban": null,
+    "nabla-site-bababou": null
+  }
+}
