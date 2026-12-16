@@ -1,3 +1,10 @@
+## [0.188.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.188.0...0.188.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **agent-pass:** ignorer les runs GitHub « dynamic » dans la CI master ([#644](https://github.com/AlbanAndrieu/nabla-compose/issues/644)) ([9e85eaf](https://github.com/AlbanAndrieu/nabla-compose/commit/9e85eaff55b3e131f1cd5a702ec16f1c3a0ab025))
+
 # [0.188.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.187.1...0.188.0) (2026-12-16)
 
 
