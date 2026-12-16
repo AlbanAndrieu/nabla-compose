@@ -1,3 +1,10 @@
+# [0.184.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.183.2...0.184.0) (2026-12-16)
+
+
+### Features
+
+* **vercel-waf:** règle bypass du scan Nuclei par en-tête secret (BB-02) ([#632](https://github.com/AlbanAndrieu/nabla-compose/issues/632)) ([814a669](https://github.com/AlbanAndrieu/nabla-compose/commit/814a669f6ac3abc832e8e476401d73fbe8145926))
+
 ## [0.183.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.183.1...0.183.2) (2026-12-15)
 
 
