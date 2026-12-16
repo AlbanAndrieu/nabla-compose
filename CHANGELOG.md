@@ -1,3 +1,10 @@
+# [0.188.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.187.1...0.188.0) (2026-12-16)
+
+
+### Features
+
+* **H17:** preuve des arrêts attendus et réconciliation du portefeuille ([#643](https://github.com/AlbanAndrieu/nabla-compose/issues/643)) ([bd9c4c1](https://github.com/AlbanAndrieu/nabla-compose/commit/bd9c4c140cd699550ddfe1a877f51c819b58390e))
+
 ## [0.187.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.187.0...0.187.1) (2026-12-16)
 
 
