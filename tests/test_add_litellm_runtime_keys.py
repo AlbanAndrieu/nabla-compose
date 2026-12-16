@@ -57,6 +57,18 @@ class AddLitellmRuntimeKeys(unittest.TestCase):
         self.assertEqual(self.env.read_text().count("ANTHROPIC_API_KEY="), 1)
         self.assertIn(f"ANTHROPIC_API_KEY={PLUS}\n", self.env.read_text())
 
+    def test_remove_plans_then_drops_only_that_key_with_backup(self):
+        code, out = self.run_script("", "--remove", "ANTHROPIC_API_KEY")
+        self.assertEqual((code, "plan_only" in out), (0, True))
+        self.assertIn("ANTHROPIC_API_KEY=", self.env.read_text())
+        code, out = self.run_script("", "--remove", "ANTHROPIC_API_KEY", "--apply")
+        self.assertEqual(code, 0)
+        self.assertEqual(self.env.read_text(), "LITELLM_MASTER_KEY=sk-MASTER-SYNTHETIC\n")
+        self.assertEqual(self.env.stat().st_mode & 0o777, 0o600)
+        self.assertNotIn("placeholder-value-0123456", out)
+        self.assertEqual(len(list(self.env.parent.glob(".env.secrets.bak-*"))), 1)
+        self.assertIn("already_aligned", self.run_script("", "--remove", "ANTHROPIC_API_KEY", "--apply")[1])
+
     def test_unexpected_name_or_value_is_refused(self):
         for stdin in (f"LITELLM_MASTER_KEY={FREE}\n", "NABLA_FREE_OPENAI_API_KEY=has space\n", ""):
             code, out = self.run_script(stdin, "--apply")
