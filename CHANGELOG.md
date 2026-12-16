@@ -1,3 +1,10 @@
+# [0.187.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.186.0...0.187.0) (2026-12-16)
+
+
+### Features
+
+* **ci:** auto-merge par défaut Renovate et sécurité Dependabot (hors Docker et majeures) ([#641](https://github.com/AlbanAndrieu/nabla-compose/issues/641)) ([80c0ad8](https://github.com/AlbanAndrieu/nabla-compose/commit/80c0ad8af9a41463b5f73a3c57fa3d64bbc0a84a))
+
 # [0.186.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.185.2...0.186.0) (2026-12-16)
 
 
