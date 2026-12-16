@@ -100,6 +100,21 @@ class RenovateConfigContractTest(unittest.TestCase):
                 self.assertFalse(rule["automerge"], rule["description"])
         self.assertFalse(self.config.get("automerge", False))
 
+    def test_dependabot_automerge_is_bounded(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "dependabot-automerge.yml").read_text(encoding="utf-8")
+        # Déclencheur sans secrets ni jeton d'écriture pour les forks.
+        self.assertIn("  pull_request:\n", workflow)
+        self.assertNotIn("pull_request_target", workflow)
+        self.assertIn("permissions: {}", workflow)
+        self.assertIn("github.event.pull_request.user.login == 'dependabot[bot]'", workflow)
+        self.assertNotIn("github.actor", workflow)
+        self.assertRegex(workflow, r"dependabot/fetch-metadata@[0-9a-f]{40} ")
+        # Arme seulement l'auto-merge : les checks requis décident, jamais de merge direct.
+        self.assertIn("gh pr merge --auto --squash", workflow)
+        self.assertNotIn("--admin", workflow)
+        self.assertIn("!= 'version-update:semver-major'", workflow)
+        self.assertIn("package-ecosystem != 'docker'", workflow)
+
 
 if __name__ == "__main__":
     unittest.main()
