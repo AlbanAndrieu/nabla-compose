@@ -18,6 +18,11 @@ ROOT = Path(__file__).resolve().parents[2]
 CATALOG = ROOT / "catalog/generated/entities.json"
 APPS = ROOT / "apps"
 INTERNAL_SUFFIX = ".int.albandrieu.com"
+# Services LAN HTTP(S) sans interface web : une route *.int n'a pas de sens.
+NON_UI_ENTITIES = {
+    "squid": "proxy HTTP direct, pas une interface web",
+    "opensearch": "API REST, l'interface passe par Graylog/OpenSearch Dashboards",
+}
 HOST_PATTERN = re.compile(r"Host\(`([a-z0-9.-]+\.int\.albandrieu\.com)`\)")
 
 
@@ -60,17 +65,25 @@ def main() -> int:
         }
     )
     candidates = []
+    seen: set[tuple[str, str]] = set()
     for exposure in exposures:
         backend = exposure.get("backend", {})
         if exposure.get("visibility") != "lan" or exposure.get("protocol") not in {"HTTP", "HTTPS"}:
             continue
+        if exposure["entity"] in NON_UI_ENTITIES:
+            continue
         # shortcut: correspondance au niveau du fichier compose, pas du service ; affiner si un compose porte plusieurs services LAN web.
         if exposure["source"].split("#", 1)[0] in routed_files:
             continue
+        origin = f"{backend.get('appProtocol', 'http')}://{backend.get('host')}:{backend.get('port')}"
+        # Plusieurs expositions (alias DNS) d'une même origine : une seule revue.
+        if (exposure["entity"], origin) in seen:
+            continue
+        seen.add((exposure["entity"], origin))
         candidates.append(
             {
                 "entity": exposure["entity"],
-                "origin": f"{backend.get('appProtocol', 'http')}://{backend.get('host')}:{backend.get('port')}",
+                "origin": origin,
                 "source": exposure["source"],
                 "lan_route_status": "review_required",
             }
