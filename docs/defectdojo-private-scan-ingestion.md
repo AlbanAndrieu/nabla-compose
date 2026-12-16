@@ -603,4 +603,26 @@ DefectDojo est le registre de suivi : produit `fastapi-sample` (3), engagement �
    - run-1 importé : Test 1, 2 constats `Info` actifs et non vérifiés ;
    - un réimport identique a gardé 1 Test, 2 constats et 0 doublon.
 
+### Import automatique des runs de la devbox OpenClaw (15/12/2026)
+
+Le cron `security-audit-daily` de la devbox (21:30) scelle chaque jour un run
+dans `/mnt/cpool/openclaw-devbox/home/security-audit-skill/<dépôt>/run-<date>/`.
+Décision du 15/12 : ses hypothèses vont dans DefectDojo **comme non vérifiées**.
+
+- La devbox n'écrit que des `needs_validation` (son runner refuse `confirmed` et
+  `rejected`) et ne voit aucun jeton DefectDojo.
+- `scripts/cron.sh` lance chaque jour à 08:00, en root,
+  `scripts/security/import-devbox-security-audit.py --run`
+  (`NABLA_CRON_SECURITY_AUDIT_IMPORT_ENABLED=false` pour le couper). Il lit les
+  runs scellés, refuse un `findings.json` différent du manifeste ou contenant
+  un autre verdict, exporte (`Info`, `[needs validation]`, `verified=false`)
+  et réimporte dans l'engagement de `config/security/security-audit-engagements.json`.
+- Le reçu `/mnt/cpool/defectdojo/imports/security-audit/<dépôt>-<date>-security-audit.import-response.json`
+  marque le run comme traité ; un reçu ambigu se réconcilie à la main.
+- Seul fastapi-sample a un engagement et un Test. Pour nabla-compose et les deux
+  sites : créer le produit et l'engagement « Security audit skill », faire le
+  premier import manuel ci-dessus (`DEFECTDOJO_FIRST_IMPORT=YES`), puis
+  renseigner l'entrée du fichier de configuration.
+- `--check` contrôle la même chaîne sans réseau ni écriture dans l'inbox.
+
 Les autres producteurs (Trivy, workstation-host) n'ont encore **aucun Test** dans DefectDojo : leur premier import passe aussi par `DEFECTDOJO_FIRST_IMPORT=YES`.
