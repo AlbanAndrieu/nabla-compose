@@ -44,7 +44,6 @@ dns_retired_record_ids = {
   "anythingllm-albandrieu.albandrieu.com/CNAME" = "4a60743c04450f8d140ab2a2999bf825" # gitleaks:allow
   "apache.albandrieu.com/A"                     = "89d912b463250ca66e7c0e2254a6ff0b" # gitleaks:allow
   "api.albandrieu.com/A"                        = "623d51a649666f46c84b93157319912f" # gitleaks:allow
-  "gitlab.albandrieu.com/CNAME"                 = "2b31df929a06b2f732b3961380a0bec1" # gitleaks:allow
   "honeypot-albandrieu.albandrieu.com/CNAME"    = "540b56a73212391c40a02c4d3011e480" # gitleaks:allow
   "index.albandrieu.com/CNAME"                  = "6fc6a2bd62c9525f9ac44c3c1e7e20a0" # gitleaks:allow
   "localai-gpu-albandrieu.albandrieu.com/CNAME" = "2b177cf0756a42d70d0e603b27706218" # gitleaks:allow
