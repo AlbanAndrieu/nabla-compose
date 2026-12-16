@@ -22,6 +22,7 @@ CTEM_MAIL_ENABLED="${NABLA_CRON_CTEM_MAIL_ENABLED:-false}"
 ZAP_PRIVATE_ENABLED="${NABLA_CRON_ZAP_PRIVATE_ENABLED:-false}"
 ZAP_PRIVATE_ENGAGEMENT="${NABLA_CRON_ZAP_PRIVATE_ENGAGEMENT_ID:-}"
 OPENTOFU_DRIFT_ENABLED="${NABLA_CRON_OPENTOFU_DRIFT_ENABLED:-true}"
+SECURITY_AUDIT_IMPORT_ENABLED="${NABLA_CRON_SECURITY_AUDIT_IMPORT_ENABLED:-true}"
 CONVERGE_ENABLED="${NABLA_CRON_CONVERGE_ENABLED:-true}"
 OPENTOFU_DRIFT_ALERTMANAGER_URL="${NABLA_CRON_OPENTOFU_DRIFT_ALERTMANAGER_URL:-http://172.17.0.24:9093}"
 FASTAPI_CLOUD_URL="${NABLA_CRON_FASTAPI_CLOUD_URL:-https://fastapi-sample.fastapicloud.dev}"
@@ -383,6 +384,21 @@ run_weekly_private_zap() {
   return "${rc}"
 }
 
+# Daily 08:00: needs_validation hypotheses of the sealed security-audit-daily runs
+# (21:30 on the OpenClaw devbox) go to DefectDojo as unverified Info findings.
+# The devbox never holds the DefectDojo token. Decision of 15/12/2026.
+run_daily_security_audit_import() {
+  local rc=0
+  if [[ "${SECURITY_AUDIT_IMPORT_ENABLED}" != true || "$(date +%H)" != 08 ]]; then
+    return 0
+  fi
+  sudo -n python3 "${SCRIPT_DIR}/security/import-devbox-security-audit.py" --run || rc=$?
+  if ((rc != 0)); then
+    log_error "Security audit import: incomplete (exit ${rc}); runs without receipt are retried tomorrow"
+  fi
+  return "${rc}"
+}
+
 # Daily 09:00 (after the 01-07 night window) read-only OpenTofu plan of
 # origin/master against production; never apply. Roots without their
 # credentials file are SKIPPED. See docs/infrastructure-bootstrap.md.
@@ -441,6 +457,7 @@ if [[ "${synced}" == true ]]; then
   run_weekly_ctem_amass || status=1
   run_weekly_ctem_mail || status=1
   run_weekly_private_zap || status=1
+  run_daily_security_audit_import || status=1
   run_daily_opentofu_drift || status=1
   update_fastapi_sample || status=1
 fi

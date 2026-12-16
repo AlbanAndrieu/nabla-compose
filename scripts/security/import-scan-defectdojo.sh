@@ -110,7 +110,7 @@ if [[ -n "${RECEIPT_FILE}" ]]; then
   else
     # The receipt is bound to the exact reviewed staged report, never a caller-
     # selected path. No arbitrary filesystem output and no raw GitHub artifact.
-    [[ "${REPORT}" =~ ^/mnt/cpool/defectdojo/imports/(nabla-compose/compose-[1-9][0-9]*-trivy[.]json|fastapi-sample/fastapi-[1-9][0-9]*-trivy[.]json|site-alban/site-alban-[1-9][0-9]*-(trivy|nuclei)[.]json|site-alban/site-alban-[1-9][0-9]*-zap[.]xml|site-bababou/site-bababou-[1-9][0-9]*-zap[.]xml)$ ]] ||
+    [[ "${REPORT}" =~ ^/mnt/cpool/defectdojo/imports/(nabla-compose/compose-[1-9][0-9]*-trivy[.]json|fastapi-sample/fastapi-[1-9][0-9]*-trivy[.]json|site-alban/site-alban-[1-9][0-9]*-(trivy|nuclei)[.]json|site-alban/site-alban-[1-9][0-9]*-zap[.]xml|site-bababou/site-bababou-[1-9][0-9]*-zap[.]xml|security-audit/(fastapi-sample|nabla-compose|nabla-site-alban|nabla-site-bababou)-[0-9]{4}-[0-9]{2}-[0-9]{2}-security-audit[.]json)$ ]] ||
       fail "receipt requires a reviewed GitHub Actions inbox report"
     [[ "${RECEIPT_FILE}" == "${REPORT%.*}.import-response.json" ]] ||
       fail "receipt filename must match its staged report"
