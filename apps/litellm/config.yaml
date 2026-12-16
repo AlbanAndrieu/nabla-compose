@@ -155,6 +155,10 @@ model_list:
   #   model_info:
   #     mode: embedding
 
+  # Anthropic désactivé le 16/12/2026 (décision du propriétaire) : ANTHROPIC_API_KEY est retiré du
+  # runtime (scripts/truenas/add-litellm-runtime-keys.py --remove). Les déploiements anthropic/*
+  # échouent donc en auth et le routeur bascule sur leurs fallbacks (gpt-4.1, hermes-openai).
+  # Réactiver : remettre la clé avec le même script, puis redéployer l'App litellm.
   # Hermes private/opt-in routing: provider credentials live ONLY in the
   # LiteLLM TrueNAS secret file; Hermes receives a model-scoped virtual key.
   # DO NOT redeploy the shared proxy before Vaultwarden materializes both
