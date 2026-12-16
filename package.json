@@ -23,6 +23,10 @@
   },
   "overrides": {
     "tar": "7.5.22",
-    "cross-spawn": "7.1.2"
+    "cross-spawn": "7.1.2",
+    "multer": "2.5.0",
+    "node-forge": "1.4.5",
+    "semver": "7.8.6",
+    "tmp": "0.2.7"
   }
 }
