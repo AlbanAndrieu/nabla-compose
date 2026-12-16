@@ -149,6 +149,15 @@ class TriageTests(unittest.TestCase):
         self.assertIn("CI master : ROUGE", self.triage("report").stdout)
         self.assertIn("NO_REPLY : interdit", self.triage("report").stdout)
 
+    def test_github_managed_dynamic_run_is_not_master_ci(self):
+        # 16/12 : un run « Dependabot Updates » (event dynamic, sans journal) bloquait
+        # chaque passe sur MASTER_CI_RED sans rien de corrigeable dans le dépôt.
+        self.env["FAKE_GH_RUNS"] = json.dumps([
+            {"workflowName": "Dependabot Updates", "conclusion": "failure", "databaseId": 7, "event": "dynamic"},
+            {"workflowName": "test", "conclusion": "success", "databaseId": 8, "event": "push"}])
+        self.assertNotIn("MASTER_CI_RED", self.finished().stdout)
+        self.assertNotIn("CI master : ROUGE", self.triage("report").stdout)
+
     def test_pr_conflict_outranks_red_master(self):
         self.env["FAKE_GH_PRS"] = json.dumps([{"number": 513, "headRefName": "feature", "baseRefName": "master", "mergeable": "CONFLICTING", "statusCheckRollup": []}])
         self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "test", "conclusion": "failure", "databaseId": 1}])
