@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:002823618728ff034afc233c51e60d3f4a578bae01f3cb710a388d606f6ddd3f",
+  "catalogRevision": "sha256:de4d91b58e7a3431b9815cfe41b3eaa4ff7db5aba24c79d26055f3046c7dc7a6",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -11255,12 +11255,12 @@
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/lan-address": "172.17.0.1"
         },
-        "description": "Homelab firewall, router and network-edge appliance.",
+        "description": "Retired homelab firewall and router (decommissioned 18 November 2026, replaced by the Freebox); retained for historical references.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "critical",
           "albandrieu.com/operational-criticality": "critical",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "retired"
         },
         "links": [
           {
@@ -11391,12 +11391,12 @@
           "albandrieu.com/bia-rto": "PT4H",
           "albandrieu.com/bia-status": "provisional"
         },
-        "description": "Primary LAN recursive resolver at 172.17.0.1:53; delegates int.albandrieu.com to Pi-hole with Forwarding Mode disabled and outgoing interfaces set to All.",
+        "description": "Retired with pfSense (18 November 2026); was the LAN recursive resolver at 172.17.0.1:53 delegating int.albandrieu.com to Pi-hole.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "high",
           "albandrieu.com/operational-criticality": "critical",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "pfsense-unbound",
         "tags": [

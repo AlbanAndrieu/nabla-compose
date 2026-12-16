@@ -1163,7 +1163,7 @@
       "dockerManaged": false,
       "href": "https://172.17.0.1:10443",
       "syncEligible": false,
-      "description": "Homelab firewall, router and network-edge appliance."
+      "description": "Retired homelab firewall and router (decommissioned 18 November 2026, replaced by the Freebox); retained for historical references."
     },
     {
       "id": "pfsense-exporter",

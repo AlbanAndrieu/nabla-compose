@@ -38,6 +38,10 @@ def lan_exposures() -> list[dict]:
     entities = json.loads(CATALOG.read_text(encoding="utf-8"))["entities"]
     exposures = []
     for entity in entities:
+        state = (entity["metadata"].get("labels") or {}).get("albandrieu.com/operational-state")
+        # Un service retiré (ex. pfSense, remplacé par la Freebox) n'appelle aucune route.
+        if state == "retired":
+            continue
         for exposure in (entity.get("x-nabla") or {}).get("exposure", []):
             exposures.append({"entity": entity["metadata"]["name"], **exposure})
     return exposures
