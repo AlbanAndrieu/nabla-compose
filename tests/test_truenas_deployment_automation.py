@@ -406,6 +406,8 @@ esac""",
         "NABLA_CRON_LOG_DIR": str(tmp_path / "logs"),
         # The daily drift plan fires at 09:00 local time: keep this test clock-independent.
         "NABLA_CRON_OPENTOFU_DRIFT_ENABLED": "false",
+        # Même raison pour l'import security-audit quotidien de 08:00.
+        "NABLA_CRON_SECURITY_AUDIT_IMPORT_ENABLED": "false",
         "NABLA_CRON_CONVERGE_ENABLED": "false",
         "NABLA_REBOOT_STATE_ROOT": str(tmp_path / "reboot"),
     }
