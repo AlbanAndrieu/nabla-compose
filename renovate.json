@@ -20,7 +20,7 @@
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "npm runtime dependencies",
       "schedule": ["* * * * 1"],
-      "automerge": false
+      "automerge": true
     },
     {
       "description": "Batch npm development patch/minor updates monthly",
@@ -30,7 +30,7 @@
       "groupName": "npm devDependencies",
       "schedule": ["* * 1-7 * 1"],
       "minimumReleaseAge": "7 days",
-      "automerge": false
+      "automerge": true
     },
     {
       "description": "Schedule Docker non-major updates weekly; isolate unrelated images",
@@ -44,7 +44,7 @@
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions",
       "schedule": ["* * 1-7 * 1"],
-      "automerge": false
+      "automerge": true
     },
     {
       "description": "Batch pre-commit hook updates monthly (revs and pinned additional_dependencies)",
@@ -52,7 +52,7 @@
       "matchUpdateTypes": ["minor", "patch"],
       "groupName": "pre-commit hooks",
       "schedule": ["* * 1-7 * 1"],
-      "automerge": false
+      "automerge": true
     },
     {
       "description": "Review Sentry image updates together",
@@ -97,6 +97,7 @@
   },
   "lockFileMaintenance": {
     "enabled": true,
+    "automerge": true,
     "schedule": ["* * 1-7 * 1"]
   },
   "minimumReleaseAgeBehaviour": "timestamp-optional",

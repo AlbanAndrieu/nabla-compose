@@ -1,3 +1,17 @@
+## [0.187.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.187.0...0.187.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **ingress:** l'audit ignore squid, opensearch et les origines en double ([#642](https://github.com/AlbanAndrieu/nabla-compose/issues/642)) ([6997863](https://github.com/AlbanAndrieu/nabla-compose/commit/699786327d841b2979e97847b6ca0aababf01da5))
+
+# [0.187.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.186.0...0.187.0) (2026-12-16)
+
+
+### Features
+
+* **ci:** auto-merge par défaut Renovate et sécurité Dependabot (hors Docker et majeures) ([#641](https://github.com/AlbanAndrieu/nabla-compose/issues/641)) ([80c0ad8](https://github.com/AlbanAndrieu/nabla-compose/commit/80c0ad8af9a41463b5f73a3c57fa3d64bbc0a84a))
+
 # [0.186.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.185.2...0.186.0) (2026-12-16)
 
 
