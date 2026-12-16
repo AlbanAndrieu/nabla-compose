@@ -1,3 +1,10 @@
+## [0.187.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.187.0...0.187.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **ingress:** l'audit ignore squid, opensearch et les origines en double ([#642](https://github.com/AlbanAndrieu/nabla-compose/issues/642)) ([6997863](https://github.com/AlbanAndrieu/nabla-compose/commit/699786327d841b2979e97847b6ca0aababf01da5))
+
 # [0.187.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.186.0...0.187.0) (2026-12-16)
 
 
