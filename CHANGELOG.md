@@ -1,3 +1,10 @@
+## [0.185.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.185.0...0.185.1) (2026-12-16)
+
+
+### Bug Fixes
+
+* **dns:** retirer l'id gitlab des imports adopt, supprimé par API ([#637](https://github.com/AlbanAndrieu/nabla-compose/issues/637)) ([8a4b20b](https://github.com/AlbanAndrieu/nabla-compose/commit/8a4b20bec6e8b3f126f1d08ff636e810772b6c53)), closes [#631](https://github.com/AlbanAndrieu/nabla-compose/issues/631)
+
 # [0.185.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.184.0...0.185.0) (2026-12-16)
 
 
