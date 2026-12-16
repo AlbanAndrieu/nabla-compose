@@ -1,0 +1,41 @@
+---
+# Décision propriétaire 16/12 : les PR de sécurité Dependabot non majeures
+# fusionnent seules, après les checks requis du ruleset master (pre-commit,
+# GitGuardian). Ce job ne fait qu'armer l'auto-merge natif GitHub.
+name: Dependabot auto-merge
+
+on:
+  pull_request:
+    branches: [master]
+    types: [opened, synchronize, reopened]
+
+permissions: {}
+
+concurrency:
+  group: dependabot-automerge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  automerge:
+    name: Arm Dependabot auto-merge
+    # Auteur de la PR (non falsifiable par un push tiers), pas l'acteur de l'événement.
+    if: github.event.pull_request.user.login == 'dependabot[bot]' && github.repository == 'AlbanAndrieu/nabla-compose'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Read Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+
+      # Majeures et images Docker (déployées par Doco-CD depuis master) restent manuelles.
+      - name: Enable auto-merge (squash)
+        if: >-
+          steps.metadata.outputs.update-type != 'version-update:semver-major' &&
+          steps.metadata.outputs.package-ecosystem != 'docker'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+        run: gh pr merge --auto --squash "${PR_URL}"

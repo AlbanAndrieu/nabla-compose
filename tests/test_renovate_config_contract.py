@@ -81,8 +81,39 @@ class RenovateConfigContractTest(unittest.TestCase):
         # The pre-commit manager is disabled by default in Renovate.
         self.assertTrue(self.config["pre-commit"]["enabled"])
         rule = next(r for r in self.config["packageRules"] if r.get("matchManagers") == ["pre-commit"])
-        self.assertFalse(rule["automerge"])
+        self.assertTrue(rule["automerge"])
         self.assertEqual(rule["groupName"], "pre-commit hooks")
+
+    def test_automerge_only_non_deployed_low_risk_updates(self) -> None:
+        # Décision propriétaire 16/12 : auto-merge par défaut, mais derrière les
+        # checks requis du ruleset master (pre-commit, GitGuardian).
+        rules = self.config["packageRules"]
+        for managers in (["npm"], ["github-actions"], ["pre-commit"]):
+            for rule in (r for r in rules if r.get("matchManagers") == managers):
+                self.assertTrue(rule["automerge"], managers)
+                self.assertNotIn("major", rule.get("matchUpdateTypes", []))
+        self.assertTrue(self.config["lockFileMaintenance"]["automerge"])
+        self.assertNotIn("platformAutomerge", self.config)
+        # Les images Docker sont déployées (Doco-CD suit master) : jamais d'auto-merge.
+        for rule in rules:
+            if rule.get("matchDatasources") == ["docker"] or "major" in rule.get("matchUpdateTypes", []):
+                self.assertFalse(rule["automerge"], rule["description"])
+        self.assertFalse(self.config.get("automerge", False))
+
+    def test_dependabot_automerge_is_bounded(self) -> None:
+        workflow = (ROOT / ".github" / "workflows" / "dependabot-automerge.yml").read_text(encoding="utf-8")
+        # Déclencheur sans secrets ni jeton d'écriture pour les forks.
+        self.assertIn("  pull_request:\n", workflow)
+        self.assertNotIn("pull_request_target", workflow)
+        self.assertIn("permissions: {}", workflow)
+        self.assertIn("github.event.pull_request.user.login == 'dependabot[bot]'", workflow)
+        self.assertNotIn("github.actor", workflow)
+        self.assertRegex(workflow, r"dependabot/fetch-metadata@[0-9a-f]{40} ")
+        # Arme seulement l'auto-merge : les checks requis décident, jamais de merge direct.
+        self.assertIn("gh pr merge --auto --squash", workflow)
+        self.assertNotIn("--admin", workflow)
+        self.assertIn("!= 'version-update:semver-major'", workflow)
+        self.assertIn("package-ecosystem != 'docker'", workflow)
 
 
 if __name__ == "__main__":
