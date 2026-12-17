@@ -47,8 +47,14 @@ SOURCES = {
     },
     "bababou": {
         "repository": "AlbanAndrieu/nabla-site-bababou",
-        "workflow_files": {"zap": "master-dast.yml"},
-        "workflows": {"zap": ("Production DAST", "ZAP Scan")},
+        # Trivy (lockfile) et Nuclei (SARIF assaini) viennent du même workflow hebdomadaire.
+        "workflow_files": {"zap": "master-dast.yml", "trivy": "security-deep.yml",
+                           "nuclei": "security-deep.yml"},
+        "workflows": {
+            "zap": ("Production DAST", "ZAP Scan"),
+            "trivy": ("Security deep scan (master)", "Trivy Scan"),
+            "nuclei": ("Security deep scan (master)", "SARIF"),
+        },
     },
     # Same TrueNAS collector and GitHub App; repository-specific installation
     # token, inbox and engagement. Opt-in only, not part of default Cron.

@@ -318,7 +318,8 @@ def validate(service: str, scanner: str, data: bytes, *, private_zap_native: boo
         if set(report) - {"SchemaVersion", "ArtifactName", "ArtifactType", "Results"}:
             raise ValueError("raw Trivy report metadata forbidden")
         approved_fields = {"VulnerabilityID", "PkgName", "InstalledVersion", "FixedVersion", "Severity"}
-        rows = {"nabla-site-alban": {"package-lock.json"}, "fastapi-sample": {"uv.lock"}}
+        rows = {"nabla-site-alban": {"package-lock.json"}, "nabla-site-bababou": {"package-lock.json"},
+                "fastapi-sample": {"uv.lock"}}
         allowed_targets = rows.get(service)
         for row in results:
             if not isinstance(row, dict):
@@ -352,8 +353,16 @@ def validate(service: str, scanner: str, data: bytes, *, private_zap_native: boo
                     or set(finding) - approved_fields
                 ):
                     raise ValueError("unapproved Trivy evidence or severity")
-        if service in {"nabla-site-alban", "fastapi-sample"} and not results:
+        if service in {"nabla-site-alban", "nabla-site-bababou", "fastapi-sample"} and not results:
             raise ValueError("empty lockfile report")
+    elif scanner == "SARIF":
+        # Seul le SARIF Nuclei assaini de Bababou ; la liste blanche par producteur borne le service.
+        if len(data) > 1_000_000:
+            raise ValueError("SARIF report exceeds the minimized budget")
+        profile = runpy.run_path(str(Path(__file__).resolve().with_name("sarif_report_contract.py")))
+        minimal = profile["minimize_nuclei"](report, spec["hosts"])
+        if minimal is None or minimal != report:
+            raise ValueError("SARIF carries unapproved content or no finding")
     elif scanner == "CodeQL Scan":
         profile = runpy.run_path(str(Path(__file__).resolve().with_name("sarif_report_contract.py")))
         profile["validate_runs"](report, "CodeQL")
