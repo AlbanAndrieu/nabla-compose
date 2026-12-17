@@ -186,6 +186,16 @@ endpoints:
   url: http://172.17.0.24:30037/api/health
   conditions:
   - '[STATUS] == 200'
+- name: Home Assistant OS
+  group: infrastructure
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: haos
+    nabla_service_id: haos
+    nabla_entity_ref: resource:default/haos
+  url: http://172.17.0.19:8123/manifest.json
+  conditions:
+  - '[STATUS] == 200'
 - name: Hello Nginx
   group: development
   interval: 60s

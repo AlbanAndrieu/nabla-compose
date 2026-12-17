@@ -143,6 +143,20 @@ flowchart TD
     R --> C[H13 CTEM: actifs et impact]
 ```
 
+## 2bis. Machines virtuelles (17/12/2026)
+
+Chaque VM TrueNAS est une `Resource` de `spec.type: virtual-machine` :
+`resource:default/taloscp01`, `taloswk01`, `taloswk02` et `haos`. Le catalogue
+porte l'identité, `hostedBy truenas`, `albandrieu.com/lan-address`,
+`albandrieu.com/network` (pont) et la liaison runtime
+`x-nabla.topology.runtime.provider: truenas-vm` (instance = nom `vm.query`).
+
+La **capacité** (vCPU, RAM, disque) n'est pas recopiée : son autorité est la
+source déclarative citée en `evidence` (`terraform/truenas/talos-vms.tofu`,
+`scripts/truenas/deploy-homeassistant-os.py`) et l'observation `vm.query`.
+Prochaine étape : étendre `collect-service-resource-evidence.py` à `vm.query`
+pour projeter la capacité observée par `entityRef`, sans saisie manuelle.
+
 ## 3. Périmètre matériel déclaré par l'opérateur (détails à confirmer)
 
 | Actif / famille | Première source d'observation | NetBox / projection V2 |

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:08eb7b2864aec9d9f2a8f5a7fd7e0d680556ba1ddca1c9feef598563cf3145df",
+  "catalogRevision": "sha256:30781baeaa78128bf16d82639a39ffa6b9bb34bb3154f9d47440773d534f2631",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -10759,6 +10759,80 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/haos",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-confidentiality": "medium",
+          "albandrieu.com/bia-impact-customer": "low",
+          "albandrieu.com/bia-impact-financial": "low",
+          "albandrieu.com/bia-impact-integrity": "medium",
+          "albandrieu.com/bia-impact-legal-regulatory": "low",
+          "albandrieu.com/bia-impact-operational": "medium",
+          "albandrieu.com/bia-impact-privacy": "medium",
+          "albandrieu.com/bia-impact-reputation": "low",
+          "albandrieu.com/bia-mbco": "home-automation-control-plane-recoverable",
+          "albandrieu.com/bia-mtpd": "P3D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-17",
+          "albandrieu.com/bia-rpo": "P1D",
+          "albandrieu.com/bia-rto": "P1D",
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/lan-address": "172.17.0.19",
+          "albandrieu.com/network": "br0"
+        },
+        "description": "Fresh Home Assistant OS VM on TrueNAS; Core HTTP on :8123.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "medium",
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "haos",
+        "tags": [
+          "infrastructure",
+          "virtual-machine"
+        ],
+        "title": "Home Assistant OS VM"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "virtual-machine"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "VM provisioned on the TrueNAS hypervisor (bridge br0).",
+            "evidence": [
+              "scripts/truenas/deploy-homeassistant-os.py:MEMORY_MIB, DISK_BYTES, verify_existing (vcpus/cores/threads, nic_attach)"
+            ],
+            "strength": "required",
+            "target": "truenas",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "infrastructure",
+          "kind": "virtual-machine",
+          "monitoring": {
+            "conditions": [
+              "haos=RUNNING"
+            ],
+            "target": "truenas:vm.query",
+            "type": "provider"
+          },
+          "runtime": {
+            "instances": [
+              "haos"
+            ],
+            "provider": "truenas-vm"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "resource:default/influxdb",
       "kind": "Resource",
       "metadata": {
@@ -11880,6 +11954,231 @@
               "taloswkws"
             ],
             "provider": "host"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/taloscp01",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-confidentiality": "medium",
+          "albandrieu.com/bia-impact-customer": "low",
+          "albandrieu.com/bia-impact-financial": "low",
+          "albandrieu.com/bia-impact-integrity": "medium",
+          "albandrieu.com/bia-impact-legal-regulatory": "low",
+          "albandrieu.com/bia-impact-operational": "medium",
+          "albandrieu.com/bia-impact-privacy": "low",
+          "albandrieu.com/bia-impact-reputation": "low",
+          "albandrieu.com/bia-mbco": "talos-node-recoverable-from-declarative-config",
+          "albandrieu.com/bia-mtpd": "P3D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-17",
+          "albandrieu.com/bia-rpo": "P1D",
+          "albandrieu.com/bia-rto": "P1D",
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/lan-address": "172.17.0.50",
+          "albandrieu.com/network": "br0"
+        },
+        "description": "Talos Linux control-plane VM (single-node scheduling) on TrueNAS.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "medium",
+          "albandrieu.com/operational-criticality": "critical",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "taloscp01",
+        "tags": [
+          "infrastructure",
+          "virtual-machine"
+        ],
+        "title": "Talos control plane VM"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "virtual-machine"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "VM provisioned on the TrueNAS hypervisor (bridge br0).",
+            "evidence": [
+              "terraform/truenas/talos-vms.tofu:truenas_vm.talos (memory_mib, cores, disk_size_gib)",
+              "terraform/truenas/variables.tofu:talos_vms.taloscp01"
+            ],
+            "strength": "required",
+            "target": "truenas",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "infrastructure",
+          "kind": "virtual-machine",
+          "monitoring": {
+            "conditions": [
+              "taloscp01=RUNNING"
+            ],
+            "target": "truenas:vm.query",
+            "type": "provider"
+          },
+          "runtime": {
+            "instances": [
+              "taloscp01"
+            ],
+            "provider": "truenas-vm"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/taloswk01",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-confidentiality": "medium",
+          "albandrieu.com/bia-impact-customer": "low",
+          "albandrieu.com/bia-impact-financial": "low",
+          "albandrieu.com/bia-impact-integrity": "medium",
+          "albandrieu.com/bia-impact-legal-regulatory": "low",
+          "albandrieu.com/bia-impact-operational": "medium",
+          "albandrieu.com/bia-impact-privacy": "low",
+          "albandrieu.com/bia-impact-reputation": "low",
+          "albandrieu.com/bia-mbco": "talos-node-recoverable-from-declarative-config",
+          "albandrieu.com/bia-mtpd": "P3D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-17",
+          "albandrieu.com/bia-rpo": "P1D",
+          "albandrieu.com/bia-rto": "P1D",
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/lan-address": "172.17.0.51",
+          "albandrieu.com/network": "br0"
+        },
+        "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "medium",
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "taloswk01",
+        "tags": [
+          "infrastructure",
+          "virtual-machine"
+        ],
+        "title": "Talos worker VM 1"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "virtual-machine"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "VM provisioned on the TrueNAS hypervisor (bridge br0).",
+            "evidence": [
+              "terraform/truenas/talos-vms.tofu:truenas_vm.talos (memory_mib, cores, disk_size_gib)",
+              "terraform/truenas/variables.tofu:talos_vms.taloswk01"
+            ],
+            "strength": "required",
+            "target": "truenas",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "infrastructure",
+          "kind": "virtual-machine",
+          "monitoring": {
+            "conditions": [
+              "taloswk01=RUNNING"
+            ],
+            "target": "truenas:vm.query",
+            "type": "provider"
+          },
+          "runtime": {
+            "instances": [
+              "taloswk01"
+            ],
+            "provider": "truenas-vm"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/taloswk02",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-confidentiality": "medium",
+          "albandrieu.com/bia-impact-customer": "low",
+          "albandrieu.com/bia-impact-financial": "low",
+          "albandrieu.com/bia-impact-integrity": "medium",
+          "albandrieu.com/bia-impact-legal-regulatory": "low",
+          "albandrieu.com/bia-impact-operational": "medium",
+          "albandrieu.com/bia-impact-privacy": "low",
+          "albandrieu.com/bia-impact-reputation": "low",
+          "albandrieu.com/bia-mbco": "talos-node-recoverable-from-declarative-config",
+          "albandrieu.com/bia-mtpd": "P3D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-17",
+          "albandrieu.com/bia-rpo": "P1D",
+          "albandrieu.com/bia-rto": "P1D",
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/lan-address": "172.17.0.52",
+          "albandrieu.com/network": "br0"
+        },
+        "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "medium",
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "taloswk02",
+        "tags": [
+          "infrastructure",
+          "virtual-machine"
+        ],
+        "title": "Talos worker VM 2"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "virtual-machine"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "VM provisioned on the TrueNAS hypervisor (bridge br0).",
+            "evidence": [
+              "terraform/truenas/talos-vms.tofu:truenas_vm.talos (memory_mib, cores, disk_size_gib)",
+              "terraform/truenas/variables.tofu:talos_vms.taloswk02"
+            ],
+            "strength": "required",
+            "target": "truenas",
+            "type": "hostedBy"
+          }
+        ],
+        "topology": {
+          "category": "infrastructure",
+          "kind": "virtual-machine",
+          "monitoring": {
+            "conditions": [
+              "taloswk02=RUNNING"
+            ],
+            "target": "truenas:vm.query",
+            "type": "provider"
+          },
+          "runtime": {
+            "instances": [
+              "taloswk02"
+            ],
+            "provider": "truenas-vm"
           }
         }
       }

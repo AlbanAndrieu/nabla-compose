@@ -457,6 +457,241 @@ x-nabla:
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
+  name: taloscp01
+  title: Talos control plane VM
+  description: Talos Linux control-plane VM (single-node scheduling) on TrueNAS.
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: critical
+    albandrieu.com/business-criticality: medium
+    albandrieu.com/bia-scope: direct
+  tags:
+    - infrastructure
+    - virtual-machine
+  annotations:
+    albandrieu.com/lan-address: 172.17.0.50
+    # Capacité (vCPU, RAM, disque) : autorité = source déclarative citée en evidence
+    # et observation TrueNAS vm.query ; jamais recopiée ici pour éviter la dérive.
+    albandrieu.com/network: br0
+    albandrieu.com/bia-mtpd: P3D
+    albandrieu.com/bia-rto: P1D
+    albandrieu.com/bia-rpo: P1D
+    albandrieu.com/bia-mbco: talos-node-recoverable-from-declarative-config
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-17"
+    albandrieu.com/bia-impact-operational: medium
+    albandrieu.com/bia-impact-customer: low
+    albandrieu.com/bia-impact-financial: low
+    albandrieu.com/bia-impact-legal-regulatory: low
+    albandrieu.com/bia-impact-reputation: low
+    albandrieu.com/bia-impact-confidentiality: medium
+    albandrieu.com/bia-impact-integrity: medium
+    albandrieu.com/bia-impact-privacy: low
+spec:
+  type: virtual-machine
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: virtual-machine
+    category: infrastructure
+    monitoring:
+      type: provider
+      target: truenas:vm.query
+      conditions:
+        - taloscp01=RUNNING
+    runtime:
+      provider: truenas-vm
+      instances:
+        - taloscp01
+  relations:
+    - target: truenas
+      type: hostedBy
+      strength: required
+      description: VM provisioned on the TrueNAS hypervisor (bridge br0).
+      evidence:
+        - terraform/truenas/talos-vms.tofu:truenas_vm.talos (memory_mib, cores, disk_size_gib)
+        - terraform/truenas/variables.tofu:talos_vms.taloscp01
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: taloswk01
+  title: Talos worker VM 1
+  description: Talos Linux worker VM on TrueNAS, started on demand to scale out.
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: medium
+    albandrieu.com/business-criticality: medium
+    albandrieu.com/bia-scope: direct
+  tags:
+    - infrastructure
+    - virtual-machine
+  annotations:
+    albandrieu.com/lan-address: 172.17.0.51
+    # Capacité (vCPU, RAM, disque) : autorité = source déclarative citée en evidence
+    # et observation TrueNAS vm.query ; jamais recopiée ici pour éviter la dérive.
+    albandrieu.com/network: br0
+    albandrieu.com/bia-mtpd: P3D
+    albandrieu.com/bia-rto: P1D
+    albandrieu.com/bia-rpo: P1D
+    albandrieu.com/bia-mbco: talos-node-recoverable-from-declarative-config
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-17"
+    albandrieu.com/bia-impact-operational: medium
+    albandrieu.com/bia-impact-customer: low
+    albandrieu.com/bia-impact-financial: low
+    albandrieu.com/bia-impact-legal-regulatory: low
+    albandrieu.com/bia-impact-reputation: low
+    albandrieu.com/bia-impact-confidentiality: medium
+    albandrieu.com/bia-impact-integrity: medium
+    albandrieu.com/bia-impact-privacy: low
+spec:
+  type: virtual-machine
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: virtual-machine
+    category: infrastructure
+    monitoring:
+      type: provider
+      target: truenas:vm.query
+      conditions:
+        - taloswk01=RUNNING
+    runtime:
+      provider: truenas-vm
+      instances:
+        - taloswk01
+  relations:
+    - target: truenas
+      type: hostedBy
+      strength: required
+      description: VM provisioned on the TrueNAS hypervisor (bridge br0).
+      evidence:
+        - terraform/truenas/talos-vms.tofu:truenas_vm.talos (memory_mib, cores, disk_size_gib)
+        - terraform/truenas/variables.tofu:talos_vms.taloswk01
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: taloswk02
+  title: Talos worker VM 2
+  description: Talos Linux worker VM on TrueNAS, started on demand to scale out.
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: medium
+    albandrieu.com/business-criticality: medium
+    albandrieu.com/bia-scope: direct
+  tags:
+    - infrastructure
+    - virtual-machine
+  annotations:
+    albandrieu.com/lan-address: 172.17.0.52
+    # Capacité (vCPU, RAM, disque) : autorité = source déclarative citée en evidence
+    # et observation TrueNAS vm.query ; jamais recopiée ici pour éviter la dérive.
+    albandrieu.com/network: br0
+    albandrieu.com/bia-mtpd: P3D
+    albandrieu.com/bia-rto: P1D
+    albandrieu.com/bia-rpo: P1D
+    albandrieu.com/bia-mbco: talos-node-recoverable-from-declarative-config
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-17"
+    albandrieu.com/bia-impact-operational: medium
+    albandrieu.com/bia-impact-customer: low
+    albandrieu.com/bia-impact-financial: low
+    albandrieu.com/bia-impact-legal-regulatory: low
+    albandrieu.com/bia-impact-reputation: low
+    albandrieu.com/bia-impact-confidentiality: medium
+    albandrieu.com/bia-impact-integrity: medium
+    albandrieu.com/bia-impact-privacy: low
+spec:
+  type: virtual-machine
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: virtual-machine
+    category: infrastructure
+    monitoring:
+      type: provider
+      target: truenas:vm.query
+      conditions:
+        - taloswk02=RUNNING
+    runtime:
+      provider: truenas-vm
+      instances:
+        - taloswk02
+  relations:
+    - target: truenas
+      type: hostedBy
+      strength: required
+      description: VM provisioned on the TrueNAS hypervisor (bridge br0).
+      evidence:
+        - terraform/truenas/talos-vms.tofu:truenas_vm.talos (memory_mib, cores, disk_size_gib)
+        - terraform/truenas/variables.tofu:talos_vms.taloswk02
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: haos
+  title: Home Assistant OS VM
+  description: Fresh Home Assistant OS VM on TrueNAS; Core HTTP on :8123.
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: medium
+    albandrieu.com/business-criticality: medium
+    albandrieu.com/bia-scope: direct
+  tags:
+    - infrastructure
+    - virtual-machine
+  annotations:
+    albandrieu.com/lan-address: 172.17.0.19
+    # Capacité (vCPU, RAM, disque) : autorité = source déclarative citée en evidence
+    # et observation TrueNAS vm.query ; jamais recopiée ici pour éviter la dérive.
+    albandrieu.com/network: br0
+    albandrieu.com/bia-mtpd: P3D
+    albandrieu.com/bia-rto: P1D
+    albandrieu.com/bia-rpo: P1D
+    albandrieu.com/bia-mbco: home-automation-control-plane-recoverable
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-17"
+    albandrieu.com/bia-impact-operational: medium
+    albandrieu.com/bia-impact-customer: low
+    albandrieu.com/bia-impact-financial: low
+    albandrieu.com/bia-impact-legal-regulatory: low
+    albandrieu.com/bia-impact-reputation: low
+    albandrieu.com/bia-impact-confidentiality: medium
+    albandrieu.com/bia-impact-integrity: medium
+    albandrieu.com/bia-impact-privacy: medium
+spec:
+  type: virtual-machine
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: virtual-machine
+    category: infrastructure
+    monitoring:
+      type: provider
+      target: truenas:vm.query
+      conditions:
+        - haos=RUNNING
+    runtime:
+      provider: truenas-vm
+      instances:
+        - haos
+  relations:
+    - target: truenas
+      type: hostedBy
+      strength: required
+      description: VM provisioned on the TrueNAS hypervisor (bridge br0).
+      evidence:
+        - scripts/truenas/deploy-homeassistant-os.py:MEMORY_MIB, DISK_BYTES, verify_existing (vcpus/cores/threads, nic_attach)
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
   name: docker
   title: Docker Runtime
   description: Docker Engine runtime used by repository-managed Compose workloads.

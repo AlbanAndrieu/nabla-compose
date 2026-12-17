@@ -189,6 +189,16 @@
     "url": "http://172.17.0.24:30037/api/health"
   },
   {
+    "id": "haos",
+    "type": "http",
+    "name": "Home Assistant OS",
+    "description": "Fresh Home Assistant OS VM on TrueNAS; Core HTTP on :8123.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "url": "http://172.17.0.19:8123/manifest.json"
+  },
+  {
     "id": "hello-nginx",
     "type": "port",
     "name": "Hello Nginx",
