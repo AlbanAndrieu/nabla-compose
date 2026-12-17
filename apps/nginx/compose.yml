@@ -30,21 +30,15 @@ services:
         host: 172.17.0.24
         port: 8099
       exposure:
-        - name: public
+        - name: lan
           hostnames:
             - hello.int.albandrieu.com
           protocol: HTTPS
-          visibility: public
+          visibility: lan
           gatewayRef: component:default/traefik
           backendPort: web
           access:
             required: false
-          riskAcceptance:
-            id: hello-int-public-static-page
-            status: accepted
-            reason: "hello.int.albandrieu.com has a reviewed public DNS exception managed by Cloudflare DDNS, with TLS/Host routing to the static Nginx page through Traefik validated on the LAN; public WAN reachability is unverified since pfSense HAProxy was retired. It serves no private data and needs no authentication; remove the public DNS exception if the static-only contract changes."
-            control: static-content-no-data
-            reviewAfter: null
     restart: unless-stopped
     # Lightweight backend health; Traefik and Gatus verify the TLS route independently.
     healthcheck:
