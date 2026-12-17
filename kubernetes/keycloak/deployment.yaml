@@ -29,6 +29,11 @@ spec:
         app.kubernetes.io/name: keycloak
     spec:
       automountServiceAccountToken: false
+      # Le tunnel Cloudflare cible le NodePort de taloscp01 (172.17.0.50:30238) et le
+      # Service est en externalTrafficPolicy Local : le pod doit tourner sur ce nœud.
+      # 16/12 : dérivé sur taloswkws (NodePort injoignable du LAN), Keycloak hors ligne.
+      nodeSelector:
+        kubernetes.io/hostname: taloscp01
       imagePullSecrets:
         - name: ghcr-pull
       securityContext:
