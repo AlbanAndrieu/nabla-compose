@@ -9,7 +9,6 @@ CONFIG = ROOT / "terraform/vercel-waf/main.tf"
 TERRAGRUNT = ROOT / "infrastructure/vercel-waf/terragrunt.hcl"
 RUNBOOK = ROOT / "terraform/vercel-waf/README.md"
 ALBAN = ROOT / "terraform/vercel-waf/alban.tf"
-BYPASS_AGENT = "Nabla-Security-Scan/1.0 (nabla-site-bababou; nuclei)"
 
 
 class BababouWafContract(unittest.TestCase):
@@ -45,9 +44,8 @@ class BababouWafContract(unittest.TestCase):
         self.assertRegex(self.config, r'prevent_destroy\s*=\s*true')
 
     def test_one_hobby_compatible_rate_rule(self):
-        # Deux règles custom : le bypass Nuclei et l'unique règle de débit (Hobby : 3 règles).
-        self.assertEqual(len(re.findall(r'^\s*rule\s*\{', self.config, re.M)), 2)
-        self.assertEqual(len(re.findall(r'action\s*=\s*"rate_limit"', self.config)), 1)
+        # Only one custom rule to respect Vercel Hobby's limit.
+        self.assertEqual(len(re.findall(r'^\s*rule\s*\{', self.config, re.M)), 1)
         self.assertIn('action = "rate_limit"', self.config)
         self.assertIn('active      = true', self.config)
         self.assertRegex(self.config, r'\blimit\s*=\s*300\b')
@@ -58,54 +56,14 @@ class BababouWafContract(unittest.TestCase):
         self.assertIn('action = "deny"', self.config)
 
     def test_only_verified_custom_domains_no_preview(self):
-        actual_values = set(re.findall(r'value\s*=\s*"([^"]+)"', self.config))
+        actual_hosts = set(re.findall(r'value\s*=\s*"([^"]+)"', self.config))
         self.assertEqual(
-            actual_values,
-            {"www.bababou.com", "bababou.com", "bababou.albandrieu.com", BYPASS_AGENT},
+            actual_hosts,
+            {"www.bababou.com", "bababou.com", "bababou.albandrieu.com"},
         )
         self.assertNotIn("vercel.app", self.config)
-        # 3 hôtes de la règle de débit + 1 hôte de la règle bypass.
-        self.assertEqual(len(re.findall(r'type\s*=\s*"host"', self.config)), 4)
-        self.assertEqual(len(re.findall(r'op\s*=\s*"eq"', self.config)), 6)
-
-    def test_nuclei_bypass_rule_is_scoped_by_host_header_and_user_agent(self):
-        # Variable secrète : sensible, sans valeur par défaut, validée, jamais littérale.
-        variable = re.search(
-            r'variable "nuclei_waf_bypass_token"\s*\{(.*?)\n\}', self.config, re.S
-        )
-        self.assertIsNotNone(variable)
-        body = variable.group(1)
-        self.assertRegex(body, r'sensitive\s*=\s*true')
-        self.assertNotRegex(body, r'(?m)^\s*default\s*=')
-        self.assertRegex(body, r'length\(var\.nuclei_waf_bypass_token\)\s*>=\s*32')
-        # Les trois conditions cumulées sont dans UN seul groupe, avec l'action bypass.
-        group = re.search(
-            r'name\s*=\s*"Nabla Nuclei scan bypass".*?condition_group\s*=\s*\[(.*?)\n\s*\]\n'
-            r'\s*action\s*=\s*\{\s*action\s*=\s*"bypass"\s*\}',
-            self.config,
-            re.S,
-        )
-        self.assertIsNotNone(group)
-        conditions = group.group(1)
-        self.assertEqual(len(re.findall(r'conditions\s*=', conditions)), 1)
-        self.assertEqual(len(re.findall(r'\btype\s*=', conditions)), 3)
-        self.assertIn('{ type = "host", op = "eq", value = "www.bababou.com" }', conditions)
-        self.assertIn(
-            '{ type = "header", op = "eq", key = "x-nabla-scan-token", '
-            'value = var.nuclei_waf_bypass_token }',
-            conditions,
-        )
-        self.assertIn(
-            '{ type = "user_agent", op = "eq", value = "' + BYPASS_AGENT + '" }', conditions
-        )
-        self.assertEqual(len(re.findall(r'"bypass"', self.config)), 1)
-        self.assertEqual(len(re.findall(r'var\.nuclei_waf_bypass_token', self.config)), 4)
-
-    def test_bypass_token_is_documented_for_the_owner_only(self):
-        for required in ("NUCLEI_WAF_BYPASS_TOKEN", "TF_VAR_nuclei_waf_bypass_token",
-                         "--with-bypass", "payment_required", "NOT APPLIED"):
-            with self.subTest(required=required):
-                self.assertIn(required, self.runbook)
+        self.assertEqual(len(re.findall(r'type\s*=\s*"host"', self.config)), 3)
+        self.assertEqual(len(re.findall(r'op\s*=\s*"eq"', self.config)), 3)
 
     def test_garage_ownership_and_safe_apply_runbook(self):
         self.assertIn('include "root"', self.terragrunt)
