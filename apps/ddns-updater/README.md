@@ -15,9 +15,9 @@ It replaces two earlier definitions:
 
 ## Ownership and security
 
-- `favonia/cloudflare-ddns` in the Traefik App remains the owner of the
-  reviewed `*.int` exception records (`PUBLIC_INT_CLOUDFLARE_DNS_DOMAINS`).
-  Do not configure the same records here: two updaters would fight over them.
+- No public `*.int` record exists any more: the Traefik App's
+  `cloudflare-ddns` and its `hello.int`/`s3.int` exceptions were removed on
+  17/12/2026. Do not configure `*.int` names here.
 - Never add `int.albandrieu.com` records. Private `*.int` routing belongs to
   pfSense/Traefik/Pi-hole.
 - `/mnt/cpool/ddns-updater/config.json` holds the provider credentials

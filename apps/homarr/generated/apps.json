@@ -1812,17 +1812,6 @@
       "description": "Internal reverse proxy for repository-managed homelab services."
     },
     {
-      "id": "traefik-cloudflare-ddns",
-      "entityRef": "component:default/traefik-cloudflare-ddns",
-      "name": "Cloudflare Ddns",
-      "group": "traefik",
-      "sourcePath": "apps/traefik/compose.yml",
-      "composeService": "cloudflare-ddns",
-      "dockerManaged": true,
-      "href": null,
-      "syncEligible": false
-    },
-    {
       "id": "traefik-dnsupdater",
       "entityRef": "component:default/traefik-dnsupdater",
       "name": "Dnsupdater",

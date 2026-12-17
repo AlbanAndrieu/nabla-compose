@@ -1,3 +1,10 @@
+## [0.188.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.188.1...0.188.2) (2026-12-17)
+
+
+### Bug Fixes
+
+* **keycloak:** épingler le pod sur taloscp01, cible du tunnel ([#645](https://github.com/AlbanAndrieu/nabla-compose/issues/645)) ([5c6f4d1](https://github.com/AlbanAndrieu/nabla-compose/commit/5c6f4d1a7a683fb3520b1d4664f5f67161ff2be9))
+
 ## [0.188.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.188.0...0.188.1) (2026-12-16)
 
 

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:002823618728ff034afc233c51e60d3f4a578bae01f3cb710a388d606f6ddd3f",
+  "catalogRevision": "sha256:fa0d0670c8be808d70677999e30eb9bea6d7244e8e0668dd815f60d1aec81ed0",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -3263,17 +3263,10 @@
             "hostnames": [
               "hello.int.albandrieu.com"
             ],
-            "name": "public",
+            "name": "lan",
             "protocol": "HTTPS",
-            "riskAcceptance": {
-              "control": "static-content-no-data",
-              "id": "hello-int-public-static-page",
-              "reason": "hello.int.albandrieu.com has a reviewed public DNS exception managed by Cloudflare DDNS, with TLS/Host routing to the static Nginx page through Traefik validated on the LAN; public WAN reachability is unverified since pfSense HAProxy was retired. It serves no private data and needs no authentication; remove the public DNS exception if the static-only contract changes.",
-              "reviewAfter": null,
-              "status": "accepted"
-            },
             "source": "apps/nginx/compose.yml#services/nginx",
-            "visibility": "public"
+            "visibility": "lan"
           }
         ],
         "runtime": {
@@ -9821,34 +9814,6 @@
           "provider": "truenas-app",
           "source": "apps/traefik/compose.yml#services/traefik"
         }
-      }
-    },
-    {
-      "apiVersion": "backstage.io/v1alpha1",
-      "entityRef": "component:default/traefik-cloudflare-ddns",
-      "kind": "Component",
-      "metadata": {
-        "annotations": {
-          "albandrieu.com/migration-provenance": "legacy-homarr-compose"
-        },
-        "labels": {
-          "albandrieu.com/bia-scope": "inherited",
-          "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
-        },
-        "name": "traefik-cloudflare-ddns",
-        "tags": [
-          "traefik"
-        ],
-        "title": "Cloudflare Ddns"
-      },
-      "sourcePath": "apps/traefik/catalog-info.yaml",
-      "spec": {
-        "lifecycle": "production",
-        "owner": "group:default/nabla-platform",
-        "subcomponentOf": "component:default/traefik",
-        "system": "system:default/nabla-homelab",
-        "type": "service"
       }
     },
     {

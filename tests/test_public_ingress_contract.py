@@ -281,8 +281,8 @@ class PublicIngressContractTests(unittest.TestCase):
             for line in allowlist.splitlines()
             if line.strip() and not line.lstrip().startswith("#")
         }
-        # Garage S3 and the legacy Vaultwarden alias must stay internal (#254).
-        self.assertEqual(exceptions, {"hello.int.albandrieu.com"})
+        # No public *.int exception remains (hello.int removed 17/12/2026, #254).
+        self.assertEqual(exceptions, set())
         self.assertNotIn("*.s3.int.albandrieu.com", allowlist)
         self.assertNotIn("garage.int.albandrieu.com", allowlist)
         self.assertNotIn("garage-admin.int.albandrieu.com", allowlist)

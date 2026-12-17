@@ -307,7 +307,8 @@ enregistrements mail des 20 zones (section « Messagerie »).
    l'apex et `www` (la Redirect Rule répond avant toute origine), `home`
    (PTR Free, `cloudflare_dns_record.home`), `hello.int` et `s3.int`
    (conservés, publiés par `cloudflare-ddns` de l'App Traefik : décision du
-   propriétaire du 20/11).
+   propriétaire du 20/11 ; annulée le 17/12 : service retiré, A/AAAA publics
+   supprimés, résolution LAN seule par Pi-hole).
    Huitième tour (20/11/2026) : `index`, CNAME proxifié vers l'apex qui
    répondait 403 1050 (retiré, décision du propriétaire du 20/11).
    **`mail2` : conservé**, don de MX Project Honey Pot créé par le
