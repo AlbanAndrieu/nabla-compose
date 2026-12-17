@@ -171,7 +171,7 @@ class ObservabilityContractTests(unittest.TestCase):
 
         self.assertIn(
             "ghcr.io/pfrest/pfsense_exporter:"
-            "${PFSENSE_EXPORTER_IMG:-v0.0.10}",
+            "${PFSENSE_EXPORTER_IMG:-v0.0.10@sha256:",
             compose,
         )
         self.assertNotIn("ghcr.io/pfrest/pfsense_exporter:latest", compose)

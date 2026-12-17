@@ -283,7 +283,7 @@ kafka_container_id="$(
 if [[ -z "${kafka_container_id}" ]]; then
   kafka_container_id="$(
     docker ps \
-      --filter 'ancestor=confluentinc/cp-kafka:7.6.6' \
+      --filter 'ancestor=confluentinc/cp-kafka:7.6.15@sha256:6f2d03d3f72f52963558b013848e4c8b50c65a9f1b6de88ba9c20120f7e95801' \
       --format '{{.ID}}' |
       head -n 1
   )"

@@ -11,7 +11,7 @@ x-logging: &nabla-logging
 services:
   apisix:
     logging: *nabla-logging
-    image: ${APISIX_IMAGE:-apache/apisix:3.19.0-debian}
+    image: ${APISIX_IMAGE:-apache/apisix:3.21.0-debian@sha256:1741a8e1186e5c39ea10e6b4fb3e682534d1705efb8328195de5b41ad0657380}
     profiles: ["apisix"]
     restart: "no"
     labels:
@@ -39,7 +39,7 @@ services:
 
   echo:
     logging: *nabla-logging
-    image: python:3.13-alpine
+    image: python:3.13.18-alpine3.25@sha256:8451adc2cf05f2fb0c76ef80e3a9f9b6866b1d20137f6d39e9dc955c41cb7f56
     profiles: ["apisix"]
     restart: "no"
     command:

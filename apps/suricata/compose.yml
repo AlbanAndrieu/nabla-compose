@@ -11,7 +11,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/suricata
-    image: jasonish/suricata:8.0.6
+    image: jasonish/suricata:8.0.9@sha256:95cdabc09d8b52c0c783e421793e9434568b7bafba3b8cf9e192e00593f39cdf
     container_name: suricata
     restart: unless-stopped
     mem_limit: 1536m

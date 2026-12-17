@@ -7,7 +7,7 @@
 name: docker-socket-proxy
 services:
   docker-socket-proxy:
-    image: tecnativa/docker-socket-proxy:0.3.0
+    image: tecnativa/docker-socket-proxy:0.3.0@sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2
     container_name: docker-socket-proxy
     # Largest container log on 16/11 (101 MiB, no rotation by default).
     logging:

@@ -79,7 +79,7 @@ jobs:
             --entrypoint /bin/promtool \
             -v "${PWD}/apps/prometheus:/etc/prometheus:ro" \
             -v "$auth_dir:/run/secrets:ro" \
-            prom/prometheus:v3.16.0 \
+            prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c \
             check config /etc/prometheus/prometheus.yml
 
       - name: Validate Alloy configuration
@@ -91,7 +91,7 @@ jobs:
             --security-opt no-new-privileges \
             -e 'PFSENSE_FILE_GLOB=/var/log/pfsense-disabled/*.log' \
             -v "${PWD}/apps/grafana/config:/config:ro" \
-            grafana/alloy:v1.18.0 \
+            grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74 \
             validate /config/alloy.alloy
 
       - name: Validate Loki configuration

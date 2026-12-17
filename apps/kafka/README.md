@@ -8,7 +8,7 @@ potential future services.
 
 ## Runtime
 
-- image: `confluentinc/cp-kafka:7.6.6`
+- image: `confluentinc/cp-kafka:7.6.15` (épinglée par digest dans `compose.yml`)
 - mode: single-node KRaft broker/controller
 - internal endpoint: `kafka:9092`
 - network: external Docker network `intranet`

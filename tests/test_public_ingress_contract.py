@@ -101,7 +101,7 @@ class PublicIngressContractTests(unittest.TestCase):
     def test_autoxpose_uses_shared_read_only_docker_proxy(self) -> None:
         compose = (ROOT / "apps" / "autoxpose" / "compose.yml").read_text(encoding="utf-8")
 
-        self.assertIn("mostafawahied/autoxpose:0.4.2", compose)
+        self.assertIn("mostafawahied/autoxpose:0.6.0", compose)
         self.assertIn("DOCKER_HOST=tcp://docker-socket-proxy:2375", compose)
         self.assertIn("- intranet", compose)
         self.assertNotIn("/var/run/docker.sock:/var/run/docker.sock", compose)
@@ -348,7 +348,7 @@ class PublicIngressContractTests(unittest.TestCase):
             encoding="utf-8"
         )
 
-        self.assertIn("grafana/pyroscope:2.3.0", compose)
+        self.assertIn("grafana/pyroscope:2.5.1", compose)
         self.assertNotIn("grafana/pyroscope:latest", compose)
         self.assertIn(
             "-metastore.raft.dir=/var/lib/pyroscope/v2/metastore/raft",

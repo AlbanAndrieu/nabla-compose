@@ -15,7 +15,7 @@ x-logging: &nabla-logging
 services:
   vaultwarden:
     logging: *nabla-logging
-    image: vaultwarden/server:1.37.5
+    image: vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
     container_name: vaultwarden
     labels:
       com.albandrieu.nabla.entity-ref: component:default/vaultwarden
@@ -101,7 +101,7 @@ services:
   # fetched from the same Vaultwarden session they are required to unlock.
   bitwarden-api:
     logging: *nabla-logging
-    image: ghcr.io/kimdre/bitwarden-rest-api-server:latest
+    image: ghcr.io/kimdre/bitwarden-rest-api-server:2026.11.2@sha256:5241e3d40a117e49118f2dca8ddde6cd7a28f04a6cc527d5b3d91812bff5fd98
     container_name: bitwarden-api
     labels:
       com.albandrieu.nabla.entity-ref: component:default/vaultwarden-rest-api

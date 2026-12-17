@@ -10,7 +10,7 @@ x-logging: &nabla-logging
 services:
   cyberbro:
     logging: *nabla-logging
-    image: ghcr.io/stanfrbd/cyberbro:v0.14.2
+    image: ghcr.io/stanfrbd/cyberbro:v0.16.1@sha256:3a96b7e8bfdffb787d596a29eb6092b9a30eb2f88aaf7069903a16830a723c22
     container_name: cyberbro
     restart: unless-stopped
     mem_limit: 320m
@@ -77,7 +77,7 @@ services:
 
   mcp-cyberbro:
     logging: *nabla-logging
-    image: ghcr.io/stanfrbd/mcp-cyberbro:v0.0.5
+    image: ghcr.io/stanfrbd/mcp-cyberbro:v0.0.7@sha256:069b5501376afac490cb566c17058f2f761691cb26175a1f67dcd3a4adb8d1f0
     container_name: mcp-cyberbro
     restart: unless-stopped
     mem_limit: 128m

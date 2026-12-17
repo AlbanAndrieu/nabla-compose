@@ -11,7 +11,7 @@ services:
   nexus:
     logging: *nabla-logging
     container_name: nexus
-    image: sonatype/nexus3:3.92.3-alpine # 3.87.1-01
+    image: sonatype/nexus3:3.99.2-alpine@sha256:a42004464801b1d873efade58fc8b9a974bd2855362b0fd034eed9102a92c94b # 3.87.1-01
     x-nabla:
       id: nexus
       name: Nexus Repository

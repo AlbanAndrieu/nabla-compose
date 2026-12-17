@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:fa0d0670c8be808d70677999e30eb9bea6d7244e8e0668dd815f60d1aec81ed0",
+  "catalogRevision": "sha256:08eb7b2864aec9d9f2a8f5a7fd7e0d680556ba1ddca1c9feef598563cf3145df",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -64,7 +64,7 @@
         ],
         "runtime": {
           "appId": "twofactor-auth",
-          "image": "docker.io/2fauth/2fauth:8.0.1",
+          "image": "docker.io/2fauth/2fauth:8.0.3@sha256:abf35f1eef5963638737ad5daeea4918280541f7b6ab97a21fae3632cb7efecd",
           "provider": "truenas-app",
           "source": "apps/2fauth/compose.yml#services/2fauth"
         }
@@ -247,7 +247,7 @@
         ],
         "runtime": {
           "containerService": "akvorado-console",
-          "image": "ghcr.io/akvorado/akvorado:2026.8.0",
+          "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
           "source": "apps/akvorado/compose.yml#services/akvorado-console"
         }
@@ -286,7 +286,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "akvorado-inlet",
-          "image": "ghcr.io/akvorado/akvorado:2026.8.0",
+          "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
           "source": "apps/akvorado/compose.yml#services/akvorado-inlet"
         }
@@ -341,7 +341,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "akvorado-orchestrator",
-          "image": "ghcr.io/akvorado/akvorado:2026.8.0",
+          "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
           "source": "apps/akvorado/compose.yml#services/akvorado-orchestrator"
         }
@@ -381,7 +381,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "akvorado-outlet",
-          "image": "ghcr.io/akvorado/akvorado:2026.8.0",
+          "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
           "source": "apps/akvorado/compose.yml#services/akvorado-outlet"
         }
@@ -414,7 +414,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "alloy",
-          "image": "grafana/alloy:v1.18.0",
+          "image": "grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/alloy"
         }
@@ -562,7 +562,7 @@
             "apisix"
           ],
           "containerService": "apisix",
-          "image": "${APISIX_IMAGE:-apache/apisix:3.19.0-debian}",
+          "image": "${APISIX_IMAGE:-apache/apisix:3.21.0-debian@sha256:1741a8e1186e5c39ea10e6b4fb3e682534d1705efb8328195de5b41ad0657380}",
           "provider": "truenas-app",
           "source": "apps/apisix/compose.yml#services/apisix"
         }
@@ -608,7 +608,7 @@
         "runtime": {
           "appId": "apprise",
           "containerService": "apprise",
-          "image": "caronc/apprise:1.5.4",
+          "image": "caronc/apprise:1.5.4@sha256:c5ea17408c10fd84c8fdb05a421114a1a677b16343c274bf9b1a55701b530829",
           "provider": "truenas-app",
           "source": "apps/apprise/compose.yml#services/apprise"
         }
@@ -662,7 +662,7 @@
         "runtime": {
           "appId": "autokuma",
           "containerService": "autokuma",
-          "image": "ghcr.io/bigboot/autokuma:2.0.0",
+          "image": "ghcr.io/bigboot/autokuma:2.0.0@sha256:8acbd3ad3ec8cb6c066aa0ee541154921283ec78159015937128541921c47974",
           "provider": "truenas-app",
           "source": "apps/autokuma/compose.yml#services/autokuma"
         }
@@ -735,7 +735,7 @@
         ],
         "runtime": {
           "containerService": "autoxpose",
-          "image": "mostafawahied/autoxpose:0.4.2",
+          "image": "mostafawahied/autoxpose:0.6.0@sha256:8b07a7c693c4270bb04adf4e68c16681de1336384ce70e86a507ab02ffeb09cd",
           "provider": "truenas-app",
           "source": "apps/autoxpose/compose.yml#services/autoxpose"
         }
@@ -894,7 +894,7 @@
         ],
         "runtime": {
           "containerService": "bichon",
-          "image": "rustmailer/bichon:2.0.3",
+          "image": "rustmailer/bichon:2.4.9@sha256:15a9b1bfbcfb3ac2b4274b90caa287702bfb81cc883e6c4458294182686704a1",
           "provider": "truenas-app",
           "source": "apps/bichon/compose.yml#services/bichon"
         }
@@ -949,7 +949,7 @@
         "runtime": {
           "appId": "bitcoind",
           "containerService": "bitcoind",
-          "image": "bitcoin/bitcoin:31.1",
+          "image": "bitcoin/bitcoin:31.3@sha256:26189600bda693129e536fbd4b3ed7a7e4da5430d508b2bcc4259ef4632169ac",
           "provider": "truenas-app",
           "source": "apps/bitcoind/compose.yml#services/bitcoind"
         }
@@ -1009,7 +1009,7 @@
             "manual"
           ],
           "containerService": "cartography",
-          "image": "${CARTOGRAPHY_IMAGE:-ghcr.io/cartography-cncf/cartography:latest}",
+          "image": "${CARTOGRAPHY_IMAGE:-ghcr.io/cartography-cncf/cartography:0.145.0@sha256:6b1e9e90a316542a15dce24ee2ade451b53f65a96941e78ceafc7de736313e63}",
           "provider": "truenas-app",
           "source": "apps/cartography/compose.yml#services/cartography"
         }
@@ -1302,7 +1302,7 @@
         ],
         "runtime": {
           "containerService": "crowdsec",
-          "image": "crowdsecurity/crowdsec:v1.8.2",
+          "image": "crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42",
           "provider": "truenas-app",
           "source": "apps/crowdsec/compose.yml#services/crowdsec"
         }
@@ -1401,7 +1401,7 @@
         ],
         "runtime": {
           "containerService": "cyberbro",
-          "image": "ghcr.io/stanfrbd/cyberbro:v0.14.2",
+          "image": "ghcr.io/stanfrbd/cyberbro:v0.16.1@sha256:3a96b7e8bfdffb787d596a29eb6092b9a30eb2f88aaf7069903a16830a723c22",
           "provider": "truenas-app",
           "source": "apps/cyberbro/compose.yml#services/cyberbro"
         }
@@ -1480,7 +1480,7 @@
         "runtime": {
           "appId": "ddns-updater",
           "containerService": "ddns-updater",
-          "image": "ghcr.io/qdm12/ddns-updater:v2.10.0",
+          "image": "ghcr.io/qdm12/ddns-updater:v2.10.0@sha256:3e2aa558946b5a293def4d73008fa4651c072b2c12932cecd02126fb23979831",
           "provider": "truenas-app",
           "source": "apps/ddns-updater/compose.yml#services/ddns-updater"
         }
@@ -1761,7 +1761,7 @@
         ],
         "runtime": {
           "containerService": "dependency-track",
-          "image": "ghcr.io/dependencytrack/frontend:5.2.2",
+          "image": "ghcr.io/dependencytrack/frontend:5.2.3@sha256:14520c3742eecb1cb20d76824468264db56c40ead217445ac57a558c68b2d2a3",
           "provider": "truenas-app",
           "source": "apps/dependency-track/compose.yml#services/dependency-track"
         }
@@ -1798,7 +1798,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "dependency-track-api",
-          "image": "ghcr.io/dependencytrack/apiserver:5.2.2",
+          "image": "ghcr.io/dependencytrack/apiserver:5.2.3@sha256:d676e488cd25b4d4fc20c0354521ae0a647778da2c8bb81482b8959c32474535",
           "provider": "truenas-app",
           "source": "apps/dependency-track/compose.yml#services/dependency-track-api"
         }
@@ -1840,7 +1840,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "docker-socket-proxy",
-          "image": "tecnativa/docker-socket-proxy:0.3.0",
+          "image": "tecnativa/docker-socket-proxy:0.3.0@sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2",
           "provider": "truenas-app",
           "source": "apps/docker-socket-proxy/compose.yml#services/docker-socket-proxy"
         }
@@ -1912,7 +1912,7 @@
         "runtime": {
           "appId": "dockhand",
           "containerService": "dockhand",
-          "image": "fnsys/dockhand:v1.0.57",
+          "image": "fnsys/dockhand:v1.0.61@sha256:c6ea8aaa6e07625af5eedc4ccabd69527ae7e76e13c6afe25e38c4819cd96f80",
           "provider": "truenas-app",
           "source": "apps/dockhand/compose.yml#services/dockhand"
         }
@@ -1980,7 +1980,7 @@
         ],
         "runtime": {
           "containerService": "docling",
-          "image": "quay.io/docling-project/docling-serve-cpu:${DOCLING_VERSION:-v1.32.0}",
+          "image": "quay.io/docling-project/docling-serve-cpu:${DOCLING_VERSION:-v1.43.0@sha256:1e16b2a58b0c54aece1b2fbed1f6fa6c9934d6b35222fd4678dd4f92aaecb731}",
           "provider": "truenas-app",
           "source": "apps/docling/compose.yml#services/docling"
         }
@@ -2037,7 +2037,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "doco-cd",
-          "image": "ghcr.io/kimdre/doco-cd:0.85.1",
+          "image": "ghcr.io/kimdre/doco-cd:0.85.1@sha256:2f4650dfcd25c17d7c6b274a47b1e205d8408e3ee12a33aa3a2459b4604757ef",
           "provider": "truenas-app",
           "source": "docker-compose-truenas.yml#services/doco-cd"
         }
@@ -2172,7 +2172,7 @@
         "runtime": {
           "appId": "dozzle",
           "containerService": "dozzle",
-          "image": "amir20/dozzle:v11.6.1",
+          "image": "amir20/dozzle:v11.6.3@sha256:c72706ef053551396484a067536a9784a1815e80f061c7e57aecdb366932a712",
           "provider": "truenas-app",
           "source": "apps/dozzle/compose.yml#services/dozzle"
         }
@@ -2240,7 +2240,7 @@
         "runtime": {
           "appId": "drawio",
           "containerService": "drawio",
-          "image": "jgraph/drawio",
+          "image": "jgraph/drawio:32.8.8@sha256:2501a8a47aa0e4900dffb47803baccc2695d10d62d6ebc1180a6f8c18c0d3eb8",
           "provider": "truenas-app",
           "source": "apps/drawio/compose.yml#services/drawio"
         }
@@ -2306,7 +2306,7 @@
         ],
         "runtime": {
           "containerService": "dsomm",
-          "image": "${DSOMM_IMAGE:-wurstbrot/dsomm:4.4.1}",
+          "image": "${DSOMM_IMAGE:-wurstbrot/dsomm:4.7.0@sha256:b5bead93409221858385fac313fe8f023d9a52e5d4ec145e2e34de4e4524fc3a}",
           "provider": "truenas-app",
           "source": "apps/dsomm/compose.yml#services/dsomm"
         }
@@ -2621,7 +2621,7 @@
         },
         "runtime": {
           "containerService": "garage",
-          "image": "dxflrs/garage:v2.3.0",
+          "image": "dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013",
           "provider": "truenas-app",
           "source": "apps/garage/compose.yml#services/garage"
         }
@@ -2750,7 +2750,7 @@
         },
         "runtime": {
           "containerService": "webui",
-          "image": "khairul169/garage-webui:1.1.0",
+          "image": "khairul169/garage-webui:1.1.0@sha256:17c793551873155065bf9a022dabcde874de808a1f26e648d4b82e168806439c",
           "provider": "truenas-app",
           "source": "apps/garage/compose.yml#services/webui"
         }
@@ -2826,7 +2826,7 @@
         ],
         "runtime": {
           "containerService": "gatus",
-          "image": "ghcr.io/twin/gatus:v5.38.0",
+          "image": "ghcr.io/twin/gatus:v5.38.0@sha256:085ed63da963728965d00a3c78aa6167e3bf135218485b893201758e079e8415",
           "provider": "truenas-app",
           "source": "apps/gatus/compose.yml#services/gatus"
         }
@@ -3008,7 +3008,7 @@
         },
         "runtime": {
           "containerService": "grafana",
-          "image": "grafana/grafana:13.1.11",
+          "image": "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/grafana"
         }
@@ -3084,7 +3084,7 @@
         "runtime": {
           "appId": "graylog",
           "containerService": "graylog",
-          "image": "docker.io/graylog/graylog:6.3.15",
+          "image": "docker.io/graylog/graylog:6.3.15@sha256:f6764f035c993692ac310f0b0e86714f56cbee18cbf498dc40d9bbf032b29953",
           "provider": "truenas-app",
           "source": "apps/graylog/compose.yml#services/graylog"
         }
@@ -3132,7 +3132,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "haproxy-exporter",
-          "image": "quay.io/prometheus/haproxy-exporter:v0.15.0",
+          "image": "quay.io/prometheus/haproxy-exporter:v0.15.0@sha256:04fd28f82058920e00693208194ad5b7d91955a8ae87fa8f142e822e10ae7759",
           "provider": "truenas-app",
           "source": "apps/haproxy-exporter/compose.yml#services/haproxy-exporter"
         }
@@ -3272,7 +3272,7 @@
         "runtime": {
           "appId": "nginx",
           "containerService": "nginx",
-          "image": "nginx:1-alpine",
+          "image": "nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8",
           "provider": "truenas-app",
           "source": "apps/nginx/compose.yml#services/nginx"
         }
@@ -3318,7 +3318,7 @@
             "hermes"
           ],
           "containerService": "hermes",
-          "image": "${HERMES_IMAGE_REF:-nousresearch/hermes-agent:stable}",
+          "image": "${HERMES_IMAGE_REF:-nousresearch/hermes-agent:v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b}",
           "provider": "truenas-app",
           "source": "apps/hermes/compose.yml#services/hermes"
         }
@@ -3395,7 +3395,7 @@
         ],
         "runtime": {
           "containerService": "homarr",
-          "image": "ghcr.io/homarr-labs/homarr:v2.16.0",
+          "image": "ghcr.io/homarr-labs/homarr:v2.16.0@sha256:8f697d0d94c04170708d2ea0aa42420ace43ad741639dcb325e232bc1c8bcabc",
           "provider": "truenas-app",
           "source": "apps/homarr/compose.yml#services/homarr"
         }
@@ -3433,7 +3433,7 @@
         },
         "runtime": {
           "containerService": "homarr-sync",
-          "image": "docker.io/library/python:3.14.9-alpine3.24",
+          "image": "docker.io/library/python:3.14.11-alpine3.25@sha256:f7fe79c2ed17558835aaeeaa1a5236a14834ce5341bd1ef89d93646b9feaa7b3",
           "provider": "truenas-app",
           "source": "apps/homarr/compose.yml#services/homarr-sync"
         }
@@ -3865,7 +3865,7 @@
         "runtime": {
           "appId": "kafka",
           "containerService": "kafka-exporter",
-          "image": "danielqsj/kafka-exporter:${KAFKA_EXPORTER_IMG:-v1.9.0}",
+          "image": "danielqsj/kafka-exporter:${KAFKA_EXPORTER_IMG:-v1.12.0@sha256:c3e9a1ee6bdaea3f912e59d6faf2acde71264fa6182823bdd4626dd67fbc3451}",
           "provider": "truenas-app",
           "source": "apps/kafka/compose.yml#services/kafka-exporter"
         }
@@ -4010,7 +4010,7 @@
         "runtime": {
           "appId": "keycloak",
           "containerService": "keycloak",
-          "image": "quay.io/keycloak/keycloak:26.8.2",
+          "image": "quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222",
           "provider": "truenas-app",
           "source": "apps/keycloak/compose.yml#services/keycloak"
         }
@@ -4082,7 +4082,7 @@
         ],
         "runtime": {
           "containerService": "langflow",
-          "image": "docker.io/langflowai/openrag-langflow:${OPENRAG_VERSION:-0.7.1}",
+          "image": "docker.io/langflowai/openrag-langflow:${OPENRAG_VERSION:-0.7.1@sha256:6824cdc6fa89b9dfecf18c29c333c46695e04fccea1b6012e33a76372908d32a}",
           "provider": "truenas-app",
           "source": "apps/langflow/compose.yml#services/langflow"
         }
@@ -4144,7 +4144,7 @@
         ],
         "runtime": {
           "containerService": "langfuse-web",
-          "image": "ghcr.io/langfuse/langfuse:4.30.0",
+          "image": "ghcr.io/langfuse/langfuse:4.30.0@sha256:376b96bdd8725e74171a3d0cdd9115c8265d4209df95cb26c47370cb3b32329a",
           "provider": "truenas-app",
           "source": "apps/langfuse/compose.yml#services/langfuse-web"
         }
@@ -4180,7 +4180,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "langfuse-worker",
-          "image": "ghcr.io/langfuse/langfuse-worker:4.30.0",
+          "image": "ghcr.io/langfuse/langfuse-worker:4.30.0@sha256:00bc13c8da68fb77c55bcba0c1c16377f1f360ffb17206dbc708912ce4e3afb5",
           "provider": "truenas-app",
           "source": "apps/langfuse/compose.yml#services/langfuse-worker"
         }
@@ -4254,7 +4254,7 @@
         ],
         "runtime": {
           "containerService": "languagetool",
-          "image": "erikvl87/languagetool",
+          "image": "erikvl87/languagetool:6.8-dockerupdate-1@sha256:4010609d184061db012accb65526349cddc7c15166c150b8b6bf69e465ffd731",
           "provider": "truenas-app",
           "source": "apps/languagetool/compose.yml#services/languagetool"
         }
@@ -4635,7 +4635,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "mcp-cyberbro",
-          "image": "ghcr.io/stanfrbd/mcp-cyberbro:v0.0.5",
+          "image": "ghcr.io/stanfrbd/mcp-cyberbro:v0.0.7@sha256:069b5501376afac490cb566c17058f2f761691cb26175a1f67dcd3a4adb8d1f0",
           "provider": "truenas-app",
           "source": "apps/cyberbro/compose.yml#services/mcp-cyberbro"
         }
@@ -4957,7 +4957,7 @@
         },
         "runtime": {
           "containerService": "n8n",
-          "image": "n8nio/n8n:3.4.4",
+          "image": "n8nio/n8n:3.7.2@sha256:9bd2aadf64510fd05afe9615014cea1590e813a386b87e1371723e162c03b24d",
           "provider": "truenas-app",
           "source": "apps/n8n/compose.yml#services/n8n"
         }
@@ -5137,7 +5137,7 @@
         ],
         "runtime": {
           "containerService": "netbox",
-          "image": "${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.6-5.1.2}",
+          "image": "${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.7-5.1.2@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43}",
           "provider": "truenas-app",
           "source": "apps/netbox/compose.yml#services/netbox"
         }
@@ -5170,7 +5170,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "netbox-worker",
-          "image": "${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.6-5.1.2}",
+          "image": "${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.7-5.1.2@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43}",
           "provider": "truenas-app",
           "source": "apps/netbox/compose.yml#services/netbox-worker"
         }
@@ -5280,7 +5280,7 @@
         ],
         "runtime": {
           "containerService": "nexus",
-          "image": "sonatype/nexus3:3.92.3-alpine",
+          "image": "sonatype/nexus3:3.99.2-alpine@sha256:a42004464801b1d873efade58fc8b9a974bd2855362b0fd034eed9102a92c94b",
           "provider": "truenas-app",
           "source": "apps/nexus/compose.yml#services/nexus"
         }
@@ -5334,7 +5334,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "app",
-          "image": "jc21/nginx-proxy-manager:2.15.0",
+          "image": "jc21/nginx-proxy-manager:2.17.1@sha256:d2af7b6fd844a03d20a4db93d0ec78391d66a87d71682ea84865bbb2493ad7de",
           "provider": "truenas-app",
           "source": "apps/nginx-proxy-manager/compose.yml#services/app"
         }
@@ -5387,7 +5387,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "npmplus",
-          "image": "docker.io/zoeyvid/npmplus:latest",
+          "image": "docker.io/zoeyvid/npmplus:449@sha256:2d950075a98c3aece33e3f771abc0ecabfba4e428fad6f55db7f75c7c637ed81",
           "provider": "truenas-app",
           "source": "apps/npmplus/compose.yml#services/npmplus"
         }
@@ -5577,7 +5577,7 @@
         ],
         "runtime": {
           "containerService": "obsidian",
-          "image": "lscr.io/linuxserver/obsidian:1.13.7",
+          "image": "lscr.io/linuxserver/obsidian:1.15.1@sha256:02c1c641a7dfb0e73e619d59d23516a394f255ace8731a6cccedafa73d8439fe",
           "provider": "truenas-app",
           "source": "apps/obsidian/compose.yml#services/obsidian"
         }
@@ -5646,7 +5646,7 @@
         ],
         "runtime": {
           "containerService": "ollama",
-          "image": "docker.io/ollama/ollama:latest",
+          "image": "docker.io/ollama/ollama:0.40.23@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8",
           "provider": "truenas-app",
           "source": "apps/ollama/compose.yml#services/ollama"
         }
@@ -5740,7 +5740,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "op-connect-api",
-          "image": "1password/connect-api:latest",
+          "image": "1password/connect-api:1.8.5@sha256:9b653c5e6dc66e7cf61f247a27044b8bb2abecc7a55911eb32916d4fbfb3be12",
           "provider": "truenas-app",
           "source": "apps/opconnect/compose.yml#services/op-connect-api"
         }
@@ -5778,7 +5778,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "op-connect-sync",
-          "image": "1password/connect-sync:latest",
+          "image": "1password/connect-sync:1.8.5@sha256:3e4210b2fd11871782d4aaf9c46c132787c97456f2c857986b38dd0465527020",
           "provider": "truenas-app",
           "source": "apps/opconnect/compose.yml#services/op-connect-sync"
         }
@@ -6114,7 +6114,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "opencre",
-          "image": "${OPENCRE_IMAGE:-ghcr.io/owasp/opencre/opencre:latest}",
+          "image": "${OPENCRE_IMAGE:-ghcr.io/owasp/opencre/opencre:3.0.4@sha256:1fa09906baa60c98b534b73bcf295dec2dfabadde4f99206a7d12483678fe6da}",
           "provider": "truenas-app",
           "source": "apps/opencre/compose.yml#services/opencre"
         }
@@ -6201,7 +6201,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "openrag-backend",
-          "image": "docker.io/langflowai/openrag-backend:${OPENRAG_VERSION:-0.7.1}",
+          "image": "docker.io/langflowai/openrag-backend:${OPENRAG_VERSION:-0.7.1@sha256:65ab3d49bbe52178e501b0b472d1e14674777af10ab3efb8782ccb89aa14552e}",
           "provider": "truenas-app",
           "source": "apps/openrag/compose.yml#services/openrag-backend"
         }
@@ -6252,7 +6252,7 @@
         ],
         "runtime": {
           "containerService": "openrag-frontend",
-          "image": "docker.io/langflowai/openrag-frontend:${OPENRAG_VERSION:-0.7.1}",
+          "image": "docker.io/langflowai/openrag-frontend:${OPENRAG_VERSION:-0.7.1@sha256:b85c0f3b8c9c3cd4417ae422d36e61814c04e011942cf50596887844a220d740}",
           "provider": "truenas-app",
           "source": "apps/openrag/compose.yml#services/openrag-frontend"
         }
@@ -6291,7 +6291,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "dashboards",
-          "image": "docker.io/opensearchproject/opensearch-dashboards:3.6.0",
+          "image": "docker.io/opensearchproject/opensearch-dashboards:3.6.0@sha256:1ddd64e3a07fd98bc20ccf5174760b51795630a602b81102b37d1e9ee82cb7a9",
           "provider": "truenas-app",
           "source": "apps/opensearch/compose.yml#services/dashboards"
         }
@@ -6339,7 +6339,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "opensearch-exporter",
-          "image": "quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0",
+          "image": "quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0@sha256:a056739b095df4baaa076f0b31321394233da9a240eeada2623d1b028b7ee7a6",
           "provider": "truenas-app",
           "source": "apps/opensearch-exporter/compose.yml#services/opensearch-exporter"
         }
@@ -6380,7 +6380,7 @@
             "security"
           ],
           "containerService": "opensearch-security",
-          "image": "docker.io/opensearchproject/opensearch:2.19.5",
+          "image": "docker.io/opensearchproject/opensearch:2.19.9@sha256:a18d1ba5245830372a50c159074e35caefbd9bf8300a3183815a5b6bae181b43",
           "provider": "truenas-app",
           "source": "apps/opensearch/compose.yml#services/opensearch-security"
         }
@@ -6416,7 +6416,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "opensearch-security-exporter",
-          "image": "quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0",
+          "image": "quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0@sha256:a056739b095df4baaa076f0b31321394233da9a240eeada2623d1b028b7ee7a6",
           "provider": "truenas-app",
           "source": "apps/opensearch-exporter/compose.yml#services/opensearch-security-exporter"
         }
@@ -6473,7 +6473,7 @@
             "manual"
           ],
           "containerService": "scorecard",
-          "image": "${SCORECARD_IMAGE:-ghcr.io/ossf/scorecard:latest}",
+          "image": "${SCORECARD_IMAGE:-ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f}",
           "provider": "truenas-app",
           "source": "apps/scorecard/compose.yml#services/scorecard"
         }
@@ -6553,7 +6553,7 @@
         "runtime": {
           "appId": "openwebui",
           "containerService": "openwebui",
-          "image": "ghcr.io/open-webui/open-webui:v0.11.0",
+          "image": "ghcr.io/open-webui/open-webui:v0.14.1@sha256:a26ae0907221c1ad18662a25c4430116c65d53063d43586f9bffbb3e8e528523",
           "provider": "truenas-app",
           "source": "apps/openwebui/compose.yml#services/openwebui"
         }
@@ -6716,7 +6716,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "pfsense-exporter",
-          "image": "ghcr.io/pfrest/pfsense_exporter:${PFSENSE_EXPORTER_IMG:-v0.0.10}",
+          "image": "ghcr.io/pfrest/pfsense_exporter:${PFSENSE_EXPORTER_IMG:-v0.0.10@sha256:1768a1e7c047e4b6d58be6f951eba515fea1581f82efa2ed5a4488593f0178bc}",
           "provider": "truenas-app",
           "source": "apps/prometheus/compose.yml#services/pfsense-exporter"
         }
@@ -6811,7 +6811,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "pihole-dns-sync",
-          "image": "ghcr.io/cajuclc/traefik-pihole-sync:v0.0.1",
+          "image": "ghcr.io/cajuclc/traefik-pihole-sync:v0.0.1@sha256:43981752fd74231cfad3863cf97055e8afcd84594fa0d71754d2050c119031af",
           "provider": "truenas-app",
           "source": "apps/pihole/compose.yml#services/pihole-dns-sync"
         }
@@ -6850,7 +6850,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "pihole-exporter",
-          "image": "docker.io/ekofr/pihole-exporter:latest",
+          "image": "docker.io/ekofr/pihole-exporter:v1.4.0@sha256:bd849cd5e0f7f89bf38943d7988c5facfd603d9813c4c089fcff8ed121f718bb",
           "provider": "truenas-app",
           "source": "apps/pihole/compose.yml#services/pihole-exporter"
         }
@@ -7183,7 +7183,7 @@
         ],
         "runtime": {
           "containerService": "portracker",
-          "image": "mostafawahied/portracker:latest",
+          "image": "mostafawahied/portracker:1.3.19@sha256:a63a6f0deedbb34edaf9b770f075d4dde589d39a60fac472f4234b4c6cbf7f82",
           "provider": "truenas-app",
           "source": "apps/portracker/compose.yml#services/portracker"
         }
@@ -7418,7 +7418,7 @@
         },
         "runtime": {
           "containerService": "prometheus",
-          "image": "prom/prometheus:${PROMETHEUS_IMG:-v3.16.0}",
+          "image": "prom/prometheus:${PROMETHEUS_IMG:-v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c}",
           "provider": "truenas-app",
           "source": "apps/prometheus/compose.yml#services/prometheus"
         }
@@ -7646,7 +7646,7 @@
         },
         "runtime": {
           "containerService": "pyroscope",
-          "image": "grafana/pyroscope:2.3.0",
+          "image": "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd",
           "provider": "truenas-app",
           "source": "apps/pyroscope/compose.yml#services/pyroscope"
         }
@@ -8263,7 +8263,7 @@
         ],
         "runtime": {
           "containerService": "scrutiny",
-          "image": "ghcr.io/analogj/scrutiny:v0.10.0-web",
+          "image": "ghcr.io/analogj/scrutiny:v0.11.0-web@sha256:216501d93399a78cf4f02d5df548f337f3b388e478d35e177b7db5496c2ed341",
           "provider": "truenas-app",
           "source": "apps/scrutiny/compose.yml#services/scrutiny"
         }
@@ -8298,7 +8298,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "scrutiny-collector",
-          "image": "ghcr.io/analogj/scrutiny:v0.10.0-collector",
+          "image": "ghcr.io/analogj/scrutiny:v0.11.0-collector@sha256:1f7fdf5309fdf29f9c5acc9e93eb6e862f6b7a69052d4fbc871de82f1d6b2f78",
           "provider": "truenas-app",
           "source": "apps/scrutiny/compose.yml#services/scrutiny-collector"
         }
@@ -9184,7 +9184,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "sonarqube",
-          "image": "sonarqube:26.8.0.126808-community",
+          "image": "sonarqube:26.12.0.136340-community@sha256:823d10b1fb7b1524c9abd339f13caefbe52a5d1e26f5b3d436099b0aa7e941dc",
           "provider": "truenas-app",
           "source": "apps/sonarqube/compose.yml#services/sonarqube"
         }
@@ -9405,7 +9405,7 @@
         ],
         "runtime": {
           "containerService": "squid",
-          "image": "sameersbn/squid:3.5.27-2",
+          "image": "sameersbn/squid:3.5.27-2@sha256:e98299069f0c6e3d9b9188903518e2f44ac36b1fa5007e879af518e1c0a234af",
           "provider": "truenas-app",
           "source": "apps/squid/compose.yml#services/squid"
         }
@@ -9566,7 +9566,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "suricata",
-          "image": "jasonish/suricata:8.0.6",
+          "image": "jasonish/suricata:8.0.9@sha256:95cdabc09d8b52c0c783e421793e9434568b7bafba3b8cf9e192e00593f39cdf",
           "provider": "truenas-app",
           "source": "apps/suricata/compose.yml#services/suricata"
         }
@@ -9614,7 +9614,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "sybase-exporter",
-          "image": "ncabatoff/dbms_exporter:latest",
+          "image": "ncabatoff/dbms_exporter:latest@sha256:b5030bce9d26cab38e3d8564b6a0360d0952b054b135378ff30c6b494a63a289",
           "provider": "truenas-app",
           "source": "apps/sybase-exporter/compose.yml#services/sybase-exporter"
         }
@@ -9810,7 +9810,7 @@
         },
         "runtime": {
           "containerService": "traefik",
-          "image": "docker.io/traefik:v3.7.20",
+          "image": "docker.io/traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968",
           "provider": "truenas-app",
           "source": "apps/traefik/compose.yml#services/traefik"
         }
@@ -9968,7 +9968,7 @@
         "runtime": {
           "appId": "uptimekuma",
           "containerService": "uptimekuma",
-          "image": "louislam/uptime-kuma:2.5.13-rootless",
+          "image": "louislam/uptime-kuma:2.5.13-rootless@sha256:26b0f4875aba3fb320be37e797bf1f510c79354bf14e722d15146cb7fdf4de50",
           "provider": "truenas-app",
           "source": "apps/uptimekuma/compose.yml#services/uptimekuma"
         }
@@ -10048,7 +10048,7 @@
         },
         "runtime": {
           "containerService": "vaultwarden",
-          "image": "vaultwarden/server:1.37.5",
+          "image": "vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f",
           "provider": "truenas-app",
           "source": "apps/vaultwarden/compose.yml#services/vaultwarden"
         }
@@ -10087,7 +10087,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "bitwarden-api",
-          "image": "ghcr.io/kimdre/bitwarden-rest-api-server:latest",
+          "image": "ghcr.io/kimdre/bitwarden-rest-api-server:2026.11.2@sha256:5241e3d40a117e49118f2dca8ddde6cd7a28f04a6cc527d5b3d91812bff5fd98",
           "provider": "truenas-app",
           "source": "apps/vaultwarden/compose.yml#services/bitwarden-api"
         }
@@ -10447,7 +10447,7 @@
         ],
         "runtime": {
           "containerService": "clickhouse",
-          "image": "docker.io/clickhouse/clickhouse-server:26.8.2.7",
+          "image": "docker.io/clickhouse/clickhouse-server:26.8.68.13@sha256:9205f6c71a82f334da021f0cabfd8cfab1bdb0e5c249d36dbfc6d99f3801bceb",
           "provider": "truenas-app",
           "source": "apps/clickhouse/compose.yml#services/clickhouse"
         }
@@ -10788,7 +10788,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "influxdb",
-          "image": "influxdb:2.9.1",
+          "image": "influxdb:2.10.3@sha256:93e3e123c9253a72b57fa67f9bef24ed2705969fee860bbd72623f8750cc87df",
           "provider": "truenas-app",
           "source": "apps/influxdb/compose.yml#services/influxdb"
         }
@@ -10825,7 +10825,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "kafka",
-          "image": "confluentinc/cp-kafka:7.6.6",
+          "image": "confluentinc/cp-kafka:7.6.15@sha256:6f2d03d3f72f52963558b013848e4c8b50c65a9f1b6de88ba9c20120f7e95801",
           "provider": "truenas-app",
           "source": "apps/kafka/compose.yml#services/kafka"
         }
@@ -10972,7 +10972,7 @@
         },
         "runtime": {
           "containerService": "loki",
-          "image": "grafana/loki:3.7.11",
+          "image": "grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/loki"
         }
@@ -11003,7 +11003,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "mimir",
-          "image": "grafana/mimir:3.2.0",
+          "image": "grafana/mimir:3.2.7@sha256:f040b3af6573f8f84403888ff121b45f0d981369622a5f93740d157367346fa6",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/mimir"
         }
@@ -11061,7 +11061,7 @@
         ],
         "runtime": {
           "containerService": "minio",
-          "image": "cgr.dev/chainguard/minio",
+          "image": "cgr.dev/chainguard/minio:latest@sha256:2ef0154c31a4a98c80a338a39776e8797c13068bcfd9313fa77b8de95584fae5",
           "provider": "truenas-app",
           "source": "apps/minio/compose.yml#services/minio"
         }
@@ -11092,7 +11092,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "mongo",
-          "image": "docker.io/mongo:7.0",
+          "image": "docker.io/mongo:7.0.50@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208",
           "provider": "truenas-app",
           "source": "apps/mongo/compose.yml#services/mongo"
         }
@@ -11146,7 +11146,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "neo4j-security",
-          "image": "${NEO4J_IMAGE:-neo4j:5-community}",
+          "image": "${NEO4J_IMAGE:-neo4j:5.26.35-community@sha256:11840c0d05d796e092205eea604aec64d447e3f259fb7bde105d0adc14c8dd4f}",
           "provider": "truenas-app",
           "source": "apps/neo4j/compose.yml#services/neo4j-security"
         }
@@ -11192,7 +11192,7 @@
         ],
         "runtime": {
           "containerService": "opensearch",
-          "image": "docker.io/langflowai/openrag-opensearch:${OPENRAG_VERSION:-latest}",
+          "image": "docker.io/langflowai/openrag-opensearch:${OPENRAG_VERSION:-0.8.2}",
           "provider": "truenas-app",
           "source": "apps/opensearch/compose.yml#services/opensearch"
         }
@@ -11460,7 +11460,7 @@
         ],
         "runtime": {
           "containerService": "pihole",
-          "image": "docker.io/pihole/pihole:2026.11.0",
+          "image": "docker.io/pihole/pihole:2026.11.0@sha256:66c798d79a95c2691f280329c3611dba1746117c61c9f331907ca35a06a52778",
           "provider": "truenas-app",
           "source": "apps/pihole/compose.yml#services/pihole"
         }
@@ -11622,7 +11622,7 @@
         "runtime": {
           "appId": "redis",
           "containerService": "redis",
-          "image": "docker.io/redis:8.12.1",
+          "image": "docker.io/redis:8.12.2@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030",
           "provider": "truenas-app",
           "source": "apps/redis/compose.yml#services/redis"
         }
@@ -11909,7 +11909,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "tempo",
-          "image": "grafana/tempo:2.10.7",
+          "image": "grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/tempo"
         }

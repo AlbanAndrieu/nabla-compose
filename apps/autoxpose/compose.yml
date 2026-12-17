@@ -10,7 +10,7 @@ x-logging: &nabla-logging
 services:
   autoxpose:
     logging: *nabla-logging
-    image: mostafawahied/autoxpose:0.4.2
+    image: mostafawahied/autoxpose:0.6.0@sha256:8b07a7c693c4270bb04adf4e68c16681de1336384ce70e86a507ab02ffeb09cd
     container_name: autoxpose
     x-nabla:
       id: autoxpose

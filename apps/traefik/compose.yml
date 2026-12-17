@@ -11,7 +11,7 @@ x-logging: &nabla-logging
 services:
   traefik:
     logging: *nabla-logging
-    image: docker.io/traefik:v3.7.20
+    image: docker.io/traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968
     container_name: traefik
     restart: unless-stopped
     # Keep headroom for TLS/routing bursts; the previous cap was reached.
@@ -203,7 +203,7 @@ services:
       com.albandrieu.nabla.entity-ref: component:default/traefik-dnsupdater
     # Legacy Traefik -> Cloudflare companion. Keep it from owning records that
     # AutoXpose manages, and keep private *.int names out of public DNS.
-    image: ghcr.io/tiredofit/docker-traefik-cloudflare-companion:7.4.0
+    image: ghcr.io/tiredofit/docker-traefik-cloudflare-companion:7.4.0@sha256:9aa01b6d0914e6578ea492d1fefa9e86cb33e06fcba69e6f9bf695b38e174b3b
     container_name: dnsupdater
     restart: unless-stopped
     mem_limit: 192m

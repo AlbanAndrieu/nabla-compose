@@ -18,7 +18,7 @@ def test_docling_is_private_versioned_and_openrag_addressable() -> None:
     service = compose["services"]["docling"]
     metadata = service["x-nabla"]
 
-    assert service["image"].endswith("${DOCLING_VERSION:-v1.32.0}")
+    assert service["image"].startswith("quay.io/docling-project/docling-serve-cpu:${DOCLING_VERSION:-v1.43.0@sha256:")
     assert service["ports"] == [
         {
             "name": "web",

@@ -12,7 +12,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/graylog
-    image: docker.io/graylog/graylog:6.3.15
+    image: docker.io/graylog/graylog:6.3.15@sha256:f6764f035c993692ac310f0b0e86714f56cbee18cbf498dc40d9bbf032b29953
     container_name: graylog
     restart: unless-stopped
     # JVM memory cap (2026-11-06): image default 1g heap (GRAYLOG_SERVER_JAVA_OPTS) plus off-heap; an OOM stays in this cgroup.

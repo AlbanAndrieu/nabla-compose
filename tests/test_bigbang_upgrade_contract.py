@@ -27,10 +27,10 @@ class BigBangUpgradeContractTest(unittest.TestCase):
                 "wazuh/wazuh-dashboard:4.14.11",
             ),
             "scrutiny": (
-                "ghcr.io/analogj/scrutiny:v0.10.0-web",
-                "ghcr.io/analogj/scrutiny:v0.10.0-collector",
+                "ghcr.io/analogj/scrutiny:v0.11.0-web",
+                "ghcr.io/analogj/scrutiny:v0.11.0-collector",
             ),
-            "redis": ("docker.io/redis:8.12.1",),
+            "redis": ("docker.io/redis:8.12.2",),
             "uptimekuma": ("louislam/uptime-kuma:2.5.13-rootless",),
         }
         for app, targets in images.items():
@@ -42,9 +42,9 @@ class BigBangUpgradeContractTest(unittest.TestCase):
     def test_frontend_and_ui_versions_are_staged_not_unpinned(self):
         for app, target in {
             "homarr": "ghcr.io/homarr-labs/homarr:v2.16.0",
-            "dozzle": "amir20/dozzle:v11.6.1",
+            "dozzle": "amir20/dozzle:v11.6.3",
             "litellm": "ghcr.io/berriai/litellm:v1.112.2",
-            "n8n": "n8nio/n8n:3.4.4",
+            "n8n": "n8nio/n8n:3.7.2",
         }.items():
             with self.subTest(app=app):
                 self.assertRegex(source(f"apps/{app}/compose.yml"),
@@ -52,8 +52,8 @@ class BigBangUpgradeContractTest(unittest.TestCase):
 
     def test_netbox_web_and_worker_match_upstream_docker_release(self):
         netbox = source("apps/netbox/compose.yml")
-        approved = "docker.io/netboxcommunity/netbox:v4.7.6-5.1.2"
-        self.assertEqual(netbox.count("image: ${NETBOX_IMAGE:-" + approved + "}"), 2)
+        approved = "docker.io/netboxcommunity/netbox:v4.7.7-5.1.2"
+        self.assertEqual(netbox.count("image: ${NETBOX_IMAGE:-" + approved + "@sha256:"), 2)
         self.assertNotIn("docker.io/netboxcommunity/netbox:v4.7-5.1.1", netbox)
 
     def test_sentry_release_is_coupled_and_matches_upstream_clickhouse(self):

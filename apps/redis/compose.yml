@@ -15,7 +15,7 @@ x-logging: &nabla-logging
 services:
   redis:
     logging: *nabla-logging
-    image: docker.io/redis:8.12.1
+    image: docker.io/redis:8.12.2@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030
     # image: redis:7-alpine
     # image: registry.community.greenbone.net/community/redis-server
     container_name: redis
@@ -84,7 +84,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/redis-redis-exporter
-    image: oliver006/redis_exporter:latest
+    image: oliver006/redis_exporter:v1.100.0@sha256:726d1dfe7f19aba7118541081a4991e367f6e6fda012756ab3cea3a3a9852ea9
     container_name: redis_exporter
     restart: unless-stopped
     mem_limit: 128m

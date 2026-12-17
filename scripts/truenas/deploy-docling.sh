@@ -30,7 +30,7 @@ app_deploy_compose_validate "${compose_path}"
 
 # External networks and image must already be present: avoid unexpected
 # network creation, large image pulls or repeated TrueNAS App jobs.
-image="quay.io/docling-project/docling-serve-cpu:${DOCLING_VERSION:-v1.32.0}"
+image="quay.io/docling-project/docling-serve-cpu:${DOCLING_VERSION:-v1.43.0@sha256:1e16b2a58b0c54aece1b2fbed1f6fa6c9934d6b35222fd4678dd4f92aaecb731}"
 for network in intranet traefik_network; do
   if ! docker network inspect "${network}" >/dev/null 2>&1; then
     fail "Docling preflight: external network ${network} is absent"

@@ -37,7 +37,7 @@ x-logging: &nabla-logging
 services:
   homarr:
     logging: *nabla-logging
-    image: ghcr.io/homarr-labs/homarr:v2.16.0
+    image: ghcr.io/homarr-labs/homarr:v2.16.0@sha256:8f697d0d94c04170708d2ea0aa42420ace43ad741639dcb325e232bc1c8bcabc
     container_name: homarr
     labels:
       com.albandrieu.nabla.entity-ref: component:default/homarr
@@ -119,7 +119,7 @@ services:
     # CPython 3.14.9 security patch, Alpine 3.24. Reconciler imports only
     # stdlib modules; full Homarr auth/API staging smoke is required before
     # redeploying this custom App. Never replace base image at runtime.
-    image: docker.io/library/python:3.14.9-alpine3.24
+    image: docker.io/library/python:3.14.11-alpine3.25@sha256:f7fe79c2ed17558835aaeeaa1a5236a14834ce5341bd1ef89d93646b9feaa7b3
     container_name: homarr-sync
     labels:
       com.albandrieu.nabla.entity-ref: component:default/homarr-sync
