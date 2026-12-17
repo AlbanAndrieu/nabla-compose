@@ -158,6 +158,43 @@ class TriageTests(unittest.TestCase):
         self.assertNotIn("MASTER_CI_RED", self.finished().stdout)
         self.assertNotIn("CI master : ROUGE", self.triage("report").stdout)
 
+    def test_pass_lists_up_to_five_items_in_priority_order(self):
+        # 16/12, propriétaire : plusieurs éléments par passe, 5 pour commencer.
+        self.env["FAKE_GH_PRS"] = json.dumps([{"number": 513, "headRefName": "feature", "baseRefName": "master", "mergeable": "CONFLICTING", "statusCheckRollup": []}])
+        self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "test", "conclusion": "failure", "databaseId": 1}])
+        out = self.finished().stdout
+        self.assertIn("ITEM : PR_CONFLICT_#513", out)  # premier élément inchangé
+        self.assertIn("1. PR_CONFLICT_#513", out)
+        self.assertIn("2. MASTER_CI_RED", out)
+        self.assertIn("3. ROADMAP_H17", out)
+        self.assertRegex(out, r"ITEMS \(\d/5\)")
+        self.env["AGENT_PASS_MAX_ITEMS"] = "1"
+        out = self.triage("start").stdout
+        self.assertIn("ITEMS (1/1)", out)
+        self.assertNotIn("2. ", out)
+
+    def test_unchanged_roadmap_item_is_skipped_until_row_changes(self):
+        # 17/12 : trois passes à vide sur les mêmes lignes en attente du propriétaire.
+        self.assertIn("1. ROADMAP_H17", self.finished().stdout)
+        out = self.triage("start").stdout
+        self.assertIn("1. ROADMAP_UNCHANGED", out)
+        self.assertNotIn("ROADMAP_H17", out)
+        self.assertIn("ROADMAP_H17", self.triage("check").stdout)  # la passe en cours garde ses éléments
+        (self.clone / "docs/roadmap-portfolio.md").write_text("| H17 | P0 | TESTED | NOT_VERIFIED | new proof |\n")
+        self.cmd(["git", "commit", "-qam", "docs: H17"], self.clone)
+        self.assertIn("1. ROADMAP_H17", self.finished().stdout)
+        self.env["AGENT_PASS_UNCHANGED_HOURS"] = "0"
+        self.assertIn("1. ROADMAP_H17", self.triage("start").stdout)
+
+    def test_blocking_gate_item_stands_alone(self):
+        self.env["FAKE_JUST_FILES"] = "0"
+        (self.clone / "notes.txt").write_text("change\n")
+        self.cmd(["git", "add", "notes.txt"], self.clone)
+        self.cmd(["git", "commit", "-qm", "change"], self.clone)
+        out = self.finished().stdout
+        self.assertIn("ITEMS (1/5)", out)
+        self.assertIn("1. GATE_NOT_RUN", out)
+
     def test_pr_conflict_outranks_red_master(self):
         self.env["FAKE_GH_PRS"] = json.dumps([{"number": 513, "headRefName": "feature", "baseRefName": "master", "mergeable": "CONFLICTING", "statusCheckRollup": []}])
         self.env["FAKE_GH_RUNS"] = json.dumps([{"workflowName": "test", "conclusion": "failure", "databaseId": 1}])
