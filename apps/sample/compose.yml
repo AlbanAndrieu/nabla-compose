@@ -128,6 +128,10 @@ services:
       HOMELAB_PROMETHEUS_TIMEOUT_SECONDS: "${HOMELAB_PROMETHEUS_TIMEOUT_SECONDS:-1.5}"
       # Becomes fail-closed with fastapi-sample#274; no privileged Nabla routes exist yet.
       MCP_OPS_REQUIRE_KEY: "true"
+      # OWNER Keycloak (device grant / PKCE), aligned with FastAPI Cloud. The owner
+      # subject list stays in .env.secrets (Vaultwarden KEYCLOAK_OWNER_SUBJECTS).
+      KEYCLOAK_SERVER_URL: https://keycloak.albandrieu.com
+      KEYCLOAK_REALM: nabla
       # AISEC-01 (fastapi-sample#486): bounded model-security route, homelab only.
       # Answers 503 until both MODEL_SECURITY_EVAL_* secrets are materialized by
       # scripts/secrets/provision-model-security-eval.py. Semantic cases stay off.
