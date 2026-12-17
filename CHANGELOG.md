@@ -1,3 +1,10 @@
+# [0.191.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.190.0...0.191.0) (2026-12-17)
+
+
+### Features
+
+* **sample:** enable Keycloak OWNER verification on TrueNAS ([#651](https://github.com/AlbanAndrieu/nabla-compose/issues/651)) ([98b8419](https://github.com/AlbanAndrieu/nabla-compose/commit/98b84191c5a49cd05d0a7cf74b94cf4e6b2c475c))
+
 # [0.190.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.189.0...0.190.0) (2026-12-17)
 
 
