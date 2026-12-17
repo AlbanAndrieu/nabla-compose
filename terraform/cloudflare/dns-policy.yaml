@@ -22,7 +22,8 @@ version: 1
 # pfSense and its HAProxy left on 18/11 (public traffic only enters through the
 # tunnel). Kept: the apex and www (a Redirect Rule answers before any origin)
 # and home (Free PTR, dns.tofu); hello.int and s3.int, published by
-# cloudflare-ddns (owner decision, 20/11/2026). login: its dead A was retired
+# cloudflare-ddns (owner decision, 20/11/2026; reversed on 17/12/2026: the
+# service is removed and their public A/AAAA deleted). login: its dead A was retired
 # first; the honeypot now takes the name through the tunnel (owner decision,
 # 20/11/2026; an A and a CNAME cannot coexist).
 # Eighth round (20/11/2026): index, a proxied CNAME to the apex answering 403
@@ -35,35 +36,19 @@ version: 1
 # takeover fingerprint); gitlab points to a URL path, not a host (dangling).
 # github (14/12/2026) and gitlab (15/12/2026) were deleted by API at the owner's
 # request (live takeover risk, dangling CNAME): no record id left to adopt.
+# Tenth round (17/12/2026): the 19 adopted names (account ... www.toto) were
+# destroyed by the retire apply; NXDOMAIN at 1.1.1.1. Their ids and the stale
+# truenas A id (now a tunnel CNAME) are removed: the next plan is No changes.
 retired_hostnames:
-  - account.albandrieu.com
-  - anythingllm-albandrieu.albandrieu.com
-  - apache.albandrieu.com
-  - api.albandrieu.com
   - autoxpose.albandrieu.com
   - drawio.albandrieu.com
   - github.albandrieu.com
   - gitlab.albandrieu.com
-  - honeypot-albandrieu.albandrieu.com
-  - index.albandrieu.com
-  - localai-gpu-albandrieu.albandrieu.com
-  - motion-albandrieu.albandrieu.com
-  - netalertx-albandrieu.albandrieu.com
-  - nexus-albanandrieu.albandrieu.com
-  - nexus-albandrieu.albandrieu.com
-  - ntopng-albandrieu.albandrieu.com
-  - ollama-gpu-albandrieu.albandrieu.com
   - ollama-gpu.albandrieu.com
   - ollama.albandrieu.com
   - pihole.albandrieu.com
-  - plumber-albandrieu.albandrieu.com
-  - portracker-albandrieu.albandrieu.com
   - sentry.albandrieu.com
-  - toto.albandrieu.com
   - traefik.albandrieu.com
-  - vaultwarden-albandrieu.albandrieu.com
-  - warp.albandrieu.com
-  - www.toto.albandrieu.com
 
 # Tunnel routes whose CNAME does not exist yet and may be created. Every other
 # tunnel hostname must be imported first (import-first, never blind create).

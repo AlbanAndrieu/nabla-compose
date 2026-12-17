@@ -33,7 +33,7 @@ def test_sample_staging_declares_cloudflare_tunnel_and_access_path() -> None:
     assert cloudflare_relation["type"] == "exposedBy"
 
 
-def test_hello_has_private_pihole_and_explicit_public_cloudflare_dns_owners() -> None:
+def test_hello_is_lan_only_through_pihole_without_public_dns_owner() -> None:
     nginx = (ROOT / "apps" / "nginx" / "compose.yml").read_text(encoding="utf-8")
     pihole = (ROOT / "apps" / "pihole" / "compose.yml").read_text(encoding="utf-8")
     traefik = (ROOT / "apps" / "traefik" / "compose.yml").read_text(encoding="utf-8")
@@ -47,13 +47,14 @@ def test_hello_has_private_pihole_and_explicit_public_cloudflare_dns_owners() ->
         for line in exceptions.splitlines()
         if line.strip() and not line.lstrip().startswith("#")
     }
-    assert exception_hosts.issuperset({"hello.int.albandrieu.com"})
-    assert "s3.int.albandrieu.com,hello.int.albandrieu.com" in traefik
+    # Owner decision 17/12/2026: no public *.int record and no DDNS publisher.
+    assert exception_hosts == set()
+    assert "favonia/cloudflare-ddns" not in traefik
     declared_nginx = yaml.safe_load(nginx)
     hello = declared_nginx["services"]["nginx"]["x-nabla"]["exposure"][0]
     assert hello["gatewayRef"] == "component:default/traefik"
-    assert hello["visibility"] == "public"
-    assert "public WAN reachability is unverified" in hello["riskAcceptance"]["reason"]
+    assert hello["visibility"] == "lan"
+    assert "riskAcceptance" not in hello
     assert "id: pfsense-haproxy" not in traefik
     assert "82.66.4.247:443" not in traefik
     assert "vaultwarden.int.albandrieu.com" not in traefik

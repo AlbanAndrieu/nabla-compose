@@ -892,10 +892,6 @@
     },
     {
       "dependsOn": [],
-      "ref": "component:default/traefik-cloudflare-ddns"
-    },
-    {
-      "dependsOn": [],
       "ref": "component:default/traefik-dnsupdater"
     },
     {
@@ -1093,7 +1089,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:002823618728ff034afc233c51e60d3f4a578bae01f3cb710a388d606f6ddd3f"
+        "value": "sha256:fa0d0670c8be808d70677999e30eb9bea6d7244e8e0668dd815f60d1aec81ed0"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1101,7 +1097,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:00282361-8728-ff03-4afc-233c51e60d3f",
+  "serialNumber": "urn:uuid:fa0d0670-c8be-808d-7067-7999e30eb9be",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -6095,32 +6091,6 @@
         {
           "name": "nabla:backstage:type",
           "value": "proxy"
-        },
-        {
-          "name": "nabla:backstage:lifecycle",
-          "value": "production"
-        }
-      ]
-    },
-    {
-      "bom-ref": "component:default/traefik-cloudflare-ddns",
-      "name": "Cloudflare Ddns",
-      "properties": [
-        {
-          "name": "nabla:backstage:kind",
-          "value": "Component"
-        },
-        {
-          "name": "nabla:backstage:entity-ref",
-          "value": "component:default/traefik-cloudflare-ddns"
-        },
-        {
-          "name": "nabla:source-path",
-          "value": "apps/traefik/catalog-info.yaml"
-        },
-        {
-          "name": "nabla:backstage:type",
-          "value": "service"
         },
         {
           "name": "nabla:backstage:lifecycle",

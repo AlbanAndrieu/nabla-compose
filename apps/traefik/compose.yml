@@ -183,44 +183,8 @@ services:
       - "traefik.http.routers.openhands.service=openhands-talos@file"
       - "traefik.http.routers.openhands.middlewares=traefik-admin-lan-only,traefik-admin-auth@file"
 
-  cloudflare-ddns:
-    logging: *nabla-logging
-    labels:
-      com.albandrieu.nabla.entity-ref: component:default/traefik-cloudflare-ddns
-    image: favonia/cloudflare-ddns:1
-    # Prefer "1" or "1.x.y" in production.
-    #
-    # - "1" tracks the latest stable release whose major version is 1
-    # - "1.x.y" pins one specific stable version
-    # - "latest" moves to each new stable release and may pick up breaking
-    #   changes in a future major version, so it is not recommended in production
-    # - "edge" tracks the latest unreleased development build
-    network_mode: host
-    # Optional. This bypasses network isolation and makes IPv6 easier.
-    # See "Use IPv6 without sharing the host network".
-    restart: always
-    mem_limit: 128m
-    # Restart the updater after reboot
-    # user: "1000:1000"
-    # Run the updater with specific user and group IDs (in that order).
-    # You can change the two numbers based on your need.
-    read_only: true
-    # Make the container filesystem read-only (optional but recommended)
-    cap_drop: [all]
-    # Drop all Linux capabilities (optional but recommended)
-    security_opt: [no-new-privileges:true]
-    # Another protection to restrict superuser privileges
-    env_file:
-      - /mnt/cpool/traefik/.env.secrets
-    environment:
-      # Public DNS owner for reviewed *.int exceptions. Pi-hole remains the
-      # independent split-DNS owner for the same names inside the trusted LAN.
-      - DOMAINS=${PUBLIC_INT_CLOUDFLARE_DNS_DOMAINS:-s3.int.albandrieu.com,hello.int.albandrieu.com}
-        # Your domains (separated by commas)
-      - PROXIED=false
-        # These reviewed public DNS exceptions are separate from the Tunnel.
-        # Public WAN reachability is NOT_VERIFIED since pfSense was retired.
-        # Existing DNS records in Cloudflare keep their current proxy statuses
+  # cloudflare-ddns removed (17/12/2026, owner decision): hello.int and s3.int
+  # stay LAN-only through Pi-hole split DNS; no public *.int record remains.
 
   # ddns:
   #   image: timothyjmiller/cloudflare-ddns:latest

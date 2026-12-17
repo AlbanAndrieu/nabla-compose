@@ -43,7 +43,8 @@ def test_generator_covers_every_enabled_public_https_exposure() -> None:
     # keeps its public route behind Access (owner decision). 2026-11-19: Ollama
     # is LAN-only (#418). 2026-11-20: the honeypot is public on login, without
     # Access (owner decision). 2026-11-21: Ollama GPU is LAN-only as well (#431).
-    assert public_count == 32
+    # 2026-12-17: hello.int is LAN-only, its public DNS exception removed.
+    assert public_count == 31
     assert len(by_kind["DnsCheck"]) == public_count
     assert len(by_kind["TlsCheck"]) == public_count
     assert len(by_kind["HttpCheck"]) == public_count
