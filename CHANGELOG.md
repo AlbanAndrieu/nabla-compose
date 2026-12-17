@@ -1,3 +1,10 @@
+# [0.189.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.188.2...0.189.0) (2026-12-17)
+
+
+### Features
+
+* **agent-pass:** jusqu'à 5 éléments par passe (AGENT_PASS_MAX_ITEMS) ([#646](https://github.com/AlbanAndrieu/nabla-compose/issues/646)) ([ee2e5ca](https://github.com/AlbanAndrieu/nabla-compose/commit/ee2e5ca7c87936bbaf5f9a9c4814c64f26c97bbe)), closes [#645](https://github.com/AlbanAndrieu/nabla-compose/issues/645) [#647](https://github.com/AlbanAndrieu/nabla-compose/issues/647) [#647](https://github.com/AlbanAndrieu/nabla-compose/issues/647)
+
 ## [0.188.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.188.1...0.188.2) (2026-12-17)
 
 
