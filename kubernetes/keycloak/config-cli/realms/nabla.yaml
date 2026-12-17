@@ -90,6 +90,29 @@ clients:
     attributes:
       pkce.code.challenge.method: S256
       oauth2.device.authorization.grant.enabled: "false"
+  # Client public de la connexion du Site (nabla-site-alban, Vercel) : code
+  # d'autorisation + PKCE S256 uniquement ; le serveur Next.js échange le code
+  # (aucune origine CORS). Le Site ne garde que sub et e-mail dans un cookie
+  # signé. URI exactes, sans joker ; les déploiements de prévisualisation n'ont
+  # pas d'URI enregistrée, donc pas de connexion.
+  - clientId: nabla-site
+    name: nabla-site (connexion du Site)
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    frontchannelLogout: false
+    redirectUris:
+      - https://www.albanandrieu.com/api/auth/callback
+    webOrigins: []
+    attributes:
+      pkce.code.challenge.method: S256
+      oauth2.device.authorization.grant.enabled: "false"
+      # Retour après la fin de session SSO : page de compte EN puis FR (séparateur ##).
+      post.logout.redirect.uris: "https://www.albanandrieu.com/account##https://www.albanandrieu.com/fr/account"
 # Upstream identity providers (brokering). Keycloak stays the only issuer
 # fastapi-sample trusts. Each IdP stays disabled until
 # scripts/talos/materialize-keycloak-idp-secret.py has put its client

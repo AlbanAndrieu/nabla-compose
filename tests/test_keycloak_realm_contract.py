@@ -99,6 +99,22 @@ def test_owner_browser_client_is_pkce_only_with_exact_https_redirects() -> None:
     assert client["webOrigins"] == []
 
 
+def test_site_client_is_pkce_only_with_exact_https_redirects() -> None:
+    realm = yaml.safe_load(REALM.read_text(encoding="utf-8"))
+    (client,) = [c for c in realm["clients"] if c["clientId"] == "nabla-site"]
+
+    # Client public : aucun secret ne peut fuiter, le code est lié au verifier PKCE.
+    assert client["publicClient"] is True and client["standardFlowEnabled"] is True
+    assert client["attributes"]["pkce.code.challenge.method"] == "S256"
+    for flow in ("implicitFlowEnabled", "directAccessGrantsEnabled", "serviceAccountsEnabled"):
+        assert client[flow] is False, flow
+    assert client["redirectUris"] == ["https://www.albanandrieu.com/api/auth/callback"]
+    assert client["webOrigins"] == []
+    # Déconnexion : uniquement la page de compte du Site, EN et FR, sans joker.
+    post_logout = client["attributes"]["post.logout.redirect.uris"].split("##")
+    assert post_logout == ["https://www.albanandrieu.com/account", "https://www.albanandrieu.com/fr/account"]
+
+
 def test_talos_job_reads_the_admin_secret_from_the_cluster_and_is_locked_down() -> None:
     docs = [
         d
