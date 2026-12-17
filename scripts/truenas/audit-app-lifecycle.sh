@@ -1354,7 +1354,7 @@ function probe_openrag_runtime_if_present {
   fi
 
   image="$(docker inspect "${langflow_container}" --format '{{.Config.Image}}' 2>/dev/null || true)"
-  if [[ "${image}" =~ langflowai/openrag-langflow:0[.]7[.]1$ ]]; then
+  if [[ "${image}" =~ langflowai/openrag-langflow:0[.]7[.]1(@sha256:[0-9a-f]{64})?$ ]]; then
     functional_ok "OpenRAG dependency: global Langflow pinned to OpenRAG 0.7.1 compatibility image"
   else
     functional_fail "OpenRAG dependency: global Langflow must use langflowai/openrag-langflow:0.7.1 (got ${image:-unknown})"
@@ -1382,7 +1382,7 @@ urllib.request.urlopen("http://127.0.0.1:7860/health_check", timeout=5).read()
   fi
 
   image="$(docker inspect "${backend}" --format '{{.Config.Image}}' 2>/dev/null || true)"
-  if [[ "${image}" =~ langflowai/openrag-backend:0[.]7[.]1$ ]]; then
+  if [[ "${image}" =~ langflowai/openrag-backend:0[.]7[.]1(@sha256:[0-9a-f]{64})?$ ]]; then
     functional_ok "OpenRAG backend: pinned image 0.7.1 active"
   else
     functional_fail "OpenRAG backend: stale image; expected 0.7.1, got ${image:-unknown}"
@@ -1443,7 +1443,7 @@ urllib.request.urlopen("http://127.0.0.1:7860/health_check", timeout=5).read()
   fi
 
   image="$(docker inspect "${frontend}" --format '{{.Config.Image}}' 2>/dev/null || true)"
-  if [[ "${image}" =~ langflowai/openrag-frontend:0[.]7[.]1$ ]]; then
+  if [[ "${image}" =~ langflowai/openrag-frontend:0[.]7[.]1(@sha256:[0-9a-f]{64})?$ ]]; then
     functional_ok "OpenRAG frontend: pinned image 0.7.1 active"
   else
     functional_fail "OpenRAG frontend: stale image; expected 0.7.1, got ${image:-unknown}"

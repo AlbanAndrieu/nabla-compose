@@ -1,6 +1,6 @@
 ---
 x-akvorado-service: &akvorado-service
-  image: ghcr.io/akvorado/akvorado:2026.8.0
+  image: ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e
   restart: unless-stopped
   networks:
     - intranet

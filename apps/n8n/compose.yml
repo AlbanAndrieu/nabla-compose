@@ -14,7 +14,7 @@ x-logging: &nabla-logging
 services:
   n8n:
     logging: *nabla-logging
-    image: n8nio/n8n:3.4.4
+    image: n8nio/n8n:3.7.2@sha256:9bd2aadf64510fd05afe9615014cea1590e813a386b87e1371723e162c03b24d
     container_name: n8n
     x-nabla:
       id: n8n

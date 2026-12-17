@@ -11,7 +11,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/opensearch-exporter
-    image: quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0
+    image: quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0@sha256:a056739b095df4baaa076f0b31321394233da9a240eeada2623d1b028b7ee7a6
     container_name: opensearch-exporter
     restart: unless-stopped
     x-nabla:
@@ -47,7 +47,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/opensearch-security-exporter
-    image: quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0
+    image: quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0@sha256:a056739b095df4baaa076f0b31321394233da9a240eeada2623d1b028b7ee7a6
     container_name: opensearch-security-exporter
     restart: unless-stopped
     x-nabla:

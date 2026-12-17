@@ -126,7 +126,7 @@ def test_every_compose_image_is_visible_and_operator_never_assumes_lts():
 
 def test_homarr_python_reconciler_is_maintained():
     image = (ROOT / "apps/homarr/compose.yml").read_text()
-    assert "docker.io/library/python:3.14.9-alpine3.24" in image
+    assert "docker.io/library/python:3.14.11-alpine3.25" in image
     reconciler = (ROOT / "apps/homarr/sync.py").read_text()
     assert "from urllib.request import" in reconciler
 

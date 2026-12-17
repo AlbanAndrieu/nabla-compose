@@ -10,7 +10,7 @@ x-logging: &nabla-logging
 services:
   languagetool:
     logging: *nabla-logging
-    image: erikvl87/languagetool
+    image: erikvl87/languagetool:6.8-dockerupdate-1@sha256:4010609d184061db012accb65526349cddc7c15166c150b8b6bf69e465ffd731
     container_name: languagetool
     x-nabla:
       id: languagetool

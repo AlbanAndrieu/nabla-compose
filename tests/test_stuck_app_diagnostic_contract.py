@@ -64,7 +64,7 @@ def test_nginx_proxy_manager_diagnostic_is_read_only_and_value_blind() -> None:
     script = path.read_text(encoding="utf-8")
 
     assert "--check" in script
-    assert "jc21/nginx-proxy-manager:2.15.0" in script
+    assert "jc21/nginx-proxy-manager:2.17.1" in script
     assert "30020|30021|30022" in script
     assert "/mnt/cpool/npm" in script
     assert "database.sqlite" in script

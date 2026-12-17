@@ -16,7 +16,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/prometheus
-    image: prom/prometheus:${PROMETHEUS_IMG:-v3.16.0}
+    image: prom/prometheus:${PROMETHEUS_IMG:-v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c}
     container_name: prometheus
     restart: unless-stopped
     mem_limit: 896m
@@ -110,7 +110,7 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/prometheus-node-exporter
     network_mode: bridge
-    image: quay.io/prometheus/node-exporter:v1.12.1
+    image: quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
     restart: unless-stopped
     mem_limit: 128m
     volumes:
@@ -183,7 +183,7 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/pfsense-exporter
     network_mode: bridge
-    image: ghcr.io/pfrest/pfsense_exporter:${PFSENSE_EXPORTER_IMG:-v0.0.10}
+    image: ghcr.io/pfrest/pfsense_exporter:${PFSENSE_EXPORTER_IMG:-v0.0.10@sha256:1768a1e7c047e4b6d58be6f951eba515fea1581f82efa2ed5a4488593f0178bc}
     container_name: pfsense-exporter
     restart: unless-stopped
     mem_limit: 128m

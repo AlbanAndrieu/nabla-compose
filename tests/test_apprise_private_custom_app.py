@@ -31,7 +31,7 @@ def test_apprise_exposes_only_the_true_nas_lan_and_no_secrets() -> None:
     content = (ROOT / "apps/apprise/compose.yml").read_text(encoding="utf-8")
     doc = yaml.safe_load(content)
     service = doc["services"]["apprise"]
-    assert service["image"] == "caronc/apprise:1.5.4"
+    assert service["image"].startswith("caronc/apprise:1.5.4@sha256:")
     assert service["read_only"] is True
     assert service["security_opt"] == ["no-new-privileges:true"]
     assert "ALL" in service["cap_drop"]

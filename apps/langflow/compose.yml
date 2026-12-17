@@ -15,7 +15,7 @@ services:
     # Shared global Langflow runtime for OpenRAG; this is not a private
     # openrag-langflow service. Pin the OpenRAG-compatible Langflow image to the
     # same release as the OpenRAG backend/frontend.
-    image: docker.io/langflowai/openrag-langflow:${OPENRAG_VERSION:-0.7.1}
+    image: docker.io/langflowai/openrag-langflow:${OPENRAG_VERSION:-0.7.1@sha256:6824cdc6fa89b9dfecf18c29c333c46695e04fccea1b6012e33a76372908d32a}
     container_name: langflow
     x-nabla:
       id: langflow

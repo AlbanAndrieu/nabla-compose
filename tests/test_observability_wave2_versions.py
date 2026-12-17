@@ -32,9 +32,9 @@ class ObservabilityWave2VersionsTest(unittest.TestCase):
 
     def test_prometheus_image_is_identical_in_compose_promtool_and_ci(self) -> None:
         compose, validation, ci = map(text, (PROM, PROMTOOL, WORKFLOW))
-        self.assertIn("prom/prometheus:${PROMETHEUS_IMG:-v3.16.0}", compose)
-        self.assertIn("prom/prometheus:${PROMETHEUS_IMG:-v3.16.0}", validation)
-        self.assertIn("prom/prometheus:v3.16.0", ci)
+        self.assertIn("prom/prometheus:${PROMETHEUS_IMG:-v3.17.0@sha256:", compose)
+        self.assertIn("prom/prometheus:${PROMETHEUS_IMG:-v3.17.0@sha256:", validation)
+        self.assertIn("prom/prometheus:v3.17.0", ci)
         self.assertIn("/mnt/cpool/prometheus/data:/prometheus", compose)
         self.assertIn("check config /etc/prometheus/prometheus.yml", validation)
         self.assertIn("synthetic-ci-only-token", ci)

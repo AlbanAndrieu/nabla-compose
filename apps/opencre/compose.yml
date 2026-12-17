@@ -11,7 +11,7 @@ x-logging: &nabla-logging
 services:
   opencre:
     logging: *nabla-logging
-    image: ${OPENCRE_IMAGE:-ghcr.io/owasp/opencre/opencre:latest}
+    image: ${OPENCRE_IMAGE:-ghcr.io/owasp/opencre/opencre:3.0.4@sha256:1fa09906baa60c98b534b73bcf295dec2dfabadde4f99206a7d12483678fe6da}
     container_name: opencre
     restart: unless-stopped
     security_opt:

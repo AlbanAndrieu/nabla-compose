@@ -11,12 +11,12 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: resource:default/opensearch
-    image: docker.io/langflowai/openrag-opensearch:${OPENRAG_VERSION:-latest}
+    image: docker.io/langflowai/openrag-opensearch:${OPENRAG_VERSION:-0.8.2}
     build:
       context: .
       dockerfile: Dockerfile
       args:
-        BASE_IMAGE: docker.io/langflowai/openrag-opensearch:${OPENRAG_VERSION:-latest}
+        BASE_IMAGE: docker.io/langflowai/openrag-opensearch:${OPENRAG_VERSION:-0.8.2@sha256:b0ab6937b7402659b234262ab8f96c420f33bc004a737eb8d8f6d0cc9fde8661}
     container_name: ${COMPOSE_PROJECT_NAME:-openrag}-opensearch
     x-nabla:
       id: opensearch
@@ -76,7 +76,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/opensearch-security
-    image: docker.io/opensearchproject/opensearch:2.19.5
+    image: docker.io/opensearchproject/opensearch:2.19.9@sha256:a18d1ba5245830372a50c159074e35caefbd9bf8300a3183815a5b6bae181b43
     container_name: opensearch-security
     hostname: opensearch-security
     # Its consumers (graylog, wazuh-forwarder) do not run: kept out of the default start (21/11,
@@ -125,7 +125,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/opensearch-dashboards
-    image: docker.io/opensearchproject/opensearch-dashboards:3.6.0
+    image: docker.io/opensearchproject/opensearch-dashboards:3.6.0@sha256:1ddd64e3a07fd98bc20ccf5174760b51795630a602b81102b37d1e9ee82cb7a9
     mem_limit: 448m
     container_name: ${COMPOSE_PROJECT_NAME:-openrag}-dashboards
     x-nabla:

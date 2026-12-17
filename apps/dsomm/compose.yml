@@ -11,7 +11,7 @@ x-logging: &nabla-logging
 services:
   dsomm:
     logging: *nabla-logging
-    image: ${DSOMM_IMAGE:-wurstbrot/dsomm:4.4.1}
+    image: ${DSOMM_IMAGE:-wurstbrot/dsomm:4.7.0@sha256:b5bead93409221858385fac313fe8f023d9a52e5d4ec145e2e34de4e4524fc3a}
     container_name: dsomm
     restart: unless-stopped
     mem_limit: 128m

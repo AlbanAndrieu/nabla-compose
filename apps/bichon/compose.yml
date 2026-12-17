@@ -12,7 +12,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/bichon
-    image: rustmailer/bichon:2.0.3
+    image: rustmailer/bichon:2.4.9@sha256:15a9b1bfbcfb3ac2b4274b90caa287702bfb81cc883e6c4458294182686704a1
     container_name: bichon
     restart: unless-stopped
     mem_limit: 256m

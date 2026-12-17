@@ -30,7 +30,7 @@ class DsommContractTests(unittest.TestCase):
     def test_ui_service_is_internal_repository_owned_dsomm(self) -> None:
         payload = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))
         service = payload["services"]["dsomm"]
-        self.assertIn("wurstbrot/dsomm:4.4.1", service["image"])
+        self.assertIn("wurstbrot/dsomm:4.7.0@sha256:", service["image"])
         port = service["ports"][0]
         self.assertEqual(8080, port["target"])
         self.assertEqual("31088", port["published"])
@@ -153,7 +153,7 @@ class DsommContractTests(unittest.TestCase):
         self.assertIn("team-evidence.yaml", text)
         self.assertIn("team-progress.seed.yaml", text)
         self.assertIn("team-evidence.seed.yaml", text)
-        self.assertIn("wurstbrot/dsomm:4.4.1", text)
+        self.assertIn("wurstbrot/dsomm:4.7.0@sha256:", text)
         self.assertIn("docker manifest inspect", text)
         self.assertIn("a2c1b7e6c7cc22de0d478027d76fd8d02c41fd7a", text)
         self.assertIn('state_root="/mnt/cpool/dsomm/state"', text)

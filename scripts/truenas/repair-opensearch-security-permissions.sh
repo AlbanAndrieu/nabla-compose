@@ -18,7 +18,7 @@ usage:
   sudo bash scripts/truenas/repair-opensearch-security-permissions.sh --apply
 
 Ensures the bind-mounted OpenSearch Security datastore is recursively owned by
-UID/GID 1000, matching docker.io/opensearchproject/opensearch:2.19.5.
+UID/GID 1000, matching docker.io/opensearchproject/opensearch:2.19.9.
 EOF
     exit 0
     ;;

@@ -5,7 +5,7 @@ services:
     # Reproducible Bitcoin Core build whose binaries are verified against the
     # release signatures: https://github.com/willcl-ark/bitcoin-core-docker
     # (unofficial image, not endorsed by the Bitcoin Core project).
-    image: bitcoin/bitcoin:31.1
+    image: bitcoin/bitcoin:31.3@sha256:26189600bda693129e536fbd4b3ed7a7e4da5430d508b2bcc4259ef4632169ac
     container_name: bitcoind
     labels:
       com.albandrieu.nabla.entity-ref: component:default/bitcoind

@@ -11,7 +11,7 @@ x-logging: &nabla-logging
 services:
   autokuma:
     logging: *nabla-logging
-    image: ghcr.io/bigboot/autokuma:2.0.0
+    image: ghcr.io/bigboot/autokuma:2.0.0@sha256:8acbd3ad3ec8cb6c066aa0ee541154921283ec78159015937128541921c47974
     container_name: autokuma
     labels:
       com.albandrieu.nabla.entity-ref: component:default/autokuma

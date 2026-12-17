@@ -7,7 +7,7 @@ cd "${ROOT}"
 PROMETHEUS_DIR="${PROMETHEUS_CONFIG_DIR:-${ROOT}/apps/prometheus}"
 CONFIG="${PROMETHEUS_CONFIG:-${PROMETHEUS_DIR}/prometheus.yml}"
 RULES_DIR="${PROMETHEUS_RULES_DIR:-${PROMETHEUS_DIR}/rules}"
-IMAGE="${PROMETHEUS_IMAGE:-prom/prometheus:${PROMETHEUS_IMG:-v3.16.0}}"
+IMAGE="${PROMETHEUS_IMAGE:-prom/prometheus:${PROMETHEUS_IMG:-v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c}}"
 
 # shellcheck source=../lib/common.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/common.sh"

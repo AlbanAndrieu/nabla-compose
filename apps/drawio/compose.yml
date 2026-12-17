@@ -11,7 +11,7 @@ x-logging: &nabla-logging
 services:
   drawio:
     logging: *nabla-logging
-    image: jgraph/drawio
+    image: jgraph/drawio:32.8.8@sha256:2501a8a47aa0e4900dffb47803baccc2695d10d62d6ebc1180a6f8c18c0d3eb8
     container_name: drawio
     x-nabla:
       id: drawio

@@ -29,7 +29,7 @@ class SentryFunctionalObservabilityContractTest(unittest.TestCase):
         kafka_compose = self.read("apps/kafka/compose.yml")
         self.assertNotIn("kafka-exporter:", prometheus_compose)
         self.assertIn("kafka-exporter:", kafka_compose)
-        self.assertIn("danielqsj/kafka-exporter:${KAFKA_EXPORTER_IMG:-v1.9.0}", kafka_compose)
+        self.assertIn("danielqsj/kafka-exporter:${KAFKA_EXPORTER_IMG:-v1.12.0@sha256:", kafka_compose)
         self.assertIn("appId: kafka", kafka_compose)
         self.assertIn("--kafka.server=kafka:9092", kafka_compose)
         self.assertIn("condition: service_healthy", kafka_compose)

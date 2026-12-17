@@ -10,7 +10,7 @@ services:
   npmplus:
     logging: *nabla-logging
     container_name: npmplus
-    image: docker.io/zoeyvid/npmplus:latest # or ghcr.io/zoeyvid/npmplus:latest
+    image: docker.io/zoeyvid/npmplus:449@sha256:2d950075a98c3aece33e3f771abc0ecabfba4e428fad6f55db7f75c7c637ed81 # or ghcr.io/zoeyvid/npmplus:latest
     x-nabla:
       id: npmplus
       name: NPMplus

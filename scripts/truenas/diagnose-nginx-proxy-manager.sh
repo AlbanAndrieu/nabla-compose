@@ -106,7 +106,7 @@ mapfile -t container_ids < <(docker_compose_project_container_ids "${PROJECT}")
 if [[ "${#container_ids[@]}" -eq 0 ]]; then
   mapfile -t container_ids < <(
     docker ps -a \
-      --filter 'ancestor=jc21/nginx-proxy-manager:2.15.0' \
+      --filter 'ancestor=jc21/nginx-proxy-manager:2.17.1@sha256:d2af7b6fd844a03d20a4db93d0ec78391d66a87d71682ea84865bbb2493ad7de' \
       --format '{{.ID}}'
   )
 fi

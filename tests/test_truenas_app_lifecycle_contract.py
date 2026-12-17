@@ -53,7 +53,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
     def test_bichon_is_pinned_and_uses_existing_dataset(self) -> None:
         compose = self.read("apps/bichon/compose.yml")
 
-        self.assertIn("rustmailer/bichon:2.0.3", compose)
+        self.assertIn("rustmailer/bichon:2.4.9", compose)
         self.assertNotIn("rustmailer/bichon:latest", compose)
         self.assertIn("/mnt/cpool/bichon:/data", compose)
         self.assertIn("/mnt/cpool/secrets/runtime/bichon/.env.secrets", compose)
@@ -77,7 +77,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         compose = self.read("apps/keycloak/compose.yml")
         readme = self.read("apps/keycloak/README.md")
 
-        self.assertIn("quay.io/keycloak/keycloak:26.8.2", compose)
+        self.assertIn("quay.io/keycloak/keycloak:26.8.3", compose)
         self.assertIn("KC_DB_URL: jdbc:postgresql://${KEYCLOAK_DB_HOST:-172.17.0.24}:5432/keycloak", compose)
         self.assertIn("KC_DB_TLS_MODE: verify-server", compose)
         self.assertIn("KC_DB_TLS_TRUST_STORE_FILE: /etc/nabla/pki/postgres-ca.crt", compose)
@@ -129,7 +129,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         self.assertIn("can bootstrap without a bouncer secret", crowdsec_readme)
 
         self.assertIn(
-            "image: ghcr.io/akvorado/akvorado:2026.8.0",
+            "image: ghcr.io/akvorado/akvorado:2026.12.0",
             akvorado,
         )
         self.assertNotIn("quay.io/akvorado/akvorado:v2026.8.1", akvorado)
@@ -228,7 +228,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
     def test_influxdb_adopts_current_2_9_datastore_without_setup(self) -> None:
         compose = self.read("apps/influxdb/compose.yml")
 
-        self.assertIn("image: influxdb:2.9.1", compose)
+        self.assertIn("image: influxdb:2.10.3", compose)
         self.assertIn('INFLUXD_HTTP_BIND_ADDRESS: ":8086"', compose)
         self.assertNotIn("DOCKER_INFLUXDB_INIT_MODE", compose)
         self.assertNotIn("DOCKER_INFLUXDB_INIT_ADMIN_TOKEN", compose)
@@ -273,7 +273,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         self.assertNotIn("- ./flows:/app/flows", openrag)
 
         self.assertIn(
-            "image: docker.io/langflowai/openrag-langflow:${OPENRAG_VERSION:-0.7.1}",
+            "image: docker.io/langflowai/openrag-langflow:${OPENRAG_VERSION:-0.7.1@sha256:",
             langflow,
         )
         self.assertNotIn("openrag-langflow:latest", langflow)
@@ -309,7 +309,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
     def test_clickhouse_matches_shared_truenas_runtime(self) -> None:
         clickhouse = self.read("apps/clickhouse/compose.yml")
 
-        self.assertIn("clickhouse-server:26.8.2.7", clickhouse)
+        self.assertIn("clickhouse-server:26.8.68.13", clickhouse)
         self.assertIn('user: "101:101"', clickhouse)
         self.assertIn('CLICKHOUSE_DEFAULT_ACCESS_MANAGEMENT: "1"', clickhouse)
         self.assertIn("/mnt/cpool/secrets/runtime/clickhouse/.env.secrets", clickhouse)
@@ -428,7 +428,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         homarr = self.read("apps/homarr/compose.yml")
 
         # Renovate owns the exact tag; the contract only requires a pinned release.
-        self.assertRegex(homarr, r"image: ghcr\.io/homarr-labs/homarr:v\d+\.\d+\.\d+\n")
+        self.assertRegex(homarr, r"image: ghcr\.io/homarr-labs/homarr:v\d+\.\d+\.\d+@sha256:[0-9a-f]{64}\n")
         self.assertIn('target: 7575\n        published: "30100"\n        host_ip: 172.17.0.24', homarr)
         self.assertIn("/mnt/cpool/homarr:/appdata", homarr)
         self.assertIn("/mnt/cpool/secrets/runtime/homarr/.env.secrets", homarr)
@@ -528,7 +528,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         kafka = self.read("apps/kafka/compose.yml")
         readme = self.read("apps/kafka/README.md")
 
-        self.assertIn("confluentinc/cp-kafka:7.6.6", kafka)
+        self.assertIn("confluentinc/cp-kafka:7.6.15", kafka)
         self.assertIn("/mnt/cpool/kafka:/var/lib/kafka/data", kafka)
         self.assertIn("KAFKA_PROCESS_ROLES: broker,controller", kafka)
         self.assertIn("KAFKA_ADVERTISED_LISTENERS: BROKER://kafka:9092", kafka)
@@ -854,7 +854,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         self.assertIn("kafka:9092", script)
         self.assertIn("redis:6379", script)
         self.assertIn("com.docker.compose.service=kafka", script)
-        self.assertIn("confluentinc/cp-kafka:7.6.6", script)
+        self.assertIn("confluentinc/cp-kafka:7.6.15", script)
         self.assertIn("Kafka runtime container:", script)
         self.assertIn("consumer_process:", script)
         self.assertIn("midclt call core.get_jobs", script)

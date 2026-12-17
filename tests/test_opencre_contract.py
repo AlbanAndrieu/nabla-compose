@@ -18,7 +18,7 @@ def test_opencre_compose_is_internal_persistent_and_fail_safe() -> None:
     payload = yaml.safe_load(COMPOSE.read_text(encoding="utf-8"))
     service = payload["services"]["opencre"]
 
-    assert "ghcr.io/owasp/opencre/opencre:latest" in service["image"]
+    assert "ghcr.io/owasp/opencre/opencre:3.0.4@sha256:" in service["image"]
     assert service["x-nabla"]["id"] == "opencre"
     assert "status" not in service["x-nabla"]
     assert "albandrieu.com/operational-state: planned" in CATALOG.read_text(encoding="utf-8")

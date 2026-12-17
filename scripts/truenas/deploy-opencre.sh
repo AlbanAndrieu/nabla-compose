@@ -5,7 +5,7 @@ MODE="${1:---check}"
 APP_ID="${OPENCRE_APP_ID:-opencre}"
 CANONICAL_ROOT="${OPENCRE_CANONICAL_ROOT:-/mnt/cpool/compose/nabla-compose}"
 OPENCRE_URL="${OPENCRE_URL:-http://172.17.0.24:31089/rest/v1/health}"
-OPENCRE_IMAGE="${OPENCRE_IMAGE:-ghcr.io/owasp/opencre/opencre:latest}"
+OPENCRE_IMAGE="${OPENCRE_IMAGE:-ghcr.io/owasp/opencre/opencre:3.0.4@sha256:1fa09906baa60c98b534b73bcf295dec2dfabadde4f99206a7d12483678fe6da}"
 WAIT_SECONDS="${OPENCRE_WAIT_SECONDS:-600}"
 
 # shellcheck source=../lib/common.sh

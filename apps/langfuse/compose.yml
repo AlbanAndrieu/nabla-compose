@@ -22,7 +22,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/langfuse-worker
-    image: ghcr.io/langfuse/langfuse-worker:4.30.0
+    image: ghcr.io/langfuse/langfuse-worker:4.30.0@sha256:00bc13c8da68fb77c55bcba0c1c16377f1f360ffb17206dbc708912ce4e3afb5
     restart: always
     mem_limit: 832m
     depends_on:
@@ -124,7 +124,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/langfuse-web
-    image: ghcr.io/langfuse/langfuse:4.30.0
+    image: ghcr.io/langfuse/langfuse:4.30.0@sha256:376b96bdd8725e74171a3d0cdd9115c8265d4209df95cb26c47370cb3b32329a
     restart: always
     mem_limit: 1664m
     env_file:

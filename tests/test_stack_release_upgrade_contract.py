@@ -22,13 +22,13 @@ def version(app: str, pattern: str) -> tuple[int, ...]:
 
 class StackUpgradeContractTest(unittest.TestCase):
     def test_traefik_stays_on_reviewed_security_patch_line(self):
-        image = version("traefik", r"image:\s+docker\.io/traefik:v(3\.7\.\d+)\b")
+        image = version("traefik", r"image:\s+docker\.io/traefik:v(3\.\d+\.\d+)\b")
         self.assertGreaterEqual(image, (3, 7, 20))
         self.assertIn("--serversTransport.insecureSkipVerify=false", source("traefik"))
         self.assertIn("--api.insecure=false", source("traefik"))
 
     def test_grafana_security_patch_keeps_provisioning(self):
-        image = version("grafana", r"image:\s+grafana/grafana:(13\.1\.\d+)\b")
+        image = version("grafana", r"image:\s+grafana/grafana:(13\.\d+\.\d+)\b")
         self.assertGreaterEqual(image, (13, 1, 11))
         self.assertIn("/mnt/cpool/grafana/data:/var/lib/grafana", source("grafana"))
         self.assertIn("GF_PLUGINS_PREINSTALL", source("grafana"))

@@ -10,7 +10,7 @@ x-logging: &nabla-logging
 services:
   dockhand:
     logging: *nabla-logging
-    image: fnsys/dockhand:v1.0.57
+    image: fnsys/dockhand:v1.0.61@sha256:c6ea8aaa6e07625af5eedc4ccabd69527ae7e76e13c6afe25e38c4819cd96f80
     container_name: dockhand
     x-nabla:
       id: dockhand
@@ -58,7 +58,7 @@ services:
   # Internal implementation of Dockhand, not a second TrueNAS App. Reuse
   # the existing proxy; do not mount another host socket or widen its ACL.
   dockhand-api:
-    image: tecnativa/docker-socket-proxy:0.3.0
+    image: tecnativa/docker-socket-proxy:0.3.0@sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2
     logging: *nabla-logging
     entrypoint: ["haproxy", "-db", "-f", "/etc/dockhand-api.cfg"]
     restart: "no"

@@ -19,7 +19,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sybase-exporter
-    image: ncabatoff/dbms_exporter:latest
+    image: ncabatoff/dbms_exporter:latest@sha256:b5030bce9d26cab38e3d8564b6a0360d0952b054b135378ff30c6b494a63a289
     container_name: sybase-exporter
     restart: unless-stopped
     x-nabla:

@@ -56,7 +56,7 @@ done
 truenas_repo_provenance "${ROOT}"
 
 printf '==> CrowdSec source contract\n'
-if grep -q 'image: crowdsecurity/crowdsec:v1.8.2' "${COMPOSE}"; then
+if grep -q 'image: crowdsecurity/crowdsec:v1.8.3' "${COMPOSE}"; then
   ok 'CrowdSec image is pinned to v1.8.2'
 else
   fail_check 'CrowdSec image pin is not v1.8.2'
