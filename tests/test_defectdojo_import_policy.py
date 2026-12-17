@@ -135,6 +135,57 @@ class DefectDojoImportPolicyTests(unittest.TestCase):
                 good.replace(b"</instance>", b"<requestheader>secret</requestheader></instance>"),
             )
 
+    def sarif(self):
+        title = "Nuclei template exposed-panel"
+        return {"version": "2.1.0", "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+                "runs": [{"tool": {"driver": {"name": "Nuclei", "rules": [
+                    {"id": "exposed-panel", "shortDescription": {"text": title}}]}},
+                    "results": [{"ruleId": "exposed-panel", "level": "error",
+                                 "message": {"text": title}}]}]}
+
+    def test_sarif_parser_is_allowed_for_bababou_nuclei_only(self):
+        good = json.dumps(self.sarif()).encode()
+        module.validate("nabla-site-bababou", "SARIF", good)
+        for producer in ("nabla-site-alban", "nabla-compose", "fastapi-sample",
+                         "fastapi-sample-image", "workstation-host", "ctem-mail"):
+            with self.subTest(producer=producer), self.assertRaisesRegex(ValueError, "allowlist"):
+                module.validate(producer, "SARIF", good)
+        policy = json.loads((ROOT / "config/security/defectdojo-allowed-imports.json").read_text())
+        self.assertEqual([name for name, spec in policy["producers"].items() if "SARIF" in spec["allow"]],
+                         ["nabla-site-bababou"])
+        self.assertNotIn("SARIF", policy["deny"])
+
+    def test_sarif_import_refuses_unreduced_content(self):
+        for label, change in {
+            "emplacement": lambda d: d["runs"][0]["results"][0].update(
+                locations=[{"physicalLocation": {"artifactLocation": {"uri": "https://www.bababou.com/x"}}}]),
+            "aucun résultat": lambda d: d["runs"][0].update(results=[]),
+            "autre outil": lambda d: d["runs"][0]["tool"]["driver"].update(name="CodeQL"),
+        }.items():
+            doc = self.sarif()
+            change(doc)
+            with self.subTest(label), self.assertRaises(ValueError):
+                module.validate("nabla-site-bababou", "SARIF", json.dumps(doc).encode())
+        with self.assertRaises(ValueError):
+            module.validate("nabla-site-bababou", "SARIF", b" " * 1_000_001)
+
+    def test_bababou_trivy_is_limited_to_the_npm_lockfile(self):
+        row = {"Target": "package-lock.json", "Class": "lang-pkgs", "Type": "npm",
+               "Vulnerabilities": [{"VulnerabilityID": "CVE-2026-1", "PkgName": "next",
+                                    "Severity": "HIGH", "InstalledVersion": "1.0"}]}
+        report = {"SchemaVersion": 2, "ArtifactName": "nabla-site-bababou",
+                  "ArtifactType": "filesystem", "Results": [row]}
+        module.validate("nabla-site-bababou", "Trivy Scan", json.dumps(report).encode())
+        for label, bad in {
+            "autre cible": {**report, "Results": [{**row, "Target": "Dockerfile"}]},
+            "secrets": {**report, "Results": [{**row, "Secrets": [{"RuleID": "fixture"}]}]},
+            "rapport vide": {**report, "Results": []},
+            "sévérité basse": {**report, "Results": [{**row, "Vulnerabilities": [
+                {**row["Vulnerabilities"][0], "Severity": "LOW"}]}]},
+        }.items():
+            with self.subTest(label), self.assertRaises(ValueError):
+                module.validate("nabla-site-bababou", "Trivy Scan", json.dumps(bad).encode())
+
     def test_importer_uses_policy(self):
         source = (ROOT / "scripts/security/import-scan-defectdojo.sh").read_text(encoding="utf-8")
         self.assertIn("validate-defectdojo-report.py", source)

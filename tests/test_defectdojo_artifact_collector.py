@@ -3,14 +3,19 @@
 from __future__ import annotations
 
 import contextlib
+import copy
 import importlib.util
 import json
+import os
+import subprocess
+import tempfile
 from xml.etree import ElementTree
 from io import BytesIO, StringIO
 from pathlib import Path
 import sys
 from unittest import TestCase, main, mock
 from urllib.error import HTTPError
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 SECURITY = ROOT / "scripts/security"
@@ -28,6 +33,50 @@ def load(path, name):
 
 poll = load(SECURITY / "poll-defectdojo-gh-artifacts.py", "poll_artifacts")
 pull = load(SECURITY / "pull-site-alban-security-report.py", "pull_site_reports")
+validator = load(SECURITY / "validate-defectdojo-report.py", "validate_reports")
+
+FAKE_TOKEN = "0123456789abcdef" * 3  # valeur factice de 48 caractères, jamais un vrai jeton
+SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
+
+
+def deep_run(run_id=21, **over):
+    return {"id": run_id, "name": "Security deep scan (master)", "head_branch": "master",
+            "conclusion": "success", "status": "completed", "event": "schedule",
+            "head_sha": "d" * 40, **over}
+
+
+def nuclei_sarif(findings=(("exposed-panel", "error"), ("tech-detect", "warning"))):
+    """SARIF tel que `nuclei-safe-report.mjs` le produit."""
+    rules, seen = [], set()
+    for ident, _ in findings:
+        if ident not in seen:
+            seen.add(ident)
+            rules.append({"id": ident, "shortDescription": {"text": f"Nuclei template {ident}"}})
+    results = [{"ruleId": i, "level": lvl, "message": {"text": f"Nuclei template {i}"}}
+               for i, lvl in findings]
+    return {"version": "2.1.0", "$schema": SCHEMA,
+            "runs": [{"tool": {"driver": {"name": "Nuclei", "rules": rules}}, "results": results}]}
+
+
+def archive(members):
+    buffer = BytesIO()
+    with ZipFile(buffer, "w") as zipped:
+        for name, data in members.items():
+            zipped.writestr(name, data)
+    return buffer.getvalue()
+
+
+def trivy_report():
+    return {"SchemaVersion": 2, "Results": [
+        {"Target": "package-lock.json", "Class": "lang-pkgs", "Type": "npm",
+         "Misconfigurations": [{"Message": "PRIVATE_CONFIG"}],
+         "Secrets": [{"Match": "PRIVATE_SECRET"}],
+         "Vulnerabilities": [
+             {"VulnerabilityID": "CVE-2026-1", "PkgName": "next", "Severity": "CRITICAL",
+              "InstalledVersion": "1.0", "FixedVersion": "1.1", "Description": "PRIVATE_TEXT"},
+             {"VulnerabilityID": "CVE-2026-2", "PkgName": "next", "Severity": "LOW"}]},
+        {"Target": "Dockerfile", "Misconfigurations": [{"Message": "PRIVATE_CONFIG"}]},
+    ]}
 
 
 class FakeOpener:
@@ -173,8 +222,209 @@ class GitHubArtifactsTests(TestCase):
         self.assertEqual(args[args.index("--source") + 1], "bababou")
         self.assertEqual(args[args.index("--kind") + 1], "zap")
 
-    def test_bababou_source_uses_only_existing_zap_master(self):
-        self.assertEqual(set(poll.SOURCES["bababou"]["workflows"]), {"zap"})
+    def test_bababou_declares_zap_trivy_and_nuclei_sarif(self):
+        config = poll.SOURCES["bababou"]
+        self.assertEqual({k: v[1] for k, v in config["workflows"].items()},
+                         {"zap": "ZAP Scan", "trivy": "Trivy Scan", "nuclei": "SARIF"})
+        self.assertEqual(config["workflow_files"],
+                         {"zap": "master-dast.yml", "trivy": "security-deep.yml",
+                          "nuclei": "security-deep.yml"})
+        self.assertEqual(pull.SOURCES["bababou"]["kinds"], {"zap", "trivy", "nuclei"})
+        self.assertEqual(pull.kind_spec("bababou", "nuclei"),
+                         ("Security deep scan (master)", "nuclei-master.sarif", "SARIF"))
+        self.assertEqual(pull.kind_spec("alban", "nuclei")[2], "Nuclei Scan")  # Alban inchangé
+
+    def test_latest_deep_scan_run_feeds_trivy_and_nuclei(self):
+        def runs(route, token):
+            return {"workflow_runs": [deep_run(30)] if "security-deep.yml" in route else []}
+        with mock.patch.object(poll, "metadata", side_effect=runs):
+            self.assertEqual(poll.latest_runs("fixture", source="bababou"),
+                             {"trivy": 30, "nuclei": 30})
+
+    def test_failed_or_foreign_deep_scan_never_selected(self):
+        for latest in (deep_run(31, conclusion="failure"),
+                       deep_run(31, conclusion=None, status="in_progress"),
+                       deep_run(31, name="Production DAST"),
+                       deep_run(31, head_branch="attacker")):
+            def runs(route, token, latest=latest):
+                return {"workflow_runs": [deep_run(30), latest] if "security-deep.yml" in route else []}
+            with self.subTest(latest=latest["conclusion"], name=latest["name"]), \
+                    mock.patch.object(poll, "metadata", side_effect=runs):
+                found = poll.latest_runs("fixture", source="bababou")
+                if latest["name"] != "Security deep scan (master)" or latest["head_branch"] != "master":
+                    self.assertEqual(found, {"trivy": 30, "nuclei": 30})  # le run étranger est ignoré
+                else:
+                    self.assertEqual(found, {})  # un run récent échoué bloque l'ancien succès
+
+    def test_artifact_name_is_bound_to_the_run_id(self):
+        self.assertEqual(pull.allowed_artifact("nuclei", deep_run(), 21, "bababou"), "nuclei-master-21")
+        self.assertEqual(pull.allowed_artifact("trivy", deep_run(), 21, "bababou"), "trivy-master-21")
+        for run in (deep_run(conclusion="failure"), deep_run(name="Production DAST"),
+                    deep_run(head_branch="feature"), deep_run(event="pull_request"),
+                    deep_run(head_sha="nothex")):
+            with self.subTest(run=run), self.assertRaises(SystemExit):
+                pull.allowed_artifact("nuclei", run, 21, "bababou")
+
+    def fetch(self, members, name="nuclei-master-21", kind="nuclei", run=None, extra=(), expired=False):
+        listing = {"artifacts": [
+            {"name": name, "id": 5, "size_in_bytes": 400, "expired": expired}, *extra]}
+        zipped = members if isinstance(members, bytes) else archive(members)
+        with mock.patch.object(pull, "metadata", side_effect=[run or deep_run(), listing]), \
+                mock.patch.object(pull, "api", return_value=zipped):
+            return pull.fetch_raw("bababou", kind, 21, "fixture")
+
+    def test_fetch_returns_only_the_reviewed_member(self):
+        sarif = json.dumps(nuclei_sarif()).encode()
+        self.assertEqual(self.fetch({"nuclei-master.sarif": sarif}), sarif)
+        trivy = json.dumps(trivy_report()).encode()
+        got = self.fetch({"trivy-master.json": trivy, "sbom-master.cdx.json": b"{}"},
+                         name="trivy-master-21", kind="trivy")
+        self.assertEqual(got, trivy)  # le SBOM est toléré mais jamais lu
+
+    def test_fetch_rejects_ambiguous_missing_or_unapproved_artifacts(self):
+        sarif = json.dumps(nuclei_sarif()).encode()
+        member = {"nuclei-master.sarif": sarif}
+        duplicate = {"name": "nuclei-master-21", "id": 6, "size_in_bytes": 400, "expired": False}
+        cases = {
+            "deux artefacts de même nom": dict(members=member, extra=(duplicate,)),
+            "nom d'un autre run": dict(members=member, name="nuclei-master-22"),
+            "nom hors contrat": dict(members=member, name="nuclei-master-21-copy"),
+            "artefact expiré": dict(members=member, expired=True),
+            "run échoué": dict(members=member, run=deep_run(conclusion="failure")),
+            "membre brut en plus": dict(members={**member, "nuclei.raw.jsonl": b"{}"}),
+            "membre attendu absent": dict(members={"other.sarif": sarif}),
+            "archive illisible": dict(members=b"not-a-zip"),
+        }
+        for label, kwargs in cases.items():
+            with self.subTest(label), self.assertRaises(SystemExit):
+                self.fetch(**kwargs)
+        with self.subTest("trivy avec fichier de secrets"), self.assertRaises(SystemExit):
+            self.fetch({"trivy-master.json": b"{}", "secrets.txt": b"x"},
+                       name="trivy-master-21", kind="trivy")
+
+    def test_nuclei_sarif_is_rebuilt_and_accepted_by_the_import_validator(self):
+        raw = json.dumps(nuclei_sarif()).encode()
+        staged = pull.filter_findings("nuclei", raw, pull.SOURCES["bababou"]["hosts"], "bababou")
+        self.assertEqual(json.loads(staged), nuclei_sarif())
+        validator.validate("nabla-site-bababou", "SARIF", staged)
+        self.assertEqual(pull.filter_findings(
+            "nuclei", json.dumps(nuclei_sarif(())).encode(),
+            pull.SOURCES["bababou"]["hosts"], "bababou"), b"")  # rien à importer
+
+    def test_nuclei_sarif_outside_the_schema_or_leaking_is_rejected(self):
+        def mutate(change):
+            doc = copy.deepcopy(nuclei_sarif())
+            change(doc)
+            return doc
+        run = lambda doc: doc["runs"][0]  # noqa: E731
+        bad = {
+            "emplacement ajouté": lambda d: run(d)["results"][0].update(
+                locations=[{"physicalLocation": {"artifactLocation": {"uri": "https://www.bababou.com/admin"}}}]),
+            "clé racine en plus": lambda d: d.update(properties={"token": FAKE_TOKEN}),
+            "version inconnue": lambda d: d.update(version="2.0.0"),
+            "$schema détourné": lambda d: d.update({"$schema": "https://evil.example/sarif.json"}),
+            "autre outil": lambda d: run(d)["tool"]["driver"].update(name="Semgrep"),
+            "niveau note": lambda d: run(d)["results"][0].update(level="note"),
+            "règle inconnue": lambda d: run(d)["results"][0].update(ruleId="not-declared"),
+            "message libre": lambda d: run(d)["results"][0].update(message={"text": "GET /admin 200"}),
+            "hôte dans le message": lambda d: run(d)["results"][0].update(
+                message={"text": "https://www.bababou.com/admin"}),
+            "hôte dans l'identifiant": lambda d: (
+                run(d)["tool"]["driver"]["rules"][0].update(id="www.bababou.com"),
+                run(d)["results"][0].update(ruleId="www.bababou.com")),
+            "jeton dans l'identifiant": lambda d: (
+                run(d)["tool"]["driver"]["rules"][0].update(id=FAKE_TOKEN),
+                run(d)["results"][0].update(ruleId=FAKE_TOKEN)),
+            "description de règle libre": lambda d: run(d)["tool"]["driver"]["rules"][0].update(
+                shortDescription={"text": "Bearer " + FAKE_TOKEN}),
+            "règle dupliquée": lambda d: run(d)["tool"]["driver"]["rules"].append(
+                copy.deepcopy(run(d)["tool"]["driver"]["rules"][0])),
+            "deux runs": lambda d: d["runs"].append(copy.deepcopy(run(d))),
+            "invocation en plus": lambda d: run(d).update(invocations=[{"executionSuccessful": True}]),
+        }
+        hosts = pull.SOURCES["bababou"]["hosts"]
+        for label, change in bad.items():
+            with self.subTest(label):
+                with self.assertRaises((SystemExit, ValueError)) as raised:
+                    pull.filter_findings("nuclei", json.dumps(mutate(change)).encode(), hosts, "bababou")
+                self.assertNotIn(FAKE_TOKEN, str(raised.exception))
+                with self.assertRaises(ValueError):  # même refus côté import
+                    validator.validate("nabla-site-bababou", "SARIF", json.dumps(mutate(change)).encode())
+        with self.assertRaises((SystemExit, ValueError)):
+            pull.filter_findings("nuclei", b"not json", hosts, "bababou")
+        with self.assertRaises(SystemExit):
+            pull.filter_findings("nuclei", b" " * 1_000_001, hosts, "bababou")
+
+    def test_trivy_for_bababou_keeps_only_high_critical_lockfile_rows(self):
+        hosts = pull.SOURCES["bababou"]["hosts"]
+        staged = pull.filter_findings("trivy", json.dumps(trivy_report()).encode(), hosts, "bababou")
+        self.assertNotIn(b"PRIVATE_", staged)
+        report = json.loads(staged)
+        self.assertEqual(report["ArtifactName"], "nabla-site-bababou")
+        self.assertEqual([r["Target"] for r in report["Results"]], ["package-lock.json"])
+        self.assertEqual(len(report["Results"][0]["Vulnerabilities"]), 1)
+        validator.validate("nabla-site-bababou", "Trivy Scan", staged)
+
+    def test_bababou_import_uses_sarif_parser_only_with_both_approvals(self):
+        env = {"DEFECTDOJO_IMPORT_APPROVED": "YES", "DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID": "12"}
+        with mock.patch.dict(poll.os.environ, {}, clear=True), \
+                mock.patch.object(poll.subprocess, "run", side_effect=AssertionError("import")):
+            with self.assertRaises(SystemExit):
+                poll.import_report("nuclei", 9, source="bababou")  # sans approbation
+            with self.assertRaises(SystemExit):
+                poll.import_reviewed_once("nuclei", 9, "bababou")  # sans engagement
+        with mock.patch.dict(poll.os.environ, {"DEFECTDOJO_IMPORT_APPROVED": "YES"}, clear=True), \
+                mock.patch.object(poll.subprocess, "run", side_effect=AssertionError("import")):
+            with self.assertRaises(SystemExit):
+                poll.import_report("nuclei", 9, source="bababou")  # engagement absent
+        with mock.patch.dict(poll.os.environ, env, clear=True), \
+                mock.patch.object(poll.subprocess, "run", return_value=mock.Mock(returncode=0)) as run:
+            poll.import_report("nuclei", 9, source="bababou")
+        sent = run.call_args.kwargs["env"]
+        self.assertEqual((sent["DEFECTDOJO_SCAN_TYPE"], sent["DEFECTDOJO_SERVICE_ID"],
+                          sent["DEFECTDOJO_ENGAGEMENT_ID"]), ("SARIF", "nabla-site-bababou", "12"))
+        self.assertTrue(run.call_args.args[0][-1].endswith("site-bababou/site-bababou-9-nuclei.json"))
+
+    def test_bababou_stage_and_check_stay_offline_by_default(self):
+        with mock.patch.object(poll.Path, "exists", return_value=False), \
+                mock.patch.object(poll.Path, "is_file", return_value=False), \
+                mock.patch.object(poll.subprocess, "run", return_value=mock.Mock(returncode=0)) as run:
+            self.assertEqual(poll.stage("nuclei", 88, source="bababou"), "NO_FINDINGS_OR_MISSING")
+        args = run.call_args.args[0]
+        self.assertEqual((args[args.index("--source") + 1], args[args.index("--kind") + 1]),
+                         ("bababou", "nuclei"))
+        with mock.patch.object(poll, "installation_token", side_effect=AssertionError("token")), \
+                mock.patch.object(sys, "argv", ["poll", "--check", "--source", "bababou"]), \
+                contextlib.redirect_stdout(StringIO()) as output:
+            self.assertEqual(poll.main(), 0)
+        self.assertIn("bababou:zap,trivy,nuclei", output.getvalue())
+        with mock.patch.object(pull, "installation_token", side_effect=AssertionError("token")), \
+                mock.patch.object(sys, "argv", ["pull", "--source", "bababou", "--kind", "nuclei",
+                                                "--run-id", "9"]), \
+                contextlib.redirect_stdout(StringIO()) as output:
+            pull.main()
+        self.assertIn("CHECK_ONLY", output.getvalue())
+
+    def test_import_script_accepts_sarif_for_bababou_only_in_dry_run(self):
+        script = SECURITY / "import-scan-defectdojo.sh"
+        text = script.read_text()
+        self.assertIn('"SARIF"', text)
+        self.assertIn("site-bababou/site-bababou-[1-9][0-9]*-(trivy|nuclei)[.]json", text)
+        with tempfile.TemporaryDirectory() as folder:
+            report = Path(folder) / "site-bababou-9-nuclei.json"
+            report.write_text(json.dumps(nuclei_sarif()))
+            env = {**os.environ, "DEFECTDOJO_SCAN_TYPE": "SARIF", "DEFECTDOJO_ENGAGEMENT_ID": "7"}
+            ok = subprocess.run(["bash", str(script), "--check", str(report)], capture_output=True,
+                                text=True, env={**env, "DEFECTDOJO_SERVICE_ID": "nabla-site-bababou"})
+            self.assertEqual(ok.returncode, 0, ok.stderr)
+            self.assertIn("scan=SARIF", ok.stdout)
+            for service in ("nabla-site-alban", "nabla-compose"):
+                refused = subprocess.run(["bash", str(script), "--check", str(report)],
+                                         capture_output=True, text=True,
+                                         env={**env, "DEFECTDOJO_SERVICE_ID": service})
+                self.assertNotEqual(refused.returncode, 0, service)
+
+    def test_bababou_zap_route_is_still_the_existing_master_dast(self):
         example = {
             "id": 17, "name": "Production DAST", "head_branch": "master",
             "conclusion": "success", "status": "completed", "event": "schedule",
@@ -182,8 +432,9 @@ class GitHubArtifactsTests(TestCase):
         }
         with mock.patch.object(poll, "metadata", return_value={"workflow_runs": [example]}) as metadata:
             self.assertEqual(poll.latest_runs("fixture", source="bababou"), {"zap": 17})
-            self.assertIn("nabla-site-bababou", metadata.call_args.args[0])
-            self.assertIn("master-dast.yml", metadata.call_args.args[0])
+            routes = [call.args[0] for call in metadata.call_args_list]
+            self.assertTrue(all("nabla-site-bababou" in route for route in routes))
+            self.assertTrue(any("master-dast.yml" in route for route in routes))
 
     def test_bababou_zap_remains_blocked_until_source_minimized(self):
         approved = pull.SOURCES["bababou"]["hosts"]

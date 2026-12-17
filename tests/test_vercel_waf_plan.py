@@ -2,7 +2,8 @@
 
 Les fixtures reprennent la forme réelle de `tofu show -json` avec le provider
 vercel 3.15.3 : `rules` et `managed_rulesets` sont des objets (blocs `single`).
-Le jeton ci-dessous est factice.
+Le bypass Nuclei par règle WAF est retiré (17/12/2026) : seul reste le plan de
+la règle de débit, sans aucune valeur sensible.
 """
 import contextlib
 import copy
@@ -19,20 +20,6 @@ guard = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(guard)
 
 FAKE_TOKEN = "unit-test-token-" + "0" * 24  # valeur factice, jamais un vrai jeton
-
-
-def bypass_rule():
-    return {
-        "name": "Nabla Nuclei scan bypass",
-        "active": True,
-        "condition_group": [{"conditions": [
-            {"type": "host", "op": "eq", "value": guard.BYPASS_HOST},
-            {"type": "header", "op": "eq", "key": guard.BYPASS_HEADER, "value": FAKE_TOKEN},
-            {"type": "user_agent", "op": "eq", "value": guard.BYPASS_AGENT},
-        ]}],
-        "action": {"action": "bypass", "action_duration": None,
-                   "rate_limit": None, "redirect": None},
-    }
 
 
 def rate_rule():
@@ -54,7 +41,21 @@ def rate_rule():
     }
 
 
-def sample(bypass_first=True):
+def legacy_bypass_rule():
+    """Ancienne règle #632, désormais interdite : un `bypass` doit être refusé."""
+    return {
+        "name": "Nabla Nuclei scan bypass",
+        "active": True,
+        "condition_group": [{"conditions": [
+            {"type": "host", "op": "eq", "value": "www.bababou.com"},
+            {"type": "header", "op": "eq", "key": "x-nabla-scan-token", "value": FAKE_TOKEN},
+        ]}],
+        "action": {"action": "bypass", "action_duration": None,
+                   "rate_limit": None, "redirect": None},
+    }
+
+
+def sample():
     before = {
         "project_id": guard.PROJECT,
         "team_id": guard.TEAM,
@@ -69,23 +70,17 @@ def sample(bypass_first=True):
         "rules": None,
     }
     after = copy.deepcopy(before)
-    bypass_sensitive = {"action": {}, "condition_group": [
-        {"conditions": [{}, {"value": True}, {}]}]}
-    rate_sensitive = {"action": {"rate_limit": {"keys": [False]}},
-                      "condition_group": [{"conditions": [{}]}] * 3}
-    rules = [(bypass_rule(), bypass_sensitive, {"id": True}),
-             (rate_rule(), rate_sensitive, {"id": True})]
-    if not bypass_first:
-        rules.reverse()
-    after["rules"] = {"rule": [r[0] for r in rules]}
+    after["rules"] = {"rule": [rate_rule()]}
     return {"resource_changes": [{
         "address": guard.ADDRESS, "type": "vercel_firewall_config",
         "mode": "managed",
         "change": {
             "actions": ["update"], "before": before, "after": after,
             "before_sensitive": {},
-            "after_sensitive": {"rules": {"rule": [r[1] for r in rules]}},
-            "after_unknown": {"rules": {"rule": [r[2] for r in rules]}},
+            "after_sensitive": {"rules": {"rule": [{
+                "action": {"rate_limit": {"keys": [False]}},
+                "condition_group": [{"conditions": [{}]}] * 3}]}},
+            "after_unknown": {"rules": {"rule": [{"id": True}]}},
         },
     }]}
 
@@ -96,10 +91,6 @@ def change(p):
 
 def rules_of(p):
     return change(p)["after"]["rules"]["rule"]
-
-
-def bypass_of(p):
-    return next(r for r in rules_of(p) if r["action"]["action"] == "bypass")
 
 
 def rate_of(p):
@@ -113,11 +104,8 @@ class WafPlanGuardTests(unittest.TestCase):
         if code:
             self.assertEqual(str(ctx.exception), code)
 
-    def test_approved_bypass_and_rate_plan(self):
+    def test_approved_rate_only_plan(self):
         guard.check_plan(sample())
-
-    def test_rule_order_does_not_matter(self):
-        guard.check_plan(sample(bypass_first=False))
 
     def test_create_instead_of_import_rejected(self):
         p = sample()
@@ -205,97 +193,28 @@ class WafPlanGuardTests(unittest.TestCase):
         p["resource_changes"].append(self.alban_import(["update"]))
         self.refused(p)
 
-    # --- règle bypass du scan Nuclei -------------------------------------
+    # --- le bypass par règle WAF n'est plus approuvé -----------------------
 
-    def test_bypass_without_header_condition_rejected(self):
+    def test_legacy_bypass_rule_rejected(self):
         p = sample()
-        bypass_of(p)["condition_group"][0]["conditions"].pop(1)
-        self.refused(p, "BYPASS_CONDITION_DRIFT")
+        rules_of(p).append(legacy_bypass_rule())
+        self.refused(p, "EXPECTED_ONE_RATE_RULE")
+        p = sample()
+        change(p)["after"]["rules"]["rule"] = [legacy_bypass_rule()]
+        self.refused(p, "RATE_CONDITION_DRIFT")
 
-    def test_bypass_without_host_condition_rejected(self):
+    def test_no_rule_or_two_rate_rules_rejected(self):
         p = sample()
-        bypass_of(p)["condition_group"][0]["conditions"].pop(0)
-        self.refused(p, "BYPASS_CONDITION_DRIFT")
+        change(p)["after"]["rules"]["rule"] = []
+        self.refused(p, "EXPECTED_ONE_RATE_RULE")
+        p = sample()
+        rules_of(p).append(rate_rule())
+        self.refused(p, "EXPECTED_ONE_RATE_RULE")
 
-    def test_bypass_without_user_agent_condition_rejected(self):
+    def test_any_sensitive_leaf_rejected(self):
         p = sample()
-        bypass_of(p)["condition_group"][0]["conditions"].pop(2)
-        self.refused(p, "BYPASS_CONDITION_DRIFT")
-
-    def test_bypass_conditions_in_separate_groups_rejected(self):
-        p = sample()
-        rule = bypass_of(p)
-        rule["condition_group"] = [{"conditions": [c]}
-                                   for c in rule["condition_group"][0]["conditions"]]
-        self.refused(p, "BYPASS_CONDITION_DRIFT")
-
-    def test_bypass_extra_condition_rejected(self):
-        p = sample()
-        bypass_of(p)["condition_group"][0]["conditions"].append(
-            {"type": "path", "op": "eq", "value": "/"})
-        self.refused(p, "BYPASS_CONDITION_DRIFT")
-
-    def test_bypass_host_user_agent_header_drift_rejected(self):
-        cases = {
-            0: ("value", "bababou.com", "BYPASS_HOST_DRIFT"),
-            2: ("value", "Mozilla/5.0", "BYPASS_USER_AGENT_DRIFT"),
-            1: ("key", "x-other-header", "BYPASS_HEADER_DRIFT"),
-        }
-        for index, (field, value, code) in cases.items():
-            with self.subTest(code=code):
-                p = sample()
-                bypass_of(p)["condition_group"][0]["conditions"][index][field] = value
-                self.refused(p, code)
-
-    def test_bypass_weak_or_padded_token_rejected(self):
-        for token in ("", "short", FAKE_TOKEN + " "):
-            with self.subTest(length=len(token)):
-                p = sample()
-                bypass_of(p)["condition_group"][0]["conditions"][1]["value"] = token
-                self.refused(p, "BYPASS_TOKEN_WEAK")
-
-    def test_bypass_negated_or_non_eq_condition_rejected(self):
-        for field, value in (("neg", True), ("op", "neq"), ("op", "sub")):
-            with self.subTest(field=field, value=value):
-                p = sample()
-                bypass_of(p)["condition_group"][0]["conditions"][1][field] = value
-                self.refused(p, "BYPASS_CONDITION_DRIFT")
-
-    def test_bypass_inactive_or_with_extra_action_settings_rejected(self):
-        p = sample()
-        bypass_of(p)["active"] = False
-        self.refused(p, "BYPASS_RULE_NOT_ACTIVE")
-        for field, value in (("action_duration", "1h"), ("redirect", {"location": "/"}),
-                             ("rate_limit", {"limit": 1})):
-            with self.subTest(field=field):
-                p = sample()
-                bypass_of(p)["action"][field] = value
-                self.refused(p, "BYPASS_ACTION_DRIFT")
-
-    def test_missing_second_or_third_rule_rejected(self):
-        p = sample()
-        change(p)["after"]["rules"]["rule"] = [rate_rule()]
-        self.refused(p, "EXPECTED_BYPASS_AND_RATE_RULES")
-        p = sample()
-        rules_of(p).append(bypass_rule())
-        self.refused(p, "EXPECTED_BYPASS_AND_RATE_RULES")
-
-    def test_two_bypass_rules_rejected(self):
-        p = sample()
-        change(p)["after"]["rules"]["rule"] = [bypass_rule(), bypass_rule()]
-        self.refused(p, "EXPECTED_ONE_BYPASS_RULE")
-
-    def test_token_must_be_the_only_sensitive_leaf(self):
-        p = sample()
-        change(p)["after_sensitive"] = {}  # variable non marquée `sensitive`
-        self.refused(p, "UNEXPECTED_SENSITIVE_ATTRIBUTES")
-        p = sample()
-        sens = change(p)["after_sensitive"]["rules"]["rule"][1]
-        sens["condition_group"] = [{"conditions": [{"value": True}]}] * 3  # ailleurs
-        self.refused(p, "UNEXPECTED_SENSITIVE_ATTRIBUTES")
-        p = sample()
-        change(p)["after_sensitive"]["rules"]["rule"][1]["condition_group"][0][
-            "conditions"] = [{"value": True}]  # une feuille de trop
+        change(p)["after_sensitive"]["rules"]["rule"][0]["condition_group"] = [
+            {"conditions": [{"value": True}]}] * 3
         self.refused(p, "UNEXPECTED_SENSITIVE_ATTRIBUTES")
         p = sample()
         change(p)["before_sensitive"] = {"rules": {"rule": [{"id": True}]}}
@@ -308,13 +227,12 @@ class WafPlanGuardTests(unittest.TestCase):
             code = guard.main()
         return code, out.getvalue() + err.getvalue()
 
-    def test_token_never_printed(self):
+    def test_plan_values_never_printed(self):
         code, output = self.run_main(sample())
         self.assertEqual(code, 0)
         self.assertIn("WAF_PLAN_ALLOWED", output)
-        self.assertNotIn(FAKE_TOKEN, output)
         p = sample()
-        bypass_of(p)["condition_group"][0]["conditions"][1]["op"] = "neq"
+        rules_of(p).append(legacy_bypass_rule())
         code, output = self.run_main(p)
         self.assertEqual(code, 2)
         self.assertIn("WAF_PLAN_REJECTED", output)

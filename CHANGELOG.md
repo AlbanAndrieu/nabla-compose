@@ -1,3 +1,10 @@
+# [0.190.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.189.0...0.190.0) (2026-12-17)
+
+
+### Features
+
+* **defectdojo:** collecter Trivy et Nuclei SARIF de Bababou, retirer le bypass WAF (BB-02) ([#650](https://github.com/AlbanAndrieu/nabla-compose/issues/650)) ([7b4d3c1](https://github.com/AlbanAndrieu/nabla-compose/commit/7b4d3c192b0da1569925f236abedf73f5ffea290)), closes [#632](https://github.com/AlbanAndrieu/nabla-compose/issues/632) [#330](https://github.com/AlbanAndrieu/nabla-compose/issues/330)
+
 # [0.189.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.188.2...0.189.0) (2026-12-17)
 
 

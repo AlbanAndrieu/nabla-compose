@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 from xml.etree import ElementTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from zipfile import ZipFile
+from zipfile import BadZipFile, ZipFile
 
 SOURCES = {
     "alban": {
@@ -28,8 +28,7 @@ SOURCES = {
     "bababou": {
         "repository": "AlbanAndrieu/nabla-site-bababou",
         "hosts": frozenset({"www.bababou.com", "bababou.com"}),
-        # Only the bounded production ZAP workflow currently exists on master.
-        "kinds": frozenset({"zap"}),
+        "kinds": frozenset({"zap", "trivy", "nuclei"}),
     },
 }
 INBOX_ROOT = Path("/mnt/cpool/defectdojo/imports")
@@ -41,21 +40,40 @@ KINDS = {
     "zap": ("Production DAST", "report_json.json", "ZAP Scan"),
 }
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+# Bababou : le workflow `Security deep scan (master)` porte Trivy et Nuclei. Chaque
+# artefact est nommé par `run_id` (rétention 3 jours) ; ses membres sont énumérés.
+DEEP_SCAN = "Security deep scan (master)"
+KINDS_BY_SOURCE = {
+    "bababou": {
+        "trivy": (DEEP_SCAN, "trivy-master.json", "Trivy Scan"),
+        "nuclei": (DEEP_SCAN, "nuclei-master.sarif", "SARIF"),
+    },
+}
+ARTIFACT_PREFIX = {("bababou", "trivy"): "trivy-master-", ("bababou", "nuclei"): "nuclei-master-"}
+ARTIFACT_MEMBERS = {
+    ("bababou", "trivy"): frozenset({"trivy-master.json", "sbom-master.cdx.json"}),
+    ("bababou", "nuclei"): frozenset({"nuclei-master.sarif"}),
+}
 
 
 def fail(message: str) -> None:
     raise SystemExit("REJECTED: " + message)
 
 
+def kind_spec(source: str, kind: str) -> tuple[str, str, str]:
+    """(workflow, fichier dans l'archive, parser DefectDojo) pour ce dépôt."""
+    return KINDS_BY_SOURCE.get(source, {}).get(kind, KINDS[kind])
+
 
 # Read-only API client; Authorization never crosses a storage redirect.
 from github_actions_artifact_api import api, metadata, GitHubArtifactError  # noqa: E402
 from github_app_auth import installation_token  # noqa: E402
+from sarif_report_contract import minimize_nuclei  # noqa: E402
 from zap_report_contract import decode_report, validate_minimized  # noqa: E402
 
 
-def allowed_artifact(kind: str, run: dict, run_id: int) -> str:
-    workflow, _, _ = KINDS[kind]
+def allowed_artifact(kind: str, run: dict, run_id: int, source: str = "alban") -> str:
+    workflow, _, _ = kind_spec(source, kind)
     if (
         run.get("name") != workflow
         or run.get("head_branch") != "master"
@@ -65,6 +83,8 @@ def allowed_artifact(kind: str, run: dict, run_id: int) -> str:
         or not SHA_RE.fullmatch(run["head_sha"])
     ):
         fail("run is not a successful trusted master scan")
+    if (source, kind) in ARTIFACT_PREFIX:
+        return f"{ARTIFACT_PREFIX[(source, kind)]}{run_id}"
     if kind == "trivy":
         return "trivy-master-" + run["head_sha"]
     if kind == "nuclei":
@@ -93,12 +113,18 @@ def public_origin(value: object, approved_hosts=None) -> str:
     return f"https://{parsed.hostname}"
 
 
-def filter_findings(kind: str, raw: bytes, approved_hosts=None) -> bytes:
+def filter_findings(kind: str, raw: bytes, approved_hosts=None, source: str = "alban") -> bytes:
     """Produce a minimal, parser-compatible report; never stage raw HTTP evidence."""
     if approved_hosts is None:
         approved_hosts = APPROVED_HOSTS
     if len(raw) > MAX_REPORT_BYTES:
         fail("extracted report exceeds private size budget")
+    if source == "bababou" and kind == "nuclei":
+        # SARIF déjà assaini à la source : on le reconstruit, on ne l'« ajuste » pas.
+        if len(raw) > 1_000_000:
+            fail("Nuclei SARIF exceeds the minimized budget")
+        minimal = minimize_nuclei(json.loads(raw), approved_hosts)
+        return b"" if minimal is None else json.dumps(minimal, separators=(",", ":")).encode()
     if kind == "nuclei":
         kept: list[str] = []
         for line in raw.decode("utf8").splitlines():
@@ -175,7 +201,7 @@ def filter_findings(kind: str, raw: bytes, approved_hosts=None) -> bytes:
         if not safe_results:
             return b""
         return json.dumps(
-            {"SchemaVersion": 2, "ArtifactName": "nabla-site-alban",
+            {"SchemaVersion": 2, "ArtifactName": f"nabla-site-{source}",
              "ArtifactType": "filesystem", "Results": safe_results},
             separators=(",", ":"),
         ).encode()
@@ -218,6 +244,49 @@ def filter_findings(kind: str, raw: bytes, approved_hosts=None) -> bytes:
         return ElementTree.tostring(report, encoding="utf-8", xml_declaration=True)
     fail("unsupported report type")
 
+def fetch_raw(source: str, kind: str, run_id: int, token: str) -> bytes:
+    """Télécharge l'artefact allowlisté d'un run master réussi, renvoie son seul rapport."""
+    repo = SOURCES[source]["repository"]
+    _, filename, _ = kind_spec(source, kind)
+    run = metadata(f"repos/{repo}/actions/runs/{run_id}", token)
+    artifact_name = allowed_artifact(kind, run, run_id, source)
+    artifacts = metadata(f"repos/{repo}/actions/runs/{run_id}/artifacts", token)
+    matches = [
+        a for a in artifacts.get("artifacts", [])
+        if a.get("name") == artifact_name and not a.get("expired")
+    ]
+    if len(matches) != 1:
+        fail("required allowlisted master artifact missing or ambiguous")
+    artifact = matches[0]
+    if not isinstance(artifact.get("id"), int) or not 0 < artifact.get("size_in_bytes", 0) <= MAX_ZIP_BYTES:
+        fail("artifact size/id invalid")
+    archive = api(f"repos/{repo}/actions/artifacts/{artifact['id']}/zip", token)
+    if len(archive) > MAX_ZIP_BYTES:
+        fail("download exceeds zip limit")
+    expected = ARTIFACT_MEMBERS.get((source, kind))
+    try:
+        with ZipFile(BytesIO(archive)) as zipped:
+            members = zipped.infolist()
+            matching = [m for m in members if m.filename == filename]
+            if len(matching) != 1 or matching[0].file_size > MAX_REPORT_BYTES:
+                fail("archive does not contain the expected bounded report")
+            if kind == "zap" and (len(members) != 1 or members[0].filename != filename):
+                fail("ZAP producer uploaded unapproved additional raw files")
+            if expected is not None:
+                # Seuls les membres énumérés sont admis ; les autres (SBOM) ne sont jamais lus.
+                names = [m.filename for m in members]
+                if len(set(names)) != len(names) or not set(names) <= expected:
+                    fail("producer uploaded unapproved additional raw files")
+                if any(m.is_dir() or ((m.external_attr >> 16) & 0o170000) == 0o120000 for m in members):
+                    fail("unsafe ZIP member")
+            if any(m.is_dir() or ((m.external_attr >> 16) & 0o170000) == 0o120000
+                   or m.file_size > MAX_REPORT_BYTES for m in matching):
+                fail("unsafe ZIP report member")
+            return zipped.read(matching[0])
+    except (ValueError, KeyError, UnicodeError, OSError, BadZipFile, GitHubArtifactError):
+        fail("malformed archive or report")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--source", choices=sorted(SOURCES), default="alban")
@@ -232,41 +301,16 @@ def main() -> None:
         fail("scan type not allowlisted for this repository")
     repo = source["repository"]
     inbox = INBOX_ROOT / f"site-{args.source}"
-    workflow, filename, scan_type = KINDS[args.kind]
+    workflow, _, scan_type = kind_spec(args.source, args.kind)
     print(f"Policy: {args.kind} -> {scan_type}; source=successful master {workflow}")
     if not args.pull:
         print("CHECK_ONLY: no network, no token, no DefectDojo mutation")
         return
 
     token = installation_token(repo)
-    run = metadata(f"repos/{repo}/actions/runs/{args.run_id}", token)
-    artifact_name = allowed_artifact(args.kind, run, args.run_id)
-    artifacts = metadata(f"repos/{repo}/actions/runs/{args.run_id}/artifacts", token)
-    matches = [
-        a for a in artifacts.get("artifacts", [])
-        if a.get("name") == artifact_name and not a.get("expired")
-    ]
-    if len(matches) != 1:
-        fail("required allowlisted master artifact missing or ambiguous")
-    artifact = matches[0]
-    if not isinstance(artifact.get("id"), int) or not 0 < artifact.get("size_in_bytes", 0) <= MAX_ZIP_BYTES:
-        fail("artifact size/id invalid")
-    archive = api(f"repos/{repo}/actions/artifacts/{artifact['id']}/zip", token)
-    if len(archive) > MAX_ZIP_BYTES:
-        fail("download exceeds zip limit")
+    raw = fetch_raw(args.source, args.kind, args.run_id, token)
     try:
-        with ZipFile(BytesIO(archive)) as zipped:
-            members = zipped.infolist()
-            matching = [m for m in members if m.filename == filename]
-            if len(matching) != 1 or matching[0].file_size > MAX_REPORT_BYTES:
-                fail("archive does not contain the expected bounded report")
-            if args.kind == "zap" and (len(members) != 1 or members[0].filename != filename):
-                fail("ZAP producer uploaded unapproved additional raw files")
-            if any(m.is_dir() or ((m.external_attr >> 16) & 0o170000) == 0o120000
-                   or m.file_size > MAX_REPORT_BYTES for m in matching):
-                fail("unsafe ZIP report member")
-            raw = zipped.read(matching[0])
-        filtered = filter_findings(args.kind, raw, source["hosts"])
+        filtered = filter_findings(args.kind, raw, source["hosts"], args.source)
     except (ValueError, KeyError, UnicodeError, OSError, GitHubArtifactError):
         fail("malformed archive or report")
     if not filtered or not filtered.strip():
