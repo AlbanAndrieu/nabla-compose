@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 import shlex
@@ -48,6 +49,9 @@ WAIT = min(110.0, max(0.0, float(os.getenv("AGENT_PASS_WAIT", "110"))))
 TIMEOUT = max(1.0, float(os.getenv("AGENT_PASS_GATE_TIMEOUT", "900")))
 # Éléments traités par passe (16/12, propriétaire : 5 pour commencer) ; borné pour garder une passe revue.
 MAX_ITEMS = max(1, min(10, int(os.getenv("AGENT_PASS_MAX_ITEMS", "5") or 5)))
+# Une ligne de roadmap déjà proposée et inchangée n'a pas avancé : elle attend le propriétaire.
+# `start` la saute pendant ce délai (17/12, passes à vide répétées), puis la repropose.
+UNCHANGED_HOURS = max(0.0, float(os.getenv("AGENT_PASS_UNCHANGED_HOURS", "24") or 24))
 
 
 def command(argv: list[str], cwd: Path, timeout: float = 25) -> tuple[int, str]:
@@ -229,11 +233,26 @@ def observe(root: Path) -> tuple[list[dict] | None, list[dict] | None]:
     return prs, runs
 
 
+def roadmap_rows(root: Path, repo: str) -> dict[str, str] | None:
+    """Open (non-ACCEPTED) canonical rows by priority item; None if the source is missing."""
+    roadmap = root / PROJECTS[repo]["roadmaps"][0]
+    if not roadmap.is_file():
+        return None
+    lines = roadmap.read_text(encoding="utf-8", errors="replace").splitlines()
+    rows = {}
+    for item in PROJECTS[repo]["priorities"]:
+        matches = [line for line in lines if line.startswith(f"| {item} |")]  # canonical table
+        if matches and not any("| ACCEPTED |" in line for line in matches):
+            rows[item] = "\n".join(matches)
+    return rows
+
+
 def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs: list[dict] | None,
-               runs: list[dict] | None):
+               runs: list[dict] | None, unchanged: frozenset[str] = frozenset()):
     """Actions in priority order: fail-closed gate, open PRs, red master, reuse, roadmap.
 
     A blocking item (gate, observation, source) is yielded alone: nothing else is trustworthy.
+    `unchanged` roadmap items are skipped; if nothing else is open, one ROADMAP_UNCHANGED remains.
     """
     if gate["status"] not in ("PASS", "NO_CHANGES"):
         yield "GATE_" + gate["status"], f"tail -n 80 {shlex.quote(str(state / 'gate.log'))}"
@@ -264,25 +283,25 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
         if name.startswith(("openclaw/", "feat/", "fix/", "docs/")):
             yield f"REUSE_PR_#{p.get('number')}", f"git fetch origin {shlex.quote(name)} && git switch {shlex.quote(name)}"
     roadmap = root / PROJECTS[repo]["roadmaps"][0]
-    if not roadmap.is_file():
+    rows = roadmap_rows(root, repo)
+    if rows is None:
         yield "SOURCE_MISSING", "git status --short"
         return
-    lines = roadmap.read_text(encoding="utf-8", errors="replace").splitlines()
-    open_items = 0
-    for item in PROJECTS[repo]["priorities"]:
-        matches = [line for line in lines if line.startswith(f"| {item} |")]  # canonical table
-        if matches and not any("| ACCEPTED |" in line for line in matches):
-            open_items += 1
-            yield f"ROADMAP_{item}", f"grep -nF {shlex.quote('| '+item+' |')} {shlex.quote(str(roadmap))}"
-    if not open_items:
+    fresh = [item for item in rows if item not in unchanged]
+    for item in fresh:
+        yield f"ROADMAP_{item}", f"grep -nF {shlex.quote('| '+item+' |')} {shlex.quote(str(roadmap))}"
+    if rows and not fresh:
+        yield "ROADMAP_UNCHANGED", "echo " + shlex.quote("attente propriétaire : " + ", ".join(rows))
+    elif not rows:
         yield "ROADMAP_REVIEW", f"sed -n '1,60p' {shlex.quote(str(roadmap))}"
 
 
 def select(root: Path, state: Path, repo: str, branch: str, gate: dict, prs: list[dict] | None,
-           runs: list[dict] | None, limit: int = 1) -> list[tuple[str, str]]:
+           runs: list[dict] | None, limit: int = 1,
+           unchanged: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
     """The first `limit` distinct actions; a blocking item always stands alone."""
     chosen: list[tuple[str, str]] = []
-    for item, action in candidates(root, state, repo, branch, gate, prs, runs):
+    for item, action in candidates(root, state, repo, branch, gate, prs, runs, unchanged):
         if item not in {i for i, _ in chosen}:
             chosen.append((item, action))
         if len(chosen) >= limit:
@@ -394,7 +413,18 @@ def main(argv: list[str] | None = None) -> int:
             print("EN_COURS : relance exactement la même commande (yieldMs: 120000)")
             return 0
         prs, runs = observe(root)
-        chosen = select(root, state, repo, branch, gate, prs, runs, MAX_ITEMS)
+        # Hors du dossier par SHA : l'historique des propositions survit aux commits.
+        seen_path = state.parent / "roadmap-seen.json"
+        seen, now = read(seen_path), time.time()
+        rows = {k: hashlib.sha256(v.encode()).hexdigest() for k, v in (roadmap_rows(root, repo) or {}).items()}
+        # `check` relit les éléments de la passe en cours : seul `start` les saute.
+        unchanged = frozenset(k for k, h in rows.items() if a.action == "start" and isinstance(seen.get(k), dict)
+                              and seen[k].get("row") == h and now - float(seen[k].get("at", 0)) < UNCHANGED_HOURS * 3600)
+        chosen = select(root, state, repo, branch, gate, prs, runs, MAX_ITEMS, unchanged)
+        if a.action == "start":
+            proposed = {i.removeprefix("ROADMAP_") for i, _ in chosen} & rows.keys()
+            atomic(seen_path, {**{k: v for k, v in seen.items() if k in rows},
+                               **{k: {"row": rows[k], "at": now} for k in proposed}})
         item, action = chosen[0]
         cmd = f"python3 {root / 'scripts/agent-pass-triage.py'} check --repo-root {root}"
         # ITEM/COMMAND restent le premier élément (compatibilité des appelants existants).

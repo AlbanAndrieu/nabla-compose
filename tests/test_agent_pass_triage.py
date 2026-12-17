@@ -173,6 +173,19 @@ class TriageTests(unittest.TestCase):
         self.assertIn("ITEMS (1/1)", out)
         self.assertNotIn("2. ", out)
 
+    def test_unchanged_roadmap_item_is_skipped_until_row_changes(self):
+        # 17/12 : trois passes à vide sur les mêmes lignes en attente du propriétaire.
+        self.assertIn("1. ROADMAP_H17", self.finished().stdout)
+        out = self.triage("start").stdout
+        self.assertIn("1. ROADMAP_UNCHANGED", out)
+        self.assertNotIn("ROADMAP_H17", out)
+        self.assertIn("ROADMAP_H17", self.triage("check").stdout)  # la passe en cours garde ses éléments
+        (self.clone / "docs/roadmap-portfolio.md").write_text("| H17 | P0 | TESTED | NOT_VERIFIED | new proof |\n")
+        self.cmd(["git", "commit", "-qam", "docs: H17"], self.clone)
+        self.assertIn("1. ROADMAP_H17", self.finished().stdout)
+        self.env["AGENT_PASS_UNCHANGED_HOURS"] = "0"
+        self.assertIn("1. ROADMAP_H17", self.triage("start").stdout)
+
     def test_blocking_gate_item_stands_alone(self):
         self.env["FAKE_JUST_FILES"] = "0"
         (self.clone / "notes.txt").write_text("change\n")

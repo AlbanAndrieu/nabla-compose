@@ -23,6 +23,9 @@ l'ordre de priorité) est le travail de la passe, avant toute optimisation
 libre : traiter chaque élément dans l'ordre, relancer `check` après chaque
 commit et s'arrêter sur un élément bloquant (porte, secret, matériel).
 Un élément déjà pris par une autre session ou PR est sauté, pas dupliqué.
+Une ligne de roadmap déjà proposée et inchangée est sautée par `start` pendant
+`AGENT_PASS_UNCHANGED_HOURS` (24 h) ; `ROADMAP_UNCHANGED` seul signifie « tout
+attend le propriétaire » : faire `check` et `report`, sans rejouer les sondes.
 Le modèle reproduit la défaillance avec le test ciblé et corrige le code, la
 configuration ou le contrat concerné ; les modifications restent petites,
 réversibles et accompagnées d'un test négatif adapté. Une erreur de CI prouvée
