@@ -487,7 +487,7 @@ ou une dernière exécution échouée reste `NOT_OBSERVED`.
 | Source | Workflow | Type | Import |
 | --- | --- | --- | --- |
 | `alban` | `security-supply-chain.yml`, `nuclei-public.yml`, `master-dast.yml` | Trivy, Nuclei, ZAP | Validation/approbation distincte ; ZAP seulement au schéma réduit |
-| `bababou` | `production-dast.yml` | ZAP | **Refusé** tant que le rapport brut n'est pas minimisé à la source |
+| `bababou` | `master-dast.yml`, `security-deep.yml` | ZAP, Trivy (lockfile), Nuclei (SARIF) | ZAP : schéma réduit exigé, aucun JSON brut. Trivy et Nuclei : voir « Bababou — Trivy et Nuclei SARIF » ci-dessous ; validation et approbation d'import distinctes, aucun import automatique |
 | `compose` | `defectdojo-compose-handoff.yml` | Trivy | Contrat propriétaire existant |
 | `fastapi-sample` | `docker-build.yml` (workflow `Docker CI`) | Trivy image JSON natif | Stage uniquement ; import auto interdit |
 
@@ -501,6 +501,44 @@ celui du scanner `Docker CI`. Le collecteur impose la provenance
 (dépôt/workflow/événement/branche, SHA), le ZIP exact, les limites de
 taille, un objet Trivy natif valide et refuse les blocs
 `Secrets`/`Misconfigurations`.
+
+### Bababou — Trivy et Nuclei SARIF (17/12/2026)
+
+**CODED / TESTED hors ligne, NOT_RUN en réel** : aucun import, aucun produit ni
+engagement Bababou créé dans DefectDojo. Les deux natures viennent du workflow
+`Security deep scan (master)` (`security-deep.yml`, hebdomadaire et manuel).
+
+| Nature | Artefact GitHub (rétention 3 jours) | Membre lu | Fichier dans l'inbox `site-bababou` | Parser DefectDojo |
+| --- | --- | --- | --- | --- |
+| Trivy | `trivy-master-<run_id>` | `trivy-master.json` (le SBOM est toléré, jamais lu) | `site-bababou-<run>-trivy.json` : CVE High/Critical du seul `package-lock.json` | `Trivy Scan` |
+| Nuclei | `nuclei-master-<run_id>` | `nuclei-master.sarif` | `site-bababou-<run>-nuclei.json` : SARIF reconstruit (identifiant de gabarit, niveau, titre dérivé) | `SARIF` |
+
+Garde-fous communs, inchangés : run `master` terminé et réussi (un run plus
+récent échoué ou en cours bloque tout import plus ancien), nom d'artefact lié au
+`run_id` et unique, taille bornée, membres énumérés (tout fichier brut en plus
+est refusé), minimisation à l'écriture dans l'inbox privée, validation rejouée
+à l'import, marqueur anti-rejeu `pending_review`/`acknowledged`, aucun import
+sans `DEFECTDOJO_IMPORT_APPROVED=YES` **et** `DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID`
+(engagement existant, créé par le propriétaire). Le Cron reste désactivé et ne
+fait que stager.
+
+Contrat SARIF (`sarif_report_contract.minimize_nuclei`) : le fichier doit être
+exactement celui de `nuclei-safe-report.mjs`. Une seule exécution, outil
+`Nuclei`, règles `{id, shortDescription}`, résultats `{ruleId, level, message}`
+avec `level` `error` ou `warning`, et un titre égal à `Nuclei template <id>`.
+Toute autre clé (emplacement, URL, preuve HTTP, propriété) est **refusée**, pas
+ignorée. Un identifiant qui nomme un hôte ou ressemble à un jeton est refusé.
+Le SARIF est reconstruit champ par champ avant écriture ; l'import compare le
+fichier au SARIF reconstruit. Le parser `SARIF` n'est autorisé que pour
+`nabla-site-bababou` (`config/security/defectdojo-allowed-imports.json`).
+
+À vérifier par le propriétaire avant le premier import, sur l'instance
+installée : que le parser `SARIF` accepte ce fichier sans localisation (il
+produit au plus un finding par gabarit, car rien ne les distingue) et sa
+correspondance `error` → High, `warning` → Medium (un Nuclei `critical` y
+apparaît donc High). Limite connue : le job Trivy échoue le run sur un finding
+CRITICAL, après avoir conservé l'artefact ; ce run n'est donc jamais stagé tant
+que la règle « ne jamais remonter à un ancien succès » s'applique.
 
 ### Gate contractuel ZAP
 
