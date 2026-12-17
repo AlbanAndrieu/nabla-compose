@@ -22,7 +22,8 @@ version: 1
 # pfSense and its HAProxy left on 18/11 (public traffic only enters through the
 # tunnel). Kept: the apex and www (a Redirect Rule answers before any origin)
 # and home (Free PTR, dns.tofu); hello.int and s3.int, published by
-# cloudflare-ddns (owner decision, 20/11/2026). login: its dead A was retired
+# cloudflare-ddns (owner decision, 20/11/2026; reversed on 17/12/2026: the
+# service is removed and their public A/AAAA deleted). login: its dead A was retired
 # first; the honeypot now takes the name through the tunnel (owner decision,
 # 20/11/2026; an A and a CNAME cannot coexist).
 # Eighth round (20/11/2026): index, a proxied CNAME to the apex answering 403

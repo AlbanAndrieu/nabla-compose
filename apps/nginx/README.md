@@ -22,8 +22,8 @@ maintenant `component:default/traefik`. Le nœud et la relation
 topologie Compose ; l'entité historique Backstage reste présente, mais
 `operational-state: disabled`. Le pfSense a été retiré le 18/11.
 **Le DNS public et l'exposition WAN restent non vérifiés.**
-Le nom `hello.int.albandrieu.com` est une exception DNS publique
-gérée séparément par `cloudflare-ddns` (sans proxy).
+Le nom `hello.int.albandrieu.com` n'est résolu que sur le LAN (Pi-hole) :
+son enregistrement public et `cloudflare-ddns` ont été retirés le 17/12/2026.
 Ne pas ajouter à la légère un second routeur, un NAT WAN ou une
 nouvelle route Cloudflare Tunnel. Auditer d'abord DNS public,
 Pi-hole, TLS et l'absence de pfSense ; enregistrer les constats
