@@ -1,3 +1,10 @@
+# [0.193.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.192.0...0.193.0) (2026-12-18)
+
+
+### Features
+
+* **openhands:** LLM gpt-4.1 et accès GitHub pour créer des PR (SF-05) ([#655](https://github.com/AlbanAndrieu/nabla-compose/issues/655)) ([b0f1071](https://github.com/AlbanAndrieu/nabla-compose/commit/b0f1071171bd842ba1954617c5a714f8667623a5))
+
 # [0.192.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.191.0...0.192.0) (2026-12-18)
 
 
