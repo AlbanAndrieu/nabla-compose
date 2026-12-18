@@ -39,7 +39,8 @@ def run(tmp_path: Path, **env: str) -> subprocess.CompletedProcess:
 
 
 def test_script_is_executable_and_read_only():
-    assert SCRIPT.stat().st_mode & stat.S_IXOTH
+    # S_IXUSR : le bit « autres » dépend de l'umask du checkout (007 sur la workstation).
+    assert SCRIPT.stat().st_mode & stat.S_IXUSR
     text = SCRIPT.read_text()
     for forbidden in ("zfs set", "zpool set", "midclt", "docker"):
         assert forbidden not in text

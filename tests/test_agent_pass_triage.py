@@ -209,6 +209,26 @@ class TriageTests(unittest.TestCase):
         self.assertGreater(len(self.env["FAKE_GH_PRS"]), 8000)
         self.assertIn("ITEM : PR_CONFLICT_#567", self.finished().stdout)
 
+    def test_superseded_cancelled_check_is_not_red(self):
+        # Régression du 18/12 (#661) : concurrency cancel-in-progress annule l'ancienne
+        # exécution ; seule la plus récente de chaque contrôle compte.
+        checks = [{"workflowName": "Pre-commit", "name": "pre-commit", "status": "COMPLETED",
+                   "conclusion": "CANCELLED", "startedAt": "2026-12-18T19:02:10Z"},
+                  {"workflowName": "Pre-commit", "name": "pre-commit", "status": "IN_PROGRESS",
+                   "conclusion": "", "startedAt": "2026-12-18T19:02:59Z"}]
+        self.env["FAKE_GH_PRS"] = json.dumps([{"number": 661, "headRefName": "feature", "baseRefName": "master",
+                                               "mergeable": "MERGEABLE", "statusCheckRollup": checks}])
+        self.assertNotIn("PR_RED_#661", self.finished().stdout)
+
+    def test_latest_cancelled_check_stays_red(self):
+        checks = [{"workflowName": "Pre-commit", "name": "pre-commit", "conclusion": "SUCCESS",
+                   "startedAt": "2026-12-18T19:02:10Z"},
+                  {"workflowName": "Pre-commit", "name": "pre-commit", "conclusion": "CANCELLED",
+                   "startedAt": "2026-12-18T19:02:59Z"}]
+        self.env["FAKE_GH_PRS"] = json.dumps([{"number": 661, "headRefName": "feature", "baseRefName": "master",
+                                               "mergeable": "MERGEABLE", "statusCheckRollup": checks}])
+        self.assertIn("ITEM : PR_RED_#661", self.finished().stdout)
+
     def test_dirty_worktree_is_rejected_without_gate(self):
         (self.clone / "untracked.txt").write_text("unsafe")
         v = self.triage("start")
