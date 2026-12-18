@@ -524,8 +524,11 @@ créé par `bw-session run scripts/defectdojo/provision-engagements.sh check` pu
 `apply` : produit `nabla-site-bababou`, engagement `Bababou security deep (master)`,
 `nabla-import` ajouté à `authorized_users` ; création seulement, jamais de
 modification ni de suppression ; l'`id` affiché est la valeur de
-`DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID`). Le Cron reste désactivé et ne fait que
-stager.
+`DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID`). **Créé le 18/12/2026** (`apply`, puis
+`check` CONVERGED) : produit `nabla-site-bababou` (id 4), engagement
+`Bababou security deep (master)` (id 4) ; aucun import exécuté. L'application TrueNAS
+`defectdojo` était `STOPPED` après le redémarrage de 10:02 et a été démarrée pour
+l'occasion. Le Cron reste désactivé et ne fait que stager.
 
 Contrat SARIF (`sarif_report_contract.minimize_nuclei`) : le fichier doit être
 exactement celui de `nuclei-safe-report.mjs`. Une seule exécution, outil
