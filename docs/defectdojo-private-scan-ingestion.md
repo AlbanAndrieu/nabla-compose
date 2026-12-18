@@ -519,8 +519,16 @@ récent échoué ou en cours bloque tout import plus ancien), nom d'artefact li�
 est refusé), minimisation à l'écriture dans l'inbox privée, validation rejouée
 à l'import, marqueur anti-rejeu `pending_review`/`acknowledged`, aucun import
 sans `DEFECTDOJO_IMPORT_APPROVED=YES` **et** `DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID`
-(engagement existant, créé par le propriétaire). Le Cron reste désactivé et ne
-fait que stager.
+(engagement existant, déclaré dans `config/security/defectdojo-engagements.json` et
+créé par `bw-session run scripts/defectdojo/provision-engagements.sh check` puis
+`apply` : produit `nabla-site-bababou`, engagement `Bababou security deep (master)`,
+`nabla-import` ajouté à `authorized_users` ; création seulement, jamais de
+modification ni de suppression ; l'`id` affiché est la valeur de
+`DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID`). **Créé le 18/12/2026** (`apply`, puis
+`check` CONVERGED) : produit `nabla-site-bababou` (id 4), engagement
+`Bababou security deep (master)` (id 4) ; aucun import exécuté. L'application TrueNAS
+`defectdojo` était `STOPPED` après le redémarrage de 10:02 et a été démarrée pour
+l'occasion. Le Cron reste désactivé et ne fait que stager.
 
 Contrat SARIF (`sarif_report_contract.minimize_nuclei`) : le fichier doit être
 exactement celui de `nuclei-safe-report.mjs`. Une seule exécution, outil

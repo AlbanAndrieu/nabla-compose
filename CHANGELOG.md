@@ -1,3 +1,10 @@
+# [0.196.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.195.0...0.196.0) (2026-12-18)
+
+
+### Features
+
+* **defectdojo:** produits et engagements déclarés en code, engagement Bababou créé (check puis apply) ([#657](https://github.com/AlbanAndrieu/nabla-compose/issues/657)) ([6b70187](https://github.com/AlbanAndrieu/nabla-compose/commit/6b701872c2cc0df6fc79d15bc84ccd73b777976e))
+
 # [0.195.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.194.1...0.195.0) (2026-12-18)
 
 
