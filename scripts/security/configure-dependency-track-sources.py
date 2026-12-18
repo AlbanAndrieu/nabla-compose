@@ -52,14 +52,20 @@ def v2(api: str, token: str, method: str, path: str, body: dict | None = None):
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(  # noqa: S310 (URL LAN validée par lan_api)
         f"{api}/api/v2{path}", data=data, method=method,
-        headers={"Accept": "application/json", "Content-Type": "application/json",
+        # Les erreurs v2 sont en application/problem+json : sans lui dans Accept,
+        # le serveur répond 406 et masque la vraie erreur de validation.
+        headers={"Accept": "application/json, application/problem+json", "Content-Type": "application/json",
                  "Authorization": f"Bearer {token}"})
     try:
         with urllib.request.urlopen(req, timeout=prov.TIMEOUT) as resp:  # noqa: S310 (LAN validé)
             raw = resp.read()
             return resp.status, json.loads(raw) if raw else None
     except urllib.error.HTTPError as exc:
-        return exc.code, None
+        try:
+            detail = json.loads(exc.read() or b"null")
+        except ValueError:
+            detail = None
+        return exc.code, detail
 
 
 def config_path(name: str) -> str:
@@ -92,9 +98,11 @@ def main() -> int:
             print("check seulement ; relancer avec --apply")
             return 0
         for name, cfg in changes.items():
-            status, _ = v2(api, token, "PUT", config_path(name), {"config": cfg})
+            status, detail = v2(api, token, "PUT", config_path(name), {"config": cfg})
             if status not in (204, 304):
-                raise prov.ProvisionError(f"mise à jour de {name} refusée (HTTP {status})")
+                # Seuls title/detail du problem+json, jamais le corps brut.
+                why = {k: detail[k] for k in ("title", "detail", "errors") if isinstance(detail, dict) and k in detail}
+                raise prov.ProvisionError(f"mise à jour de {name} refusée (HTTP {status}) {why or ''}".rstrip())
             print(f"APPLIED: {name}.enabled = {cfg['enabled']}")
         return 0
     except prov.ProvisionError as exc:

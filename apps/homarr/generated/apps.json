@@ -602,9 +602,9 @@
       "sourcePath": "apps/homeassistant/compose.yml",
       "composeService": "homeassistant",
       "dockerManaged": true,
-      "href": "https://homeassistant.int.albandrieu.com",
+      "href": "http://172.17.0.19:8123",
       "syncEligible": false,
-      "description": "Home automation control plane exposed through the dedicated IoT network."
+      "description": "Former Home Assistant Compose App, kept stopped for rollback; the live UI is the HAOS VM (resource haos, http://172.17.0.19:8123)."
     },
     {
       "id": "honeypot",

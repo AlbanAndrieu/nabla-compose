@@ -353,8 +353,8 @@ metadata:
   title: Kubernetes
   description: Talos-backed Kubernetes cluster hosted on TrueNAS.
   labels:
-    # Cluster stopped with its Talos VMs since 28/11.
-    albandrieu.com/operational-state: disabled
+    # Observed 18/12: 4 nodes Ready (Talos v1.13.9, k8s v1.36.3), API /readyz etcd ok.
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: critical
     albandrieu.com/business-criticality: medium
     albandrieu.com/bia-scope: direct
@@ -401,8 +401,8 @@ metadata:
   title: Talos Linux
   description: Immutable operating system for the homelab Kubernetes nodes.
   labels:
-    # Talos VMs stopped with autostart=false since 28/11 (TrueNAS memory); restart: just talos-vms-start.
-    albandrieu.com/operational-state: disabled
+    # Observed 18/12: taloscp01/wk01/wk02 RUNNING with autostart=true (vm.query).
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: critical
     albandrieu.com/business-criticality: medium
     albandrieu.com/bia-scope: direct
@@ -2633,7 +2633,8 @@ metadata:
     Critical Kubernetes control-plane state store managed by Talos on control-plane
     nodes.
   labels:
-    albandrieu.com/operational-state: disabled
+    # Observed 18/12: kube-apiserver /readyz reports etcd ok.
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: critical
     albandrieu.com/business-criticality: medium
     albandrieu.com/bia-scope: direct

@@ -103,10 +103,11 @@ variable "talos_vms" {
     mac            = string
   }))
 
-  # Single-node cluster (29/11/2026): the control plane schedules workloads
-  # (config/talos/patches/single-node-scheduling.yaml); workers stay declared but
-  # stopped, start one to scale out. min_memory_mib enables virtio-balloon: the
-  # guest starts at memory_mib and TrueNAS may reclaim unused pages down to it.
+  # 29/11/2026: single-node cluster (config/talos/patches/single-node-scheduling.yaml).
+  # Since H11/SF-05 both workers run with autostart (observed 18/12, vm.query).
+  # min_memory_mib enables virtio-balloon: the guest starts at memory_mib and
+  # TrueNAS may reclaim unused pages down to it. No VM uses it any more: on
+  # 30/11 ballooning cp01 to its floor starved kube-apiserver.
   default = {
     taloscp01 = {
       role = "controlplane"
@@ -126,20 +127,21 @@ variable "talos_vms" {
       mac           = "02:00:00:00:10:01"
     }
     taloswk01 = {
-      role           = "worker"
-      memory_mib     = 2048
-      min_memory_mib = 1024
-      cores          = 2
-      disk_size_gib  = 32
-      mac            = "02:00:00:00:20:01"
+      role = "worker"
+      # 4 GiB fixed for the OpenHands control plane (H11/SF-05), applied by
+      # scripts/truenas/prepare-talos-factory-worker.py together with the extra
+      # zvol taloswk01-openhands (20 GiB), which this module does not manage.
+      memory_mib    = 4096
+      cores         = 2
+      disk_size_gib = 32
+      mac           = "02:00:00:00:20:01"
     }
     taloswk02 = {
-      role           = "worker"
-      memory_mib     = 2048
-      min_memory_mib = 1024
-      cores          = 2
-      disk_size_gib  = 32
-      mac            = "02:00:00:00:20:02"
+      role          = "worker"
+      memory_mib    = 2048
+      cores         = 2
+      disk_size_gib = 32
+      mac           = "02:00:00:00:20:02"
     }
   }
 

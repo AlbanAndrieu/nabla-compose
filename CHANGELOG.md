@@ -1,3 +1,31 @@
+# [0.195.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.194.1...0.195.0) (2026-12-18)
+
+
+### Features
+
+* **truenas:** enregistreur en lecture seule des rafales d'écriture de cpool (H05) ([#660](https://github.com/AlbanAndrieu/nabla-compose/issues/660)) ([a9c8acc](https://github.com/AlbanAndrieu/nabla-compose/commit/a9c8acc269e9098b016fafbd6a2ea020dcc02d53))
+
+## [0.194.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.194.0...0.194.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **catalog:** VMs observées le 18/12 (talos, kubernetes, etcd actifs, HA sur haos) ([#658](https://github.com/AlbanAndrieu/nabla-compose/issues/658)) ([4515d85](https://github.com/AlbanAndrieu/nabla-compose/commit/4515d858addf549d952db2158cfdd37149daf1f0))
+
+# [0.194.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.193.1...0.194.0) (2026-12-18)
+
+
+### Features
+
+* **keycloak:** clients publics nabla-site-alban et nabla-site-bababou (code + PKCE) ([#652](https://github.com/AlbanAndrieu/nabla-compose/issues/652)) ([e67a6e5](https://github.com/AlbanAndrieu/nabla-compose/commit/e67a6e5e5bc9d87e26317e217db0bc8bf338dc6d))
+
+## [0.193.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.193.0...0.193.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **dependency-track:** OSV activé, 23 findings sur le SBOM de labo (H13) ([#656](https://github.com/AlbanAndrieu/nabla-compose/issues/656)) ([a4f67a0](https://github.com/AlbanAndrieu/nabla-compose/commit/a4f67a0a1f1be18ea5d06608e842a41f0c496777))
+
 # [0.193.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.192.0...0.193.0) (2026-12-18)
 
 
