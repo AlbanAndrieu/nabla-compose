@@ -59,3 +59,22 @@ def test_check_mode_rolls_back_and_program_compiles():
     assert "APPLY = False" in source
     assert "transaction.set_rollback(True)" in source
     assert "Token" not in source
+
+
+def test_upsert_accepts_a_field_named_model():
+    # DeviceType a un champ « model » : il ne doit pas entrer en collision avec upsert.
+    source = mod.DJANGO_PROGRAM.split("with transaction.atomic():")[0]
+    calls = []
+
+    class Manager:
+        def get_or_create(self, **kw):
+            calls.append(kw)
+            return type("Obj", (), {"model": kw["defaults"]["model"]})(), True
+
+    class DeviceType:
+        objects = Manager()
+
+    namespace = {"changes": []}
+    exec("\n".join(line for line in source.splitlines() if not line.startswith(("from ", "import "))), namespace)
+    namespace["upsert"](DeviceType, {"slug": "generic"}, model="generic")
+    assert calls[0]["defaults"] == {"model": "generic"}

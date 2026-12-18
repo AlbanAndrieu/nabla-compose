@@ -78,15 +78,16 @@ from extras.models import Tag
 
 changes = []
 
-def upsert(model, lookup, **values):
-    obj, created = model.objects.get_or_create(**lookup, defaults=values)
+def upsert(cls, lookup, /, **values):
+    # cls positionnel : DeviceType a un champ « model » qui entrerait en collision.
+    obj, created = cls.objects.get_or_create(**lookup, defaults=values)
     dirty = [k for k, v in values.items() if getattr(obj, k) != v]
     for k in dirty:
         setattr(obj, k, values[k])
     if dirty:
         obj.full_clean(); obj.save()
     if created or dirty:
-        changes.append(("create" if created else "update:" + ",".join(dirty), model.__name__, str(obj)))
+        changes.append(("create" if created else "update:" + ",".join(dirty), cls.__name__, str(obj)))
     return obj
 
 def assign_ip(address, iface, owner):
