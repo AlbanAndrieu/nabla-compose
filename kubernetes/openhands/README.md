@@ -40,8 +40,22 @@ puis « Manage backends → Add a backend » avec `http://127.0.0.1:8101` et la 
 `kubectl -n openhands get secret openhands-agent-servers -o jsonpath='{.data.taloswk02\.json}' | base64 -d | jq -r '.session_api_keys[0]' | wl-copy`. Le navigateur parle directement au worker ;
 l'automation planifiée reste sur l'agent-server du canvas (limite amont).
 
-Suite, chacune avec sa recette : sauvegarde du PV vers TrueNAS ; GitHub en lecture seule, jamais de writer avant
-la séparation worker/publication de SF-04.
+**LLM et GitHub (18/12/2026, décision du propriétaire du 17/12 : créer des PR comme la
+devbox OpenClaw).** `github-egress.yaml` (Cilium) ouvre la résolution DNS et le 443
+vers les seuls noms GitHub, pour le canvas et les workers.
+`scripts/talos/configure-openhands-llm-github.sh check|apply` (via `bw-session run`)
+pose le profil `coder` sur `litellm_proxy/gpt-4.1` avec la clé `openhands`, et les
+secrets `GITHUB_TOKEN`/`GH_TOKEN` = jeton fine-grained de la devbox (Vaultwarden
+`nabla/prod/github`, champ `GITHUB_ACCESS_TOKEN_OPENCLAW_DEVBOX` : 5 dépôts,
+Contents et Pull requests, ni Workflows ni Administration). Le jeton est le même
+que celui de la devbox : sa révocation coupe les deux. La séparation
+worker/publication de SF-04 n'est pas encore en place : le worker peut pousser
+une branche et ouvrir une PR, jamais fusionner (protection de `master`).
+Rollback : `kubectl delete -f kubernetes/openhands/github-egress.yaml`, `apply`
+avec `OPENHANDS_MODEL=litellm_proxy/coder`, puis suppression des deux secrets
+(`DELETE /api/settings/secrets/<nom>`).
+
+Suite, avec sa recette : sauvegarde du PV vers TrueNAS.
 Rollback : `kubectl delete -f <plan>/lan-access.yaml -f <plan>/agent-servers.yaml -f <plan>/rendered.yaml`
 (namespace, PV/PVC, données et clés conservés), puis
 `resume-stopped-talos-vms.py --stop` pour reparquer Talos.
