@@ -972,6 +972,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/haos"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/influxdb"
     },
     {
@@ -1066,6 +1070,18 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/taloscp01"
+    },
+    {
+      "dependsOn": [],
+      "ref": "resource:default/taloswk01"
+    },
+    {
+      "dependsOn": [],
+      "ref": "resource:default/taloswk02"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/tempo"
     },
     {
@@ -1089,7 +1105,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:08eb7b2864aec9d9f2a8f5a7fd7e0d680556ba1ddca1c9feef598563cf3145df"
+        "value": "sha256:30781baeaa78128bf16d82639a39ffa6b9bb34bb3154f9d47440773d534f2631"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1097,7 +1113,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:08eb7b28-64ae-c9d9-f2a8-f5a7fd7e0d68",
+  "serialNumber": "urn:uuid:30781bae-aa78-128b-f16d-82639a39ffa6",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -6598,6 +6614,29 @@
       ]
     },
     {
+      "bom-ref": "resource:default/haos",
+      "description": "Fresh Home Assistant OS VM on TrueNAS; Core HTTP on :8123.",
+      "name": "Home Assistant OS VM",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/haos"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "virtual-machine"
+        }
+      ]
+    },
+    {
       "bom-ref": "resource:default/influxdb",
       "description": "Shared InfluxDB 2.x time-series database for Scrutiny and future homelab consumers.",
       "name": "InfluxDB",
@@ -7095,6 +7134,75 @@
         {
           "name": "nabla:backstage:type",
           "value": "host-platform"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/taloscp01",
+      "description": "Talos Linux control-plane VM (single-node scheduling) on TrueNAS.",
+      "name": "Talos control plane VM",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/taloscp01"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "virtual-machine"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/taloswk01",
+      "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
+      "name": "Talos worker VM 1",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/taloswk01"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "virtual-machine"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/taloswk02",
+      "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
+      "name": "Talos worker VM 2",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/taloswk02"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "virtual-machine"
         }
       ]
     },

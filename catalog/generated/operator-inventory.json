@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:08eb7b2864aec9d9f2a8f5a7fd7e0d680556ba1ddca1c9feef598563cf3145df",
+  "catalogRevision": "sha256:30781baeaa78128bf16d82639a39ffa6b9bb34bb3154f9d47440773d534f2631",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -1286,6 +1286,28 @@
       },
       "sourcePath": "apps/graylog/compose.yml",
       "status": "disabled"
+    },
+    {
+      "category": "infrastructure",
+      "criticality": "medium",
+      "description": "Fresh Home Assistant OS VM on TrueNAS; Core HTTP on :8123.",
+      "id": "haos",
+      "kind": "virtual-machine",
+      "monitoring": {
+        "conditions": [
+          "haos=RUNNING"
+        ],
+        "target": "truenas:vm.query",
+        "type": "provider"
+      },
+      "name": "Home Assistant OS VM",
+      "runtime": {
+        "instances": [
+          "haos"
+        ],
+        "provider": "truenas-vm"
+      },
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "observability",
@@ -3598,6 +3620,75 @@
       "sourcePath": "catalog/catalog-info.yaml"
     },
     {
+      "category": "infrastructure",
+      "criticality": "critical",
+      "description": "Talos Linux control-plane VM (single-node scheduling) on TrueNAS.",
+      "icon": "🔷",
+      "id": "taloscp01",
+      "kind": "virtual-machine",
+      "monitoring": {
+        "conditions": [
+          "taloscp01=RUNNING"
+        ],
+        "target": "truenas:vm.query",
+        "type": "provider"
+      },
+      "name": "Talos control plane VM",
+      "runtime": {
+        "instances": [
+          "taloscp01"
+        ],
+        "provider": "truenas-vm"
+      },
+      "sourcePath": "catalog/catalog-info.yaml"
+    },
+    {
+      "category": "infrastructure",
+      "criticality": "medium",
+      "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
+      "icon": "🔷",
+      "id": "taloswk01",
+      "kind": "virtual-machine",
+      "monitoring": {
+        "conditions": [
+          "taloswk01=RUNNING"
+        ],
+        "target": "truenas:vm.query",
+        "type": "provider"
+      },
+      "name": "Talos worker VM 1",
+      "runtime": {
+        "instances": [
+          "taloswk01"
+        ],
+        "provider": "truenas-vm"
+      },
+      "sourcePath": "catalog/catalog-info.yaml"
+    },
+    {
+      "category": "infrastructure",
+      "criticality": "medium",
+      "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
+      "icon": "🔷",
+      "id": "taloswk02",
+      "kind": "virtual-machine",
+      "monitoring": {
+        "conditions": [
+          "taloswk02=RUNNING"
+        ],
+        "target": "truenas:vm.query",
+        "type": "provider"
+      },
+      "name": "Talos worker VM 2",
+      "runtime": {
+        "instances": [
+          "taloswk02"
+        ],
+        "provider": "truenas-vm"
+      },
+      "sourcePath": "catalog/catalog-info.yaml"
+    },
+    {
       "category": "observability",
       "icon": "⏱️",
       "id": "tempo",
@@ -3878,6 +3969,7 @@
     "garage-admin",
     "glances",
     "gpu-openai-compatible-inference",
+    "haos",
     "heimdall",
     "ittools",
     "karakeep",
@@ -3903,6 +3995,9 @@
     "sybase",
     "talos",
     "talos-worker-ws",
+    "taloscp01",
+    "taloswk01",
+    "taloswk02",
     "three-proxy",
     "traefik-k8s",
     "truenas",
@@ -3911,7 +4006,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:7a4e6fbced3c2e4c3050a015c8059bc32ad56d76715cefeb1a79b76f4d7129f5",
+  "operatorRevision": "sha256:c5c7656f92f08e04a7330d4bf054622fee4e78c5eabb6f577c9f9a635b4b749f",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -5006,6 +5101,16 @@
       "strength": "required",
       "target": "opensearch-security",
       "type": "dependsOn"
+    },
+    {
+      "description": "VM provisioned on the TrueNAS hypervisor (bridge br0).",
+      "evidence": [
+        "scripts/truenas/deploy-homeassistant-os.py:MEMORY_MIB, DISK_BYTES, verify_existing (vcpus/cores/threads, nic_attach)"
+      ],
+      "source": "haos",
+      "strength": "required",
+      "target": "truenas",
+      "type": "hostedBy"
     },
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -7569,6 +7674,39 @@
       "source": "talos-worker-ws",
       "strength": "required",
       "target": "workstation",
+      "type": "hostedBy"
+    },
+    {
+      "description": "VM provisioned on the TrueNAS hypervisor (bridge br0).",
+      "evidence": [
+        "terraform/truenas/talos-vms.tofu:truenas_vm.talos (memory_mib, cores, disk_size_gib)",
+        "terraform/truenas/variables.tofu:talos_vms.taloscp01"
+      ],
+      "source": "taloscp01",
+      "strength": "required",
+      "target": "truenas",
+      "type": "hostedBy"
+    },
+    {
+      "description": "VM provisioned on the TrueNAS hypervisor (bridge br0).",
+      "evidence": [
+        "terraform/truenas/talos-vms.tofu:truenas_vm.talos (memory_mib, cores, disk_size_gib)",
+        "terraform/truenas/variables.tofu:talos_vms.taloswk01"
+      ],
+      "source": "taloswk01",
+      "strength": "required",
+      "target": "truenas",
+      "type": "hostedBy"
+    },
+    {
+      "description": "VM provisioned on the TrueNAS hypervisor (bridge br0).",
+      "evidence": [
+        "terraform/truenas/talos-vms.tofu:truenas_vm.talos (memory_mib, cores, disk_size_gib)",
+        "terraform/truenas/variables.tofu:talos_vms.taloswk02"
+      ],
+      "source": "taloswk02",
+      "strength": "required",
+      "target": "truenas",
       "type": "hostedBy"
     },
     {
