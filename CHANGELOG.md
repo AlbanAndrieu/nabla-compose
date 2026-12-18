@@ -1,3 +1,10 @@
+## [0.194.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.194.0...0.194.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **catalog:** VMs observées le 18/12 (talos, kubernetes, etcd actifs, HA sur haos) ([#658](https://github.com/AlbanAndrieu/nabla-compose/issues/658)) ([4515d85](https://github.com/AlbanAndrieu/nabla-compose/commit/4515d858addf549d952db2158cfdd37149daf1f0))
+
 # [0.194.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.193.1...0.194.0) (2026-12-18)
 
 

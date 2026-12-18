@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:30781baeaa78128bf16d82639a39ffa6b9bb34bb3154f9d47440773d534f2631",
+  "catalogRevision": "sha256:f25e040357fd73aebe4a0092bedff809afc093aeff0a7f19494fd8ed73b86444",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -1050,8 +1050,7 @@
       "kind": "control-plane-store",
       "name": "etcd",
       "presentationRole": "core",
-      "sourcePath": "catalog/catalog-info.yaml",
-      "status": "disabled"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "security",
@@ -1669,8 +1668,7 @@
       "kind": "orchestrator",
       "name": "Kubernetes",
       "presentationRole": "core",
-      "sourcePath": "catalog/catalog-info.yaml",
-      "status": "disabled"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "ai",
@@ -3593,8 +3591,7 @@
         ],
         "provider": "truenas-vm"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
-      "status": "disabled"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "infrastructure",
@@ -4006,7 +4003,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:c5c7656f92f08e04a7330d4bf054622fee4e78c5eabb6f577c9f9a635b4b749f",
+  "operatorRevision": "sha256:38ad0622043ab6369743c9c5ba1b7590a48ce0c5f9e36ef309ddd39274114c6d",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -5248,6 +5245,17 @@
       "source": "homeassistant",
       "strength": "required",
       "target": "docker",
+      "type": "hostedBy"
+    },
+    {
+      "description": "Since 04/12 (H19) the Home Assistant UI runs in the HAOS VM; this Compose App is only the rollback path.",
+      "evidence": [
+        "scripts/truenas/deploy-homeassistant-os.py:HAOS VM deployment",
+        "scripts/truenas/set-haos-http-port.py:Core HTTP on :8123"
+      ],
+      "source": "homeassistant",
+      "strength": "optional",
+      "target": "haos",
       "type": "hostedBy"
     },
     {
