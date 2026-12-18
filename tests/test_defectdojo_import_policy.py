@@ -47,6 +47,22 @@ class DefectDojoImportPolicyTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             module.validate("fastapi-sample-image", "Trivy Scan", json.dumps(report).encode())
 
+    def test_dependency_track_fpf_only_for_ctem_producer(self):
+        fpf = "Dependency Track Finding Packaging Format (FPF) Export"
+        report = {"version": "1.2", "meta": {"application": "Dependency-Track"},
+                  "project": {"name": "nabla-ctem-lab"},
+                  "findings": [{"component": {"name": "log4j-core", "version": "2.14.1"},
+                                "vulnerability": {"vulnId": "GHSA-jfh8-c2jp-5v3q", "severity": "CRITICAL"},
+                                "analysis": {"state": "NOT_SET"}}]}
+        module.validate("ctem-dependency-track", fpf, json.dumps(report).encode())
+        with self.assertRaisesRegex(ValueError, "allowlist"):
+            module.validate("nabla-compose", fpf, json.dumps(report).encode())
+        for changed in (dict(report, findings=[]), dict(report, bom={"components": []}),
+                        dict(report, findings=[{"component": {"name": "x"},
+                                                "vulnerability": {"vulnId": "CVE-1", "severity": "BOGUS"}}])):
+            with self.subTest(changed=sorted(changed)), self.assertRaises(ValueError):
+                module.validate("ctem-dependency-track", fpf, json.dumps(changed).encode())
+
     def test_unlisted_service_rejected(self):
         with self.assertRaises(ValueError):
             module.validate("unapproved-repo", "Trivy Scan", b'{"Results": []}')
