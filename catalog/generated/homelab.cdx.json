@@ -1105,7 +1105,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:30781baeaa78128bf16d82639a39ffa6b9bb34bb3154f9d47440773d534f2631"
+        "value": "sha256:f25e040357fd73aebe4a0092bedff809afc093aeff0a7f19494fd8ed73b86444"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1113,7 +1113,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:30781bae-aa78-128b-f16d-82639a39ffa6",
+  "serialNumber": "urn:uuid:f25e0403-57fd-73ae-be4a-0092bedff809",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -2724,7 +2724,7 @@
     },
     {
       "bom-ref": "component:default/homeassistant",
-      "description": "Home automation control plane exposed through the dedicated IoT network.",
+      "description": "Former Home Assistant Compose App, kept stopped for rollback; the live UI is the HAOS VM (resource haos, http://172.17.0.19:8123).",
       "name": "Home Assistant UI",
       "properties": [
         {
