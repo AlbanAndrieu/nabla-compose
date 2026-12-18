@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:31df75db93cf8fa071b0ce33ab41096a88d7543594f84da8a7083dfc212b0c0a",
+  "catalogRevision": "sha256:6613df803e88fe802c46b86acb5b67d1d280274ada6f89fc37bc7a0ebc42d849",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -1450,26 +1450,27 @@
     {
       "category": "automation",
       "criticality": "medium",
-      "description": "Legacy Home Assistant Compose App, superseded 2026-12-04 by the fresh HAOS VM (H19); stopped with data kept for rollback.",
+      "description": "Home Assistant UI served by the HAOS VM on TrueNAS (port 8123, owner decision 2026-12-17); the legacy Compose App is kept stopped for rollback.",
       "id": "homeassistant",
       "kind": "home-automation",
       "monitoring": {
         "conditions": [
           "[STATUS] == 200"
         ],
-        "target": "http://172.17.0.24:30103/manifest.json",
+        "target": "http://172.17.0.19:8123/manifest.json",
         "type": "http"
       },
       "name": "Home Assistant UI",
       "presentationRole": "service",
       "runtime": {
-        "appId": "home-assistant",
-        "containerService": "homeassistant",
+        "instances": [
+          "haos"
+        ],
         "networks": [
           "intranet",
           "traefik_network"
         ],
-        "provider": "truenas-app"
+        "provider": "truenas-vm"
       },
       "sourcePath": "apps/homeassistant/compose.yml",
       "status": "disabled"
@@ -4100,7 +4101,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:a16598dcc18951cf4d108f3746a9ab7efb984c3006eab8810cd1b2f8c9df2947",
+  "operatorRevision": "sha256:f066d556ce332e24a3c820ea6cab875152ebc27ba80f2a01ba1c9c95e81f1db6",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -5333,16 +5334,6 @@
       "strength": "required",
       "target": "homarr",
       "type": "consumesApi"
-    },
-    {
-      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
-      "evidence": [
-        "apps/homeassistant/compose.yml:homeassistant.x-nabla.runtime.containerService"
-      ],
-      "source": "homeassistant",
-      "strength": "required",
-      "target": "docker",
-      "type": "hostedBy"
     },
     {
       "description": "Since 04/12 (H19) the Home Assistant UI runs in the HAOS VM; this Compose App is only the rollback path.",
@@ -9196,26 +9187,27 @@
       "category": "automation",
       "composeService": "homeassistant",
       "criticality": "medium",
-      "description": "Legacy Home Assistant Compose App, superseded 2026-12-04 by the fresh HAOS VM (H19); stopped with data kept for rollback.",
+      "description": "Home Assistant UI served by the HAOS VM on TrueNAS (port 8123, owner decision 2026-12-17); the legacy Compose App is kept stopped for rollback.",
       "id": "homeassistant",
       "kind": "home-automation",
       "monitoring": {
         "conditions": [
           "[STATUS] == 200"
         ],
-        "target": "http://172.17.0.24:30103/manifest.json",
+        "target": "http://172.17.0.19:8123/manifest.json",
         "type": "http"
       },
       "name": "Home Assistant UI",
       "presentationRole": "service",
       "runtime": {
-        "appId": "home-assistant",
-        "containerService": "homeassistant",
+        "instances": [
+          "haos"
+        ],
         "networks": [
           "intranet",
           "traefik_network"
         ],
-        "provider": "truenas-app"
+        "provider": "truenas-vm"
       },
       "sourcePath": "apps/homeassistant/compose.yml",
       "status": "disabled"

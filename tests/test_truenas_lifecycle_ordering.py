@@ -536,7 +536,8 @@ class TrueNASLifecycleOrderingTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         unmapped = set(json.loads(result.stdout)["unmapped_apps"])
         # Dette connue : Apps natives arrêtées, sans composant Backstage.
-        without_catalog = {"kasm-workspaces", "speedtest-tracker", "stirling-pdf"}
+        # home-assistant : App native arrêtée, le composant est porté par la VM haos depuis le 19/12.
+        without_catalog = {"home-assistant", "kasm-workspaces", "speedtest-tracker", "stirling-pdf"}
         self.assertEqual(unmapped - inactive - without_catalog, set())
 
     def test_planned_and_disabled_apps_are_not_resumed_by_default(self) -> None:
