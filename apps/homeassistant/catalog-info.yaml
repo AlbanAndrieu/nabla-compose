@@ -5,7 +5,12 @@ metadata:
   # No exposure route: Runtime-only TrueNAS service; reconcile via homeassistant.
   name: homeassistant
   title: Home Assistant UI
-  description: Home automation control plane exposed through the dedicated IoT network.
+  description: >-
+    Former Home Assistant Compose App, kept stopped for rollback; the live UI is
+    the HAOS VM (resource haos, http://172.17.0.19:8123).
+  links:
+    - url: http://172.17.0.19:8123
+      title: Home Assistant (VM haos)
   labels:
     # 2026-12-04 (H19): Home Assistant now runs as the fresh HAOS VM on TrueNAS
     # (172.17.0.19:8123); this Compose App is stopped, data kept, not deleted.
@@ -41,3 +46,12 @@ spec:
   lifecycle: production
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+x-nabla:
+  relations:
+    - target: haos
+      type: hostedBy
+      strength: optional
+      description: Since 04/12 (H19) the Home Assistant UI runs in the HAOS VM; this Compose App is only the rollback path.
+      evidence:
+        - scripts/truenas/deploy-homeassistant-os.py:HAOS VM deployment
+        - scripts/truenas/set-haos-http-port.py:Core HTTP on :8123
