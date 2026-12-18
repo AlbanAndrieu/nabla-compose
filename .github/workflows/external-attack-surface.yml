@@ -435,11 +435,19 @@ jobs:
             --scanner "${RUNNER_TEMP}/pqcscan" --output public-pqc-scan.json
           {
             echo "## Post-quantum TLS key exchange (pqcscan)"
-            jq -r '"Status: \(.status)", "", "| Target | PQC/hybrid | Groups |", "| --- | --- | --- |",
+            jq -r '"Status: \(.status)", "", "| Target | ANSSI 2026-12 | Groups |", "| --- | --- | --- |",
                    (.results[] | "| \(.target) | \(if .status == "CONNECT_ERROR" then "not reached"
-                     elif .pqc_supported then "yes" else "no (low)" end) | \((.hybrid_algos // []) + (.pqc_algos // []) | join(" ")) |")' \
+                     else .anssi end) | \((.hybrid_algos // []) + (.pqc_algos // []) | join(" ")) |")' \
               public-pqc-scan.json
           } >> "${GITHUB_STEP_SUMMARY}"
+      - name: Rate TLS and post-quantum evidence against the crypto policy
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          [ -s public-tls-audit.json ] || { echo "TLS evidence missing" >> "${GITHUB_STEP_SUMMARY}"; exit 1; }
+          python3 scripts/security/rate-public-crypto.py \
+            --tls public-tls-audit.json --pqc public-pqc-scan.json | tee -a "${GITHUB_STEP_SUMMARY}"
       - name: Upload sanitized TLS evidence
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

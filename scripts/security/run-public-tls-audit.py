@@ -25,6 +25,7 @@ CERT_QUALIFIER = re.compile(r" ?<(?:hostCert)?#[1-9][0-9]?>")
 LEVELS = {"OK", "INFO", "LOW", "MEDIUM", "HIGH", "CRITICAL", "WARN", "FATAL"}
 
 ATTRIBUTION = runpy.run_path(str(Path(__file__).with_name("scan_attribution.py")))
+STANDARDS = runpy.run_path(str(Path(__file__).with_name("crypto_standards.py")))
 
 
 def project_report(raw: Path) -> list[dict[str, str]]:
@@ -88,6 +89,9 @@ def audit(scanner: Path, *, deep_ciphers: bool = False) -> dict:
                 # 302 on header checks) with a complete report; 50+ are scoring or errors.
                 if 0 <= process.returncode < 50:
                     result["findings"] = project_report(raw)
+                    # Rated from the raw text here, which is dropped from the upload.
+                    result["crypto_policy"] = STANDARDS["rate_testssl"](
+                        json.loads(raw.read_text(encoding="utf-8")))
                     result["ambiguities"] = process.returncode
                     if not any(row["severity"] == "FATAL" for row in result["findings"]):
                         result["status"] = "OBSERVED_NOT_CERTIFIED"

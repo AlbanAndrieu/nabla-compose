@@ -72,7 +72,7 @@ class PqcTlsContract(unittest.TestCase):
         raw["results"][0]["Tls"].update(pqc_supported=False, hybrid_algos=[])
         report = {**complete(), "results": PQC["project"](raw)}
         PQC["CONTRACT"]["validate_complete"](report, TARGETS, REF)
-        self.assertEqual(sum(row["severity"] == "low" for row in report["results"]), 1)
+        self.assertEqual(sum(row["severity"] == "high" for row in report["results"]), 1)
 
     def test_missing_and_failed_targets_are_incomplete(self):
         for failed in (False, True):

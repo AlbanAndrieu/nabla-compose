@@ -21,8 +21,13 @@ def support(value: object, hybrid: object, pqc: object) -> dict:
     hybrid_names, pqc_names = groups(hybrid, HYBRID), groups(pqc, PQC)
     if type(value) is not bool or value != bool(hybrid_names or pqc_names):
         raise ValueError("inconsistent PQC support")
-    return {"pqc_supported": value, "hybrid_algos": hybrid_names,
-            "pqc_algos": pqc_names, "severity": "info" if value else "low"}
+    # ANSSI notice of 2026-12-18: a hybrid ML-KEM exchange is expected as soon as
+    # possible on Internet-facing services; on a 256-bit curve it is only accepted
+    # transitionally, and pure ML-KEM without a classical half is not hybrid.
+    anssi = ("pq-hybrid" if "SECP384R1MLKEM1024" in hybrid_names
+             else "pq-transitional" if hybrid_names else "missing")
+    return {"pqc_supported": value, "hybrid_algos": hybrid_names, "pqc_algos": pqc_names,
+            "anssi": anssi, "severity": "info" if hybrid_names else "high"}
 
 
 def target_once(target: object, expected: set[str], seen: set[str]) -> None:
@@ -66,11 +71,11 @@ def validate_complete(report: object, targets: tuple[str, ...], run_ref: str) ->
         raise ValueError("incomplete or unbound PQC evidence")
     for row in report["results"]:
         if (not isinstance(row, dict) or row.get("status") != OBSERVED
-                or set(row) != {"target", "status", "pqc_supported", "hybrid_algos", "pqc_algos", "severity"}):
+                or set(row) != {"target", "status", "pqc_supported", "hybrid_algos", "pqc_algos", "anssi", "severity"}):
             raise ValueError("invalid projected PQC row")
         target_once(row["target"], expected, seen)
         data = support(row["pqc_supported"], row["hybrid_algos"], row["pqc_algos"])
-        if row["severity"] != data["severity"]:
+        if (row["severity"], row["anssi"]) != (data["severity"], data["anssi"]):
             raise ValueError("invalid PQC severity")
     if seen != expected:
         raise ValueError("incomplete PQC coverage")

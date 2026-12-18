@@ -60,9 +60,39 @@ après fusion et validation du workflow :
   Le JSON public ne conserve que IDs/sévérités, pas les données brutes.
   pqcscan 0.8.0 (SHA-256 vérifié, `config/security/crypto-tool-versions.json`)
   teste ensuite l'échange de clés post-quantique ou hybride
-  (`X25519MLKEM768`) des mêmes frontends : absent = `low`, ce que
-  « enregistrer maintenant, déchiffrer plus tard » rend utile à suivre.
-  `public-pqc-scan.json` ne garde ni IP ni texte d'erreur.
+  (`X25519MLKEM768`) des mêmes frontends. `public-pqc-scan.json` ne garde
+  ni IP ni texte d'erreur.
+  L'étape « Rate TLS and post-quantum evidence » (`rate-public-crypto.py`)
+  fusionne les deux preuves et classe chaque frontend ; le job échoue sur
+  un `CRITICAL`.
+
+  | Contrôle | Sévérité | Source |
+  | --- | --- | --- |
+  | `tls-legacy-protocol` (SSLv2/3, TLS 1.0/1.1 offerts) | CRITICAL | socle |
+  | `tls-64bit-block-cipher` (3DES/IDEA) | CRITICAL | socle (SWEET32) |
+  | `cert-weak-signature` (SHA-1/MD5), `cert-key-too-short` (RSA < 2048, DSA) | CRITICAL | socle |
+  | `tls-no-pqc-kex` : aucun échange hybride ML-KEM | HIGH | avis ANSSI 18/12/2026 |
+  | `cert-key-below-anssi` : clé < RSA-3072 ou < courbe 384 bits | MEDIUM | avis ANSSI |
+  | `tls-group-below-anssi` : aucun groupe ≥ 384 bits ni hybride ML-KEM | MEDIUM | avis ANSSI |
+  | `tls13-not-offered` : pas de TLS 1.3, donc pas d'hybridation possible | MEDIUM | avis ANSSI |
+  | `tls-pqc-transitional` : `X25519MLKEM768`/`SecP256r1MLKEM768` seuls | INFO | accepté transitoirement |
+
+  L'[avis ANSSI du 18/12/2026](https://cyber.gouv.fr/actualites/courbes-elliptiques-et-transition-post-quantique/)
+  demande un échange de clés hybride post-quantique dès que possible sur
+  les services exposés, des courbes d'au moins 384 bits et RSA d'au moins
+  3072 bits ; seul `SecP384r1MLKEM1024` le satisfait pleinement (`pq-hybrid`).
+  testssl 3.2 ne sonde pas les groupes ML-KEM : un hybride vu par pqcscan
+  lève `tls-group-below-anssi`. Ces écarts restent HIGH/MEDIUM tant que le
+  socle ne les impose pas.
+
+  SSH (LAN, `run-lan-ssh-audit.py`) est noté contre
+  `config/security/ssh-crypto-standards.txt` (BSI TR-02102-4 2026-01,
+  ANSSI DAT-NT-007, RFC 9142, avis ANSSI 2026-12) : ce qu'un standard
+  rejette est un constat (kex SHA-1, `ssh-rsa`, `ssh-dss`, `hmac-sha1`, MD5,
+  64 bits et RC4 = CRITICAL ; CBC = MEDIUM), sans ML-KEM hybride
+  (`mlkem768x25519-sha256`) = HIGH, `sntrup761` ne comptant plus ; kex ou
+  clés d'hôte toutes sous 384 bits/RSA-3072 = MEDIUM. Les verdicts propres
+  d'ssh-audit ne sont pas utilisés.
 - `all` : déclenchement manuel groupé; pas un gate de chaque PR.
 
 Conserver Nmap XML, rapports TLS et Nuclei complets dans un coffre local
