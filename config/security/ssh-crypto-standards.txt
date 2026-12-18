@@ -1,0 +1,105 @@
+# SSH algorithm ratings used by scripts/security/crypto_standards.py.
+#
+# Only an algorithm that a cited standard rejects or deprecates carries a
+# severity: offering it is a finding. Anything absent from this file is listed
+# as "unrated", never reported. ssh-audit's own pass/fail verdicts are ignored on
+# purpose: they fail NIST curves that BSI and RFC 9142 still recommend.
+#
+# Columns:
+#   category   kex | hostkey | cipher | mac
+#   algorithm  name as advertised by the server
+#   severity   CRITICAL | HIGH | MEDIUM | LOW | - (not a finding by itself)
+#   bsi        BSI TR-02102-4 (2026-01): recommended until <year>, "2032+",
+#              "planned" (RFC pending), - (not listed)
+#   anssi15    ANSSI DAT-NT-007 OpenSSH (2015): R15 (listed in R15),
+#              ok (accepted host key), no (advised against), - (not covered)
+#   rfc9142    RFC 9142 key exchange: MUST | SHOULD | MAY | SHOULD-NOT |
+#              MUST-NOT | -
+#   anssi26    ANSSI notice on elliptic curves and post-quantum transition
+#              (2026-12-18): pq-hybrid (ML-KEM hybrid on a curve > 256 bits),
+#              pq-transitional (ML-KEM hybrid on a 256-bit curve, accepted for
+#              now), ge384 (classical, curve of 384 bits or more),
+#              lt384 (classical, curve or group below the new minimum),
+#              size (RSA: depends on the key length, 3072 bits minimum),
+#              - (not concerned)
+#   reason     free text, shown with the finding
+#
+# Suffixes: "-cert-v01@openssh.com" host keys are rated as their base key and
+# "-etm@openssh.com" MACs as their base MAC. Whatever its name, an RSA host key
+# below 2048 bits is CRITICAL and below 3072 bits fails the ANSSI 2026 minimum.
+#
+# Endpoint-level checks (see crypto_standards.rate_ssh):
+#   ssh-no-pqc-kex           HIGH    no ML-KEM hybrid key exchange offered
+#                                    (sntrup761 hybrids no longer count)
+#   ssh-kex-below-anssi      MEDIUM  no ML-KEM hybrid and no kex >= 384 bits
+#   ssh-hostkey-below-anssi  MEDIUM  every host key is below P-384 / RSA-3072
+#
+# category algorithm                            severity bsi     anssi15 rfc9142    anssi26          reason
+
+kex      mlkem1024nistp384-sha384              -        planned -       -          pq-hybrid        -
+kex      mlkem768nistp256-sha256               -        planned -       -          pq-transitional  -
+kex      mlkem768x25519-sha256                 -        -       -       -          pq-transitional  -
+kex      sntrup761x25519-sha512                -        -       -       -          lt384            -
+kex      sntrup761x25519-sha512@openssh.com    -        -       -       -          lt384            -
+kex      curve25519-sha256                     -        -       -       SHOULD     lt384            -
+kex      curve25519-sha256@libssh.org          -        -       -       SHOULD     lt384            -
+kex      curve448-sha512                       -        -       -       MAY        ge384            -
+kex      ecdh-sha2-nistp256                    -        2031    -       SHOULD     lt384            -
+kex      ecdh-sha2-nistp384                    -        2031    -       SHOULD     ge384            -
+kex      ecdh-sha2-nistp521                    -        2031    -       SHOULD     ge384            -
+kex      diffie-hellman-group-exchange-sha256  -        2031    -       MAY        -                -
+kex      diffie-hellman-group14-sha256         -        -       -       MUST       lt384            -
+kex      diffie-hellman-group15-sha512         -        2031    -       MAY        -                -
+kex      diffie-hellman-group16-sha512         -        2031    -       SHOULD     -                -
+kex      diffie-hellman-group17-sha512         -        -       -       MAY        -                -
+kex      diffie-hellman-group18-sha512         -        -       -       MAY        -                -
+kex      rsa2048-sha256                        -        -       -       MAY        lt384            -
+kex      diffie-hellman-group14-sha1           CRITICAL -       -       MAY        lt384            SHA-1 exchange hash, legacy clients only
+kex      diffie-hellman-group1-sha1            CRITICAL -       -       SHOULD-NOT lt384            1024-bit group with a SHA-1 exchange hash
+kex      diffie-hellman-group-exchange-sha1    CRITICAL -       -       SHOULD-NOT -                SHA-1 exchange hash
+kex      rsa1024-sha1                          CRITICAL -       -       MUST-NOT   lt384            1024-bit RSA with a SHA-1 exchange hash
+
+hostkey  ssh-mldsa44-ed25519                   -        -       -       -          pq-transitional  -
+hostkey  ssh-mldsa44-ed25519@openssh.com       -        -       -       -          pq-transitional  -
+hostkey  ssh-ed448                             -        -       -       -          ge384            -
+hostkey  ecdsa-sha2-nistp384                   -        2032+   ok      -          ge384            -
+hostkey  ecdsa-sha2-nistp521                   -        2032+   ok      -          ge384            -
+hostkey  ssh-ed25519                           -        -       -       -          lt384            -
+hostkey  ecdsa-sha2-nistp256                   -        2032+   ok      -          lt384            -
+hostkey  rsa-sha2-256                          -        -       ok      -          size             -
+hostkey  rsa-sha2-512                          -        -       ok      -          size             -
+hostkey  ssh-rsa                               CRITICAL -       -       -          size             RSA signature over SHA-1 (superseded by RFC 8332)
+hostkey  ssh-dss                               CRITICAL -       no      -          -                DSA, 1024-bit keys only
+
+# BSI lists AEAD_AES_128_GCM / AEAD_AES_256_GCM (RFC 5647); OpenSSH names them
+# aes128-gcm@openssh.com / aes256-gcm@openssh.com.
+cipher   aes256-gcm@openssh.com                -        2032+   -       -          -                -
+cipher   aes128-gcm@openssh.com                -        2032+   -       -          -                -
+cipher   AEAD_AES_256_GCM                      -        2032+   -       -          -                -
+cipher   AEAD_AES_128_GCM                      -        2032+   -       -          -                -
+cipher   aes256-ctr                            -        2032+   R15     -          -                -
+cipher   aes192-ctr                            -        2032+   R15     -          -                -
+cipher   aes128-ctr                            -        2032+   R15     -          -                -
+cipher   chacha20-poly1305@openssh.com         -        -       -       -          -                -
+cipher   aes128-cbc                            MEDIUM   -       -       -          -                CBC in SSH allows plaintext recovery (CVE-2008-5161)
+cipher   aes192-cbc                            MEDIUM   -       -       -          -                CBC in SSH allows plaintext recovery (CVE-2008-5161)
+cipher   aes256-cbc                            MEDIUM   -       -       -          -                CBC in SSH allows plaintext recovery (CVE-2008-5161)
+cipher   rijndael-cbc@lysator.liu.se           MEDIUM   -       -       -          -                CBC in SSH allows plaintext recovery (CVE-2008-5161)
+cipher   3des-cbc                              CRITICAL -       -       -          -                64-bit block cipher (SWEET32)
+cipher   blowfish-cbc                          CRITICAL -       -       -          -                64-bit block cipher (SWEET32)
+cipher   cast128-cbc                           CRITICAL -       -       -          -                64-bit block cipher (SWEET32)
+cipher   idea-cbc                              CRITICAL -       -       -          -                64-bit block cipher (SWEET32)
+cipher   arcfour                               CRITICAL -       -       -          -                RC4, removed from SSH by RFC 8758
+cipher   arcfour128                            CRITICAL -       -       -          -                RC4, removed from SSH by RFC 8758
+cipher   arcfour256                            CRITICAL -       -       -          -                RC4, removed from SSH by RFC 8758
+cipher   none                                  CRITICAL -       -       -          -                no encryption
+
+mac      hmac-sha2-512                         -        2032+   R15     -          -                -
+mac      hmac-sha2-256                         -        2032+   R15     -          -                -
+mac      umac-128@openssh.com                  -        -       -       -          -                -
+mac      umac-64@openssh.com                   -        -       -       -          -                -
+mac      hmac-sha1                             CRITICAL -       R15     -          -                SHA-1 HMAC, dropped from BSI recommendations in 2020
+mac      hmac-sha1-96                          CRITICAL -       -       -          -                truncated SHA-1 HMAC
+mac      hmac-md5                              CRITICAL -       -       -          -                MD5 HMAC
+mac      hmac-md5-96                           CRITICAL -       -       -          -                truncated MD5 HMAC
+mac      none                                  CRITICAL -       -       -          -                no integrity protection
