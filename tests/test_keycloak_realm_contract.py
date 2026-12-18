@@ -99,6 +99,39 @@ def test_owner_browser_client_is_pkce_only_with_exact_https_redirects() -> None:
     assert client["webOrigins"] == []
 
 
+SITE_CLIENTS = {
+    # clientId -> (origine canonique, page de compte après déconnexion)
+    "nabla-site-alban": (
+        "https://www.albanandrieu.com",
+        ["https://www.albanandrieu.com/account", "https://www.albanandrieu.com/fr/account"],
+    ),
+    "nabla-site-bababou": (
+        "https://www.bababou.com",
+        ["https://www.bababou.com/account", "https://www.bababou.com/en/account"],
+    ),
+}
+
+
+def test_site_clients_are_pkce_only_with_exact_https_redirects() -> None:
+    realm = yaml.safe_load(REALM.read_text(encoding="utf-8"))
+    ids = [c["clientId"] for c in realm["clients"]]
+    # Le client historique « nabla-site » n'existe plus : un client par Site.
+    assert "nabla-site" not in ids
+    for client_id, (origin, post_logout) in SITE_CLIENTS.items():
+        (client,) = [c for c in realm["clients"] if c["clientId"] == client_id]
+
+        # Client public : aucun secret ne peut fuiter, le code est lié au verifier PKCE.
+        assert client["publicClient"] is True and client["standardFlowEnabled"] is True
+        assert client["attributes"]["pkce.code.challenge.method"] == "S256"
+        for flow in ("implicitFlowEnabled", "directAccessGrantsEnabled", "serviceAccountsEnabled"):
+            assert client[flow] is False, (client_id, flow)
+        # Rappel : uniquement l'hôte canonique de ce Site, sans joker.
+        assert client["redirectUris"] == [f"{origin}/api/auth/callback"], client_id
+        assert client["webOrigins"] == []
+        # Déconnexion : uniquement la page de compte de ce Site, sans joker.
+        assert client["attributes"]["post.logout.redirect.uris"].split("##") == post_logout, client_id
+
+
 def test_talos_job_reads_the_admin_secret_from_the_cluster_and_is_locked_down() -> None:
     docs = [
         d

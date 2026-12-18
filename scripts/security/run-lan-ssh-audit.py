@@ -15,6 +15,7 @@ import tempfile
 
 EVIDENCE = runpy.run_path(str(Path(__file__).with_name("crypto-scan-evidence.py")))
 ATTRIBUTION = runpy.run_path(str(Path(__file__).with_name("scan_attribution.py")))
+STANDARDS = runpy.run_path(str(Path(__file__).with_name("crypto_standards.py")))
 LAN = tuple(ipaddress.ip_network(cidr) for cidr in ("10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16"))
 
 
@@ -74,6 +75,15 @@ def main() -> int:
         if raw.stat().st_size > EVIDENCE["LIMIT"]:
             raw.unlink()
             code = 125
+        standards = None
+        if code in (0, 1, 2, 3) and raw.exists():
+            # Rate against the cited standards before the raw report is deleted.
+            try:
+                rated = STANDARDS["rate_ssh"](json.loads(raw.read_text(encoding="utf-8")),
+                                              STANDARDS["load_standards"]())
+                standards = {"findings": rated["findings"], "unrated": len(rated["unrated"])}
+            except (ValueError, json.JSONDecodeError):
+                standards = None
         receipt = EVIDENCE["stage"](
             "ssh-audit", raw, args.evidence_dir, entity=args.entity_ref,
             revision=catalog["revision"], segment="lan-ssh",
@@ -86,7 +96,8 @@ def main() -> int:
         run_ref = ATTRIBUTION["scan_run_ref"]("ssh-audit")
     print(json.dumps({"status": receipt["status"], "scanner": "ssh-audit",
                       "policy": receipt["policy"], "scan_validated": False,
-                      "scan_run_ref": run_ref, "observed_at": stamp}))
+                      "scan_run_ref": run_ref, "observed_at": stamp,
+                      "standards": standards}))
     return 3 if receipt["status"] == "INCOMPLETE" else 0
 
 

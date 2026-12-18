@@ -53,7 +53,7 @@ def main() -> int:
         print("PQC_EVIDENCE_BLOCKED; no verified finding count")
         return 3
     complete = report["status"] == "OBSERVED_NOT_CERTIFIED"
-    without = sum(row.get("severity") == "low" for row in report["results"]) if complete else "unknown"
+    without = sum(row.get("severity") == "high" for row in report["results"]) if complete else "unknown"
     print(f"pqc_targets={len(report['results'])} without_pqc_kex={without} status={report['status']}")
     return 0 if complete else 3
 

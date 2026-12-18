@@ -180,10 +180,11 @@ class PqcScanTest(unittest.TestCase):
         scope = ("down.example.test:443", "old.example.test:443", "www.example.test:443")
         with unittest.mock.patch.dict(self.PQC["project"].__globals__, {"TARGETS": scope}):
             rows = self.PQC["project"](self.RAW)
-        self.assertEqual([(r["target"], r["status"], r.get("severity")) for r in rows], [
-            ("down.example.test:443", "CONNECT_ERROR", None),
-            ("old.example.test:443", "OBSERVED_NOT_CERTIFIED", "low"),
-            ("www.example.test:443", "OBSERVED_NOT_CERTIFIED", "info")])
+        # ANSSI 2026-12: no hybrid ML-KEM exchange is HIGH; X25519MLKEM768 is transitional.
+        self.assertEqual([(r["target"], r["status"], r.get("severity"), r.get("anssi")) for r in rows], [
+            ("down.example.test:443", "CONNECT_ERROR", None, None),
+            ("old.example.test:443", "OBSERVED_NOT_CERTIFIED", "high", "missing"),
+            ("www.example.test:443", "OBSERVED_NOT_CERTIFIED", "info", "pq-transitional")])
         self.assertNotIn("203.0.113.9", json.dumps(rows))
         self.assertNotIn("198.51.100", json.dumps(rows))
 

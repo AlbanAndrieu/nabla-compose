@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:30781baeaa78128bf16d82639a39ffa6b9bb34bb3154f9d47440773d534f2631",
+  "catalogRevision": "sha256:f25e040357fd73aebe4a0092bedff809afc093aeff0a7f19494fd8ed73b86444",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -3463,13 +3463,19 @@
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/homeassistant/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Home automation control plane exposed through the dedicated IoT network.",
+        "description": "Former Home Assistant Compose App, kept stopped for rollback; the live UI is the HAOS VM (resource haos, http://172.17.0.19:8123).",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "medium",
           "albandrieu.com/operational-criticality": "medium",
           "albandrieu.com/operational-state": "disabled"
         },
+        "links": [
+          {
+            "title": "Home Assistant (VM haos)",
+            "url": "http://172.17.0.19:8123"
+          }
+        ],
         "name": "homeassistant",
         "tags": [
           "automation",
@@ -3485,6 +3491,18 @@
         "type": "home-automation"
       },
       "x-nabla": {
+        "relations": [
+          {
+            "description": "Since 04/12 (H19) the Home Assistant UI runs in the HAOS VM; this Compose App is only the rollback path.",
+            "evidence": [
+              "scripts/truenas/deploy-homeassistant-os.py:HAOS VM deployment",
+              "scripts/truenas/set-haos-http-port.py:Core HTTP on :8123"
+            ],
+            "strength": "optional",
+            "target": "haos",
+            "type": "hostedBy"
+          }
+        ],
         "runtime": {
           "appId": "homeassistant",
           "containerService": "homeassistant",
@@ -10566,7 +10584,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "medium",
           "albandrieu.com/operational-criticality": "critical",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "etcd",
         "tags": [
@@ -10982,7 +11000,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "medium",
           "albandrieu.com/operational-criticality": "critical",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "kubernetes",
         "tags": [
@@ -11834,7 +11852,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "medium",
           "albandrieu.com/operational-criticality": "critical",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "talos",
         "tags": [
