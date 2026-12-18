@@ -213,7 +213,14 @@ def resume(root: Path, state: Path, repo: str, sha: str) -> dict | None:
 def pr_status(p: dict) -> str:
     if p.get("mergeable") in ("CONFLICTING", False):
         return "CONFLICT"
-    for x in p.get("statusCheckRollup") or []:
+    # Une exécution annulée par une relance (concurrency cancel-in-progress) n'est pas
+    # rouge : seule la plus récente de chaque contrôle compte ; un contrôle sans nom reste seul.
+    latest: dict = {}
+    for i, x in enumerate(p.get("statusCheckRollup") or []):
+        key = (x.get("workflowName"), x.get("name") or x.get("context") or i)
+        if str(x.get("startedAt") or "") >= str(latest.get(key, {}).get("startedAt") or ""):
+            latest[key] = x
+    for x in latest.values():
         if str(x.get("conclusion") or x.get("state") or "").lower() in RED:
             return "RED"
     if p.get("mergeStateStatus") == "BEHIND":
