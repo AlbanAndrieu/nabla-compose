@@ -42,17 +42,6 @@
     "port": 15630
   },
   {
-    "id": "clickhouse",
-    "type": "port",
-    "name": "ClickHouse",
-    "description": "Shared analytical database for event and network-flow pipelines.",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "hostname": "172.17.0.24",
-    "port": 8123
-  },
-  {
     "id": "crowdsec",
     "type": "http",
     "name": "CrowdSec",
@@ -281,17 +270,6 @@
     "retry_interval": 60,
     "hostname": "172.17.0.24",
     "port": 7860
-  },
-  {
-    "id": "langfuse-web",
-    "type": "port",
-    "name": "Langfuse Web",
-    "description": "Nabla generated monitor: langfuse-web",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "hostname": "172.17.0.24",
-    "port": 3000
   },
   {
     "id": "languagetool",

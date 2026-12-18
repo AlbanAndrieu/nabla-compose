@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:f25e040357fd73aebe4a0092bedff809afc093aeff0a7f19494fd8ed73b86444",
+  "catalogRevision": "sha256:171d6c47af8288535b7291aef58475e45b0e9643c7674784fa601a9060559e9e",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -4114,7 +4114,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "links": [
           {
@@ -4176,7 +4176,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "langfuse-worker",
         "tags": [
@@ -10426,7 +10426,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "high",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "clickhouse",
         "tags": [

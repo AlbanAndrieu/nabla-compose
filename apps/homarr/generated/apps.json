@@ -710,7 +710,7 @@
       "composeService": "langfuse-web",
       "dockerManaged": true,
       "href": "http://172.17.0.24:3000",
-      "syncEligible": true
+      "syncEligible": false
     },
     {
       "id": "langfuse-worker",
