@@ -1,3 +1,10 @@
+## [0.193.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.193.0...0.193.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **dependency-track:** OSV activé, 23 findings sur le SBOM de labo (H13) ([#656](https://github.com/AlbanAndrieu/nabla-compose/issues/656)) ([a4f67a0](https://github.com/AlbanAndrieu/nabla-compose/commit/a4f67a0a1f1be18ea5d06608e842a41f0c496777))
+
 # [0.193.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.192.0...0.193.0) (2026-12-18)
 
 
