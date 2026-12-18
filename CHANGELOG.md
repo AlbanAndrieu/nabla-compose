@@ -1,3 +1,10 @@
+# [0.197.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.196.0...0.197.0) (2026-12-18)
+
+
+### Features
+
+* **security:** rate SSH, TLS and PQC scans against BSI, RFC 9142 and the ANSSI 2026-12 notice ([#661](https://github.com/AlbanAndrieu/nabla-compose/issues/661)) ([ae3c3ee](https://github.com/AlbanAndrieu/nabla-compose/commit/ae3c3ee78cc2a62323dd4d706ad719a69fc63d58))
+
 # [0.196.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.195.0...0.196.0) (2026-12-18)
 
 
