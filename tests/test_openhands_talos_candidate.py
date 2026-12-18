@@ -61,3 +61,23 @@ class OpenHandsTalosCandidate(unittest.TestCase):
         self.assertEqual(self.ns["metadata"]["labels"]["pod-security.kubernetes.io/enforce"], "restricted")
         self.assertEqual(self.net["metadata"]["namespace"], "openhands")
         self.assertEqual(self.net["spec"], {"podSelector": {}, "policyTypes": ["Ingress", "Egress"], "ingress": [], "egress": []})
+
+
+class OpenHandsGithubEgress(unittest.TestCase):
+    """La sortie GitHub reste limitée aux noms GitHub, en 443, pour le canvas et les workers."""
+
+    def test_only_github_names_on_443_and_dns(self):
+        policy = yaml.safe_load((ROOT / "github-egress.yaml").read_text())
+        self.assertEqual(policy["kind"], "CiliumNetworkPolicy")
+        self.assertEqual(policy["metadata"]["namespace"], "openhands")
+        self.assertNotIn("ingress", policy["spec"])
+        names = {"github.com", "api.github.com", "codeload.github.com",
+                 "objects.githubusercontent.com", "raw.githubusercontent.com"}
+        dns, web = policy["spec"]["egress"]
+        self.assertEqual(dns["toEndpoints"][0]["matchLabels"]["k8s-app"], "kube-dns")
+        self.assertEqual({r["matchName"] for r in dns["toPorts"][0]["rules"]["dns"]}, names)
+        self.assertEqual([p["port"] for p in dns["toPorts"][0]["ports"]], ["53"])
+        self.assertEqual({f["matchName"] for f in web["toFQDNs"]}, names)
+        self.assertEqual(web["toPorts"], [{"ports": [{"port": "443", "protocol": "TCP"}]}])
+        self.assertNotIn("toCIDR", web)
+        self.assertNotIn("toEntities", web)

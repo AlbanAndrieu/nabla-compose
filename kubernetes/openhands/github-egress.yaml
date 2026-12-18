@@ -1,0 +1,42 @@
+# Sortie GitHub du canvas et des workers (décision du propriétaire du 17/12/2026 :
+# créer des PR comme la devbox OpenClaw, même jeton fine-grained limité aux 5 dépôts).
+# Cilium (proxy DNS L7 actif) : la résolution n'est permise que pour les noms GitHub,
+# et la sortie 443 que vers les IP renvoyées pour ces noms. Le reste d'internet reste
+# bloqué par deny-all. Rollback : kubectl delete -f kubernetes/openhands/github-egress.yaml
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: allow-github-egress
+  namespace: openhands
+spec:
+  endpointSelector:
+    matchExpressions:
+      - key: app.kubernetes.io/name
+        operator: In
+        values: [agent-canvas, agent-server]
+  egress:
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: kube-system
+            k8s-app: kube-dns
+      toPorts:
+        - ports:
+            - port: "53"
+              protocol: ANY
+          rules:
+            dns:
+              - matchName: github.com
+              - matchName: api.github.com
+              - matchName: codeload.github.com
+              - matchName: objects.githubusercontent.com
+              - matchName: raw.githubusercontent.com
+    - toFQDNs:
+        - matchName: github.com
+        - matchName: api.github.com
+        - matchName: codeload.github.com
+        - matchName: objects.githubusercontent.com
+        - matchName: raw.githubusercontent.com
+      toPorts:
+        - ports:
+            - port: "443"
+              protocol: TCP
