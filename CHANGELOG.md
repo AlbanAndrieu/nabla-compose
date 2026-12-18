@@ -1,3 +1,10 @@
+# [0.195.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.194.1...0.195.0) (2026-12-18)
+
+
+### Features
+
+* **truenas:** enregistreur en lecture seule des rafales d'écriture de cpool (H05) ([#660](https://github.com/AlbanAndrieu/nabla-compose/issues/660)) ([a9c8acc](https://github.com/AlbanAndrieu/nabla-compose/commit/a9c8acc269e9098b016fafbd6a2ea020dcc02d53))
+
 ## [0.194.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.194.0...0.194.1) (2026-12-18)
 
 
