@@ -34,3 +34,21 @@ def test_plan_refuses_a_missing_source():
 def test_describe_never_shows_string_values():
     assert mod.describe({"enabled": True, "dataUrl": "https://x", "ecosystems": ["Go"]}) == {
         "enabled": True, "ecosystems": ["Go"]}
+
+
+def test_v2_accepts_problem_json_and_returns_error_detail(monkeypatch):
+    import io
+    import urllib.error
+
+    seen = {}
+
+    def fake_urlopen(req, timeout):
+        seen["accept"] = req.get_header("Accept")
+        body = io.BytesIO(b'{"title": "Bad Request", "detail": "invalid config"}')
+        raise urllib.error.HTTPError(req.full_url, 400, "Bad Request", {}, body)
+
+    monkeypatch.setattr(mod.urllib.request, "urlopen", fake_urlopen)
+    status, detail = mod.v2("http://lan", "t", "PUT", "/x", {"config": {}})
+    # Sans problem+json dans Accept, Dependency-Track répond 406 et masque l'erreur.
+    assert "application/problem+json" in seen["accept"]
+    assert (status, detail["detail"]) == (400, "invalid config")

@@ -1,3 +1,17 @@
+# [0.194.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.193.1...0.194.0) (2026-12-18)
+
+
+### Features
+
+* **keycloak:** clients publics nabla-site-alban et nabla-site-bababou (code + PKCE) ([#652](https://github.com/AlbanAndrieu/nabla-compose/issues/652)) ([e67a6e5](https://github.com/AlbanAndrieu/nabla-compose/commit/e67a6e5e5bc9d87e26317e217db0bc8bf338dc6d))
+
+## [0.193.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.193.0...0.193.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **dependency-track:** OSV activé, 23 findings sur le SBOM de labo (H13) ([#656](https://github.com/AlbanAndrieu/nabla-compose/issues/656)) ([a4f67a0](https://github.com/AlbanAndrieu/nabla-compose/commit/a4f67a0a1f1be18ea5d06608e842a41f0c496777))
+
 # [0.193.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.192.0...0.193.0) (2026-12-18)
 
 
