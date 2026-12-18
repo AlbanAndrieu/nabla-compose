@@ -90,13 +90,14 @@ clients:
     attributes:
       pkce.code.challenge.method: S256
       oauth2.device.authorization.grant.enabled: "false"
-  # Client public de la connexion du Site (nabla-site-alban, Vercel) : code
-  # d'autorisation + PKCE S256 uniquement ; le serveur Next.js échange le code
-  # (aucune origine CORS). Le Site ne garde que sub et e-mail dans un cookie
-  # signé. URI exactes, sans joker ; les déploiements de prévisualisation n'ont
-  # pas d'URI enregistrée, donc pas de connexion.
-  - clientId: nabla-site
-    name: nabla-site (connexion du Site)
+  # Clients publics de la connexion des Sites (Vercel) : code d'autorisation +
+  # PKCE S256 uniquement ; le serveur Next.js échange le code (aucune origine
+  # CORS). Un Site ne garde que sub et e-mail dans un cookie signé. URI exactes,
+  # sans joker ; les déploiements de prévisualisation n'ont pas d'URI
+  # enregistrée, donc pas de connexion. Un client par Site : le code d'un Site
+  # ne peut pas être rejoué sur l'autre.
+  - clientId: nabla-site-alban
+    name: nabla-site-alban (connexion du Site Alban)
     enabled: true
     protocol: openid-connect
     publicClient: true
@@ -113,6 +114,25 @@ clients:
       oauth2.device.authorization.grant.enabled: "false"
       # Retour après la fin de session SSO : page de compte EN puis FR (séparateur ##).
       post.logout.redirect.uris: "https://www.albanandrieu.com/account##https://www.albanandrieu.com/fr/account"
+  # Site Bababou : français par défaut sans préfixe, anglais sous /en. Client
+  # déclaré avant le code de connexion du Site (même chemin de rappel).
+  - clientId: nabla-site-bababou
+    name: nabla-site-bababou (connexion du Site Bababou)
+    enabled: true
+    protocol: openid-connect
+    publicClient: true
+    standardFlowEnabled: true
+    implicitFlowEnabled: false
+    directAccessGrantsEnabled: false
+    serviceAccountsEnabled: false
+    frontchannelLogout: false
+    redirectUris:
+      - https://www.bababou.com/api/auth/callback
+    webOrigins: []
+    attributes:
+      pkce.code.challenge.method: S256
+      oauth2.device.authorization.grant.enabled: "false"
+      post.logout.redirect.uris: "https://www.bababou.com/account##https://www.bababou.com/en/account"
 # Upstream identity providers (brokering). Keycloak stays the only issuer
 # fastapi-sample trusts. Each IdP stays disabled until
 # scripts/talos/materialize-keycloak-idp-secret.py has put its client
