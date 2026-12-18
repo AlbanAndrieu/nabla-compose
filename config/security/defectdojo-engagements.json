@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "notice": "Produits et engagements DefectDojo déclarés en code, réconciliés par scripts/defectdojo/provision-engagements.sh (check puis apply). Création seulement : rien n'est modifié ni supprimé. DefectDojo 3.4 OSS n'a plus de rôles : l'accès à un produit passe par Product.authorized_users, d'où importUser.",
+  "productType": "Nabla homelab",
+  "importUser": "nabla-import",
+  "products": [
+    {
+      "name": "nabla-site-bababou",
+      "description": "Site Bababou (Next.js sur Vercel) : Trivy, Nuclei SARIF et ZAP importés depuis les artefacts GitHub Actions de master, après minimisation (voir docs/defectdojo-private-scan-ingestion.md).",
+      "engagements": [
+        {
+          "name": "Bababou security deep (master)",
+          "description": "Imports planifiés et manuels de security-deep.yml et de Production DAST sur master. Déduplication par engagement ; aucune clôture automatique.",
+          "engagementType": "CI/CD",
+          "status": "In Progress",
+          "targetStart": "2026-12-18",
+          "targetEnd": "2027-12-31",
+          "deduplicationOnEngagement": true
+        }
+      ]
+    }
+  ]
+}
