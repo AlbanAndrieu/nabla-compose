@@ -1,3 +1,10 @@
+# [0.192.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.191.0...0.192.0) (2026-12-18)
+
+
+### Features
+
+* **ctem,catalog:** clé DT limitée (H13), VMs au catalogue et HA :8123 (H19), H04/H05 du 17/12 ([#653](https://github.com/AlbanAndrieu/nabla-compose/issues/653)) ([ce576e4](https://github.com/AlbanAndrieu/nabla-compose/commit/ce576e46d189d9df2ef21ae8190ef7cca3ac1d52))
+
 # [0.191.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.190.0...0.191.0) (2026-12-17)
 
 
