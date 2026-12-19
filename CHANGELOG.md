@@ -1,3 +1,10 @@
+# [0.200.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.3...0.200.0) (2026-12-19)
+
+
+### Features
+
+* **litellm:** Astra avant gpt-4.1 dans les chaînes code du relais ([#670](https://github.com/AlbanAndrieu/nabla-compose/issues/670)) ([cf58ad8](https://github.com/AlbanAndrieu/nabla-compose/commit/cf58ad8d95175aa5de0b5a6fb658ffab7a07b911)), closes [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667) [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667)
+
 ## [0.199.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.2...0.199.3) (2026-12-19)
 
 
