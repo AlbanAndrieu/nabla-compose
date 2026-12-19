@@ -132,12 +132,13 @@ kind: Resource
 metadata:
   name: pfsense
   title: pfSense
-  description: Homelab firewall, router and network-edge appliance.
+  description: Retired homelab firewall and router (Netgate 1100 removed 18 November 2026, retirement confirmed by the owner 19 December 2026); the Freebox is the primary router. Retained for historical architecture references.
   links:
     - url: https://172.17.0.1:10443
       title: Administration
   labels:
-    albandrieu.com/operational-state: disabled
+    # Retrait définitif (décision propriétaire 19/12/2026) : plus de réactivation prévue.
+    albandrieu.com/operational-state: retired
     albandrieu.com/operational-criticality: critical
     albandrieu.com/business-criticality: critical
     albandrieu.com/bia-scope: direct
@@ -235,11 +236,23 @@ kind: Resource
 metadata:
   name: freebox
   title: Freebox
-  description: Upstream edge and secondary DNS documented in DNS ingress ownership; exact model and NetBox identity pending.
+  description: Primary router and WAN edge since pfSense left (18 November 2026), upstream of the Netgear R7000; secondary DNS for the R7000 relay (DNS ingress ownership). Exact model and NetBox identity pending.
   labels:
-    albandrieu.com/operational-state: planned
+    # Routeur principal (décision propriétaire 19/12/2026). Profil BIA provisoire
+    # repris du rôle de routeur tenu par pfSense, à revoir par le propriétaire.
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: critical
+    albandrieu.com/business-criticality: critical
+    albandrieu.com/bia-scope: direct
   tags:
     - network
+  annotations:
+    albandrieu.com/bia-mtpd: PT1H
+    albandrieu.com/bia-rto: PT15M
+    albandrieu.com/bia-mbco: lan-routing-dns-and-firewalling
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-19"
+    albandrieu.com/bia-impact-operational: critical
 spec:
   type: firewall-router
   owner: group:default/nabla-platform
@@ -250,7 +263,7 @@ kind: Resource
 metadata:
   name: r7000
   title: Netgear R7000
-  description: Primary LAN DHCP and DNS relay documented in DNS ingress ownership after pfSense removal; NetBox identity pending.
+  description: LAN router behind the Freebox since pfSense removal; DHCP and DNS relay for the LAN, documented in DNS ingress ownership. NetBox identity pending.
   labels:
     albandrieu.com/operational-state: planned
   tags:
@@ -2944,10 +2957,11 @@ metadata:
   name: pfsense-unbound
   title: pfSense Unbound
   description:
-    Primary LAN recursive resolver at 172.17.0.1:53; delegates int.albandrieu.com
-    to Pi-hole with Forwarding Mode disabled and outgoing interfaces set to All.
+    Retired pfSense LAN recursive resolver (removed with pfSense on 18 November 2026);
+    the R7000 DNS relay forwards to Pi-hole, then the Freebox. Retained for historical
+    architecture references.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: retired
     albandrieu.com/operational-criticality: critical
     albandrieu.com/business-criticality: high
     albandrieu.com/bia-scope: direct
@@ -2973,11 +2987,6 @@ x-nabla:
     kind: dns-resolver
     category: network
     presentationRole: core
-    monitoring:
-      type: port
-      host: 172.17.0.1
-      port: 53
-      target: tcp://172.17.0.1:53
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component

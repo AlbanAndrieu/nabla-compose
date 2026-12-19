@@ -1,0 +1,26 @@
+# Tâches — Réconcilier l'architecture et la santé des services
+
+## 1. nabla-compose — pfSense retiré, Freebox routeur
+
+- [x] 1.1 Passer pfSense, pfSense Unbound et pfSense Exporter en `operational-state: retired` (pfSense HAProxy et HAProxy Exporter déjà retirés) et régénérer catalogue V2, inventaire opérateur, Gatus, AutoKuma, Homarr et rapport de préparation.
+- [x] 1.2 Retirer les relations actives vers pfSense (Alloy, CrowdSec), le conteneur pfSense Exporter de l'App Prometheus et la sonde pfSense Unbound devenue celle du R7000.
+- [x] 1.3 Déclarer la Freebox routeur principal actif (BIA provisoire) et ajouter `tests/test_architecture_pfsense_retired.py`.
+- [ ] 1.4 Revue propriétaire du profil BIA Freebox et décision sur l'état du R7000 (actif ou planned) et sa dépendance vers la Freebox, avec la recette H18.
+- [ ] 1.5 Redéployer l'App Prometheus par le chemin revu et observer l'absence du conteneur `pfsense-exporter` (NOT_RUN).
+
+## 2. fastapi-sample — raison des UNKNOWN
+
+- [ ] 2.1 Ajouter le champ optionnel `reason` (valeurs fermées) aux entrées UNKNOWN de `/api/site/health/v2`, lifecycle prioritaire, `stale_evidence` au-delà de 900 s.
+- [ ] 2.2 Tests de contrat : chaque valeur, absence de `reason` hors UNKNOWN, rétrocompatibilité du schéma.
+
+## 3. nabla-site-alban — présentation
+
+- [ ] 3.1 Afficher la raison et distinguer DOWN, UNKNOWN et STALE (dernier état et âge, jamais ok).
+- [ ] 3.2 Masquer `retired`/`planned` par défaut et afficher la synthèse des états.
+
+## 4. Suite
+
+- [ ] 4.1 Enrichissement TrueNAS des 36 entités sans ligne board.
+- [ ] 4.2 Filtres et vue C4 de l'architecture.
+
+Ne cocher qu'après preuve de la tâche ; DEPLOYED/ACCEPTED restent NOT_RUN sans observation. Aucun changement de priorité.

@@ -5,7 +5,8 @@ metadata:
   name: pfsense-exporter
   title: pfSense Exporter
   labels:
-    albandrieu.com/operational-state: active
+    # pfSense retiré (18/11/2026, décision du 19/12) : plus rien à collecter.
+    albandrieu.com/operational-state: retired
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:

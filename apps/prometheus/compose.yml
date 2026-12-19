@@ -180,57 +180,9 @@ services:
   # ix-prometheus-cadvisor-1 containers must become orphans so app.update can
   # remove them instead of marking Prometheus CRASHED for optional telemetry.
 
-  pfsense-exporter:
-    logging: *nabla-logging
-    labels:
-      com.albandrieu.nabla.entity-ref: component:default/pfsense-exporter
-    network_mode: bridge
-    image: ghcr.io/pfrest/pfsense_exporter:${PFSENSE_EXPORTER_IMG:-v0.0.10@sha256:1768a1e7c047e4b6d58be6f951eba515fea1581f82efa2ed5a4488593f0178bc}
-    container_name: pfsense-exporter
-    restart: unless-stopped
-    mem_limit: 128m
-    x-nabla:
-      id: pfsense-exporter
-      name: pfSense Exporter
-      kind: metrics-exporter
-      category: observability
-      runtime:
-        provider: truenas-app
-        appId: prometheus
-        containerService: pfsense-exporter
-      monitoring:
-        # Gatus/AutoKuma only verify the exporter listener. They must not call
-        # /metrics because each health check would trigger another full pfREST
-        # collector fan-out on the resource-constrained firewall.
-        type: port
-        target: tcp://172.17.0.24:9945
-        conditions:
-          - "[CONNECTED] == true"
-      relations:
-        - target: pfsense
-          type: consumesApi
-          strength: required
-          description: The exporter queries pfSense for firewall and system metrics.
-          evidence:
-            - apps/prometheus/compose.yml:/mnt/cpool/prometheus/secrets/pfsense-exporter.yml
-        - target: prometheus
-          type: observedBy
-          strength: required
-          description: Prometheus scrapes the pfSense exporter.
-          evidence:
-            - apps/prometheus/prometheus.yml:job_name=pfsense_exporter
-    volumes:
-      - type: bind
-        source: /mnt/cpool/prometheus/secrets/pfsense-exporter.yml
-        target: /pfsense_exporter/config.yml
-        read_only: true
-        bind:
-          # Fail closed: short bind syntax creates a directory when the source
-          # file is absent, which makes pfSense Exporter restart forever with
-          # "config.yml: is a directory".
-          create_host_path: false
-    ports:
-      - "9945:9945"
+  # pfSense Exporter retiré avec pfSense (18/11/2026, décision propriétaire du
+  # 19/12/2026) : l'entité component:default/pfsense-exporter reste au catalogue
+  # en retired pour l'historique ; la définition est dans l'historique Git.
 
 networks:
   intranet:
