@@ -1,3 +1,17 @@
+## [0.199.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.2...0.199.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* **truenas,cloudflare:** inotify pour Traefik, rate limit Cloudflare sur login (H04) ([#671](https://github.com/AlbanAndrieu/nabla-compose/issues/671)) ([48308b8](https://github.com/AlbanAndrieu/nabla-compose/commit/48308b89a9d1a9c58ffae46be499d3dcfe8b7d3c)), closes [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667) [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667)
+
+## [0.199.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.1...0.199.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **keycloak:** H16 — sélecteur de compte Microsoft et tenant Entra explicite ([#669](https://github.com/AlbanAndrieu/nabla-compose/issues/669)) ([7ba07c4](https://github.com/AlbanAndrieu/nabla-compose/commit/7ba07c457cf5c625c4dee6da19e7c4937d82612c))
+
 ## [0.199.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.0...0.199.1) (2026-12-19)
 
 
