@@ -1,3 +1,10 @@
+# [0.203.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.202.0...0.203.0) (2026-12-19)
+
+
+### Features
+
+* **h13:** Dependency-Track FPF import, GitLab Renovate quarantine, ADR 0007 option B ([#676](https://github.com/AlbanAndrieu/nabla-compose/issues/676)) ([76230ed](https://github.com/AlbanAndrieu/nabla-compose/commit/76230edddabee24bf69e3d34d54c44912d7e0d6e))
+
 # [0.202.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.201.0...0.202.0) (2026-12-19)
 
 
