@@ -45,16 +45,6 @@ endpoints:
   url: tcp://172.17.0.24:15630
   conditions:
   - '[CONNECTED] == true'
-- name: ClickHouse
-  group: data
-  interval: 60s
-  extra-labels:
-    nabla_monitor_id: clickhouse
-    nabla_service_id: clickhouse
-    nabla_entity_ref: resource:default/clickhouse
-  url: tcp://172.17.0.24:8123
-  conditions:
-  - '[CONNECTED] == true'
 - name: CrowdSec
   group: security
   interval: 60s
@@ -274,16 +264,6 @@ endpoints:
     nabla_service_id: langflow
     nabla_entity_ref: component:default/langflow
   url: tcp://172.17.0.24:7860
-  conditions:
-  - '[CONNECTED] == true'
-- name: Langfuse Web
-  group: ai
-  interval: 60s
-  extra-labels:
-    nabla_monitor_id: langfuse-web
-    nabla_service_id: langfuse-web
-    nabla_entity_ref: component:default/langfuse-web
-  url: tcp://172.17.0.24:3000
   conditions:
   - '[CONNECTED] == true'
 - name: LanguageTool
