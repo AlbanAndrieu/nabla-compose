@@ -10,7 +10,7 @@
       "paid": true,
       "proposal": {
         "key_alias": "opencode-nabla",
-        "models": ["coder", "coder-small", "gpt-4.1", "bonsai"],
+        "models": ["coder", "coder-small", "gpt-6-astra", "gpt-4.1", "bonsai"],
         "rpm_limit": 60,
         "tpm_limit": 400000,
         "max_parallel_requests": 4,
