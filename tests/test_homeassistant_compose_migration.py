@@ -24,7 +24,8 @@ def test_custom_app_reuses_native_data_and_lan_port() -> None:
     assert app["ports"] == [{"target": 8123, "published": 30103, "host_ip": "172.17.0.24", "protocol": "tcp"}]
     tunnel = (ROOT / "terraform/cloudflare/tunnel.tofu").read_text(encoding="utf-8")
     assert '"http://172.17.0.24:30103"' in tunnel
-    assert app["x-nabla"]["runtime"]["appId"] == "homeassistant"
+    # TrueNAS nomme l'App home-assistant (app.query du 19/12, comme audit-app-lifecycle.sh).
+    assert app["x-nabla"]["runtime"]["appId"] == "home-assistant"
 
 
 def test_custom_app_keeps_the_zigbee_radio_by_stable_host_path() -> None:

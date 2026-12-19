@@ -62,6 +62,7 @@ services:
       description: OWASP DSOMM assessment UI. Assessment state is browser/YAML evidence; automated baseline results are supporting evidence, not an authoritative maturity verdict.
       runtime:
         provider: truenas-app
+        appId: dsomm
         containerService: dsomm
       # Display only, nothing requires it: start in the last wave.
       lifecycle:
@@ -124,6 +125,7 @@ services:
       description: Manual pinned Tweag dsomm-baseline runner that inventories automatable GitHub evidence and writes CSV reports for later human review in DSOMM.
       runtime:
         provider: truenas-app
+        appId: dsomm
         containerService: dsomm-baseline
       relations:
         - target: dsomm

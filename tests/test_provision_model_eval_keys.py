@@ -25,8 +25,20 @@ def test_only_unpaid_keys_are_provisioned() -> None:
     }
     assert all("max_budget" not in proposal and len(proposal["models"]) == 1 for proposal in keys.values())
     paid = set(module.free_keys(POLICY, paid=True)) - set(keys)
-    assert paid == {"MODEL_EVAL_GPT41_MINI_KEY", "MODEL_EVAL_GPT41_KEY", "MODEL_EVAL_CLAUDE_KEY", "MODEL_EVAL_CODEX_KEY", "MODEL_EVAL_OPUS_KEY"}
-    assert all(0 < module.free_keys(POLICY, paid=True)[env]["max_budget"] <= 1 for env in paid)
+    assert paid == {
+        "MODEL_EVAL_GPT41_MINI_KEY",
+        "MODEL_EVAL_GPT41_KEY",
+        "MODEL_EVAL_CLAUDE_KEY",
+        "MODEL_EVAL_CODEX_KEY",
+        "MODEL_EVAL_OPUS_KEY",
+        "MODEL_EVAL_GPT54_MINI_KEY",
+        "MODEL_EVAL_GPT54_KEY",
+        "MODEL_EVAL_GPT54_PRO_KEY",
+        "MODEL_EVAL_ASTRA_KEY",
+    }
+    # 1 USD par clé payante ; gpt-5.4-pro coûte ~0,60 USD par cas de code (banc du 19/12) : 5 USD.
+    caps = {env: module.free_keys(POLICY, paid=True)[env]["max_budget"] for env in paid}
+    assert all(0 < cap <= (5 if env == "MODEL_EVAL_GPT54_PRO_KEY" else 1) for env, cap in caps.items())
 
 
 def test_existing_fields_are_kept_and_never_rotated() -> None:
@@ -159,5 +171,5 @@ def test_ide_policy_reuses_the_layout_with_its_own_vault_item() -> None:
     proposal = keys["LITELLM_OPENCODE_API_KEY"]
     # coder (Claude) falls back to gpt-4.1, then coder-small, then bonsai: the key holds the chain.
     assert proposal["key_alias"] == "opencode-nabla"
-    assert proposal["models"] == ["coder", "coder-small", "gpt-4.1", "bonsai"]
+    assert proposal["models"] == ["coder", "coder-small", "gpt-6-astra", "gpt-4.1", "bonsai"]
     assert 0 < proposal["max_budget"] <= 20 and proposal["budget_duration"] == "7d"

@@ -28,6 +28,7 @@ services:
       category: ai
       runtime:
         provider: truenas-app
+        appId: litellm
         containerService: litellm
       relations:
         - target: langfuse

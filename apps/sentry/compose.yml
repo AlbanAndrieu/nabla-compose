@@ -20,7 +20,8 @@ x-sentry-env: &sentry-env
 
 x-snuba-env: &snuba-env
   SNUBA_SETTINGS: self_hosted
-  CLICKHOUSE_HOST: sentry-clickhouse
+  # ClickHouse partagé depuis le 19/12/2026 (décision propriétaire H05, départ à vide).
+  CLICKHOUSE_HOST: clickhouse
   CLICKHOUSE_PORT: "9000"
   CLICKHOUSE_HTTP_PORT: "8123"
   CLICKHOUSE_USER: sentry
@@ -137,6 +138,7 @@ services:
       description: Sentry query API backed by the dedicated temporary Sentry ClickHouse.
       runtime:
         provider: truenas-app
+        appId: sentry
         containerService: snuba-api
     depends_on:
       snuba-migrate:
@@ -357,6 +359,7 @@ services:
       description: Self-hosted Sentry 26.8 errors-only application service.
       runtime:
         provider: truenas-app
+        appId: sentry
         containerService: sentry-web
       monitoring:
         type: http
@@ -475,6 +478,7 @@ services:
       criticality: high
       runtime:
         provider: truenas-app
+        appId: sentry
         containerService: taskbroker
     restart: unless-stopped
     mem_limit: 128m
@@ -517,6 +521,7 @@ services:
       criticality: high
       runtime:
         provider: truenas-app
+        appId: sentry
         containerService: sentry-taskworker
       relations:
         - target: sentry-taskbroker
@@ -553,6 +558,7 @@ services:
       criticality: high
       runtime:
         provider: truenas-app
+        appId: sentry
         containerService: relay
       relations:
         - target: sentry

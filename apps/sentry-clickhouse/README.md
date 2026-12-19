@@ -1,4 +1,6 @@
-> **2026-12-05 — Planned move to upstream 26.11:** the image now tracks `clickhouse/clickhouse-server:26.8.36.3` with the exact upstream release digest; the dedicated data and log paths remain unchanged. CPU AVX2 check, backups/snapshot of `/mnt/cpool/sentry-clickhouse/data`, migration/rollback rehearsal and `SnubaTSDB` are mandatory before any TrueNAS apply. The 25.3 Altinity bridge discussion below documents the **old 26.8 experience**, not the new image. Do not silently attach this instance to the shared Langfuse ClickHouse.
+> **2026-12-19 — Retired (owner decision H05, fresh start):** Sentry 26.11 runs on the shared `clickhouse` (`CLICKHOUSE_HOST: clickhouse`, database `sentry`, MergeTree settings in `apps/clickhouse/config/sentry-mergetree.xml`). This App stays stopped; `/mnt/cpool/sentry-clickhouse` is kept until the owner deletes it. The history below is archival.
+
+> **2026-12-05 — Planned move to upstream 26.11:** the image now tracks `clickhouse/clickhouse-server:26.8.36.3` with the exact upstream release digest; the dedicated data and log paths remain unchanged. CPU AVX2 check, backups/snapshot of `/mnt/cpool/sentry-clickhouse/data`, migration/rollback rehearsal and `SnubaTSDB` are mandatory before any TrueNAS apply. The 25.3 Altinity bridge discussion below documents the **old 26.8 experience**, not the new image.
 
 # Sentry ClickHouse compatibility bridge
 

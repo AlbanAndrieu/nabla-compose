@@ -57,6 +57,7 @@ services:
         - detect
       runtime:
         provider: truenas-app
+        appId: dependency-track
         containerService: dependency-track-api
       relations:
         - target: prometheus
@@ -100,6 +101,7 @@ services:
       description: CycloneDX SBOM component inventory and software supply-chain vulnerability analysis platform.
       runtime:
         provider: truenas-app
+        appId: dependency-track
         containerService: dependency-track
       monitoring:
         type: port

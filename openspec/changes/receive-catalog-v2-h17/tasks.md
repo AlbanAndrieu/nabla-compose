@@ -1,0 +1,9 @@
+# Tâches — Réception du catalogue V2 inter-dépôts
+
+## 1. Résidus H17
+
+- [ ] 1.1 Recevoir quatre vues Compose/FastAPI Cloud/TrueNAS/Site au même déploiement, provenance SHA/digest, révision, OWNER et rollback des consommateurs ; coordonner H05.
+- [ ] 1.2 Recevoir le refus applicatif anonyme du Site depuis vantage autorisée hors OWNER, distinguer 429 Vercel ; aucune règle WAF générale ni ouverture.
+- [ ] 1.3 Compléter jointure version/LTS/Renovate/VM/NetBox et test d'absence/inconnu ; ne pas rouvrir le retrait V1.
+
+Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu'après preuve de la tâche, conserver les limites et NOT_RUN. Aucun changement de priorité.

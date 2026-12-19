@@ -33,6 +33,7 @@ services:
         - detect
       runtime:
         provider: truenas-app
+        appId: akvorado
         containerService: akvorado-orchestrator
     env_file:
       - /mnt/cpool/akvorado/.env.secrets
@@ -55,6 +56,7 @@ services:
         - detect
       runtime:
         provider: truenas-app
+        appId: akvorado
         containerService: akvorado-inlet
       monitoring:
         type: http
@@ -86,6 +88,7 @@ services:
         - detect
       runtime:
         provider: truenas-app
+        appId: akvorado
         containerService: akvorado-outlet
       monitoring:
         type: http
@@ -122,6 +125,7 @@ services:
         - detect
       runtime:
         provider: truenas-app
+        appId: akvorado
         containerService: akvorado-console
       monitoring:
         type: http

@@ -35,7 +35,9 @@ def require(condition: bool, code: str) -> None:
 
 def evaluate(payload: dict, phase: str, site: str = "bababou") -> None:
     """Check the entire scoped active WAF, not only changes intended by IaC."""
-    require(phase in {"baseline", "rate-only", "enforced"}, "INVALID_PHASE")
+    # rate-only-hobby : règle de débit appliquée sans bloc OWASP (refusé sur Hobby) ;
+    # Vercel désactive alors tout le jeu OWASP managé (constaté le 19/12/2026).
+    require(phase in {"baseline", "rate-only", "rate-only-hobby", "enforced"}, "INVALID_PHASE")
     require(site in SITES, "UNKNOWN_SITE")
     project, expected_hosts = SITES[site]
     require(phase == "baseline" or expected_hosts is not None, "NO_RATE_RULE_FOR_SITE")
@@ -59,7 +61,7 @@ def evaluate(payload: dict, phase: str, site: str = "bababou") -> None:
         rule = crs[name]
         require(isinstance(rule, dict), "INVALID_OWASP_RULE")
         expected_action = "deny" if phase == "enforced" and name in BLOCK else "log"
-        expected_active = name in (BLOCK | {"gen"})
+        expected_active = name in (BLOCK | {"gen"}) and phase != "rate-only-hobby"
         require(rule.get("action") == expected_action and rule.get("active") is expected_active,
                 "OWASP_" + name.upper() + "_DRIFT")
 
@@ -110,7 +112,7 @@ def read_live(project: str) -> dict:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--phase", choices=("baseline", "rate-only", "enforced"), required=True)
+    parser.add_argument("--phase", choices=("baseline", "rate-only", "rate-only-hobby", "enforced"), required=True)
     parser.add_argument("--site", choices=sorted(SITES), default="bababou")
     sources = parser.add_mutually_exclusive_group(required=True)
     sources.add_argument("--live", action="store_true", help="Vercel GET, never changes rules")

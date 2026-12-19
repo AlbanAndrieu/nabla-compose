@@ -43,6 +43,11 @@ groups:
         expr: vector(20)
         labels:
           requested_model: gpt-5.3-codex-plus
+      # GPT-6 Astra (19/12) : 25 USD / 7 j, sous la clé « ide » partagée de la Workstation.
+      - record: litellm:route_max_budget_usd:7d
+        expr: vector(25)
+        labels:
+          requested_model: gpt-6-astra
       # requested_model = groupe de la route qui a servi (fallback compris). Fenêtre glissante,
       # alors que LiteLLM remet son compteur à zéro par tranche de 7 jours : estimation.
       - record: litellm:route_spend_usd:7d

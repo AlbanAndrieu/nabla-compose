@@ -26,6 +26,7 @@ services:
       category: ai
       runtime:
         provider: truenas-app
+        appId: ollama
         containerService: ollama
       relations:
         - target: traefik

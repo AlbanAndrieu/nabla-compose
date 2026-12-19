@@ -22,6 +22,7 @@ services:
       description: Repository manager for development artifacts and package proxies.
       runtime:
         provider: truenas-app
+        appId: nexus
         containerService: nexus
       # Build-time only, nothing requires it: its JVM starts after the critical waves.
       lifecycle:

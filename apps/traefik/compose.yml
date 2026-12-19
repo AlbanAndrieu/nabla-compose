@@ -25,6 +25,7 @@ services:
       description: Docker reverse proxy on TrueNAS for direct *.int.albandrieu.com services.
       runtime:
         provider: truenas-app
+        appId: traefik
         containerService: traefik
       lifecycle:
         phase: foundation

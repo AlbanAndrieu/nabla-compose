@@ -303,6 +303,68 @@ model_list:
       supports_function_calling: true
       access_groups: [code]
 
+  # GPT-6 Astra (décision du propriétaire, 19/12/2026) : dernier palier payant de la chaîne code,
+  # avant gpt-4.1. Son unique déploiement Azure (souscription C, eastus2) est derrière le proxy de
+  # la Workstation. Suite de code fastapi-sample (mutation, 2 passages) : Astra 5/6, gpt-4.1 2/6,
+  # gpt-5.4-pro 6/6 pour 10 fois le coût. Plafond 25 USD / 7 j (~100 USD / mois) : la clé « ide »
+  # de la Workstation qu'utilise ce relais a 100 USD / 7 j pour tous les modèles, Astra ne doit pas
+  # l'épuiser. Au-delà du plafond, le routeur saute Astra et passe à gpt-4.1.
+  - model_name: gpt-6-astra
+    litellm_params:
+      model: openai/gpt-6-astra
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 300
+      stream_ttft_timeout: 60
+      max_budget: 25
+      budget_duration: 7d
+    model_info:
+      mode: chat
+      input_cost_per_token: 1.0e-05
+      output_cost_per_token: 5.0e-05
+      supports_function_calling: true
+      supports_reasoning: true
+      access_groups: [code]
+
+  # Azure GPT-5.4 (19/12/2026) : relayés vers la Workstation pour le banc fastapi-sample seulement.
+  # Aucun groupe d'accès : seules les clés model-eval-* qui les nomment peuvent les appeler.
+  # gpt-5.4-pro n'accepte que l'API Responses ; la Workstation fait le pont (azure/responses/).
+  - model_name: gpt-5.4-mini
+    litellm_params:
+      model: openai/gpt-5.4-mini
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 300
+    model_info:
+      mode: chat
+      input_cost_per_token: 7.5e-07
+      output_cost_per_token: 4.5e-06
+      supports_function_calling: true
+
+  - model_name: gpt-5.4
+    litellm_params:
+      model: openai/gpt-5.4
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 300
+    model_info:
+      mode: chat
+      input_cost_per_token: 2.5e-06
+      output_cost_per_token: 1.5e-05
+      supports_function_calling: true
+
+  - model_name: gpt-5.4-pro
+    litellm_params:
+      model: openai/gpt-5.4-pro
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 300
+    model_info:
+      mode: chat
+      input_cost_per_token: 3.0e-05
+      output_cost_per_token: 1.8e-04
+      supports_function_calling: true
+
   # Coding models for the OpenClaw devbox (owner, 04/12/2026), without the Workstation:
   # gpt-5.3-codex on NABLA_FREE, then NABLA_PLUS, then Claude, then the gpt-4.1 relay
   # (fallbacks below). Two groups, not `order` in one: on a 429 the router skipped order 2
@@ -500,12 +562,14 @@ litellm_settings:
     - { "legal-local": [] }
     # Keys calling these groups need the next ones in their scope (enforce_fallback_model_access).
     - {
-        "gpt-5.3-codex": ["gpt-5.3-codex-plus", "claude-sonnet-5-5", "gpt-4.1"],
+        "gpt-5.3-codex":
+          ["gpt-5.3-codex-plus", "claude-sonnet-5-5", "gpt-6-astra", "gpt-4.1"],
       }
-    - { "gpt-5.3-codex-plus": ["claude-sonnet-5-5", "gpt-4.1"] }
-    - { "claude-sonnet-5-5": ["gpt-4.1"] }
-    # IDE group: Claude, then gpt-4.1, then the small model; keys need all three (and bonsai).
-    - { "coder": ["gpt-4.1", "coder-small"] }
+    - { "gpt-5.3-codex-plus": ["claude-sonnet-5-5", "gpt-6-astra", "gpt-4.1"] }
+    - { "claude-sonnet-5-5": ["gpt-6-astra", "gpt-4.1"] }
+    - { "gpt-6-astra": ["gpt-4.1"] }
+    # Groupe IDE : Claude, Astra (plafonné), gpt-4.1, puis le petit modèle ; les clés doivent tous les couvrir (et bonsai).
+    - { "coder": ["gpt-6-astra", "gpt-4.1", "coder-small"] }
     - { "coder-small": ["bonsai"] }
     # Explicitly no alternate paid/local model for this budget-scoped service.
     - { "fastapi-qwen": [] }

@@ -89,6 +89,8 @@ clients:
     webOrigins: []
     attributes:
       pkce.code.challenge.method: S256
+      # La déconnexion OIDC revient à la page owner du même hôte (URI exactes).
+      post.logout.redirect.uris: https://fastapi-sample.albandrieu.com/api##https://fastapi-sample.fastapicloud.dev/api##https://sample.int.albandrieu.com/api
       oauth2.device.authorization.grant.enabled: "false"
   # Clients publics de la connexion des Sites (Vercel) : code d'autorisation +
   # PKCE S256 uniquement ; le serveur Next.js échange le code (aucune origine
@@ -147,11 +149,13 @@ identityProviders:
     linkOnly: false
     firstBrokerLoginFlowAlias: nabla link existing user only
     config:
-      # Single tenant: only accounts of the personal Entra tenant.
-      issuer: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/v2.0
-      authorizationUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/oauth2/v2.0/authorize
-      tokenUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/oauth2/v2.0/token
-      jwksUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-organizations)/discovery/v2.0/keys
+      # Single tenant: only accounts of the personal Entra tenant. Pas de repli
+      # organizations/common (H16, 19/12) : sans tenant, l'IdP reste désactivé
+      # et ses URL ne mènent nulle part.
+      issuer: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-unset)/v2.0
+      authorizationUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-unset)/oauth2/v2.0/authorize
+      tokenUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-unset)/oauth2/v2.0/token
+      jwksUrl: https://login.microsoftonline.com/$(env:KEYCLOAK_ENTRA_TENANT_ID:-unset)/discovery/v2.0/keys
       useJwksUrl: "true"
       validateSignature: "true"
       clientAuthMethod: client_secret_post
@@ -160,6 +164,9 @@ identityProviders:
       defaultScope: openid profile email
       pkceEnabled: "true"
       pkceMethod: S256
+      # H16 (19/12, AADSTS50020) : Microsoft reprenait le compte déjà connecté
+      # d'un autre tenant. Toujours afficher le sélecteur de compte.
+      prompt: select_account
       syncMode: FORCE
   - alias: github
     displayName: GitHub

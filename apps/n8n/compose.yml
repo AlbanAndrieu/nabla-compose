@@ -23,6 +23,7 @@ services:
       category: automation
       runtime:
         provider: truenas-app
+        appId: n8n
         containerService: n8n
       relations:
         - target: postgresql

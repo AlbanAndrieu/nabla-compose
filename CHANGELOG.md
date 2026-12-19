@@ -1,3 +1,52 @@
+# [0.202.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.201.0...0.202.0) (2026-12-19)
+
+
+### Features
+
+* **sentry:** ClickHouse partagé, instance dédiée retirée (H05) ([#673](https://github.com/AlbanAndrieu/nabla-compose/issues/673)) ([c65c8b6](https://github.com/AlbanAndrieu/nabla-compose/commit/c65c8b674e34a59307bb13fa981f82079ffecb46)), closes [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667) [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667)
+
+# [0.201.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.200.1...0.201.0) (2026-12-19)
+
+
+### Features
+
+* **litellm:** relais GPT-5.4 et clés d'évaluation GPT-5.4/Astra (suite de [#670](https://github.com/AlbanAndrieu/nabla-compose/issues/670)) ([#674](https://github.com/AlbanAndrieu/nabla-compose/issues/674)) ([77baec8](https://github.com/AlbanAndrieu/nabla-compose/commit/77baec8e69d5eae56ae855b13f61864c40b02877)), closes [#668](https://github.com/AlbanAndrieu/nabla-compose/issues/668) [#672](https://github.com/AlbanAndrieu/nabla-compose/issues/672)
+
+## [0.200.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.200.0...0.200.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **catalog:** H17 bind every TrueNAS App by its exact appId ([#672](https://github.com/AlbanAndrieu/nabla-compose/issues/672)) ([05ad27e](https://github.com/AlbanAndrieu/nabla-compose/commit/05ad27e38f83803284c0262cc62bcd5096dd58ee))
+
+# [0.200.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.3...0.200.0) (2026-12-19)
+
+
+### Features
+
+* **litellm:** Astra avant gpt-4.1 dans les chaînes code du relais ([#670](https://github.com/AlbanAndrieu/nabla-compose/issues/670)) ([cf58ad8](https://github.com/AlbanAndrieu/nabla-compose/commit/cf58ad8d95175aa5de0b5a6fb658ffab7a07b911)), closes [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667) [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667)
+
+## [0.199.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.2...0.199.3) (2026-12-19)
+
+
+### Bug Fixes
+
+* **truenas,cloudflare:** inotify pour Traefik, rate limit Cloudflare sur login (H04) ([#671](https://github.com/AlbanAndrieu/nabla-compose/issues/671)) ([48308b8](https://github.com/AlbanAndrieu/nabla-compose/commit/48308b89a9d1a9c58ffae46be499d3dcfe8b7d3c)), closes [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667) [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667)
+
+## [0.199.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.1...0.199.2) (2026-12-19)
+
+
+### Bug Fixes
+
+* **keycloak:** H16 — sélecteur de compte Microsoft et tenant Entra explicite ([#669](https://github.com/AlbanAndrieu/nabla-compose/issues/669)) ([7ba07c4](https://github.com/AlbanAndrieu/nabla-compose/commit/7ba07c457cf5c625c4dee6da19e7c4937d82612c))
+
+## [0.199.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.0...0.199.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **vercel-waf:** règle de débit Bababou appliquée sans bloc OWASP (Hobby) + clé LiteLLM BB-10 ([#665](https://github.com/AlbanAndrieu/nabla-compose/issues/665)) ([8193c7a](https://github.com/AlbanAndrieu/nabla-compose/commit/8193c7aaaf3ec9481a26f45e00051710015c1845))
+
 # [0.199.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.198.0...0.199.0) (2026-12-19)
 
 

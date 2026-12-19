@@ -20,6 +20,7 @@ services:
       category: data
       runtime:
         provider: truenas-app
+        appId: clickhouse
         containerService: clickhouse
       lifecycle:
         phase: secondary-data
@@ -57,6 +58,7 @@ services:
       - /mnt/cpool/clickhouse:/var/lib/clickhouse
       - /mnt/cpool/logs/clickhouse-server:/var/log/clickhouse-server
       - ./config/prometheus.xml:/etc/clickhouse-server/config.d/prometheus.xml:ro
+      - ./config/sentry-mergetree.xml:/etc/clickhouse-server/config.d/sentry-mergetree.xml:ro
     ports:
       - name: web
         target: 8123

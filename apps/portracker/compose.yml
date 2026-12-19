@@ -22,6 +22,7 @@ services:
       description: Host and Docker port inventory used to detect exposure and allocation drift.
       runtime:
         provider: truenas-app
+        appId: portracker
         containerService: portracker
       monitoring:
         type: http

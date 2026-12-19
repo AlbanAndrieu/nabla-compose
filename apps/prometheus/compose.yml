@@ -27,6 +27,7 @@ services:
       category: observability
       runtime:
         provider: truenas-app
+        appId: prometheus
         containerService: prometheus
       monitoring:
         type: http
@@ -144,6 +145,7 @@ services:
       category: observability
       runtime:
         provider: truenas-app
+        appId: prometheus
         containerService: alertmanager
       relations:
         - target: apprise
@@ -194,6 +196,7 @@ services:
       category: observability
       runtime:
         provider: truenas-app
+        appId: prometheus
         containerService: pfsense-exporter
       monitoring:
         # Gatus/AutoKuma only verify the exporter listener. They must not call
