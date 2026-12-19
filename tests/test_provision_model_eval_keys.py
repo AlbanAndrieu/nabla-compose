@@ -77,9 +77,9 @@ def test_policy_keys_never_expire() -> None:
 def test_unexpire_clears_only_matching_keys_by_hashed_token() -> None:
     calls = []
     listed = [
-        {"key_alias": "model-eval-judge", "token": "hash-1", "expires": "2026-12-12T10:00:00Z"},
-        {"key_alias": "model-eval-judge", "token": "hash-2", "expires": None},
-        {"key_alias": "model-eval-judge-other", "token": "hash-3", "expires": "2026-12-12T10:00:00Z"},
+        {"key_alias": "model-eval-judge", "token": "hash-1", "expires": "2026-12-12T10:00:00Z", "models": ["gpt-4.1"]},
+        {"key_alias": "model-eval-judge", "token": "hash-2", "expires": None, "models": ["gpt-4.1"]},
+        {"key_alias": "model-eval-judge-other", "token": "hash-3", "expires": "2026-12-12T10:00:00Z", "models": []},
     ]
 
     def urlopen(request, timeout):
@@ -89,11 +89,34 @@ def test_unexpire_clears_only_matching_keys_by_hashed_token() -> None:
 
     out = io.StringIO()
     with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}), mock.patch("sys.stdout", out):
-        exec(f"SPEC = {json.dumps(['model-eval-judge'])!r}\n" + module.UNEXPIRE, {})
+        exec(f"SPEC = {json.dumps({'model-eval-judge': ['gpt-4.1']})!r}\n" + module.UNEXPIRE, {})
     assert out.getvalue().strip() == "1"
     assert calls[0][0].startswith("/key/list?key_alias=model-eval-judge&")
     assert calls[1] == ("/key/update", {"key": "hash-1", "duration": None})
     assert len(calls) == 2
+
+
+def test_unexpire_realigns_models_without_touching_budget() -> None:
+    calls = []
+    listed = [{"key_alias": "bababou-bb10", "token": "hash-1", "expires": None, "models": ["gpt-4.1"], "max_budget": 20}]
+
+    def urlopen(request, timeout):
+        body = json.loads(request.data) if request.data else None
+        calls.append((request.full_url.removeprefix("http://127.0.0.1:4000"), body))
+        return io.StringIO(json.dumps({"keys": listed} if body is None else {}))
+
+    out = io.StringIO()
+    wanted = {"bababou-bb10": ["coder", "gpt-6-astra", "gpt-4.1"]}
+    with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}), mock.patch("sys.stdout", out):
+        exec(f"SPEC = {json.dumps(wanted)!r}\n" + module.UNEXPIRE, {})
+    assert out.getvalue().strip() == "1"
+    assert calls[1] == ("/key/update", {"key": "hash-1", "models": wanted["bababou-bb10"]})
+    # Already aligned: no update call.
+    listed[0]["models"] = wanted["bababou-bb10"][::-1]
+    calls.clear()
+    with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}), mock.patch("sys.stdout", io.StringIO()):
+        exec(f"SPEC = {json.dumps(wanted)!r}\n" + module.UNEXPIRE, {})
+    assert len(calls) == 1
 
 
 def test_eval_aliases_are_base_models_registered_only_when_absent() -> None:

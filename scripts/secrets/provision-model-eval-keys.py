@@ -22,7 +22,8 @@ Vaultwarden item.
 2. store the keys as hidden fields of the ``nabla/workstation/model-eval`` item,
    outside any runtime manifest: only the workstation runner reads them;
 3. remove the expiry of keys created earlier with one, found by key alias
-   (owner decision 05/12: evaluation keys do not expire).
+   (owner decision 05/12: evaluation keys do not expire), and realign their
+   models on the policy when it changed (never the key value or budget).
 Fields already present are kept: rerunning never rotates them.
 """
 
@@ -99,8 +100,9 @@ for entry in json.loads(SPEC):
         added += 1
 print(added)
 """
-# Same container, after a `SPEC = <json list of aliases>` line: clears the expiry
-# of every key with one of these aliases, addressed by hashed token only.
+# Same container, after a `SPEC = <json {alias: models}>` line: clears the expiry
+# of every key with one of these aliases and realigns its models on the policy
+# (e.g. a new fallback in the coder chain), addressed by hashed token only.
 UNEXPIRE = """
 import json, os, urllib.parse, urllib.request
 def api(path, body=None):
@@ -110,11 +112,16 @@ def api(path, body=None):
                  "Content-Type": "application/json"})
     return json.load(urllib.request.urlopen(req, timeout=30))
 done = 0
-for alias in json.loads(SPEC):
+for alias, models in json.loads(SPEC).items():
     query = urllib.parse.urlencode({"key_alias": alias, "return_full_object": "true"})
     for key in api("/key/list?" + query)["keys"]:
-        if key.get("key_alias") == alias and key.get("expires"):
-            api("/key/update", {"key": key["token"], "duration": None})
+        if key.get("key_alias") != alias:
+            continue
+        change = {"duration": None} if key.get("expires") else {}
+        if sorted(key.get("models") or []) != sorted(models):
+            change["models"] = models
+        if change:
+            api("/key/update", {"key": key["token"], **change})
             done += 1
 print(done)
 """
@@ -179,9 +186,9 @@ def main() -> int:
     print(f"evaluation guardrails added: {guarded}")
     if missing:
         create_keys(client, folder, item, policy, {env: wanted[env] for env in missing}, args.ssh)
-    aliases = [proposal["key_alias"] for proposal in wanted.values()]
+    aliases = {proposal["key_alias"]: proposal["models"] for proposal in wanted.values()}
     cleared = in_litellm(args.ssh, UNEXPIRE, aliases).strip()
-    print(f"expiry cleared on {cleared} key(s)")
+    print(f"expiry cleared or models realigned on {cleared} key(s)")
     return 0
 
 
