@@ -1,0 +1,10 @@
+# Tâches — Convergence CTEM, scanners et crypto-agilité
+
+## 1. Résidus H13/CRYPTO-03a–08
+
+- [ ] 1.1 Adopter CLI commune sur consommateurs, éprouver corpus HTTP 38 cas et provenance des scans ZAP/Nuclei/Trivy/Prowler/SAST/CodeQL ; valider jetons scoped via mécanismes natifs, aucun contournement de WAF.
+- [ ] 1.2 Recevoir deux scans natifs autorisés, SARIF validé, import/réimport DefectDojo avec ACK, déduplication et réouverture ; Devbox findings non vérifiés restent tels.
+- [ ] 1.3 Inventorier CBOM/TLS/SSH/PQC sur chaque liaison Cloudflare/cloudflared/Traefik/Postgres/SSH/PKI et autres CRYPTO-03a–08 ; absence inconnue ; canari négociation, chaîne CA/SAN, P-256 et renouvellement/rollback selon ADR et échéances existantes.
+- [ ] 1.4 Recetter trajectoire Sentry couplée, Wazuh et pilote forwarding sans retrait de l'indexeur natif ni nouveau scan permanent ; OASM conditionnel après H10.
+
+Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu'après preuve de la tâche, conserver les limites et NOT_RUN. Aucun changement de priorité.
