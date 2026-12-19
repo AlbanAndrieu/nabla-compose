@@ -56,7 +56,7 @@
       "alias": "openhands",
       "runtimeFile": "/mnt/cpool/secrets/runtime/openhands/.env.secrets",
       "variable": "OPENHANDS_LITELLM_API_KEY",
-      "models": ["coder", "coder-small", "gpt-4.1", "bonsai"],
+      "models": ["coder", "coder-small", "gpt-6-astra", "gpt-4.1", "bonsai"],
       "maxBudgetUsd": 10,
       "budgetDuration": "7d"
     }

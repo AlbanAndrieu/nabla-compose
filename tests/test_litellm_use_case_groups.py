@@ -27,7 +27,7 @@ def test_coder_group_is_claude_then_gpt41_then_small_model() -> None:
     assert small["litellm_params"]["model"] == ROUTES["gpt-4.1-mini"]["litellm_params"]["model"]
     assert 0 < coder["litellm_params"]["max_budget"] <= 30 and coder["litellm_params"]["budget_duration"] == "7d"
     assert coder["model_info"]["input_cost_per_token"] > 0  # spend is counted
-    assert FALLBACKS["coder"] == ["gpt-4.1", "coder-small"] and FALLBACKS["coder-small"] == ["bonsai"]
+    assert FALLBACKS["coder"] == ["gpt-6-astra", "gpt-4.1", "coder-small"] and FALLBACKS["coder-small"] == ["bonsai"]
     assert {"code"} <= set(coder["model_info"]["access_groups"]) & set(small["model_info"]["access_groups"])
 
 
@@ -89,3 +89,21 @@ def test_budgetless_chatbot_customer_gets_the_policy_budget() -> None:
     new = dict(calls)["/budget/new"]
     assert (new["max_budget"], new["budget_duration"]) == (3, "30d")
     assert dict(calls)["/customer/update"] == {"user_id": policy["endUserId"], "budget_id": new["budget_id"]}
+
+
+def test_astra_precedes_gpt41_in_every_code_chain() -> None:
+    """Décision du 19/12 : codex, codex-plus, Claude et coder épuisés passent par Astra avant gpt-4.1."""
+    for group in ("gpt-5.3-codex", "gpt-5.3-codex-plus", "claude-sonnet-5-5", "coder"):
+        chain = FALLBACKS[group]
+        assert chain.index("gpt-6-astra") < chain.index("gpt-4.1"), group
+    assert FALLBACKS["gpt-6-astra"] == ["gpt-4.1"]
+
+
+def test_astra_is_capped_below_the_shared_workstation_key() -> None:
+    """Astra plafonné à 25 USD / 7 j : la clé « ide » du relais (100 USD / 7 j) garde de la marge pour gpt-4.1."""
+    astra = ROUTES["gpt-6-astra"]
+    params = astra["litellm_params"]
+    assert params["max_budget"] <= 25 and params["budget_duration"] == "7d"
+    assert params["api_base"] == ROUTES["gpt-4.1"]["litellm_params"]["api_base"]
+    assert astra["model_info"]["input_cost_per_token"] > 0  # la dépense est comptée, donc le plafond s'applique
+    assert astra["model_info"]["access_groups"] == ["code"]

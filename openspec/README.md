@@ -30,6 +30,20 @@ structure, pas la sécurité ni la réalité du runtime.
 Aucune modification de service, d'identité, de réseau, d'OS ou activation
 issue de cette initialisation. Appliquer les gates locales et les PR Draft.
 
+## Règle des agents
+
+Déplacée depuis `AGENTS.md` (limite de 110 lignes), texte inchangé :
+
+Pour un item migré H04/H10/HP/TP/W15/AISEC/A9 concernant ce dépôt, la roadmap
+reste l'index de sélection et des preuves ; les tâches détaillées et leur
+critère de sortie sont dans le changement OpenSpec lié. Lire sa proposition,
+sa conception, sa spec et ses tâches avant tout code ; traiter la première
+tâche non cochée compatible avec la priorité et les dépendances. Ne pas
+réimplémenter une tâche déjà reçue. Exécuter la validation OpenSpec locale
+selon ce mode d'emploi, puis les gates natives ; si
+le CLI ou un contrôle manque, noter NOT_RUN. Archiver uniquement après
+réception revue et sans fusion automatique. Aucun skill externe ou apply
+implicite. Ce périmètre n'altère pas les autres roadmaps.
 ## Correspondance des chantiers restants — 19 décembre 2026
 
 La [roadmap canonique](../docs/roadmap-portfolio.md) conserve l'ordre, les preuves historiques et les blocages. Les liens suivants sont le backlog détaillé, pas un nouveau plan de déploiement.
