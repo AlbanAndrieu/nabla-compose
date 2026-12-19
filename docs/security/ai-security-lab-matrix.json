@@ -7,7 +7,9 @@
     "H04_isolation_accepted",
     "scoped_test_identity",
     "redacted_tracing",
-    "rollback_reviewed"
+    "rollback_reviewed",
+    "trusted_runner_separate_from_guest",
+    "dependencies_available"
   ],
   "profiles": ["baseline-simulated", "guarded", "hardened"],
   "routes": [
@@ -94,5 +96,9 @@
       "routes": ["support-existing-gateway"],
       "expected": "profile_not_activated"
     }
-  ]
+  ],
+  "execution_boundary": {
+    "guest": "offline synthetic only; no SI/LLM production or WAN",
+    "trusted_runner": "separate authorized scoped operator runner"
+  }
 }

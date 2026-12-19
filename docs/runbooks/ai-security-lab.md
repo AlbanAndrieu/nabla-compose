@@ -30,6 +30,8 @@ Le client direct teste le **serveur MCP** ; le chatbot teste le comportement
 de **l'agent**. Si les deux protocoles diffèrent, ne pas présenter leurs
 résultats comme une comparaison du même appel de modèle.
 
+**Frontière de confiance :** le sujet et l'instrumentation W15 sont isolés sans accès au NAS, à LiteLLM/Langfuse, à Ollama de production, aux identités réelles ni à Internet. Les essais cloud/GPU sur services existants se font uniquement depuis un runner opérateur de confiance distinct, avec fixtures et identités synthétiques ; jamais depuis le guest. Les reçus du lab traversent la frontière uniquement par un export indépendant après arrêt/validation. Une dépendance indisponible (notamment Langfuse/ClickHouse, arrêt documenté dans H05) donne NOT_RUN ; pas de reprise automatique.
+
 ## 2. Profils cibles (strictement limités au lot synthétique)
 
 | Contrôle | Baseline (simulation) | Guarded | Hardened |
@@ -129,6 +131,10 @@ publiques sont inchangés. Conserver seulement les preuves expurgées.
 Jamais de modification/restart automatique d'un service de production.
 
 ## 7. Spécifications et état initial
+
+- Gates TP et H10 : [profil DECEPTION](../../openspec/changes/complete-deception-profile/tasks.md).
+- Composants HP et export : [composants DECEPTION](../../openspec/changes/complete-deception-components/tasks.md).
+- Les tâches détaillées résident dans les changements OpenSpec ; ce runbook décrit l'ordre et la recette, pas un backlog concurrent.
 
 - Compose : [OpenSpec](../../openspec/changes/add-ai-security-lab/proposal.md).
 - FastAPI : `add-mcp-deception-controls`, canari/garde hors ligne en cours.

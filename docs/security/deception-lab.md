@@ -50,7 +50,9 @@ Décision de sortie de revue : **BLOCKED**, même pour une VM bénigne sur TrueN
 
 Les statuts `CODED`/`TESTED` ne sont pas des attestations d'isolation. La PR n'installe aucun composant, ne lance aucune VM et ne modifie aucun firewall, accès, secret ou dataset.
 
-## Sous-roadmap H04 (priorités locales, non changement de l'ordre global)
+## Réconciliation H04 — référence historique des HP (priorités locales)
+
+Les lignes ci-dessous sont le périmètre historique du 04/12, pas un deuxième backlog. Résidus et critères de sortie migrés dans [composants DECEPTION](../../openspec/changes/complete-deception-components/tasks.md), [profil DECEPTION](../../openspec/changes/complete-deception-profile/tasks.md) et [AI Security Lab](../../openspec/changes/add-ai-security-lab/tasks.md) ; HP-02/03/06/10/11 côté workstation et HP-07/TP-08 côté FastAPI dans leurs OpenSpec respectifs. Le PASS HP-02 du 05/12 est historique ; nouvelle révision non reçue. HP-04/05 WAN et HP-08/09/12 ne sont pas requis pour la simulation initiale et restent dans le périmètre historique/conditionnel, sans prétendre qu'ils sont acceptés.
 
 | ID | Priorité | Livrable / gate | État |
 | --- | --- | --- | --- |
