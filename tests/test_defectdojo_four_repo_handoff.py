@@ -216,6 +216,97 @@ class AllRepositoriesContracts(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     launcher.references()
 
+    def _runtime(self, directory: Path, extra: str = "") -> mock._patch:
+        env = directory / ".env.secrets"
+        config = directory / "github-app.json"
+        key = directory / "github-app-private-key.pem"
+        config.write_text("{}")
+        key.write_text("fixture-only")
+        env.write_text(
+            f"GITHUB_APP_CONFIG_FILE={config}\n"
+            f"GITHUB_APP_PRIVATE_KEY_FILE={key}\n"
+            "DEFECTDOJO_FASTAPI_PULL_APPROVED=YES\n" + extra
+        )
+        return mock.patch.multiple(launcher, APP=directory, ENV=env, CONFIG=config, PEM=key,
+                                   verify_private=mock.DEFAULT)
+
+    def test_cron_env_keeps_legacy_file_and_accepts_only_yes_no_import_approvals(self):
+        cases = {
+            "": True,
+            "DEFECTDOJO_IMPORT_APPROVED=YES\nDEFECTDOJO_FASTAPI_IMPORT_APPROVED=NO\n": True,
+            "DEFECTDOJO_IMPORT_APPROVED=MAYBE\n": False,
+            "DEFECTDOJO_IMPORT_APPROVED=YES\nDEFECTDOJO_IMPORT_APPROVED=YES\n": False,
+        }
+        for extra, accepted in cases.items():
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as tmp, \
+                    self._runtime(Path(tmp), extra), \
+                    mock.patch.object(launcher.os, "geteuid", return_value=0):
+                if accepted:
+                    self.assertIn("GITHUB_APP_CONFIG_FILE", launcher.references())
+                else:
+                    with self.assertRaises(ValueError):
+                        launcher.references()
+
+    def test_versioned_engagements_cover_the_four_sources_without_secrets(self):
+        versioned = ROOT / "config/security/defectdojo-collector-engagements.json"
+        env = launcher.engagement_env(versioned)
+        self.assertEqual(env["DEFECTDOJO_SITE_ALBAN_ENGAGEMENT_ID"], "5")
+        self.assertEqual(env["DEFECTDOJO_SITE_ALBAN_PRODUCT_NAME"], "nabla-site-alban")
+        self.assertEqual({k.split("_ENGAGEMENT_ID")[0] for k in env if k.endswith("_ENGAGEMENT_ID")},
+                         {f"DEFECTDOJO_{p}" for p in launcher.PREFIX.values()})
+        bad = json.loads(versioned.read_text(encoding="utf-8"))
+        for label, mutate in {
+            "source absente": lambda d: d["sources"].pop("compose"),
+            "identifiant booléen": lambda d: d["sources"]["alban"].update(engagementId=True),
+            "nom injecté": lambda d: d["sources"]["alban"].update(engagement="x$(id)"),
+        }.items():
+            data = json.loads(json.dumps(bad))
+            mutate(data)
+            with self.subTest(label), tempfile.TemporaryDirectory() as tmp:
+                path = Path(tmp) / "engagements.json"
+                path.write_text(json.dumps(data))
+                with self.assertRaises(ValueError):
+                    launcher.engagement_env(path)
+
+    def test_cron_imports_only_with_the_root_only_approval(self):
+        app = mock.Mock(ALLOWED_REPOSITORIES=frozenset())
+        for approved, mode in (("YES", "--pull-and-import"), ("NO", "--pull")):
+            refs = {"DEFECTDOJO_FASTAPI_PULL_APPROVED": "YES", "DEFECTDOJO_IMPORT_APPROVED": approved}
+            with self.subTest(approved=approved), tempfile.TemporaryDirectory() as tmp, \
+                    mock.patch.dict(sys.modules, {"github_app_auth": app}), \
+                    mock.patch.dict(launcher.os.environ, {"DEFECTDOJO_IMPORT_APPROVED": "YES"}, clear=True), \
+                    mock.patch.object(launcher, "references", return_value=refs), \
+                    mock.patch.object(launcher, "engagement_env", return_value={"DEFECTDOJO_COMPOSE_ENGAGEMENT_ID": "1"}), \
+                    mock.patch.object(launcher.subprocess, "run", return_value=mock.Mock(returncode=0)) as run, \
+                    mock.patch.object(sys, "argv", ["cron", "--run"]):
+                root = Path(tmp) / "nabla-compose/scripts/security"
+                root.mkdir(parents=True)
+                (root / "poll.py").write_text("")
+                (root / "refresh.py").write_text("")
+                with mock.patch.multiple(launcher, POLL=root / "poll.py", REFRESH=root / "refresh.py"):
+                    self.assertEqual(launcher.main(), 0)
+                argv, env = run.call_args_list[0].args[0], run.call_args_list[0].kwargs["env"]
+                self.assertEqual(argv[-1], mode)
+                # L'approbation vient du fichier root-only, jamais de l'environnement hérité du cron.
+                self.assertEqual(env.get("DEFECTDOJO_IMPORT_APPROVED"), "YES" if approved == "YES" else None)
+                self.assertEqual("DEFECTDOJO_COMPOSE_ENGAGEMENT_ID" in env, approved == "YES")
+
+    def test_import_names_are_per_source_and_never_inherited(self):
+        with (
+            mock.patch.dict("os.environ", {
+                "DEFECTDOJO_IMPORT_APPROVED": "YES",
+                "DEFECTDOJO_SITE_ALBAN_ENGAGEMENT_ID": "5",
+                "DEFECTDOJO_SITE_ALBAN_PRODUCT_NAME": "nabla-site-alban",
+                "DEFECTDOJO_SITE_ALBAN_ENGAGEMENT_NAME": "Site Alban security (master)",
+                "DEFECTDOJO_PRODUCT_NAME": "nabla-compose",
+            }, clear=True),
+            mock.patch.object(collector.subprocess, "run", return_value=mock.Mock(returncode=0)) as run,
+        ):
+            collector.import_report("nuclei", 13, source="alban")
+        env = run.call_args.kwargs["env"]
+        self.assertEqual(env["DEFECTDOJO_PRODUCT_NAME"], "nabla-site-alban")
+        self.assertEqual(env["DEFECTDOJO_ENGAGEMENT_NAME"], "Site Alban security (master)")
+
 
 if __name__ == "__main__":
     unittest.main()

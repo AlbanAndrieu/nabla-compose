@@ -433,7 +433,7 @@ GitHub App, aucun Cron ni import réel n'est prouvé par ces commits.
 | Source (workflow `master`) | ZIP et fichier GitHub | Fichier dans l'inbox TrueNAS | Import |
 | --- | --- | --- | --- |
 | `Supply Chain Security (Trivy)` | `trivy-master-<sha>` / `trivy-security.json` | `site-alban-<run>-trivy.json` : uniquement CVE npm lockfile High/Critical | `Trivy Scan`, JSON |
-| `Nuclei public DAST (Site Alban)` | `nuclei-public-<run>` / `nuclei-results/nuclei.jsonl` ; projection réduite à la source dans Site #236 | `site-alban-<run>-nuclei.json` : JSONL minimal, URL limitée à l'origine HTTPS | `Nuclei Scan`, JSONL |
+| `Nuclei public DAST (Site Alban)` | `nuclei-public-<run>` / `nuclei.jsonl` (racine du ZIP : `upload-artifact` retire `nuclei-results/`) ; projection réduite à la source dans Site #236 | `site-alban-<run>-nuclei.json` : JSONL minimal, URL limitée à l'origine HTTPS | `Nuclei Scan`, JSONL |
 | `Production DAST` | `zap-production-report` / `report_json.json` | `site-alban-<run>-zap.xml` : conversion locale privée **JSON → XML** avec seuls plugin ID, titre, sévérité 3 et origine HTTPS | `ZAP Scan`, XML |
 
 **Point de compatibilité important** : le parser OSS `ZAP Scan`
@@ -611,6 +611,33 @@ validation locale ne remplace pas : récupération effective d'un artefact
 `Docker CI` sur `master`, import au bon Engagement, traitement Celery,
 déduplication, audit WAN négatif et rotation/révocation du jeton. Un
 HTTP 2xx signifie seulement « accepté ».
+
+### Collecte isolée par scan et import automatique (19/12/2026)
+
+**Constat sur TrueNAS (19/12) :** la tâche Cron 06:50 est **active**, mais le
+premier rejet arrêtait tout le cycle. `alban/nuclei` cherchait
+`nuclei-results/nuclei.jsonl` alors que l'archive porte `nuclei.jsonl` à la
+racine ; le `REJECTED` qui suivait empêchait de collecter ZAP Site Alban,
+Bababou, Compose et FastAPI. Avec des scans hebdomadaires et une rétention de
+3 jours, les artefacts expiraient donc sans jamais être collectés.
+
+- Chaque scan est isolé : un rejet est journalisé (`REJECTED: <source>/<scan>`)
+  et la collecte continue ; la sortie finale `INCOMPLETE` garde un code 1
+  pour l'alerte `cron-notify`.
+- Un artefact disparu après la rétention (ou listé `expired`) donne
+  `ARTIFACT_EXPIRED` : scan manqué, aucun import, pas de rejet. Absent
+  pendant la fenêtre de rétention, il reste une panne du producteur.
+- Un rapport propre reste `NO_ACTIONABLE_FINDINGS` / `NO_FINDINGS_OR_MISSING` :
+  rien n'est importé (politique High/Critical inchangée).
+- Import automatique (décision du propriétaire du 19/12/2026) : le lanceur
+  passe en `--pull-and-import` seulement si le fichier root-only
+  `/mnt/cpool/secrets/runtime/nabla-github-app/.env.secrets` porte
+  `DEFECTDOJO_IMPORT_APPROVED=YES` (FastAPI exige en plus
+  `DEFECTDOJO_FASTAPI_IMPORT_APPROVED=YES`). Les engagements **existants** et
+  leurs noms viennent de `config/security/defectdojo-collector-engagements.json`
+  (Site Alban 5, Bababou 4, Compose 1, FastAPI 6) ; les noms permettent le
+  premier `reimport-scan` sans `auto_create_context`. Le fichier à trois clés
+  reste valide et conserve la collecte seule.
 
 ### Ce qui doit rester privé
 

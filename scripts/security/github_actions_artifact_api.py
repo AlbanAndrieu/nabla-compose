@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import datetime, timedelta, timezone
 from urllib import error, parse, request
 
 REPOSITORIES = frozenset({
@@ -149,3 +150,29 @@ def metadata(route: str, token: str) -> dict:
     if not isinstance(value, dict):
         raise GitHubArtifactError("unexpected metadata response")
     return value
+
+
+# Rétention des artefacts de scan chez tous les producteurs collectés (retention-days: 3).
+ARTIFACT_RETENTION_DAYS = 3
+
+
+def artifact_expired(listing: dict, name: str, run: dict, now: datetime | None = None) -> bool:
+    """Vrai si l'artefact attendu a disparu par rétention : scan manqué, pas rapport invalide.
+
+    À n'appeler qu'en l'absence d'artefact valide. GitHub purge les artefacts expirés de la
+    liste : une liste vide n'est expirée que si la fenêtre de rétention du run est écoulée.
+    Un artefact absent pendant la fenêtre reste une erreur du producteur.
+    """
+    listed = [a for a in listing.get("artifacts", []) if isinstance(a, dict) and a.get("name") == name]
+    if listed:
+        return all(a.get("expired") is True for a in listed)
+    stamp = run.get("updated_at") or run.get("created_at")
+    if not isinstance(stamp, str):
+        return False
+    try:
+        finished = datetime.fromisoformat(stamp.replace("Z", "+00:00"))
+    except ValueError:
+        return False
+    if finished.tzinfo is None:
+        return False
+    return (now or datetime.now(timezone.utc)) - finished >= timedelta(days=ARTIFACT_RETENTION_DAYS)
