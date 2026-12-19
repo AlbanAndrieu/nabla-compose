@@ -1,3 +1,10 @@
+# [0.204.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.203.1...0.204.0) (2026-12-19)
+
+
+### Features
+
+* **truenas:** collect the redacted audit snapshot for the daily FastAPI audit (H05) ([#677](https://github.com/AlbanAndrieu/nabla-compose/issues/677)) ([48e7d29](https://github.com/AlbanAndrieu/nabla-compose/commit/48e7d297e4f9a42cb48600fa66629f4ba67c8c54))
+
 ## [0.203.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.203.0...0.203.1) (2026-12-19)
 
 
