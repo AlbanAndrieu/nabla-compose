@@ -82,7 +82,7 @@ class HoneypotContract(unittest.TestCase):
         tf = ROOT / "terraform/cloudflare"
         variables = (tf / "variables.tofu").read_text(encoding="utf-8")
         block = variables.split('variable "honeypot_tunnel_via_traefik" {', 1)[1]
-        assert "default     = false" in block.split("}", 1)[0]
+        assert "default     = true" in block.split("}", 1)[0]
         tunnel = (tf / "tunnel.tofu").read_text(encoding="utf-8")
         fragment = tunnel.split('hostname = "login.albandrieu.com"', 1)[1].split("},", 1)[0]
         assert 'var.honeypot_tunnel_via_traefik ? "https://traefik:443" : "http://172.17.0.24:31090"' in fragment
