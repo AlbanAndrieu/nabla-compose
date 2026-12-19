@@ -165,7 +165,9 @@ python3 scripts/truenas/plan-app-lifecycle-order.py \
 
 Validation locale : 75 tests unittest ciblés Compose (gardes, delta, cron/autostart, lifecycle, Talos/cron) réussis en sandbox sans réseau ; le DTO FastAPI a 5 tests unitaires dédiés. Jointure synthétique depuis V2 déclaré, sans `app.query` live : CORE, DEVSECOPS, PRIVATE_AI, SMART_HOME_SECURITY, MAINTENANCE, ECO_NIGHT et CORE+DEVSECOPS valides en lecture seule ; MEDIA/DECEPTION refusés. Pytest complet, L2/L3, navigateur et runtime NOT_RUN.
 
-## Sous-roadmap TP (H10/H11, H04 pour sécurité)
+## Référence historique TP (H10/H11, H04 pour sécurité)
+
+Les résidus DECEPTION TP-01 à TP-04, TP-06/07 et exclusivité TP-05 sont suivis dans [OpenSpec — complete-deception-profile](../../openspec/changes/complete-deception-profile/tasks.md). Les lignes datées ci-dessous conservent les preuves et IDs historiques ; ne pas les réimplémenter comme une seconde file. TP-08 projection FastAPI et TP-09 étude hôte dédié restent distincts. Aucune levée du blocage sans réception.
 
 | ID | Priorité locale | Livrable / gate | État |
 | --- | --- | --- | --- |

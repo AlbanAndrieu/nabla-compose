@@ -4,6 +4,22 @@
 
 **Incident du 22/11 :** la roadmap [H04](../../docs/roadmap.md) confirme que l'import du WAF a été effectué dans l'état Terraform et que l'apply initial a retourné `payment_required` (règles OWASP managées hors forfait). **Ne pas recommencer l'import** : l'import est attesté par la roadmap, mais l'état Garage n'a pas été consulté dans cette session. Vérifier avec `state list` avant toute modification. Le connecteur Vercel confirme le 26/11 que le WAF de production est inchangé (SQLi/XSS/RCE toujours en `log`, aucune règle de rate limiting).
 
+## Règle de débit Bababou appliquée (19 décembre 2026)
+
+**DEPLOYED** sur décision du propriétaire (« applique le code ») : `apply -target=vercel_firewall_config.bababou` depuis la Workstation, état Garage sauvegardé avant l'apply.
+
+- Premier essai : `payment_required - OWASP Core Ruleset is not available for this plan`. Sur Hobby, l'API refuse **toute** mise à jour qui contient le bloc OWASP, même en `log` ; rien n'a changé. Le bloc est désormais optionnel (`manage_owasp_ruleset`, défaut `false`).
+- Second essai : appliqué. Relecture `active` : challenge anti-bot conservé, **une** règle `rate_limit` 300 requêtes/60 s par IP, `deny` en dépassement, sur les trois domaines de production.
+- **Effet de bord** : Vercel a désactivé tout le jeu OWASP managé (`gen/rce/xss/sqli` étaient en `log`, sans blocage). On perd ces journaux de détection ; les réactiver par l'API est refusé sur Hobby.
+- Vérification : `python3 scripts/security/check_vercel_waf.py --site bababou --phase rate-only-hobby --live` (ou `--stdin` sur une lecture `vercel api`).
+- Retour arrière : retirer la règle du code puis le même apply ciblé. Le plan non ciblé modifie aussi `alban` (règle live différente du code) : ne pas l'appliquer sans revue.
+
+Commande (terminal du propriétaire, Vaultwarden déverrouillé) :
+
+```bash
+bw-session run scripts/infra/with-vercel-token.sh scripts/infra/terragrunt-safe.sh infrastructure/vercel-waf plan -target=vercel_firewall_config.bababou
+```
+
 ## Bypass Nuclei par règle WAF : retiré (17 décembre 2026)
 
 La règle `bypass` du scan Nuclei et la variable `nuclei_waf_bypass_token` (#632, jamais appliquées) sont retirées. Le scan de Bababou franchit la Bot Protection avec le secret natif Vercel `VERCEL_AUTOMATION_BYPASS_SECRET` (Bababou #330, prouvé par le run Security deep 49901074846). Cette unité ne porte donc plus que la règle de débit, et le garde-fou de plan refuse tout `bypass` et toute valeur sensible. Il lit la forme réelle du plan du provider 3.15.3 (`rules` est un objet dont `rule` est la liste). Si la règle avait tout de même été appliquée hors de ce dépôt, le plan afficherait sa suppression : le garde-fou la refuserait (`UNMANAGED_RULES_ALREADY_EXIST`), ce qui impose une relecture par le propriétaire.
