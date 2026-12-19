@@ -326,6 +326,45 @@ model_list:
       supports_reasoning: true
       access_groups: [code]
 
+  # Azure GPT-5.4 (19/12/2026) : relayés vers la Workstation pour le banc fastapi-sample seulement.
+  # Aucun groupe d'accès : seules les clés model-eval-* qui les nomment peuvent les appeler.
+  # gpt-5.4-pro n'accepte que l'API Responses ; la Workstation fait le pont (azure/responses/).
+  - model_name: gpt-5.4-mini
+    litellm_params:
+      model: openai/gpt-5.4-mini
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 300
+    model_info:
+      mode: chat
+      input_cost_per_token: 7.5e-07
+      output_cost_per_token: 4.5e-06
+      supports_function_calling: true
+
+  - model_name: gpt-5.4
+    litellm_params:
+      model: openai/gpt-5.4
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 300
+    model_info:
+      mode: chat
+      input_cost_per_token: 2.5e-06
+      output_cost_per_token: 1.5e-05
+      supports_function_calling: true
+
+  - model_name: gpt-5.4-pro
+    litellm_params:
+      model: openai/gpt-5.4-pro
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 300
+    model_info:
+      mode: chat
+      input_cost_per_token: 3.0e-05
+      output_cost_per_token: 1.8e-04
+      supports_function_calling: true
+
   # Coding models for the OpenClaw devbox (owner, 04/12/2026), without the Workstation:
   # gpt-5.3-codex on NABLA_FREE, then NABLA_PLUS, then Claude, then the gpt-4.1 relay
   # (fallbacks below). Two groups, not `order` in one: on a 429 the router skipped order 2
