@@ -705,8 +705,18 @@ class BusinessCriticalityTests(unittest.TestCase):
         self.assertTrue(
             all(item["declared"] == item["calculated"] for item in inventory)
         )
+        # Seul profil validé par le propriétaire : la Freebox (20/12/2026).
+        validated = {"resource:default/freebox"}
+        self.assertEqual(
+            {item["entityRef"] for item in inventory if item["status"] == "validated"},
+            validated,
+        )
         self.assertTrue(
-            all(item["status"] == "provisional" for item in inventory)
+            all(
+                item["status"] == "provisional"
+                for item in inventory
+                if item["entityRef"] not in validated
+            )
         )
 
         by_ref = {item["entityRef"]: item for item in inventory}

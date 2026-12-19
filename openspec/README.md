@@ -37,6 +37,7 @@ La [roadmap canonique](../docs/roadmap-portfolio.md) conserve l'ordre, les preuv
 | Chantiers | Changement OpenSpec |
 | --- | --- |
 | H17 | [receive-catalog-v2-h17](changes/receive-catalog-v2-h17/tasks.md) |
+| H17 architecture/santé (pfSense retiré, raison UNKNOWN/STALE) | [reconcile-architecture-service-health](changes/reconcile-architecture-service-health/tasks.md) |
 | H05/H14 | [receive-observability-h05-h14](changes/receive-observability-h05-h14/tasks.md) |
 | H13/CRYPTO-03a–08 | [receive-ctem-crypto-h13](changes/receive-ctem-crypto-h13/tasks.md) |
 | H03/H09/H16/H02 résiduel | [receive-secret-identity-h03-h09-h16](changes/receive-secret-identity-h03-h09-h16/tasks.md) |

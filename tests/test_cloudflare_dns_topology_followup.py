@@ -71,8 +71,8 @@ def test_generated_topology_carries_monitoring_protocol_capabilities() -> None:
         "target": "https://home.albandrieu.com:10443/api/v2/system/version",
         "conditions": ["[STATUS] == 200"],
     }
-    assert nodes["pfsense-unbound"]["monitoring"]["type"] == "port"
-    assert nodes["pfsense-unbound"]["monitoring"]["port"] == 53
+    # pfSense Unbound retiré : 172.17.0.1:53 est désormais le relais R7000.
+    assert "monitoring" not in nodes["pfsense-unbound"]
     # The legacy pfSense HAProxy appliance was retired on 18 November.
     # It must not emit an active WAN endpoint or a live Traefik relation.
     assert "pfsense-haproxy" not in nodes
@@ -91,6 +91,6 @@ def test_generated_topology_carries_monitoring_protocol_capabilities() -> None:
         rel.get("target") != "pfsense-haproxy"
         for rel in topology["relations"]
     )
-    assert nodes["pfsense-exporter"]["kind"] == "metrics-exporter"
-    assert nodes["pfsense-exporter"]["monitoring"]["type"] == "port"
-    assert declared["pfsense-exporter"]["monitoring"]["target"] == "tcp://172.17.0.24:9945"
+    # Exporteur retiré avec pfSense (décision du 19/12/2026) : plus de nœud actif.
+    assert "pfsense-exporter" not in nodes
+    assert "pfsense-exporter" not in declared

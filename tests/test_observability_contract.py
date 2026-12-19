@@ -164,19 +164,8 @@ class ObservabilityContractTests(unittest.TestCase):
             )
         )
 
-    def test_pfsense_exporter_is_pinned_to_dashboard_release(self) -> None:
-        compose = (
-            ROOT / "apps" / "prometheus" / "compose.yml"
-        ).read_text(encoding="utf-8")
-
-        self.assertIn(
-            "ghcr.io/pfrest/pfsense_exporter:"
-            "${PFSENSE_EXPORTER_IMG:-v0.0.10@sha256:",
-            compose,
-        )
-        self.assertNotIn("ghcr.io/pfrest/pfsense_exporter:latest", compose)
-
-    def test_pfsense_exporter_runtime_config_is_fail_closed(self) -> None:
+    def test_pfsense_exporter_is_retired_with_pfsense(self) -> None:
+        # pfSense retiré (18/11/2026, décision du 19/12) : plus de conteneur.
         compose = (
             ROOT / "apps" / "prometheus" / "compose.yml"
         ).read_text(encoding="utf-8")
@@ -184,19 +173,10 @@ class ObservabilityContractTests(unittest.TestCase):
             ROOT / "apps" / "prometheus" / "pfsense-exporter.example.yml"
         ).read_text(encoding="utf-8")
 
-        self.assertIn(
-            "source: /mnt/cpool/prometheus/secrets/pfsense-exporter.yml",
-            compose,
-        )
-        self.assertIn("target: /pfsense_exporter/config.yml", compose)
-        self.assertIn("create_host_path: false", compose)
-        self.assertNotIn(
-            "./secrets/exporter.config.yml:/pfsense_exporter/config.yml",
-            compose,
-        )
-        self.assertIn('host: "172.17.0.1"', example)
-        self.assertIn("port: 10443", example)
-        self.assertIn('auth_method: "key"', example)
+        self.assertNotIn("\n  pfsense-exporter:\n", compose)
+        self.assertNotIn("ghcr.io/pfrest/pfsense_exporter", compose)
+        self.assertNotIn("/mnt/cpool/prometheus/secrets/pfsense-exporter.yml", compose)
+        # Le modèle reste une référence historique, sans secret.
         self.assertIn("REPLACE_WITH_DEDICATED_PFSENSE_EXPORTER_API_KEY", example)
 
     def test_pfsense_exporter_is_low_impact_on_firewall(self) -> None:
@@ -222,13 +202,7 @@ class ObservabilityContractTests(unittest.TestCase):
         # pfSense and its HAProxy left on 2026-11-18: nothing to scrape on :9101.
         self.assertNotIn("- job_name: haproxy", prometheus)
 
-        exporter = compose.split("\n  pfsense-exporter:\n", 1)[1].split(
-            "\nnetworks:",
-            1,
-        )[0]
-        self.assertIn("type: port", exporter)
-        self.assertIn("target: tcp://172.17.0.24:9945", exporter)
-        self.assertNotIn("metrics?target=172.17.0.1", exporter)
+        self.assertNotIn("9945", compose)
 
         for collector in (
             "system",
@@ -243,17 +217,9 @@ class ObservabilityContractTests(unittest.TestCase):
         self.assertNotIn("      - package", example)
         self.assertNotIn("      - login_protection", example)
 
-        self.assertIn("url: tcp://172.17.0.24:9945", gatus)
-        self.assertNotIn(
-            "url: http://172.17.0.24:9945/metrics?target=172.17.0.1",
-            gatus,
-        )
-        self.assertIn('"hostname": "172.17.0.24"', autokuma)
-        self.assertIn('"port": 9945', autokuma)
-        self.assertNotIn(
-            '"url": "http://172.17.0.24:9945/metrics?target=172.17.0.1"',
-            autokuma,
-        )
+        # Exporteur retiré : aucune sonde Gatus/AutoKuma ne le vise encore.
+        self.assertNotIn("9945", gatus)
+        self.assertNotIn('"port": 9945', autokuma)
 
     def test_declared_exporters_are_scraped_by_prometheus(self) -> None:
         prometheus = (
@@ -636,11 +602,7 @@ class ObservabilityContractTests(unittest.TestCase):
         self.assertIn("http://172.17.0.24:9090/-/ready", prometheus_compose)
         self.assertIn("http://172.17.0.24:9093/-/ready", prometheus_compose)
         self.assertNotIn("target=172.17.0.1:10443", prometheus_compose)
-        self.assertIn("target: tcp://172.17.0.24:9945", prometheus_compose)
-        self.assertNotIn(
-            "http://172.17.0.24:9945/metrics?target=172.17.0.1",
-            prometheus_compose,
-        )
+        self.assertNotIn("9945", prometheus_compose)
 
         gatus = (
             ROOT / "apps" / "gatus" / "config" / "config.yml"
@@ -653,13 +615,9 @@ class ObservabilityContractTests(unittest.TestCase):
             "http://172.17.0.24:3200/ready",
             "http://172.17.0.24:9090/-/ready",
             "http://172.17.0.24:9093/-/ready",
-            "tcp://172.17.0.24:9945",
         ):
             self.assertIn(endpoint, gatus)
-        self.assertNotIn(
-            "http://172.17.0.24:9945/metrics?target=172.17.0.1",
-            gatus,
-        )
+        self.assertNotIn("9945", gatus)
 
     def test_observability_stack_is_self_scraped_and_alerted(self) -> None:
         prometheus = (
