@@ -89,7 +89,7 @@ only with `AGENT_EXECUTION_MODE=workstation`. Details:
 - Remote/API-only: bounded offline checks and static review, a Draft PR with expected-SHA writes; **never claim** that L2/L3 or runtime ran. Preserve CI/SAST/SCA/secret scanning; no invented PASS or disabled gate to save credits.
 - Do not start the full Compose stack to validate. For service modifications use the dedicated catalog/Compose contract; for operational acceptance use task-specific read-only probes before any authorized mutation.
 - Record Hxx work **once** in [the canonical portfolio](docs/roadmap-portfolio.md); update [the short execution index](docs/roadmap.md) only if priorities or acceptance gates change. Include checks **actually** executed and missing proofs. Preserve old wrappers while consumers/tests still use them.
-- Implementing or advancing the roadmap follows [`nabla-roadmap-loop`](.agents/skills/nabla-roadmap-loop/SKILL.md): owner-approved homelab sprint mode (21/11/2026), one PR per repository, questions after five passes, a reconciliation cycle every third pass.
+- Implementing or advancing the roadmap follows [`nabla-roadmap-loop`](.agents/skills/nabla-roadmap-loop/SKILL.md): owner-approved homelab sprint mode (21/11/2026), one PR per repository, questions after five passes, a reconciliation cycle every third pass. For migrated items, also follow the linked OpenSpec change and [its agent rules](openspec/README.md#règles-pour-les-agents).
 
 ## OpenCode and smaller-model execution
 
@@ -107,16 +107,3 @@ Consult [the conditional playbook](docs/agent-execution-playbook.md) for agent/h
 ## Pass-triage integration
 For agent passes, use the reviewed [canonical engine](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/scripts/coder/devbox-pass-triage.py); [extension roadmap and contract](https://github.com/AlbanAndrieu/nabla-openclaw/pull/57). Retain the native `scripts/agent-pass-triage.py` while migrating, without duplicating its facts into agent prose.
 Target: the common `pass-triage start --root /absolute/worktree` then `check` and `report` with that same root, with Compose catalog/infrastructure checks and existing offline/pre-push gates as a registered extension if needed; never a second autonomous engine. Keep existing checks and workflows until parity at the exact SHA is proven. Do not fetch or install extension code automatically; local repo policy remains authoritative. See the roadmap; plugin implementation and runtime reception are `NOT_RUN` until proven.
-
-## OpenSpec — chantiers de la roadmap
-
-Pour tout item migré concernant ce dépôt (index dans openspec/README.md), la roadmap
-reste l'index de sélection et des preuves ; les tâches détaillées et leur
-critère de sortie sont dans le changement OpenSpec lié. Lire sa proposition,
-sa conception, sa spec et ses tâches avant tout code ; traiter la première
-tâche non cochée compatible avec la priorité et les dépendances. Ne pas
-réimplémenter une tâche déjà reçue. Exécuter la validation OpenSpec locale
-selon [le mode d'emploi](openspec/README.md), puis les gates natives ; si
-le CLI ou un contrôle manque, noter NOT_RUN. Archiver uniquement après
-réception revue et sans fusion automatique. Aucun skill externe ou apply
-implicite. Les items différés et reçus ne deviennent pas des tâches actives par cette migration.

@@ -51,3 +51,16 @@ La [roadmap canonique](../docs/roadmap-portfolio.md) conserve l'ordre, les preuv
 | AISEC | [add-ai-security-lab](changes/add-ai-security-lab/tasks.md) |
 
 H01/H02 : gates CSI et backup déjà reçues, reliquat H02 identité dans H03. H06 : FastAPI propriétaire (UI Cloud/OWNER). H07 pfSense suspendu, H15 média/VPN différé, IPv6 Freebox/R7000 différé : pas de tâche active ni réactivation. H08 non urgent, à arbitrer. TP-09/HP-08/09/12 restent conditionnels dans DECEPTION. H17 → H05 → H13 → H10 → H16 → H04 → H19 → H18 reste l'ordre global. H11/H12/H14/H20/H21 sous dépendances, pas de réordonnancement.
+
+## Règles pour les agents
+
+Pour tout item migré concernant ce dépôt (index dans openspec/README.md), la roadmap
+reste l'index de sélection et des preuves ; les tâches détaillées et leur
+critère de sortie sont dans le changement OpenSpec lié. Lire sa proposition,
+sa conception, sa spec et ses tâches avant tout code ; traiter la première
+tâche non cochée compatible avec la priorité et les dépendances. Ne pas
+réimplémenter une tâche déjà reçue. Exécuter la validation OpenSpec locale
+selon [le mode d'emploi](openspec/README.md), puis les gates natives ; si
+le CLI ou un contrôle manque, noter NOT_RUN. Archiver uniquement après
+réception revue et sans fusion automatique. Aucun skill externe ou apply
+implicite. Les items différés et reçus ne deviennent pas des tâches actives par cette migration.
