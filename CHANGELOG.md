@@ -1,3 +1,10 @@
+# [0.199.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.198.0...0.199.0) (2026-12-19)
+
+
+### Features
+
+* **honeypot,bichon:** login via Traefik avec rate limit, route LAN bichon, roadmap du 19/12 ([#664](https://github.com/AlbanAndrieu/nabla-compose/issues/664)) ([5abf27c](https://github.com/AlbanAndrieu/nabla-compose/commit/5abf27cdf31bbab58d2d4723705a3f99835fd9c3))
+
 # [0.198.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.197.1...0.198.0) (2026-12-19)
 
 
