@@ -1,3 +1,10 @@
+## [0.204.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.204.0...0.204.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **catalog:** retire pfSense, Freebox primary router, R7000 active (architecture) ([#680](https://github.com/AlbanAndrieu/nabla-compose/issues/680)) ([8e0f76b](https://github.com/AlbanAndrieu/nabla-compose/commit/8e0f76b8df168e5f979ea68de17ae877e9fd1989))
+
 # [0.204.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.203.1...0.204.0) (2026-12-19)
 
 
