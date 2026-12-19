@@ -1,3 +1,10 @@
+## [0.200.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.200.0...0.200.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **catalog:** H17 bind every TrueNAS App by its exact appId ([#672](https://github.com/AlbanAndrieu/nabla-compose/issues/672)) ([05ad27e](https://github.com/AlbanAndrieu/nabla-compose/commit/05ad27e38f83803284c0262cc62bcd5096dd58ee))
+
 # [0.200.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.3...0.200.0) (2026-12-19)
 
 
