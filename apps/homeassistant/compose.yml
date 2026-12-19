@@ -46,8 +46,8 @@ services:
       intranet:
       traefik_network:
     ports:
-      # Same LAN port as the native App: the Cloudflare Tunnel route
-      # ha.albandrieu.com -> 172.17.0.24:30103 and LAN clients stay unchanged.
+      # Same LAN port as the native App, for rollback only: since 2026-12-19
+      # the Cloudflare Tunnel route ha.albandrieu.com targets the HAOS VM.
       - target: 8123
         published: 30103
         host_ip: 172.17.0.24
