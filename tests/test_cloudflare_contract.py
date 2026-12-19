@@ -200,7 +200,9 @@ class CloudflareContract(unittest.TestCase):
         self.assertNotIn("no_tls_verify", route)
         opts = (TF / "variables.tofu").read_text(encoding="utf-8")
         self.assertIn('variable "honeypot_tunnel_via_traefik"', opts)
-        self.assertIn("default     = false", opts.split('variable "honeypot_tunnel_via_traefik"', 1)[1])
+        # Décision propriétaire 19/12/2026 : le trafic passe par Traefik (AppSec + rate limit).
+        self.assertIn("default     = true", opts.split('variable "honeypot_tunnel_via_traefik"', 1)[1].split("}", 1)[0])
+        self.assertIn('origin_server_name = var.honeypot_tunnel_via_traefik ? "traefik.int.albandrieu.com" : null', route)
         self.assertNotIn('"honeypot-albandrieu.albandrieu.com"', tunnel)
         access = (TF / "access.tofu").read_text(encoding="utf-8")
         block = access.split('"honeypot_login"', 1)[1].split("\nresource ", 1)[0]

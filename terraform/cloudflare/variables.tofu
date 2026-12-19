@@ -142,9 +142,9 @@ variable "fastapi_sample_tunnel_via_traefik" {
 # directly behind the tunnel until Traefik+CrowdSec/real-IP/TLS tests pass.
 # The CNAME itself is managed separately through dns-policy.yaml.
 variable "honeypot_tunnel_via_traefik" {
-  description = "False keeps honeypot :31090; true routes login through Traefik AppSec after explicit acceptance."
+  description = "True (owner decision 19/12/2026) routes login through Traefik AppSec and its rate limit; false (rollback) goes straight to honeypot :31090."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "route_access_application_ids" {
