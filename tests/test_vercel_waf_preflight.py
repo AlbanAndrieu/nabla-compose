@@ -58,6 +58,16 @@ class WafPreflightTests(unittest.TestCase):
             data["crs"][name]["action"] = "log"
         self.passes(data, "rate-only")
 
+    def test_rate_only_hobby_expects_owasp_managed_off(self):
+        data = enforced()
+        for rule in data["crs"].values():
+            rule.update(active=False, action="log")
+        self.passes(data, "rate-only-hobby")
+        # Négatifs : OWASP encore actif, ou règle de débit absente.
+        self.fails(enforced(), "rate-only-hobby")
+        data["rules"] = []
+        self.fails(data, "rate-only-hobby")
+
     def test_rate_only_rejects_fake_owasp_enforcement(self):
         self.fails(enforced(), "rate-only")
 
