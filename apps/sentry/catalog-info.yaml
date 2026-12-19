@@ -63,7 +63,7 @@ spec:
   dependsOn:
     - resource:default/kafka
     - resource:default/redis
-    - resource:default/sentry-clickhouse
+    - resource:default/clickhouse
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:110027b348dded900ba0c3c2e5837cfba7cade08680e3bd9b7874b8c9c4ad864",
+  "catalogRevision": "sha256:7ad4ca2f4a7c2bba9281f24c370e0a21679a3186d0366ba9153ce9ca89729e6e",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -4006,7 +4006,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:bc600f0387c1af4bd317175e2755916d4c65d0a07c274ed3264018bc7480015b",
+  "operatorRevision": "sha256:f8b7a9716ef7ff893de6a71c22808f809daa49f658d0812fe5d614a0caaa48a5",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -7401,6 +7401,15 @@
       "type": "routesTo"
     },
     {
+      "evidence": [
+        "apps/sentry/catalog-info.yaml:spec.dependsOn"
+      ],
+      "source": "sentry-snuba-api",
+      "strength": "required",
+      "target": "clickhouse",
+      "type": "dependsOn"
+    },
+    {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
       "evidence": [
         "apps/sentry/compose.yml:snuba-api.x-nabla.runtime.containerService"
@@ -7426,15 +7435,6 @@
       "source": "sentry-snuba-api",
       "strength": "required",
       "target": "redis",
-      "type": "dependsOn"
-    },
-    {
-      "evidence": [
-        "apps/sentry/catalog-info.yaml:spec.dependsOn"
-      ],
-      "source": "sentry-snuba-api",
-      "strength": "required",
-      "target": "sentry-clickhouse",
       "type": "dependsOn"
     },
     {

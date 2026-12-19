@@ -4,9 +4,9 @@ kind: Resource
 metadata:
   name: sentry-clickhouse
   title: Sentry ClickHouse
-  description: Dedicated analytical datastore for the self-hosted Sentry stack.
+  description: Retired 19/12/2026 - Sentry now uses the shared ClickHouse; old data kept until the owner deletes it.
   labels:
-    # Owner decision 13/12/2026: App TrueNAS arrêtée, données conservées.
+    # Owner decisions 13/12 (stopped) and 19/12/2026 (Sentry moved to the shared ClickHouse, fresh start).
     albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: critical
     albandrieu.com/bia-scope: inherited
