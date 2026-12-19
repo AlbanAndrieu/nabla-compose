@@ -21,3 +21,7 @@ Aucune modification de service par cette proposition.
 ## Impact
 
 Conserver Vaultwarden opérateur/bootstrap comme source validée, ESO selon ADR 0007 (option B recommandée non reçue), Keycloak IdP et Cloudflare Access bordure. Aucun nouveau coffre ni secret en Git.
+
+## Incident H16 — récupération de connexion
+
+Le 19/12, erreur AADSTS50020 avec le compte Microsoft du propriétaire ; connexion GitHub confirmée par le propriétaire. Étendre H16 à la récupération de session et à la validation du tenant, sans élargir les droits ni créer un nouveau chantier.
