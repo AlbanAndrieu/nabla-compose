@@ -162,9 +162,13 @@ services:
       POSTGRES_USER: fastapisample
       POSTGRES_DB: fastapisample
       POSTGRES_QUERY: sslmode=verify-full&sslrootcert=/etc/nabla/pki/postgres-ca.crt
+      # Agrégat expurgé écrit à 09:20 par collect-fastapi-audit-snapshot.py ; servi aux
+      # seules lectures LAN directes sur /api/audit/snapshot (sans effet avant cette route).
+      AUDIT_SNAPSHOT_FILE: /run/nabla/audit/fastapi-audit-snapshot.json
 
     volumes:
       - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
+      - /mnt/cpool/logs/fastapi-audit:/run/nabla/audit:ro
 
     # Keep appliance probes on the trusted LAN while preserving public DNS
     # names for TLS hostname verification.
