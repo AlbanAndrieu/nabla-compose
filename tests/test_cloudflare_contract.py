@@ -298,5 +298,15 @@ class CloudflareContract(unittest.TestCase):
         self.assertIn("local.zap_dast_policies", api)
         self.assertIn("local.access_policy_fastapi_sample_monitor_id", block("fastapi_sample"))
 
+def test_zone_ratelimit_covers_honeypot_login_without_second_rule():
+    # Plan Free : une seule règle de débit, partagée avec la vérification des identifiants fuités.
+    text = (TF / "ratelimit.tofu").read_text(encoding="utf-8")
+    assert 'phase   = "http_ratelimit"' in text
+    assert text.count("description =") == 1
+    assert 'or (http.host eq \\"login.albandrieu.com\\")' in text
+    assert 'action      = "block"' in text
+    assert "prevent_destroy = true" in text
+
+
 if __name__ == "__main__":
     unittest.main()
