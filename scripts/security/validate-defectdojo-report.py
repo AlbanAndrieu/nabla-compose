@@ -175,6 +175,29 @@ def validate_security_audit(repo: str, report: dict) -> None:
         seen.add(uid)
 
 
+FPF_SEVERITY = {"CRITICAL", "HIGH", "MEDIUM", "LOW", "INFO", "UNASSIGNED"}
+
+
+def validate_dependency_track_fpf(report: dict) -> None:
+    """Export FPF d'un projet Dependency-Track : composants et identifiants de vulnérabilité seulement."""
+    findings = report.get("findings")
+    if (set(report) - {"version", "meta", "project", "findings"}
+            or not isinstance(report.get("version"), str)
+            or not isinstance(report.get("project"), dict)
+            or not isinstance(report["project"].get("name"), str)
+            or not isinstance(findings, list) or not 0 < len(findings) <= 5000):
+        raise ValueError("invalid Dependency-Track FPF envelope")
+    for row in findings:
+        component = row.get("component") if isinstance(row, dict) else None
+        vuln = row.get("vulnerability") if isinstance(row, dict) else None
+        if (not isinstance(component, dict) or not isinstance(vuln, dict)
+                or set(row) - {"component", "vulnerability", "analysis", "attribution", "matrix"}
+                or not isinstance(component.get("name"), str) or not component["name"]
+                or not isinstance(vuln.get("vulnId"), str) or not vuln["vulnId"]
+                or vuln.get("severity") not in FPF_SEVERITY):
+            raise ValueError("unapproved Dependency-Track FPF finding")
+
+
 def validate(service: str, scanner: str, data: bytes, *, private_zap_native: bool = False) -> None:
     policy = json.loads(POLICY.read_text(encoding="utf-8"))
     if not policy.get("defaultDeny"):
@@ -260,6 +283,9 @@ def validate(service: str, scanner: str, data: bytes, *, private_zap_native: boo
     report = json.loads(data)
     if not isinstance(report, dict):
         raise ValueError("report must be a JSON object")
+    if scanner == "Dependency Track Finding Packaging Format (FPF) Export":
+        validate_dependency_track_fpf(report)
+        return
     if scanner == "Generic Findings Import":
         if service == "workstation-host":
             validate_workstation_host(report)
