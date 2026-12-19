@@ -5,7 +5,7 @@
 - [x] 1.1 Passer pfSense, pfSense Unbound et pfSense Exporter en `operational-state: retired` (pfSense HAProxy et HAProxy Exporter déjà retirés) et régénérer catalogue V2, inventaire opérateur, Gatus, AutoKuma, Homarr et rapport de préparation.
 - [x] 1.2 Retirer les relations actives vers pfSense (Alloy, CrowdSec), le conteneur pfSense Exporter de l'App Prometheus et la sonde pfSense Unbound devenue celle du R7000.
 - [x] 1.3 Déclarer la Freebox routeur principal actif (BIA provisoire) et ajouter `tests/test_architecture_pfsense_retired.py`.
-- [ ] 1.4 Revue propriétaire du profil BIA Freebox et décision sur l'état du R7000 (actif ou planned) et sa dépendance vers la Freebox, avec la recette H18.
+- [x] 1.4 Décision propriétaire du 20/12/2026 : profil BIA Freebox revu pour un routeur FAI grand public (MTPD PT4H, RTO PT1H, `validated`) ; R7000 actif avec `dependsOn` vers la Freebox (condition H18 levée pour ce seul lien, BIA R7000 `provisional`).
 - [ ] 1.5 Redéployer l'App Prometheus par le chemin revu et observer l'absence du conteneur `pfsense-exporter` (NOT_RUN).
 
 ## 2. fastapi-sample — raison des UNKNOWN

@@ -238,8 +238,8 @@ metadata:
   title: Freebox
   description: Primary router and WAN edge since pfSense left (18 November 2026), upstream of the Netgear R7000; secondary DNS for the R7000 relay (DNS ingress ownership). Exact model and NetBox identity pending.
   labels:
-    # Routeur principal (décision propriétaire 19/12/2026). Profil BIA provisoire
-    # repris du rôle de routeur tenu par pfSense, à revoir par le propriétaire.
+    # Routeur principal (décisions propriétaire 19 et 20/12/2026). Profil BIA
+    # repris de pfSense puis revu pour un routeur FAI grand public (20/12).
     albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: critical
     albandrieu.com/business-criticality: critical
@@ -247,12 +247,23 @@ metadata:
   tags:
     - network
   annotations:
-    albandrieu.com/bia-mtpd: PT1H
-    albandrieu.com/bia-rto: PT15M
-    albandrieu.com/bia-mbco: lan-routing-dns-and-firewalling
-    albandrieu.com/bia-status: provisional
-    albandrieu.com/bia-reviewed-at: "2026-12-19"
+    # MTPD PT4H (au lieu de PT1H) : sans WAN, le tunnel Cloudflare et les routes
+    # publiques tombent, mais le LAN et le Site (Vercel) continuent ; 4 h reste « critical ».
+    albandrieu.com/bia-mtpd: PT4H
+    # RTO PT1H (au lieu de PT15M) : redémarrage ou réinitialisation Freebox OS par
+    # l'opérateur ; l'échange matériel par le FAI sort du RTO (risque accepté).
+    albandrieu.com/bia-rto: PT1H
+    # MBCO : accès Internet du LAN et sortie du tunnel Cloudflare (le DNS et le
+    # filtrage LAN ne sont plus portés par le routeur, contrairement à pfSense).
+    albandrieu.com/bia-mbco: wan-internet-and-cloudflare-tunnel-egress
+    # Pas de RPO : routeur sans état métier, configuration détenue par Freebox OS.
+    # Validé par le propriétaire le 20/12/2026.
+    albandrieu.com/bia-status: validated
+    albandrieu.com/bia-reviewed-at: "2026-12-20"
+    # Perte totale du WAN pour tous les services : impact opérationnel critique.
     albandrieu.com/bia-impact-operational: critical
+    # Routes publiques via le tunnel indisponibles ; le Site Vercel reste servi.
+    albandrieu.com/bia-impact-customer: high
 spec:
   type: firewall-router
   owner: group:default/nabla-platform
@@ -265,13 +276,31 @@ metadata:
   title: Netgear R7000
   description: LAN router behind the Freebox since pfSense removal; DHCP and DNS relay for the LAN, documented in DNS ingress ownership. NetBox identity pending.
   labels:
-    albandrieu.com/operational-state: planned
+    # Actif avec sa dépendance vers la Freebox : décision propriétaire du 20/12/2026.
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: critical
+    albandrieu.com/business-criticality: critical
+    albandrieu.com/bia-scope: direct
   tags:
     - network
+  annotations:
+    # MTPD PT4H : sans DHCP ni relais DNS ni passerelle 172.17.0.1, le LAN et
+    # la sortie de TrueNAS (donc le tunnel) tombent ; même seuil que la Freebox.
+    albandrieu.com/bia-mtpd: PT4H
+    # RTO PT1H : redémarrage ou restauration de la configuration par l'opérateur.
+    albandrieu.com/bia-rto: PT1H
+    albandrieu.com/bia-mbco: lan-dhcp-dns-relay-and-default-gateway
+    # Provisoire : seule la mise en service a été décidée, pas ces valeurs.
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-20"
+    albandrieu.com/bia-impact-operational: critical
 spec:
   type: firewall-router
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+  # La Freebox route en amont du R7000 et sert de DNS secondaire du relais.
+  dependsOn:
+    - resource:default/freebox
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Resource

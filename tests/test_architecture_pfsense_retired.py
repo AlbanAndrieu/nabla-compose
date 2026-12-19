@@ -87,8 +87,19 @@ def test_freebox_is_the_active_primary_router() -> None:
     assert freebox["spec"]["type"] == "firewall-router"
     assert _state(freebox) == "active"
     assert "primary router" in freebox["metadata"]["description"].lower()
+    assert not freebox["spec"].get("dependsOn")
     routers = {
         ref for ref, item in entities.items()
         if item["spec"].get("type") == "firewall-router" and _state(item) == "active"
     }
-    assert routers == {"resource:default/freebox"}
+    assert routers == {"resource:default/freebox", "resource:default/r7000"}
+    # Le R7000 route le LAN derrière la Freebox (décision du 20/12/2026).
+    assert entities["resource:default/r7000"]["spec"]["dependsOn"] == ["resource:default/freebox"]
+
+
+def test_public_catalog_projects_pfsense_as_retired() -> None:
+    pfsense = _entities()["resource:default/pfsense"]
+    labels = pfsense["metadata"]["labels"]
+    assert labels[STATE] == "retired"
+    assert pfsense["metadata"]["description"].startswith("Retired")
+    assert not pfsense["spec"].get("lifecycle")  # aucun lifecycle « production » exposé

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:21973afbeadd1029b69ca41d9461008fc9d9214366224e5240a7021f1e3f4b6e",
+  "catalogRevision": "sha256:5226174614bdb37124c605a34305e409303c1547ea269a4e3fb97cf6950ac2e0",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -10780,12 +10780,13 @@
       "kind": "Resource",
       "metadata": {
         "annotations": {
+          "albandrieu.com/bia-impact-customer": "high",
           "albandrieu.com/bia-impact-operational": "critical",
-          "albandrieu.com/bia-mbco": "lan-routing-dns-and-firewalling",
-          "albandrieu.com/bia-mtpd": "PT1H",
-          "albandrieu.com/bia-reviewed-at": "2026-12-19",
-          "albandrieu.com/bia-rto": "PT15M",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-mbco": "wan-internet-and-cloudflare-tunnel-egress",
+          "albandrieu.com/bia-mtpd": "PT4H",
+          "albandrieu.com/bia-reviewed-at": "2026-12-20",
+          "albandrieu.com/bia-rto": "PT1H",
+          "albandrieu.com/bia-status": "validated"
         },
         "description": "Primary router and WAN edge since pfSense left (18 November 2026), upstream of the Netgear R7000; secondary DNS for the R7000 relay (DNS ingress ownership). Exact model and NetBox identity pending.",
         "labels": {
@@ -11731,9 +11732,20 @@
       "entityRef": "resource:default/r7000",
       "kind": "Resource",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "critical",
+          "albandrieu.com/bia-mbco": "lan-dhcp-dns-relay-and-default-gateway",
+          "albandrieu.com/bia-mtpd": "PT4H",
+          "albandrieu.com/bia-reviewed-at": "2026-12-20",
+          "albandrieu.com/bia-rto": "PT1H",
+          "albandrieu.com/bia-status": "provisional"
+        },
         "description": "LAN router behind the Freebox since pfSense removal; DHCP and DNS relay for the LAN, documented in DNS ingress ownership. NetBox identity pending.",
         "labels": {
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "critical",
+          "albandrieu.com/operational-criticality": "critical",
+          "albandrieu.com/operational-state": "active"
         },
         "name": "r7000",
         "tags": [
@@ -11743,6 +11755,9 @@
       },
       "sourcePath": "catalog/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/freebox"
+        ],
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "firewall-router"

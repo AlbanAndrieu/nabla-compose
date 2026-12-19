@@ -10,8 +10,8 @@ Décision propriétaire du 19/12/2026 : pfSense est définitivement retiré, la 
 - Une App TrueNAS ne peut porter qu'un seul état déclaré (`plan-app-lifecycle-order.py` échoue en mélange) : pfSense Exporter, service de l'App Prometheus, sort donc de `apps/prometheus/compose.yml` (définition conservée dans Git) et perd son icône.
 - La surveillance de pfSense Unbound (`tcp://172.17.0.1:53`) est retirée : cette adresse est désormais le relais DNS du R7000.
 - Relations actives retirées : Alloy `dependsOn` pfSense (journaux), CrowdSec `providesApi` pfSense (bouncer). L'ingress public passe déjà par Cloudflare Tunnel puis Traefik ; aucune entité active n'est exposée par pfSense.
-- Freebox : `active`, routeur principal ; profil BIA **provisoire** repris du rôle de routeur tenu par pfSense, à revoir par le propriétaire.
-- R7000 : rôle documenté (routeur LAN derrière la Freebox, DHCP et relais DNS vers Pi-hole puis la Freebox) décrit, mais état `planned` et aucune `dependsOn` conservés : le contrat d'inventaire physique (H18) interdit une dépendance tant que la recette NetBox/authentifiée n'est pas faite.
+- Freebox : `active`, routeur principal ; profil BIA repris de pfSense puis revu le 20/12/2026 pour un routeur FAI grand public (MTPD PT4H, RTO PT1H, sans RPO, MBCO accès Internet et sortie du tunnel), `validated` par le propriétaire ; chaque valeur est justifiée dans `catalog/catalog-info.yaml`.
+- R7000 : routeur LAN derrière la Freebox (DHCP, relais DNS vers Pi-hole puis la Freebox, passerelle 172.17.0.1), `active` avec `dependsOn` vers la Freebox sur décision propriétaire du 20/12/2026, qui lève la condition H18 pour ce seul lien ; le contrat d'inventaire physique reste négatif pour toute autre dépendance. BIA R7000 `provisional`.
 
 ### (b) FastAPI — raison des UNKNOWN
 
