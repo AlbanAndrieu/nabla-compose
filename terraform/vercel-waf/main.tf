@@ -20,6 +20,16 @@ variable "enable_owasp_blocking" {
   default     = false
 }
 
+# Constaté le 19/12/2026 : sur Hobby, l'API refuse TOUTE mise à jour qui contient
+# le bloc OWASP, même en `log` (payment_required « OWASP Core Ruleset is not
+# available for this plan »), ce qui bloque aussi la règle de débit. Par défaut le
+# bloc n'est donc plus envoyé ; ne l'activer qu'avec un forfait qui l'inclut.
+variable "manage_owasp_ruleset" {
+  type        = bool
+  description = "Envoyer le bloc OWASP managé (forfait payant requis par l'API Vercel)"
+  default     = false
+}
+
 locals {
   owasp_attack_action = var.enable_owasp_blocking ? "deny" : "log"
 }
@@ -33,11 +43,14 @@ resource "vercel_firewall_config" "bababou" {
   # Enterprise opt-in: BLOCK SQLi/XSS/RCE; otherwise keep existing LOG baseline.
   # while checking false positives. Preserve existing bot challenges.
   managed_rulesets {
-    owasp {
-      gen  = { action = "log", active = true }
-      sqli = { action = local.owasp_attack_action, active = true }
-      xss  = { action = local.owasp_attack_action, active = true }
-      rce  = { action = local.owasp_attack_action, active = true }
+    dynamic "owasp" {
+      for_each = var.manage_owasp_ruleset || var.enable_owasp_blocking ? [1] : []
+      content {
+        gen  = { action = "log", active = true }
+        sqli = { action = local.owasp_attack_action, active = true }
+        xss  = { action = local.owasp_attack_action, active = true }
+        rce  = { action = local.owasp_attack_action, active = true }
+      }
     }
 
     bot_protection {

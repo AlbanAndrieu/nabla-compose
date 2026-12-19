@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "status": "owner-approved-19-12",
+  "purpose": "Bababou BB-10 : mesure des agents sur la workstation, GPT-4.1 seul, plafond dur 20 USD au total (décision du propriétaire du 13/12, modèle GPT-4.1 imposé le 19/12)",
+  "teamAlias": "bababou-agents",
+  "vaultItem": "nabla/workstation/bababou-agents",
+  "keys": [
+    {
+      "env": "LITELLM_BABABOU_BB10_API_KEY",
+      "paid": true,
+      "proposal": {
+        "key_alias": "bababou-bb10",
+        "models": ["gpt-4.1"],
+        "rpm_limit": 30,
+        "tpm_limit": 200000,
+        "max_parallel_requests": 2,
+        "max_budget": 20,
+        "metadata": {
+          "purpose": "bababou-bb10-agent-benchmark"
+        }
+      }
+    }
+  ]
+}
