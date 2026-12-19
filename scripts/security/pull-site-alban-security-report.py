@@ -36,7 +36,8 @@ MAX_ZIP_BYTES = 10_000_000
 MAX_REPORT_BYTES = 8_000_000
 KINDS = {
     "trivy": ("Supply Chain Security (Trivy)", "trivy-security.json", "Trivy Scan"),
-    "nuclei": ("Nuclei public DAST (Site Alban)", "nuclei-results/nuclei.jsonl", "Nuclei Scan"),
+    # upload-artifact retire le dossier commun `nuclei-results/` : le membre est à la racine du ZIP.
+    "nuclei": ("Nuclei public DAST (Site Alban)", "nuclei.jsonl", "Nuclei Scan"),
     "zap": ("Production DAST", "report_json.json", "ZAP Scan"),
 }
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -66,7 +67,7 @@ def kind_spec(source: str, kind: str) -> tuple[str, str, str]:
 
 
 # Read-only API client; Authorization never crosses a storage redirect.
-from github_actions_artifact_api import api, metadata, GitHubArtifactError  # noqa: E402
+from github_actions_artifact_api import api, artifact_expired, metadata, GitHubArtifactError  # noqa: E402
 from github_app_auth import installation_token  # noqa: E402
 from sarif_report_contract import minimize_nuclei  # noqa: E402
 from zap_report_contract import decode_report, validate_minimized  # noqa: E402
@@ -244,8 +245,11 @@ def filter_findings(kind: str, raw: bytes, approved_hosts=None, source: str = "a
         return ElementTree.tostring(report, encoding="utf-8", xml_declaration=True)
     fail("unsupported report type")
 
-def fetch_raw(source: str, kind: str, run_id: int, token: str) -> bytes:
-    """Télécharge l'artefact allowlisté d'un run master réussi, renvoie son seul rapport."""
+def fetch_raw(source: str, kind: str, run_id: int, token: str) -> bytes | None:
+    """Télécharge l'artefact allowlisté d'un run master réussi, renvoie son seul rapport.
+
+    None : l'artefact a expiré (rétention de 3 jours) avant la collecte.
+    """
     repo = SOURCES[source]["repository"]
     _, filename, _ = kind_spec(source, kind)
     run = metadata(f"repos/{repo}/actions/runs/{run_id}", token)
@@ -255,6 +259,8 @@ def fetch_raw(source: str, kind: str, run_id: int, token: str) -> bytes:
         a for a in artifacts.get("artifacts", [])
         if a.get("name") == artifact_name and not a.get("expired")
     ]
+    if not matches and artifact_expired(artifacts, artifact_name, run):
+        return None  # rétention écoulée avant la collecte : rien à importer, pas un rejet
     if len(matches) != 1:
         fail("required allowlisted master artifact missing or ambiguous")
     artifact = matches[0]
@@ -309,6 +315,9 @@ def main() -> None:
 
     token = installation_token(repo)
     raw = fetch_raw(args.source, args.kind, args.run_id, token)
+    if raw is None:
+        print("ARTIFACT_EXPIRED: retention elapsed before collection; nothing imported")
+        return
     try:
         filtered = filter_findings(args.kind, raw, source["hosts"], args.source)
     except (ValueError, KeyError, UnicodeError, OSError, GitHubArtifactError):

@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "notice": "Engagements DefectDojo existants ciblés par le collecteur GitHub Actions (scripts/security/poll-defectdojo-gh-artifacts.py), lus par run-nabla-github-app-cron.py quand DEFECTDOJO_IMPORT_APPROVED=YES. Aucune création automatique : l'administrateur crée produit et engagement, puis les renseigne ici. Aucun secret.",
+  "sources": {
+    "alban": {
+      "product": "nabla-site-alban",
+      "engagement": "Site Alban security (master)",
+      "engagementId": 5
+    },
+    "bababou": {
+      "product": "nabla-site-bababou",
+      "engagement": "Bababou security deep (master)",
+      "engagementId": 4
+    },
+    "compose": {
+      "product": "nabla-compose",
+      "engagement": "Trivy images",
+      "engagementId": 1
+    },
+    "fastapi-sample": {
+      "product": "fastapi-sample",
+      "engagement": "Trivy images (master)",
+      "engagementId": 6
+    }
+  }
+}

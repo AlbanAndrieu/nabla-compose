@@ -39,7 +39,8 @@ MAX_REPORT_BYTES=10000000
 case "${ZAP_IMPORT_PROFILE}" in minimal|private-native) ;; *) fail "unsupported ZAP evidence profile" ;; esac
 CONTEXT_FORM=()
 if [[ -n "${PRODUCT_NAME}${ENGAGEMENT_NAME}" ]]; then
-  [[ "${PRODUCT_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9\ ._-]{0,99}$ && "${ENGAGEMENT_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9\ ._-]{0,99}$ ]] ||
+  # Parenthèses admises : les engagements existants s'appellent « … (master) » ; valeurs envoyées en --form-string.
+  [[ "${PRODUCT_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9\ ._()-]{0,99}$ && "${ENGAGEMENT_NAME}" =~ ^[A-Za-z0-9][A-Za-z0-9\ ._()-]{0,99}$ ]] ||
     fail "DEFECTDOJO_PRODUCT_NAME and DEFECTDOJO_ENGAGEMENT_NAME must both be set to existing names"
   CONTEXT_FORM=(--form-string "product_name=${PRODUCT_NAME}" --form-string "engagement_name=${ENGAGEMENT_NAME}")
 fi
