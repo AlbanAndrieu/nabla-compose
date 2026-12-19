@@ -12,6 +12,13 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/bichon
+      # Route LAN seulement : pihole-dns-sync en dérive bichon.int (aucun DNS public).
+      traefik.enable: "true"
+      traefik.http.routers.bichon.rule: Host(`bichon.int.albandrieu.com`)
+      traefik.http.routers.bichon.entrypoints: websecure
+      traefik.http.routers.bichon.tls.certresolver: letsencrypt
+      traefik.http.routers.bichon.service: bichon
+      traefik.http.services.bichon.loadbalancer.server.port: "15630"
     image: rustmailer/bichon:2.4.9@sha256:15a9b1bfbcfb3ac2b4274b90caa287702bfb81cc883e6c4458294182686704a1
     container_name: bichon
     restart: unless-stopped
@@ -34,7 +41,7 @@ services:
       exposure:
         - name: lan
           hostnames:
-            - bichon.albandrieu.com
+            - bichon.int.albandrieu.com
           protocol: HTTPS
           visibility: lan
           gatewayRef: resource:default/truenas
