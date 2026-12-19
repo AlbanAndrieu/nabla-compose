@@ -1,3 +1,17 @@
+# [0.201.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.200.1...0.201.0) (2026-12-19)
+
+
+### Features
+
+* **litellm:** relais GPT-5.4 et clés d'évaluation GPT-5.4/Astra (suite de [#670](https://github.com/AlbanAndrieu/nabla-compose/issues/670)) ([#674](https://github.com/AlbanAndrieu/nabla-compose/issues/674)) ([77baec8](https://github.com/AlbanAndrieu/nabla-compose/commit/77baec8e69d5eae56ae855b13f61864c40b02877)), closes [#668](https://github.com/AlbanAndrieu/nabla-compose/issues/668) [#672](https://github.com/AlbanAndrieu/nabla-compose/issues/672)
+
+## [0.200.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.200.0...0.200.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **catalog:** H17 bind every TrueNAS App by its exact appId ([#672](https://github.com/AlbanAndrieu/nabla-compose/issues/672)) ([05ad27e](https://github.com/AlbanAndrieu/nabla-compose/commit/05ad27e38f83803284c0262cc62bcd5096dd58ee))
+
 # [0.200.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.3...0.200.0) (2026-12-19)
 
 

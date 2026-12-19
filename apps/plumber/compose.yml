@@ -45,6 +45,7 @@ services:
       description: Repository-managed Plumber frontend replacing the legacy root plumber-platform submodule deployment model.
       runtime:
         provider: truenas-app
+        appId: plumber
         containerService: plumber
       monitoring:
         type: port
@@ -111,6 +112,7 @@ services:
         - protect
       runtime:
         provider: truenas-app
+        appId: plumber
         containerService: plumber-api
       # GitHub Actions CI reaches the API with the fastapi-sample monitor token.
       exposure:
@@ -148,6 +150,7 @@ services:
       criticality: low
       runtime:
         provider: truenas-app
+        appId: plumber
         containerService: plumber-worker
       relations:
         - target: plumber-api

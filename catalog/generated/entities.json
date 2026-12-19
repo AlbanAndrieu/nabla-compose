@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:c5838500af8a54c12465d6592d42efb11a415244a2c9153ce029dab2089b2def",
+  "catalogRevision": "sha256:42e60dc41b59276a7061a0e9ddb152aa1026d11ff81dacd24e57e8cb99e95025",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -246,6 +246,7 @@
           }
         ],
         "runtime": {
+          "appId": "akvorado",
           "containerService": "akvorado-console",
           "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
@@ -285,6 +286,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "akvorado",
           "containerService": "akvorado-inlet",
           "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
@@ -340,6 +342,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "akvorado",
           "containerService": "akvorado-orchestrator",
           "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
@@ -380,6 +383,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "akvorado",
           "containerService": "akvorado-outlet",
           "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
@@ -413,6 +417,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "grafana",
           "containerService": "alloy",
           "image": "grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74",
           "provider": "truenas-app",
@@ -734,6 +739,7 @@
           }
         ],
         "runtime": {
+          "appId": "autoxpose",
           "containerService": "autoxpose",
           "image": "mostafawahied/autoxpose:0.6.0@sha256:8b07a7c693c4270bb04adf4e68c16681de1336384ce70e86a507ab02ffeb09cd",
           "provider": "truenas-app",
@@ -893,6 +899,7 @@
           }
         ],
         "runtime": {
+          "appId": "bichon",
           "containerService": "bichon",
           "image": "rustmailer/bichon:2.4.9@sha256:15a9b1bfbcfb3ac2b4274b90caa287702bfb81cc883e6c4458294182686704a1",
           "provider": "truenas-app",
@@ -1084,6 +1091,7 @@
           }
         ],
         "runtime": {
+          "appId": "clamav",
           "containerService": "clamav",
           "image": "clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a",
           "provider": "truenas-app",
@@ -1186,6 +1194,7 @@
           }
         ],
         "runtime": {
+          "appId": "code",
           "containerService": "code-server",
           "image": "ghcr.io/linuxserver/code-server:4.140.0@sha256:fc6cc21ba06ab0ad02e3695235626bddbef1943f4b8cb874c994cf78619323cd",
           "provider": "truenas-app",
@@ -1301,6 +1310,7 @@
           }
         ],
         "runtime": {
+          "appId": "crowdsec",
           "containerService": "crowdsec",
           "image": "crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42",
           "provider": "truenas-app",
@@ -1400,6 +1410,7 @@
           }
         ],
         "runtime": {
+          "appId": "cyberbro",
           "containerService": "cyberbro",
           "image": "ghcr.io/stanfrbd/cyberbro:v0.16.1@sha256:3a96b7e8bfdffb787d596a29eb6092b9a30eb2f88aaf7069903a16830a723c22",
           "provider": "truenas-app",
@@ -1550,6 +1561,7 @@
           }
         ],
         "runtime": {
+          "appId": "defectdojo",
           "containerService": "defectdojo",
           "image": "${DEFECTDOJO_NGINX_IMAGE:-defectdojo/defectdojo-nginx@sha256:dfc78638ba09530ebf85bbf6a89465496f4e71510104a4acf8ee8cd29d6f1ac8}",
           "provider": "truenas-app",
@@ -1588,6 +1600,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "defectdojo",
           "containerService": "defectdojo-uwsgi",
           "image": "${DEFECTDOJO_DJANGO_IMAGE:-defectdojo/defectdojo-django@sha256:68668ec60f3da0c1da98d7c7245afda12cacf46e302263251620fd823c65c8c9}",
           "provider": "truenas-app",
@@ -1621,6 +1634,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "defectdojo",
           "containerService": "defectdojo-celerybeat",
           "image": "${DEFECTDOJO_DJANGO_IMAGE:-defectdojo/defectdojo-django@sha256:68668ec60f3da0c1da98d7c7245afda12cacf46e302263251620fd823c65c8c9}",
           "provider": "truenas-app",
@@ -1657,6 +1671,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "defectdojo",
           "containerService": "defectdojo-initializer",
           "image": "${DEFECTDOJO_DJANGO_IMAGE:-defectdojo/defectdojo-django@sha256:68668ec60f3da0c1da98d7c7245afda12cacf46e302263251620fd823c65c8c9}",
           "provider": "truenas-app",
@@ -1690,6 +1705,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "defectdojo",
           "containerService": "defectdojo-celeryworker",
           "image": "${DEFECTDOJO_DJANGO_IMAGE:-defectdojo/defectdojo-django@sha256:68668ec60f3da0c1da98d7c7245afda12cacf46e302263251620fd823c65c8c9}",
           "provider": "truenas-app",
@@ -1760,6 +1776,7 @@
           }
         ],
         "runtime": {
+          "appId": "dependency-track",
           "containerService": "dependency-track",
           "image": "ghcr.io/dependencytrack/frontend:5.2.3@sha256:14520c3742eecb1cb20d76824468264db56c40ead217445ac57a558c68b2d2a3",
           "provider": "truenas-app",
@@ -1797,6 +1814,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "dependency-track",
           "containerService": "dependency-track-api",
           "image": "ghcr.io/dependencytrack/apiserver:5.2.3@sha256:d676e488cd25b4d4fc20c0354521ae0a647778da2c8bb81482b8959c32474535",
           "provider": "truenas-app",
@@ -1839,6 +1857,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "docker-socket-proxy",
           "containerService": "docker-socket-proxy",
           "image": "tecnativa/docker-socket-proxy:0.3.0@sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2",
           "provider": "truenas-app",
@@ -1979,6 +1998,7 @@
           }
         ],
         "runtime": {
+          "appId": "docling",
           "containerService": "docling",
           "image": "quay.io/docling-project/docling-serve-cpu:${DOCLING_VERSION:-v1.43.0@sha256:1e16b2a58b0c54aece1b2fbed1f6fa6c9934d6b35222fd4678dd4f92aaecb731}",
           "provider": "truenas-app",
@@ -2305,6 +2325,7 @@
           }
         ],
         "runtime": {
+          "appId": "dsomm",
           "containerService": "dsomm",
           "image": "${DSOMM_IMAGE:-wurstbrot/dsomm:4.7.0@sha256:b5bead93409221858385fac313fe8f023d9a52e5d4ec145e2e34de4e4524fc3a}",
           "provider": "truenas-app",
@@ -2341,6 +2362,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "dsomm",
           "composeProfiles": [
             "manual"
           ],
@@ -2473,6 +2495,7 @@
           }
         ],
         "runtime": {
+          "appId": "sample",
           "containerService": "fastapi-sample",
           "image": "${FASTAPI_SAMPLE_IMAGE:-fastapi-sample:local}",
           "provider": "truenas-app",
@@ -2620,6 +2643,7 @@
           "rank": 0
         },
         "runtime": {
+          "appId": "garage",
           "containerService": "garage",
           "image": "dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013",
           "provider": "truenas-app",
@@ -2749,6 +2773,7 @@
           "rank": 0
         },
         "runtime": {
+          "appId": "garage",
           "containerService": "webui",
           "image": "khairul169/garage-webui:1.1.0@sha256:17c793551873155065bf9a022dabcde874de808a1f26e648d4b82e168806439c",
           "provider": "truenas-app",
@@ -2825,6 +2850,7 @@
           }
         ],
         "runtime": {
+          "appId": "gatus",
           "containerService": "gatus",
           "image": "ghcr.io/twin/gatus:v5.38.0@sha256:085ed63da963728965d00a3c78aa6167e3bf135218485b893201758e079e8415",
           "provider": "truenas-app",
@@ -3007,6 +3033,7 @@
           "ltsProduct": "grafana"
         },
         "runtime": {
+          "appId": "grafana",
           "containerService": "grafana",
           "image": "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
           "provider": "truenas-app",
@@ -3394,6 +3421,7 @@
           }
         ],
         "runtime": {
+          "appId": "homarr",
           "containerService": "homarr",
           "image": "ghcr.io/homarr-labs/homarr:v2.16.0@sha256:8f697d0d94c04170708d2ea0aa42420ace43ad741639dcb325e232bc1c8bcabc",
           "provider": "truenas-app",
@@ -3432,6 +3460,7 @@
           "ltsProduct": "python"
         },
         "runtime": {
+          "appId": "homarr",
           "containerService": "homarr-sync",
           "image": "docker.io/library/python:3.14.11-alpine3.25@sha256:f7fe79c2ed17558835aaeeaa1a5236a14834ce5341bd1ef89d93646b9feaa7b3",
           "provider": "truenas-app",
@@ -3504,7 +3533,7 @@
           }
         ],
         "runtime": {
-          "appId": "homeassistant",
+          "appId": "home-assistant",
           "containerService": "homeassistant",
           "image": "ghcr.io/home-assistant/home-assistant:2026.10.4@sha256:23f4dfbb69ce76315dbc4de7915504f1c2dcecd7ca2648113a493a385972e133",
           "provider": "truenas-app",
@@ -3599,6 +3628,7 @@
           }
         ],
         "runtime": {
+          "appId": "honeypot",
           "containerService": "honeypot",
           "image": "php:8.4.27-apache@sha256:884f64b47174de2c0e813270fe7b24a18605729fcebe201302d98c38805530d0",
           "provider": "truenas-app",
@@ -4099,6 +4129,7 @@
           }
         ],
         "runtime": {
+          "appId": "langflow",
           "containerService": "langflow",
           "image": "docker.io/langflowai/openrag-langflow:${OPENRAG_VERSION:-0.7.1@sha256:6824cdc6fa89b9dfecf18c29c333c46695e04fccea1b6012e33a76372908d32a}",
           "provider": "truenas-app",
@@ -4161,6 +4192,7 @@
           }
         ],
         "runtime": {
+          "appId": "langfuse",
           "containerService": "langfuse-web",
           "image": "ghcr.io/langfuse/langfuse:4.30.0@sha256:376b96bdd8725e74171a3d0cdd9115c8265d4209df95cb26c47370cb3b32329a",
           "provider": "truenas-app",
@@ -4197,6 +4229,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "langfuse",
           "containerService": "langfuse-worker",
           "image": "ghcr.io/langfuse/langfuse-worker:4.30.0@sha256:00bc13c8da68fb77c55bcba0c1c16377f1f360ffb17206dbc708912ce4e3afb5",
           "provider": "truenas-app",
@@ -4271,6 +4304,7 @@
           }
         ],
         "runtime": {
+          "appId": "languagetool",
           "containerService": "languagetool",
           "image": "erikvl87/languagetool:6.8-dockerupdate-1@sha256:4010609d184061db012accb65526349cddc7c15166c150b8b6bf69e465ffd731",
           "provider": "truenas-app",
@@ -4326,6 +4360,7 @@
           }
         ],
         "runtime": {
+          "appId": "lidarr",
           "containerService": "lidarr",
           "image": "ghcr.io/linuxserver/lidarr:3.1.6@sha256:d5707cfe084da21a3864c7ef0edd9c0543b5e26c79c551f84dad5ef8683af8c7",
           "provider": "truenas-app",
@@ -4366,6 +4401,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "lidarr",
           "containerService": "lidarr-exporter",
           "image": "ghcr.io/onedr0p/exportarr:v2.3.0@sha256:af535d94061cf97a52e1661945ffba78c03f9443eae7c0da1a80a5a4be56b520",
           "provider": "truenas-app",
@@ -4423,6 +4459,7 @@
           }
         ],
         "runtime": {
+          "appId": "litellm",
           "containerService": "litellm",
           "image": "ghcr.io/berriai/litellm:v1.112.2@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f",
           "provider": "truenas-app",
@@ -4652,6 +4689,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "cyberbro",
           "containerService": "mcp-cyberbro",
           "image": "ghcr.io/stanfrbd/mcp-cyberbro:v0.0.7@sha256:069b5501376afac490cb566c17058f2f761691cb26175a1f67dcd3a4adb8d1f0",
           "provider": "truenas-app",
@@ -4691,6 +4729,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "mcp-defectdojo",
           "containerService": "mcp-defectdojo",
           "image": "nabla/mcp-defectdojo:4d34d17f-2",
           "provider": "truenas-app",
@@ -4730,6 +4769,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "mcp-gatus",
           "containerService": "mcp-gatus",
           "image": "nabla/mcp-gatus:4c7ed599-2",
           "provider": "truenas-app",
@@ -4769,6 +4809,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "mcp-grafana",
           "containerService": "mcp-grafana",
           "image": "grafana/mcp-grafana:1.2.0-alpine@sha256:5ef5ed658b4b8d2f0754a24eea91e67563a321cfd65b1b7abd1038959f3523f2",
           "provider": "truenas-app",
@@ -4808,6 +4849,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "mcp-sentry",
           "containerService": "mcp-sentry",
           "image": "nabla/mcp-sentry:0.39.0-2",
           "provider": "truenas-app",
@@ -4974,6 +5016,7 @@
           "rank": 10
         },
         "runtime": {
+          "appId": "n8n",
           "containerService": "n8n",
           "image": "n8nio/n8n:3.7.2@sha256:9bd2aadf64510fd05afe9615014cea1590e813a386b87e1371723e162c03b24d",
           "provider": "truenas-app",
@@ -5154,6 +5197,7 @@
           }
         ],
         "runtime": {
+          "appId": "netbox",
           "containerService": "netbox",
           "image": "${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.7-5.1.2@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43}",
           "provider": "truenas-app",
@@ -5187,6 +5231,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "netbox",
           "containerService": "netbox-worker",
           "image": "${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.7-5.1.2@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43}",
           "provider": "truenas-app",
@@ -5297,6 +5342,7 @@
           }
         ],
         "runtime": {
+          "appId": "nexus",
           "containerService": "nexus",
           "image": "sonatype/nexus3:3.99.2-alpine@sha256:a42004464801b1d873efade58fc8b9a974bd2855362b0fd034eed9102a92c94b",
           "provider": "truenas-app",
@@ -5477,6 +5523,7 @@
           }
         ],
         "runtime": {
+          "appId": "ntopng",
           "containerService": "ntopng",
           "image": "ntop/ntopng:latest@sha256:72433036b248b7aaf5c8b59380dc6162aa292b7bd791f94843cd80a50c8b43d6",
           "provider": "truenas-app",
@@ -5525,6 +5572,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "ntopng-exporter",
           "containerService": "ntopng-exporter",
           "image": "aauren/ntopng-exporter:v1.8.0@sha256:899c0465856a81caeddc76ea1f62f37cfb7c0a8c7b41917cf7cf84faeeb8418a",
           "provider": "truenas-app",
@@ -5594,6 +5642,7 @@
           }
         ],
         "runtime": {
+          "appId": "obsidian",
           "containerService": "obsidian",
           "image": "lscr.io/linuxserver/obsidian:1.15.1@sha256:02c1c641a7dfb0e73e619d59d23516a394f255ace8731a6cccedafa73d8439fe",
           "provider": "truenas-app",
@@ -5663,6 +5712,7 @@
           }
         ],
         "runtime": {
+          "appId": "ollama",
           "containerService": "ollama",
           "image": "docker.io/ollama/ollama:0.40.23@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8",
           "provider": "truenas-app",
@@ -6218,6 +6268,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "openrag",
           "containerService": "openrag-backend",
           "image": "docker.io/langflowai/openrag-backend:${OPENRAG_VERSION:-0.7.1@sha256:65ab3d49bbe52178e501b0b472d1e14674777af10ab3efb8782ccb89aa14552e}",
           "provider": "truenas-app",
@@ -6269,6 +6320,7 @@
           }
         ],
         "runtime": {
+          "appId": "openrag",
           "containerService": "openrag-frontend",
           "image": "docker.io/langflowai/openrag-frontend:${OPENRAG_VERSION:-0.7.1@sha256:b85c0f3b8c9c3cd4417ae422d36e61814c04e011942cf50596887844a220d740}",
           "provider": "truenas-app",
@@ -6308,6 +6360,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "opensearch",
           "containerService": "dashboards",
           "image": "docker.io/opensearchproject/opensearch-dashboards:3.6.0@sha256:1ddd64e3a07fd98bc20ccf5174760b51795630a602b81102b37d1e9ee82cb7a9",
           "provider": "truenas-app",
@@ -6394,6 +6447,7 @@
           "ltsProduct": "opensearch"
         },
         "runtime": {
+          "appId": "opensearch",
           "composeProfiles": [
             "security"
           ],
@@ -6733,6 +6787,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "prometheus",
           "containerService": "pfsense-exporter",
           "image": "ghcr.io/pfrest/pfsense_exporter:${PFSENSE_EXPORTER_IMG:-v0.0.10@sha256:1768a1e7c047e4b6d58be6f951eba515fea1581f82efa2ed5a4488593f0178bc}",
           "provider": "truenas-app",
@@ -6828,6 +6883,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "pihole",
           "containerService": "pihole-dns-sync",
           "image": "ghcr.io/cajuclc/traefik-pihole-sync:v0.0.1@sha256:43981752fd74231cfad3863cf97055e8afcd84594fa0d71754d2050c119031af",
           "provider": "truenas-app",
@@ -6867,6 +6923,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "pihole",
           "containerService": "pihole-exporter",
           "image": "docker.io/ekofr/pihole-exporter:v1.4.0@sha256:bd849cd5e0f7f89bf38943d7988c5facfd603d9813c4c089fcff8ed121f718bb",
           "provider": "truenas-app",
@@ -6924,6 +6981,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "plumber",
           "containerService": "plumber",
           "image": "${PLUMBER_FRONTEND_IMAGE:-docker.io/getplumber/frontend:v2.37.3@sha256:a55dc86d7803fc271ccd9172578a2177b4b325870dcac699105d23f68e860dd4}",
           "provider": "truenas-app",
@@ -7038,6 +7096,7 @@
           }
         ],
         "runtime": {
+          "appId": "plumber",
           "containerService": "plumber-api",
           "image": "${PLUMBER_BACKEND_IMAGE:-docker.io/getplumber/backend:v2.44.1@sha256:76a83cafdb5aa218852e94700334e48072dd10f94700ea938f67e7aa25ec9fae}",
           "provider": "truenas-app",
@@ -7072,6 +7131,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "plumber",
           "containerService": "plumber-worker",
           "image": "${PLUMBER_BACKEND_IMAGE:-docker.io/getplumber/backend:v2.44.1@sha256:76a83cafdb5aa218852e94700334e48072dd10f94700ea938f67e7aa25ec9fae}",
           "provider": "truenas-app",
@@ -7200,6 +7260,7 @@
           }
         ],
         "runtime": {
+          "appId": "portracker",
           "containerService": "portracker",
           "image": "mostafawahied/portracker:1.3.19@sha256:a63a6f0deedbb34edaf9b770f075d4dde589d39a60fac472f4234b4c6cbf7f82",
           "provider": "truenas-app",
@@ -7292,6 +7353,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "postgres-exporter",
           "containerService": "postgres_exporter",
           "image": "prometheuscommunity/postgres-exporter:v0.20.1@sha256:ac5ec343104fae0e2d84a27bb8d69b38430a11910c5382cad85d478d2bab713e",
           "provider": "truenas-app",
@@ -7435,6 +7497,7 @@
           "ltsProduct": "prometheus"
         },
         "runtime": {
+          "appId": "prometheus",
           "containerService": "prometheus",
           "image": "prom/prometheus:${PROMETHEUS_IMG:-v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c}",
           "provider": "truenas-app",
@@ -7468,6 +7531,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "prometheus",
           "containerService": "alertmanager",
           "image": "prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c",
           "provider": "truenas-app",
@@ -7663,6 +7727,7 @@
           "rank": 11
         },
         "runtime": {
+          "appId": "pyroscope",
           "containerService": "pyroscope",
           "image": "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd",
           "provider": "truenas-app",
@@ -8167,6 +8232,7 @@
           }
         ],
         "runtime": {
+          "appId": "scanopy",
           "containerService": "scanopy",
           "image": "ghcr.io/scanopy/scanopy/server:v0.19.5@sha256:ec6a9b23af5094c009cb61d3078b4ba25c01471c9c3a126566b735b5df9cee3f",
           "provider": "truenas-app",
@@ -8202,6 +8268,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "scanopy",
           "containerService": "scanopy-daemon",
           "image": "ghcr.io/scanopy/scanopy/daemon:v0.19.5@sha256:6b1acbde375dd2306aca6eba9388a94b7b28fb66eca46ffe484d4ce487b1d4c6",
           "provider": "truenas-app",
@@ -8280,6 +8347,7 @@
           }
         ],
         "runtime": {
+          "appId": "scrutiny",
           "containerService": "scrutiny",
           "image": "ghcr.io/analogj/scrutiny:v0.11.0-web@sha256:216501d93399a78cf4f02d5df548f337f3b388e478d35e177b7db5496c2ed341",
           "provider": "truenas-app",
@@ -8315,6 +8383,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "scrutiny",
           "containerService": "scrutiny-collector",
           "image": "ghcr.io/analogj/scrutiny:v0.11.0-collector@sha256:1f7fdf5309fdf29f9c5acc9e93eb6e862f6b7a69052d4fbc871de82f1d6b2f78",
           "provider": "truenas-app",
@@ -8527,6 +8596,7 @@
           "rank": 7
         },
         "runtime": {
+          "appId": "sentry",
           "containerService": "sentry-web",
           "image": "ghcr.io/getsentry/sentry:26.11.0@sha256:f62e403de4bc0fd68c17f6b9c0e3ff41c9f98350b2ddfa6933dbb3576205d9e1",
           "provider": "truenas-app",
@@ -8628,6 +8698,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "sentry",
           "containerService": "relay",
           "image": "ghcr.io/getsentry/relay:26.11.0@sha256:730b1adebcb8b2ee560c35a7804e905dc60a9d82959640a80d69db32c706285c",
           "provider": "truenas-app",
@@ -8808,6 +8879,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "sentry",
           "containerService": "snuba-api",
           "image": "ghcr.io/getsentry/snuba:26.11.0@sha256:d87ebd89f454b34ffb87f70963c83f4346d76614b63bcd785536617d28374293",
           "provider": "truenas-app",
@@ -9040,6 +9112,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "sentry",
           "containerService": "taskbroker",
           "image": "ghcr.io/getsentry/taskbroker:26.11.0@sha256:451c37d9f36f8840225207cc5887a1900fc51dd3b5dd87ba508b91039e443f2f",
           "provider": "truenas-app",
@@ -9073,6 +9146,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "sentry",
           "containerService": "sentry-taskworker",
           "image": "ghcr.io/getsentry/sentry:26.11.0@sha256:f62e403de4bc0fd68c17f6b9c0e3ff41c9f98350b2ddfa6933dbb3576205d9e1",
           "provider": "truenas-app",
@@ -9422,6 +9496,7 @@
           }
         ],
         "runtime": {
+          "appId": "squid",
           "containerService": "squid",
           "image": "sameersbn/squid:3.5.27-2@sha256:e98299069f0c6e3d9b9188903518e2f44ac36b1fa5007e879af518e1c0a234af",
           "provider": "truenas-app",
@@ -9583,6 +9658,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "suricata",
           "containerService": "suricata",
           "image": "jasonish/suricata:8.0.9@sha256:95cdabc09d8b52c0c783e421793e9434568b7bafba3b8cf9e192e00593f39cdf",
           "provider": "truenas-app",
@@ -9827,6 +9903,7 @@
           "ltsProduct": "traefik"
         },
         "runtime": {
+          "appId": "traefik",
           "containerService": "traefik",
           "image": "docker.io/traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968",
           "provider": "truenas-app",
@@ -10065,6 +10142,7 @@
           "rank": 6
         },
         "runtime": {
+          "appId": "vaultwarden",
           "containerService": "vaultwarden",
           "image": "vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f",
           "provider": "truenas-app",
@@ -10104,6 +10182,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "vaultwarden",
           "containerService": "bitwarden-api",
           "image": "ghcr.io/kimdre/bitwarden-rest-api-server:2026.11.2@sha256:5241e3d40a117e49118f2dca8ddde6cd7a28f04a6cc527d5b3d91812bff5fd98",
           "provider": "truenas-app",
@@ -10137,6 +10216,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "wazuh",
           "containerService": "wazuh.dashboard",
           "image": "wazuh/wazuh-dashboard:4.14.11@sha256:af5d20412a212fe26cabce3e25325ed374d878c5a394524870709697d437d3b4",
           "provider": "truenas-app",
@@ -10170,6 +10250,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "wazuh",
           "composeProfiles": [
             "forwarding"
           ],
@@ -10206,6 +10287,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "wazuh",
           "containerService": "wazuh.indexer",
           "image": "wazuh/wazuh-indexer:4.14.11@sha256:d7ebaad728e966403060912bc015a2618e152ac0459b66e8cc91db9ef06eeaea",
           "provider": "truenas-app",
@@ -10252,6 +10334,7 @@
           }
         ],
         "runtime": {
+          "appId": "wazuh",
           "containerService": "wazuh.manager",
           "image": "wazuh/wazuh-manager:4.14.11@sha256:5294323d7623bc9e20a80f89332a9c8553e21e99fb31a69a91377fa2dec013d2",
           "provider": "truenas-app",
@@ -10464,6 +10547,7 @@
           }
         ],
         "runtime": {
+          "appId": "clickhouse",
           "containerService": "clickhouse",
           "image": "docker.io/clickhouse/clickhouse-server:26.8.68.13@sha256:9205f6c71a82f334da021f0cabfd8cfab1bdb0e5c249d36dbfc6d99f3801bceb",
           "provider": "truenas-app",
@@ -10879,6 +10963,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "influxdb",
           "containerService": "influxdb",
           "image": "influxdb:2.10.3@sha256:93e3e123c9253a72b57fa67f9bef24ed2705969fee860bbd72623f8750cc87df",
           "provider": "truenas-app",
@@ -10916,6 +11001,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "kafka",
           "containerService": "kafka",
           "image": "confluentinc/cp-kafka:7.6.15@sha256:6f2d03d3f72f52963558b013848e4c8b50c65a9f1b6de88ba9c20120f7e95801",
           "provider": "truenas-app",
@@ -11063,6 +11149,7 @@
           "ltsProduct": "grafana-loki"
         },
         "runtime": {
+          "appId": "grafana",
           "containerService": "loki",
           "image": "grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
           "provider": "truenas-app",
@@ -11094,6 +11181,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "grafana",
           "containerService": "mimir",
           "image": "grafana/mimir:3.2.7@sha256:f040b3af6573f8f84403888ff121b45f0d981369622a5f93740d157367346fa6",
           "provider": "truenas-app",
@@ -11152,6 +11240,7 @@
           }
         ],
         "runtime": {
+          "appId": "minio",
           "containerService": "minio",
           "image": "cgr.dev/chainguard/minio:latest@sha256:2ef0154c31a4a98c80a338a39776e8797c13068bcfd9313fa77b8de95584fae5",
           "provider": "truenas-app",
@@ -11183,6 +11272,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "mongo",
           "containerService": "mongo",
           "image": "docker.io/mongo:7.0.50@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208",
           "provider": "truenas-app",
@@ -11283,6 +11373,7 @@
           }
         ],
         "runtime": {
+          "appId": "opensearch",
           "containerService": "opensearch",
           "image": "docker.io/langflowai/openrag-opensearch:${OPENRAG_VERSION:-0.8.2}",
           "provider": "truenas-app",
@@ -11551,6 +11642,7 @@
           }
         ],
         "runtime": {
+          "appId": "pihole",
           "containerService": "pihole",
           "image": "docker.io/pihole/pihole:2026.11.0@sha256:66c798d79a95c2691f280329c3611dba1746117c61c9f331907ca35a06a52778",
           "provider": "truenas-app",
@@ -12188,6 +12280,7 @@
       },
       "x-nabla": {
         "runtime": {
+          "appId": "grafana",
           "containerService": "tempo",
           "image": "grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745",
           "provider": "truenas-app",

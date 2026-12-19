@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:c5838500af8a54c12465d6592d42efb11a415244a2c9153ce029dab2089b2def",
+  "catalogRevision": "sha256:42e60dc41b59276a7061a0e9ddb152aa1026d11ff81dacd24e57e8cb99e95025",
   "mappings": [
     {
       "entityRef": "component:default/2fauth",

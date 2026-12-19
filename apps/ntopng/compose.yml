@@ -30,6 +30,7 @@ services:
       url: http://172.17.0.24:31080
       runtime:
         provider: truenas-app
+        appId: ntopng
         containerService: ntopng
       monitoring:
         type: port

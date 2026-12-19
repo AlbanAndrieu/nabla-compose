@@ -29,6 +29,7 @@ services:
       description: Agentless scanner used by Scanopy to discover hosts, ports and network topology.
       runtime:
         provider: truenas-app
+        appId: scanopy
         containerService: scanopy-daemon
     # Host networking stays for LAN/ARP discovery, which needs raw sockets, not privileged mode.
     network_mode: host
@@ -87,6 +88,7 @@ services:
       description: Agentless network discovery and continuously updated topology documentation backed by the shared PostgreSQL service.
       runtime:
         provider: truenas-app
+        appId: scanopy
         containerService: scanopy
       monitoring:
         type: port

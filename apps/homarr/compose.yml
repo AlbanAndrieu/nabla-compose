@@ -54,6 +54,7 @@ services:
       description: Homelab application dashboard generated from the Nabla service inventory.
       runtime:
         provider: truenas-app
+        appId: homarr
         containerService: homarr
       # Display only, nothing requires it: start after the Apps it shows.
       lifecycle:
@@ -132,6 +133,7 @@ services:
       description: Non-destructively reconciles generated Nabla applications through the Homarr API.
       runtime:
         provider: truenas-app
+        appId: homarr
         containerService: homarr-sync
       relations:
         - target: homarr

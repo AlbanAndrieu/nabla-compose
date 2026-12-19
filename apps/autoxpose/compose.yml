@@ -22,6 +22,7 @@ services:
       description: Reconciles Docker service exposure and DNS/proxy provider state.
       runtime:
         provider: truenas-app
+        appId: autoxpose
         containerService: autoxpose
       monitoring:
         type: http

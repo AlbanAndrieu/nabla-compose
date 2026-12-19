@@ -26,6 +26,7 @@ services:
         - detect
       runtime:
         provider: truenas-app
+        appId: suricata
         containerService: suricata
       lifecycle:
         phase: platform-services

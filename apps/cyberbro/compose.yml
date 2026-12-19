@@ -30,6 +30,7 @@ services:
       description: Lightweight threat-intelligence workbench for extracting IoCs and checking reputation across OSINT, CTI, and EDR engines.
       runtime:
         provider: truenas-app
+        appId: cyberbro
         containerService: cyberbro
       monitoring:
         type: http
@@ -96,6 +97,7 @@ services:
       description: Model Context Protocol bridge exposing Cyberbro observable-analysis tools to MCP-capable clients such as LiteLLM.
       runtime:
         provider: truenas-app
+        appId: cyberbro
         containerService: mcp-cyberbro
       monitoring:
         type: port

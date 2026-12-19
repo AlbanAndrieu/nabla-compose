@@ -27,6 +27,7 @@ services:
       category: observability
       runtime:
         provider: truenas-app
+        appId: ntopng-exporter
         containerService: ntopng-exporter
       # Distroless image, no shell for a Docker healthcheck: Gatus/AutoKuma probe the endpoint.
       monitoring:

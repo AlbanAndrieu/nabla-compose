@@ -32,6 +32,7 @@ services:
       description: Self-hosted Bitwarden-compatible password and secret vault.
       runtime:
         provider: truenas-app
+        appId: vaultwarden
         containerService: vaultwarden
       lifecycle:
         phase: foundation
@@ -117,6 +118,7 @@ services:
       description: Legacy Doco-CD compatibility adapter for Vaultwarden secret retrieval.
       runtime:
         provider: truenas-app
+        appId: vaultwarden
         containerService: bitwarden-api
       relations:
         - target: vaultwarden

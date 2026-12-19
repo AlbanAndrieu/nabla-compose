@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:c5838500af8a54c12465d6592d42efb11a415244a2c9153ce029dab2089b2def",
+  "catalogRevision": "sha256:42e60dc41b59276a7061a0e9ddb152aa1026d11ff81dacd24e57e8cb99e95025",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -193,6 +193,7 @@
       "name": "Akvorado",
       "presentationRole": "service",
       "runtime": {
+        "appId": "akvorado",
         "containerService": "akvorado-console",
         "networks": [
           "intranet"
@@ -221,6 +222,7 @@
       "name": "Akvorado Inlet",
       "presentationRole": "support",
       "runtime": {
+        "appId": "akvorado",
         "containerService": "akvorado-inlet",
         "networks": [
           "intranet"
@@ -242,6 +244,7 @@
       "name": "Akvorado Orchestrator",
       "presentationRole": "support",
       "runtime": {
+        "appId": "akvorado",
         "containerService": "akvorado-orchestrator",
         "networks": [
           "intranet"
@@ -270,6 +273,7 @@
       "name": "Akvorado Outlet",
       "presentationRole": "support",
       "runtime": {
+        "appId": "akvorado",
         "containerService": "akvorado-outlet",
         "networks": [
           "intranet"
@@ -297,6 +301,7 @@
       },
       "name": "Grafana Alloy",
       "runtime": {
+        "appId": "grafana",
         "containerService": "alloy",
         "networks": [
           "default",
@@ -373,6 +378,7 @@
       "name": "AutoXpose",
       "presentationRole": "support",
       "runtime": {
+        "appId": "autoxpose",
         "containerService": "autoxpose",
         "networks": [
           "docker-proxy",
@@ -450,6 +456,7 @@
       },
       "name": "Bichon UI",
       "runtime": {
+        "appId": "bichon",
         "containerService": "bichon",
         "networks": [
           "traefik_network"
@@ -522,6 +529,7 @@
       "name": "ClamAV",
       "presentationRole": "support",
       "runtime": {
+        "appId": "clamav",
         "containerService": "clamav",
         "provider": "truenas-app"
       },
@@ -543,6 +551,7 @@
       },
       "name": "ClickHouse",
       "runtime": {
+        "appId": "clickhouse",
         "containerService": "clickhouse",
         "networks": [
           "intranet"
@@ -583,6 +592,7 @@
       "name": "Code Server",
       "presentationRole": "service",
       "runtime": {
+        "appId": "code",
         "containerService": "code-server",
         "provider": "truenas-app"
       },
@@ -601,6 +611,7 @@
       },
       "name": "CrowdSec",
       "runtime": {
+        "appId": "crowdsec",
         "containerService": "crowdsec",
         "networks": [
           "default",
@@ -630,6 +641,7 @@
       "name": "Cyberbro",
       "presentationRole": "service",
       "runtime": {
+        "appId": "cyberbro",
         "containerService": "cyberbro",
         "networks": [
           "intranet"
@@ -682,6 +694,7 @@
       "name": "DefectDojo",
       "presentationRole": "service",
       "runtime": {
+        "appId": "defectdojo",
         "containerService": "defectdojo",
         "networks": [
           "intranet",
@@ -705,6 +718,7 @@
       "name": "DefectDojo API",
       "presentationRole": "support",
       "runtime": {
+        "appId": "defectdojo",
         "containerService": "defectdojo-uwsgi",
         "networks": [
           "intranet"
@@ -726,6 +740,7 @@
       "name": "DefectDojo Celery Beat",
       "presentationRole": "support",
       "runtime": {
+        "appId": "defectdojo",
         "containerService": "defectdojo-celerybeat",
         "networks": [
           "intranet"
@@ -742,6 +757,7 @@
       "name": "DefectDojo Initializer",
       "presentationRole": "support",
       "runtime": {
+        "appId": "defectdojo",
         "containerService": "defectdojo-initializer",
         "networks": [
           "intranet"
@@ -758,6 +774,7 @@
       "name": "DefectDojo Worker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "defectdojo",
         "containerService": "defectdojo-celeryworker",
         "networks": [
           "intranet"
@@ -780,6 +797,7 @@
       "name": "Dependency-Track",
       "presentationRole": "service",
       "runtime": {
+        "appId": "dependency-track",
         "containerService": "dependency-track",
         "networks": [
           "intranet"
@@ -801,6 +819,7 @@
       "name": "Dependency-Track API",
       "presentationRole": "support",
       "runtime": {
+        "appId": "dependency-track",
         "containerService": "dependency-track-api",
         "networks": [
           "intranet"
@@ -836,6 +855,7 @@
       "name": "Docker Socket Proxy",
       "presentationRole": "support",
       "runtime": {
+        "appId": "docker-socket-proxy",
         "containerService": "docker-socket-proxy",
         "networks": [
           "docker-proxy",
@@ -895,6 +915,7 @@
       "name": "Docling Serve",
       "presentationRole": "service",
       "runtime": {
+        "appId": "docling",
         "containerService": "docling",
         "networks": [
           "intranet",
@@ -1007,6 +1028,7 @@
       "name": "OWASP DevSecOps Maturity Model",
       "presentationRole": "service",
       "runtime": {
+        "appId": "dsomm",
         "containerService": "dsomm",
         "networks": [
           "intranet"
@@ -1029,6 +1051,7 @@
       "name": "DSOMM GitHub Baseline",
       "presentationRole": "support",
       "runtime": {
+        "appId": "dsomm",
         "containerService": "dsomm-baseline",
         "networks": [
           "intranet"
@@ -1098,6 +1121,7 @@
       "name": "FastAPI Sample",
       "presentationRole": "support",
       "runtime": {
+        "appId": "sample",
         "containerService": "fastapi-sample",
         "networks": [
           "intranet",
@@ -1129,6 +1153,7 @@
       "kind": "object-storage",
       "name": "Garage S3 API",
       "runtime": {
+        "appId": "garage",
         "containerService": "garage",
         "networks": [
           "traefik_network"
@@ -1158,6 +1183,7 @@
       "kind": "application",
       "name": "Garage Web UI",
       "runtime": {
+        "appId": "garage",
         "containerService": "webui",
         "networks": [
           "traefik_network"
@@ -1174,6 +1200,7 @@
       "kind": "status-monitor",
       "name": "Gatus UI",
       "runtime": {
+        "appId": "gatus",
         "containerService": "gatus",
         "networks": [
           "docker-proxy",
@@ -1259,6 +1286,7 @@
       },
       "name": "Grafana",
       "runtime": {
+        "appId": "grafana",
         "containerService": "grafana",
         "provider": "truenas-app"
       },
@@ -1391,6 +1419,7 @@
       "name": "Homarr",
       "presentationRole": "support",
       "runtime": {
+        "appId": "homarr",
         "containerService": "homarr",
         "networks": [
           "docker-proxy",
@@ -1408,6 +1437,7 @@
       "kind": "configuration-reconciler",
       "name": "Homarr Reconciler",
       "runtime": {
+        "appId": "homarr",
         "containerService": "homarr-sync",
         "networks": [
           "intranet"
@@ -1432,7 +1462,7 @@
       "name": "Home Assistant UI",
       "presentationRole": "service",
       "runtime": {
-        "appId": "homeassistant",
+        "appId": "home-assistant",
         "containerService": "homeassistant",
         "networks": [
           "intranet",
@@ -1457,6 +1487,7 @@
       "name": "Project Honey Pot",
       "presentationRole": "support",
       "runtime": {
+        "appId": "honeypot",
         "containerService": "honeypot",
         "networks": [
           "default",
@@ -1480,6 +1511,7 @@
       },
       "name": "InfluxDB",
       "runtime": {
+        "appId": "influxdb",
         "containerService": "influxdb",
         "networks": [
           "intranet"
@@ -1581,6 +1613,7 @@
       },
       "name": "Apache Kafka",
       "runtime": {
+        "appId": "kafka",
         "containerService": "kafka",
         "networks": [
           "intranet"
@@ -1677,6 +1710,7 @@
       "kind": "workflow",
       "name": "Langflow",
       "runtime": {
+        "appId": "langflow",
         "containerService": "langflow",
         "networks": [
           "intranet",
@@ -1702,6 +1736,7 @@
       "kind": "application",
       "name": "Langfuse Web",
       "runtime": {
+        "appId": "langfuse",
         "containerService": "langfuse-web",
         "networks": [
           "intranet"
@@ -1718,6 +1753,7 @@
       "kind": "worker",
       "name": "Langfuse Worker",
       "runtime": {
+        "appId": "langfuse",
         "containerService": "langfuse-worker",
         "networks": [
           "intranet"
@@ -1740,6 +1776,7 @@
       "name": "LanguageTool",
       "presentationRole": "service",
       "runtime": {
+        "appId": "languagetool",
         "containerService": "languagetool",
         "provider": "truenas-app"
       },
@@ -1766,6 +1803,7 @@
       "name": "Lidarr",
       "presentationRole": "service",
       "runtime": {
+        "appId": "lidarr",
         "containerService": "lidarr",
         "networks": [
           "media",
@@ -1790,6 +1828,7 @@
       "name": "Lidarr exporter",
       "presentationRole": "support",
       "runtime": {
+        "appId": "lidarr",
         "containerService": "lidarr-exporter",
         "networks": [
           "intranet",
@@ -1807,6 +1846,7 @@
       "kind": "gateway",
       "name": "LiteLLM",
       "runtime": {
+        "appId": "litellm",
         "containerService": "litellm",
         "provider": "truenas-app"
       },
@@ -1864,6 +1904,7 @@
       },
       "name": "Loki",
       "runtime": {
+        "appId": "grafana",
         "containerService": "loki",
         "provider": "truenas-app"
       },
@@ -1883,6 +1924,7 @@
       "name": "Cyberbro MCP",
       "presentationRole": "support",
       "runtime": {
+        "appId": "cyberbro",
         "containerService": "mcp-cyberbro",
         "networks": [
           "intranet"
@@ -1909,6 +1951,7 @@
       "name": "DefectDojo MCP",
       "presentationRole": "support",
       "runtime": {
+        "appId": "mcp-defectdojo",
         "containerService": "mcp-defectdojo",
         "provider": "truenas-app"
       },
@@ -1928,6 +1971,7 @@
       "name": "Gatus MCP",
       "presentationRole": "support",
       "runtime": {
+        "appId": "mcp-gatus",
         "containerService": "mcp-gatus",
         "provider": "truenas-app"
       },
@@ -1947,6 +1991,7 @@
       "name": "Grafana MCP",
       "presentationRole": "support",
       "runtime": {
+        "appId": "mcp-grafana",
         "containerService": "mcp-grafana",
         "provider": "truenas-app"
       },
@@ -1966,6 +2011,7 @@
       "name": "Sentry MCP",
       "presentationRole": "support",
       "runtime": {
+        "appId": "mcp-sentry",
         "containerService": "mcp-sentry",
         "provider": "truenas-app"
       },
@@ -2008,6 +2054,7 @@
       },
       "name": "Mimir",
       "runtime": {
+        "appId": "grafana",
         "containerService": "mimir",
         "provider": "truenas-app"
       },
@@ -2020,6 +2067,7 @@
       "kind": "object-storage",
       "name": "MinIO",
       "runtime": {
+        "appId": "minio",
         "containerService": "minio",
         "networks": [
           "intranet"
@@ -2039,6 +2087,7 @@
       },
       "name": "MongoDB",
       "runtime": {
+        "appId": "mongo",
         "containerService": "mongo",
         "networks": [
           "intranet"
@@ -2055,6 +2104,7 @@
       "kind": "workflow",
       "name": "n8n",
       "runtime": {
+        "appId": "n8n",
         "containerService": "n8n",
         "networks": [
           "intranet"
@@ -2105,6 +2155,7 @@
       "name": "NetBox",
       "presentationRole": "service",
       "runtime": {
+        "appId": "netbox",
         "containerService": "netbox",
         "networks": [
           "intranet"
@@ -2125,6 +2176,7 @@
       "name": "NetBox Worker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "netbox",
         "containerService": "netbox-worker",
         "networks": [
           "intranet"
@@ -2151,6 +2203,7 @@
       "name": "Nexus Repository",
       "presentationRole": "service",
       "runtime": {
+        "appId": "nexus",
         "containerService": "nexus",
         "networks": [
           "traefik_network"
@@ -2211,6 +2264,7 @@
       },
       "name": "ntopng",
       "runtime": {
+        "appId": "ntopng",
         "containerService": "ntopng",
         "provider": "truenas-app"
       },
@@ -2230,6 +2284,7 @@
       },
       "name": "ntopng Exporter",
       "runtime": {
+        "appId": "ntopng-exporter",
         "containerService": "ntopng-exporter",
         "provider": "truenas-app"
       },
@@ -2242,6 +2297,7 @@
       "kind": "application",
       "name": "Obsidian",
       "runtime": {
+        "appId": "obsidian",
         "containerService": "obsidian",
         "provider": "truenas-app"
       },
@@ -2254,6 +2310,7 @@
       "kind": "model-runtime",
       "name": "Ollama",
       "runtime": {
+        "appId": "ollama",
         "containerService": "ollama",
         "provider": "truenas-app"
       },
@@ -2394,6 +2451,7 @@
       "kind": "service",
       "name": "OpenRAG Backend",
       "runtime": {
+        "appId": "openrag",
         "containerService": "openrag-backend",
         "networks": [
           "intranet",
@@ -2410,6 +2468,7 @@
       "kind": "application",
       "name": "OpenRAG Frontend",
       "runtime": {
+        "appId": "openrag",
         "containerService": "openrag-frontend",
         "networks": [
           "intranet",
@@ -2430,6 +2489,7 @@
       },
       "name": "OpenSearch",
       "runtime": {
+        "appId": "opensearch",
         "containerService": "opensearch",
         "networks": [
           "intranet"
@@ -2449,6 +2509,7 @@
       },
       "name": "OpenSearch Dashboards",
       "runtime": {
+        "appId": "opensearch",
         "containerService": "dashboards",
         "networks": [
           "intranet"
@@ -2481,6 +2542,7 @@
       },
       "name": "OpenSearch Security",
       "runtime": {
+        "appId": "opensearch",
         "containerService": "opensearch-security",
         "networks": [
           "nabla-security"
@@ -2605,6 +2667,7 @@
       },
       "name": "pfSense Exporter",
       "runtime": {
+        "appId": "prometheus",
         "containerService": "pfsense-exporter",
         "provider": "truenas-app"
       },
@@ -2643,6 +2706,7 @@
       "name": "Pi-hole",
       "presentationRole": "core",
       "runtime": {
+        "appId": "pihole",
         "containerService": "pihole",
         "networks": [
           "intranet"
@@ -2660,6 +2724,7 @@
       "name": "Pi-hole DNS Sync",
       "presentationRole": "support",
       "runtime": {
+        "appId": "pihole",
         "containerService": "pihole-dns-sync",
         "networks": [
           "docker-proxy",
@@ -2683,6 +2748,7 @@
       "name": "Pi-hole Exporter",
       "presentationRole": "support",
       "runtime": {
+        "appId": "pihole",
         "containerService": "pihole-exporter",
         "networks": [
           "intranet"
@@ -2705,6 +2771,7 @@
       "name": "Plumber",
       "presentationRole": "service",
       "runtime": {
+        "appId": "plumber",
         "containerService": "plumber",
         "networks": [
           "intranet"
@@ -2726,6 +2793,7 @@
       "name": "Plumber API",
       "presentationRole": "support",
       "runtime": {
+        "appId": "plumber",
         "containerService": "plumber-api",
         "networks": [
           "intranet"
@@ -2746,6 +2814,7 @@
       "name": "Plumber Worker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "plumber",
         "containerService": "plumber-worker",
         "networks": [
           "intranet"
@@ -2769,6 +2838,7 @@
       "name": "Portracker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "portracker",
         "containerService": "portracker",
         "provider": "truenas-app"
       },
@@ -2788,6 +2858,7 @@
       "name": "PostgreSQL Exporter",
       "presentationRole": "support",
       "runtime": {
+        "appId": "postgres-exporter",
         "containerService": "postgres_exporter",
         "networks": [
           "default"
@@ -2849,6 +2920,7 @@
       },
       "name": "Prometheus",
       "runtime": {
+        "appId": "prometheus",
         "containerService": "prometheus",
         "networks": [
           "intranet"
@@ -2870,6 +2942,7 @@
       },
       "name": "Alertmanager",
       "runtime": {
+        "appId": "prometheus",
         "containerService": "alertmanager",
         "networks": [
           "intranet"
@@ -2955,6 +3028,7 @@
       "name": "Grafana Pyroscope",
       "presentationRole": "service",
       "runtime": {
+        "appId": "pyroscope",
         "containerService": "pyroscope",
         "provider": "truenas-app"
       },
@@ -3135,6 +3209,7 @@
       "name": "Scanopy",
       "presentationRole": "service",
       "runtime": {
+        "appId": "scanopy",
         "containerService": "scanopy",
         "networks": [
           "intranet",
@@ -3158,6 +3233,7 @@
       "name": "Scanopy Daemon",
       "presentationRole": "support",
       "runtime": {
+        "appId": "scanopy",
         "containerService": "scanopy-daemon",
         "provider": "truenas-app"
       },
@@ -3183,6 +3259,7 @@
       "name": "Scrutiny",
       "presentationRole": "support",
       "runtime": {
+        "appId": "scrutiny",
         "containerService": "scrutiny",
         "networks": [
           "intranet"
@@ -3198,6 +3275,7 @@
       "kind": "metrics-collector",
       "name": "Scrutiny Collector",
       "runtime": {
+        "appId": "scrutiny",
         "containerService": "scrutiny-collector",
         "networks": [
           "intranet"
@@ -3268,6 +3346,7 @@
       "name": "Sentry",
       "presentationRole": "service",
       "runtime": {
+        "appId": "sentry",
         "containerService": "sentry-web",
         "networks": [
           "intranet",
@@ -3311,6 +3390,7 @@
       "name": "Sentry Relay",
       "presentationRole": "support",
       "runtime": {
+        "appId": "sentry",
         "containerService": "relay",
         "networks": [
           "intranet",
@@ -3330,6 +3410,7 @@
       "name": "Sentry Snuba API",
       "presentationRole": "support",
       "runtime": {
+        "appId": "sentry",
         "containerService": "snuba-api",
         "networks": [
           "intranet",
@@ -3348,6 +3429,7 @@
       "name": "Sentry Taskbroker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "sentry",
         "containerService": "taskbroker",
         "networks": [
           "intranet",
@@ -3366,6 +3448,7 @@
       "name": "Sentry Taskworker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "sentry",
         "containerService": "sentry-taskworker",
         "networks": [
           "intranet",
@@ -3479,6 +3562,7 @@
       "name": "Squid Proxy",
       "presentationRole": "support",
       "runtime": {
+        "appId": "squid",
         "containerService": "squid",
         "networks": [
           "intranet"
@@ -3511,6 +3595,7 @@
       },
       "name": "Suricata",
       "runtime": {
+        "appId": "suricata",
         "containerService": "suricata",
         "provider": "truenas-app"
       },
@@ -3675,6 +3760,7 @@
       },
       "name": "Tempo",
       "runtime": {
+        "appId": "grafana",
         "containerService": "tempo",
         "provider": "truenas-app"
       },
@@ -3712,6 +3798,7 @@
       "name": "Traefik",
       "presentationRole": "core",
       "runtime": {
+        "appId": "traefik",
         "containerService": "traefik",
         "networks": [
           "ix-cloudflared_default",
@@ -3792,6 +3879,7 @@
       "name": "Vaultwarden",
       "presentationRole": "service",
       "runtime": {
+        "appId": "vaultwarden",
         "containerService": "vaultwarden",
         "networks": [
           "default",
@@ -3815,6 +3903,7 @@
       "name": "Vaultwarden REST API Adapter",
       "presentationRole": "support",
       "runtime": {
+        "appId": "vaultwarden",
         "containerService": "bitwarden-api",
         "networks": [
           "default",
@@ -3843,6 +3932,7 @@
       "kind": "application",
       "name": "Wazuh Dashboard",
       "runtime": {
+        "appId": "wazuh",
         "containerService": "wazuh.dashboard",
         "provider": "truenas-app"
       },
@@ -3855,6 +3945,7 @@
       "kind": "telemetry-forwarder",
       "name": "Wazuh OpenSearch Forwarder",
       "runtime": {
+        "appId": "wazuh",
         "containerService": "wazuh-forwarder",
         "networks": [
           "default",
@@ -3871,6 +3962,7 @@
       "kind": "search",
       "name": "Wazuh Indexer",
       "runtime": {
+        "appId": "wazuh",
         "containerService": "wazuh.indexer",
         "provider": "truenas-app"
       },
@@ -3888,6 +3980,7 @@
       },
       "name": "Wazuh Manager",
       "runtime": {
+        "appId": "wazuh",
         "containerService": "wazuh.manager",
         "provider": "truenas-app"
       },
@@ -3979,7 +4072,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:c2a9d4f0e46f95c40a21dbfddcdf16a8463a4eecb62e105f9832689482765289",
+  "operatorRevision": "sha256:39af7640a658a5e9b63fdf341ebc3572bbce9e5338db0536a8e6b9d679f7422b",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -7935,6 +8028,7 @@
       "name": "Akvorado",
       "presentationRole": "service",
       "runtime": {
+        "appId": "akvorado",
         "containerService": "akvorado-console",
         "networks": [
           "intranet"
@@ -7964,6 +8058,7 @@
       "name": "Akvorado Inlet",
       "presentationRole": "support",
       "runtime": {
+        "appId": "akvorado",
         "containerService": "akvorado-inlet",
         "networks": [
           "intranet"
@@ -7986,6 +8081,7 @@
       "name": "Akvorado Orchestrator",
       "presentationRole": "support",
       "runtime": {
+        "appId": "akvorado",
         "containerService": "akvorado-orchestrator",
         "networks": [
           "intranet"
@@ -8015,6 +8111,7 @@
       "name": "Akvorado Outlet",
       "presentationRole": "support",
       "runtime": {
+        "appId": "akvorado",
         "containerService": "akvorado-outlet",
         "networks": [
           "intranet"
@@ -8043,6 +8140,7 @@
       },
       "name": "Grafana Alloy",
       "runtime": {
+        "appId": "grafana",
         "containerService": "alloy",
         "networks": [
           "default",
@@ -8123,6 +8221,7 @@
       "name": "AutoXpose",
       "presentationRole": "support",
       "runtime": {
+        "appId": "autoxpose",
         "containerService": "autoxpose",
         "networks": [
           "docker-proxy",
@@ -8203,6 +8302,7 @@
       },
       "name": "Bichon UI",
       "runtime": {
+        "appId": "bichon",
         "containerService": "bichon",
         "networks": [
           "traefik_network"
@@ -8266,6 +8366,7 @@
       "name": "ClamAV",
       "presentationRole": "support",
       "runtime": {
+        "appId": "clamav",
         "containerService": "clamav",
         "provider": "truenas-app"
       },
@@ -8288,6 +8389,7 @@
       },
       "name": "ClickHouse",
       "runtime": {
+        "appId": "clickhouse",
         "containerService": "clickhouse",
         "networks": [
           "intranet"
@@ -8311,6 +8413,7 @@
       "name": "Code Server",
       "presentationRole": "service",
       "runtime": {
+        "appId": "code",
         "containerService": "code-server",
         "provider": "truenas-app"
       },
@@ -8330,6 +8433,7 @@
       },
       "name": "CrowdSec",
       "runtime": {
+        "appId": "crowdsec",
         "containerService": "crowdsec",
         "networks": [
           "default",
@@ -8360,6 +8464,7 @@
       "name": "Cyberbro",
       "presentationRole": "service",
       "runtime": {
+        "appId": "cyberbro",
         "containerService": "cyberbro",
         "networks": [
           "intranet"
@@ -8414,6 +8519,7 @@
       "name": "DefectDojo",
       "presentationRole": "service",
       "runtime": {
+        "appId": "defectdojo",
         "containerService": "defectdojo",
         "networks": [
           "intranet",
@@ -8438,6 +8544,7 @@
       "name": "DefectDojo API",
       "presentationRole": "support",
       "runtime": {
+        "appId": "defectdojo",
         "containerService": "defectdojo-uwsgi",
         "networks": [
           "intranet"
@@ -8460,6 +8567,7 @@
       "name": "DefectDojo Celery Beat",
       "presentationRole": "support",
       "runtime": {
+        "appId": "defectdojo",
         "containerService": "defectdojo-celerybeat",
         "networks": [
           "intranet"
@@ -8477,6 +8585,7 @@
       "name": "DefectDojo Initializer",
       "presentationRole": "support",
       "runtime": {
+        "appId": "defectdojo",
         "containerService": "defectdojo-initializer",
         "networks": [
           "intranet"
@@ -8494,6 +8603,7 @@
       "name": "DefectDojo Worker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "defectdojo",
         "containerService": "defectdojo-celeryworker",
         "networks": [
           "intranet"
@@ -8517,6 +8627,7 @@
       "name": "Dependency-Track",
       "presentationRole": "service",
       "runtime": {
+        "appId": "dependency-track",
         "containerService": "dependency-track",
         "networks": [
           "intranet"
@@ -8539,6 +8650,7 @@
       "name": "Dependency-Track API",
       "presentationRole": "support",
       "runtime": {
+        "appId": "dependency-track",
         "containerService": "dependency-track-api",
         "networks": [
           "intranet"
@@ -8565,6 +8677,7 @@
       "name": "Docker Socket Proxy",
       "presentationRole": "support",
       "runtime": {
+        "appId": "docker-socket-proxy",
         "containerService": "docker-socket-proxy",
         "networks": [
           "docker-proxy",
@@ -8626,6 +8739,7 @@
       "name": "Docling Serve",
       "presentationRole": "service",
       "runtime": {
+        "appId": "docling",
         "containerService": "docling",
         "networks": [
           "intranet",
@@ -8729,6 +8843,7 @@
       "name": "OWASP DevSecOps Maturity Model",
       "presentationRole": "service",
       "runtime": {
+        "appId": "dsomm",
         "containerService": "dsomm",
         "networks": [
           "intranet"
@@ -8752,6 +8867,7 @@
       "name": "DSOMM GitHub Baseline",
       "presentationRole": "support",
       "runtime": {
+        "appId": "dsomm",
         "containerService": "dsomm-baseline",
         "networks": [
           "intranet"
@@ -8799,6 +8915,7 @@
       "name": "FastAPI Sample",
       "presentationRole": "support",
       "runtime": {
+        "appId": "sample",
         "containerService": "fastapi-sample",
         "networks": [
           "intranet",
@@ -8818,6 +8935,7 @@
       "kind": "object-storage",
       "name": "Garage S3 API",
       "runtime": {
+        "appId": "garage",
         "containerService": "garage",
         "networks": [
           "traefik_network"
@@ -8836,6 +8954,7 @@
       "kind": "application",
       "name": "Garage Web UI",
       "runtime": {
+        "appId": "garage",
         "containerService": "webui",
         "networks": [
           "traefik_network"
@@ -8853,6 +8972,7 @@
       "kind": "status-monitor",
       "name": "Gatus UI",
       "runtime": {
+        "appId": "gatus",
         "containerService": "gatus",
         "networks": [
           "docker-proxy",
@@ -8905,6 +9025,7 @@
       },
       "name": "Grafana",
       "runtime": {
+        "appId": "grafana",
         "containerService": "grafana",
         "provider": "truenas-app"
       },
@@ -9005,6 +9126,7 @@
       "name": "Homarr",
       "presentationRole": "support",
       "runtime": {
+        "appId": "homarr",
         "containerService": "homarr",
         "networks": [
           "docker-proxy",
@@ -9023,6 +9145,7 @@
       "kind": "configuration-reconciler",
       "name": "Homarr Reconciler",
       "runtime": {
+        "appId": "homarr",
         "containerService": "homarr-sync",
         "networks": [
           "intranet"
@@ -9048,7 +9171,7 @@
       "name": "Home Assistant UI",
       "presentationRole": "service",
       "runtime": {
-        "appId": "homeassistant",
+        "appId": "home-assistant",
         "containerService": "homeassistant",
         "networks": [
           "intranet",
@@ -9074,6 +9197,7 @@
       "name": "Project Honey Pot",
       "presentationRole": "support",
       "runtime": {
+        "appId": "honeypot",
         "containerService": "honeypot",
         "networks": [
           "default",
@@ -9098,6 +9222,7 @@
       },
       "name": "InfluxDB",
       "runtime": {
+        "appId": "influxdb",
         "containerService": "influxdb",
         "networks": [
           "intranet"
@@ -9188,6 +9313,7 @@
       },
       "name": "Apache Kafka",
       "runtime": {
+        "appId": "kafka",
         "containerService": "kafka",
         "networks": [
           "intranet"
@@ -9251,6 +9377,7 @@
       "kind": "workflow",
       "name": "Langflow",
       "runtime": {
+        "appId": "langflow",
         "containerService": "langflow",
         "networks": [
           "intranet",
@@ -9268,6 +9395,7 @@
       "kind": "application",
       "name": "Langfuse Web",
       "runtime": {
+        "appId": "langfuse",
         "containerService": "langfuse-web",
         "networks": [
           "intranet"
@@ -9285,6 +9413,7 @@
       "kind": "worker",
       "name": "Langfuse Worker",
       "runtime": {
+        "appId": "langfuse",
         "containerService": "langfuse-worker",
         "networks": [
           "intranet"
@@ -9308,6 +9437,7 @@
       "name": "LanguageTool",
       "presentationRole": "service",
       "runtime": {
+        "appId": "languagetool",
         "containerService": "languagetool",
         "provider": "truenas-app"
       },
@@ -9335,6 +9465,7 @@
       "name": "Lidarr",
       "presentationRole": "service",
       "runtime": {
+        "appId": "lidarr",
         "containerService": "lidarr",
         "networks": [
           "media",
@@ -9360,6 +9491,7 @@
       "name": "Lidarr exporter",
       "presentationRole": "support",
       "runtime": {
+        "appId": "lidarr",
         "containerService": "lidarr-exporter",
         "networks": [
           "intranet",
@@ -9378,6 +9510,7 @@
       "kind": "gateway",
       "name": "LiteLLM",
       "runtime": {
+        "appId": "litellm",
         "containerService": "litellm",
         "provider": "truenas-app"
       },
@@ -9402,6 +9535,7 @@
       },
       "name": "Loki",
       "runtime": {
+        "appId": "grafana",
         "containerService": "loki",
         "provider": "truenas-app"
       },
@@ -9422,6 +9556,7 @@
       "name": "Cyberbro MCP",
       "presentationRole": "support",
       "runtime": {
+        "appId": "cyberbro",
         "containerService": "mcp-cyberbro",
         "networks": [
           "intranet"
@@ -9449,6 +9584,7 @@
       "name": "DefectDojo MCP",
       "presentationRole": "support",
       "runtime": {
+        "appId": "mcp-defectdojo",
         "containerService": "mcp-defectdojo",
         "provider": "truenas-app"
       },
@@ -9469,6 +9605,7 @@
       "name": "Gatus MCP",
       "presentationRole": "support",
       "runtime": {
+        "appId": "mcp-gatus",
         "containerService": "mcp-gatus",
         "provider": "truenas-app"
       },
@@ -9489,6 +9626,7 @@
       "name": "Grafana MCP",
       "presentationRole": "support",
       "runtime": {
+        "appId": "mcp-grafana",
         "containerService": "mcp-grafana",
         "provider": "truenas-app"
       },
@@ -9509,6 +9647,7 @@
       "name": "Sentry MCP",
       "presentationRole": "support",
       "runtime": {
+        "appId": "mcp-sentry",
         "containerService": "mcp-sentry",
         "provider": "truenas-app"
       },
@@ -9553,6 +9692,7 @@
       },
       "name": "Mimir",
       "runtime": {
+        "appId": "grafana",
         "containerService": "mimir",
         "provider": "truenas-app"
       },
@@ -9566,6 +9706,7 @@
       "kind": "object-storage",
       "name": "MinIO",
       "runtime": {
+        "appId": "minio",
         "containerService": "minio",
         "networks": [
           "intranet"
@@ -9586,6 +9727,7 @@
       },
       "name": "MongoDB",
       "runtime": {
+        "appId": "mongo",
         "containerService": "mongo",
         "networks": [
           "intranet"
@@ -9603,6 +9745,7 @@
       "kind": "workflow",
       "name": "n8n",
       "runtime": {
+        "appId": "n8n",
         "containerService": "n8n",
         "networks": [
           "intranet"
@@ -9655,6 +9798,7 @@
       "name": "NetBox",
       "presentationRole": "service",
       "runtime": {
+        "appId": "netbox",
         "containerService": "netbox",
         "networks": [
           "intranet"
@@ -9676,6 +9820,7 @@
       "name": "NetBox Worker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "netbox",
         "containerService": "netbox-worker",
         "networks": [
           "intranet"
@@ -9703,6 +9848,7 @@
       "name": "Nexus Repository",
       "presentationRole": "service",
       "runtime": {
+        "appId": "nexus",
         "containerService": "nexus",
         "networks": [
           "traefik_network"
@@ -9766,6 +9912,7 @@
       },
       "name": "ntopng",
       "runtime": {
+        "appId": "ntopng",
         "containerService": "ntopng",
         "provider": "truenas-app"
       },
@@ -9786,6 +9933,7 @@
       },
       "name": "ntopng Exporter",
       "runtime": {
+        "appId": "ntopng-exporter",
         "containerService": "ntopng-exporter",
         "provider": "truenas-app"
       },
@@ -9799,6 +9947,7 @@
       "kind": "application",
       "name": "Obsidian",
       "runtime": {
+        "appId": "obsidian",
         "containerService": "obsidian",
         "provider": "truenas-app"
       },
@@ -9812,6 +9961,7 @@
       "kind": "model-runtime",
       "name": "Ollama",
       "runtime": {
+        "appId": "ollama",
         "containerService": "ollama",
         "provider": "truenas-app"
       },
@@ -9898,6 +10048,7 @@
       "kind": "service",
       "name": "OpenRAG Backend",
       "runtime": {
+        "appId": "openrag",
         "containerService": "openrag-backend",
         "networks": [
           "intranet",
@@ -9915,6 +10066,7 @@
       "kind": "application",
       "name": "OpenRAG Frontend",
       "runtime": {
+        "appId": "openrag",
         "containerService": "openrag-frontend",
         "networks": [
           "intranet",
@@ -9936,6 +10088,7 @@
       },
       "name": "OpenSearch",
       "runtime": {
+        "appId": "opensearch",
         "containerService": "opensearch",
         "networks": [
           "intranet"
@@ -9956,6 +10109,7 @@
       },
       "name": "OpenSearch Dashboards",
       "runtime": {
+        "appId": "opensearch",
         "containerService": "dashboards",
         "networks": [
           "intranet"
@@ -9990,6 +10144,7 @@
       },
       "name": "OpenSearch Security",
       "runtime": {
+        "appId": "opensearch",
         "containerService": "opensearch-security",
         "networks": [
           "nabla-security"
@@ -10064,6 +10219,7 @@
       },
       "name": "pfSense Exporter",
       "runtime": {
+        "appId": "prometheus",
         "containerService": "pfsense-exporter",
         "provider": "truenas-app"
       },
@@ -10087,6 +10243,7 @@
       "name": "Pi-hole",
       "presentationRole": "core",
       "runtime": {
+        "appId": "pihole",
         "containerService": "pihole",
         "networks": [
           "intranet"
@@ -10105,6 +10262,7 @@
       "name": "Pi-hole DNS Sync",
       "presentationRole": "support",
       "runtime": {
+        "appId": "pihole",
         "containerService": "pihole-dns-sync",
         "networks": [
           "docker-proxy",
@@ -10129,6 +10287,7 @@
       "name": "Pi-hole Exporter",
       "presentationRole": "support",
       "runtime": {
+        "appId": "pihole",
         "containerService": "pihole-exporter",
         "networks": [
           "intranet"
@@ -10152,6 +10311,7 @@
       "name": "Plumber",
       "presentationRole": "service",
       "runtime": {
+        "appId": "plumber",
         "containerService": "plumber",
         "networks": [
           "intranet"
@@ -10174,6 +10334,7 @@
       "name": "Plumber API",
       "presentationRole": "support",
       "runtime": {
+        "appId": "plumber",
         "containerService": "plumber-api",
         "networks": [
           "intranet"
@@ -10195,6 +10356,7 @@
       "name": "Plumber Worker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "plumber",
         "containerService": "plumber-worker",
         "networks": [
           "intranet"
@@ -10219,6 +10381,7 @@
       "name": "Portracker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "portracker",
         "containerService": "portracker",
         "provider": "truenas-app"
       },
@@ -10239,6 +10402,7 @@
       "name": "PostgreSQL Exporter",
       "presentationRole": "support",
       "runtime": {
+        "appId": "postgres-exporter",
         "containerService": "postgres_exporter",
         "networks": [
           "default"
@@ -10283,6 +10447,7 @@
       },
       "name": "Prometheus",
       "runtime": {
+        "appId": "prometheus",
         "containerService": "prometheus",
         "networks": [
           "intranet"
@@ -10305,6 +10470,7 @@
       },
       "name": "Alertmanager",
       "runtime": {
+        "appId": "prometheus",
         "containerService": "alertmanager",
         "networks": [
           "intranet"
@@ -10385,6 +10551,7 @@
       "name": "Grafana Pyroscope",
       "presentationRole": "service",
       "runtime": {
+        "appId": "pyroscope",
         "containerService": "pyroscope",
         "provider": "truenas-app"
       },
@@ -10559,6 +10726,7 @@
       "name": "Scanopy",
       "presentationRole": "service",
       "runtime": {
+        "appId": "scanopy",
         "containerService": "scanopy",
         "networks": [
           "intranet",
@@ -10583,6 +10751,7 @@
       "name": "Scanopy Daemon",
       "presentationRole": "support",
       "runtime": {
+        "appId": "scanopy",
         "containerService": "scanopy-daemon",
         "provider": "truenas-app"
       },
@@ -10609,6 +10778,7 @@
       "name": "Scrutiny",
       "presentationRole": "support",
       "runtime": {
+        "appId": "scrutiny",
         "containerService": "scrutiny",
         "networks": [
           "intranet"
@@ -10625,6 +10795,7 @@
       "kind": "metrics-collector",
       "name": "Scrutiny Collector",
       "runtime": {
+        "appId": "scrutiny",
         "containerService": "scrutiny-collector",
         "networks": [
           "intranet"
@@ -10680,6 +10851,7 @@
       "name": "Sentry",
       "presentationRole": "service",
       "runtime": {
+        "appId": "sentry",
         "containerService": "sentry-web",
         "networks": [
           "intranet",
@@ -10725,6 +10897,7 @@
       "name": "Sentry Relay",
       "presentationRole": "support",
       "runtime": {
+        "appId": "sentry",
         "containerService": "relay",
         "networks": [
           "intranet",
@@ -10745,6 +10918,7 @@
       "name": "Sentry Snuba API",
       "presentationRole": "support",
       "runtime": {
+        "appId": "sentry",
         "containerService": "snuba-api",
         "networks": [
           "intranet",
@@ -10764,6 +10938,7 @@
       "name": "Sentry Taskbroker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "sentry",
         "containerService": "taskbroker",
         "networks": [
           "intranet",
@@ -10783,6 +10958,7 @@
       "name": "Sentry Taskworker",
       "presentationRole": "support",
       "runtime": {
+        "appId": "sentry",
         "containerService": "sentry-taskworker",
         "networks": [
           "intranet",
@@ -10879,6 +11055,7 @@
       "name": "Squid Proxy",
       "presentationRole": "support",
       "runtime": {
+        "appId": "squid",
         "containerService": "squid",
         "networks": [
           "intranet"
@@ -10899,6 +11076,7 @@
       },
       "name": "Suricata",
       "runtime": {
+        "appId": "suricata",
         "containerService": "suricata",
         "provider": "truenas-app"
       },
@@ -10936,6 +11114,7 @@
       },
       "name": "Tempo",
       "runtime": {
+        "appId": "grafana",
         "containerService": "tempo",
         "provider": "truenas-app"
       },
@@ -10956,6 +11135,7 @@
       "name": "Traefik",
       "presentationRole": "core",
       "runtime": {
+        "appId": "traefik",
         "containerService": "traefik",
         "networks": [
           "ix-cloudflared_default",
@@ -11003,6 +11183,7 @@
       "name": "Vaultwarden",
       "presentationRole": "service",
       "runtime": {
+        "appId": "vaultwarden",
         "containerService": "vaultwarden",
         "networks": [
           "default",
@@ -11027,6 +11208,7 @@
       "name": "Vaultwarden REST API Adapter",
       "presentationRole": "support",
       "runtime": {
+        "appId": "vaultwarden",
         "containerService": "bitwarden-api",
         "networks": [
           "default",
@@ -11047,6 +11229,7 @@
       "kind": "application",
       "name": "Wazuh Dashboard",
       "runtime": {
+        "appId": "wazuh",
         "containerService": "wazuh.dashboard",
         "provider": "truenas-app"
       },
@@ -11060,6 +11243,7 @@
       "kind": "telemetry-forwarder",
       "name": "Wazuh OpenSearch Forwarder",
       "runtime": {
+        "appId": "wazuh",
         "containerService": "wazuh-forwarder",
         "networks": [
           "default",
@@ -11077,6 +11261,7 @@
       "kind": "search",
       "name": "Wazuh Indexer",
       "runtime": {
+        "appId": "wazuh",
         "containerService": "wazuh.indexer",
         "provider": "truenas-app"
       },
@@ -11095,6 +11280,7 @@
       },
       "name": "Wazuh Manager",
       "runtime": {
+        "appId": "wazuh",
         "containerService": "wazuh.manager",
         "provider": "truenas-app"
       },

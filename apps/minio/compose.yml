@@ -20,6 +20,7 @@ services:
       category: data
       runtime:
         provider: truenas-app
+        appId: minio
         containerService: minio
       exposure:
         - name: public

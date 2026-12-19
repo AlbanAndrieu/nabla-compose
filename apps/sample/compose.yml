@@ -46,6 +46,7 @@ services:
           cloudflareTunnel: true
       runtime:
         provider: truenas-app
+        appId: sample
         containerService: fastapi-sample
       # Display only, nothing requires it: its probes then see every other App up.
       lifecycle:

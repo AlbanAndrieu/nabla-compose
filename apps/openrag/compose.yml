@@ -23,6 +23,7 @@ services:
       category: ai
       runtime:
         provider: truenas-app
+        appId: openrag
         containerService: openrag-backend
       relations:
         - target: langflow
@@ -109,6 +110,7 @@ services:
       category: ai
       runtime:
         provider: truenas-app
+        appId: openrag
         containerService: openrag-frontend
       relations:
         - target: openrag-backend

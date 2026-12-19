@@ -37,6 +37,7 @@ services:
       category: ai
       runtime:
         provider: truenas-app
+        appId: langfuse
         containerService: langfuse-worker
       relations:
         - target: langfuse
@@ -136,6 +137,7 @@ services:
       category: ai
       runtime:
         provider: truenas-app
+        appId: langfuse
         containerService: langfuse-web
       relations:
         - target: langfuse

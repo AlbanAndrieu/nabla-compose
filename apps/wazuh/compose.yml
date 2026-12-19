@@ -38,6 +38,7 @@ services:
         blocksLaterWaves: false
       runtime:
         provider: truenas-app
+        appId: wazuh
         containerService: wazuh.manager
       relations:
         - target: wazuh
@@ -131,6 +132,7 @@ services:
       category: security
       runtime:
         provider: truenas-app
+        appId: wazuh
         containerService: wazuh.indexer
       relations:
         - target: wazuh
@@ -207,6 +209,7 @@ services:
       category: security
       runtime:
         provider: truenas-app
+        appId: wazuh
         containerService: wazuh.dashboard
       relations:
         - target: wazuh
@@ -283,6 +286,7 @@ services:
       category: security
       runtime:
         provider: truenas-app
+        appId: wazuh
         containerService: wazuh-forwarder
       relations:
         - target: wazuh
