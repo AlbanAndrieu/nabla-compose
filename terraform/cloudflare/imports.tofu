@@ -101,3 +101,9 @@ import {
   to       = cloudflare_zero_trust_access_application.route[each.key]
   id       = "accounts/${var.account_id}/${each.value}"
 }
+
+# Zone rate limiting entrypoint created in the dashboard: adopt it (19/12/2026).
+import {
+  to = cloudflare_ruleset.zone_ratelimit
+  id = "zones/${var.zone_id}/e8b8a054856f4e7597931a42cf272c42"
+}
