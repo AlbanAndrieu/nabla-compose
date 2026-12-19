@@ -2,7 +2,11 @@
 from __future__ import annotations
 
 from pathlib import Path
+import json
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
 
 import yaml
@@ -10,8 +14,11 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 TARGETS = ROOT / "config/security/external-attack-surface.txt"
 WORKFLOW = ROOT / ".github/workflows/external-attack-surface.yml"
-# Same scope check as the workflow: only the WAN address or albandrieu.com names.
-TARGET = re.compile(r"^https://[a-z0-9-]+(\.[a-z0-9-]+)*\.albandrieu\.com(:[0-9]{1,5})?( @wan)?$")
+TARGET = re.compile(r"^https://[a-z0-9-]+(\.[a-z0-9-]+)+( @wan)?$")
+OWNED = ROOT / "config/security/public-mail-domains.json"
+POLICY = ROOT / "config/security/defectdojo-allowed-imports.json"
+MINIMIZER = ROOT / "scripts/security/minimize-external-nuclei.py"
+PREFLIGHT = ROOT / "scripts/security/nuclei-preflight.py"
 
 
 def targets() -> list[str]:
@@ -21,8 +28,12 @@ def targets() -> list[str]:
 
 class ExternalAttackSurfaceContract(unittest.TestCase):
     def test_targets_stay_in_scope_and_cover_the_haproxy_doors(self) -> None:
+        owned = [d["name"] for d in json.loads(OWNED.read_text(encoding="utf-8"))["domains"]]
         for line in targets():
             self.assertRegex(line, TARGET)
+            host = line.split()[0].removeprefix("https://")
+            # Même contrôle de périmètre que le workflow : domaine possédé ou sous-domaine.
+            self.assertTrue(any(host == d or host.endswith("." + d) for d in owned), host)
         hosts = {line.split()[0].removeprefix("https://") for line in targets()}
         for host in ("apache.albandrieu.com", "redis.albandrieu.com", "traefik.albandrieu.com",
                      "famp-albandrieu.albandrieu.com"):
@@ -67,6 +78,40 @@ class ExternalAttackSurfaceContract(unittest.TestCase):
         self.assertIn("NOT_RUN_OR_INCOMPLETE", text)
         self.assertIn("run-public-tls-audit.py", text)
         self.assertIn("adf4dd45ed5a1a0e29097b747cbfc43d7b193821", text)
+
+    def test_every_owned_apex_is_scanned_weekly_except_the_site_repositories(self) -> None:
+        hosts = {line.split()[0].removeprefix("https://") for line in targets()}
+        owned = {d["name"] for d in json.loads(OWNED.read_text(encoding="utf-8"))["domains"]}
+        # albanandrieu.com et bababou.com ont leur propre Nuclei hebdomadaire dans leur dépôt.
+        self.assertEqual(owned - hosts, {"albanandrieu.com", "bababou.com"})
+        self.assertIn('cron: "41 4 * * 1"', WORKFLOW.read_text(encoding="utf-8"))
+
+    def test_import_policy_allows_exactly_the_declared_targets(self) -> None:
+        hosts = sorted(line.split()[0].removeprefix("https://") for line in targets())
+        spec = json.loads(POLICY.read_text(encoding="utf-8"))["producers"]["nabla-compose-external"]
+        self.assertEqual(spec, {"allow": ["Nuclei Scan"], "hosts": hosts})
+
+    def test_scope_check_rejects_foreign_hosts(self) -> None:
+        def check(url: str) -> int:
+            return subprocess.run([sys.executable, str(MINIMIZER), "--check-target", url],
+                                  check=False, capture_output=True).returncode
+        self.assertEqual(check("https://papapou.com"), 0)
+        self.assertEqual(check("https://famp.albandrieu.com"), 0)
+        for url in ("https://evil.com", "https://papapou.com.evil.com", "http://papapou.com",
+                    "https://papapou.com/path", "https://notpapapou.com"):
+            with self.subTest(url=url):
+                self.assertEqual(check(url), 2)
+
+    def test_redirect_only_apex_is_scanned_but_foreign_redirect_is_blocked(self) -> None:
+        def preflight(status: str, headers: bytes) -> int:
+            with tempfile.TemporaryDirectory() as directory:
+                file = Path(directory) / "headers"
+                file.write_bytes(headers)
+                return subprocess.run([sys.executable, str(PREFLIGHT), status, str(file)],
+                                      check=False, capture_output=True).returncode
+        self.assertEqual(preflight("301", b"HTTP/2 301\r\nlocation: https://www.albanandrieu.com/\r\n\r\n"), 11)
+        self.assertEqual(preflight("301", b"HTTP/2 301\r\nlocation: https://evil.com/\r\n\r\n"), 1)
+        self.assertEqual(preflight("429", b"HTTP/2 429\r\n\r\n"), 12)
 
 
 if __name__ == "__main__":

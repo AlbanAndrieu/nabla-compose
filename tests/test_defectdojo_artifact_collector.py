@@ -45,6 +45,11 @@ def deep_run(run_id=21, **over):
             "head_sha": "d" * 40, **over}
 
 
+def nuclei_run(run_id=21, **over):
+    """Nuclei Bababou : workflow hebdomadaire dédié depuis le 20/12/2026."""
+    return deep_run(run_id, name="Nuclei public DAST (Bababou)", **over)
+
+
 def nuclei_sarif(findings=(("exposed-panel", "error"), ("tech-detect", "warning"))):
     """SARIF tel que `nuclei-safe-report.mjs` le produit."""
     rules, seen = [], set()
@@ -228,18 +233,20 @@ class GitHubArtifactsTests(TestCase):
                          {"zap": "ZAP Scan", "trivy": "Trivy Scan", "nuclei": "SARIF"})
         self.assertEqual(config["workflow_files"],
                          {"zap": "master-dast.yml", "trivy": "security-deep.yml",
-                          "nuclei": "security-deep.yml"})
+                          "nuclei": "nuclei-public.yml"})
         self.assertEqual(pull.SOURCES["bababou"]["kinds"], {"zap", "trivy", "nuclei"})
         self.assertEqual(pull.kind_spec("bababou", "nuclei"),
-                         ("Security deep scan (master)", "nuclei-master.sarif", "SARIF"))
+                         ("Nuclei public DAST (Bababou)", "nuclei-master.sarif", "SARIF"))
         self.assertEqual(pull.kind_spec("alban", "nuclei")[2], "Nuclei Scan")  # Alban inchangé
 
     def test_latest_deep_scan_run_feeds_trivy_and_nuclei(self):
         def runs(route, token):
-            return {"workflow_runs": [deep_run(30)] if "security-deep.yml" in route else []}
+            if "security-deep.yml" in route:
+                return {"workflow_runs": [deep_run(30)]}
+            return {"workflow_runs": [nuclei_run(31)] if "nuclei-public.yml" in route else []}
         with mock.patch.object(poll, "metadata", side_effect=runs):
             self.assertEqual(poll.latest_runs("fixture", source="bababou"),
-                             {"trivy": 30, "nuclei": 30})
+                             {"trivy": 30, "nuclei": 31})
 
     def test_failed_or_foreign_deep_scan_never_selected(self):
         for latest in (deep_run(31, conclusion="failure"),
@@ -252,16 +259,16 @@ class GitHubArtifactsTests(TestCase):
                     mock.patch.object(poll, "metadata", side_effect=runs):
                 found = poll.latest_runs("fixture", source="bababou")
                 if latest["name"] != "Security deep scan (master)" or latest["head_branch"] != "master":
-                    self.assertEqual(found, {"trivy": 30, "nuclei": 30})  # le run étranger est ignoré
+                    self.assertEqual(found, {"trivy": 30})  # le run étranger est ignoré
                 else:
                     self.assertEqual(found, {})  # un run récent échoué bloque l'ancien succès
 
     def test_artifact_name_is_bound_to_the_run_id(self):
-        self.assertEqual(pull.allowed_artifact("nuclei", deep_run(), 21, "bababou"), "nuclei-master-21")
+        self.assertEqual(pull.allowed_artifact("nuclei", nuclei_run(), 21, "bababou"), "nuclei-master-21")
         self.assertEqual(pull.allowed_artifact("trivy", deep_run(), 21, "bababou"), "trivy-master-21")
-        for run in (deep_run(conclusion="failure"), deep_run(name="Production DAST"),
-                    deep_run(head_branch="feature"), deep_run(event="pull_request"),
-                    deep_run(head_sha="nothex")):
+        for run in (nuclei_run(conclusion="failure"), deep_run(),  # l'ancien scan profond ne porte plus Nuclei
+                    nuclei_run(head_branch="feature"), nuclei_run(event="pull_request"),
+                    nuclei_run(head_sha="nothex")):
             with self.subTest(run=run), self.assertRaises(SystemExit):
                 pull.allowed_artifact("nuclei", run, 21, "bababou")
 
@@ -269,7 +276,7 @@ class GitHubArtifactsTests(TestCase):
         listing = {"artifacts": [
             {"name": name, "id": 5, "size_in_bytes": 400, "expired": expired}, *extra]}
         zipped = members if isinstance(members, bytes) else archive(members)
-        with mock.patch.object(pull, "metadata", side_effect=[run or deep_run(), listing]), \
+        with mock.patch.object(pull, "metadata", side_effect=[run or (nuclei_run() if kind == "nuclei" else deep_run()), listing]), \
                 mock.patch.object(pull, "api", return_value=zipped):
             return pull.fetch_raw("bababou", kind, 21, "fixture")
 
@@ -289,7 +296,7 @@ class GitHubArtifactsTests(TestCase):
             "deux artefacts de même nom": dict(members=member, extra=(duplicate,)),
             "nom d'un autre run": dict(members=member, name="nuclei-master-22"),
             "nom hors contrat": dict(members=member, name="nuclei-master-21-copy"),
-            "run échoué": dict(members=member, run=deep_run(conclusion="failure")),
+            "run échoué": dict(members=member, run=nuclei_run(conclusion="failure")),
             "membre brut en plus": dict(members={**member, "nuclei.raw.jsonl": b"{}"}),
             "membre attendu absent": dict(members={"other.sarif": sarif}),
             "archive illisible": dict(members=b"not-a-zip"),
@@ -304,16 +311,48 @@ class GitHubArtifactsTests(TestCase):
     def test_expired_artifact_is_a_missed_window_not_a_rejection(self):
         sarif = json.dumps(nuclei_sarif()).encode()
         self.assertIsNone(self.fetch({"nuclei-master.sarif": sarif}, expired=True))
-        old = deep_run(updated_at="2026-12-01T00:00:00Z")
+        old = nuclei_run(updated_at="2026-12-01T00:00:00Z")
         listing = {"artifacts": []}
         with mock.patch.object(pull, "metadata", side_effect=[old, listing]), \
                 mock.patch.object(pull, "api", side_effect=AssertionError("no download")):
             self.assertIsNone(pull.fetch_raw("bababou", "nuclei", 21, "fixture"))
         # Pendant la fenêtre de rétention, un artefact absent reste une panne du producteur.
-        fresh = deep_run(updated_at=github.datetime.now(github.timezone.utc).isoformat())
+        fresh = nuclei_run(updated_at=github.datetime.now(github.timezone.utc).isoformat())
         with mock.patch.object(pull, "metadata", side_effect=[fresh, listing]), \
                 self.assertRaises(SystemExit):
             pull.fetch_raw("bababou", "nuclei", 21, "fixture")
+
+    def test_compose_external_nuclei_is_minimized_to_owned_origins(self):
+        hosts = pull.external_hosts()
+        self.assertIn("papapou.com", hosts)
+        rows = b"\n".join(json.dumps(r).encode() for r in (
+            {"host": "papapou.com", "severity": "high", "template_id": "git-config"},
+            {"host": "papapou.com", "severity": "info", "template_id": "tech-detect"}))
+        got = [json.loads(l) for l in pull.filter_findings("nuclei", rows, hosts, "compose").splitlines()]
+        self.assertEqual(got, [{"template-id": "git-config", "type": "http",
+                                "info": {"name": "git-config", "severity": "high"},
+                                "matched-at": "https://papapou.com"}])
+        for bad in ({"host": "evil.com", "severity": "high", "template_id": "x"},
+                    {"host": "papapou.com", "severity": "high", "template_id": "x", "curl": "raw"}):
+            with self.subTest(bad=bad), self.assertRaises(SystemExit):
+                pull.filter_findings("nuclei", json.dumps(bad).encode(), hosts, "compose")
+
+    def test_new_dast_sources_go_through_the_generic_puller(self):
+        self.assertEqual(poll.SOURCES["fastapi-sample"]["workflows"]["zap"],
+                         ("OWASP ZAP Web and API", "ZAP Scan"))
+        self.assertEqual(poll.SOURCES["compose"]["workflow_files"]["nuclei"], "external-attack-surface.yml")
+        self.assertEqual(poll.SERVICE_IDS[("fastapi-sample", "zap")], "fastapi-sample-dast")
+        self.assertEqual(poll.staged_path("zap", 7, "fastapi-sample").name, "site-fastapi-sample-7-zap.xml")
+        self.assertEqual(poll.staged_path("trivy", 7, "fastapi-sample").name, "fastapi-7-trivy.json")
+        run = {"id": 7, "name": "OWASP ZAP Web and API", "head_branch": "master", "conclusion": "success",
+               "status": "completed", "event": "schedule", "head_sha": "f" * 40}
+        self.assertEqual(pull.allowed_artifact("zap", run, 7, "fastapi-sample"), "zap-fastapi-report-7")
+        done = mock.Mock(returncode=0, stdout="NO_ACTIONABLE_FINDINGS\n")
+        with mock.patch.object(poll.Path, "exists", return_value=False), \
+                mock.patch.object(poll, "stage_fastapi_handoff", side_effect=AssertionError("Trivy only")), \
+                mock.patch.object(poll.subprocess, "run", return_value=done) as run_mock:
+            self.assertEqual(poll.stage("zap", 7, source="fastapi-sample", token="t"), "NO_FINDINGS_OR_MISSING")
+        self.assertIn("fastapi-sample", run_mock.call_args.args[0])
 
     def test_alban_nuclei_member_matches_the_upload_artifact_layout(self):
         run = {"id": 21, "name": "Nuclei public DAST (Site Alban)", "head_branch": "master",

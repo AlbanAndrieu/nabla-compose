@@ -105,8 +105,9 @@ class NucleiPreflightContract(unittest.TestCase):
                 text=True,
                 check=False,
             )
-            self.assertEqual(rejected.returncode, 1)
-            self.assertIn("NOT_RUN", rejected.stderr)
+            # Edge WAF : couverture incomplète pour cet hôte, les autres cibles continuent.
+            self.assertEqual(rejected.returncode, 12)
+            self.assertIn("INCOMPLETE", rejected.stdout)
             self.assertNotIn("PRIVATE_SECRET", rejected.stdout + rejected.stderr)
             file.write_bytes(b"HTTP/2 200\r\n\r\n")
             accepted = subprocess.run(

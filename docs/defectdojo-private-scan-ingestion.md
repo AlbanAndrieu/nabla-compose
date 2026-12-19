@@ -639,6 +639,32 @@ Bababou, Compose et FastAPI. Avec des scans hebdomadaires et une rétention de
   premier `reimport-scan` sans `auto_create_context`. Le fichier à trois clés
   reste valide et conserve la collecte seule.
 
+### Cadence normalisée et nouvelles sources DAST (20/12/2026)
+
+Contrat commun aux quatre dépôts : **Trivy SCA quotidien** (02:00-04:30 UTC, artefact
+gardé 3 jours) et **Nuclei/ZAP hebdomadaires** (artefact gardé 7 jours). La collecte
+TrueNAS quotidienne (05:50 UTC) attrape donc chaque Trivy le jour même et chaque DAST
+dans sa fenêtre de 7 jours.
+
+| Source | Scan | Workflow (nom exact) | Artefact / membre | Producteur de la politique |
+| --- | --- | --- | --- | --- |
+| compose | Trivy (quotidien) | DefectDojo Compose Trivy Handoff | `defectdojo-compose-trivy-<sha>` | `nabla-compose` |
+| compose | Nuclei externe (lundi) | External attack surface (homelab) | `external-attack-surface-<run>` / `nuclei.jsonl` | `nabla-compose-external` |
+| fastapi-sample | ZAP TrueNAS + FastAPI Cloud (hebdo) | OWASP ZAP Web and API | `zap-fastapi-report-<run>` / `report_json.json` | `fastapi-sample-dast` |
+| bababou | Nuclei SARIF (lundi) | Nuclei public DAST (Bababou) | `nuclei-master-<run>` / `nuclei-master.sarif` | `nabla-site-bababou` |
+
+- Le Nuclei externe de Compose couvre désormais tous les domaines possédés
+  (`public-mail-domains.json`), sauf `albanandrieu.com` et `bababou.com`, déjà scannés par
+  leur dépôt. La liste `config/security/external-attack-surface.txt` est la seule source :
+  le périmètre du workflow, le minimiseur, le staging et la politique d'import
+  (hôtes explicites, vérifiés par test) en dérivent.
+- Préflight : un apex en simple redirection HTTPS vers un domaine possédé est scanné
+  (exit 11, l'edge qui répond est une porte) ; un edge qui refuse la sonde (WAF/quota,
+  exit 12) est compté `INCOMPLETE` sans arrêter les autres hôtes ; tout autre écart
+  reste bloquant.
+- Engagements : Nuclei Compose et ZAP FastAPI rejoignent l'engagement existant de leur
+  source (`defectdojo-collector-engagements.json`), distingués par le type de test.
+
 ### Ce qui doit rester privé
 
 Rapports Betterleaks/GitGuardian, correspondances de secrets, PII, SBOM,
