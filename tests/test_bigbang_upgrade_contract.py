@@ -62,13 +62,8 @@ class BigBangUpgradeContractTest(unittest.TestCase):
         for image in ("snuba", "relay", "taskbroker"):
             self.assertIn(f"image: ghcr.io/getsentry/{image}:26.11.0", sentry)
         self.assertNotRegex(sentry, r"(?m)^\s*image:.*:26\.8\.0")
-        click = source("apps/sentry-clickhouse/compose.yml")
-        self.assertIn(
-            "image: clickhouse/clickhouse-server:26.8.36.3@sha256:"
-            "d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7",
-            click,
-        )
-        self.assertIn("/mnt/cpool/sentry-clickhouse/data:/var/lib/clickhouse", click)
+        # H05 (19/12/2026) : Sentry sur le ClickHouse partagé, même ligne 26.8 que l'amont.
+        self.assertIn("image: docker.io/clickhouse/clickhouse-server:26.8.", source("apps/clickhouse/compose.yml"))
         config = source("apps/sentry/config/sentry.conf.py")
         self.assertIn('SENTRY_TSDB = "sentry.tsdb.snuba.SnubaTSDB"', config)
         secret = source("scripts/truenas/reconcile-sentry-system-secret.sh")
@@ -76,7 +71,7 @@ class BigBangUpgradeContractTest(unittest.TestCase):
         self.assertIn("SENTRY_SYSTEM_SECRET_KEY", secret)
 
     def test_sentry_clickhouse_migration_config_matches_upstream_merge_tree_scope(self):
-        config = ET.fromstring(source("apps/sentry-clickhouse/config.xml"))
+        config = ET.fromstring(source("apps/clickhouse/config/sentry-mergetree.xml"))
         self.assertEqual(config.findtext("./merge_tree/allow_nullable_key"), "1")
         self.assertEqual(config.findtext("./merge_tree/enable_mixed_granularity_parts"), "1")
         self.assertEqual(config.findtext("./merge_tree/max_suspicious_broken_parts"), "100")

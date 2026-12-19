@@ -507,22 +507,6 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         self.assertNotIn("/usr/share/graylog/data/config", graylog)
         self.assertNotIn("/mnt/cpool/graylog/data:/usr/share/graylog/data", graylog)
 
-    def test_sentry_clickhouse_is_pinned_to_upstream_supported_version(self) -> None:
-        compose = self.read("apps/sentry-clickhouse/compose.yml")
-        config = self.read("apps/sentry-clickhouse/config.xml")
-
-        self.assertIn(
-            "clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7",
-            compose,
-        )
-        self.assertIn("/mnt/cpool/sentry-clickhouse/data:/var/lib/clickhouse", compose)
-        self.assertIn("/mnt/cpool/sentry-clickhouse/logs:/var/log/clickhouse-server", compose)
-        self.assertIn("configs:\n  sentry_clickhouse_config:\n    file: ./config.xml", compose)
-        self.assertIn("target: /etc/clickhouse-server/config.d/sentry.xml", compose)
-        self.assertNotIn("./config.xml:/etc/clickhouse-server/config.d/sentry.xml:ro", compose)
-        self.assertIn("sentry-clickhouse", compose)
-        self.assertNotIn("/mnt/cpool/clickhouse", compose)
-        self.assertIn("<enable_mixed_granularity_parts>1</enable_mixed_granularity_parts>", config)
 
     def test_shared_kafka_is_pinned_and_independent_from_sentry(self) -> None:
         kafka = self.read("apps/kafka/compose.yml")
@@ -791,16 +775,6 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
         self.assertIn("oauth2-token-refresh-task", lifecycle)
         self.assertIn("BICHON_ENCRYPT_PASSWORD", lifecycle)
 
-    def test_sentry_clickhouse_bridge_keeps_shared_clickhouse_gate(self) -> None:
-        bridge = self.read("apps/sentry-clickhouse/README.md")
-
-        self.assertIn("one shared ClickHouse", bridge)
-        self.assertIn("26.8.2.7", bridge)
-        self.assertIn("Sentry/Snuba", bridge)
-        self.assertIn("0041_adjust_partitioning_meta_tables", bridge)
-        self.assertIn("allow_dimensions_outside_sorting_key=1", bridge)
-        self.assertIn("25.3.6.10034.altinitystable", bridge)
-        self.assertIn("retire `apps/sentry-clickhouse`", bridge)
 
     def test_langfuse_v4_fresh_reset_is_documented(self) -> None:
         runbook = self.read("docs/truenas-app-lifecycle.md")

@@ -8,7 +8,7 @@ source "${SCRIPT_DIR}/../lib/common.sh"
 MODE="${1:---check}"
 LEGACY_FILE="${SENTRY_SECRET_FILE:-/mnt/cpool/sentry/.env.secrets}"
 CANONICAL_FILE="${SENTRY_RUNTIME_SECRET_FILE:-/mnt/cpool/secrets/runtime/sentry/.env.secrets}"
-CLICKHOUSE_CONTAINER="${SENTRY_CLICKHOUSE_CONTAINER:-ix-sentry-clickhouse-sentry-clickhouse-1}"
+CLICKHOUSE_CONTAINER="${SENTRY_CLICKHOUSE_CONTAINER:-ix-clickhouse-clickhouse-1}"
 DIAG="${SCRIPT_DIR}/diagnose-sentry-runtime-clickhouse-credential.sh"
 TIMEOUT_SECONDS="${SENTRY_RUNTIME_CLICKHOUSE_RECONCILE_TIMEOUT_SECONDS:-20}"
 

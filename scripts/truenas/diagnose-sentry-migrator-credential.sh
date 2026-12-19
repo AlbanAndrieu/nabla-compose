@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../lib/common.sh"
 
 SECRET_FILE="${SENTRY_MIGRATOR_SECRET_FILE:-/mnt/cpool/sentry/.env.migrator.secrets}"
-CLICKHOUSE_CONTAINER="${SENTRY_CLICKHOUSE_CONTAINER:-ix-sentry-clickhouse-sentry-clickhouse-1}"
+CLICKHOUSE_CONTAINER="${SENTRY_CLICKHOUSE_CONTAINER:-ix-clickhouse-clickhouse-1}"
 TIMEOUT_SECONDS="${SENTRY_MIGRATOR_CHECK_TIMEOUT_SECONDS:-15}"
 
 require_root "run as root on TrueNAS"

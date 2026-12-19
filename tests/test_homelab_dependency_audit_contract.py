@@ -43,7 +43,7 @@ def test_monitoring_coverage_not_equated_to_runtime_outage() -> None:
 
 def test_docker_only_dns_requires_in_network_check() -> None:
     source = AUDIT.read_text(encoding="utf-8")
-    assert '"kafka", "sentry-clickhouse"' in source
+    assert 'monitor.get("host") in {"kafka"}' in source
     assert "requires in-network probe" in source
     assert "uncovered += len(host_only)" in source
 

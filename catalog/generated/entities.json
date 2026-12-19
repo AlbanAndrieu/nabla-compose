@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:7ad4ca2f4a7c2bba9281f24c370e0a21679a3186d0366ba9153ce9ca89729e6e",
+  "catalogRevision": "sha256:c5838500af8a54c12465d6592d42efb11a415244a2c9153ce029dab2089b2def",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -11717,43 +11717,6 @@
           "image": "docker.io/redis:8.12.2@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030",
           "provider": "truenas-app",
           "source": "apps/redis/compose.yml#services/redis"
-        }
-      }
-    },
-    {
-      "apiVersion": "backstage.io/v1alpha1",
-      "entityRef": "resource:default/sentry-clickhouse",
-      "kind": "Resource",
-      "metadata": {
-        "annotations": {
-          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/sentry-clickhouse/",
-          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
-        },
-        "description": "Retired 19/12/2026 - Sentry now uses the shared ClickHouse; old data kept until the owner deletes it.",
-        "labels": {
-          "albandrieu.com/bia-scope": "inherited",
-          "albandrieu.com/operational-criticality": "critical",
-          "albandrieu.com/operational-state": "disabled"
-        },
-        "name": "sentry-clickhouse",
-        "tags": [
-          "data",
-          "observability"
-        ],
-        "title": "Sentry ClickHouse"
-      },
-      "sourcePath": "apps/sentry-clickhouse/catalog-info.yaml",
-      "spec": {
-        "owner": "group:default/nabla-platform",
-        "system": "system:default/nabla-homelab",
-        "type": "database"
-      },
-      "x-nabla": {
-        "runtime": {
-          "containerService": "sentry-clickhouse",
-          "image": "clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7",
-          "provider": "truenas-app",
-          "source": "apps/sentry-clickhouse/compose.yml#services/sentry-clickhouse"
         }
       }
     },

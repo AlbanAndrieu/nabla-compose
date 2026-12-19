@@ -7,7 +7,7 @@ source "${SCRIPT_DIR}/../lib/common.sh"
 
 MODE="${1:---check}"
 SECRET_FILE="${SENTRY_MIGRATOR_SECRET_FILE:-/mnt/cpool/sentry/.env.migrator.secrets}"
-CLICKHOUSE_CONTAINER="${SENTRY_CLICKHOUSE_CONTAINER:-ix-sentry-clickhouse-sentry-clickhouse-1}"
+CLICKHOUSE_CONTAINER="${SENTRY_CLICKHOUSE_CONTAINER:-ix-clickhouse-clickhouse-1}"
 DIAG="${SCRIPT_DIR}/diagnose-sentry-migrator-credential.sh"
 
 case "${MODE}" in
