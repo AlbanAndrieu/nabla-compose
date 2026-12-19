@@ -1,3 +1,10 @@
+# [0.202.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.201.0...0.202.0) (2026-12-19)
+
+
+### Features
+
+* **sentry:** ClickHouse partagé, instance dédiée retirée (H05) ([#673](https://github.com/AlbanAndrieu/nabla-compose/issues/673)) ([c65c8b6](https://github.com/AlbanAndrieu/nabla-compose/commit/c65c8b674e34a59307bb13fa981f82079ffecb46)), closes [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667) [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667)
+
 # [0.201.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.200.1...0.201.0) (2026-12-19)
 
 
