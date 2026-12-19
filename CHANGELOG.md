@@ -1,3 +1,10 @@
+## [0.203.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.203.0...0.203.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **defectdojo:** collecte isolée par scan, artefacts expirés et import automatique approuvé ([#679](https://github.com/AlbanAndrieu/nabla-compose/issues/679)) ([faaccc6](https://github.com/AlbanAndrieu/nabla-compose/commit/faaccc670caf7e8cabf99e906982fdd2295cbf34))
+
 # [0.203.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.202.0...0.203.0) (2026-12-19)
 
 
