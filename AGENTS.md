@@ -102,21 +102,8 @@ wins by repository convention (OpenCode combines instruction sources; it does
 not enforce this priority itself). Load skills on demand. Start non-trivial
 work with `mise run agent-context` and change one logical unit at a time.
 
-Consult [the conditional playbook](docs/agent-execution-playbook.md) for agent/hook recovery, shell UX, GitHub CI, service migrations and local environment setup. `CLAUDE.md` and `.claude/CLAUDE.md` are thin adapters only.
+Consult [the conditional playbook](docs/agent-execution-playbook.md) for agent/hook recovery, shell UX, GitHub CI, service migrations and local environment setup. `CLAUDE.md` and `.claude/CLAUDE.md` are thin adapters only. OpenSpec items (H04/H10/HP/TP/W15/AISEC/A9, DECEPTION and AISEC scope): follow [the agent rule](openspec/README.md#règle-des-agents) before any code.
 
 ## Pass-triage integration
 For agent passes, use the reviewed [canonical engine](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/scripts/coder/devbox-pass-triage.py); [extension roadmap and contract](https://github.com/AlbanAndrieu/nabla-openclaw/pull/57). Retain the native `scripts/agent-pass-triage.py` while migrating, without duplicating its facts into agent prose.
 Target: the common `pass-triage start --root /absolute/worktree` then `check` and `report` with that same root, with Compose catalog/infrastructure checks and existing offline/pre-push gates as a registered extension if needed; never a second autonomous engine. Keep existing checks and workflows until parity at the exact SHA is proven. Do not fetch or install extension code automatically; local repo policy remains authoritative. See the roadmap; plugin implementation and runtime reception are `NOT_RUN` until proven.
-
-## OpenSpec — périmètre DECEPTION et AISEC
-
-Pour un item migré H04/H10/HP/TP/W15/AISEC/A9 concernant ce dépôt, la roadmap
-reste l'index de sélection et des preuves ; les tâches détaillées et leur
-critère de sortie sont dans le changement OpenSpec lié. Lire sa proposition,
-sa conception, sa spec et ses tâches avant tout code ; traiter la première
-tâche non cochée compatible avec la priorité et les dépendances. Ne pas
-réimplémenter une tâche déjà reçue. Exécuter la validation OpenSpec locale
-selon [le mode d'emploi](openspec/README.md), puis les gates natives ; si
-le CLI ou un contrôle manque, noter NOT_RUN. Archiver uniquement après
-réception revue et sans fusion automatique. Aucun skill externe ou apply
-implicite. Ce périmètre n'altère pas les autres roadmaps.
