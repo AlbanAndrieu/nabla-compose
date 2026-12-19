@@ -192,7 +192,7 @@ for id in "${container_ids[@]}"; do
     docker exec "${id}" sh -lc \
       'ps -eo pid,etime,args | grep -v "[g]rep" | grep -E "(replacer|subscriptions-scheduler-executor|rust-consumer)"' \
       2>/dev/null || true
-    for target in kafka:9092 redis:6379 sentry-clickhouse:9000; do
+    for target in kafka:9092 redis:6379 clickhouse:9000; do
       host="${target%:*}"
       port="${target##*:}"
       if docker exec "${id}" python3 -c '

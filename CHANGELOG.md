@@ -1,3 +1,17 @@
+# [0.202.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.201.0...0.202.0) (2026-12-19)
+
+
+### Features
+
+* **sentry:** ClickHouse partagé, instance dédiée retirée (H05) ([#673](https://github.com/AlbanAndrieu/nabla-compose/issues/673)) ([c65c8b6](https://github.com/AlbanAndrieu/nabla-compose/commit/c65c8b674e34a59307bb13fa981f82079ffecb46)), closes [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667) [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667)
+
+# [0.201.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.200.1...0.201.0) (2026-12-19)
+
+
+### Features
+
+* **litellm:** relais GPT-5.4 et clés d'évaluation GPT-5.4/Astra (suite de [#670](https://github.com/AlbanAndrieu/nabla-compose/issues/670)) ([#674](https://github.com/AlbanAndrieu/nabla-compose/issues/674)) ([77baec8](https://github.com/AlbanAndrieu/nabla-compose/commit/77baec8e69d5eae56ae855b13f61864c40b02877)), closes [#668](https://github.com/AlbanAndrieu/nabla-compose/issues/668) [#672](https://github.com/AlbanAndrieu/nabla-compose/issues/672)
+
 ## [0.200.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.200.0...0.200.1) (2026-12-19)
 
 

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:ff8fd75e7a5b80044fac5bcd5557111de5ac9918f7032bda268de8df063322b0",
+  "catalogRevision": "sha256:31df75db93cf8fa071b0ce33ab41096a88d7543594f84da8a7083dfc212b0c0a",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -8869,7 +8869,7 @@
         "dependsOn": [
           "resource:default/kafka",
           "resource:default/redis",
-          "resource:default/sentry-clickhouse"
+          "resource:default/clickhouse"
         ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
@@ -11821,7 +11821,7 @@
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/sentry-clickhouse/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Dedicated analytical datastore for the self-hosted Sentry stack.",
+        "description": "Retired 19/12/2026 - Sentry now uses the shared ClickHouse; old data kept until the owner deletes it.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "critical",

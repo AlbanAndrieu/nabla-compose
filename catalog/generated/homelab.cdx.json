@@ -784,9 +784,9 @@
     },
     {
       "dependsOn": [
+        "resource:default/clickhouse",
         "resource:default/kafka",
-        "resource:default/redis",
-        "resource:default/sentry-clickhouse"
+        "resource:default/redis"
       ],
       "ref": "component:default/sentry-snuba-api"
     },
@@ -1105,7 +1105,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:ff8fd75e7a5b80044fac5bcd5557111de5ac9918f7032bda268de8df063322b0"
+        "value": "sha256:31df75db93cf8fa071b0ce33ab41096a88d7543594f84da8a7083dfc212b0c0a"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1113,7 +1113,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:ff8fd75e-7a5b-8004-4fac-5bcd5557111d",
+  "serialNumber": "urn:uuid:31df75db-93cf-8fa0-71b0-ce33ab41096a",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -7024,7 +7024,7 @@
     },
     {
       "bom-ref": "resource:default/sentry-clickhouse",
-      "description": "Dedicated analytical datastore for the self-hosted Sentry stack.",
+      "description": "Retired 19/12/2026 - Sentry now uses the shared ClickHouse; old data kept until the owner deletes it.",
       "name": "Sentry ClickHouse",
       "properties": [
         {

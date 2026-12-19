@@ -30,7 +30,7 @@ configuration:
 
 - PostgreSQL: `172.17.0.24:5432`, dedicated database/role `sentry`;
 - Redis: `redis:6379` on the external `intranet` network, dedicated DB 3;
-- ClickHouse: dedicated `sentry-clickhouse:9000` instance from `apps/sentry-clickhouse/compose.yml`, staged at upstream self-hosted 26.11.0 ClickHouse 26.8.36.3 (requires CPU AVX2, secure snapshot and fresh migration smoke); the former 25.3 Altinity line is historical;
+- ClickHouse: shared `clickhouse:9000` since 19/12/2026 (owner decision H05, fresh start), database `sentry`; create the `sentry`/`sentry_migrator` identities below on that instance before `snuba-migrate`. The former dedicated `apps/sentry-clickhouse` is retired (data kept);
 - Kafka: shared `kafka:9092` broker from `apps/kafka/compose.yml`.
 
 Memcached, Snuba, Relay, Taskbroker, and NGINX remain scoped to the Sentry
