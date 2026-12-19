@@ -14,11 +14,12 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 # Dossier apps/<dossier> -> id de l'App TrueNAS (app.query du 19/12).
+# homeassistant n'y figure plus : le composant est porté par la VM haos (H19),
+# l'App home-assistant arrêtée ne sert qu'au retour arrière.
 STOPPED_APPS = {
     "akvorado": "akvorado",
     "clamav": "clamav",
     "clickhouse": "clickhouse",
-    "homeassistant": "home-assistant",
     "langfuse": "langfuse",
     "lidarr": "lidarr",
     "mongo": "mongo",
