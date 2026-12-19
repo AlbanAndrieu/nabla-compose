@@ -23,9 +23,11 @@ import argparse
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 
+GUID = re.compile(r"^[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}$")
 IDPS = {
     "ENTRA": ("nabla/prod/keycloak-entra-broker", ("TENANT_ID", "CLIENT_ID", "CLIENT_SECRET")),
     "GITHUB": ("nabla/prod/keycloak-github-idp", ("CLIENT_ID", "CLIENT_SECRET")),
@@ -51,6 +53,20 @@ def item_fields(name: str) -> dict[str, str]:
     return {f["name"]: f["value"] for f in items[0].get("fields") or [] if f.get("value")}
 
 
+def check_entra(values: dict[str, str]) -> None:
+    """H16 (19/12) : refuser, avant toute écriture, un tenant ou client ID non explicite.
+
+    Un GUID est exigé (jamais organizations/common/consumers) et, si
+    ENTRA_NABLA_TENANT_ID est exporté, il doit être celui de l'item Vaultwarden.
+    """
+    tenant, client_id = values["KEYCLOAK_ENTRA_TENANT_ID"], values["KEYCLOAK_ENTRA_CLIENT_ID"]
+    if not GUID.match(tenant) or not GUID.match(client_id):
+        sys.exit("refusé : KEYCLOAK_ENTRA_TENANT_ID et KEYCLOAK_ENTRA_CLIENT_ID doivent être des GUID explicites")
+    expected = os.environ.get("ENTRA_NABLA_TENANT_ID", "")
+    if expected and expected.lower() != tenant.lower():
+        sys.exit(f"refusé : l'item Entra vise le tenant {tenant}, attendu {expected}")
+
+
 def collect() -> tuple[dict[str, str], list[str]]:
     data: dict[str, str] = {}
     report = []
@@ -68,6 +84,8 @@ def collect() -> tuple[dict[str, str], list[str]]:
         fields = item_fields(item)
         values = {f"KEYCLOAK_{idp}_{k}": fields.get(f"KEYCLOAK_{idp}_{k}", "") for k in keys}
         ready = all(values.values())
+        if idp == "ENTRA" and ready:
+            check_entra(values)
         data[f"KEYCLOAK_{idp}_ENABLED"] = "true" if ready else "false"
         if ready:
             data.update(values)
