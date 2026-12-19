@@ -165,7 +165,9 @@ def test_apply_creates_product_engagement_and_authorizes_the_importer_idempotent
 
     again = _run("apply", env)
     assert again.returncode == 0 and "created" not in again.stdout
-    assert [len(json.loads(state.read_text(encoding="utf-8"))[k]) for k in ("products", "engagements")] == [1, 1]
+    declared = json.loads(CONFIG.read_text(encoding="utf-8"))["products"]
+    expected = [len(declared), sum(len(p["engagements"]) for p in declared)]
+    assert [len(json.loads(state.read_text(encoding="utf-8"))[k]) for k in ("products", "engagements")] == expected
 
     verified = _run("check", env)
     assert verified.returncode == 0 and "status=CONVERGED" in verified.stdout

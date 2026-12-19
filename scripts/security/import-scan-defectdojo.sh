@@ -45,7 +45,7 @@ if [[ -n "${PRODUCT_NAME}${ENGAGEMENT_NAME}" ]]; then
   CONTEXT_FORM=(--form-string "product_name=${PRODUCT_NAME}" --form-string "engagement_name=${ENGAGEMENT_NAME}")
 fi
 case "${SCAN_TYPE}" in
-  "Trivy Scan"|"CodeQL Scan"|"Semgrep JSON Report"|"Nuclei Scan"|"ZAP Scan"|"SARIF"|"Generic Findings Import") ;;
+  "Trivy Scan"|"CodeQL Scan"|"Semgrep JSON Report"|"Nuclei Scan"|"ZAP Scan"|"SARIF"|"Generic Findings Import"|"Dependency Track Finding Packaging Format (FPF) Export") ;;
   *) fail "unsupported parser; verify in the installed edition" ;;
 esac
 VALIDATE_OPTIONS=()
