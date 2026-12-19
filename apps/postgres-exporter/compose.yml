@@ -25,6 +25,7 @@ services:
       description: Prometheus exporter for the shared PostgreSQL service.
       runtime:
         provider: truenas-app
+        appId: postgres-exporter
         containerService: postgres_exporter
       monitoring:
         type: port

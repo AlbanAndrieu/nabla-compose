@@ -40,6 +40,7 @@ services:
       description: Model Context Protocol server over self-hosted Sentry issues, events and traces (inspect skills only), served to the LiteLLM MCP gateway.
       runtime:
         provider: truenas-app
+        appId: mcp-sentry
         containerService: mcp-sentry
       monitoring:
         type: port

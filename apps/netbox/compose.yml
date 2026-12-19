@@ -66,6 +66,7 @@ services:
       description: Network and infrastructure source of truth for IPAM, prefixes, VLANs, devices, VMs and interfaces; x-nabla remains authoritative for application/service identity.
       runtime:
         provider: truenas-app
+        appId: netbox
         containerService: netbox
       monitoring:
         type: port
@@ -122,6 +123,7 @@ services:
       criticality: low
       runtime:
         provider: truenas-app
+        appId: netbox
         containerService: netbox-worker
       relations:
         - target: netbox

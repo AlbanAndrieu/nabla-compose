@@ -26,6 +26,7 @@ services:
       description: LAN DNS filtering and private *.int.albandrieu.com record consumer.
       runtime:
         provider: truenas-app
+        appId: pihole
         containerService: pihole
       lifecycle:
         phase: foundation
@@ -100,6 +101,7 @@ services:
       description: Synchronizes repository-managed Docker/Traefik service names into Pi-hole private DNS.
       runtime:
         provider: truenas-app
+        appId: pihole
         containerService: pihole-dns-sync
       relations:
         - target: pihole
@@ -150,6 +152,7 @@ services:
       description: Prometheus-compatible metrics exporter for Pi-hole.
       runtime:
         provider: truenas-app
+        appId: pihole
         containerService: pihole-exporter
       monitoring:
         type: port

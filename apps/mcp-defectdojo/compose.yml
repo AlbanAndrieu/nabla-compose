@@ -40,6 +40,7 @@ services:
       description: Model Context Protocol server over DefectDojo findings, products, engagements and tests as a read-only user, served to the LiteLLM MCP gateway.
       runtime:
         provider: truenas-app
+        appId: mcp-defectdojo
         containerService: mcp-defectdojo
       monitoring:
         type: port

@@ -39,6 +39,7 @@ services:
       description: Model Context Protocol server over Gatus endpoint statuses that can also push external endpoint results, served to the LiteLLM MCP gateway.
       runtime:
         provider: truenas-app
+        appId: mcp-gatus
         containerService: mcp-gatus
       monitoring:
         type: port

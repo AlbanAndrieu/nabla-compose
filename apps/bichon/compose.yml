@@ -32,6 +32,7 @@ services:
       category: productivity
       runtime:
         provider: truenas-app
+        appId: bichon
         containerService: bichon
       monitoring:
         type: port

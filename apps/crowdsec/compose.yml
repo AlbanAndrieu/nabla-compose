@@ -42,6 +42,7 @@ services:
         - respond
       runtime:
         provider: truenas-app
+        appId: crowdsec
         containerService: crowdsec
       # pfSense uses the LAPI: start right after Loki, next to Wazuh.
       lifecycle:

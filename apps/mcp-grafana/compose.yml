@@ -34,6 +34,7 @@ services:
       description: Read-only Model Context Protocol server over Grafana dashboards, Prometheus, Loki and alerts, served to the LiteLLM MCP gateway.
       runtime:
         provider: truenas-app
+        appId: mcp-grafana
         containerService: mcp-grafana
       monitoring:
         type: port

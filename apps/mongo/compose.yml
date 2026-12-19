@@ -25,6 +25,7 @@ services:
       category: data
       runtime:
         provider: truenas-app
+        appId: mongo
         containerService: mongo
       lifecycle:
         phase: primary-data

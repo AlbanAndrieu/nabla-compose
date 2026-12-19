@@ -25,6 +25,7 @@ services:
       description: clamd scans the TrueNAS datasets through the clamav-scan cron jobs; TCP/3310 on port 30005.
       runtime:
         provider: truenas-app
+        appId: clamav
         containerService: clamav
       monitoring:
         type: port
