@@ -42,6 +42,12 @@ class RenovateConfigContractTest(unittest.TestCase):
         self.assertEqual(self.config["prConcurrentLimit"], 2)
         self.assertEqual(self.config["branchConcurrentLimit"], 2)
 
+    def test_gitlab_runner_keeps_the_seven_day_release_quarantine(self) -> None:
+        # La config GitLab active l'automerge plateforme : sans ce délai elle
+        # adopterait une version publiée depuis moins de 7 jours.
+        gitlab = json.loads((ROOT / ".gitlab" / "renovate.json").read_text(encoding="utf-8"))
+        self.assertEqual(gitlab.get("minimumReleaseAge"), "7 days")
+
     def test_missing_app_credentials_fail_instead_of_skipping_scan(self) -> None:
         workflow = RENOVATE_WORKFLOW.read_text(encoding="utf-8")
         guard = workflow.index("Require Renovate App credentials")
