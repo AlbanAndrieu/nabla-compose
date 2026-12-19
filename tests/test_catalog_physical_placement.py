@@ -181,10 +181,13 @@ def test_receipt_requires_private_regular_file(tmp_path):
 def test_new_assets_have_single_canonical_resource_and_no_fake_hosting():
     catalog = json.loads((ROOT / "catalog/generated/entities.json").read_text())
     refs = {item["entityRef"]: item for item in catalog["entities"]}
+    # Seule dépendance admise : R7000 -> Freebox (décision propriétaire du 20/12/2026,
+    # qui lève la condition H18 pour ce seul lien) ; aucune autre n'est inventée.
+    allowed = {"r7000": ["resource:default/freebox"]}
     for name in ("freebox", "r7000", "flexom", "sonoff-zigbee"):
         item = refs[f"resource:default/{name}"]
         assert item["kind"] == "Resource"
-        assert not item["spec"].get("dependsOn")
+        assert (item["spec"].get("dependsOn") or []) == allowed.get(name, [])
         assert not item["metadata"].get("annotations", {}).get("albandrieu.com/lan-address")
 
 

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:6613df803e88fe802c46b86acb5b67d1d280274ada6f89fc37bc7a0ebc42d849",
+  "catalogRevision": "sha256:e2c4fec138b4a6c2bb413a7930ea90ffa16f5861f82b9500b8b6ee78a81c0364",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -6767,7 +6767,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "pfsense-exporter",
         "tags": [
@@ -6782,15 +6782,6 @@
         "subcomponentOf": "component:default/prometheus",
         "system": "system:default/nabla-homelab",
         "type": "metrics-exporter"
-      },
-      "x-nabla": {
-        "runtime": {
-          "appId": "prometheus",
-          "containerService": "pfsense-exporter",
-          "image": "ghcr.io/pfrest/pfsense_exporter:${PFSENSE_EXPORTER_IMG:-v0.0.10@sha256:1768a1e7c047e4b6d58be6f951eba515fea1581f82efa2ed5a4488593f0178bc}",
-          "provider": "truenas-app",
-          "source": "apps/prometheus/compose.yml#services/pfsense-exporter"
-        }
       }
     },
     {
@@ -10786,9 +10777,21 @@
       "entityRef": "resource:default/freebox",
       "kind": "Resource",
       "metadata": {
-        "description": "Upstream edge and secondary DNS documented in DNS ingress ownership; exact model and NetBox identity pending.",
+        "annotations": {
+          "albandrieu.com/bia-impact-customer": "high",
+          "albandrieu.com/bia-impact-operational": "critical",
+          "albandrieu.com/bia-mbco": "wan-internet-and-cloudflare-tunnel-egress",
+          "albandrieu.com/bia-mtpd": "PT4H",
+          "albandrieu.com/bia-reviewed-at": "2026-12-20",
+          "albandrieu.com/bia-rto": "PT1H",
+          "albandrieu.com/bia-status": "validated"
+        },
+        "description": "Primary router and WAN edge since pfSense left (18 November 2026), upstream of the Netgear R7000; secondary DNS for the R7000 relay (DNS ingress ownership). Exact model and NetBox identity pending.",
         "labels": {
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "critical",
+          "albandrieu.com/operational-criticality": "critical",
+          "albandrieu.com/operational-state": "active"
         },
         "name": "freebox",
         "tags": [
@@ -11401,12 +11404,12 @@
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/lan-address": "172.17.0.1"
         },
-        "description": "Homelab firewall, router and network-edge appliance.",
+        "description": "Retired homelab firewall and router (Netgate 1100 removed 18 November 2026, retirement confirmed by the owner 19 December 2026); the Freebox is the primary router. Retained for historical architecture references.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "critical",
           "albandrieu.com/operational-criticality": "critical",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "retired"
         },
         "links": [
           {
@@ -11537,12 +11540,12 @@
           "albandrieu.com/bia-rto": "PT4H",
           "albandrieu.com/bia-status": "provisional"
         },
-        "description": "Primary LAN recursive resolver at 172.17.0.1:53; delegates int.albandrieu.com to Pi-hole with Forwarding Mode disabled and outgoing interfaces set to All.",
+        "description": "Retired pfSense LAN recursive resolver (removed with pfSense on 18 November 2026); the R7000 DNS relay forwards to Pi-hole, then the Freebox. Retained for historical architecture references.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "high",
           "albandrieu.com/operational-criticality": "critical",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "pfsense-unbound",
         "tags": [
@@ -11563,12 +11566,6 @@
         "topology": {
           "category": "network",
           "kind": "dns-resolver",
-          "monitoring": {
-            "host": "172.17.0.1",
-            "port": 53,
-            "target": "tcp://172.17.0.1:53",
-            "type": "port"
-          },
           "presentationRole": "core"
         }
       }
@@ -11733,9 +11730,20 @@
       "entityRef": "resource:default/r7000",
       "kind": "Resource",
       "metadata": {
-        "description": "Primary LAN DHCP and DNS relay documented in DNS ingress ownership after pfSense removal; NetBox identity pending.",
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "critical",
+          "albandrieu.com/bia-mbco": "lan-dhcp-dns-relay-and-default-gateway",
+          "albandrieu.com/bia-mtpd": "PT4H",
+          "albandrieu.com/bia-reviewed-at": "2026-12-20",
+          "albandrieu.com/bia-rto": "PT1H",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "LAN router behind the Freebox since pfSense removal; DHCP and DNS relay for the LAN, documented in DNS ingress ownership. NetBox identity pending.",
         "labels": {
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "critical",
+          "albandrieu.com/operational-criticality": "critical",
+          "albandrieu.com/operational-state": "active"
         },
         "name": "r7000",
         "tags": [
@@ -11745,6 +11753,9 @@
       },
       "sourcePath": "catalog/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/freebox"
+        ],
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "firewall-router"
