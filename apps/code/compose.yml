@@ -23,6 +23,7 @@ services:
       description: Browser-based development environment for homelab repositories.
       runtime:
         provider: truenas-app
+        appId: code
         containerService: code-server
       monitoring:
         type: http

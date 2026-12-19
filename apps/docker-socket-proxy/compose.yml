@@ -29,6 +29,7 @@ services:
       description: Restricted read-only Docker Engine API boundary for repository automation.
       runtime:
         provider: truenas-app
+        appId: docker-socket-proxy
         containerService: docker-socket-proxy
       lifecycle:
         phase: bootstrap-runtime

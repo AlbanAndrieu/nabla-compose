@@ -25,7 +25,7 @@ services:
       description: Legacy Home Assistant Compose App, superseded 2026-12-04 by the fresh HAOS VM (H19); stopped with data kept for rollback.
       runtime:
         provider: truenas-app
-        appId: homeassistant
+        appId: home-assistant
         containerService: homeassistant
       monitoring:
         type: http

@@ -22,6 +22,7 @@ services:
       description: Self-hosted grammar and style checking API.
       runtime:
         provider: truenas-app
+        appId: languagetool
         containerService: languagetool
       monitoring:
         type: http

@@ -22,6 +22,7 @@ services:
       description: Declarative status monitoring generated from Nabla Compose services.
       runtime:
         provider: truenas-app
+        appId: gatus
         containerService: gatus
       exposure:
         - name: public

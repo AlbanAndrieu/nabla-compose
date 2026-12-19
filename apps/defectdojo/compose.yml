@@ -51,6 +51,7 @@ services:
       criticality: low
       runtime:
         provider: truenas-app
+        appId: defectdojo
         containerService: defectdojo-initializer
   defectdojo-uwsgi:
     logging: *nabla-logging
@@ -84,6 +85,7 @@ services:
         - respond
       runtime:
         provider: truenas-app
+        appId: defectdojo
         containerService: defectdojo-uwsgi
   defectdojo-celerybeat:
     logging: *nabla-logging
@@ -111,6 +113,7 @@ services:
       criticality: low
       runtime:
         provider: truenas-app
+        appId: defectdojo
         containerService: defectdojo-celerybeat
       relations:
         - target: defectdojo-api
@@ -147,6 +150,7 @@ services:
       criticality: low
       runtime:
         provider: truenas-app
+        appId: defectdojo
         containerService: defectdojo-celeryworker
       relations:
         - target: defectdojo-api
@@ -206,6 +210,7 @@ services:
       description: Central normalized security-finding aggregation, deduplication, triage and remediation workflow.
       runtime:
         provider: truenas-app
+        appId: defectdojo
         containerService: defectdojo
       # Display only, nothing requires it: start in the last wave.
       lifecycle:

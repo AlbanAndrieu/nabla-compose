@@ -22,6 +22,7 @@ services:
       category: productivity
       runtime:
         provider: truenas-app
+        appId: obsidian
         containerService: obsidian
       exposure:
         - name: lan

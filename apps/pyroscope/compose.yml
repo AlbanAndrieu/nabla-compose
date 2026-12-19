@@ -24,6 +24,7 @@ services:
       description: Continuous profiling backend with persistent Pyroscope v2 metastore state.
       runtime:
         provider: truenas-app
+        appId: pyroscope
         containerService: pyroscope
       monitoring:
         type: http

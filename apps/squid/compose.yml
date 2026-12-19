@@ -21,6 +21,7 @@ services:
       description: Internal forward proxy for controlled HTTP(S) egress experiments.
       runtime:
         provider: truenas-app
+        appId: squid
         containerService: squid
       monitoring:
         type: port

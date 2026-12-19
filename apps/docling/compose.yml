@@ -36,6 +36,7 @@ services:
       internalUrl: http://docling:5001
       runtime:
         provider: truenas-app
+        appId: docling
         containerService: docling
       lifecycle:
         phase: applications

@@ -27,6 +27,7 @@ services:
       description: SMART disk health monitoring web/API backed by the shared InfluxDB service.
       runtime:
         provider: truenas-app
+        appId: scrutiny
         containerService: scrutiny
       exposure:
         - name: public
@@ -90,6 +91,7 @@ services:
       category: observability
       runtime:
         provider: truenas-app
+        appId: scrutiny
         containerService: scrutiny-collector
       relations:
         - target: scrutiny

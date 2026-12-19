@@ -24,6 +24,7 @@ services:
       category: data
       runtime:
         provider: truenas-app
+        appId: sentry-clickhouse
         containerService: sentry-clickhouse
       lifecycle:
         phase: secondary-data

@@ -24,6 +24,7 @@ services:
       description: Shared InfluxDB 2.x time-series database for Scrutiny and future homelab consumers.
       runtime:
         provider: truenas-app
+        appId: influxdb
         containerService: influxdb
       lifecycle:
         phase: primary-data

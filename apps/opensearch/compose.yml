@@ -25,6 +25,7 @@ services:
       category: data
       runtime:
         provider: truenas-app
+        appId: opensearch
         containerService: opensearch
       lifecycle:
         phase: secondary-data
@@ -92,6 +93,7 @@ services:
       category: security
       runtime:
         provider: truenas-app
+        appId: opensearch
         containerService: opensearch-security
       lifecycle:
         phase: secondary-data
@@ -135,6 +137,7 @@ services:
       category: data
       runtime:
         provider: truenas-app
+        appId: opensearch
         containerService: dashboards
       lifecycle:
         phase: secondary-data
