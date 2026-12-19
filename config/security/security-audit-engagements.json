@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "notice": "Engagements DefectDojo des runs security-audit-daily de la devbox OpenClaw. null : pas d'engagement « Security audit skill » ni de Test encore, premier import manuel (docs/defectdojo-private-scan-ingestion.md), puis renseigner l'entrée.",
+  "notice": "Engagements DefectDojo des runs security-audit-daily de la devbox OpenClaw. null : pas d'engagement « Security audit skill » ni de Test encore, premier import manuel (docs/defectdojo-private-scan-ingestion.md), puis renseigner l'entrée. Engagements 7, 8 et 9 créés le 19/12/2026 pour nabla-compose et les deux sites.",
   "runsRoot": "/mnt/cpool/openclaw-devbox/home/security-audit-skill",
   "repos": {
     "fastapi-sample": {
@@ -8,8 +8,20 @@
       "engagement": "Security audit skill",
       "engagementId": 3
     },
-    "nabla-compose": null,
-    "nabla-site-alban": null,
-    "nabla-site-bababou": null
+    "nabla-compose": {
+      "product": "nabla-compose",
+      "engagement": "Security audit skill",
+      "engagementId": 7
+    },
+    "nabla-site-alban": {
+      "product": "nabla-site-alban",
+      "engagement": "Security audit skill",
+      "engagementId": 8
+    },
+    "nabla-site-bababou": {
+      "product": "nabla-site-bababou",
+      "engagement": "Security audit skill",
+      "engagementId": 9
+    }
   }
 }

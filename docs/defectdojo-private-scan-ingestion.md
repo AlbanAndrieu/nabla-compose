@@ -692,10 +692,10 @@ Décision du 15/12 : ses hypothèses vont dans DefectDojo **comme non vérifiée
   et réimporte dans l'engagement de `config/security/security-audit-engagements.json`.
 - Le reçu `/mnt/cpool/defectdojo/imports/security-audit/<dépôt>-<date>-security-audit.import-response.json`
   marque le run comme traité ; un reçu ambigu se réconcilie à la main.
-- Seul fastapi-sample a un engagement et un Test. Pour nabla-compose et les deux
-  sites : créer le produit et l'engagement « Security audit skill », faire le
-  premier import manuel ci-dessus (`DEFECTDOJO_FIRST_IMPORT=YES`), puis
-  renseigner l'entrée du fichier de configuration.
+- Les quatre dépôts ont leur engagement « Security audit skill » (19/12/2026) :
+  fastapi-sample 3, nabla-compose 7, nabla-site-alban 8, nabla-site-bababou 9.
+  L'importeur transmet les noms produit/engagement, donc le premier
+  `reimport-scan` crée le Test sans `auto_create_context`.
 - `--check` contrôle la même chaîne sans réseau ni écriture dans l'inbox.
 
 Les autres producteurs (Trivy, workstation-host) n'ont encore **aucun Test** dans DefectDojo : leur premier import passe aussi par `DEFECTDOJO_FIRST_IMPORT=YES`.
