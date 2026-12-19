@@ -6,6 +6,7 @@ Adapted from nabla-site-bababou #307 without exposing response headers.
 from __future__ import annotations
 
 import argparse
+import json
 import os
 from pathlib import Path
 import re
@@ -148,6 +149,34 @@ def access_protected(status: str, raw: bytes) -> bool:
         return False
 
 
+REDIRECT_ONLY_EXIT = 11
+EDGE_BLOCKED_EXIT = 12
+OWNED = Path(__file__).resolve().parents[2] / "config/security/public-mail-domains.json"
+REDIRECT = re.compile(r"^https://([a-z0-9-]+(?:[.][a-z0-9-]+)+)/[^\s]*$")
+
+
+def redirect_only(status: str, raw: bytes) -> bool:
+    """Apex en simple redirection HTTPS vers un domaine possédé : edge à scanner, pas un blocage."""
+    try:
+        text = raw.decode("utf-8", errors="strict")
+        if status not in {"301", "302", "307", "308"} or classify_preflight(status, text, "2xx") != "HTTP_BLOCKED":
+            return False
+        blocks = text.replace("\r\n", "\n")[:-2].split("\n\n")
+        if len(blocks) != 1:
+            return False
+        pairs = [tuple(line.split(":", 1)) for line in blocks[0].split("\n")[1:]]
+        if classify_fields("200", pairs, "2xx") != "OK":
+            return False  # en-têtes WAF, authentification ou login : pas une simple redirection
+        locations = [value.strip() for name, value in pairs if name.lower() == "location"]
+        target = REDIRECT.match(locations[0]) if len(locations) == 1 else None
+        if target is None:
+            return False
+        domains = [d["name"] for d in json.loads(OWNED.read_text(encoding="utf-8"))["domains"]]
+        return any(target[1] == d or target[1].endswith("." + d) for d in domains)
+    except (ValueError, UnicodeError, OSError, KeyError):
+        return False
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("status")
@@ -158,7 +187,13 @@ def main() -> int:
         if access_protected(args.status, raw.encode("utf-8")):
             print("NUCLEI_PREFLIGHT_ACCESS_PROTECTED: gated by Cloudflare Access; not scanned")
             return ACCESS_PROTECTED_EXIT
+        if redirect_only(args.status, raw.encode("utf-8")):
+            print("NUCLEI_PREFLIGHT_REDIRECT_ONLY: owned HTTPS redirect; edge scanned")
+            return REDIRECT_ONLY_EXIT
         verdict = classify_preflight(args.status, raw, "2xx")
+        if verdict in {"WAF_BLOCKED", "QUOTA_BLOCKED"}:
+            print(f"NUCLEI_PREFLIGHT_{verdict}: edge refused the probe; not scanned, coverage INCOMPLETE")
+            return EDGE_BLOCKED_EXIT
         if verdict != "OK":
             raise ValueError(f"NUCLEI_PREFLIGHT_{verdict}")
     except (OSError, ValueError, UnicodeError):

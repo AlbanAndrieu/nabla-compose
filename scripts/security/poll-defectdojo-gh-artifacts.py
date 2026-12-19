@@ -49,24 +49,27 @@ SOURCES = {
         "repository": "AlbanAndrieu/nabla-site-bababou",
         # Trivy (lockfile) et Nuclei (SARIF assaini) viennent du même workflow hebdomadaire.
         "workflow_files": {"zap": "master-dast.yml", "trivy": "security-deep.yml",
-                           "nuclei": "security-deep.yml"},
+                           "nuclei": "nuclei-public.yml"},
         "workflows": {
             "zap": ("Production DAST", "ZAP Scan"),
             "trivy": ("Security deep scan (master)", "Trivy Scan"),
-            "nuclei": ("Security deep scan (master)", "SARIF"),
+            "nuclei": ("Nuclei public DAST (Bababou)", "SARIF"),
         },
     },
     # Same TrueNAS collector and GitHub App; repository-specific installation
     # token, inbox and engagement. Opt-in only, not part of default Cron.
     "compose": {
         "repository": "AlbanAndrieu/nabla-compose",
-        "workflow_files": {"trivy": "defectdojo-compose-handoff.yml"},
-        "workflows": {"trivy": ("DefectDojo Compose Trivy Handoff", "Trivy Scan")},
+        "workflow_files": {"trivy": "defectdojo-compose-handoff.yml",
+                           "nuclei": "external-attack-surface.yml"},
+        "workflows": {"trivy": ("DefectDojo Compose Trivy Handoff", "Trivy Scan"),
+                      "nuclei": ("External attack surface (homelab)", "Nuclei Scan")},
     },
     "fastapi-sample": {
         "repository": "AlbanAndrieu/fastapi-sample",
-        "workflow_files": {"trivy": "docker-build.yml"},
-        "workflows": {"trivy": ("Docker CI", "Trivy Scan")},
+        "workflow_files": {"trivy": "docker-build.yml", "zap": "security-zap.yml"},
+        "workflows": {"trivy": ("Docker CI", "Trivy Scan"),
+                      "zap": ("OWASP ZAP Web and API", "ZAP Scan")},
     },
 }
 FASTAPI_INBOX = Path("/mnt/cpool/defectdojo/imports/fastapi-sample")
@@ -385,23 +388,31 @@ def latest_runs(token: str, source: str = "alban") -> dict[str, int]:
     return selected
 
 
+def staged_path(kind: str, run_id: int, source: str) -> Path:
+    """Rapport filtré dans l'inbox root-only : handoff Trivy dédié ou script générique."""
+    if kind == "trivy" and source == "compose":
+        return COMPOSE_INBOX / f"compose-{run_id}-trivy.json"
+    if kind == "trivy" and source == "fastapi-sample":
+        return FASTAPI_INBOX / f"fastapi-{run_id}-trivy.json"
+    suffix = "xml" if kind == "zap" else "json"
+    return Path("/mnt/cpool/defectdojo/imports") / f"site-{source}" / f"site-{source}-{run_id}-{kind}.{suffix}"
+
+
+# Producteur de la politique d'import (defectdojo-allowed-imports.json) par source et scan.
+SERVICE_IDS = {("compose", "trivy"): "nabla-compose", ("compose", "nuclei"): "nabla-compose-external",
+               ("fastapi-sample", "trivy"): "fastapi-sample-image",
+               ("fastapi-sample", "zap"): "fastapi-sample-dast"}
+
+
 def stage(kind: str, run_id: int, source: str = "alban", token: str = "") -> str:
-    if source in {"fastapi-sample", "compose"}:
-        if kind != "trivy" or not token:
+    if source in {"fastapi-sample", "compose"} and kind == "trivy":
+        if not token:
             fail("lockfile handoff requires an approved scoped token")
         if source == "compose":
             return stage_compose_handoff(token, run_id)
         return stage_fastapi_handoff(token, run_id)
     # The downloaded ZIP and JSON are validated again by the restricted collector.
-    suffix = "xml" if kind == "zap" else "json"
-    output = (
-        COMPOSE_INBOX / f"compose-{run_id}-trivy.json"
-        if source == "compose"
-        else FASTAPI_INBOX / f"fastapi-{run_id}-trivy.json"
-        if source == "fastapi-sample"
-        else Path("/mnt/cpool/defectdojo/imports") / f"site-{source}"
-             / f"site-{source}-{run_id}-{kind}.{suffix}"
-    )
+    output = staged_path(kind, run_id, source)
     if output.exists():
         if output.is_symlink() or not output.is_file():
             fail("staged report path is unsafe")
@@ -427,23 +438,11 @@ def import_report(kind: str, run_id: int, source: str = "alban") -> None:
     engagement = os.environ.get(f"DEFECTDOJO_{prefix}_ENGAGEMENT_ID", "")
     if not engagement.isascii() or not engagement.isdecimal() or not int(engagement):
         fail("approved DefectDojo site-alban engagement ID missing")
-    suffix = "xml" if kind == "zap" else "json"
-    output = (
-        COMPOSE_INBOX / f"compose-{run_id}-trivy.json"
-        if source == "compose"
-        else FASTAPI_INBOX / f"fastapi-{run_id}-trivy.json"
-        if source == "fastapi-sample"
-        else Path("/mnt/cpool/defectdojo/imports") / f"site-{source}"
-             / f"site-{source}-{run_id}-{kind}.{suffix}"
-    )
+    output = staged_path(kind, run_id, source)
     env = {
         **os.environ,
         "DEFECTDOJO_IMPORT_RECEIPT_FILE": str(output.with_suffix(".import-response.json")),
-        "DEFECTDOJO_SERVICE_ID": (
-            "nabla-compose" if source == "compose"
-            else "fastapi-sample-image" if source == "fastapi-sample"
-            else f"nabla-site-{source}"
-        ),
+        "DEFECTDOJO_SERVICE_ID": SERVICE_IDS.get((source, kind), f"nabla-site-{source}"),
         "DEFECTDOJO_SCAN_TYPE": SOURCES[source]["workflows"][kind][1],
         "DEFECTDOJO_ENGAGEMENT_ID": engagement,
         # Toujours redéfinis par source : un nom global ne doit jamais viser un autre produit.
@@ -465,19 +464,17 @@ def import_reviewed_once(kind: str, run_id: int, source: str) -> str:
     A crash or timeout after submission leaves pending_review. That state
     requires reconciliation with the DefectDojo API, not a second POST.
     """
-    if source not in {"compose", "alban", "bababou"} or kind not in SOURCES[source]["workflows"]:
+    if source not in SOURCES or kind not in SOURCES[source]["workflows"] or (
+            source == "fastapi-sample" and kind == "trivy"):  # Trivy FastAPI : import_fastapi_staged
         fail("unapproved producer or scanner")
     if type(run_id) is not int or run_id <= 0:
         fail("invalid source run ID")
-    prefix = {"compose": "COMPOSE", "alban": "SITE_ALBAN",
+    prefix = {"compose": "COMPOSE", "alban": "SITE_ALBAN", "fastapi-sample": "FASTAPI_SAMPLE",
               "bababou": "SITE_BABABOU"}[source]
     engagement = os.environ.get(f"DEFECTDOJO_{prefix}_ENGAGEMENT_ID", "")
     if not re.fullmatch(r"[1-9][0-9]*", engagement):
         fail("approved existing engagement ID required")
-    suffix = "xml" if kind == "zap" else "json"
-    report = (COMPOSE_INBOX / f"compose-{run_id}-trivy.json" if source == "compose"
-              else Path("/mnt/cpool/defectdojo/imports") / f"site-{source}"
-                   / f"site-{source}-{run_id}-{kind}.{suffix}")
+    report = staged_path(kind, run_id, source)
     if (report.parent.is_symlink() or not report.parent.is_dir()
             or report.parent.stat().st_uid != os.geteuid()
             or report.parent.stat().st_mode & 0o077):
@@ -605,7 +602,8 @@ def main() -> int:
             try:
                 result = stage(kind, run_id, source=source, token=token)
                 print(f"{source}/{kind}: {result}; run_id={run_id}; import=not_attempted")
-                if args.pull_and_import and source == "fastapi-sample" and result in {"STAGED", "ALREADY_STAGED"}:
+                if (args.pull_and_import and source == "fastapi-sample" and kind == "trivy"
+                        and result in {"STAGED", "ALREADY_STAGED"}):
                     status = import_fastapi_staged(run_id)
                     print(f"{source}/{kind}: {status}; async parser acceptance required")
                 elif args.pull_and_import and result in {"STAGED", "ALREADY_STAGED"}:
