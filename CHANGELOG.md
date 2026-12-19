@@ -1,3 +1,10 @@
+## [0.199.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.199.0...0.199.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **vercel-waf:** règle de débit Bababou appliquée sans bloc OWASP (Hobby) + clé LiteLLM BB-10 ([#665](https://github.com/AlbanAndrieu/nabla-compose/issues/665)) ([8193c7a](https://github.com/AlbanAndrieu/nabla-compose/commit/8193c7aaaf3ec9481a26f45e00051710015c1845))
+
 # [0.199.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.198.0...0.199.0) (2026-12-19)
 
 
