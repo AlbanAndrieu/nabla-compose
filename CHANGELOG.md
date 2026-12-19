@@ -1,3 +1,10 @@
+# [0.198.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.197.1...0.198.0) (2026-12-19)
+
+
+### Features
+
+* **netbox,h05:** import NetBox du catalogue V2, Langfuse/ClickHouse arrêtés, preuves du 19/12 ([#663](https://github.com/AlbanAndrieu/nabla-compose/issues/663)) ([0ec8698](https://github.com/AlbanAndrieu/nabla-compose/commit/0ec86983cf02338f1751fd2dbe8de93ae8649a1f))
+
 ## [0.197.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.197.0...0.197.1) (2026-12-18)
 
 
