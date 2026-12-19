@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:f25e040357fd73aebe4a0092bedff809afc093aeff0a7f19494fd8ed73b86444",
+  "catalogRevision": "sha256:171d6c47af8288535b7291aef58475e45b0e9643c7674784fa601a9060559e9e",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -550,7 +550,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/clickhouse/compose.yml"
+      "sourcePath": "apps/clickhouse/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "network",
@@ -1708,7 +1709,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml"
+      "sourcePath": "apps/langfuse/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "ai",
@@ -1723,7 +1725,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml"
+      "sourcePath": "apps/langfuse/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "productivity",
@@ -4003,7 +4006,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:38ad0622043ab6369743c9c5ba1b7590a48ce0c5f9e36ef309ddd39274114c6d",
+  "operatorRevision": "sha256:bc600f0387c1af4bd317175e2755916d4c65d0a07c274ed3264018bc7480015b",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -8328,7 +8331,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/clickhouse/compose.yml"
+      "sourcePath": "apps/clickhouse/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "development",
@@ -9307,7 +9311,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml"
+      "sourcePath": "apps/langfuse/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "ai",
@@ -9323,7 +9328,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml"
+      "sourcePath": "apps/langfuse/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "productivity",

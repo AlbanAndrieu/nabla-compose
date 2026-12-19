@@ -6,7 +6,8 @@ metadata:
   title: ClickHouse
   description: Shared analytical database for event and network-flow pipelines.
   labels:
-    albandrieu.com/operational-state: active
+    # 19/12 (H05) : arrêté temporairement par le propriétaire pour soulager les IO de cpool.
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
   tags:

@@ -45,7 +45,8 @@ apps:
   - name: clickhouse
     include:
       - apps/clickhouse/compose.yml
-    state: running
+    state: stopped
+    note: stopped temporarily by the owner on 2026-12-19 (H05, cpool IO); restart both together, clickhouse first
   - name: code
     include:
       - apps/code/compose.yml
@@ -145,7 +146,8 @@ apps:
   - name: langfuse
     include:
       - apps/langfuse/compose.yml
-    state: running
+    state: stopped
+    note: stopped temporarily by the owner on 2026-12-19 (H05, cpool IO); restart both together, clickhouse first
   - name: languagetool
     include:
       - apps/languagetool/compose.yml
