@@ -1,5 +1,7 @@
 # Portefeuille Homelab — arbitrage inter-dépôts
 
+> **Migration OpenSpec 19/12 :** [index des chantiers et tâches restantes](../openspec/README.md#correspondance-des-chantiers-restants--19-décembre-2026). Les identifiants, priorités et preuves ci-dessous restent la référence de sélection et de réception ; le backlog détaillé des lots migrés est dans les changements OpenSpec liés. Les listes datées sont conservées comme historique de décision et ne doivent pas être rejouées. Aucun changement de priorité ni activation implicite.
+
 > Réconciliation documentaire le 16 décembre 2026 (base Git 27216929 ; capture TrueNAS du 16/12 rapportée par #636, runtime non sondé dans cette passe)
 >
 > **Décision opérateur du 13 décembre 2026** : un seul portefeuille H01–H21 ; ordre d'exécution H17 → H05 → H13 → H10 → H16 → H04 → H19 → H18 (grandes recettes, fiabilité des observations, CTEM, isolation/Deception Lab, puis Home Assistant). Le précédent ordre H17/H13/H05 et H18 en parallèle est remplacé, sans changer l'historique du 14 novembre. H01/H02 sont reçus sur leurs gates principales, avec reliquats dans les autres items. Aucune fusion Git n'atteste à elle seule une recette TrueNAS.
