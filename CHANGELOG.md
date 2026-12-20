@@ -1,3 +1,10 @@
+# [0.219.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.218.2...0.219.0) (2026-12-20)
+
+
+### Features
+
+* **security:** accès Cloudflare Access et Keycloak pour le pentest Strix ([#705](https://github.com/AlbanAndrieu/nabla-compose/issues/705)) ([1bc8d05](https://github.com/AlbanAndrieu/nabla-compose/commit/1bc8d05b49f89e7a2702d5cad0303cd91f449679))
+
 ## [0.218.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.218.1...0.218.2) (2026-12-20)
 
 
