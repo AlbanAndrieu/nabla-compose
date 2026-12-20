@@ -1,3 +1,10 @@
+# [0.209.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.208.0...0.209.0) (2026-12-20)
+
+
+### Features
+
+* **security:** cron TrueNAS quotidien OpenGrep SAST sur les quatre dépôts ([#683](https://github.com/AlbanAndrieu/nabla-compose/issues/683)) ([600a4a3](https://github.com/AlbanAndrieu/nabla-compose/commit/600a4a389b5268cc6ee6ff0479c01cfc93f0d8fe))
+
 # [0.208.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.207.1...0.208.0) (2026-12-20)
 
 
