@@ -29,6 +29,7 @@ from github_app_auth import installation_token  # noqa: E402
 
 PULL = SECURITY / "pull-site-alban-security-report.py"
 IMPORT = SECURITY / "import-scan-defectdojo.sh"
+ENGAGEMENTS = ROOT / "config/security/defectdojo-engagements.json"
 REPO = "AlbanAndrieu/nabla-site-alban"
 INBOX = Path("/mnt/cpool/defectdojo/imports/site-alban")
 SOURCES = {
@@ -430,12 +431,30 @@ def stage(kind: str, run_id: int, source: str = "alban", token: str = "") -> str
     return "NO_FINDINGS_OR_MISSING"
 
 
+def engagement_id(env_name: str) -> str:
+    """Id d'engagement : la variable d'environnement prime, sinon l'id déclaré en IaC.
+
+    config/security/defectdojo-engagements.json porte `importEnv` et `engagementId` ;
+    provision-engagements.sh refuse la dérive entre cet id et l'instance. Hors de ce
+    fichier (compose, alban, fastapi-sample) la variable reste la seule source.
+    """
+    value = os.environ.get(env_name, "")
+    if value:
+        return value
+    try:
+        products = json.loads(ENGAGEMENTS.read_text(encoding="utf-8"))["products"]
+        return next((str(e["engagementId"]) for p in products for e in p["engagements"]
+                     if e.get("importEnv") == env_name and "engagementId" in e), "")
+    except (OSError, ValueError, KeyError, TypeError):
+        return ""  # illisible : on refuse l'import plus bas, jamais d'id deviné
+
+
 def import_report(kind: str, run_id: int, source: str = "alban") -> None:
     if os.environ.get("DEFECTDOJO_IMPORT_APPROVED") != "YES":
         fail("import requires DEFECTDOJO_IMPORT_APPROVED=YES")
     prefix = {"compose": "COMPOSE", "fastapi-sample": "FASTAPI_SAMPLE",
               "alban": "SITE_ALBAN", "bababou": "SITE_BABABOU"}[source]
-    engagement = os.environ.get(f"DEFECTDOJO_{prefix}_ENGAGEMENT_ID", "")
+    engagement = engagement_id(f"DEFECTDOJO_{prefix}_ENGAGEMENT_ID")
     if not engagement.isascii() or not engagement.isdecimal() or not int(engagement):
         fail("approved DefectDojo site-alban engagement ID missing")
     output = staged_path(kind, run_id, source)
@@ -471,7 +490,7 @@ def import_reviewed_once(kind: str, run_id: int, source: str) -> str:
         fail("invalid source run ID")
     prefix = {"compose": "COMPOSE", "alban": "SITE_ALBAN", "fastapi-sample": "FASTAPI_SAMPLE",
               "bababou": "SITE_BABABOU"}[source]
-    engagement = os.environ.get(f"DEFECTDOJO_{prefix}_ENGAGEMENT_ID", "")
+    engagement = engagement_id(f"DEFECTDOJO_{prefix}_ENGAGEMENT_ID")
     if not re.fullmatch(r"[1-9][0-9]*", engagement):
         fail("approved existing engagement ID required")
     report = staged_path(kind, run_id, source)

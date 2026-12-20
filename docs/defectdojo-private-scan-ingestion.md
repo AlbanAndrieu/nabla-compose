@@ -518,17 +518,27 @@ récent échoué ou en cours bloque tout import plus ancien), nom d'artefact li�
 `run_id` et unique, taille bornée, membres énumérés (tout fichier brut en plus
 est refusé), minimisation à l'écriture dans l'inbox privée, validation rejouée
 à l'import, marqueur anti-rejeu `pending_review`/`acknowledged`, aucun import
-sans `DEFECTDOJO_IMPORT_APPROVED=YES` **et** `DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID`
-(engagement existant, déclaré dans `config/security/defectdojo-engagements.json` et
-créé par `bw-session run scripts/defectdojo/provision-engagements.sh check` puis
+sans `DEFECTDOJO_IMPORT_APPROVED=YES` **et** un engagement existant
+(`DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID`, déclaré dans
+`config/security/defectdojo-engagements.json` et créé par
+`bw-session run scripts/defectdojo/provision-engagements.sh check` puis
 `apply` : produit `nabla-site-bababou`, engagement `Bababou security deep (master)`,
 `nabla-import` ajouté à `authorized_users` ; création seulement, jamais de
-modification ni de suppression ; l'`id` affiché est la valeur de
-`DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID`). **Créé le 18/12/2026** (`apply`, puis
+modification ni de suppression). **Créé le 18/12/2026** (`apply`, puis
 `check` CONVERGED) : produit `nabla-site-bababou` (id 4), engagement
 `Bababou security deep (master)` (id 4) ; aucun import exécuté. L'application TrueNAS
 `defectdojo` était `STOPPED` après le redémarrage de 10:02 et a été démarrée pour
 l'occasion. Le Cron reste désactivé et ne fait que stager.
+
+**Id en IaC (20/12/2026).** Le même fichier porte `importEnv`
+(`DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID`) et `engagementId` (4) : le collecteur
+(`engagement_id`) lit d'abord la variable d'environnement, puis cet id déclaré, et
+refuse l'import si aucun n'est un entier positif. Rien n'est à exporter à la main pour
+Bababou ; `DEFECTDOJO_IMPORT_APPROVED=YES` reste exigé. `provision-engagements.sh`
+(`check` comme `apply`) sort en `DRIFT` (code 3) si `engagementId` n'est pas l'id de
+l'instance, par exemple après une restauration : corriger le fichier par une PR. Les
+sources compose, alban et fastapi-sample n'ont pas d'engagement déclaré : leur variable
+reste la seule source.
 
 Contrat SARIF (`sarif_report_contract.minimize_nuclei`) : le fichier doit être
 exactement celui de `nuclei-safe-report.mjs`. Une seule exécution, outil
