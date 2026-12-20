@@ -25,8 +25,11 @@ if [ "${mode}" = apply ] && [ "$(git rev-parse HEAD)" != "$(git rev-parse origin
 fi
 
 bw sync >/dev/null
-fieldof() { bw get item "$1" | jq -er --arg f "$2" '.fields[] | select(.name == $f).value'; }
-CLOUDFLARE_EMAIL=$(bw get item nabla/prod/cloudflare | jq -er '.login.username')
+# Nom exact : `bw get item nabla/prod/cloudflare` trouve aussi nabla/prod/cloudflaretokens.
+itemof() { bw list items --search "$1" | jq -e --arg n "$1" '[.[] | select(.name == $n)] | if length == 1 then .[0] else error("entrée ambiguë ou absente : " + $n) end'; }
+fieldof() { itemof "$1" | jq -er --arg f "$2" '.fields[] | select(.name == $f).value'; }
+# La clé globale s'accompagne de l'e-mail du compte : celui de l'identifiant du tableau de bord.
+CLOUDFLARE_EMAIL=$(itemof dash.cloudflare.com | jq -er '.login.username')
 CLOUDFLARE_API_KEY=$(fieldof nabla/prod/cloudflare CLOUDFLARE_GLOBAL_API_KEY_NABLA)
 TF_VAR_state_passphrase=$(fieldof nabla/prod/cloudflaretokens TF_VAR_state_passphrase)
 GARAGE_OPENTOFU_AWS_ACCESS_KEY_ID=$(fieldof nabla/prod/infrastructure-bootstrap AWS_ACCESS_KEY_ID)
