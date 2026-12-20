@@ -21,6 +21,9 @@ services:
         provider: truenas-app
         appId: bitcoind
         containerService: bitcoind
+      # endoflife.date bitcoin/bitcoin
+      releasePolicy:
+        ltsProduct: bitcoin-core
     restart: unless-stopped
     # TrueNAS apps user; the image entrypoint (root + gosu + chown) is bypassed.
     user: "568:568"

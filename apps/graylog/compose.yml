@@ -38,6 +38,9 @@ services:
           gatewayRef: resource:default/truenas
           # The live App answers on 30319 (TLS), not this file's 9003 default.
           backend: https://172.17.0.24:30319
+      # endoflife.date graylog/graylog
+      releasePolicy:
+        ltsProduct: graylog
     env_file:
       - /mnt/cpool/secrets/runtime/graylog/.env.secrets
     environment:
