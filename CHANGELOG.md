@@ -1,3 +1,10 @@
+# [0.216.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.215.0...0.216.0) (2026-12-20)
+
+
+### Features
+
+* **litellm:** v1.114.2 comme la Workstation, délai de premier jeton et registre SpendLogs ([#696](https://github.com/AlbanAndrieu/nabla-compose/issues/696)) ([3eb3ba0](https://github.com/AlbanAndrieu/nabla-compose/commit/3eb3ba0c386eaaef4562655ff8fd382874eea646)), closes [#55735](https://github.com/AlbanAndrieu/nabla-compose/issues/55735) [#58604](https://github.com/AlbanAndrieu/nabla-compose/issues/58604)
+
 # [0.215.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.214.0...0.215.0) (2026-12-20)
 
 
