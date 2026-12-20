@@ -1,3 +1,10 @@
+## [0.209.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.209.0...0.209.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ctem:** fichiers privés sous ACL NFSv4 héritées de TrueNAS ([#689](https://github.com/AlbanAndrieu/nabla-compose/issues/689)) ([9194798](https://github.com/AlbanAndrieu/nabla-compose/commit/91947980b5e87e05422b8b72eb8a0313cda4f03d))
+
 # [0.209.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.208.0...0.209.0) (2026-12-20)
 
 
