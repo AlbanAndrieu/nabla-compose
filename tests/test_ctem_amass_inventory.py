@@ -82,6 +82,20 @@ class AmassInventoryTests(unittest.TestCase):
             self.assertEqual(status, expected)
             self.assertEqual(len(candidates), 1 if expected == "ENUM_TIMEOUT_PARTIAL" else 0)
 
+    def test_partial_with_names_is_warning_not_failure(self):
+        # 20/12 (propriétaire) : partiel avec noms valides → avertissement, sinon échec.
+        g = MODULE["main"].__globals__
+        row = {"hostname": "www.example.com", "domain": "example.com"}
+        for result, code in ((([row], 0, "ENUM_TIMEOUT_PARTIAL"), 0),
+                             (([], 0, "ENUM_TIMEOUT_PARTIAL"), 3),
+                             (([], 0, "ENUM_TIMEOUT"), 3)):
+            with tempfile.TemporaryDirectory() as tmp, \
+                 mock.patch.dict(g, {"discover": mock.Mock(return_value=result),
+                                     "load_domains": mock.Mock(return_value=["example.com"])}), \
+                 mock.patch("sys.argv", ["amass", "--amass", "/bin/true",
+                                         "--output", f"{tmp}/s.json"]):
+                self.assertEqual(MODULE["main"](), code)
+
     def test_scope_uses_reviewed_owned_domains(self):
         # The 20 zones of the Cloudflare account (public-mail-domains.json).
         domains = MODULE["load_domains"]()
