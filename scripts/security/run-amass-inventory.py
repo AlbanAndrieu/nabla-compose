@@ -344,15 +344,20 @@ def discover(binary: Path, domains: list[str], mode: str = "passive") -> tuple[l
                 except subprocess.TimeoutExpired:
                     engine.kill()
                     engine.wait(timeout=5)
-        if outcome != "COMPLETE":
+        # 20/12: Amass 5.1.3 ignores its own -timeout in active mode, so a cut
+        # enumeration still exports what it stored, labelled partial (exit 3).
+        partial = outcome == "ENUM_TIMEOUT"
+        if outcome != "COMPLETE" and not partial:
             return [], 0, outcome
         names = work / "names.txt"
         if not command([str(binary), "subs", "-names", "-nocolor",
                         "-d", scope, "-o", str(names)], env, work, 90):
-            return [], 0, "EXPORT_INCOMPLETE"
+            return [], 0, outcome if partial else "EXPORT_INCOMPLETE"
         if not names.is_file() or names.stat().st_size > MAX_NAMES_BYTES:
-            return [], 0, "EXPORT_MISSING_OR_OVERSIZED"
+            return [], 0, outcome if partial else "EXPORT_MISSING_OR_OVERSIZED"
         candidates, rejected = project_names(names.read_text(encoding="utf-8"), domains)
+        if partial:
+            return candidates, rejected, "ENUM_TIMEOUT_PARTIAL"
         if not candidates or rejected:
             return candidates, rejected, "EXPORT_EMPTY_OR_REJECTED"
         return candidates, rejected, "OBSERVED_NOT_CERTIFIED"
