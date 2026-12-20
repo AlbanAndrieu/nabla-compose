@@ -63,19 +63,22 @@ def policy_matches(policy: dict[str, Any], token_id: str) -> bool:
     )
 
 
-def write_secret(token: dict[str, Any]) -> Path:
-    """Écrit client_id/secret dans un fichier 0600 du tmpfs utilisateur."""
+def secret_path() -> Path:
+    """Fichier du secret, dans le tmpfs utilisateur (dérivé de l'environnement seul)."""
     runtime = os.environ.get("XDG_RUNTIME_DIR")
     if not runtime:
         raise SystemExit("❌ XDG_RUNTIME_DIR absent : pas de tmpfs privé pour le secret")
-    directory = Path(runtime) / "strix-access"
-    directory.mkdir(mode=0o700, exist_ok=True)
-    path = directory / "cloudflare-service-token.env"
+    return Path(runtime) / "strix-access" / "cloudflare-service-token.env"
+
+
+def write_secret(token: dict[str, Any]) -> None:
+    """Écrit client_id/secret dans un fichier 0600 ; ne renvoie rien de dérivé du secret."""
+    path = secret_path()
+    path.parent.mkdir(mode=0o700, exist_ok=True)
     fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
     with os.fdopen(fd, "w", encoding="utf-8") as handle:
         handle.write(f"CF-Access-Client-Id={token['client_id']}\n")
         handle.write(f"CF-Access-Client-Secret={token['client_secret']}\n")
-    return path
 
 
 def main() -> int:
@@ -103,8 +106,8 @@ def main() -> int:
         if status not in (200, 201) or not payload.get("success"):
             print(f"❌ rotation du secret : HTTP {status} · {_attach._errors(payload)}")
             return 1
-        path = write_secret(payload["result"])
-        print(f"✅ secret du Service Token régénéré ; identifiants dans {path} (0600)")
+        write_secret(payload["result"])
+        print(f"✅ secret du Service Token régénéré ; identifiants dans {secret_path()} (0600)")
     elif token:
         print(f"✅ Service Token {TOKEN_NAME!r} présent (id {token['id']}, expire {token.get('expires_at')})")
     elif not args.apply:
@@ -117,8 +120,8 @@ def main() -> int:
             print(f"❌ création du Service Token : HTTP {status} · {_attach._errors(payload)}")
             return 1
         token = payload["result"]
-        path = write_secret(token)
-        print(f"✅ Service Token créé (id {token['id']}) ; identifiants dans {path} (0600)")
+        write_secret(token)
+        print(f"✅ Service Token créé (id {token['id']}) ; identifiants dans {secret_path()} (0600)")
 
     policies = [p for p in _attach._list(f"{base}/policies", api_token) if p.get("name") == POLICY_NAME]
     if len(policies) > 1:

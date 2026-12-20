@@ -34,7 +34,8 @@ def test_policy_widened_or_other_token_is_refused() -> None:
 
 def test_secret_file_is_private(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setenv("XDG_RUNTIME_DIR", str(tmp_path))
-    path = MODULE.write_secret({"client_id": "id.access", "client_secret": "s3cret"})
+    MODULE.write_secret({"client_id": "id.access", "client_secret": "s3cret"})
+    path = MODULE.secret_path()
     assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
     assert stat.S_IMODE(os.stat(path.parent).st_mode) == 0o700
     assert "CF-Access-Client-Secret=s3cret" in path.read_text(encoding="utf-8")
