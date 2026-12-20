@@ -6,6 +6,9 @@
 - [ ] Réutiliser LiteLLM, Langfuse et les profils existants; alias de modèles explicites, budgets et traces expurgées. PentAGI uniquement à la demande après réception H10/H04; aucun nouveau service permanent ni exposition publique.
 - [ ] Valider les contrats hors ligne et les tests négatifs.
 
+- [x] Coder l'alias opt-in pentest vers gpt-5.6, le contrat de deux clés distinctes et les tests hors ligne.
+- [ ] Confirmer l'alias réel, les droits exclusifs, la tarification effective, la limite de budget, l'absence de fallback et l'expurgation des traces côté Workstation et TrueNAS. Provisionner les clés via Vaultwarden uniquement après revue.
+
 ## 2. Réception
 
 - [ ] Vérifier les prérequis inter-dépôts et obtenir l'autorisation opérateur avant toute exécution connectée.
