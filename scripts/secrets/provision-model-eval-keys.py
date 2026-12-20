@@ -22,7 +22,10 @@ Vaultwarden item.
 2. store the keys as hidden fields of the ``nabla/workstation/model-eval`` item,
    outside any runtime manifest: only the workstation runner reads them;
 3. remove the expiry of keys created earlier with one, found by key alias
-   (owner decision 05/12: evaluation keys do not expire).
+   (owner decision 05/12: evaluation keys do not expire);
+4. widen an existing key to the models its proposal declares (20/12: the IDE
+   group gained gpt-6-astra). Never removes a model; a key with an empty
+   scope (all models) is left alone.
 Fields already present are kept: rerunning never rotates them.
 """
 
@@ -119,6 +122,28 @@ for alias in json.loads(SPEC):
 print(done)
 """
 
+# Même conteneur, SPEC = {alias: modèles déclarés} : ajoute les modèles manquants, sans en retirer.
+WIDEN = """
+import json, os, urllib.parse, urllib.request
+def api(path, body=None):
+    req = urllib.request.Request("http://127.0.0.1:4000" + path,
+        data=None if body is None else json.dumps(body).encode(),
+        headers={"Authorization": "Bearer " + os.environ["LITELLM_MASTER_KEY"],
+                 "Content-Type": "application/json"})
+    return json.load(urllib.request.urlopen(req, timeout=30))
+done = 0
+for alias, models in json.loads(SPEC).items():
+    query = urllib.parse.urlencode({"key_alias": alias, "return_full_object": "true"})
+    for key in api("/key/list?" + query)["keys"]:
+        current = key.get("models") or []
+        # Un périmètre vide vaut « tous les modèles » : l'élargir le restreindrait.
+        missing = [m for m in models if m not in current]
+        if key.get("key_alias") == alias and current and missing:
+            api("/key/update", {"key": key["token"], "models": current + missing})
+            done += 1
+print(done)
+"""
+
 
 def free_keys(policy: dict[str, Any], paid: bool = False) -> dict[str, dict[str, Any]]:
     """Key proposals by environment variable name; paid ones only on request."""
@@ -171,7 +196,7 @@ def main() -> int:
     missing = missing_fields(item, wanted)
     print(f"{ITEM}: {'absent' if item is None else 'present'}; missing fields {missing or 'none'}")
     if not args.apply:
-        print("dry-run: rerun with --apply to create the missing keys and clear key expiry")
+        print("dry-run: rerun with --apply to create the missing keys, clear key expiry and widen key scopes")
         return 0
     added = in_litellm(args.ssh, REGISTER, policy.get("evalModels", [])).strip()
     print(f"evaluation aliases added: {added}")
@@ -182,6 +207,9 @@ def main() -> int:
     aliases = [proposal["key_alias"] for proposal in wanted.values()]
     cleared = in_litellm(args.ssh, UNEXPIRE, aliases).strip()
     print(f"expiry cleared on {cleared} key(s)")
+    scopes = {proposal["key_alias"]: proposal["models"] for proposal in wanted.values()}
+    widened = in_litellm(args.ssh, WIDEN, scopes).strip()
+    print(f"scope widened on {widened} key(s)")
     return 0
 
 

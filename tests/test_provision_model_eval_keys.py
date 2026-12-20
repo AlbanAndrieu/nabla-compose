@@ -108,6 +108,29 @@ def test_unexpire_clears_only_matching_keys_by_hashed_token() -> None:
     assert len(calls) == 2
 
 
+def test_widen_adds_missing_models_without_dropping_or_narrowing() -> None:
+    calls = []
+    listed = [
+        {"key_alias": "opencode-nabla", "token": "hash-1", "models": ["coder", "gpt-4.1", "legacy"]},
+        {"key_alias": "opencode-nabla", "token": "hash-2", "models": []},  # tous les modèles
+        {"key_alias": "opencode-nabla", "token": "hash-3", "models": ["coder", "gpt-6-astra", "gpt-4.1"]},
+        {"key_alias": "opencode-nabla-other", "token": "hash-4", "models": ["coder"]},
+    ]
+
+    def urlopen(request, timeout):
+        body = json.loads(request.data) if request.data else None
+        calls.append((request.full_url.removeprefix("http://127.0.0.1:4000"), body))
+        return io.StringIO(json.dumps({"keys": listed} if body is None else {}))
+
+    out = io.StringIO()
+    spec = {"opencode-nabla": ["coder", "gpt-6-astra", "gpt-4.1"]}
+    with mock.patch("urllib.request.urlopen", urlopen), mock.patch.dict("os.environ", {"LITELLM_MASTER_KEY": "fixture"}), mock.patch("sys.stdout", out):
+        exec(f"SPEC = {json.dumps(json.dumps(spec))}\n" + module.WIDEN, {})
+    assert out.getvalue().strip() == "1"
+    assert calls[1] == ("/key/update", {"key": "hash-1", "models": ["coder", "gpt-4.1", "legacy", "gpt-6-astra"]})
+    assert len(calls) == 2
+
+
 def test_eval_aliases_are_base_models_registered_only_when_absent() -> None:
     models = POLICY["evalModels"]
     assert [m["model_name"] for m in models] == ["bonsai-base", "qwen-base"]
