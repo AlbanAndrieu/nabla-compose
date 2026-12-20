@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "status": "owner-approved-19-12",
-  "purpose": "Bababou BB-10 : mesure des agents sur la workstation, GPT-4.1 seul, plafond dur 20 USD au total (décision du propriétaire du 13/12, modèle GPT-4.1 imposé le 19/12)",
+  "status": "owner-approved-20-12",
+  "purpose": "Bababou BB-10 : mesure des agents sur la workstation, plafond dur 20 USD au total (décision du propriétaire du 13/12) ; périmètre du groupe IDE commun (coder sur gpt-5.3-codex, puis Astra, gpt-4.1) depuis le 20/12, au lieu de GPT-4.1 seul (19/12)",
   "teamAlias": "bababou-agents",
   "vaultItem": "nabla/workstation/bababou-agents",
   "keys": [
@@ -10,7 +10,7 @@
       "paid": true,
       "proposal": {
         "key_alias": "bababou-bb10",
-        "models": ["gpt-4.1"],
+        "models": ["coder", "coder-small", "gpt-6-astra", "gpt-4.1", "bonsai"],
         "rpm_limit": 30,
         "tpm_limit": 200000,
         "max_parallel_requests": 2,
