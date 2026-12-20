@@ -1,3 +1,10 @@
+# [0.215.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.214.0...0.215.0) (2026-12-20)
+
+
+### Features
+
+* **netbox:** MAC d'interface depuis les couples revus (H18) ([#695](https://github.com/AlbanAndrieu/nabla-compose/issues/695)) ([fb357d9](https://github.com/AlbanAndrieu/nabla-compose/commit/fb357d919c07ed0fa18b89f87d7e6871b67bffa0))
+
 # [0.214.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.213.0...0.214.0) (2026-12-20)
 
 
