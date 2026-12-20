@@ -23,6 +23,43 @@
       "allow": ["ZAP Scan", "Trivy Scan", "SARIF"],
       "hosts": ["www.bababou.com", "bababou.com"]
     },
+    "nabla-compose-external": {
+      "allow": ["Nuclei Scan"],
+      "hosts": [
+        "account.albandrieu.com",
+        "albandrieu.albandrieu.com",
+        "albandrieu.com",
+        "apache.albandrieu.com",
+        "bababou.net",
+        "eokoo.net",
+        "eokou.com",
+        "famp-albandrieu.albandrieu.com",
+        "famp.albandrieu.com",
+        "heoko.com",
+        "heoko.net",
+        "heoko.org",
+        "heokoo.com",
+        "heokoo.net",
+        "heokoo.org",
+        "heokou.com",
+        "heokou.net",
+        "heokou.org",
+        "papapou.com",
+        "papapou.net",
+        "papapou.org",
+        "papoyou.net",
+        "redis.albandrieu.com",
+        "traefik.albandrieu.com",
+        "truenas.albandrieu.com"
+      ]
+    },
+    "fastapi-sample-dast": {
+      "allow": ["ZAP Scan"],
+      "hosts": [
+        "fastapi-sample.albandrieu.com",
+        "fastapi-sample.fastapicloud.dev"
+      ]
+    },
     "workstation-host": {
       "allow": ["Generic Findings Import"],
       "hosts": []

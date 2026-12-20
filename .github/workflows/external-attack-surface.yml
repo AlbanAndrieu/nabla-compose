@@ -53,7 +53,7 @@ jobs:
     if: ${{ github.event_name == 'schedule' || inputs.scan_profile == 'nuclei' || inputs.scan_profile == 'all' }}
     runs-on: ubuntu-latest
     # Site Alban's 2 req/s scan never finished inside its 15 min job timeout (19/10 to 09/11).
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
@@ -94,7 +94,8 @@ jobs:
           : > "${RUNNER_TEMP}/targets.txt"
           while read -r url pin; do
             [[ -z "${url}" || "${url}" == \#* ]] && continue
-            if [[ ! "${url}" =~ ^https://[a-z0-9-]+(\.[a-z0-9-]+)*\.albandrieu\.com(:[0-9]{1,5})?$ ]]; then
+            # Périmètre : domaines possédés (public-mail-domains.json) et leurs sous-domaines.
+            if ! python3 scripts/security/minimize-external-nuclei.py --check-target "${url}"; then
               echo "::error::target outside the homelab scope"
               exit 2
             fi
@@ -141,6 +142,7 @@ jobs:
           fi
           count=0
           protected=0
+          edge_blocked=0
           : > "${RUNNER_TEMP}/scannable.txt"
           while IFS= read -r target || [[ -n "$target" ]]; do
             [[ -z "$target" ]] && continue
@@ -161,6 +163,13 @@ jobs:
               # Access login redirect: the door is closed; record it, scan the rest.
               protected=$((protected + 1))
               echo "::notice::NUCLEI_PREFLIGHT_ACCESS_PROTECTED: target_index=$count not scanned"
+            elif (( rc == 11 )); then
+              # Apex en simple redirection vers un domaine possédé : l'edge qui répond est scanné.
+              echo "$target" >> "${RUNNER_TEMP}/scannable.txt"
+            elif (( rc == 12 )); then
+              # Edge (WAF/quota) refuse la sonde : noté comme couverture incomplète, les autres hôtes continuent.
+              edge_blocked=$((edge_blocked + 1))
+              echo "::warning::NUCLEI_PREFLIGHT_EDGE_BLOCKED: target_index=$count not scanned; coverage INCOMPLETE"
             elif (( rc != 0 )); then
               echo "::error::NUCLEI_PREFLIGHT_BLOCKED: target_index=$count findings INCOMPLETE"
               exit 1
@@ -174,6 +183,7 @@ jobs:
             exit 1
           fi
           echo "protected=${protected}" >> "${GITHUB_OUTPUT}"
+          echo "edge_blocked=${edge_blocked}" >> "${GITHUB_OUTPUT}"
           if [[ -s "${RUNNER_TEMP}/scannable.txt" ]]; then
             mv "${RUNNER_TEMP}/scannable.txt" "${RUNNER_TEMP}/targets.txt"
             echo "scan=run" >> "${GITHUB_OUTPUT}"
@@ -228,6 +238,7 @@ jobs:
           PREFLIGHT_OUTCOME: ${{ steps.preflight.outcome }}
           PREFLIGHT_SCAN: ${{ steps.preflight.outputs.scan }}
           PREFLIGHT_PROTECTED: ${{ steps.preflight.outputs.protected }}
+          PREFLIGHT_EDGE_BLOCKED: ${{ steps.preflight.outputs.edge_blocked }}
           SCAN_OUTCOME: ${{ steps.nuclei.outcome }}
           SANITIZE_OUTCOME: ${{ steps.nuclei_sanitize.outcome }}
         run: |
@@ -236,6 +247,7 @@ jobs:
             echo "Preflight: ${PREFLIGHT_OUTCOME:-unknown} (blocked => scanner NOT_RUN)"
             echo "Direct WAN scope explicitly confirmed: ${WAN_CONFIRMED}"
             echo "Targets gated by Cloudflare Access (not scanned): ${PREFLIGHT_PROTECTED:-0}"
+            echo "Targets refused by their edge (WAF/quota, not scanned, INCOMPLETE): ${PREFLIGHT_EDGE_BLOCKED:-0}"
             if [[ "${PREFLIGHT_SCAN}" == "skip" ]]; then
               echo "ACCESS_PROTECTED: every approved origin is gated by Access; Nuclei NOT_RUN."
             elif [[ "${SCAN_OUTCOME}" != "success" || "${SANITIZE_OUTCOME}" != "success" ]]; then

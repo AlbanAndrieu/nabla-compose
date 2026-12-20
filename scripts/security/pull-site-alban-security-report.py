@@ -30,6 +30,18 @@ SOURCES = {
         "hosts": frozenset({"www.bababou.com", "bababou.com"}),
         "kinds": frozenset({"zap", "trivy", "nuclei"}),
     },
+    # ZAP hebdomadaire des deux déploiements (TrueNAS via Access et FastAPI Cloud).
+    "fastapi-sample": {
+        "repository": "AlbanAndrieu/fastapi-sample",
+        "hosts": frozenset({"fastapi-sample.albandrieu.com", "fastapi-sample.fastapicloud.dev"}),
+        "kinds": frozenset({"zap"}),
+    },
+    # Nuclei externe hebdomadaire : hôtes = config/security/external-attack-surface.txt.
+    "compose": {
+        "repository": "AlbanAndrieu/nabla-compose",
+        "hosts": frozenset(),  # résolus par external_hosts() : une seule liste versionnée
+        "kinds": frozenset({"nuclei"}),
+    },
 }
 INBOX_ROOT = Path("/mnt/cpool/defectdojo/imports")
 MAX_ZIP_BYTES = 10_000_000
@@ -47,14 +59,36 @@ DEEP_SCAN = "Security deep scan (master)"
 KINDS_BY_SOURCE = {
     "bababou": {
         "trivy": (DEEP_SCAN, "trivy-master.json", "Trivy Scan"),
-        "nuclei": (DEEP_SCAN, "nuclei-master.sarif", "SARIF"),
+        # Nuclei sorti du scan profond (quotidien) vers son workflow hebdomadaire (20/12/2026).
+        "nuclei": ("Nuclei public DAST (Bababou)", "nuclei-master.sarif", "SARIF"),
     },
+    "fastapi-sample": {"zap": ("OWASP ZAP Web and API", "report_json.json", "ZAP Scan")},
+    "compose": {"nuclei": ("External attack surface (homelab)", "nuclei.jsonl", "Nuclei Scan")},
 }
-ARTIFACT_PREFIX = {("bababou", "trivy"): "trivy-master-", ("bababou", "nuclei"): "nuclei-master-"}
+ARTIFACT_PREFIX = {
+    ("bababou", "trivy"): "trivy-master-", ("bababou", "nuclei"): "nuclei-master-",
+    ("fastapi-sample", "zap"): "zap-fastapi-report-",
+    ("compose", "nuclei"): "external-attack-surface-",
+}
 ARTIFACT_MEMBERS = {
     ("bababou", "trivy"): frozenset({"trivy-master.json", "sbom-master.cdx.json"}),
     ("bababou", "nuclei"): frozenset({"nuclei-master.sarif"}),
+    ("compose", "nuclei"): frozenset({"nuclei.jsonl"}),
 }
+EXTERNAL_TARGETS = Path(__file__).resolve().parents[2] / "config/security/external-attack-surface.txt"
+
+
+def external_hosts(path: Path = EXTERNAL_TARGETS) -> frozenset[str]:
+    """Hôtes HTTPS déclarés pour le scan externe de Compose (commentaires et options ignorés)."""
+    hosts = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        url = line.split("#", 1)[0].split()
+        if url:
+            parsed = urlsplit(url[0])
+            if parsed.scheme != "https" or not parsed.hostname:
+                fail("invalid external attack surface target")
+            hosts.add(parsed.hostname)
+    return frozenset(hosts)
 
 
 def fail(message: str) -> None:
@@ -132,6 +166,12 @@ def filter_findings(kind: str, raw: bytes, approved_hosts=None, source: str = "a
             if not line.strip():
                 continue
             item = json.loads(line)
+            if source == "compose" and isinstance(item, dict):
+                # Format déjà minimisé par minimize-external-nuclei.py : {host, severity, template_id}.
+                if set(item) - {"host", "severity", "template_id", "matcher"}:
+                    fail("unexpected external Nuclei field")
+                item = {"template-id": item.get("template_id"), "host": f"https://{item.get('host')}",
+                        "info": {"severity": item.get("severity")}}
             if not isinstance(item, dict) or not isinstance(item.get("info"), dict):
                 fail("invalid Nuclei finding")
             severity = str(item["info"].get("severity", "")).lower()
@@ -302,7 +342,9 @@ def main() -> None:
     args = parser.parse_args()
     if args.run_id <= 0:
         fail("run id must be positive")
-    source = SOURCES[args.source]
+    source = dict(SOURCES[args.source])
+    if args.source == "compose":
+        source["hosts"] = external_hosts()
     if args.kind not in source["kinds"]:
         fail("scan type not allowlisted for this repository")
     repo = source["repository"]

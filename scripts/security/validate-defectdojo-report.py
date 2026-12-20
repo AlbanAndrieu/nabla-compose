@@ -224,7 +224,7 @@ def validate(service: str, scanner: str, data: bytes, *, private_zap_native: boo
             parsed = urlsplit(url)
             if parsed.scheme != "https" or parsed.hostname not in spec["hosts"]:
                 raise ValueError("Nuclei target is not in the permitted HTTPS domain set")
-            if service == "nabla-site-alban":
+            if service in {"nabla-site-alban", "nabla-compose-external"}:
                 if parsed.username or parsed.password or parsed.port not in (None, 443):
                     raise ValueError("Nuclei userinfo and custom ports forbidden")
                 if parsed.path not in ("", "/") or parsed.query or parsed.fragment:
