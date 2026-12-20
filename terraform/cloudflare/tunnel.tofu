@@ -113,7 +113,9 @@ locals {
     {
       hostname       = "ha.albandrieu.com"
       origin_request = { access = local.access_jwt["ha.albandrieu.com"] }
-      service        = "http://172.17.0.24:30103"
+      # HAOS VM since 2026-12-04 (H19, owner decision 2026-12-19); the stopped
+      # Compose App on :30103 is kept for rollback only.
+      service = "http://172.17.0.19:8123"
     },
     {
       hostname       = "searxng.albandrieu.com"

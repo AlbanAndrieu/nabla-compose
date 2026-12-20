@@ -22,14 +22,16 @@ services:
       category: automation
       presentationRole: service
       criticality: medium
-      description: Legacy Home Assistant Compose App, superseded 2026-12-04 by the fresh HAOS VM (H19); stopped with data kept for rollback.
+      # The UI is served by the HAOS VM since 2026-12-04 (H19); this Compose
+      # service stays stopped with its data for rollback only.
+      description: Home Assistant UI served by the HAOS VM on TrueNAS (port 8123, owner decision 2026-12-17); the legacy Compose App is kept stopped for rollback.
       runtime:
-        provider: truenas-app
-        appId: home-assistant
-        containerService: homeassistant
+        provider: truenas-vm
+        instances:
+          - haos
       monitoring:
         type: http
-        target: http://172.17.0.24:30103/manifest.json
+        target: http://172.17.0.19:8123/manifest.json
         conditions:
           - "[STATUS] == 200"
     restart: unless-stopped
@@ -44,8 +46,8 @@ services:
       intranet:
       traefik_network:
     ports:
-      # Same LAN port as the native App: the Cloudflare Tunnel route
-      # ha.albandrieu.com -> 172.17.0.24:30103 and LAN clients stay unchanged.
+      # Same LAN port as the native App, for rollback only: since 2026-12-19
+      # the Cloudflare Tunnel route ha.albandrieu.com targets the HAOS VM.
       - target: 8123
         published: 30103
         host_ip: 172.17.0.24
