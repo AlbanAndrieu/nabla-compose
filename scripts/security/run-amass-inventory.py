@@ -191,7 +191,7 @@ def enumeration_outcome(
     """Distinguish timeout, failed exit and launch without logging private assets.
 
     The 2026-11-19 outside-in run hit the old 600s budget and only exposed
-    ENUM_INCOMPLETE. Keep incomplete scans failing (exit 3) but actionable.
+    ENUM_INCOMPLETE. Keep incomplete scans actionable (partial with names: warning).
     """
     try:
         result = subprocess.run(
@@ -345,7 +345,7 @@ def discover(binary: Path, domains: list[str], mode: str = "passive") -> tuple[l
                     engine.kill()
                     engine.wait(timeout=5)
         # 20/12: Amass 5.1.3 ignores its own -timeout in active mode, so a cut
-        # enumeration still exports what it stored, labelled partial (exit 3).
+        # enumeration still exports what it stored, labelled partial (warning if names).
         partial = outcome == "ENUM_TIMEOUT"
         if outcome != "COMPLETE" and not partial:
             return [], 0, outcome
@@ -426,6 +426,11 @@ def main() -> int:
             {**summary, "candidates": enriched, "catalogPolicyConflicts": conflicts},
         )
     print(f"amass_inventory={status}; candidates={len(candidates)}; no names in logs")
+    # Décision du propriétaire (20/12) : une énumération coupée qui a exporté des noms
+    # valides est un avertissement (résumé marqué partiel), pas un échec du job.
+    if status == "ENUM_TIMEOUT_PARTIAL" and candidates and not rejected:
+        print("::warning::AMASS_ENUM_TIMEOUT_PARTIAL: inventory incomplete, review partial candidates")
+        return 0
     return (
         0
         if status == "OBSERVED_NOT_CERTIFIED"
