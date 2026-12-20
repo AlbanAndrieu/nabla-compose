@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fill the Secret keycloak/keycloak-idp read by the keycloak-config-cli Job.
+"""Fill the Secret secrets-source/keycloak-idp, copied by ESO to keycloak/keycloak-idp (H16).
 
 Sources (Vaultwarden, through `bw-session run`):
   nabla/prod/keycloak-entra-broker  KEYCLOAK_ENTRA_{TENANT_ID,CLIENT_ID,CLIENT_SECRET}
@@ -111,14 +111,14 @@ def main() -> int:
         "apiVersion": "v1",
         "kind": "Secret",
         "type": "Opaque",
-        "metadata": {"name": "keycloak-idp", "namespace": "keycloak",
+        "metadata": {"name": "keycloak-idp", "namespace": "secrets-source",
                      "labels": {"app.kubernetes.io/part-of": "keycloak"}},
         "stringData": data,
     }
     print(f"kubeconfig: {os.environ['KUBECONFIG']}")
     run("kubectl", "apply", "--server-side", "--force-conflicts",
         "--field-manager=materialize-keycloak-idp", "-f", "-", stdin=json.dumps(secret))
-    print(f"Secret keycloak/keycloak-idp written ({len(data)} keys, values not shown)")
+    print(f"Secret secrets-source/keycloak-idp written ({len(data)} keys, values not shown)")
     return 0
 
 

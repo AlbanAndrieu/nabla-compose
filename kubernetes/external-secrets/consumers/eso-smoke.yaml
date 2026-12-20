@@ -1,0 +1,104 @@
+# Consommateur de recette H16 : prouve la chaîne Vaultwarden → secrets-source
+# → ESO → Secret applicatif, la rotation et le refus d'un secret non déclaré.
+# Modèle à copier pour chaque namespace applicatif (Keycloak, etc.).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: eso-smoke
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: v1.36
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-source-reader
+  namespace: eso-smoke
+automountServiceAccountToken: false
+---
+# Lecture limitée aux Secrets déclarés (resourceNames) : tout autre nom est refusé.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: eso-read-eso-smoke
+  namespace: secrets-source
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["eso-smoke"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: eso-read-eso-smoke
+  namespace: secrets-source
+subjects:
+  - kind: ServiceAccount
+    name: eso-source-reader
+    namespace: eso-smoke
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: eso-read-eso-smoke
+---
+# rbac.serviceAccountTokenCreate=false : ESO ne peut créer un jeton que pour ce SA.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: eso-token-eso-source-reader
+  namespace: eso-smoke
+rules:
+  - apiGroups: [""]
+    resources: ["serviceaccounts/token"]
+    resourceNames: ["eso-source-reader"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: eso-token-eso-source-reader
+  namespace: eso-smoke
+subjects:
+  - kind: ServiceAccount
+    name: external-secrets
+    namespace: external-secrets
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: eso-token-eso-source-reader
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: secrets-source
+  namespace: eso-smoke
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: secrets-source
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: eso-source-reader
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: eso-smoke
+  namespace: eso-smoke
+spec:
+  refreshInterval: 1m
+  secretStoreRef:
+    kind: SecretStore
+    name: secrets-source
+  target:
+    name: eso-smoke
+    creationPolicy: Owner
+  dataFrom:
+    - extract:
+        key: eso-smoke

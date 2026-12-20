@@ -146,7 +146,7 @@ metadata:
     - network
     - security
   annotations:
-    albandrieu.com/lan-address: 172.17.0.1
+    # 172.17.0.1 est désormais le R7000 (OUI Netgear 10:0c:6b, vérifié le 20/12/2026).
     albandrieu.com/bia-mtpd: PT1H
     albandrieu.com/bia-rto: PT15M
     albandrieu.com/bia-rpo: P1D
@@ -284,6 +284,8 @@ metadata:
   tags:
     - network
   annotations:
+    # Passerelle par défaut du LAN (route DHCP, OUI Netgear 10:0c:6b, vérifié le 20/12/2026).
+    albandrieu.com/lan-address: 172.17.0.1
     # MTPD PT4H : sans DHCP ni relais DNS ni passerelle 172.17.0.1, le LAN et
     # la sortie de TrueNAS (donc le tunnel) tombent ; même seuil que la Freebox.
     albandrieu.com/bia-mtpd: PT4H
