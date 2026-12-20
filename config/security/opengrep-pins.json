@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "scanner": {
+    "version": "2.1.0",
+    "url": "https://github.com/opengrep/opengrep/releases/download/v2.1.0/opengrep_linux_x86",
+    "sha256": "d6a68a84c01a3d8ee933f60847decf1b4d0fd7791a26833b32b95922baf28974"
+  },
+  "rules": {
+    "source": "https://github.com/opengrep/opengrep-rules",
+    "commit": "f1d2b562b414783763fd02a6ed2736eaed622efa",
+    "path": "config/security/opengrep/rules.yml",
+    "sha256": "3e4cf2410d9263c3e225243a54808aafa9ae789fe0e1f0cf370f4a88b2eaa5ea"
+  }
+}

@@ -80,6 +80,10 @@ OWNED = [
     job("fastapi-rss-publish", f"docker exec {RSS_PUBLISH_APPROVALS} fastapi-sample "
         "/code/.venv/bin/python -m nabla.integrations.rss_relevance_live --publish",
         {"minute": "17", "hour": "1-6", "dow": "1-6"}),
+    # SAST quotidien des quatre dépôts publics (décision du 20/12/2026) ; import DefectDojo
+    # seulement si DEFECTDOJO_IMPORT_APPROVED=YES et l'engagement existe.
+    job("nabla-opengrep-sast", f"python3 {SCRIPTS}/security/run-opengrep-cron.py --run",
+        {"minute": "30", "hour": "1"}),
     # 09:20, avant l'audit quotidien FastAPI de 09:57 qui le lit sur GET /api/audit/snapshot.
     job("fastapi-audit-snapshot", f"python3 {SCRIPTS}/truenas/collect-fastapi-audit-snapshot.py --write",
         {"minute": "20", "hour": "9"}),

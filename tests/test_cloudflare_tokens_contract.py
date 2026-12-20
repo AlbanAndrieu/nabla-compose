@@ -31,7 +31,7 @@ def test_opentofu_token_has_exactly_the_apply_permissions() -> None:
             '"Zone WAF Write"]') in text
     assert ('resources         = jsonencode({ "com.cloudflare.api.account.zone.${var.zone_id}" = "*" })'
             in text)
-    assert text.count('effect            = "allow"') == 5
+    assert text.count('effect            = "allow"') == 7
 
 
 def test_crowdsec_bouncer_token_is_scoped_to_the_main_zone() -> None:
@@ -58,3 +58,16 @@ def test_state_and_plans_are_encrypted_with_an_operator_passphrase() -> None:
     for block in ("state", "plan"):
         assert re.search(rf"{block} \{{\s*method\s*=\s*method\.aes_gcm\.operator\s*enforced\s*=\s*true", text)
     assert "default" not in text.split('variable "state_passphrase"')[1].split("variable ")[0]
+
+
+def test_openclaw_devbox_token_is_read_only() -> None:
+    text = source()
+    block = text.split('resource "cloudflare_account_token" "openclaw_devbox_readonly"', 1)[1].split("\n}\n", 1)[0]
+    assert 'devbox_account_permissions = ["Access: Apps and Policies Read", "Cloudflare Tunnel Read"]' in text
+    assert 'devbox_zone_permissions    = ["Zone Read", "DNS Read", "Zone WAF Read"]' in text
+    devbox = text.split("devbox_account_permissions =", 1)[1].split("devbox_missing_permissions", 1)[0]
+    # Read groups only: any Write or Edit group would let the devbox change Cloudflare.
+    assert all(name.endswith(" Read") for name in re.findall(r'"([^"]+)"', devbox))
+    assert "in = var.opentofu_token_client_ips" in block
+    assert "length(local.devbox_missing_permissions) == 0" in block
+    assert re.search(r'output "openclaw_devbox_readonly_token" \{[^}]*sensitive\s*=\s*true', text, re.S)

@@ -41,7 +41,7 @@ repos:
       - id: check-added-large-files
         args: [--maxkb=123]
         exclude: >-
-          ^(package-lock\.json|npm-shrinkwrap\.json|poetry\.lock|Pipfile\.lock|yarn\.lock|sbom\.json|pnpm-lock\.yaml|trivy-sbom\.json)$
+          ^(package-lock\.json|npm-shrinkwrap\.json|poetry\.lock|Pipfile\.lock|yarn\.lock|sbom\.json|pnpm-lock\.yaml|trivy-sbom\.json|config/security/opengrep/rules\.yml)$
       - id: detect-private-key
         name: "🔒 security · Detect private keys"
         exclude: ^\.agents/skills/ansible-validator/scripts/scan_secrets\.sh$
@@ -116,7 +116,8 @@ repos:
         # Gatus config and OpenHands Helm render fixture are deterministic generated YAML.
         # The OpenHands fixture must stay byte-for-byte identical to helm template;
         # tests/test_openhands_talos_render.py validates this separately.
-        exclude: '^(\.pre-commit-config\.yaml|apps/gatus/config/config\.yml|apps/n8n/.*|tests/fixtures/openhands/rendered\.yaml)$'
+        # Le corpus OpenGrep vendorisé est épinglé par SHA-256 (opengrep-pins.json).
+        exclude: '^(\.pre-commit-config\.yaml|apps/gatus/config/config\.yml|apps/n8n/.*|tests/fixtures/openhands/rendered\.yaml|config/security/opengrep/rules\.yml)$'
 
   - repo: https://github.com/adrienverge/yamllint.git
     rev: v1.38.0
