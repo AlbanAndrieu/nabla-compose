@@ -255,7 +255,6 @@ def test_runtime_layout_blocks_new_legacy_env_file_apps() -> None:
         "opensearch",
         "clickhouse",
         "litellm",
-        "sentry-clickhouse",
         # Owner decision 2026-11-10: the runtime directory of the `sample` App is
         # /mnt/cpool/secrets/runtime/fastapisample. Remove once the TrueNAS App
         # itself is renamed `fastapisample` (docs/roadmap.md).

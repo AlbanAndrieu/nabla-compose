@@ -1052,10 +1052,6 @@
     },
     {
       "dependsOn": [],
-      "ref": "resource:default/sentry-clickhouse"
-    },
-    {
-      "dependsOn": [],
       "ref": "resource:default/sonoff-zigbee"
     },
     {
@@ -1107,7 +1103,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:5226174614bdb37124c605a34305e409303c1547ea269a4e3fb97cf6950ac2e0"
+        "value": "sha256:2da94a003fca53360309e567d0c3ca50a2df3d6f375607b59dec3258c27b25ea"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1115,7 +1111,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:52261746-14bd-b371-24c6-05a34305e409",
+  "serialNumber": "urn:uuid:2da94a00-3fca-5336-0309-e567d0c3ca50",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -7021,29 +7017,6 @@
         {
           "name": "nabla:backstage:type",
           "value": "cache"
-        }
-      ]
-    },
-    {
-      "bom-ref": "resource:default/sentry-clickhouse",
-      "description": "Retired 19/12/2026 - Sentry now uses the shared ClickHouse; old data kept until the owner deletes it.",
-      "name": "Sentry ClickHouse",
-      "properties": [
-        {
-          "name": "nabla:backstage:kind",
-          "value": "Resource"
-        },
-        {
-          "name": "nabla:backstage:entity-ref",
-          "value": "resource:default/sentry-clickhouse"
-        },
-        {
-          "name": "nabla:source-path",
-          "value": "apps/sentry-clickhouse/catalog-info.yaml"
-        },
-        {
-          "name": "nabla:backstage:type",
-          "value": "database"
         }
       ]
     },

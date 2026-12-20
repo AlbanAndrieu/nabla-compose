@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:5226174614bdb37124c605a34305e409303c1547ea269a4e3fb97cf6950ac2e0",
+  "catalogRevision": "sha256:2da94a003fca53360309e567d0c3ca50a2df3d6f375607b59dec3258c27b25ea",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -11820,44 +11820,6 @@
           "image": "docker.io/redis:8.12.2@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030",
           "provider": "truenas-app",
           "source": "apps/redis/compose.yml#services/redis"
-        }
-      }
-    },
-    {
-      "apiVersion": "backstage.io/v1alpha1",
-      "entityRef": "resource:default/sentry-clickhouse",
-      "kind": "Resource",
-      "metadata": {
-        "annotations": {
-          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/sentry-clickhouse/",
-          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
-        },
-        "description": "Retired 19/12/2026 - Sentry now uses the shared ClickHouse; old data kept until the owner deletes it.",
-        "labels": {
-          "albandrieu.com/bia-scope": "inherited",
-          "albandrieu.com/operational-criticality": "critical",
-          "albandrieu.com/operational-state": "disabled"
-        },
-        "name": "sentry-clickhouse",
-        "tags": [
-          "data",
-          "observability"
-        ],
-        "title": "Sentry ClickHouse"
-      },
-      "sourcePath": "apps/sentry-clickhouse/catalog-info.yaml",
-      "spec": {
-        "owner": "group:default/nabla-platform",
-        "system": "system:default/nabla-homelab",
-        "type": "database"
-      },
-      "x-nabla": {
-        "runtime": {
-          "appId": "sentry-clickhouse",
-          "containerService": "sentry-clickhouse",
-          "image": "clickhouse/clickhouse-server:26.8.36.3@sha256:d426d2f612e1e189c90f9a3f8dcd85a03c6851273833817a296bb327e63aa7a7",
-          "provider": "truenas-app",
-          "source": "apps/sentry-clickhouse/compose.yml#services/sentry-clickhouse"
         }
       }
     },

@@ -190,7 +190,7 @@ repos:
         additional_dependencies: ["pytest==9.1.1"]
         pass_filenames: false
         files: >-
-          ^(apps/(?:pihole|wazuh|scrutiny|redis|uptimekuma|homarr|dozzle|openwebui|sentry|sentry-clickhouse|litellm|n8n|langfuse|homeassistant)/.*|scripts/(?:truenas/reconcile-sentry-system-secret[.]sh|maintenance/stage-bigbang-tooling[.]py|wazuh/check-logstash-opensearch-pilot[.]py)|docs/(?:roadmap(?:-portfolio)?[.]md|runbooks/(?:big-bang-upgrades-2026-12-05|wazuh-opensearch-resource-convergence-2026-12-05)[.]md)|tests/test_(?:bigbang_.*|wazuh_logstash_pilot_contract|resource_convergence_roadmap_contract)[.]py|[.]pre-commit-config[.]yaml)$
+          ^(apps/(?:pihole|wazuh|scrutiny|redis|uptimekuma|homarr|dozzle|openwebui|sentry|litellm|n8n|langfuse|homeassistant)/.*|scripts/(?:truenas/reconcile-sentry-system-secret[.]sh|maintenance/stage-bigbang-tooling[.]py|wazuh/check-logstash-opensearch-pilot[.]py)|docs/(?:roadmap(?:-portfolio)?[.]md|runbooks/(?:big-bang-upgrades-2026-12-05|wazuh-opensearch-resource-convergence-2026-12-05)[.]md)|tests/test_(?:bigbang_.*|wazuh_logstash_pilot_contract|resource_convergence_roadmap_contract)[.]py|[.]pre-commit-config[.]yaml)$
 
       - id: stack-release-upgrade-contract
         name: "🐳 stack · Validate reviewed image versions and safety guards"

@@ -27,7 +27,6 @@ REAPED_SERVICES = {
     ("openwebui", "openwebui"),
     ("scanopy", "scanopy"),
     ("scanopy", "scanopy-daemon"),
-    ("sentry-clickhouse", "sentry-clickhouse"),
     ("suricata", "suricata"),
 }
 

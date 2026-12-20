@@ -24,7 +24,6 @@ STOPPED_APPS = {
     "mongo": "mongo",
     "ollama": "ollama",
     "sentry": "sentry",
-    "sentry-clickhouse": "sentry-clickhouse",
 }
 
 

@@ -1498,18 +1498,6 @@
       "description": "Self-hosted Sentry errors-only observability service."
     },
     {
-      "id": "sentry-clickhouse",
-      "entityRef": "resource:default/sentry-clickhouse",
-      "name": "Sentry ClickHouse",
-      "group": "data",
-      "sourcePath": "apps/sentry-clickhouse/compose.yml",
-      "composeService": "sentry-clickhouse",
-      "dockerManaged": true,
-      "href": null,
-      "syncEligible": false,
-      "description": "Retired 19/12/2026 - Sentry now uses the shared ClickHouse; old data kept until the owner deletes it."
-    },
-    {
       "id": "sentry-edge",
       "entityRef": "component:default/sentry-edge",
       "name": "Sentry Edge",
