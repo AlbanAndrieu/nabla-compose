@@ -32,6 +32,7 @@ EARLY_GUARDED = frozenset({
     "clamav-scan-exposed",
     "nabla-docker-image-prune",
     "nabla-defectdojo-github-actions-artifact-pull",
+    "nabla-opengrep-sast",
 })
 SAFETY_JOBS = frozenset({"disk-temperature-guard"})
 

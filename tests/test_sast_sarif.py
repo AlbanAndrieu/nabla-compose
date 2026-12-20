@@ -87,7 +87,9 @@ class TestSastSarif(unittest.TestCase):
             }[args]
 
         def fake_scan(command, **kwargs):
-            self.assertIn("--strict", command)
+            # --strict retiré le 20/12/2026 : le profil SARIF borne les notifications.
+            self.assertNotIn("--strict", command)
+            self.assertNotIn("--metrics=off", command)
             self.assertIn("--no-rewrite-rule-ids", command)
             self.assertNotIn("--autofix", command)
             self.assertNotIn("GITHUB_TOKEN", kwargs["env"])
