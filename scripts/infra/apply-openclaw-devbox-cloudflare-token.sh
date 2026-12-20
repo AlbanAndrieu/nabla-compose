@@ -48,7 +48,8 @@ scripts/infra/terragrunt-safe.sh "${unit}" plan -input=false -target="${target}"
 
 scripts/infra/terragrunt-safe.sh "${unit}" apply -input=false "${plan_file}" -no-color
 token=$(scripts/infra/terragrunt-safe.sh "${unit}" output -raw openclaw_devbox_readonly_token)
-status=$(curl -fsS -H "Authorization: Bearer ${token}" \
+# En-tête lu depuis un descripteur : le jeton ne passe jamais dans argv (ps).
+status=$(curl -fsS -K <(printf 'header = "Authorization: Bearer %s"\n' "${token}") \
   "https://api.cloudflare.com/client/v4/accounts/$(sed -n 's/.*default *= *"\([0-9a-f]\{32\}\)".*/\1/p' terraform/cloudflaretokens/variables.tofu | head -1)/tokens/verify" \
   | jq -r .result.status)
 echo "verification=${status}"
