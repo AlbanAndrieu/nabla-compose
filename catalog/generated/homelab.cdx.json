@@ -1103,7 +1103,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:af2b146819a44d7fef1fcb9860de2573a88fd73b8f5e46e51d94efea856e7f50"
+        "value": "sha256:04e5f2db8776d8bf24d9cd7d9a1d41f476cef84410198d377cc53ab46488408e"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1111,7 +1111,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:af2b1468-19a4-4d7f-ef1f-cb9860de2573",
+  "serialNumber": "urn:uuid:04e5f2db-8776-d8bf-24d9-cd7d9a1d41f4",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -2587,7 +2587,7 @@
     },
     {
       "bom-ref": "component:default/heimdall",
-      "description": "Application dashboard, installed as a TrueNAS catalog App.",
+      "description": "Application dashboard, replaced by Homarr; the TrueNAS catalog App is kept stopped.",
       "name": "Heimdall",
       "properties": [
         {
