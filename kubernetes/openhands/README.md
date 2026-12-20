@@ -55,6 +55,14 @@ Rollback : `kubectl delete -f kubernetes/openhands/github-egress.yaml`, `apply`
 avec `OPENHANDS_MODEL=litellm_proxy/coder`, puis suppression des deux secrets
 (`DELETE /api/settings/secrets/<nom>`).
 
+**Lancer une tâche par l'API (recette SF-05 du 20/12, nabla-site-alban#415).**
+Une conversation créée par `POST /api/conversations` ne reçoit pas les secrets
+enregistrés : l'agent voit `GITHUB_TOKEN` vide. `scripts/talos/start-openhands-task.sh
+<consigne.txt> [max_iterations]` les référence par `LookupSecret` vers
+`/api/settings/secrets/<nom>` du canvas, lance la conversation avec le profil
+d'agent actif, attend au plus 30 min et affiche la réponse finale, sans afficher
+la clé de session.
+
 Suite, avec sa recette : sauvegarde du PV vers TrueNAS.
 Rollback : `kubectl delete -f <plan>/lan-access.yaml -f <plan>/agent-servers.yaml -f <plan>/rendered.yaml`
 (namespace, PV/PVC, données et clés conservés), puis
