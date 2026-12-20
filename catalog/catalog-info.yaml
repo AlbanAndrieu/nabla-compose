@@ -236,7 +236,7 @@ kind: Resource
 metadata:
   name: freebox
   title: Freebox
-  description: Primary router and WAN edge since pfSense left (18 November 2026), upstream of the Netgear R7000; secondary DNS for the R7000 relay (DNS ingress ownership). Exact model and NetBox identity pending.
+  description: Primary router and WAN edge since pfSense left (18 November 2026), upstream of the Netgear R7000; secondary DNS for the R7000 relay (DNS ingress ownership). Freebox v8 (r1), LAN 192.168.1.254 on the R7000 WAN side.
   labels:
     # Routeur principal (décisions propriétaire 19 et 20/12/2026). Profil BIA
     # repris de pfSense puis revu pour un routeur FAI grand public (20/12).
@@ -247,6 +247,8 @@ metadata:
   tags:
     - network
   annotations:
+    # Deuxième saut depuis le LAN (traceroute via le R7000, vérifié le 20/12/2026).
+    albandrieu.com/lan-address: 192.168.1.254
     # MTPD PT4H (au lieu de PT1H) : sans WAN, le tunnel Cloudflare et les routes
     # publiques tombent, mais le LAN et le Site (Vercel) continuent ; 4 h reste « critical ».
     albandrieu.com/bia-mtpd: PT4H

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:274e5bf99ef725d0a970d48e499cabcb058f93e96183ec2bb025a8f668fdd67d",
+  "catalogRevision": "sha256:3c2b4ef4ea352a3ad9f94b863314523ac012f013cf9657c30903e03e92ce36df",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -10784,9 +10784,10 @@
           "albandrieu.com/bia-mtpd": "PT4H",
           "albandrieu.com/bia-reviewed-at": "2026-12-20",
           "albandrieu.com/bia-rto": "PT1H",
-          "albandrieu.com/bia-status": "validated"
+          "albandrieu.com/bia-status": "validated",
+          "albandrieu.com/lan-address": "192.168.1.254"
         },
-        "description": "Primary router and WAN edge since pfSense left (18 November 2026), upstream of the Netgear R7000; secondary DNS for the R7000 relay (DNS ingress ownership). Exact model and NetBox identity pending.",
+        "description": "Primary router and WAN edge since pfSense left (18 November 2026), upstream of the Netgear R7000; secondary DNS for the R7000 relay (DNS ingress ownership). Freebox v8 (r1), LAN 192.168.1.254 on the R7000 WAN side.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "critical",
