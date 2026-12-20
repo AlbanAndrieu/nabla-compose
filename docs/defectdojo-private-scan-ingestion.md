@@ -734,7 +734,7 @@ fastapi-sample, nabla-compose, nabla-site-alban et nabla-site-bababou
 - Producteurs `<dépôt>-opengrep`, parser `SARIF` seul, `hosts: []` ; profil
   minimal validé par `validate_opengrep_minimal`.
 - Engagements « OpenGrep SAST (master) » dans `config/security/opengrep-engagements.json`
-  (produits 1, 3, 4, 5). `engagementId: null` = `NOT_PROVISIONED` : le rapport
+  (produits 1, 3, 4, 5 ; engagements 10 à 13 créés le 20/12/2026). `engagementId: null` = `NOT_PROVISIONED` : le rapport
   est déposé dans `/mnt/cpool/defectdojo/imports/opengrep/` (0600) sans import.
 - Import seulement si `DEFECTDOJO_IMPORT_APPROVED=YES` dans le fichier root-only
   `/mnt/cpool/secrets/runtime/nabla-github-app/.env.secrets` ; sinon `COLLECTED`.

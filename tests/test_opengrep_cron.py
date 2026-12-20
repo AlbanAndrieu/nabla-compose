@@ -82,12 +82,14 @@ def test_pins_refuse_a_drifted_or_foreign_scanner(tmp_path):
             cron.load_pins(path)
 
 
-def test_engagement_table_is_exact_and_not_provisioned():
+def test_engagement_table_is_exact_and_provisioned():
     repos = cron.load_engagements()
     assert {repo: entry["productId"] for repo, entry in repos.items()} == {
         "nabla-compose": 1, "fastapi-sample": 3, "nabla-site-bababou": 4, "nabla-site-alban": 5}
     assert {entry["engagement"] for entry in repos.values()} == {"OpenGrep SAST (master)"}
-    assert all(entry["engagementId"] is None for entry in repos.values())
+    # Engagements « OpenGrep SAST (master) » créés le 20/12/2026 dans DefectDojo.
+    assert {repo: entry["engagementId"] for repo, entry in repos.items()} == {
+        "nabla-compose": 10, "fastapi-sample": 11, "nabla-site-bababou": 12, "nabla-site-alban": 13}
 
 
 def test_minimization_keeps_error_path_line_rule_and_rule_message_only():
