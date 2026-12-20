@@ -1,3 +1,10 @@
+## [0.217.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.217.0...0.217.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ctem:** keep Amass names found before an enumeration timeout ([#699](https://github.com/AlbanAndrieu/nabla-compose/issues/699)) ([07ed2af](https://github.com/AlbanAndrieu/nabla-compose/commit/07ed2af0909545c641371e984340113096d196e3)), closes [#698](https://github.com/AlbanAndrieu/nabla-compose/issues/698)
+
 # [0.217.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.216.1...0.217.0) (2026-12-20)
 
 
