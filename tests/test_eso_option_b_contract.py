@@ -51,7 +51,7 @@ class EsoOptionBContract(unittest.TestCase):
                 if doc and doc["kind"] == "Role" and doc["metadata"]["namespace"] == config["namespace"]:
                     granted.update(n for rule in doc["rules"] for n in rule.get("resourceNames", []))
         # keycloak-idp est poussé par scripts/talos/materialize-keycloak-idp-secret.py.
-        self.assertEqual({entry["name"] for entry in config["secrets"]} | {"keycloak-idp"}, granted)
+        self.assertEqual({entry["name"] for entry in config["objects"]} | {"keycloak-idp"}, granted)
 
     def test_push_manifest_carries_only_a_fingerprint_of_the_values(self) -> None:
         push = load_push_module()
@@ -65,7 +65,7 @@ class EsoOptionBContract(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "k8s-source.json"
             entry = {"name": "x", "item": "nabla/k8s/x", "keys": [{"key": "k", "source": "login.password"}]}
-            path.write_text(json.dumps({"schemaVersion": 1, "namespace": "s", "secrets": [entry, entry]}), encoding="utf-8")
+            path.write_text(json.dumps({"schemaVersion": 1, "namespace": "s", "objects": [entry, entry]}), encoding="utf-8")
             with self.assertRaises(push.SecretsError):
                 push.load_config(path)
 

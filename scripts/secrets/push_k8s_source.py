@@ -33,10 +33,10 @@ def load_config(path: Path = CONFIG) -> dict[str, Any]:
     data = json.loads(path.read_text(encoding="utf-8"))
     if data.get("schemaVersion") != 1 or not data.get("namespace"):
         raise SecretsError(f"{path}: schemaVersion 1 and namespace required")
-    names = [entry["name"] for entry in data["secrets"]]
+    names = [entry["name"] for entry in data["objects"]]
     if len(names) != len(set(names)):
         raise SecretsError(f"{path}: duplicate Secret name")
-    for entry in data["secrets"]:
+    for entry in data["objects"]:
         keys = [spec["key"] for spec in entry["keys"]]
         if not keys or len(keys) != len(set(keys)):
             raise SecretsError(f"{entry['name']}: keys must be non-empty and unique")
@@ -107,21 +107,21 @@ def rotate_generated(client: BitwardenClient, folder_id: str, entry: dict[str, A
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true")
-    mode.add_argument("--apply", action="store_true")
-    mode.add_argument("--rotate", metavar="SECRET", help="régénère un élément rotate=generated puis le pousse")
-    parser.add_argument("--secret", help="limiter à un Secret déclaré")
+    action = parser.add_mutually_exclusive_group(required=True)
+    action.add_argument("--check", action="store_true", help="compare les empreintes, n'écrit rien (exit 1 si écart)")
+    action.add_argument("--apply", action="store_true", help="pousse les objets en écart vers le namespace source")
+    action.add_argument("--rotate", metavar="NAME", help="régénère un élément rotate=generated puis le pousse")
+    parser.add_argument("--name", help="limiter à un objet déclaré")
     args = parser.parse_args()
 
     config = load_config()
     manifest = load_manifest(MANIFEST)
     namespace = config["namespace"]
     if args.rotate:
-        args.secret, args.apply = args.rotate, True
-    entries = [e for e in config["secrets"] if args.secret in (None, e["name"])]
+        args.name, args.apply = args.rotate, True
+    entries = [e for e in config["objects"] if args.name in (None, e["name"])]
     if not entries:
-        raise SecretsError(f"Secret non déclaré : {args.secret}")
+        raise SecretsError(f"objet non déclaré : {args.name}")
     if kubectl("get", "namespace", namespace).returncode != 0:
         raise SecretsError(f"namespace {namespace} absent : appliquer kubernetes/external-secrets/source-namespace.yaml")
 
