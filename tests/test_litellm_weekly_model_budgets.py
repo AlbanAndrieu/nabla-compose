@@ -18,7 +18,7 @@ def test_paid_code_routes_have_weekly_caps():
 def test_capped_routes_fall_back_to_a_cheaper_route():
     # Over budget, the router drops the deployment: the next group in the chain must exist.
     chains = {k: v for item in CONFIG["litellm_settings"]["fallbacks"] for k, v in item.items()}
-    assert chains["gpt-5.3-codex-plus"][0] == "claude-sonnet-5-5"
+    assert chains["gpt-5.3-codex-plus"][0] == "gpt-6-astra"
     assert chains["claude-sonnet-5-5"] == ["gpt-6-astra", "gpt-4.1"]
     assert chains["gpt-6-astra"] == ["gpt-4.1"]
 

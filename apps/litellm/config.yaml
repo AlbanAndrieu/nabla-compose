@@ -273,21 +273,19 @@ model_list:
 
   # One group for every IDE and coding agent (owner decision 05/12): OpenCode, the OpenClaw
   # devbox, code-server on TrueNAS, Warp. Each tool gets its own key on [coder, coder-small] plus
-  # the fallbacks. Claude Sonnet 5.5 caught 2/3 seeded mutants with no failing test
-  # (fastapi-sample use-case suite); its own 30 USD/7 days cap is separate from the 50 of the
-  # claude-sonnet-5-5 group, past which the router skips to gpt-4.1.
+  # the fallbacks. Plus de crédit Anthropic (propriétaire, 20/12) : gpt-5.3-codex (clé NABLA_FREE)
+  # remplace Claude Sonnet 5.5, meilleure efficacité mesurée des passes OpenClaw après Claude
+  # (scorecard du 20/12). Le plafond de 30 USD / 7 j du groupe reste distinct de ceux des autres.
   - model_name: coder
     litellm_params:
-      model: anthropic/claude-sonnet-5-5
-      api_base: https://api.anthropic.com
-      api_key: os.environ/ANTHROPIC_API_KEY
+      model: openai/gpt-5.3-codex
+      api_base: https://api.openai.com/v1
+      api_key: os.environ/NABLA_FREE_OPENAI_API_KEY
       request_timeout: 180
       max_budget: 30
       budget_duration: 7d
     model_info:
       mode: chat
-      input_cost_per_token: 2.0e-06
-      output_cost_per_token: 1.0e-05
       supports_function_calling: true
       access_groups: [code]
 
@@ -366,7 +364,7 @@ model_list:
       supports_function_calling: true
 
   # Coding models for the OpenClaw devbox (owner, 04/12/2026), without the Workstation:
-  # gpt-5.3-codex on NABLA_FREE, then NABLA_PLUS, then Claude, then the gpt-4.1 relay
+  # gpt-5.3-codex on NABLA_FREE, then NABLA_PLUS, then Astra, then the gpt-4.1 relay
   # (fallbacks below). Two groups, not `order` in one: on a 429 the router skipped order 2
   # and went straight to the next fallback (Workstation LiteLLM test, 04/12/2026). api_base
   # is pinned because the runtime OPENAI_BASE_URL points to an Azure gateway. gpt-5.3-codex
@@ -561,14 +559,12 @@ litellm_settings:
     - { "legal": ["legal-local"] }
     - { "legal-local": [] }
     # Keys calling these groups need the next ones in their scope (enforce_fallback_model_access).
-    - {
-        "gpt-5.3-codex":
-          ["gpt-5.3-codex-plus", "claude-sonnet-5-5", "gpt-6-astra", "gpt-4.1"],
-      }
-    - { "gpt-5.3-codex-plus": ["claude-sonnet-5-5", "gpt-6-astra", "gpt-4.1"] }
+    # Plus de crédit Anthropic (20/12) : Claude n'est plus un relais des chaînes de code.
+    - { "gpt-5.3-codex": ["gpt-5.3-codex-plus", "gpt-6-astra", "gpt-4.1"] }
+    - { "gpt-5.3-codex-plus": ["gpt-6-astra", "gpt-4.1"] }
     - { "claude-sonnet-5-5": ["gpt-6-astra", "gpt-4.1"] }
     - { "gpt-6-astra": ["gpt-4.1"] }
-    # Groupe IDE : Claude, Astra (plafonné), gpt-4.1, puis le petit modèle ; les clés doivent tous les couvrir (et bonsai).
+    # Groupe IDE : gpt-5.3-codex, Astra (plafonné), gpt-4.1, puis le petit modèle ; les clés doivent tous les couvrir (et bonsai).
     - { "coder": ["gpt-6-astra", "gpt-4.1", "coder-small"] }
     - { "coder-small": ["bonsai"] }
     # Explicitly no alternate paid/local model for this budget-scoped service.
