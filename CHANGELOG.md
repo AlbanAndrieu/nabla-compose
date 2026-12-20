@@ -1,3 +1,10 @@
+# [0.210.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.209.2...0.210.0) (2026-12-20)
+
+
+### Features
+
+* **defectdojo:** id d'engagement Bababou déclaré en IaC, avec garde de dérive ([#690](https://github.com/AlbanAndrieu/nabla-compose/issues/690)) ([08291f7](https://github.com/AlbanAndrieu/nabla-compose/commit/08291f701d41c5d5e9e864863364531b20246b54))
+
 ## [0.209.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.209.1...0.209.2) (2026-12-20)
 
 
