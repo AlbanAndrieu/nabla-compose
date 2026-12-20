@@ -520,3 +520,6 @@ __marimo__/
 
 # Generated Synthetic Open Schema outside-in checks
 /generated/synthetic-open-schema/
+
+# Réglages Claude Code propres à chaque poste (permissions locales), jamais partagés.
+.claude/settings.local.json
