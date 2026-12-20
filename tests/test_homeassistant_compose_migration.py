@@ -23,9 +23,11 @@ def test_custom_app_reuses_native_data_and_lan_port() -> None:
     assert not any("storage0" in volume for volume in app["volumes"])
     assert app["ports"] == [{"target": 8123, "published": 30103, "host_ip": "172.17.0.24", "protocol": "tcp"}]
     tunnel = (ROOT / "terraform/cloudflare/tunnel.tofu").read_text(encoding="utf-8")
-    assert '"http://172.17.0.24:30103"' in tunnel
-    # TrueNAS nomme l'App home-assistant (app.query du 19/12, comme audit-app-lifecycle.sh).
-    assert app["x-nabla"]["runtime"]["appId"] == "home-assistant"
+    # La route publique vise la VM HAOS, plus l'App Compose arrêtée.
+    assert '"http://172.17.0.19:8123"' in tunnel
+    assert '"http://172.17.0.24:30103"' not in tunnel
+    # Depuis le 19/12 le composant est porté par la VM HAOS ; l'App reste le retour arrière.
+    assert app["x-nabla"]["runtime"] == {"provider": "truenas-vm", "instances": ["haos"]}
 
 
 def test_custom_app_keeps_the_zigbee_radio_by_stable_host_path() -> None:
