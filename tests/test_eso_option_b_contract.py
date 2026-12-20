@@ -50,7 +50,8 @@ class EsoOptionBContract(unittest.TestCase):
             for doc in yaml.safe_load_all(path.read_text(encoding="utf-8")):
                 if doc and doc["kind"] == "Role" and doc["metadata"]["namespace"] == config["namespace"]:
                     granted.update(n for rule in doc["rules"] for n in rule.get("resourceNames", []))
-        self.assertEqual({entry["name"] for entry in config["secrets"]}, granted)
+        # keycloak-idp est poussé par scripts/talos/materialize-keycloak-idp-secret.py.
+        self.assertEqual({entry["name"] for entry in config["secrets"]} | {"keycloak-idp"}, granted)
 
     def test_push_manifest_carries_only_a_fingerprint_of_the_values(self) -> None:
         push = load_push_module()
