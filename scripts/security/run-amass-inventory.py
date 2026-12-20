@@ -255,11 +255,25 @@ def postgres_runtime_env(source: dict[str, str]) -> dict[str, str]:
     }
 
 
+# Amass -timeout is in minutes; it needs time after it to flush its graph.
+ENUM_MINUTES = {"passive": 2, "active": 8}
+ENUM_GRACE_SECONDS = 180
+
+
+def enum_budget(mode: str) -> int:
+    """Hard subprocess budget, strictly above Amass' own -timeout.
+
+    20/12 run 50627897582: active -timeout 8 was killed at exactly 480 s, so
+    every active scan ended ENUM_TIMEOUT before Amass could finish.
+    """
+    return ENUM_MINUTES[mode] * 60 + ENUM_GRACE_SECONDS
+
+
 def enum_arguments(domains: list[str], mode: str) -> list[str]:
-    if mode not in ("passive", "active"):
+    if mode not in ENUM_MINUTES:
         raise ValueError("unknown Amass mode")
     base = ["enum", "-rigid", "-nocolor", "-timeout",
-            "8" if mode == "active" else "2", "-d", ",".join(domains)]
+            str(ENUM_MINUTES[mode]), "-d", ",".join(domains)]
     if mode == "active":
         base.extend(["-active", "-p", "80,443"])
         for name in TRAP_HOSTNAMES:
@@ -320,7 +334,7 @@ def discover(binary: Path, domains: list[str], mode: str = "passive") -> tuple[l
             # no active/ports/brute/alteration flags. Hard timeout is external.
             outcome = enumeration_outcome(
                 [str(binary), *enum_arguments(domains, mode)],
-                env, work,
+                env, work, enum_budget(mode),
             )
         finally:
             if engine.poll() is None:
