@@ -1,3 +1,10 @@
+## [0.216.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.216.0...0.216.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **ctem:** Amass active scan no longer killed at its own timeout ([#698](https://github.com/AlbanAndrieu/nabla-compose/issues/698)) ([6e64bf9](https://github.com/AlbanAndrieu/nabla-compose/commit/6e64bf9248e77e8f81fcab9bb53718b34595783c))
+
 # [0.216.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.215.0...0.216.0) (2026-12-20)
 
 
