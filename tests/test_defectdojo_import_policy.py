@@ -167,8 +167,10 @@ class DefectDojoImportPolicyTests(unittest.TestCase):
             with self.subTest(producer=producer), self.assertRaisesRegex(ValueError, "allowlist"):
                 module.validate(producer, "SARIF", good)
         policy = json.loads((ROOT / "config/security/defectdojo-allowed-imports.json").read_text())
+        # Les producteurs <repo>-opengrep (20/12/2026) ont leur propre profil SARIF minimal.
         self.assertEqual([name for name, spec in policy["producers"].items() if "SARIF" in spec["allow"]],
-                         ["nabla-site-bababou"])
+                         ["nabla-site-bababou", "fastapi-sample-opengrep", "nabla-compose-opengrep",
+                          "nabla-site-alban-opengrep", "nabla-site-bababou-opengrep"])
         self.assertNotIn("SARIF", policy["deny"])
 
     def test_sarif_import_refuses_unreduced_content(self):

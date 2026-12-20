@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "notice": "Engagements DefectDojo du cron TrueNAS quotidien OpenGrep (run-opengrep-cron.py, décision du 20/12/2026). Engagements créés le 20/12/2026. engagementId null = NOT_PROVISIONED : le cron collecte sans importer.",
+  "repos": {
+    "fastapi-sample": {
+      "product": "fastapi-sample",
+      "productId": 3,
+      "engagement": "OpenGrep SAST (master)",
+      "engagementId": 11
+    },
+    "nabla-compose": {
+      "product": "nabla-compose",
+      "productId": 1,
+      "engagement": "OpenGrep SAST (master)",
+      "engagementId": 10
+    },
+    "nabla-site-alban": {
+      "product": "nabla-site-alban",
+      "productId": 5,
+      "engagement": "OpenGrep SAST (master)",
+      "engagementId": 13
+    },
+    "nabla-site-bababou": {
+      "product": "nabla-site-bababou",
+      "productId": 4,
+      "engagement": "OpenGrep SAST (master)",
+      "engagementId": 12
+    }
+  }
+}

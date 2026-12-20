@@ -21,7 +21,7 @@ fi
 case "${name}" in
   fastapi-rss-publish | nabla-postgresbackup | nabla-postgresbackup-sentry-monthly | nabla-postgresbackup-sentry-yearly | \
   nabla-night-window-start | nabla-night-window-stop | clamav-scan | clamav-scan-exposed | \
-  nabla-docker-image-prune | nabla-defectdojo-github-actions-artifact-pull)
+  nabla-docker-image-prune | nabla-defectdojo-github-actions-artifact-pull | nabla-opengrep-sast)
     guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
     # shellcheck source=operational-profile-guard.sh
     source "${guard_dir}/operational-profile-guard.sh" || exit 2

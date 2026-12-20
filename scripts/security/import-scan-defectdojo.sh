@@ -17,7 +17,7 @@ TOKEN_FILE="${DEFECTDOJO_IMPORT_TOKEN_FILE:-/mnt/cpool/secrets/runtime/defectdoj
 API="http://172.17.0.24:31085/api/v2/reimport-scan/"
 TRANSPORT=(--proto '=http')
 # FastAPI native image imports use verified TLS/SNI at the existing LAN ingress.
-if [[ "${SERVICE_ID}" == fastapi-sample-image || "${SERVICE_ID}" == *-security-audit || "${SERVICE_ID}" == ctem-mail || "${SERVICE_ID}" == workstation-host || "${ZAP_IMPORT_PROFILE}" == private-native ]]; then
+if [[ "${SERVICE_ID}" == fastapi-sample-image || "${SERVICE_ID}" == *-security-audit || "${SERVICE_ID}" == *-opengrep || "${SERVICE_ID}" == ctem-mail || "${SERVICE_ID}" == workstation-host || "${ZAP_IMPORT_PROFILE}" == private-native ]]; then
   API="https://defectdojo.int.albandrieu.com/api/v2/reimport-scan/"
   TRANSPORT=(--proto '=https' --resolve 'defectdojo.int.albandrieu.com:443:172.17.0.24')
 fi
@@ -111,7 +111,7 @@ if [[ -n "${RECEIPT_FILE}" ]]; then
   else
     # The receipt is bound to the exact reviewed staged report, never a caller-
     # selected path. No arbitrary filesystem output and no raw GitHub artifact.
-    [[ "${REPORT}" =~ ^/mnt/cpool/defectdojo/imports/(nabla-compose/compose-[1-9][0-9]*-trivy[.]json|fastapi-sample/fastapi-[1-9][0-9]*-trivy[.]json|site-alban/site-alban-[1-9][0-9]*-(trivy|nuclei)[.]json|site-alban/site-alban-[1-9][0-9]*-zap[.]xml|site-bababou/site-bababou-[1-9][0-9]*-zap[.]xml|site-bababou/site-bababou-[1-9][0-9]*-(trivy|nuclei)[.]json|security-audit/(fastapi-sample|nabla-compose|nabla-site-alban|nabla-site-bababou)-[0-9]{4}-[0-9]{2}-[0-9]{2}-security-audit[.]json)$ ]] ||
+    [[ "${REPORT}" =~ ^/mnt/cpool/defectdojo/imports/(nabla-compose/compose-[1-9][0-9]*-trivy[.]json|fastapi-sample/fastapi-[1-9][0-9]*-trivy[.]json|site-alban/site-alban-[1-9][0-9]*-(trivy|nuclei)[.]json|site-alban/site-alban-[1-9][0-9]*-zap[.]xml|site-bababou/site-bababou-[1-9][0-9]*-zap[.]xml|site-bababou/site-bababou-[1-9][0-9]*-(trivy|nuclei)[.]json|security-audit/(fastapi-sample|nabla-compose|nabla-site-alban|nabla-site-bababou)-[0-9]{4}-[0-9]{2}-[0-9]{2}-security-audit[.]json|opengrep/(fastapi-sample|nabla-compose|nabla-site-alban|nabla-site-bababou)-[0-9]{4}-[0-9]{2}-[0-9]{2}-opengrep[.]json)$ ]] ||
       fail "receipt requires a reviewed GitHub Actions inbox report"
     [[ "${RECEIPT_FILE}" == "${REPORT%.*}.import-response.json" ]] ||
       fail "receipt filename must match its staged report"

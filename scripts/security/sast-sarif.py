@@ -36,6 +36,10 @@ PILOT_PROJECT = "AlbanAndrieu/fastapi-sample"
 PILOT_ENTITY = "component:default/fastapi-sample"
 PILOT_BRANCH = "master"
 CATALOG = Path(__file__).resolve().parents[2] / "catalog/generated/entities.json"
+# Avertissements Opengrep limités à un fichier (non analysable, ou une règle en erreur
+# interne sur ce fichier, vu sur curl-eval en 2.1.0), pas un scan en échec.
+PARSE_WARNINGS = frozenset({"Lexical error", "Syntax error", "Other syntax error",
+                            "Internal matching error"})
 # SARIF parser name and report-defined Test Type per official DefectDojo docs.
 DOJO_PARSER = "SARIF"
 DOJO_TEST_TYPE = "Opengrep (SARIF)"
@@ -81,6 +85,20 @@ def private_read(path: Path, limit: int) -> bytes:
     return data
 
 
+def parse_warnings(invocation: dict) -> int:
+    """Fichiers non analysés en entier (gabarits Helm, erreur interne d'une règle).
+
+    Seuls ces avertissements ne rendent pas le scan incomplet : ils sont comptés,
+    jamais ignorés. Toute autre notification (timeout, règle invalide…) le bloque.
+    """
+    notes = invocation.get("toolExecutionNotifications") or []
+    require(isinstance(notes, list) and all(
+        isinstance(n, dict) and n.get("level") == "warning"
+        and isinstance(n.get("descriptor"), dict) and n["descriptor"].get("id") in PARSE_WARNINGS
+        for n in notes), "incomplete scan or scanner notification")
+    return len(notes)
+
+
 def sarif_snapshot(data: bytes) -> tuple[str, set[tuple[str, str]], int]:
     """Strict pilot profile, not an exhaustive OASIS schema validator."""
     document = strict_json(data)
@@ -97,9 +115,9 @@ def sarif_snapshot(data: bytes) -> tuple[str, set[tuple[str, str]], int]:
     invocations = run.get("invocations")
     require(isinstance(invocations, list) and len(invocations) == 1
             and invocations[0].get("executionSuccessful") is True
-            and not invocations[0].get("toolExecutionNotifications")
             and not invocations[0].get("toolConfigurationNotifications"),
             "incomplete scan or scanner notification")
+    require(parse_warnings(invocations[0]) >= 0, "incomplete scan or scanner notification")
     results = run.get("results")
     require(isinstance(results, list), "missing results")
     keys: set[tuple[str, str]] = set()
@@ -165,9 +183,12 @@ def scan(root: Path, output: Path, rules: Path, expected_digest: str,
         rule_copy.write_bytes(rules_data)
         env = {"HOME": temp, "PATH": os.defpath, "LANG": "C.UTF-8"}
         with (output / REPORT).open("xb") as stream:
+            # Opengrep 2.x a retiré télémétrie et vérification de version, et leurs
+            # options --metrics/--disable-version-check ; le cron l'isole du réseau.
+            # Pas de --strict : il sort en 2 sur un simple fichier non analysable ;
+            # sarif_snapshot refuse toute autre notification (parse_warnings).
             subprocess.run(
-                [str(scanner), "scan", "--config", str(rule_copy), "--strict",
-                 "--metrics=off", "--disable-version-check", "--sarif",
+                [str(scanner), "scan", "--config", str(rule_copy), "--sarif",
                  "--no-rewrite-rule-ids", "--dataflow-traces", "."],
                 cwd=root, env=env, stdout=stream, stderr=subprocess.DEVNULL,
                 timeout=900, check=True, preexec_fn=limit_report_file,
@@ -185,8 +206,9 @@ def scan(root: Path, output: Path, rules: Path, expected_digest: str,
     with (output / RECEIPT).open("x", encoding="utf-8") as stream:
         json.dump(receipt, stream, sort_keys=True)
         stream.write("\n")
+    warnings = parse_warnings(strict_json(data)["runs"][0]["invocations"][0])
     return {"state": "OBSERVED", "findings": len(keys), "with_fix": with_fix,
-            "closure_authorized": False}
+            "parse_warnings": warnings, "closure_authorized": False}
 
 
 def read_snapshot(folder: Path) -> tuple[dict, bytes, set[tuple[str, str]], int]:
