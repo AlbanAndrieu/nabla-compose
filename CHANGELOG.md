@@ -1,3 +1,10 @@
+# [0.220.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.219.1...0.220.0) (2026-12-20)
+
+
+### Features
+
+* **catalog:** declare endoflife.date LTS products for 16 more services ([#707](https://github.com/AlbanAndrieu/nabla-compose/issues/707)) ([d93db30](https://github.com/AlbanAndrieu/nabla-compose/commit/d93db30d2e2fe08042955252fc93790219e0185f))
+
 ## [0.219.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.219.0...0.219.1) (2026-12-20)
 
 
