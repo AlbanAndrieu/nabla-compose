@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:af2b146819a44d7fef1fcb9860de2573a88fd73b8f5e46e51d94efea856e7f50",
+  "catalogRevision": "sha256:04e5f2db8776d8bf24d9cd7d9a1d41f476cef84410198d377cc53ab46488408e",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -1351,7 +1351,7 @@
     {
       "category": "operations",
       "criticality": "low",
-      "description": "Application dashboard, installed as a TrueNAS catalog App.",
+      "description": "Application dashboard, replaced by Homarr; the TrueNAS catalog App is kept stopped.",
       "id": "heimdall",
       "kind": "dashboard",
       "name": "Heimdall",
@@ -1361,6 +1361,7 @@
         "provider": "truenas-app"
       },
       "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled",
       "url": "https://heimdall.albandrieu.com"
     },
     {
@@ -4047,7 +4048,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:c576ece1881c5dd7a71265c1df021e6a8a17a28482cf89bac4963b92ae2c9d9b",
+  "operatorRevision": "sha256:6284f792479a5273c3f112a58557ed6ae8bdc622d906565710721e852751eb2e",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
