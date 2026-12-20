@@ -229,6 +229,34 @@ services:
             with self.assertRaisesRegex(ValueError, "endoflife.date slug"):
                 build_standard_artifacts([descriptor], [compose], root)
 
+    def test_generated_catalog_declares_lts_products_for_identifiable_images(self) -> None:
+        # Décision du 20/12/2026 : la comparaison LTS couvre chaque image ayant un produit endoflife.date.
+        entities = json.loads((ROOT / "catalog/generated/entities.json").read_text(encoding="utf-8"))["entities"]
+        declared = {
+            entity["entityRef"]: entity["x-nabla"]["releasePolicy"]["ltsProduct"]
+            for entity in entities if (entity.get("x-nabla") or {}).get("releasePolicy")
+        }
+        expected = {
+            "component:default/apisix": "apache-apisix",
+            "component:default/bitcoind": "bitcoin-core",
+            "component:default/clamav": "clamav",
+            "component:default/dependency-track-api": "dependency-track",
+            "component:default/graylog": "graylog",
+            "component:default/hello-nginx": "nginx",
+            "component:default/honeypot": "php",
+            "component:default/keycloak": "keycloak",
+            "component:default/nexus": "nexus",
+            "component:default/postgresbackup": "postgresql",
+            "component:default/sonarqube": "sonarqube-community",
+            "component:default/squid": "squid",
+            "resource:default/clickhouse": "clickhouse",
+            "resource:default/influxdb": "influxdb",
+            "resource:default/mongo": "mongodb",
+            "resource:default/neo4j-security": "neo4j",
+        }
+        self.assertEqual({ref: declared.get(ref) for ref in expected}, expected)
+        self.assertGreaterEqual(len(declared), 23)
+
     def test_generated_runtime_matches_every_legacy_service_binding(self) -> None:
         # P2.1.f : entities.json porte la jointure runtime de l'ex-services.json.
         legacy = json.loads((ROOT / "catalog/generated/operator-inventory.json").read_text(encoding="utf-8"))

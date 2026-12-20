@@ -52,6 +52,9 @@ services:
           probePath: "/realms/nabla/.well-known/openid-configuration"
           access:
             required: true
+      # endoflife.date quay.io/keycloak/keycloak
+      releasePolicy:
+        ltsProduct: keycloak
     restart: unless-stopped
     # JVM memory cap (2026-11-06): Quarkus sizes its heap at 70% of the cgroup limit; without a limit it used host RAM; an OOM stays in this cgroup.
     mem_limit: 1536m

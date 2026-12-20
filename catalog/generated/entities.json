@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:04e5f2db8776d8bf24d9cd7d9a1d41f476cef84410198d377cc53ab46488408e",
+  "catalogRevision": "sha256:3effff41864df77d596a28aa8c9136a5320c34b0193789b3e35f528d6a6c5dd8",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -562,6 +562,9 @@
         "type": "api-gateway"
       },
       "x-nabla": {
+        "releasePolicy": {
+          "ltsProduct": "apache-apisix"
+        },
         "runtime": {
           "composeProfiles": [
             "apisix"
@@ -953,6 +956,9 @@
         "type": "blockchain-node"
       },
       "x-nabla": {
+        "releasePolicy": {
+          "ltsProduct": "bitcoin-core"
+        },
         "runtime": {
           "appId": "bitcoind",
           "containerService": "bitcoind",
@@ -1090,6 +1096,9 @@
             "visibility": "lan"
           }
         ],
+        "releasePolicy": {
+          "ltsProduct": "clamav"
+        },
         "runtime": {
           "appId": "clamav",
           "containerService": "clamav",
@@ -1813,6 +1822,9 @@
         "type": "service"
       },
       "x-nabla": {
+        "releasePolicy": {
+          "ltsProduct": "dependency-track"
+        },
         "runtime": {
           "appId": "dependency-track",
           "containerService": "dependency-track-api",
@@ -3108,6 +3120,9 @@
             "visibility": "lan"
           }
         ],
+        "releasePolicy": {
+          "ltsProduct": "graylog"
+        },
         "runtime": {
           "appId": "graylog",
           "containerService": "graylog",
@@ -3296,6 +3311,9 @@
             "visibility": "lan"
           }
         ],
+        "releasePolicy": {
+          "ltsProduct": "nginx"
+        },
         "runtime": {
           "appId": "nginx",
           "containerService": "nginx",
@@ -3625,6 +3643,9 @@
             "visibility": "public"
           }
         ],
+        "releasePolicy": {
+          "ltsProduct": "php"
+        },
         "runtime": {
           "appId": "honeypot",
           "containerService": "honeypot",
@@ -4053,6 +4074,9 @@
             "type": "exposedBy"
           }
         ],
+        "releasePolicy": {
+          "ltsProduct": "keycloak"
+        },
         "runtime": {
           "appId": "keycloak",
           "containerService": "keycloak",
@@ -5339,6 +5363,9 @@
             "visibility": "public"
           }
         ],
+        "releasePolicy": {
+          "ltsProduct": "nexus"
+        },
         "runtime": {
           "appId": "nexus",
           "containerService": "nexus",
@@ -7399,6 +7426,9 @@
         "type": "job"
       },
       "x-nabla": {
+        "releasePolicy": {
+          "ltsProduct": "postgresql"
+        },
         "runtime": {
           "composeProfiles": [
             "manual"
@@ -9263,6 +9293,9 @@
         "type": "code-quality"
       },
       "x-nabla": {
+        "releasePolicy": {
+          "ltsProduct": "sonarqube-community"
+        },
         "runtime": {
           "containerService": "sonarqube",
           "image": "sonarqube:26.12.0.136340-community@sha256:823d10b1fb7b1524c9abd339f13caefbe52a5d1e26f5b3d436099b0aa7e941dc",
@@ -9484,6 +9517,9 @@
             "visibility": "lan"
           }
         ],
+        "releasePolicy": {
+          "ltsProduct": "squid"
+        },
         "runtime": {
           "appId": "squid",
           "containerService": "squid",
@@ -10535,6 +10571,9 @@
             "visibility": "public"
           }
         ],
+        "releasePolicy": {
+          "ltsProduct": "clickhouse"
+        },
         "runtime": {
           "appId": "clickhouse",
           "containerService": "clickhouse",
@@ -10964,6 +11003,9 @@
         "type": "time-series-database"
       },
       "x-nabla": {
+        "releasePolicy": {
+          "ltsProduct": "influxdb"
+        },
         "runtime": {
           "appId": "influxdb",
           "containerService": "influxdb",
@@ -11273,6 +11315,9 @@
         "type": "database"
       },
       "x-nabla": {
+        "releasePolicy": {
+          "ltsProduct": "mongodb"
+        },
         "runtime": {
           "appId": "mongo",
           "containerService": "mongo",
@@ -11328,6 +11373,9 @@
         "type": "graph-database"
       },
       "x-nabla": {
+        "releasePolicy": {
+          "ltsProduct": "neo4j"
+        },
         "runtime": {
           "containerService": "neo4j-security",
           "image": "${NEO4J_IMAGE:-neo4j:5.26.35-community@sha256:11840c0d05d796e092205eea604aec64d447e3f259fb7bde105d0adc14c8dd4f}",

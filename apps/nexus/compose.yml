@@ -43,6 +43,9 @@ services:
           backendPort: web
           access:
             required: true
+      # endoflife.date sonatype/nexus3
+      releasePolicy:
+        ltsProduct: nexus
     restart: unless-stopped
     # Homelab trial (28/11): keep the 2g heap and 2g direct-memory budget;
     # 512 MiB remains for other native memory. Validate peak and package proxies before applying.

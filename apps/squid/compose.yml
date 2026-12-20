@@ -33,6 +33,9 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: proxy
+      # endoflife.date sameersbn/squid
+      releasePolicy:
+        ltsProduct: squid
     restart: unless-stopped
     labels:
       com.albandrieu.nabla.entity-ref: component:default/squid
