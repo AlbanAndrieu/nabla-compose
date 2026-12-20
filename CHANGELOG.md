@@ -1,3 +1,10 @@
+# [0.211.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.210.0...0.211.0) (2026-12-20)
+
+
+### Features
+
+* **talos:** External Secrets Operator option B — poussée opérateur depuis Vaultwarden (H16) ([#686](https://github.com/AlbanAndrieu/nabla-compose/issues/686)) ([2460393](https://github.com/AlbanAndrieu/nabla-compose/commit/2460393112d28803d1834fcb4bf65ca285ae7d81))
+
 # [0.210.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.209.2...0.210.0) (2026-12-20)
 
 

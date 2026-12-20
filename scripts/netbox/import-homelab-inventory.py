@@ -53,9 +53,10 @@ def plan(entities: dict, vms: list[dict] | None = None) -> dict:
         }
         if kind == "virtual-machine":
             machines.append({**row, **capacity.get(name, {})})
-        elif kind in DEVICE_ROLES and ip:
+        elif kind in DEVICE_ROLES:
+            # Sans adresse vérifiée (Freebox, pfSense retiré) : appareil importé sans IP.
             devices.append({**row, "role": DEVICE_ROLES[kind]})
-    if not devices:
+    if not any(d["ip"] for d in devices):
         raise ValueError("aucun appareil avec adresse LAN dans le catalogue")
     names = [r["name"] for r in devices + machines]
     if len(names) != len(set(names)):
@@ -94,6 +95,14 @@ def assign_ip(address, iface, owner):
     if not address:
         return
     ct = ContentType.objects.get_for_model(iface)
+    # Adresse reprise par un autre équipement (pfSense → R7000, 20/12) : NetBox refuse de
+    # réattribuer une IP principale, on la libère d'abord chez l'ancien porteur.
+    previous = IPAddress.objects.filter(address=address).first()
+    if previous and previous.assigned_object is not None and previous.assigned_object != iface:
+        holder = previous.assigned_object.parent_object
+        if holder.primary_ip4_id == previous.pk:
+            holder.primary_ip4 = None; holder.save()
+            changes.append(("update:primary_ip4=None", type(holder).__name__, str(holder)))
     ip = upsert(IPAddress, {"address": address}, assigned_object_type=ct, assigned_object_id=iface.pk,
                 status="active", description=owner.description)
     ip.tags.add(tag)

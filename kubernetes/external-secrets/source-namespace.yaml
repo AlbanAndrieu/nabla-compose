@@ -1,0 +1,14 @@
+# Namespace source de l'option B : seul l'opérateur y écrit (kubectl admin
+# depuis la workstation) ; chaque consommateur n'y lit que les Secrets nommés
+# dans son propre Role (voir consumers/).
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: secrets-source
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+    pod-security.kubernetes.io/enforce-version: v1.36
+    pod-security.kubernetes.io/audit: restricted
+    pod-security.kubernetes.io/audit-version: v1.36
+    pod-security.kubernetes.io/warn: restricted
+    pod-security.kubernetes.io/warn-version: v1.36

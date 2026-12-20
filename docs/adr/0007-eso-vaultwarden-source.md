@@ -2,7 +2,9 @@
 
 - Date : 2026-12-18
 - Statut : **accepté le 19/12/2026 : option B** (poussée opérateur, aucun coffre
-  déverrouillé dans le cluster) ; rien n'est installé (NOT_RUN)
+  déverrouillé dans le cluster) ; **installée et recettée le 20/12/2026** sur
+  le consommateur `eso-smoke` (voir [H16](../roadmap-portfolio.md)) ; aucun
+  consommateur applicatif migré
 - Portée : cluster Talos (H16), Vaultwarden, outillage `scripts/secrets/`
 
 ## Contexte

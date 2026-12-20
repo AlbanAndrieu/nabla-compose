@@ -1,0 +1,117 @@
+# Keycloak (H16) : ESO copie depuis secrets-source les deux Secrets lus par
+# kubernetes/keycloak (keycloak-runtime) et par le Job config-cli (keycloak-idp).
+# keycloak-runtime : poussé par scripts/secrets/push_k8s_source.py (nabla/prod/keycloak).
+# keycloak-idp : poussé par scripts/talos/materialize-keycloak-idp-secret.py --apply.
+# Le namespace keycloak appartient à kubernetes/keycloak ; il n'est pas redéclaré ici.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eso-source-reader
+  namespace: keycloak
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: eso-read-keycloak
+  namespace: secrets-source
+rules:
+  - apiGroups: [""]
+    resources: ["secrets"]
+    resourceNames: ["keycloak-runtime", "keycloak-idp"]
+    verbs: ["get"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: eso-read-keycloak
+  namespace: secrets-source
+subjects:
+  - kind: ServiceAccount
+    name: eso-source-reader
+    namespace: keycloak
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: eso-read-keycloak
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: eso-token-eso-source-reader
+  namespace: keycloak
+rules:
+  - apiGroups: [""]
+    resources: ["serviceaccounts/token"]
+    resourceNames: ["eso-source-reader"]
+    verbs: ["create"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: eso-token-eso-source-reader
+  namespace: keycloak
+subjects:
+  - kind: ServiceAccount
+    name: external-secrets
+    namespace: external-secrets
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: eso-token-eso-source-reader
+---
+apiVersion: external-secrets.io/v1
+kind: SecretStore
+metadata:
+  name: secrets-source
+  namespace: keycloak
+spec:
+  provider:
+    kubernetes:
+      remoteNamespace: secrets-source
+      server:
+        caProvider:
+          type: ConfigMap
+          name: kube-root-ca.crt
+          key: ca.crt
+      auth:
+        serviceAccount:
+          name: eso-source-reader
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: keycloak-runtime
+  namespace: keycloak
+spec:
+  refreshInterval: 15m
+  secretStoreRef:
+    kind: SecretStore
+    name: secrets-source
+  target:
+    name: keycloak-runtime
+    # Orphan : supprimer l'ExternalSecret ne supprime pas le Secret (base Keycloak) ;
+    # Retain : un Secret source absent laisse la copie en place.
+    creationPolicy: Orphan
+    deletionPolicy: Retain
+  dataFrom:
+    - extract:
+        key: keycloak-runtime
+---
+apiVersion: external-secrets.io/v1
+kind: ExternalSecret
+metadata:
+  name: keycloak-idp
+  namespace: keycloak
+spec:
+  refreshInterval: 15m
+  secretStoreRef:
+    kind: SecretStore
+    name: secrets-source
+  target:
+    name: keycloak-idp
+    creationPolicy: Orphan
+    deletionPolicy: Retain
+  dataFrom:
+    - extract:
+        key: keycloak-idp

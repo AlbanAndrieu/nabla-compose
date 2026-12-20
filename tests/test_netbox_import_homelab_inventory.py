@@ -25,6 +25,7 @@ CATALOG = {"catalogRevision": "sha256:x", "entities": [
     entity("vm1", "virtual-machine", "172.17.0.50"),
     entity("talos", "host-platform"),
     entity("docker", "service"),
+    entity("box", "firewall-router"),
 ]}
 
 
@@ -32,7 +33,8 @@ def test_plan_maps_devices_vms_status_and_capacity():
     vms = [{"name": "vm1", "vcpus": 1, "cores": 4, "threads": 1, "memory": 6144}]
     data = mod.plan(CATALOG, vms)
     assert [(d["name"], d["role"], d["status"], d["ip"]) for d in data["devices"]] == [
-        ("fw", "firewall", "offline", "172.17.0.1/24"), ("truenas", "nas", "active", "172.17.0.24/24")]
+        ("box", "firewall", "active", None), ("fw", "firewall", "offline", "172.17.0.1/24"),
+        ("truenas", "nas", "active", "172.17.0.24/24")]
     assert data["vms"] == [{"name": "vm1", "status": "active", "ip": "172.17.0.50/24",
                             "entity_ref": "resource:default/vm1", "vcpus": 4, "memory_mib": 6144}]
 
@@ -78,3 +80,12 @@ def test_upsert_accepts_a_field_named_model():
     exec("\n".join(line for line in source.splitlines() if not line.startswith(("from ", "import "))), namespace)
     namespace["upsert"](DeviceType, {"slug": "generic"}, model="generic")
     assert calls[0]["defaults"] == {"model": "generic"}
+
+
+def test_catalog_without_any_lan_address_is_refused():
+    with pytest.raises(ValueError):
+        mod.plan({"entities": [entity("box", "firewall-router")]})
+
+
+def test_program_releases_a_primary_ip_held_by_another_device():
+    assert "holder.primary_ip4 = None" in mod.DJANGO_PROGRAM
