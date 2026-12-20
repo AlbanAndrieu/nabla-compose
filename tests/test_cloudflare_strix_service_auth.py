@@ -38,3 +38,10 @@ def test_secret_file_is_private(tmp_path: Path, monkeypatch) -> None:
     assert stat.S_IMODE(os.stat(path).st_mode) == 0o600
     assert stat.S_IMODE(os.stat(path.parent).st_mode) == 0o700
     assert "CF-Access-Client-Secret=s3cret" in path.read_text(encoding="utf-8")
+
+
+def test_global_key_auth_only_when_email_is_set(monkeypatch) -> None:
+    monkeypatch.delenv("CLOUDFLARE_EMAIL", raising=False)
+    assert MODULE._attach._auth_headers("t") == {"Authorization": "Bearer t"}
+    monkeypatch.setenv("CLOUDFLARE_EMAIL", "owner@example.invalid")
+    assert MODULE._attach._auth_headers("k") == {"X-Auth-Email": "owner@example.invalid", "X-Auth-Key": "k"}

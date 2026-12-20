@@ -113,6 +113,14 @@ def build_update_body(app: dict[str, Any], policy_id: str) -> dict[str, Any]:
     return body
 
 
+def _auth_headers(token: str) -> dict[str, str]:
+    """Jeton API (Bearer) par défaut ; clé globale si CLOUDFLARE_EMAIL est défini."""
+    email = os.environ.get("CLOUDFLARE_EMAIL", "").strip()
+    if email:
+        return {"X-Auth-Email": email, "X-Auth-Key": token}
+    return {"Authorization": f"Bearer {token}"}
+
+
 def _api(method: str, path: str, token: str, body: dict[str, Any] | None = None) -> tuple[int, dict[str, Any]]:
     data = json.dumps(body).encode() if body is not None else None
     request = Request(
@@ -120,7 +128,7 @@ def _api(method: str, path: str, token: str, body: dict[str, Any] | None = None)
         data=data,
         method=method,
         headers={
-            "Authorization": f"Bearer {token}",
+            **_auth_headers(token),
             "Accept": "application/json",
             "Content-Type": "application/json",
             "User-Agent": "nabla-compose-access-service-auth/1",
