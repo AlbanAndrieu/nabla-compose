@@ -244,12 +244,6 @@ services:
           description: Alloy forwards collected OTLP traces to Tempo.
           evidence:
             - apps/grafana/config/alloy.alloy:otelcol.exporter.otlp
-        - target: pfsense
-          type: dependsOn
-          strength: optional
-          description: Alloy tails pfSense log files when they are mounted on the TrueNAS host.
-          evidence:
-            - apps/grafana/compose.yml:PFSENSE_LOG_DIR
         - target: suricata
           type: dependsOn
           strength: optional

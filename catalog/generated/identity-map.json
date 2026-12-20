@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:42e60dc41b59276a7061a0e9ddb152aa1026d11ff81dacd24e57e8cb99e95025",
+  "catalogRevision": "sha256:2da94a003fca53360309e567d0c3ca50a2df3d6f375607b59dec3258c27b25ea",
   "mappings": [
     {
       "entityRef": "component:default/2fauth",
@@ -641,12 +641,6 @@
       "entityRef": "component:default/prometheus-node-exporter",
       "evidence": "apps/prometheus/compose.yml:services.node-exporter.labels.com.albandrieu.nabla.entity-ref",
       "sourceId": "apps/prometheus/compose.yml#services/node-exporter",
-      "sourceType": "compose"
-    },
-    {
-      "entityRef": "component:default/pfsense-exporter",
-      "evidence": "apps/prometheus/compose.yml:services.pfsense-exporter.labels.com.albandrieu.nabla.entity-ref",
-      "sourceId": "apps/prometheus/compose.yml#services/pfsense-exporter",
       "sourceType": "compose"
     },
     {

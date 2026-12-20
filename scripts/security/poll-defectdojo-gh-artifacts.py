@@ -24,7 +24,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SECURITY = ROOT / "scripts/security"
 sys.path.insert(0, str(SECURITY))
 
-from github_actions_artifact_api import GitHubArtifactError, api, metadata, safe_reason  # noqa: E402
+from github_actions_artifact_api import GitHubArtifactError, api, artifact_expired, metadata, safe_reason  # noqa: E402
 from github_app_auth import installation_token  # noqa: E402
 
 PULL = SECURITY / "pull-site-alban-security-report.py"
@@ -181,6 +181,8 @@ def stage_compose_handoff(token: str, run_id: int) -> str:
         and type(a.get("size_in_bytes")) is int
         and 0 < a["size_in_bytes"] <= 10_000_000
     ]
+    if not matches and artifact_expired(listing, artifact_name, run):
+        return "ARTIFACT_EXPIRED"
     if len(matches) != 1:
         fail("compose artifact absent or ambiguous")
     archive = api(f"repos/{repo}/actions/artifacts/{matches[0]['id']}/zip", token)
@@ -294,6 +296,8 @@ def stage_fastapi_handoff(token: str, run_id: int) -> str:
         and type(item.get("size_in_bytes")) is int
         and 0 < item["size_in_bytes"] <= 10_000_000
     ]
+    if not matching and artifact_expired(listing, artifact_name, run):
+        return "ARTIFACT_EXPIRED"
     if len(matching) != 1:
         fail("FastAPI native Trivy artifact absent or ambiguous")
     archive = api(f"repos/{repo}/actions/artifacts/{matching[0]['id']}/zip", token)
@@ -410,6 +414,8 @@ def stage(kind: str, run_id: int, source: str = "alban", token: str = "") -> str
         fail("one approved scan could not be staged; private details suppressed")
     if output.is_file() and not output.is_symlink():
         return "STAGED"
+    if "ARTIFACT_EXPIRED" in str(result.stdout or ""):
+        return "ARTIFACT_EXPIRED"
     return "NO_FINDINGS_OR_MISSING"
 
 
@@ -440,6 +446,9 @@ def import_report(kind: str, run_id: int, source: str = "alban") -> None:
         ),
         "DEFECTDOJO_SCAN_TYPE": SOURCES[source]["workflows"][kind][1],
         "DEFECTDOJO_ENGAGEMENT_ID": engagement,
+        # Toujours redéfinis par source : un nom global ne doit jamais viser un autre produit.
+        "DEFECTDOJO_PRODUCT_NAME": os.environ.get(f"DEFECTDOJO_{prefix}_PRODUCT_NAME", ""),
+        "DEFECTDOJO_ENGAGEMENT_NAME": os.environ.get(f"DEFECTDOJO_{prefix}_ENGAGEMENT_NAME", ""),
     }
     result = subprocess.run(
         ["bash", str(IMPORT), "--apply", str(output)],
@@ -552,6 +561,7 @@ def main() -> int:
         fail("polling restricted to canonical TrueNAS host")
     if args.pull_and_import and os.environ.get("DEFECTDOJO_IMPORT_APPROVED") != "YES":
         fail("explicit import approval required")
+    failures: list[str] = []
     for source, config in requested.items():
         if (source == "fastapi-sample" and args.pull_and_import
                 and os.environ.get("DEFECTDOJO_FASTAPI_IMPORT_APPROVED") != "YES"):
@@ -573,12 +583,16 @@ def main() -> int:
         try:
             token = installation_token(config["repository"])
         except GitHubArtifactError as exc:
-            fail(f"{source}: phase=installation-token reason={safe_reason(exc)}")
+            failures.append(f"{source}: phase=installation-token reason={safe_reason(exc)}")
+            print("REJECTED: " + failures[-1])
+            continue
         print(f"{source}: phase=installation-token status=OK")
         try:
             runs = latest_runs(token, source=source)
         except GitHubArtifactError as exc:
-            fail(f"{source}: phase=workflow-metadata reason={safe_reason(exc)}")
+            failures.append(f"{source}: phase=workflow-metadata reason={safe_reason(exc)}")
+            print("REJECTED: " + failures[-1])
+            continue
         print(f"{source}: phase=workflow-metadata status=OK")
         for kind in kinds:
             run_id = runs.get(kind)
@@ -590,15 +604,25 @@ def main() -> int:
                 continue
             try:
                 result = stage(kind, run_id, source=source, token=token)
+                print(f"{source}/{kind}: {result}; run_id={run_id}; import=not_attempted")
+                if args.pull_and_import and source == "fastapi-sample" and result in {"STAGED", "ALREADY_STAGED"}:
+                    status = import_fastapi_staged(run_id)
+                    print(f"{source}/{kind}: {status}; async parser acceptance required")
+                elif args.pull_and_import and result in {"STAGED", "ALREADY_STAGED"}:
+                    outcome = import_reviewed_once(kind, run_id, source)
+                    print(f"{source}/{kind}: {outcome}; async parser acceptance required")
             except GitHubArtifactError as exc:
-                fail(f"{source}/{kind}: phase=artifact reason={safe_reason(exc)}")
-            print(f"{source}/{kind}: {result}; run_id={run_id}; import=not_attempted")
-            if args.pull_and_import and source == "fastapi-sample" and result in {"STAGED", "ALREADY_STAGED"}:
-                status = import_fastapi_staged(run_id)
-                print(f"{source}/{kind}: {status}; async parser acceptance required")
-            elif args.pull_and_import and result in {"STAGED", "ALREADY_STAGED"}:
-                outcome = import_reviewed_once(kind, run_id, source)
-                print(f"{source}/{kind}: {outcome}; async parser acceptance required")
+                failures.append(f"{source}/{kind}: phase=artifact reason={safe_reason(exc)}")
+                print("REJECTED: " + failures[-1])
+            except SystemExit as exc:
+                if not isinstance(exc.code, str):
+                    raise
+                # fail() d'un seul scan : les autres scans et sources restent collectés.
+                failures.append(f"{source}/{kind}: {exc.code.removeprefix('REJECTED: ')}")
+                print("REJECTED: " + failures[-1])
+    if failures:
+        print(f"INCOMPLETE: {len(failures)} scan(s) rejected; the other scans were still collected")
+        return 1
     return 0
 
 if __name__ == "__main__":

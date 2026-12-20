@@ -1,3 +1,31 @@
+## [0.204.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.204.0...0.204.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **catalog:** retire pfSense, Freebox primary router, R7000 active (architecture) ([#680](https://github.com/AlbanAndrieu/nabla-compose/issues/680)) ([8e0f76b](https://github.com/AlbanAndrieu/nabla-compose/commit/8e0f76b8df168e5f979ea68de17ae877e9fd1989))
+
+# [0.204.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.203.1...0.204.0) (2026-12-19)
+
+
+### Features
+
+* **truenas:** collect the redacted audit snapshot for the daily FastAPI audit (H05) ([#677](https://github.com/AlbanAndrieu/nabla-compose/issues/677)) ([48e7d29](https://github.com/AlbanAndrieu/nabla-compose/commit/48e7d297e4f9a42cb48600fa66629f4ba67c8c54))
+
+## [0.203.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.203.0...0.203.1) (2026-12-19)
+
+
+### Bug Fixes
+
+* **defectdojo:** collecte isolée par scan, artefacts expirés et import automatique approuvé ([#679](https://github.com/AlbanAndrieu/nabla-compose/issues/679)) ([faaccc6](https://github.com/AlbanAndrieu/nabla-compose/commit/faaccc670caf7e8cabf99e906982fdd2295cbf34))
+
+# [0.203.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.202.0...0.203.0) (2026-12-19)
+
+
+### Features
+
+* **h13:** Dependency-Track FPF import, GitLab Renovate quarantine, ADR 0007 option B ([#676](https://github.com/AlbanAndrieu/nabla-compose/issues/676)) ([76230ed](https://github.com/AlbanAndrieu/nabla-compose/commit/76230edddabee24bf69e3d34d54c44912d7e0d6e))
+
 # [0.202.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.201.0...0.202.0) (2026-12-19)
 
 

@@ -9,7 +9,7 @@ x-nabla:
       securityFunctions:
         - protect
         - respond
-      description: External pfSense firewall running the lightweight CrowdSec remediation component.
+      description: Retired pfSense firewall (removed 18 November 2026); historical node, no bouncer left.
       monitoring:
         type: http
         target: https://home.albandrieu.com:10443/api/v2/system/version
@@ -51,13 +51,6 @@ services:
         # No App requires CrowdSec: its failure must not keep later waves down.
         blocksLaterWaves: false
       relations:
-        - target: pfsense
-          type: providesApi
-          strength: required
-          description: CrowdSec provides the central LAPI consumed by the pfSense firewall bouncer in Small/remediation-only mode.
-          evidence:
-            - apps/crowdsec/compose.yml:CROWDSEC_LAPI_PORT
-            - apps/crowdsec/compose.yml:BOUNCER_KEY_PFSENSE_FIREWALL
         - target: loki
           type: dependsOn
           strength: required

@@ -1163,18 +1163,7 @@
       "dockerManaged": false,
       "href": "https://172.17.0.1:10443",
       "syncEligible": false,
-      "description": "Homelab firewall, router and network-edge appliance."
-    },
-    {
-      "id": "pfsense-exporter",
-      "entityRef": "component:default/pfsense-exporter",
-      "name": "pfSense Exporter",
-      "group": "observability",
-      "sourcePath": "apps/prometheus/compose.yml",
-      "composeService": "pfsense-exporter",
-      "dockerManaged": true,
-      "href": null,
-      "syncEligible": false
+      "description": "Retired homelab firewall and router (Netgate 1100 removed 18 November 2026, retirement confirmed by the owner 19 December 2026); the Freebox is the primary router. Retained for historical architecture references."
     },
     {
       "id": "pihole",

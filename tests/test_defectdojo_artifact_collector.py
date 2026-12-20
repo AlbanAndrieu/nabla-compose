@@ -289,7 +289,6 @@ class GitHubArtifactsTests(TestCase):
             "deux artefacts de même nom": dict(members=member, extra=(duplicate,)),
             "nom d'un autre run": dict(members=member, name="nuclei-master-22"),
             "nom hors contrat": dict(members=member, name="nuclei-master-21-copy"),
-            "artefact expiré": dict(members=member, expired=True),
             "run échoué": dict(members=member, run=deep_run(conclusion="failure")),
             "membre brut en plus": dict(members={**member, "nuclei.raw.jsonl": b"{}"}),
             "membre attendu absent": dict(members={"other.sarif": sarif}),
@@ -301,6 +300,64 @@ class GitHubArtifactsTests(TestCase):
         with self.subTest("trivy avec fichier de secrets"), self.assertRaises(SystemExit):
             self.fetch({"trivy-master.json": b"{}", "secrets.txt": b"x"},
                        name="trivy-master-21", kind="trivy")
+
+    def test_expired_artifact_is_a_missed_window_not_a_rejection(self):
+        sarif = json.dumps(nuclei_sarif()).encode()
+        self.assertIsNone(self.fetch({"nuclei-master.sarif": sarif}, expired=True))
+        old = deep_run(updated_at="2026-12-01T00:00:00Z")
+        listing = {"artifacts": []}
+        with mock.patch.object(pull, "metadata", side_effect=[old, listing]), \
+                mock.patch.object(pull, "api", side_effect=AssertionError("no download")):
+            self.assertIsNone(pull.fetch_raw("bababou", "nuclei", 21, "fixture"))
+        # Pendant la fenêtre de rétention, un artefact absent reste une panne du producteur.
+        fresh = deep_run(updated_at=github.datetime.now(github.timezone.utc).isoformat())
+        with mock.patch.object(pull, "metadata", side_effect=[fresh, listing]), \
+                self.assertRaises(SystemExit):
+            pull.fetch_raw("bababou", "nuclei", 21, "fixture")
+
+    def test_alban_nuclei_member_matches_the_upload_artifact_layout(self):
+        run = {"id": 21, "name": "Nuclei public DAST (Site Alban)", "head_branch": "master",
+               "conclusion": "success", "status": "completed", "event": "schedule", "head_sha": "e" * 40}
+        listing = {"artifacts": [{"name": "nuclei-public-21", "id": 5, "size_in_bytes": 300, "expired": False}]}
+        # upload-artifact retire le dossier commun nuclei-results/ : membres à la racine.
+        zipped = archive({"nuclei.jsonl": b"", "nuclei.sarif": b"{}"})
+        with mock.patch.object(pull, "metadata", side_effect=[run, listing]), \
+                mock.patch.object(pull, "api", return_value=zipped):
+            self.assertEqual(pull.fetch_raw("alban", "nuclei", 21, "fixture"), b"")
+
+    def test_stage_reports_expired_artifact_from_the_puller(self):
+        done = mock.Mock(returncode=0, stdout="ARTIFACT_EXPIRED: retention elapsed\n")
+        with (
+            mock.patch.object(poll.Path, "exists", return_value=False),
+            mock.patch.object(poll.Path, "is_file", return_value=False),
+            mock.patch.object(poll.subprocess, "run", return_value=done),
+        ):
+            self.assertEqual(poll.stage("zap", 88, source="alban"), "ARTIFACT_EXPIRED")
+
+    def test_one_rejected_scan_never_stops_the_other_sources(self):
+        def stage(kind, run_id, source="alban", token=""):
+            if source == "alban":
+                raise SystemExit("REJECTED: archive does not contain the expected bounded report")
+            return "NO_FINDINGS_OR_MISSING"
+
+        with (
+            mock.patch.dict(poll.os.environ, {"DEFECTDOJO_FASTAPI_PULL_APPROVED": "YES"}, clear=True),
+            mock.patch.object(poll.os, "geteuid", return_value=0),
+            mock.patch.object(poll.Path, "is_dir", return_value=True),
+            mock.patch.object(poll, "installation_token", return_value="private-fixture"),
+            mock.patch.object(poll, "latest_runs", side_effect=lambda token, source: dict.fromkeys(
+                poll.SOURCES[source]["workflows"], 7)),
+            mock.patch.object(poll, "stage", side_effect=stage) as staged,
+            mock.patch.object(sys, "argv", ["poll", "--pull"]),
+            contextlib.redirect_stdout(StringIO()) as output,
+        ):
+            self.assertEqual(poll.main(), 1)
+        sources = {call.kwargs["source"] for call in staged.call_args_list}
+        self.assertEqual(sources, set(poll.SOURCES))
+        text = output.getvalue()
+        self.assertIn("REJECTED: alban/nuclei: archive does not contain", text)
+        self.assertIn("INCOMPLETE: 3 scan(s) rejected", text)
+        self.assertNotIn("private-fixture", text)
 
     def test_nuclei_sarif_is_rebuilt_and_accepted_by_the_import_validator(self):
         raw = json.dumps(nuclei_sarif()).encode()

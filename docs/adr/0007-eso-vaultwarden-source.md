@@ -1,7 +1,8 @@
 # ADR 0007 — External Secrets Operator sur Talos avec Vaultwarden comme source
 
 - Date : 2026-12-18
-- Statut : proposé ; arbitrage propriétaire attendu, rien n'est installé (NOT_RUN)
+- Statut : **accepté le 19/12/2026 : option B** (poussée opérateur, aucun coffre
+  déverrouillé dans le cluster) ; rien n'est installé (NOT_RUN)
 - Portée : cluster Talos (H16), Vaultwarden, outillage `scripts/secrets/`
 
 ## Contexte

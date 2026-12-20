@@ -124,7 +124,8 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
 
         self.assertIn("required: false", crowdsec)
         self.assertIn("/mnt/cpool/secrets/runtime/crowdsec/.env.secrets", crowdsec)
-        self.assertIn("BOUNCER_KEY_PFSENSE_FIREWALL", crowdsec)
+        # pfSense retiré : plus de bouncer pfSense ni de relation vers lui.
+        self.assertNotIn("target: pfsense", crowdsec)
         self.assertNotIn("apps/crowdsec/compose.yml:CROWDSEC_PFSENSE_BOUNCER_KEY", crowdsec)
         self.assertIn("can bootstrap without a bouncer secret", crowdsec_readme)
 

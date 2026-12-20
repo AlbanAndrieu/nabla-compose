@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:42e60dc41b59276a7061a0e9ddb152aa1026d11ff81dacd24e57e8cb99e95025",
+  "catalogRevision": "sha256:2da94a003fca53360309e567d0c3ca50a2df3d6f375607b59dec3258c27b25ea",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -97,7 +97,6 @@
     "opensearch-security-exporter": "component:default/opensearch-security-exporter",
     "openssf-scorecard": "component:default/openssf-scorecard",
     "openwebui": "component:default/openwebui",
-    "pfsense-exporter": "component:default/pfsense-exporter",
     "pihole": "resource:default/pihole",
     "pihole-dns-sync": "component:default/pihole-dns-sync",
     "pihole-exporter": "component:default/pihole-exporter",
@@ -2633,7 +2632,7 @@
     {
       "category": "network",
       "criticality": "critical",
-      "description": "External pfSense firewall running the lightweight CrowdSec remediation component.",
+      "description": "Retired pfSense firewall (removed 18 November 2026); historical node, no bouncer left.",
       "icon": "🔥",
       "id": "pfsense",
       "kind": "firewall",
@@ -2654,40 +2653,15 @@
       "status": "disabled"
     },
     {
-      "category": "observability",
-      "icon": "📡",
-      "id": "pfsense-exporter",
-      "kind": "metrics-exporter",
-      "monitoring": {
-        "conditions": [
-          "[CONNECTED] == true"
-        ],
-        "target": "tcp://172.17.0.24:9945",
-        "type": "port"
-      },
-      "name": "pfSense Exporter",
-      "runtime": {
-        "appId": "prometheus",
-        "containerService": "pfsense-exporter",
-        "provider": "truenas-app"
-      },
-      "sourcePath": "apps/prometheus/compose.yml"
-    },
-    {
       "category": "network",
       "criticality": "critical",
-      "description": "Primary LAN recursive resolver at 172.17.0.1:53; delegates int.albandrieu.com to Pi-hole with Forwarding Mode disabled and outgoing interfaces set to All.",
+      "description": "Retired pfSense LAN recursive resolver (removed with pfSense on 18 November 2026); the R7000 DNS relay forwards to Pi-hole, then the Freebox. Retained for historical architecture references.",
       "id": "pfsense-unbound",
       "kind": "dns-resolver",
-      "monitoring": {
-        "host": "172.17.0.1",
-        "port": 53,
-        "target": "tcp://172.17.0.1:53",
-        "type": "port"
-      },
       "name": "pfSense Unbound",
       "presentationRole": "core",
-      "sourcePath": "catalog/catalog-info.yaml"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "network",
@@ -4072,7 +4046,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:39af7640a658a5e9b63fdf341ebc3572bbce9e5338db0536a8e6b9d679f7422b",
+  "operatorRevision": "sha256:872d9c3f01c8ba242283fbec55e0fa5360ccdecbdc3522d47d94acdecb91b66b",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -4217,16 +4191,6 @@
       "strength": "required",
       "target": "mimir",
       "type": "storesIn"
-    },
-    {
-      "description": "Alloy tails pfSense log files when they are mounted on the TrueNAS host.",
-      "evidence": [
-        "apps/grafana/compose.yml:PFSENSE_LOG_DIR"
-      ],
-      "source": "alloy",
-      "strength": "optional",
-      "target": "pfsense",
-      "type": "dependsOn"
     },
     {
       "description": "Alloy tails Suricata JSON logs when available.",
@@ -4493,17 +4457,6 @@
       "strength": "required",
       "target": "loki",
       "type": "dependsOn"
-    },
-    {
-      "description": "CrowdSec provides the central LAPI consumed by the pfSense firewall bouncer in Small/remediation-only mode.",
-      "evidence": [
-        "apps/crowdsec/compose.yml:CROWDSEC_LAPI_PORT",
-        "apps/crowdsec/compose.yml:BOUNCER_KEY_PFSENSE_FIREWALL"
-      ],
-      "source": "crowdsec",
-      "strength": "required",
-      "target": "pfsense",
-      "type": "providesApi"
     },
     {
       "description": "Prometheus scrapes CrowdSec metrics.",
@@ -6662,36 +6615,6 @@
       "strength": "optional",
       "target": "searxng",
       "type": "consumesApi"
-    },
-    {
-      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
-      "evidence": [
-        "apps/prometheus/compose.yml:pfsense-exporter.x-nabla.runtime.containerService"
-      ],
-      "source": "pfsense-exporter",
-      "strength": "required",
-      "target": "docker",
-      "type": "hostedBy"
-    },
-    {
-      "description": "The exporter queries pfSense for firewall and system metrics.",
-      "evidence": [
-        "apps/prometheus/compose.yml:/mnt/cpool/prometheus/secrets/pfsense-exporter.yml"
-      ],
-      "source": "pfsense-exporter",
-      "strength": "required",
-      "target": "pfsense",
-      "type": "consumesApi"
-    },
-    {
-      "description": "Prometheus scrapes the pfSense exporter.",
-      "evidence": [
-        "apps/prometheus/prometheus.yml:job_name=pfsense_exporter"
-      ],
-      "source": "pfsense-exporter",
-      "strength": "required",
-      "target": "prometheus",
-      "type": "observedBy"
     },
     {
       "evidence": [
@@ -10203,27 +10126,6 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/openwebui/compose.yml"
-    },
-    {
-      "category": "observability",
-      "composeService": "pfsense-exporter",
-      "icon": "📡",
-      "id": "pfsense-exporter",
-      "kind": "metrics-exporter",
-      "monitoring": {
-        "conditions": [
-          "[CONNECTED] == true"
-        ],
-        "target": "tcp://172.17.0.24:9945",
-        "type": "port"
-      },
-      "name": "pfSense Exporter",
-      "runtime": {
-        "appId": "prometheus",
-        "containerService": "pfsense-exporter",
-        "provider": "truenas-app"
-      },
-      "sourcePath": "apps/prometheus/compose.yml"
     },
     {
       "category": "network",

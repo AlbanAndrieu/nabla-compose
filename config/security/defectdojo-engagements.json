@@ -18,6 +18,21 @@
           "deduplicationOnEngagement": true
         }
       ]
+    },
+    {
+      "name": "ctem-dependency-track",
+      "description": "Findings Dependency-Track (export FPF par projet, clé API limitée) importés puis réimportés dans DefectDojo pour la corrélation H13.",
+      "engagements": [
+        {
+          "name": "Dependency-Track FPF (CTEM)",
+          "description": "Imports manuels de l'export FPF ; réimport dédupliqué par engagement, aucune clôture automatique.",
+          "engagementType": "CI/CD",
+          "status": "In Progress",
+          "targetStart": "2026-12-18",
+          "targetEnd": "2027-12-31",
+          "deduplicationOnEngagement": true
+        }
+      ]
     }
   ]
 }
