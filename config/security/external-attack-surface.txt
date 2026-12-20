@@ -16,7 +16,26 @@ https://albandrieu.albandrieu.com @wan
 
 # HAProxy aliases of the workstation Apache, not the real services.
 https://redis.albandrieu.com @wan
-https://nomad.albandrieu.com @wan
-https://consul.albandrieu.com @wan
 https://traefik.albandrieu.com @wan
-https://clamav.albandrieu.com @wan
+
+# Owned apex domains (public-mail-domains.json), weekly since 20/12/2026.
+# albanandrieu.com and bababou.com are scanned by their own site repositories.
+# dr-alban.com, nomad, consul and clamav are excluded (owner decision 20/12/2026).
+# A redirect-only apex is still scanned: the edge that answers is a door too.
+https://albandrieu.com
+https://bababou.net
+https://eokoo.net
+https://eokou.com
+https://heoko.com
+https://heoko.net
+https://heoko.org
+https://heokoo.com
+https://heokoo.net
+https://heokoo.org
+https://heokou.com
+https://heokou.net
+https://heokou.org
+https://papapou.com
+https://papapou.net
+https://papapou.org
+https://papoyou.net

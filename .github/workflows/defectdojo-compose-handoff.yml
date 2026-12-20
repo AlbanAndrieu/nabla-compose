@@ -3,7 +3,7 @@ name: DefectDojo Compose Trivy Handoff
 
 on:
   schedule:
-    - cron: "41 4 * * 0"
+    - cron: "41 3 * * *"
   workflow_dispatch:
 
 permissions:
