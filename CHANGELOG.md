@@ -1,3 +1,10 @@
+# [0.213.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.212.0...0.213.0) (2026-12-20)
+
+
+### Features
+
+* **openhands:** lancer une tâche par l'API avec GITHUB_TOKEN en LookupSecret ([#688](https://github.com/AlbanAndrieu/nabla-compose/issues/688)) ([ec3fcaf](https://github.com/AlbanAndrieu/nabla-compose/commit/ec3fcafc63a075db857bedab99a7671874177799)), closes [#685](https://github.com/AlbanAndrieu/nabla-compose/issues/685)
+
 # [0.212.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.211.0...0.212.0) (2026-12-20)
 
 
