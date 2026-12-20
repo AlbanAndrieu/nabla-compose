@@ -30,6 +30,9 @@ services:
       lifecycle:
         phase: primary-data
         priority: 20
+      # endoflife.date pkg:docker/library/mongo
+      releasePolicy:
+        ltsProduct: mongodb
     env_file:
       - /mnt/cpool/secrets/runtime/mongo/.env.secrets
     volumes:

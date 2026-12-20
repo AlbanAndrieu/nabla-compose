@@ -40,7 +40,10 @@ services:
       lifecycle:
         phase: platform-services
         priority: 40
-    # TrueNAS apps user: owns /mnt/cpool/backup/postgres.
+      # TrueNAS apps user: owns /mnt/cpool/backup/postgres.
+      # endoflife.date pkg:docker/library/postgres
+      releasePolicy:
+        ltsProduct: postgresql
     user: "568:568"
     env_file:
       - /mnt/cpool/secrets/runtime/postgresbackup/.env.secrets

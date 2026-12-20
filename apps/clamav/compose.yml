@@ -40,6 +40,9 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: clamd
+      # endoflife.date clamav/clamav
+      releasePolicy:
+        ltsProduct: clamav
     restart: unless-stopped
     # Same limits and capabilities as the catalog App it replaces.
     mem_limit: 2g

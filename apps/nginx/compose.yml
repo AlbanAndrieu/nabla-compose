@@ -39,6 +39,9 @@ services:
           backendPort: web
           access:
             required: false
+      # endoflife.date pkg:docker/library/nginx
+      releasePolicy:
+        ltsProduct: nginx
     restart: unless-stopped
     # Lightweight backend health; Traefik and Gatus verify the TLS route independently.
     healthcheck:

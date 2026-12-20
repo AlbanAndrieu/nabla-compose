@@ -29,6 +29,9 @@ services:
       lifecycle:
         phase: primary-data
         priority: 20
+      # endoflife.date pkg:docker/library/influxdb
+      releasePolicy:
+        ltsProduct: influxdb
     ports:
       - name: http
         target: 8086
