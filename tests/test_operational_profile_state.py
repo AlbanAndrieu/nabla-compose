@@ -108,3 +108,25 @@ def test_scheduled_jobs_skip_during_reboot_transaction(tmp_path, phase, active):
     assert (result.returncode == 0) is active
     for name in ("restore-optional-apps.sh", "clamav-scan.sh"):
         assert "nabla_reboot_transaction_active" in (ROOT / "scripts/truenas" / name).read_text()
+
+
+@pytest.mark.parametrize(("accepted", "rebooted", "active"), [
+    (True, True, False), (True, False, True), (False, True, True),
+])
+def test_accepted_deferred_reboot_releases_scheduled_jobs(tmp_path, accepted, rebooted, active):
+    # 18-21/12/2026 : PREPARED + --accept-deferred ne peut jamais devenir VERIFIED.
+    guard = ROOT / "scripts/truenas/operational-profile-guard.sh"
+    tx = tmp_path / "tx"
+    tx.mkdir()
+    (tx / "phase").write_text("PREPARED\n")
+    (tx / "boot-id-before").write_text("before\n")
+    if accepted:
+        (tx / "operator-acceptance.json").write_text("{}")
+    (tmp_path / "latest").write_text(f"{tx}\n")
+    boot = tmp_path / "boot_id"
+    boot.write_text("after\n" if rebooted else "before\n")
+    result = subprocess.run(
+        ["bash", "-c", f'source "{guard}"; nabla_reboot_transaction_active'],
+        env={**os.environ, "NABLA_REBOOT_STATE_ROOT": str(tmp_path), "NABLA_BOOT_ID_FILE": str(boot)},
+        capture_output=True, text=True, check=False)
+    assert (result.returncode == 0) is active
