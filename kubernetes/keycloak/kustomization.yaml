@@ -6,9 +6,11 @@
 #   kubectl kustomize kubernetes/keycloak            # render, no cluster access
 #   kubectl apply -k kubernetes/keycloak             # owner only, after the gates
 #
-# Required out-of-band objects (never committed, materialised from Vaultwarden
-# item nabla/prod/keycloak by the operator):
+# Required out-of-band objects (never committed):
 #   Secret keycloak-runtime   keys KC_DB_PASSWORD, KC_BOOTSTRAP_ADMIN_PASSWORD
+#     served by ESO since 20/12 (H16): kubernetes/external-secrets/consumers/keycloak.yaml,
+#     source pushed with `bw-session run .venv/bin/python scripts/secrets/push_k8s_source.py --apply`
+#   Secret keycloak-idp       same path, source from materialize-keycloak-idp-secret.py --apply
 #   ConfigMap postgres-ca     key  ca.crt (public PostgreSQL CA certificate)
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
