@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "notice": "Produits et engagements DefectDojo déclarés en code, réconciliés par scripts/defectdojo/provision-engagements.sh (check puis apply). Création seulement : rien n'est modifié ni supprimé. DefectDojo 3.4 OSS n'a plus de rôles : l'accès à un produit passe par Product.authorized_users, d'où importUser.",
+  "notice": "Produits et engagements DefectDojo déclarés en code, réconciliés par scripts/defectdojo/provision-engagements.sh (check puis apply). Création seulement : rien n'est modifié ni supprimé. DefectDojo 3.4 OSS n'a plus de rôles : l'accès à un produit passe par Product.authorized_users, d'où importUser. engagementId est l'id attribué par l'instance : provision-engagements.sh refuse la dérive et le collecteur s'en sert quand importEnv n'est pas exporté.",
   "productType": "Nabla homelab",
   "importUser": "nabla-import",
   "products": [
@@ -10,6 +10,8 @@
       "engagements": [
         {
           "name": "Bababou security deep (master)",
+          "importEnv": "DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID",
+          "engagementId": 4,
           "description": "Imports planifiés et manuels de security-deep.yml et de Production DAST sur master. Déduplication par engagement ; aucune clôture automatique.",
           "engagementType": "CI/CD",
           "status": "In Progress",

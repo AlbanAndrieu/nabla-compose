@@ -463,13 +463,14 @@ class GitHubArtifactsTests(TestCase):
 
     def test_bababou_import_uses_sarif_parser_only_with_both_approvals(self):
         env = {"DEFECTDOJO_IMPORT_APPROVED": "YES", "DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID": "12"}
-        with mock.patch.dict(poll.os.environ, {}, clear=True), \
+        no_iac = mock.patch.object(poll, "ENGAGEMENTS", Path("/nonexistent/defectdojo-engagements.json"))
+        with mock.patch.dict(poll.os.environ, {}, clear=True), no_iac, \
                 mock.patch.object(poll.subprocess, "run", side_effect=AssertionError("import")):
             with self.assertRaises(SystemExit):
                 poll.import_report("nuclei", 9, source="bababou")  # sans approbation
             with self.assertRaises(SystemExit):
                 poll.import_reviewed_once("nuclei", 9, "bababou")  # sans engagement
-        with mock.patch.dict(poll.os.environ, {"DEFECTDOJO_IMPORT_APPROVED": "YES"}, clear=True), \
+        with mock.patch.dict(poll.os.environ, {"DEFECTDOJO_IMPORT_APPROVED": "YES"}, clear=True), no_iac, \
                 mock.patch.object(poll.subprocess, "run", side_effect=AssertionError("import")):
             with self.assertRaises(SystemExit):
                 poll.import_report("nuclei", 9, source="bababou")  # engagement absent
@@ -480,6 +481,41 @@ class GitHubArtifactsTests(TestCase):
         self.assertEqual((sent["DEFECTDOJO_SCAN_TYPE"], sent["DEFECTDOJO_SERVICE_ID"],
                           sent["DEFECTDOJO_ENGAGEMENT_ID"]), ("SARIF", "nabla-site-bababou", "12"))
         self.assertTrue(run.call_args.args[0][-1].endswith("site-bababou/site-bababou-9-nuclei.json"))
+
+    def test_engagement_id_comes_from_the_variable_then_from_iac_for_bababou_only(self):
+        declared = json.loads((poll.ROOT / "config/security/defectdojo-engagements.json").read_text())
+        iac = str(declared["products"][0]["engagements"][0]["engagementId"])
+        name = "DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID"
+        with mock.patch.dict(poll.os.environ, {}, clear=True):
+            self.assertEqual(poll.engagement_id(name), iac)  # id déclaré en IaC
+            for other in ("COMPOSE", "SITE_ALBAN", "FASTAPI_SAMPLE"):
+                self.assertEqual(poll.engagement_id(f"DEFECTDOJO_{other}_ENGAGEMENT_ID"), "")
+        with mock.patch.dict(poll.os.environ, {name: "12"}, clear=True):
+            self.assertEqual(poll.engagement_id(name), "12")  # la variable prime
+        # Import réel : l'id IaC vaut engagement, mais l'approbation reste exigée.
+        with mock.patch.dict(poll.os.environ, {"DEFECTDOJO_IMPORT_APPROVED": "YES"}, clear=True), \
+                mock.patch.object(poll.subprocess, "run", return_value=mock.Mock(returncode=0)) as run:
+            poll.import_report("nuclei", 9, source="bababou")
+        self.assertEqual(run.call_args.kwargs["env"]["DEFECTDOJO_ENGAGEMENT_ID"], iac)
+        with mock.patch.dict(poll.os.environ, {}, clear=True), \
+                mock.patch.object(poll.subprocess, "run", side_effect=AssertionError("import")):
+            with self.assertRaises(SystemExit):
+                poll.import_report("nuclei", 9, source="bababou")
+        # Fichier IaC illisible, sans importEnv ou à id non numérique : jamais d'id deviné.
+        for content in ("{", '{"products": []}', '{"products": [{"engagements": [{"importEnv": "%s"}]}]}' % name):
+            with tempfile.TemporaryDirectory() as directory, mock.patch.dict(poll.os.environ, {}, clear=True):
+                path = Path(directory) / "engagements.json"
+                path.write_text(content, encoding="utf-8")
+                with mock.patch.object(poll, "ENGAGEMENTS", path):
+                    self.assertEqual(poll.engagement_id(name), "")
+        with tempfile.TemporaryDirectory() as directory, mock.patch.dict(poll.os.environ, {}, clear=True):
+            path = Path(directory) / "engagements.json"
+            path.write_text('{"products": [{"engagements": [{"importEnv": "%s", "engagementId": "4; rm"}]}]}' % name,
+                            encoding="utf-8")
+            with mock.patch.object(poll, "ENGAGEMENTS", path), \
+                    mock.patch.object(poll.subprocess, "run", side_effect=AssertionError("import")):
+                with self.assertRaises(SystemExit):
+                    poll.import_report("nuclei", 9, source="bababou")
 
     def test_bababou_stage_and_check_stay_offline_by_default(self):
         with mock.patch.object(poll.Path, "exists", return_value=False), \

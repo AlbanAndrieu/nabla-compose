@@ -52,7 +52,7 @@ FAKE_CURL = textwrap.dedent(
         reply(200, {{"results": [e for e in state["engagements"] if e["product"] == pid]}})
     if path.startswith("/api/v2/engagements/") and method == "POST":
         assert body["engagement_type"] == "CI/CD" and body["deduplication_on_engagement"] is True
-        row = {{"id": 90 + len(state["engagements"]), "name": body["name"], "product": body["product"]}}
+        row = {{"id": 4 + len(state["engagements"]), "name": body["name"], "product": body["product"]}}
         state["engagements"].append(row)
         json.dump(state, open(state_path, "w"))
         reply(201, row)
@@ -159,7 +159,8 @@ def test_apply_creates_product_engagement_and_authorizes_the_importer_idempotent
     first = _run("apply", env)
     assert first.returncode == 0, first.stderr
     assert "product nabla-site-bababou created id=40" in first.stdout
-    assert "engagement Bababou security deep (master) created id=90" in first.stdout
+    # L'instance attribue l'id déclaré en IaC (engagementId) : pas de dérive.
+    assert "engagement Bababou security deep (master) created id=4" in first.stdout
     assert "AUTHORIZED nabla-import on nabla-site-bababou" in first.stdout
     assert "status=CONVERGED" in first.stdout
 
@@ -174,6 +175,30 @@ def test_apply_creates_product_engagement_and_authorizes_the_importer_idempotent
     # Le mot de passe passe par le fichier de configuration de curl, jamais par argv ni par la sortie.
     assert SECRET not in argv.read_text(encoding="utf-8")
     assert SECRET not in first.stdout + first.stderr
+
+
+def test_declared_engagement_id_is_the_import_variable_of_bababou():
+    engagement = json.loads(CONFIG.read_text(encoding="utf-8"))["products"][0]["engagements"][0]
+    assert engagement["importEnv"] == "DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_ID"
+    assert type(engagement["engagementId"]) is int and engagement["engagementId"] > 0
+
+
+@pytest.mark.parametrize("mode", ["check", "apply"])
+def test_a_declared_id_that_differs_from_the_instance_is_drift(sandbox, tmp_path, mode):
+    env, state, _ = sandbox
+    assert _run("apply", env).returncode == 0
+    config = json.loads(CONFIG.read_text(encoding="utf-8"))
+    config["products"][0]["engagements"][0]["engagementId"] = 99
+    stale = tmp_path / "stale.json"
+    stale.write_text(json.dumps(config), encoding="utf-8")
+    result = _run(mode, env, stale)
+    assert result.returncode == 3, result.stderr
+    assert "engagementId 99 déclaré, 4 sur l'instance" in result.stdout
+    assert "status=DRIFT" in result.stdout and "CONVERGED" not in result.stdout
+    # Sans id déclaré, rien à comparer : l'état déclaré reste convergé.
+    del config["products"][0]["engagements"][0]["engagementId"]
+    stale.write_text(json.dumps(config), encoding="utf-8")
+    assert _run(mode, env, stale).returncode == 0
 
 
 def test_unsafe_names_and_missing_product_type_are_refused(sandbox, tmp_path):
