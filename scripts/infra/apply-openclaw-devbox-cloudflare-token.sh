@@ -49,9 +49,10 @@ if [ "${mode}" != store ]; then
   [ "${mode}" = plan ] && exit 0
   scripts/infra/terragrunt-safe.sh "${unit}" apply -input=false "${plan_file}" -no-color
 fi
-# Sans --tf-forward-stdout, Terragrunt préfixe la valeur par ses lignes de journal (20/12/2026).
-token=$(TG_TF_FORWARD_STDOUT=true scripts/infra/terragrunt-safe.sh "${unit}" output -raw openclaw_devbox_readonly_token)
-[[ ${token} =~ ^[A-Za-z0-9_-]{20,}$ ]] || { echo "valeur de jeton illisible (sortie Terragrunt)" >&2; exit 2; }
+# Sans --tf-forward-stdout, Terragrunt préfixe la valeur par ses lignes de journal ;
+# terragrunt-safe.sh écrit aussi trois lignes de verrou sur stdout : garder la dernière (20/12/2026).
+token=$(TG_TF_FORWARD_STDOUT=true scripts/infra/terragrunt-safe.sh "${unit}" output -raw openclaw_devbox_readonly_token | tail -n 1)
+[[ ${token} =~ ^[A-Za-z0-9_-]{20,}$ ]] || { echo "valeur de jeton illisible (sortie Terragrunt) : ${#token} caractères, $(printf "%s" "${token}" | wc -l) saut(s) de ligne, préfixe ${token:0:3}…" >&2; exit 2; }
 status=$(curl -fsS -H "Authorization: Bearer ${token}" \
   "https://api.cloudflare.com/client/v4/accounts/$(sed -n 's/.*default *= *"\([0-9a-f]\{32\}\)".*/\1/p' terraform/cloudflaretokens/variables.tofu | head -1)/tokens/verify" \
   | jq -r .result.status)
