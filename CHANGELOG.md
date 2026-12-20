@@ -1,3 +1,10 @@
+# [0.207.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.206.0...0.207.0) (2026-12-20)
+
+
+### Features
+
+* **litellm:** plafond Astra à 100 USD / 7 j ([#684](https://github.com/AlbanAndrieu/nabla-compose/issues/684)) ([8247c51](https://github.com/AlbanAndrieu/nabla-compose/commit/8247c5121e7a31acef4e9063e9236c92a1d16390))
+
 # [0.206.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.205.0...0.206.0) (2026-12-20)
 
 
