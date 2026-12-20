@@ -228,3 +228,13 @@ def test_keycloak_may_reach_exactly_its_identity_providers() -> None:
         if i["providerId"] == "oidc"
     }
     assert oidc_hosts <= names, oidc_hosts - names
+
+
+def test_strix_pentest_users_are_plain_local_accounts() -> None:
+    """Les comptes Strix n'ont ni secret, ni rôle, ni lien fédéré vers le propriétaire."""
+    realm = yaml.safe_load(REALM.read_text(encoding="utf-8"))
+    strix = [u for u in realm["users"] if u["username"].startswith("strix-")]
+    assert {u["username"] for u in strix} == {"strix-pentest-a", "strix-pentest-b"}
+    for user in strix:
+        assert not set(user) & {"credentials", "federatedIdentities", "realmRoles", "clientRoles", "groups"}
+        assert user["email"].endswith("@nabla.invalid")

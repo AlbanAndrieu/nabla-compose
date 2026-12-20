@@ -224,3 +224,21 @@ users:
       - identityProvider: entra
         userId: "wdvVkWZjBdefCjzvibmXdX8GSBcXgJI5U9KLlJYKMmM"
         userName: albanandrieu # display only; the personal e-mail stays out of git
+  # Comptes du pentest Strix (20/12) : deux utilisateurs sans aucun rôle ni
+  # lien fédéré, pour vérifier qu'un compte authentifié non propriétaire
+  # n'atteint ni les pages owner de fastapi-sample (KEYCLOAK_OWNER_SUBJECTS) ni
+  # les données d'un autre compte. Aucun mot de passe dans git : le
+  # propriétaire le pose avec `kcadm.sh set-password -r nabla --username ...`,
+  # puis le saisit dans Strix. Passer `enabled: false` à la fin du pentest.
+  - username: strix-pentest-a
+    enabled: true
+    firstName: Strix
+    lastName: Pentest A
+    email: strix-pentest-a@nabla.invalid
+    emailVerified: true
+  - username: strix-pentest-b
+    enabled: true
+    firstName: Strix
+    lastName: Pentest B
+    email: strix-pentest-b@nabla.invalid
+    emailVerified: true
