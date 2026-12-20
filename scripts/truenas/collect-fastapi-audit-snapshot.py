@@ -36,10 +36,13 @@ DEFAULT_OUTPUT = Path("/mnt/cpool/logs/fastapi-audit/fastapi-audit-snapshot.json
 SAMPLE_URL = os.environ.get("SAMPLE_URL", "http://172.17.0.24:8091")
 GATUS_URL = os.environ.get("GATUS_URL", "http://127.0.0.1:8085")
 PROMETHEUS_URL = os.environ.get("PROMETHEUS_URL", "http://127.0.0.1:9090")
-EXPECTED_DOWN = frozenset({"planned", "disabled"})
 IDENTIFIER = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 MAX_IDS = 40
+INVENTORY = CHECKOUT / "catalog/generated/operator-inventory.json"
+# H05 (20/12) : une cible d'un composant que le catalogue V2 déclare `planned` ou `disabled`
+# (décisions du propriétaire déjà versionnées) est arrêtée volontairement, pas en panne.
+EXPECTED_DOWN = frozenset({"planned", "disabled"})
 
 Fetch = Callable[[str], Any]
 
@@ -128,20 +131,40 @@ def check_gatus(fetch: Fetch) -> dict[str, Any]:
     return {"verdict": "FAIL" if failing else "PASS", "details": details}
 
 
-def check_prometheus(fetch: Fetch) -> dict[str, Any]:
+def catalog_status() -> dict[str, str]:
+    """Statut déclaré de chaque composant (`active` par défaut) ; vide si l'inventaire est illisible."""
+    try:
+        services = json.loads(INVENTORY.read_text(encoding="utf-8"))["services"]
+    except (OSError, ValueError, KeyError, TypeError):
+        return {}
+    return {r["id"]: str(r.get("status") or "active") for r in services if isinstance(r, dict) and isinstance(r.get("id"), str)}
+
+
+def component_of(job: object, catalog: dict[str, str]) -> str | None:
+    """Composant du catalogue d'un job Prometheus : `exportarr_sonarr` → `sonarr-exporter`, etc."""
+    if not isinstance(job, str):
+        return None
+    name = job.replace("_", "-")
+    # La cible exportarr est l'exporteur de l'App, pas l'App elle-même.
+    order = (f"{name[10:]}-exporter", name[10:]) if name.startswith("exportarr-") else (name, f"{name}-exporter")
+    return next((c for c in order if c in catalog), None)
+
+
+def check_prometheus(fetch: Fetch, catalog: dict[str, str] | None = None) -> dict[str, Any]:
+    catalog = catalog_status() if catalog is None else catalog
     body = fetch(f"{PROMETHEUS_URL}/api/v1/query?query=up")
     series = body["data"]["result"]
-    # Cible déclarée planned/disabled (label de prometheus.yml) : arrêt voulu, pas une panne.
-    expected = [s for s in series if s["metric"].get("operational_state") in EXPECTED_DOWN]
-    down = [s["metric"].get("job") for s in series
-            if s["value"][1] != "1" and s not in expected]
+    down = [s["metric"].get("job") for s in series if s["value"][1] != "1"]
+    expected = [job for job in down if catalog.get(component_of(job, catalog) or "") in EXPECTED_DOWN]
+    failing = [job for job in down if job not in expected]
     details = {
         "up": sum(1 for s in series if s["value"][1] == "1"),
-        "down": len(down),
-        "expected_down": sum(1 for s in expected if s["value"][1] != "1"),
-        "failing_components": ids(down),
+        "down": len(failing),
+        "expected_down": len(expected),
+        "failing_components": ids(failing),
+        "expected_components": ids(expected),
     }
-    return {"verdict": "FAIL" if down else "PASS", "details": details}
+    return {"verdict": "FAIL" if failing else "PASS", "details": details}
 
 
 def checkout_sha() -> str | None:
@@ -156,13 +179,14 @@ def checkout_sha() -> str | None:
 
 
 def build_snapshot(fetch: Fetch = http_json, fetch_keyed: Fetch = keyed_json,
-                   now: datetime | None = None, sha: str | None = None) -> dict[str, Any]:
+                   now: datetime | None = None, sha: str | None = None,
+                   catalog: dict[str, str] | None = None) -> dict[str, Any]:
     checks = [
         timed("fastapi_livez", lambda: check_livez(fetch)),
         timed("fastapi_version", lambda: check_version(fetch)),
         timed("health_board", lambda: check_health_board(fetch_keyed)),
         timed("gatus", lambda: check_gatus(fetch)),
-        timed("prometheus_targets", lambda: check_prometheus(fetch)),
+        timed("prometheus_targets", lambda: check_prometheus(fetch, catalog)),
     ]
     counts: dict[str, int] = {}
     for check in checks:
