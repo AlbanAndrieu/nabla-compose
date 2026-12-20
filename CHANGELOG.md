@@ -1,3 +1,10 @@
+# [0.217.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.216.1...0.217.0) (2026-12-20)
+
+
+### Features
+
+* **litellm:** un seul périmètre pour les clés du groupe IDE, Astra compris ([#697](https://github.com/AlbanAndrieu/nabla-compose/issues/697)) ([20fd579](https://github.com/AlbanAndrieu/nabla-compose/commit/20fd579e1ffe21d4e59da3a1b6b9d2b20992f8c1))
+
 ## [0.216.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.216.0...0.216.1) (2026-12-20)
 
 
