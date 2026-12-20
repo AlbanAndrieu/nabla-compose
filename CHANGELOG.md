@@ -1,3 +1,10 @@
+# [0.212.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.211.0...0.212.0) (2026-12-20)
+
+
+### Features
+
+* **catalog:** adresse LAN et modèle de la Freebox dans le catalogue et NetBox (H18) ([#692](https://github.com/AlbanAndrieu/nabla-compose/issues/692)) ([2f4d552](https://github.com/AlbanAndrieu/nabla-compose/commit/2f4d5522661078dbb7d4154d2a998423e5235e69))
+
 # [0.211.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.210.0...0.211.0) (2026-12-20)
 
 
