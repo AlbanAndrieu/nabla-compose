@@ -82,8 +82,9 @@ class ExternalAttackSurfaceContract(unittest.TestCase):
     def test_every_owned_apex_is_scanned_weekly_except_the_site_repositories(self) -> None:
         hosts = {line.split()[0].removeprefix("https://") for line in targets()}
         owned = {d["name"] for d in json.loads(OWNED.read_text(encoding="utf-8"))["domains"]}
-        # albanandrieu.com et bababou.com ont leur propre Nuclei hebdomadaire dans leur dépôt.
-        self.assertEqual(owned - hosts, {"albanandrieu.com", "bababou.com"})
+        # albanandrieu.com et bababou.com ont leur propre Nuclei hebdomadaire dans leur dépôt ;
+        # dr-alban.com est exclu des scans (décision propriétaire du 20/12/2026).
+        self.assertEqual(owned - hosts, {"albanandrieu.com", "bababou.com", "dr-alban.com"})
         self.assertIn('cron: "41 4 * * 1"', WORKFLOW.read_text(encoding="utf-8"))
 
     def test_import_policy_allows_exactly_the_declared_targets(self) -> None:
