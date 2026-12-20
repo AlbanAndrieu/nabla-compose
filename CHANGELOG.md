@@ -1,3 +1,10 @@
+# [0.205.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.204.1...0.205.0) (2026-12-20)
+
+
+### Features
+
+* **security:** Nuclei externe sur tous les domaines, ZAP FastAPI et cadence normalisée ([#681](https://github.com/AlbanAndrieu/nabla-compose/issues/681)) ([b716db7](https://github.com/AlbanAndrieu/nabla-compose/commit/b716db765235140b62a912fafa2571108dc2737b))
+
 ## [0.204.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.204.0...0.204.1) (2026-12-19)
 
 
