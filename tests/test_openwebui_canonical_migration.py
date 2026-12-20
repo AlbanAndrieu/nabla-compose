@@ -37,7 +37,8 @@ class CanonicalAppMigrationTests(unittest.TestCase):
         self.assertEqual(list(compose["services"]), ["homeassistant"])
         svc = compose["services"]["homeassistant"]
         self.assertEqual(svc["container_name"], "homeassistant")
-        self.assertEqual(svc["x-nabla"]["runtime"]["containerService"], "homeassistant")
+        # Composant porté par la VM HAOS depuis le 19/12 (H19), conteneur gardé pour le retour arrière.
+        self.assertEqual(svc["x-nabla"]["runtime"], {"provider": "truenas-vm", "instances": ["haos"]})
         self.assertIn("/mnt/cpool/ha/config:/config", svc["volumes"])
 
     def test_exposure_catalog_and_private_bichon_policy(self) -> None:
