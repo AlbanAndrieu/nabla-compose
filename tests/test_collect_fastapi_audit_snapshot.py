@@ -63,7 +63,7 @@ def by_id(snapshot):
 
 
 def test_snapshot_reports_counts_and_failing_ids_only():
-    snap = collector.build_snapshot(responses(), board(), now=NOW, sha=REVISION)
+    snap = collector.build_snapshot(responses(), board(), now=NOW, sha=REVISION, catalog={})
     checks = by_id(snap)
     assert snap["schema"] == "nabla-fastapi-audit-snapshot/v1" and snap["read_only"] is True
     assert snap["generated_at"] == "2026-12-19T09:20:00Z"
@@ -135,3 +135,33 @@ def test_sample_reads_the_snapshot_read_only_and_the_cron_writes_it_before_the_a
     assert str(collector.DEFAULT_OUTPUT) == "/mnt/cpool/logs/fastapi-audit/fastapi-audit-snapshot.json"
     cron = (ROOT / "scripts/truenas/reconcile-cron-jobs.py").read_text(encoding="utf-8")
     assert 'collect-fastapi-audit-snapshot.py --write",\n        {"minute": "20", "hour": "9"}' in cron
+
+
+def test_targets_of_planned_or_disabled_components_are_expected_not_failures():
+    """H05 (20/12) : 10 cibles down faisaient FAIL, dont 9 d'Apps arrêtées sur décision."""
+    query = {"data": {"result": [
+        {"metric": {"job": "node"}, "value": [0, "1"]},
+        {"metric": {"job": "clickhouse"}, "value": [0, "0"]},
+        {"metric": {"job": "exportarr_sonarr"}, "value": [0, "0"]},
+        {"metric": {"job": "jellyfin"}, "value": [0, "0"]},
+        {"metric": {"job": "opensearch"}, "value": [0, "0"]},
+    ]}}
+    catalog = {"clickhouse": "disabled", "sonarr": "planned", "sonarr-exporter": "planned",
+               "jellyfin": "planned", "opensearch": "active", "node": "active"}
+    prom = by_id(collector.build_snapshot(responses(**{"/api/v1/query": query}), board(),
+                                          now=NOW, sha=REVISION, catalog=catalog))["prometheus_targets"]
+    # opensearch est déclaré actif : sa cible down reste une panne.
+    assert prom["verdict"] == "FAIL"
+    assert prom["details"] == {"up": 1, "down": 1, "expected_down": 3, "failing_components": ["opensearch"],
+                               "expected_components": ["clickhouse", "exportarr_sonarr", "jellyfin"]}
+    # Sans panne réelle, le contrôle passe ; un job hors catalogue reste une panne.
+    catalog["opensearch"] = "disabled"
+    assert collector.check_prometheus(responses(**{"/api/v1/query": query}), catalog)["verdict"] == "PASS"
+    assert collector.check_prometheus(responses(**{"/api/v1/query": query}), {})["details"]["down"] == 4
+
+
+def test_real_inventory_declares_the_stopped_apps():
+    catalog = collector.catalog_status()
+    assert catalog["clickhouse"] == "disabled" and catalog["opensearch"] == "active"
+    assert collector.component_of("exportarr_sonarr", catalog) == "sonarr-exporter"
+    assert collector.component_of("opensearch-security", catalog) == "opensearch-security"
