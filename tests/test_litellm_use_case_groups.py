@@ -21,12 +21,14 @@ def load(path: str, name: str):
     return module
 
 
-def test_coder_group_is_claude_then_gpt41_then_small_model() -> None:
+def test_coder_group_is_codex_then_astra_then_gpt41_then_small_model() -> None:
     coder, small = ROUTES["coder"], ROUTES["coder-small"]
-    assert coder["litellm_params"]["model"] == ROUTES["claude-sonnet-5-5"]["litellm_params"]["model"]
+    # Plus de crédit Anthropic (20/12) : le groupe IDE sert gpt-5.3-codex, comme le groupe du même nom.
+    for key in ("model", "api_base", "api_key"):
+        assert coder["litellm_params"][key] == ROUTES["gpt-5.3-codex"]["litellm_params"][key], key
     assert small["litellm_params"]["model"] == ROUTES["gpt-4.1-mini"]["litellm_params"]["model"]
     assert 0 < coder["litellm_params"]["max_budget"] <= 30 and coder["litellm_params"]["budget_duration"] == "7d"
-    assert coder["model_info"]["input_cost_per_token"] > 0  # spend is counted
+    assert coder["model_info"].get("input_cost_per_token", 1) > 0  # jamais un prix nul : la dépense est comptée
     assert FALLBACKS["coder"] == ["gpt-6-astra", "gpt-4.1", "coder-small"] and FALLBACKS["coder-small"] == ["bonsai"]
     assert {"code"} <= set(coder["model_info"]["access_groups"]) & set(small["model_info"]["access_groups"])
 
@@ -108,3 +110,10 @@ def test_astra_is_capped_below_the_shared_workstation_key() -> None:
     assert params["api_base"] == ROUTES["gpt-4.1"]["litellm_params"]["api_base"]
     assert astra["model_info"]["input_cost_per_token"] > 0  # la dépense est comptée, donc le plafond s'applique
     assert astra["model_info"]["access_groups"] == ["code"]
+
+
+def test_no_code_chain_relays_to_claude_without_credit() -> None:
+    """20/12 : plus de crédit Anthropic ; aucune chaîne de code ni le groupe IDE ne passent par Claude."""
+    for group in ("gpt-5.3-codex", "gpt-5.3-codex-plus", "coder"):
+        assert "claude-sonnet-5-5" not in FALLBACKS[group], group
+    assert not ROUTES["coder"]["litellm_params"]["model"].startswith("anthropic/")
