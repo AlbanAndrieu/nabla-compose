@@ -90,9 +90,13 @@ source "${VERSIONS_FILE}"
 KUBARA_VERSION="$(tr -d '[:space:]' <"${KUBARA_VERSION_FILE}")"
 export KUBECONFIG
 
-for command in kubectl helm kubara jq grep; do
+for command in kubectl helm jq grep; do
   command -v "${command}" >/dev/null 2>&1 || fail "${command} is required"
 done
+# Kubara n'est requis que pour sa propre cible (ESO/Falco s'installent sans lui).
+if [[ "${TARGET}" == "kubara" || "${TARGET}" == "all" ]]; then
+  command -v kubara >/dev/null 2>&1 || fail "kubara is required"
+fi
 [[ -s "${KUBECONFIG}" ]] || fail "kubeconfig not found: ${KUBECONFIG}"
 
 if [[ "${MODE}" == "--apply" && "${TARGET}" == "all" ]]; then
