@@ -420,6 +420,8 @@ scrape_configs:
           platform: truenas
           role: database
           database: clickhouse
+          # Arrêté sur décision du propriétaire (19/12, Langfuse/PRIVATE_AI) ; retirer au redémarrage.
+          operational_state: disabled
 
   - job_name: opensearch
     static_configs:

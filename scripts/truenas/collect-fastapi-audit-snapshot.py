@@ -36,6 +36,7 @@ DEFAULT_OUTPUT = Path("/mnt/cpool/logs/fastapi-audit/fastapi-audit-snapshot.json
 SAMPLE_URL = os.environ.get("SAMPLE_URL", "http://172.17.0.24:8091")
 GATUS_URL = os.environ.get("GATUS_URL", "http://127.0.0.1:8085")
 PROMETHEUS_URL = os.environ.get("PROMETHEUS_URL", "http://127.0.0.1:9090")
+EXPECTED_DOWN = frozenset({"planned", "disabled"})
 IDENTIFIER = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 MAX_IDS = 40
@@ -130,10 +131,14 @@ def check_gatus(fetch: Fetch) -> dict[str, Any]:
 def check_prometheus(fetch: Fetch) -> dict[str, Any]:
     body = fetch(f"{PROMETHEUS_URL}/api/v1/query?query=up")
     series = body["data"]["result"]
-    down = [s["metric"].get("job") for s in series if s["value"][1] != "1"]
+    # Cible déclarée planned/disabled (label de prometheus.yml) : arrêt voulu, pas une panne.
+    expected = [s for s in series if s["metric"].get("operational_state") in EXPECTED_DOWN]
+    down = [s["metric"].get("job") for s in series
+            if s["value"][1] != "1" and s not in expected]
     details = {
         "up": sum(1 for s in series if s["value"][1] == "1"),
         "down": len(down),
+        "expected_down": sum(1 for s in expected if s["value"][1] != "1"),
         "failing_components": ids(down),
     }
     return {"verdict": "FAIL" if down else "PASS", "details": details}

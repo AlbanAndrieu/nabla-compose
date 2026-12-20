@@ -32,6 +32,8 @@ def responses(**overrides):
         "/api/v1/query": {"data": {"result": [
             {"metric": {"job": "node"}, "value": [0, "1"]},
             {"metric": {"job": "clickhouse"}, "value": [0, "0"]},
+            {"metric": {"job": "jellyfin", "operational_state": "planned"}, "value": [0, "0"]},
+            {"metric": {"job": "sentry", "operational_state": "disabled"}, "value": [0, "0"]},
         ]}},
     }
     data.update(overrides)
@@ -76,7 +78,9 @@ def test_snapshot_reports_counts_and_failing_ids_only():
                              "failing_components": ["langfuse-web"]}
     assert checks["gatus"]["details"] == {"up": 1, "down": 1, "unverified": 1,
                                           "failing_components": ["home_home-assistant"]}
-    assert checks["prometheus_targets"]["details"]["failing_components"] == ["clickhouse"]
+    # Arrêt déclaré (planned/disabled) compté à part ; une cible non déclarée reste en échec.
+    assert checks["prometheus_targets"]["details"] == {
+        "up": 1, "down": 1, "expected_down": 2, "failing_components": ["clickhouse"]}
     assert snap["overall"] == "FAIL" and snap["verdict_counts"] == {"PASS": 2, "FAIL": 3}
 
 
