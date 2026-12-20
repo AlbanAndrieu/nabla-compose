@@ -1,12 +1,16 @@
 """Contrats statiques du candidat Helm : ni rendu Helm ni appel au cluster."""
 
 import json
+import os
 from pathlib import Path
+import subprocess
+import tempfile
 import unittest
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[1] / "kubernetes" / "openhands"
+REPO = Path(__file__).resolve().parents[1]
+ROOT = REPO / "kubernetes" / "openhands"
 
 
 class OpenHandsTalosCandidate(unittest.TestCase):
@@ -61,6 +65,65 @@ class OpenHandsTalosCandidate(unittest.TestCase):
         self.assertEqual(self.ns["metadata"]["labels"]["pod-security.kubernetes.io/enforce"], "restricted")
         self.assertEqual(self.net["metadata"]["namespace"], "openhands")
         self.assertEqual(self.net["spec"], {"podSelector": {}, "policyTypes": ["Ingress", "Egress"], "ingress": [], "egress": []})
+
+
+FAKE_KUBECTL = """#!/bin/sh
+case "$*" in
+  *port-forward*) exec sleep 30 ;;
+  *openhands-keys*) printf 'c2Vzc2lvbi1zZWNyZXQ=' ;;
+esac
+"""
+# Faux curl : vérifie l'en-tête passé par -K, enregistre le corps POST, simule l'API.
+FAKE_CURL = """#!/bin/sh
+url= ; cfg= ; post=
+while [ $# -gt 0 ]; do
+  case "$1" in -K) cfg=$2; shift ;; --data-binary) post=1; shift ;; -X|-H|-o) shift ;; http*) url=$1 ;; esac
+  shift
+done
+case "$url" in */alive) exit 0 ;; esac
+grep -q 'X-Session-API-Key: session-secret' "$cfg" || exit 22
+case "$url" in
+  */api/agent-profiles) echo '{"active_agent_profile_id": "p-1"}' ;;
+  */api/conversations) [ -n "$post" ] && cat > "$FAKE/body.json"; echo '{"id": "c-1"}' ;;
+  */api/conversations/c-1) echo '{"execution_status": "finished"}' ;;
+  */agent_final_response) echo '{"response": "PR https://github.com/x/y/pull/1"}' ;;
+esac
+"""
+
+
+class OpenHandsTaskStart(unittest.TestCase):
+    """SF-05 : une conversation lancée par l'API reçoit GITHUB_TOKEN par LookupSecret, sans fuite de clé."""
+
+    def run_script(self, task_text="Ouvre une PR Draft."):
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp = Path(tmp)
+            for name, body in {"kubectl": FAKE_KUBECTL, "curl": FAKE_CURL}.items():
+                (tmp / name).write_text(body)
+                (tmp / name).chmod(0o755)
+            task = tmp / "task.txt"
+            task.write_text(task_text)
+            env = {**os.environ, "PATH": f"{tmp}:{os.environ['PATH']}", "FAKE": str(tmp)}
+            run = subprocess.run(["bash", str(REPO / "scripts/talos/start-openhands-task.sh"), str(task), "5"],
+                                 capture_output=True, text=True, env=env, timeout=60, check=False)
+            body = json.loads((tmp / "body.json").read_text()) if (tmp / "body.json").exists() else None
+            return run, body
+
+    def test_secrets_by_lookup_and_no_key_on_output(self):
+        run, body = self.run_script()
+        self.assertEqual(run.returncode, 0, run.stderr)
+        self.assertIn("OPENHANDS_CONVERSATION=c-1", run.stdout)
+        self.assertIn("pull/1", run.stdout)
+        self.assertNotIn("session-secret", run.stdout + run.stderr)
+        self.assertEqual((body["agent_profile_id"], body["max_iterations"]), ("p-1", 5))
+        for name in ("GITHUB_TOKEN", "GH_TOKEN"):
+            secret = body["secrets"][name]
+            self.assertEqual(secret["kind"], "LookupSecret")
+            self.assertEqual(secret["url"], f"http://127.0.0.1:8000/api/settings/secrets/{name}")
+
+    def test_empty_task_is_refused(self):
+        run, body = self.run_script("")
+        self.assertEqual(run.returncode, 2)
+        self.assertIsNone(body)
 
 
 class OpenHandsGithubEgress(unittest.TestCase):
