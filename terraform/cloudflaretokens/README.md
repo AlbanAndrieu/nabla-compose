@@ -27,6 +27,19 @@ albandrieu.com seulement, avec la même condition d'adresse et la même expirati
 Le plan attendu passe donc à `2 to add` tant que rien n'est appliqué, et à
 `1 to add` une fois `nabla-opentofu` en place.
 
+Le troisième jeton, `nabla-openclaw-devbox-readonly` (sortie
+`openclaw_devbox_readonly_token`, 20/12/2026), sert à l'audit en lecture de la
+devbox OpenClaw (contrat `readonly_tokens.cloudflare` de nabla-openclaw). Il ne
+porte que des groupes **Read** : Access: Apps and Policies Read et Cloudflare
+Tunnel Read sur le compte, Zone Read, DNS Read et Zone WAF Read sur les 20
+zones du jeton OpenTofu, avec la même condition d'adresse et la même
+expiration. Après l'apply ciblé
+(`-target=cloudflare_account_token.openclaw_devbox_readonly`), sa valeur va
+dans Vaultwarden (`nabla/prod/openclaw-devbox-cloudflare-readonly`, champ
+`CLOUDFLARE_READONLY_TOKEN`) et dans
+`/mnt/cpool/secrets/runtime/openclaw-devbox/cloudflare_readonly_token`
+(`1001:1001 0400`), sans jamais passer par un terminal.
+
 État séparé (`cloudflaretokens/tfstate.json` dans Garage) : seule cette unité
 exige le droit de gérer des jetons. **La valeur du jeton est dans l'état**, et
 la CI détient une clé Garage : état et plans sont donc chiffrés côté client

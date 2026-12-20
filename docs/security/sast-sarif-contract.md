@@ -2,7 +2,8 @@
 
 **Décision opérateur du 08/12/2026 :** détecter, suivre et remédier avec des
 modèles interchangeables. Périmètre pilote : FastAPI Sample. Ne pas modifier
-l'ordre du portefeuille, les gates existantes ou le réseau. Aucun nouveau cron.
+l'ordre du portefeuille, les gates existantes ou le réseau. Aucun nouveau cron
+(remplacé le 20/12/2026 : cron TrueNAS quotidien OpenGrep, voir plus bas).
 
 ## Standards et responsabilités
 
@@ -35,8 +36,13 @@ Le JSON SARIF brut peut inclure des extraits de code, patchs et secrets.
   un réseau isolé sans egress ni accès HOME/secrets, et un répertoire neuf
   absolu hors du clone. Ne pas lancer dans la workstation HOME active.
 - La commande utilise un HOME temporaire, une configuration locale,
-  `--strict`, `--no-rewrite-rule-ids`, `--metrics=off`,
-  `--disable-version-check` et `--dataflow-traces`, jamais `--autofix`.
+  `--no-rewrite-rule-ids` et `--dataflow-traces`, jamais `--autofix`
+  (Opengrep 2.x n'a plus `--metrics` ni `--disable-version-check` : ni
+  télémétrie ni vérification de version, et le cron coupe le réseau). Depuis
+  le 20/12/2026, plus de `--strict`, qui échoue sur un simple fichier non
+  analysable (gabarit Helm) : le profil SARIF compte ces avertissements
+  limités à un fichier (erreurs de syntaxe, « Internal matching error » d'une
+  règle sur un fichier) dans `parse_warnings` et refuse toute autre notification.
   La sandbox réseau/CPU et les règles réelles restent à réceptionner.
 - Les rapports et leur reçu `sast-receipt.json` restent privés (0700/0600,
   empreinte SHA-256, commit, dépôt, règles, version, profil), distincts des
@@ -311,3 +317,35 @@ Le workflow CTEM existant exécute désormais explicitement `tests.test_sast_sar
 validateur simulé et de vrais fichiers privés ; la recette avec le schéma
 OASIS épinglé reste conditionnée à `SAST_OASIS_SCHEMA`, jamais remplacée
 par ce mock. Aucun téléchargement automatique de schéma ni scan CI.
+
+## Cron TrueNAS quotidien OpenGrep sur les quatre dépôts (20/12/2026)
+
+Décision du propriétaire du 20/12/2026 : elle remplace « Aucun nouveau cron »
+du 08/12. Le cron réutilise `sast-sarif.py scan`, sans moteur concurrent.
+
+- **Pins** : `config/security/opengrep-pins.json` (schéma 1, aussi lu par le
+  runner security-audit de nabla-openclaw). OpenGrep **2.1.0** linux x86_64
+  (2.2.0 a moins de 7 jours, `minimumReleaseAge` Renovate du dépôt), SHA-256
+  `d6a68a84…8974` = digest de l'asset GitHub (la release ne publie pas de
+  fichier de checksums) et signature cosign keyless vérifiée.
+- **Règles** : `opengrep-rules@f1d2b562`, restreint par
+  `scripts/security/vendor-opengrep-rules.py` aux règles `security` de niveau
+  `ERROR` (python, javascript, typescript, dockerfile, bash,
+  yaml/github-actions, generic/secrets ; aucune règle bash n'est `ERROR`),
+  vendorisé dans `config/security/opengrep/rules.yml` (174 règles, licence
+  LGPL 2.1 + Commons Clause copiée à côté). Rien n'est téléchargé à l'exécution.
+  Trois règles sont exclues (clé privée, bloc PGP, webhook Slack) : leur motif
+  littéral déclenche `detect-private-key` ou Betterleaks, qui couvrent déjà ces
+  secrets dans chaque dépôt.
+- **Lanceur** `scripts/security/run-opengrep-cron.py` (`--check` hors ligne,
+  `--run` root) : binaire vérifié sous `/mnt/cpool/var/nabla/opengrep/<version>/`,
+  clone `--depth 1` de `master` en répertoire jetable 0700, scan sous
+  `unshare --net` (util-linux, base Debian de TrueNAS SCALE ; le scan reste
+  un enfant direct du cron, sans unité systemd transitoire).
+- **Minimisation** : `sarif_report_contract.minimize_opengrep` ne garde que le
+  niveau `error`, le chemin relatif, la ligne, le `ruleId` et le message de la
+  règle (jamais celui du résultat). Le validateur refuse `snippet`, `fixes`,
+  `codeFlows`, `properties` et URI absolue.
+- **Recette locale du 20/12** (binaire épinglé, `unshare -rn`, aucun import) :
+  fastapi-sample 90, nabla-compose 109, nabla-site-alban 15,
+  nabla-site-bababou 18 constats `error`. Runtime TrueNAS : `NOT_RUN`.

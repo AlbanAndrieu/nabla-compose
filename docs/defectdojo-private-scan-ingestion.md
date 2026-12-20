@@ -724,4 +724,22 @@ Décision du 15/12 : ses hypothèses vont dans DefectDojo **comme non vérifiée
   `reimport-scan` crée le Test sans `auto_create_context`.
 - `--check` contrôle la même chaîne sans réseau ni écriture dans l'inbox.
 
+### Cron OpenGrep SAST quotidien (20/12/2026)
+
+`nabla-opengrep-sast` (root, 01:30, via `cron-notify.sh` et le garde de profil
+opérationnel) lance `scripts/security/run-opengrep-cron.py --run` sur
+fastapi-sample, nabla-compose, nabla-site-alban et nabla-site-bababou
+([contrat](security/sast-sarif-contract.md)).
+
+- Producteurs `<dépôt>-opengrep`, parser `SARIF` seul, `hosts: []` ; profil
+  minimal validé par `validate_opengrep_minimal`.
+- Engagements « OpenGrep SAST (master) » dans `config/security/opengrep-engagements.json`
+  (produits 1, 3, 4, 5 ; engagements 10 à 13 créés le 20/12/2026). `engagementId: null` = `NOT_PROVISIONED` : le rapport
+  est déposé dans `/mnt/cpool/defectdojo/imports/opengrep/` (0600) sans import.
+- Import seulement si `DEFECTDOJO_IMPORT_APPROVED=YES` dans le fichier root-only
+  `/mnt/cpool/secrets/runtime/nabla-github-app/.env.secrets` ; sinon `COLLECTED`.
+- Rapport sans constat `error` : rien n'est déposé ni importé. Un dépôt en échec
+  n'arrête pas les autres : `INCOMPLETE` et code 1. Le reçu
+  `<dépôt>-<date>-opengrep.import-response.json` évite un second import le même jour.
+
 Les autres producteurs (Trivy, workstation-host) n'ont encore **aucun Test** dans DefectDojo : leur premier import passe aussi par `DEFECTDOJO_FIRST_IMPORT=YES`.

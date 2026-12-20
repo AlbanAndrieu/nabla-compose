@@ -84,11 +84,27 @@
       "allow": ["Generic Findings Import"],
       "hosts": ["albandrieu.com", "albanandrieu.com", "bababou.com"]
     },
+    "fastapi-sample-opengrep": {
+      "allow": ["SARIF"],
+      "hosts": []
+    },
+    "nabla-compose-opengrep": {
+      "allow": ["SARIF"],
+      "hosts": []
+    },
+    "nabla-site-alban-opengrep": {
+      "allow": ["SARIF"],
+      "hosts": []
+    },
+    "nabla-site-bababou-opengrep": {
+      "allow": ["SARIF"],
+      "hosts": []
+    },
     "ctem-dependency-track": {
       "allow": ["Dependency Track Finding Packaging Format (FPF) Export"],
       "hosts": []
     }
   },
   "deny": ["BetterLeaks", "GitGuardian", "Secret Scan", "Unverified Scan"],
-  "notice": "Private and reviewed only: workstation-host Lynis/OpenSCAP Generic Findings with the exact ansible-workstation export contract; Bababou production ZAP HIGH -> minimal XML without evidence; Bababou Trivy lockfile HIGH/CRITICAL and Nuclei SARIF reduced to template ID and level (no URL, host or evidence); Site Alban Trivy lockfile HIGH/CRITICAL, Nuclei HIGH/CRITICAL and ZAP HIGH. No BetterLeaks, GitGuardian, raw SARIF (only the Bababou Nuclei SARIF rebuilt by sarif_report_contract.minimize_nuclei), SBOM, credentials, HTML, or PII. Each product has separate engagement and scoped token. CodeQL Scan accepts CodeQL SARIF; the SARIF parser is allowed only for nabla-site-bababou and refused for every other producer by the per-producer allowlist and must not duplicate the native Test. A separate explicit TrueNAS-only native ZAP XML profile is opt-in (private-native, root-owned 0600, approved HTTPS hosts and manual secret review); never ingest its raw evidence from GitHub artifacts. <repo>-security-audit: confirmed and needs_validation records (devbox security-audit-daily runs: needs_validation only, imported by import-devbox-security-audit.py) of the security-audit skill, exported by export-security-audit-findings.py without payloads or patches; full evidence stays in the private run directory. ctem-dependency-track: Dependency-Track FPF export of one project (components, vulnerability IDs and analysis state), no SBOM or credentials."
+  "notice": "Private and reviewed only: workstation-host Lynis/OpenSCAP Generic Findings with the exact ansible-workstation export contract; Bababou production ZAP HIGH -> minimal XML without evidence; Bababou Trivy lockfile HIGH/CRITICAL and Nuclei SARIF reduced to template ID and level (no URL, host or evidence); Site Alban Trivy lockfile HIGH/CRITICAL, Nuclei HIGH/CRITICAL and ZAP HIGH. No BetterLeaks, GitGuardian, raw SARIF (only the Bababou Nuclei SARIF rebuilt by sarif_report_contract.minimize_nuclei), SBOM, credentials, HTML, or PII. Each product has separate engagement and scoped token. CodeQL Scan accepts CodeQL SARIF; the SARIF parser is allowed only for nabla-site-bababou and refused for every other producer by the per-producer allowlist and must not duplicate the native Test. A separate explicit TrueNAS-only native ZAP XML profile is opt-in (private-native, root-owned 0600, approved HTTPS hosts and manual secret review); never ingest its raw evidence from GitHub artifacts. <repo>-security-audit: confirmed and needs_validation records (devbox security-audit-daily runs: needs_validation only, imported by import-devbox-security-audit.py) of the security-audit skill, exported by export-security-audit-findings.py without payloads or patches; full evidence stays in the private run directory. ctem-dependency-track: Dependency-Track FPF export of one project (components, vulnerability IDs and analysis state), no SBOM or credentials. <repo>-opengrep (20/12/2026): daily TrueNAS OpenGrep SAST, SARIF reduced by sarif_report_contract.minimize_opengrep to level error with relative path, line, ruleId and rule message only (no snippet, fixes, codeFlows, properties or absolute URI)."
 }

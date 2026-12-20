@@ -98,3 +98,116 @@ def minimize_nuclei(document: object, hosts) -> dict | None:
         return None
     return {"version": "2.1.0", "$schema": _NUCLEI_SCHEMA,
             "runs": [{"tool": {"driver": {"name": "Nuclei", "rules": rules}}, "results": results}]}
+
+
+_OPENGREP_RULE_ID = re.compile(r"[A-Za-z0-9_.-]{1,256}")
+# Chemin relatif au dépôt : ni schéma (pas de « : »), ni racine, ni remontée.
+_OPENGREP_URI = re.compile(r"[A-Za-z0-9_.@+-][A-Za-z0-9_.@+/-]{0,299}")
+_OPENGREP_MAX_RESULTS = 5000
+
+
+def _opengrep_uri(uri: object) -> str:
+    if (not isinstance(uri, str) or not _OPENGREP_URI.fullmatch(uri)
+            or any(part in {"", ".", "..", ".git"} for part in uri.split("/"))):
+        raise ValueError("SARIF location must be a relative repository path")
+    return uri
+
+
+def validate_opengrep_minimal(document: object) -> int:
+    """SARIF OpenGrep importable : chemin relatif, ligne, ruleId, message de règle.
+
+    Toute autre clé (snippet, fixes, codeFlows, properties, uriBaseId, empreintes)
+    est refusée, jamais ignorée. Retourne le nombre de résultats (au moins un).
+    """
+    if not isinstance(document, dict) or set(document) != {"version", "$schema", "runs"}:
+        raise ValueError("unexpected SARIF envelope")
+    if document["version"] != "2.1.0" or document["$schema"] != _NUCLEI_SCHEMA:
+        raise ValueError("unexpected SARIF version or schema")
+    runs = document["runs"]
+    if (not isinstance(runs, list) or len(runs) != 1 or not isinstance(runs[0], dict)
+            or set(runs[0]) != {"tool", "results"}):
+        raise ValueError("expected exactly one minimal SARIF run")
+    tool = runs[0]["tool"]
+    driver = tool.get("driver") if isinstance(tool, dict) and set(tool) == {"driver"} else None
+    if (not isinstance(driver, dict) or set(driver) != {"name", "semanticVersion", "rules"}
+            or driver["name"] != "Opengrep" or not isinstance(driver["semanticVersion"], str)
+            or not re.fullmatch(r"[0-9A-Za-z.+-]{1,40}", driver["semanticVersion"])):
+        raise ValueError("unexpected SARIF tool")
+    rules, results = driver["rules"], runs[0]["results"]
+    if (not isinstance(rules, list) or not isinstance(results, list) or not results
+            or len(rules) > _OPENGREP_MAX_RESULTS or len(results) > _OPENGREP_MAX_RESULTS):
+        raise ValueError("invalid, empty or oversized SARIF lists")
+    messages = {}
+    for rule in rules:
+        if (not isinstance(rule, dict) or set(rule) != {"id", "shortDescription"}
+                or not isinstance(rule["id"], str) or not _OPENGREP_RULE_ID.fullmatch(rule["id"])
+                or not isinstance(rule["shortDescription"], dict) or set(rule["shortDescription"]) != {"text"}
+                or not isinstance(rule["shortDescription"]["text"], str)
+                or not 0 < len(rule["shortDescription"]["text"]) <= 2000 or rule["id"] in messages):
+            raise ValueError("unexpected SARIF rule fields")
+        messages[rule["id"]] = rule["shortDescription"]["text"]
+    for item in results:
+        if not isinstance(item, dict) or set(item) != {"ruleId", "level", "message", "locations"}:
+            raise ValueError("unexpected SARIF result fields")
+        if item["ruleId"] not in messages or item["level"] != "error":
+            raise ValueError("unknown SARIF rule or level")
+        if item["message"] != {"text": messages[item["ruleId"]]}:
+            raise ValueError("SARIF message must be the rule message")
+        locations = item["locations"]
+        if not isinstance(locations, list) or len(locations) != 1 or not isinstance(locations[0], dict) \
+                or set(locations[0]) != {"physicalLocation"}:
+            raise ValueError("unexpected SARIF location")
+        physical = locations[0]["physicalLocation"]
+        if (not isinstance(physical, dict) or set(physical) != {"artifactLocation", "region"}
+                or not isinstance(physical["artifactLocation"], dict)
+                or set(physical["artifactLocation"]) != {"uri"}
+                or not isinstance(physical["region"], dict) or set(physical["region"]) != {"startLine"}
+                or type(physical["region"]["startLine"]) is not int or physical["region"]["startLine"] < 1):
+            raise ValueError("SARIF location carries more than a path and a line")
+        _opengrep_uri(physical["artifactLocation"]["uri"])
+    return len(results)
+
+
+def minimize_opengrep(document: object) -> dict | None:
+    """Réduit un SARIF OpenGrep brut au profil importable, ou None sans finding `error`.
+
+    Le niveau vient du résultat, sinon de la règle (`defaultConfiguration`),
+    sinon `warning` (défaut SARIF). Le message est celui de la règle, jamais
+    celui du résultat, qui peut interpoler du code.
+    """
+    validate_runs(document, "Opengrep")
+    run = document["runs"][0]
+    driver = run["tool"]["driver"]
+    rules = {}
+    for rule in driver.get("rules") or []:
+        if not isinstance(rule, dict) or not isinstance(rule.get("id"), str):
+            raise ValueError("invalid SARIF rule")
+        level = (rule.get("defaultConfiguration") or {}).get("level", "warning")
+        text = (rule.get("fullDescription") or rule.get("shortDescription") or {}).get("text")
+        rules[rule["id"]] = (level, text)
+    kept = set()
+    for item in run["results"]:
+        ident = item.get("ruleId")
+        if ident not in rules:
+            raise ValueError("SARIF result references an unknown rule")
+        if item.get("level", rules[ident][0]) != "error":
+            continue
+        location = (item.get("locations") or [{}])[0].get("physicalLocation") or {}
+        uri = _opengrep_uri((location.get("artifactLocation") or {}).get("uri"))
+        line = (location.get("region") or {}).get("startLine")
+        if type(line) is not int or line < 1:
+            raise ValueError("SARIF result without a start line")
+        kept.add((uri, line, ident))
+    if not kept:
+        return None
+    used = sorted({ident for _, _, ident in kept})
+    minimal = {"version": "2.1.0", "$schema": _NUCLEI_SCHEMA, "runs": [{
+        "tool": {"driver": {"name": "Opengrep", "semanticVersion": str(driver.get("semanticVersion")),
+                            "rules": [{"id": i, "shortDescription": {"text": rules[i][1]}} for i in used]}},
+        "results": [{"ruleId": ident, "level": "error", "message": {"text": rules[ident][1]},
+                     "locations": [{"physicalLocation": {"artifactLocation": {"uri": uri},
+                                                         "region": {"startLine": line}}}]}
+                    for uri, line, ident in sorted(kept)],
+    }]}
+    validate_opengrep_minimal(minimal)  # auto-contrôle : le profil produit est celui qu'on importe
+    return minimal

@@ -386,6 +386,10 @@ def validate(service: str, scanner: str, data: bytes, *, private_zap_native: boo
         if len(data) > 1_000_000:
             raise ValueError("SARIF report exceeds the minimized budget")
         profile = runpy.run_path(str(Path(__file__).resolve().with_name("sarif_report_contract.py")))
+        if service.endswith("-opengrep"):
+            # SAST OpenGrep déjà minimisé : chemin relatif, ligne, ruleId, message de règle.
+            profile["validate_opengrep_minimal"](report)
+            return
         minimal = profile["minimize_nuclei"](report, spec["hosts"])
         if minimal is None or minimal != report:
             raise ValueError("SARIF carries unapproved content or no finding")
