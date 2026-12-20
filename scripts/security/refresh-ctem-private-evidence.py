@@ -30,6 +30,8 @@ def require_private_dir(path: Path) -> None:
         raise ValueError('symlink output directory')
     if not path.exists():
         path.mkdir(mode=0o700, parents=True)
+        # ACL NFSv4 héritées (aclinherit=passthrough) : le mode de mkdir est ignoré.
+        os.chmod(path, 0o700)
     info = path.lstat()
     if (not stat.S_ISDIR(info.st_mode) or info.st_uid != 0
             or info.st_mode & 0o077):
@@ -56,6 +58,11 @@ def run() -> None:
         scratch = Path(temp)
         execute([sys.executable, str(COMMANDS['github']), '--fetch-app',
                  '--output-dir', str(scratch)])
+        # Le collecteur GitHub écrit sans fchmod ; sous ACL NFSv4 héritées ses fichiers
+        # naissent en 770, refusés par le rendu privé. chmod explicite (umask sans effet).
+        for produced in scratch.iterdir():
+            if produced.is_file() and not produced.is_symlink():
+                os.chmod(produced, 0o600)
         private = execute([sys.executable, str(COMMANDS['private']), '--report'],
                           capture=True)
         if not private or len(private) > 256_000:
