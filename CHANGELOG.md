@@ -1,3 +1,10 @@
+## [0.219.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.219.0...0.219.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **cloudflare:** clé globale et HTTP 201 pour le provisionnement Strix ([#706](https://github.com/AlbanAndrieu/nabla-compose/issues/706)) ([7d62e95](https://github.com/AlbanAndrieu/nabla-compose/commit/7d62e954e9a239734d32f916f8b6820c65974458))
+
 # [0.219.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.218.2...0.219.0) (2026-12-20)
 
 
