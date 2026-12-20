@@ -52,3 +52,7 @@ La [roadmap canonique](../docs/roadmap-portfolio.md) conserve l'ordre, les preuv
 | AISEC | [add-ai-security-lab](changes/add-ai-security-lab/tasks.md) |
 
 H01/H02 : gates CSI et backup déjà reçues, reliquat H02 identité dans H03. H06 : FastAPI propriétaire (UI Cloud/OWNER). H07 pfSense suspendu, H15 média/VPN différé, IPv6 Freebox/R7000 différé : pas de tâche active ni réactivation. H08 non urgent, à arbitrer. TP-09/HP-08/09/12 restent conditionnels dans DECEPTION. H17 → H05 → H13 → H10 → H16 → H04 → H19 → H18 reste l'ordre global. H11/H12/H14/H20/H21 sous dépendances, pas de réordonnancement.
+
+## DAST agentique — décision du 20/12/2026
+
+DAST-03/06 : [tâches OpenSpec](changes/add-agentic-dast-infrastructure/tasks.md). Préparation documentaire, runtime NOT_RUN. Extension H13/AISEC, PentAGI conditionné à H10/H04; ordre global inchangé. Ne pas rejouer les acquis ni dupliquer les tâches existantes. Strix prioritaire, ZAP/Nuclei conservés. Référence transverse : [portefeuille Compose](https://github.com/AlbanAndrieu/nabla-compose/blob/docs/agentic-dast-openspec/docs/roadmap-portfolio.md).
