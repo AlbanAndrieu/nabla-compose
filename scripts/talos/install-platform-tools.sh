@@ -11,11 +11,11 @@ TARGET="all"
 for arg in "$@"; do
   case "${arg}" in
     --preflight | --status | --check | --apply) MODE="${arg}" ;;
-    all | vault | falco | kubara) TARGET="${arg}" ;;
+    all | vault | falco | kubara | eso) TARGET="${arg}" ;;
     -h | --help)
       cat <<'EOF'
 Usage:
-  bash scripts/talos/install-platform-tools.sh [--preflight|--status|--check|--apply] [all|vault|falco|kubara]
+  bash scripts/talos/install-platform-tools.sh [--preflight|--status|--check|--apply] [all|vault|falco|kubara|eso]
 
 Modes:
   --preflight  read-only installation-readiness checks; planned absence is not a failure
@@ -29,6 +29,8 @@ Safety gates:
   * Vault enforces PSS Restricted; no privileged namespace exception is expected.
   * Falco uses a dedicated privileged PSA namespace but modern eBPF least-privilege mode.
   * Kubara apply is generate --helm --dry-run unless KUBARA_ALLOW_BOOTSTRAP=1.
+  * ESO (H16 option B) enforces PSA Restricted and applies only the reviewed
+    secrets-source namespace and consumers; Secrets are pushed by the operator.
   * No Kubernetes platform check depends on TrueNAS Docker bridge/IPAM subnets.
 
 Environment:
@@ -57,6 +59,8 @@ VERSIONS_FILE="${K8S_PLATFORM_VERSIONS_FILE:-${ROOT}/config/kubernetes-tools/ver
 KUBARA_VERSION_FILE="${KUBARA_VERSION_FILE:-${ROOT}/config/kubara/VERSION}"
 VAULT_VALUES="${VAULT_VALUES:-${ROOT}/kubernetes/platform-tools/vault-values.yaml}"
 FALCO_VALUES="${FALCO_VALUES:-${ROOT}/kubernetes/platform-tools/falco-values.yaml}"
+ESO_DIR="${ESO_DIR:-${ROOT}/kubernetes/external-secrets}"
+ESO_NAMESPACE="${ESO_NAMESPACE:-external-secrets}"
 PSA_VERSION="${K8S_PLATFORM_PSA_VERSION:-v1.36}"
 VAULT_NAMESPACE="${VAULT_NAMESPACE:-vault}"
 FALCO_NAMESPACE="${FALCO_NAMESPACE:-falco}"
@@ -92,7 +96,7 @@ done
 [[ -s "${KUBECONFIG}" ]] || fail "kubeconfig not found: ${KUBECONFIG}"
 
 if [[ "${MODE}" == "--apply" && "${TARGET}" == "all" ]]; then
-  fail "--apply requires an explicit target: vault, falco, or kubara"
+  fail "--apply requires an explicit target: vault, falco, kubara, or eso"
 fi
 
 cluster_check() {
@@ -492,6 +496,66 @@ apply_kubara() {
   bash "${ROOT}/scripts/talos/preflight-kubara.sh" --post-bootstrap
 }
 
+# --- External Secrets Operator (H16 option B, ADR 0007) ---------------------
+
+render_eso() {
+  helm template external-secrets external-secrets/external-secrets \
+    --namespace "${ESO_NAMESPACE}" \
+    --version "${ESO_CHART_VERSION}" \
+    -f "${ESO_DIR}/values.yaml"
+}
+
+preflight_eso() {
+  [[ -r "${ESO_DIR}/values.yaml" ]] || fail "missing ESO values: ${ESO_DIR}/values.yaml"
+  if release_installed "${ESO_NAMESPACE}" external-secrets; then
+    info "ESO release already exists; use --check eso"
+  fi
+  ok "ESO chart ${ESO_CHART_VERSION} preflight"
+}
+
+check_eso() {
+  local deploy image
+  release_installed "${ESO_NAMESPACE}" external-secrets ||
+    fail "ESO Helm release not installed in ${ESO_NAMESPACE}"
+  check_namespace_psa "${ESO_NAMESPACE}" restricted restricted restricted
+  check_namespace_psa secrets-source restricted restricted restricted
+  for deploy in external-secrets external-secrets-webhook external-secrets-cert-controller; do
+    kubectl -n "${ESO_NAMESPACE}" rollout status "deployment/${deploy}" --timeout=120s >/dev/null ||
+      fail "ESO deployment ${deploy} not available"
+  done
+  image="$(kubectl -n "${ESO_NAMESPACE}" get deployment external-secrets -o jsonpath='{.spec.template.spec.containers[0].image}')"
+  [[ "${image}" == *":${ESO_APP_VERSION}" ]] || fail "ESO image expected=${ESO_APP_VERSION} actual=${image}"
+  # Aucun magasin à l'échelle du cluster : la lecture reste bornée par namespace.
+  [[ "$(kubectl get clustersecretstores.external-secrets.io -o name 2>/dev/null | wc -l | tr -d ' ')" -eq 0 ]] ||
+    fail "ClusterSecretStore present: option B only allows namespaced SecretStores"
+  ok "ESO ${ESO_APP_VERSION} healthy; no ClusterSecretStore"
+}
+
+status_eso() {
+  if ! release_installed "${ESO_NAMESPACE}" external-secrets; then
+    info "ESO: NOT_INSTALLED (H16 option B; use --apply eso)"
+    return
+  fi
+  check_eso
+}
+
+apply_eso() {
+  preflight_eso
+  ensure_namespace_psa "${ESO_NAMESPACE}" restricted restricted restricted
+  helm_repo external-secrets https://charts.external-secrets.io
+  render_eso >/dev/null
+  ok "ESO chart ${ESO_CHART_VERSION} renders with repository values"
+  helm upgrade --install external-secrets external-secrets/external-secrets \
+    --namespace "${ESO_NAMESPACE}" \
+    --version "${ESO_CHART_VERSION}" \
+    -f "${ESO_DIR}/values.yaml" \
+    --wait \
+    --timeout 5m
+  kubectl apply -f "${ESO_DIR}/source-namespace.yaml" >/dev/null
+  kubectl apply -f "${ESO_DIR}/consumers/" >/dev/null
+  check_eso
+}
+
 cluster_check
 check_helm_version
 
@@ -511,26 +575,30 @@ action_for() {
     --preflight:vault) printf '%s\n' preflight_vault ;;
     --preflight:falco) printf '%s\n' preflight_falco ;;
     --preflight:kubara) printf '%s\n' preflight_kubara ;;
+    --preflight:eso) printf '%s\n' preflight_eso ;;
     --status:vault) printf '%s\n' status_vault ;;
     --status:falco) printf '%s\n' status_falco ;;
     --status:kubara) printf '%s\n' status_kubara ;;
+    --status:eso) printf '%s\n' status_eso ;;
     --check:vault) printf '%s\n' check_vault ;;
     --check:falco) printf '%s\n' check_falco ;;
     --check:kubara) printf '%s\n' check_kubara ;;
+    --check:eso) printf '%s\n' check_eso ;;
     --apply:vault) printf '%s\n' apply_vault ;;
     --apply:falco) printf '%s\n' apply_falco ;;
     --apply:kubara) printf '%s\n' apply_kubara ;;
+    --apply:eso) printf '%s\n' apply_eso ;;
     *) fail "unsupported mode/target: ${MODE}/${name}" ;;
   esac
 }
 
 case "${TARGET}" in
   all)
-    for name in vault falco kubara; do
+    for name in vault falco kubara eso; do
       run_target "${name}" "$(action_for "${name}")"
     done
     ;;
-  vault | falco | kubara)
+  vault | falco | kubara | eso)
     "$(action_for "${TARGET}")"
     ;;
 esac

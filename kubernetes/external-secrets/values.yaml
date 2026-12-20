@@ -1,0 +1,41 @@
+# External Secrets Operator — H16 option B (ADR 0007, accepté le 19/12/2026).
+# Seul le fournisseur `kubernetes` est utilisé : il lit le namespace
+# `secrets-source`, alimenté par l'opérateur depuis Vaultwarden
+# (scripts/secrets/push_k8s_source.py). Aucun coffre ni identifiant
+# Vaultwarden dans le cluster.
+installCRDs: true
+
+# Pas de magasin ni d'ExternalSecret à l'échelle du cluster : chaque namespace
+# applicatif n'accède qu'à ce que son SecretStore et son RoleBinding déclarent.
+processClusterStore: false
+processClusterExternalSecret: false
+processPushSecret: false
+processClusterPushSecret: false
+
+rbac:
+  # Le contrôleur ne peut créer de jeton que pour les ServiceAccounts déclarés
+  # un par un (Role eso-token-<sa> dans chaque namespace consommateur).
+  serviceAccountTokenCreate: false
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 64Mi
+  limits:
+    memory: 256Mi
+
+webhook:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+certController:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
