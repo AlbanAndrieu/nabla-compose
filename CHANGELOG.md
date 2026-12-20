@@ -1,3 +1,10 @@
+## [0.218.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.218.0...0.218.1) (2026-12-20)
+
+
+### Bug Fixes
+
+* **litellm:** le provisionnement élargit le périmètre des clés de poste existantes ([#701](https://github.com/AlbanAndrieu/nabla-compose/issues/701)) ([1849586](https://github.com/AlbanAndrieu/nabla-compose/commit/184958648080871ed1760cf63d10b883b3eed1fc))
+
 # [0.218.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.217.1...0.218.0) (2026-12-20)
 
 
