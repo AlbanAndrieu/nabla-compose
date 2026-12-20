@@ -18,18 +18,40 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+from nabla_ops.private_io import read_private_bytes  # noqa: E402
+
 ENTITIES = ROOT / "catalog/generated/entities.json"
 LAN_PREFIX = 24
 DEVICE_ROLES = {"virtualization-platform": "nas", "firewall-router": "firewall", "host": "workstation"}
 STATUS = {"active": "active", "disabled": "offline", "planned": "planned", "retired": "decommissioning"}
 
 
-def plan(entities: dict, vms: list[dict] | None = None) -> dict:
+def macs_by_ip(text: str) -> dict[str, str]:
+    """Lit un TSV privé `name<TAB>ip<TAB>mac` (couples revus, PAIR_MATCH) et l'indexe par IP.
+
+    Les MAC réelles restent hors du dépôt. Une IP portant plusieurs MAC (TrueNAS : carte
+    et bridge) est ambiguë : elle est écartée plutôt que tranchée par le nom.
+    """
+    lines = text.splitlines()
+    if not lines or lines[0] != "name\tip\tmac":
+        raise ValueError("TSV MAC : en-tête name/ip/mac attendu")
+    seen: dict[str, set[str]] = {}
+    for line in lines[1:]:
+        _, ip, mac = line.split("\t")
+        if not re.fullmatch(r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}", mac := mac.lower().replace("-", ":")):
+            raise ValueError(f"TSV MAC : MAC invalide pour {ip}")
+        seen.setdefault(ip, set()).add(mac)
+    return {ip: next(iter(m)) for ip, m in seen.items() if len(m) == 1}
+
+
+def plan(entities: dict, vms: list[dict] | None = None, macs: dict[str, str] | None = None) -> dict:
     """Projette les entités V2 en appareils et VMs NetBox (sans effet de bord)."""
     capacity = {}
     for vm in vms or []:
@@ -49,6 +71,7 @@ def plan(entities: dict, vms: list[dict] | None = None) -> dict:
             "name": name,
             "status": STATUS[state],
             "ip": f"{ip}/{LAN_PREFIX}" if ip else None,
+            "mac": (macs or {}).get(ip) if ip else None,
             "entity_ref": f"resource:default/{name}",
         }
         if kind == "virtual-machine":
@@ -72,7 +95,7 @@ def plan(entities: dict, vms: list[dict] | None = None) -> dict:
 DJANGO_PROGRAM = r'''
 from django.db import transaction
 from django.contrib.contenttypes.models import ContentType
-from dcim.models import Site, Manufacturer, DeviceType, DeviceRole, Device, Interface
+from dcim.models import Site, Manufacturer, DeviceType, DeviceRole, Device, Interface, MACAddress
 from virtualization.models import ClusterType, Cluster, VirtualMachine, VMInterface
 from ipam.models import IPAddress
 from extras.models import Tag
@@ -109,6 +132,16 @@ def assign_ip(address, iface, owner):
     if owner.primary_ip4_id != ip.pk:
         owner.primary_ip4 = ip; owner.save(); changes.append(("update:primary_ip4", type(owner).__name__, str(owner)))
 
+def assign_mac(mac, iface):
+    # NetBox ≥ 4.2 : la MAC est un objet MACAddress, désignée principale sur l'interface.
+    if not mac:
+        return
+    ct = ContentType.objects.get_for_model(iface)
+    obj = upsert(MACAddress, {"mac_address": mac}, assigned_object_type=ct, assigned_object_id=iface.pk)
+    obj.tags.add(tag)
+    if iface.primary_mac_address_id != obj.pk:
+        iface.primary_mac_address = obj; iface.save(); changes.append(("update:primary_mac_address", type(iface).__name__, str(iface)))
+
 with transaction.atomic():
     tag = upsert(Tag, {"slug": "catalog-v2"}, name="catalog-v2", description="Importé du catalogue V2 nabla-compose")
     site = upsert(Site, {"slug": "homelab"}, name="homelab", status="active")
@@ -120,7 +153,9 @@ with transaction.atomic():
         dev = upsert(Device, {"name": row["name"], "site": site}, device_type=dtype, role=role,
                      status=row["status"], description=row["entity_ref"], comments=note)
         dev.tags.add(tag)
-        assign_ip(row["ip"], upsert(Interface, {"device": dev, "name": "lan"}, type="other"), dev)
+        iface = upsert(Interface, {"device": dev, "name": "lan"}, type="other")
+        assign_ip(row["ip"], iface, dev)
+        assign_mac(row.get("mac"), iface)
     ctype = upsert(ClusterType, {"slug": "truenas-vm"}, name="truenas-vm")
     cluster = upsert(Cluster, {"name": "truenas"}, type=ctype, scope=site, status="active")
     for row in PLAN["vms"]:
@@ -130,7 +165,9 @@ with transaction.atomic():
             values.update(vcpus=row["vcpus"], memory=row["memory_mib"])
         vm = upsert(VirtualMachine, {"name": row["name"]}, **values)
         vm.tags.add(tag)
-        assign_ip(row["ip"], upsert(VMInterface, {"virtual_machine": vm, "name": "eth0"}), vm)
+        iface = upsert(VMInterface, {"virtual_machine": vm, "name": "eth0"})
+        assign_ip(row["ip"], iface, vm)
+        assign_mac(row.get("mac"), iface)
     for change in changes:
         print("CHANGE", *change)
     print("RESULT", "apply" if APPLY else "check", len(changes), "changement(s)")
@@ -147,12 +184,14 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--vm-query", type=Path, help="capture JSON de midclt vm.query")
+    parser.add_argument("--mac-tsv", type=Path, help="TSV privé 0600 name/ip/mac des couples revus")
     parser.add_argument("--ssh", default="truenas")
     parser.add_argument("--container", default="netbox")
     parser.add_argument("--print-plan", action="store_true")
     args = parser.parse_args()
     vms = json.loads(args.vm_query.read_text()) if args.vm_query else None
-    data = plan(json.loads(ENTITIES.read_text()), vms)
+    macs = macs_by_ip(read_private_bytes(args.mac_tsv, 64 * 1024).decode("utf-8")) if args.mac_tsv else None
+    data = plan(json.loads(ENTITIES.read_text()), vms, macs)
     if args.print_plan:
         print(json.dumps(data, indent=2))
         return 0
