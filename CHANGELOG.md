@@ -1,3 +1,10 @@
+# [0.206.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.205.0...0.206.0) (2026-12-20)
+
+
+### Features
+
+* **sentry-clickhouse,vercel-waf:** retrait de l'instance dédiée (H05), exception catalogue (H17) ([#682](https://github.com/AlbanAndrieu/nabla-compose/issues/682)) ([f4b5afa](https://github.com/AlbanAndrieu/nabla-compose/commit/f4b5afadabfbf7036334b5d1c83aa47fd21ab816)), closes [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667) [#667](https://github.com/AlbanAndrieu/nabla-compose/issues/667)
+
 # [0.205.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.204.1...0.205.0) (2026-12-20)
 
 
