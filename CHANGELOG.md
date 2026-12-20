@@ -1,3 +1,10 @@
+# [0.214.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.213.0...0.214.0) (2026-12-20)
+
+
+### Features
+
+* **litellm:** gpt-5.3-codex remplace Claude, sans crédit Anthropic ([#694](https://github.com/AlbanAndrieu/nabla-compose/issues/694)) ([8cd32e8](https://github.com/AlbanAndrieu/nabla-compose/commit/8cd32e815cba6ae597f1899d342b564ee9e3596e))
+
 # [0.213.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.212.0...0.213.0) (2026-12-20)
 
 
