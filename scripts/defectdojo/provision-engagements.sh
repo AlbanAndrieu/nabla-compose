@@ -8,7 +8,9 @@
 # deletes an existing object. apply authenticates as the admin (nabla/prod/defectdojo
 # DD_ADMIN_USER and DD_ADMIN_PASSWORD, HTTP Basic through a curl config on a file
 # descriptor: no secret is ever in an argv or printed). The ids it prints are not
-# secrets: put the engagement id in DEFECTDOJO_<REPO>_ENGAGEMENT_ID on TrueNAS.
+# secrets. An engagement that declares importEnv and engagementId in the config is
+# then imported without exporting that variable; the script exits 3 if the declared
+# id is not the live one. Others: DEFECTDOJO_<REPO>_ENGAGEMENT_ID on TrueNAS.
 #
 # Usage (Vaultwarden unlocked, TrueNAS ControlMaster open):
 #   bw-session run scripts/defectdojo/provision-engagements.sh check
@@ -32,6 +34,7 @@ DD_URL="${DEFECTDOJO_URL:-http://172.17.0.24:31085}"
 SSH_HOST="${TRUENAS_SSH_HOST:-truenas}"
 SAFE='^[A-Za-z0-9][A-Za-z0-9 ._()-]*$'
 DRIFT=0
+STALE=0
 
 die() {
   echo "❌ $*" >&2
@@ -133,6 +136,12 @@ while IFS= read -r product; do
       fi
     fi
     [[ -z "${eid}" ]] || echo "ENGAGEMENT ${ename} id=${eid}"
+    # L'id déclaré en IaC doit être celui de l'instance : un écart fausserait l'import.
+    declared="$(jq -r '.engagementId // empty' <<<"${engagement}")"
+    if [[ -n "${declared}" && -n "${eid}" && "${declared}" != "${eid}" ]]; then
+      STALE=1
+      echo "DRIFT engagement ${ename}: engagementId ${declared} déclaré, ${eid} sur l'instance (corriger ${CONFIG##*/})"
+    fi
   done < <(jq -c '.engagements[]' <<<"${product}")
 
   if [[ -n "${pid}" ]]; then
@@ -146,7 +155,7 @@ while IFS= read -r product; do
   fi
 done < <(jq -c '.products[]' "${CONFIG}")
 
-if ((DRIFT)) && [[ "${MODE}" == check ]]; then
+if ((STALE)) || { ((DRIFT)) && [[ "${MODE}" == check ]]; }; then
   echo "DEFECTDOJO_ENGAGEMENTS status=DRIFT"
   exit 3
 fi
