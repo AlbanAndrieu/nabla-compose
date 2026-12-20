@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:274e5bf99ef725d0a970d48e499cabcb058f93e96183ec2bb025a8f668fdd67d",
+  "catalogRevision": "sha256:3c2b4ef4ea352a3ad9f94b863314523ac012f013cf9657c30903e03e92ce36df",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
