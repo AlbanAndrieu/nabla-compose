@@ -306,9 +306,9 @@ model_list:
   # GPT-6 Astra (décision du propriétaire, 19/12/2026) : dernier palier payant de la chaîne code,
   # avant gpt-4.1. Son unique déploiement Azure (souscription C, eastus2) est derrière le proxy de
   # la Workstation. Suite de code fastapi-sample (mutation, 2 passages) : Astra 5/6, gpt-4.1 2/6,
-  # gpt-5.4-pro 6/6 pour 10 fois le coût. Plafond 25 USD / 7 j (~100 USD / mois) : la clé « ide »
-  # de la Workstation qu'utilise ce relais a 100 USD / 7 j pour tous les modèles, Astra ne doit pas
-  # l'épuiser. Au-delà du plafond, le routeur saute Astra et passe à gpt-4.1.
+  # gpt-5.4-pro 6/6 pour 10 fois le coût. Plafond 100 USD / 7 j (20/12 ; 25 le 19/12) : la clé « ide »
+  # de la Workstation qu'utilise ce relais a 150 USD / 7 j pour tous les modèles (20/12, propriétaire :
+  # Astra 100 USD / 7 j), Astra ne doit pas l'épuiser. Au-delà du plafond, le routeur saute Astra et passe à gpt-4.1.
   - model_name: gpt-6-astra
     litellm_params:
       model: openai/gpt-6-astra
@@ -316,7 +316,7 @@ model_list:
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 300
       stream_ttft_timeout: 60
-      max_budget: 25
+      max_budget: 100
       budget_duration: 7d
     model_info:
       mode: chat
