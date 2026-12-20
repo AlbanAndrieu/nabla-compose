@@ -133,3 +133,58 @@ output "crowdsec_bouncer_token" {
   value       = cloudflare_account_token.crowdsec_bouncer.value
   sensitive   = true
 }
+
+# OpenClaw devbox read-only audit (nabla-openclaw contract readonly_tokens.cloudflare,
+# custom_token_read_only_zone_dns_waf_access_tunnel_no_edit): Read groups only, on the
+# zones of the OpenTofu token. The devbox leaves through the same Freebox WAN address.
+locals {
+  devbox_account_permissions = ["Access: Apps and Policies Read", "Cloudflare Tunnel Read"]
+  devbox_zone_permissions    = ["Zone Read", "DNS Read", "Zone WAF Read"]
+  devbox_missing_permissions = concat(
+    [for name in local.devbox_account_permissions : name if !contains(keys(local.account_group_ids), name)],
+    [for name in local.devbox_zone_permissions : name if !contains(keys(local.zone_group_ids), name)],
+  )
+}
+
+resource "cloudflare_account_token" "openclaw_devbox_readonly" {
+  account_id = var.account_id
+  name       = "nabla-openclaw-devbox-readonly"
+  expires_on = var.opentofu_token_expires_on
+
+  policies = [
+    {
+      effect            = "allow"
+      permission_groups = [for name in local.devbox_account_permissions : { id = local.account_group_ids[name][0] }]
+      resources         = jsonencode({ "com.cloudflare.api.account.${var.account_id}" = "*" })
+    },
+    {
+      effect            = "allow"
+      permission_groups = [for name in local.devbox_zone_permissions : { id = local.zone_group_ids[name][0] }]
+      resources = jsonencode({
+        for id in concat([var.zone_id, var.albanandrieu_zone_id], values(var.mail_zone_ids)) :
+        "com.cloudflare.api.account.zone.${id}" => "*"
+      })
+    },
+  ]
+
+  condition = {
+    request_ip = {
+      in = var.opentofu_token_client_ips
+    }
+  }
+
+  lifecycle {
+    precondition {
+      condition     = length(local.devbox_missing_permissions) == 0
+      error_message = "Unknown permission group names: ${join(", ", local.devbox_missing_permissions)}"
+    }
+  }
+}
+
+# Pipe `tofu output -raw openclaw_devbox_readonly_token` into Vaultwarden and the devbox
+# secret /mnt/cpool/secrets/runtime/openclaw-devbox/cloudflare_readonly_token (1001:1001 0400).
+output "openclaw_devbox_readonly_token" {
+  description = "OpenClaw devbox read-only Cloudflare token (sensitive)."
+  value       = cloudflare_account_token.openclaw_devbox_readonly.value
+  sensitive   = true
+}

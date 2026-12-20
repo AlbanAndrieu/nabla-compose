@@ -1,3 +1,10 @@
+# [0.208.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.207.1...0.208.0) (2026-12-20)
+
+
+### Features
+
+* **cloudflare:** jeton en lecture seule de la devbox OpenClaw en OpenTofu ([#685](https://github.com/AlbanAndrieu/nabla-compose/issues/685)) ([952de11](https://github.com/AlbanAndrieu/nabla-compose/commit/952de11b4e0fd4cf28aaa26761831084fac592df)), closes [nabla-openclaw#88](https://github.com/nabla-openclaw/issues/88)
+
 ## [0.207.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.207.0...0.207.1) (2026-12-20)
 
 
