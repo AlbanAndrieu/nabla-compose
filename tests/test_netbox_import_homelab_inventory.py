@@ -35,7 +35,8 @@ def test_plan_maps_devices_vms_status_and_capacity():
     assert [(d["name"], d["role"], d["status"], d["ip"]) for d in data["devices"]] == [
         ("box", "firewall", "active", None), ("fw", "firewall", "offline", "172.17.0.1/24"),
         ("truenas", "nas", "active", "172.17.0.24/24")]
-    assert data["vms"] == [{"name": "vm1", "status": "active", "ip": "172.17.0.50/24",
+    # Sans TSV privé, aucune MAC n'est inventée.
+    assert data["vms"] == [{"name": "vm1", "status": "active", "ip": "172.17.0.50/24", "mac": None,
                             "entity_ref": "resource:default/vm1", "vcpus": 4, "memory_mib": 6144}]
 
 
@@ -85,6 +86,22 @@ def test_upsert_accepts_a_field_named_model():
 def test_catalog_without_any_lan_address_is_refused():
     with pytest.raises(ValueError):
         mod.plan({"entities": [entity("box", "firewall-router")]})
+
+
+def test_mac_joined_by_ip_and_ambiguous_ip_dropped():
+    macs = mod.macs_by_ip("name\tip\tmac\nfreenas\t172.17.0.24\tAA-BB-CC-00-00-01\n"
+                          "br0\t172.17.0.24\taa:bb:cc:00:00:02\nvm\t172.17.0.50\t02:00:00:00:10:01\n")
+    assert macs == {"172.17.0.50": "02:00:00:00:10:01"}
+    rows = {r["name"]: r for r in (lambda p: p["devices"] + p["vms"])(mod.plan(CATALOG, macs=macs))}
+    assert rows["vm1"]["mac"] == "02:00:00:00:10:01"
+    assert rows["truenas"]["mac"] is None
+    assert "primary_mac_address" in mod.DJANGO_PROGRAM
+
+
+@pytest.mark.parametrize("text", ["ip\tmac\n", "name\tip\tmac\nx\t172.17.0.5\tnot-a-mac\n"])
+def test_mac_tsv_refuses_bad_header_or_mac(text):
+    with pytest.raises(ValueError):
+        mod.macs_by_ip(text)
 
 
 def test_program_releases_a_primary_ip_held_by_another_device():
