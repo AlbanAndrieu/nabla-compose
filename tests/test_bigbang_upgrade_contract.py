@@ -43,7 +43,7 @@ class BigBangUpgradeContractTest(unittest.TestCase):
         for app, target in {
             "homarr": "ghcr.io/homarr-labs/homarr:v2.16.0",
             "dozzle": "amir20/dozzle:v11.6.3",
-            "litellm": "ghcr.io/berriai/litellm:v1.112.2",
+            "litellm": "ghcr.io/berriai/litellm:v1.114.2",
             "n8n": "n8nio/n8n:3.7.2",
         }.items():
             with self.subTest(app=app):

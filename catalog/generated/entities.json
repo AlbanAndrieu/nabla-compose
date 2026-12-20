@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:3c2b4ef4ea352a3ad9f94b863314523ac012f013cf9657c30903e03e92ce36df",
+  "catalogRevision": "sha256:af2b146819a44d7fef1fcb9860de2573a88fd73b8f5e46e51d94efea856e7f50",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -4459,7 +4459,7 @@
         "runtime": {
           "appId": "litellm",
           "containerService": "litellm",
-          "image": "ghcr.io/berriai/litellm:v1.112.2@sha256:3c608333c550304e7fbfa2bcfc0cb9d6a901bba99d9b797d0ea1e3dcb268ed6f",
+          "image": "ghcr.io/berriai/litellm:v1.114.2@sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3",
           "provider": "truenas-app",
           "source": "apps/litellm/compose.yml#services/litellm"
         }

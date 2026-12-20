@@ -170,6 +170,7 @@ model_list:
       model: anthropic/claude-opus-5-5
       api_key: os.environ/ANTHROPIC_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
     model_info:
       mode: chat
       # Anthropic list price (USD/token): LiteLLM has none for this model, spend read 0 before 05/12.
@@ -182,6 +183,7 @@ model_list:
       model: anthropic/claude-opus-5
       api_key: os.environ/ANTHROPIC_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
     model_info:
       mode: chat
       # Anthropic list price (USD/token): LiteLLM has none for this model, spend read 0 before 05/12.
@@ -194,6 +196,7 @@ model_list:
       model: anthropic/claude-opus-4-8
       api_key: os.environ/ANTHROPIC_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
     model_info:
       mode: chat
       # Anthropic list price (USD/token): LiteLLM has none for this model, spend read 0 before 05/12.
@@ -207,6 +210,7 @@ model_list:
       model: openai/gpt-5.4
       api_key: os.environ/OPENAI_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
     model_info:
       mode: chat
       supports_function_calling: true
@@ -225,6 +229,7 @@ model_list:
       api_base: os.environ/LITELLM_WORKSTATION_API_BASE
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
     model_info:
       mode: chat
       supports_function_calling: true
@@ -236,6 +241,7 @@ model_list:
       api_base: os.environ/LITELLM_WORKSTATION_API_BASE
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
     model_info:
       mode: chat
       supports_function_calling: true
@@ -251,6 +257,7 @@ model_list:
       api_base: os.environ/LITELLM_WORKSTATION_API_BASE
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
     model_info:
       mode: chat
       access_groups: [chat]
@@ -282,6 +289,7 @@ model_list:
       api_base: https://api.openai.com/v1
       api_key: os.environ/NABLA_FREE_OPENAI_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
       max_budget: 30
       budget_duration: 7d
     model_info:
@@ -296,6 +304,7 @@ model_list:
       api_base: os.environ/LITELLM_WORKSTATION_API_BASE
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
     model_info:
       mode: chat
       supports_function_calling: true
@@ -333,6 +342,7 @@ model_list:
       api_base: os.environ/LITELLM_WORKSTATION_API_BASE
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 300
+      stream_ttft_timeout: 60
     model_info:
       mode: chat
       input_cost_per_token: 7.5e-07
@@ -345,6 +355,7 @@ model_list:
       api_base: os.environ/LITELLM_WORKSTATION_API_BASE
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 300
+      stream_ttft_timeout: 90
     model_info:
       mode: chat
       input_cost_per_token: 2.5e-06
@@ -357,6 +368,7 @@ model_list:
       api_base: os.environ/LITELLM_WORKSTATION_API_BASE
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 300
+      stream_ttft_timeout: 240
     model_info:
       mode: chat
       input_cost_per_token: 3.0e-05
@@ -375,6 +387,7 @@ model_list:
       api_base: https://api.openai.com/v1
       api_key: os.environ/NABLA_FREE_OPENAI_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
     model_info:
       supports_function_calling: true
       access_groups: [code]
@@ -385,6 +398,7 @@ model_list:
       api_base: https://api.openai.com/v1
       api_key: os.environ/NABLA_PLUS_OPENAI_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
       # Owner cap (05/12): past 20 USD in 7 days the router skips PLUS (paid) and falls back.
       max_budget: 20
       budget_duration: 7d
@@ -399,6 +413,7 @@ model_list:
       api_base: https://api.anthropic.com
       api_key: os.environ/ANTHROPIC_API_KEY
       request_timeout: 180
+      stream_ttft_timeout: 60
       # Anthropic caches only prefixes marked with cache_control, which OpenAI-format clients never
       # send: each agent turn rebilled the whole context (05/12 14:49, OpenClaw coder pass: 16 calls,
       # 1.5 M prompt tokens, 0 cached, 3.07 USD). Mark the system prompt and the last message.
@@ -522,6 +537,9 @@ general_settings:
   # A service key restricted to fastapi-qwen cannot use global router fallbacks.
   enforce_fallback_model_access: true
   store_prompts_in_spend_logs: true
+  # LiteLLM 1.114 (#58604) : sans ce drapeau, les requêtes du proxy Python quittent le registre
+  # SpendLogs pour les files de dépense ; budgets, alertes et pr-scorecard lisent ce registre.
+  use_spend_logs_ledger: true
   custom_headers:
     forward_headers:
       - X-OpenWebUI-User-Name
