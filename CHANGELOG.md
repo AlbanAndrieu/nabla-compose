@@ -1,3 +1,10 @@
+# [0.218.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.217.1...0.218.0) (2026-12-20)
+
+
+### Features
+
+* **h05:** l'audit distingue les cibles arrêtées sur décision des pannes ([#700](https://github.com/AlbanAndrieu/nabla-compose/issues/700)) ([9aca52e](https://github.com/AlbanAndrieu/nabla-compose/commit/9aca52e9e508a235dfe7fdb55a3ee8d41e30c0f9))
+
 ## [0.217.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.217.0...0.217.1) (2026-12-20)
 
 
