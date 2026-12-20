@@ -28,6 +28,12 @@ class AmassActiveModeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MOD["enum_arguments"](["example.com"], "deep")
 
+    def test_hard_budget_exceeds_amass_timeout(self):
+        # 20/12 : -timeout 8 coupé à 480 s pile, d'où ENUM_TIMEOUT systématique.
+        for mode in ("passive", "active"):
+            minutes = int(MOD["enum_arguments"](["example.com"], mode)[4])
+            self.assertGreaterEqual(MOD["enum_budget"](mode), minutes * 60 + 120)
+
     def test_external_active_is_manual_opt_in_without_public_graph(self):
         workflow = (ROOT / ".github/workflows/external-attack-surface.yml").read_text()
         scanner = (ROOT / "scripts/security/run-amass-inventory.py").read_text()
