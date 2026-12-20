@@ -100,10 +100,11 @@ def test_astra_precedes_gpt41_in_every_code_chain() -> None:
 
 
 def test_astra_is_capped_below_the_shared_workstation_key() -> None:
-    """Astra plafonné à 25 USD / 7 j : la clé « ide » du relais (100 USD / 7 j) garde de la marge pour gpt-4.1."""
+    """Astra plafonné à 100 USD / 7 j (20/12) : la clé « ide » du relais (150 USD / 7 j, base de la
+    Workstation, hors Git) garde 50 USD pour gpt-4.1, qui en dépense ~30 par semaine."""
     astra = ROUTES["gpt-6-astra"]
     params = astra["litellm_params"]
-    assert params["max_budget"] <= 25 and params["budget_duration"] == "7d"
+    assert params["max_budget"] <= 100 and params["budget_duration"] == "7d"
     assert params["api_base"] == ROUTES["gpt-4.1"]["litellm_params"]["api_base"]
     assert astra["model_info"]["input_cost_per_token"] > 0  # la dépense est comptée, donc le plafond s'applique
     assert astra["model_info"]["access_groups"] == ["code"]
