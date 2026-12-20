@@ -68,6 +68,12 @@ class EsoOptionBContract(unittest.TestCase):
             with self.assertRaises(push.SecretsError):
                 push.load_config(path)
 
+    def test_rotation_is_limited_to_generated_entries(self) -> None:
+        push = load_push_module()
+        entry = {"name": "real", "item": "nabla/prod/real", "keys": [{"key": "k", "source": "login.password"}]}
+        with self.assertRaises(push.SecretsError):
+            push.rotate_generated(None, "folder", entry)
+
     def test_push_never_prints_secret_objects(self) -> None:
         source = (ROOT / "scripts/secrets/push_k8s_source.py").read_text(encoding="utf-8")
         self.assertNotIn('"-o", "yaml"', source)

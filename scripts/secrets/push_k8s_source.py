@@ -14,6 +14,7 @@ import base64
 import hashlib
 import json
 import os
+import secrets
 from pathlib import Path
 import subprocess
 import sys
@@ -82,17 +83,42 @@ def read_values(client: BitwardenClient, folder_id: str, entry: dict[str, Any]) 
     return {spec["key"]: extract_secret(item, {**spec, "env": spec["key"]}) for spec in entry["keys"]}
 
 
+def rotate_generated(client: BitwardenClient, folder_id: str, entry: dict[str, Any]) -> None:
+    """Crée ou remplace la valeur d'un élément `rotate: generated` (jeton de recette).
+
+    Le JSON passe par stdin de `bw` : la valeur n'apparaît ni dans argv ni à l'écran.
+    """
+    if entry.get("rotate") != "generated" or [s.get("source") for s in entry["keys"]] != ["login.password"]:
+        raise SecretsError(f"{entry['name']} : seule une entrée rotate=generated à clé login.password se régénère")
+    value = secrets.token_hex(32)
+    try:
+        item = client.get_exact_item(entry["item"], folder_id)
+    except SecretsError:
+        item = {"type": 1, "name": entry["item"], "folderId": folder_id, "notes": "H16 ESO option B — recette, régénéré par push_k8s_source.py --rotate"}
+    item["login"] = {**(item.get("login") or {}), "password": value}
+    encoded = base64.b64encode(json.dumps(item).encode()).decode()
+    if item.get("id"):
+        client._run("edit", "item", item["id"], with_session=True, input_text=encoded)
+    else:
+        client._run("create", "item", with_session=True, input_text=encoded)
+    client._run("sync", with_session=True)
+    print(f"ROTATED {entry['item']}")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--apply", action="store_true")
+    mode.add_argument("--rotate", metavar="SECRET", help="régénère un élément rotate=generated puis le pousse")
     parser.add_argument("--secret", help="limiter à un Secret déclaré")
     args = parser.parse_args()
 
     config = load_config()
     manifest = load_manifest(MANIFEST)
     namespace = config["namespace"]
+    if args.rotate:
+        args.secret, args.apply = args.rotate, True
     entries = [e for e in config["secrets"] if args.secret in (None, e["name"])]
     if not entries:
         raise SecretsError(f"Secret non déclaré : {args.secret}")
@@ -102,6 +128,9 @@ def main() -> int:
     client = BitwardenClient(session=os.environ.get("BW_SESSION", ""), server=manifest["server"])
     client.verify()
     client.verify_folder(manifest["folder"]["id"], manifest["folder"]["name"])
+
+    if args.rotate:
+        rotate_generated(client, manifest["folder"]["id"], entries[0])
 
     drift = 0
     for entry in entries:
