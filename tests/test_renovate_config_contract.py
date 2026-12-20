@@ -65,6 +65,8 @@ class RenovateConfigContractTest(unittest.TestCase):
         self.assertIn("token: ${{ steps.app-token.outputs.token }}", workflow)
         # The private key reaches only the token action, never a shell step.
         self.assertEqual(workflow.count("secrets.RENOVATE_APP_PRIVATE_KEY"), 2)
+        # vulnerabilityAlerts needs the Dependabot alerts API; the 13/12 run warned it was denied.
+        self.assertIn("permission-vulnerability-alerts: read", workflow)
 
     def test_docker_stack_groups_and_langfuse_hold(self) -> None:
         rules = self.config["packageRules"]

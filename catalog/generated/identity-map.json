@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:e2c4fec138b4a6c2bb413a7930ea90ffa16f5861f82b9500b8b6ee78a81c0364",
+  "catalogRevision": "sha256:37c6c4d8d1483c979b1265a89fc52c4aa021650180b89ca64292562512caa251",
   "mappings": [
     {
       "entityRef": "component:default/2fauth",
@@ -746,12 +746,6 @@
       "sourceType": "compose"
     },
     {
-      "entityRef": "resource:default/sentry-clickhouse",
-      "evidence": "apps/sentry-clickhouse/compose.yml:services.sentry-clickhouse.labels.com.albandrieu.nabla.entity-ref",
-      "sourceId": "apps/sentry-clickhouse/compose.yml#services/sentry-clickhouse",
-      "sourceType": "compose"
-    },
-    {
       "entityRef": "component:default/sentry-memcached",
       "evidence": "apps/sentry/compose.yml:services.memcached.labels.com.albandrieu.nabla.entity-ref",
       "sourceId": "apps/sentry/compose.yml#services/memcached",
@@ -1433,12 +1427,6 @@
       "entityRef": "component:default/sentry",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "sentry",
-      "sourceType": "gatus"
-    },
-    {
-      "entityRef": "resource:default/sentry-clickhouse",
-      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
-      "sourceId": "sentry-clickhouse",
       "sourceType": "gatus"
     },
     {

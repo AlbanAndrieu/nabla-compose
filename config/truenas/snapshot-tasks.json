@@ -163,7 +163,6 @@
         "cpool/neo4j",
         "cpool/opensearch",
         "cpool/opensearch-security",
-        "cpool/sentry-clickhouse",
         "cpool/wazuh"
       ]
     },

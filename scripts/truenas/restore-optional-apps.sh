@@ -37,7 +37,7 @@ fi
 # is misconfigured. Keep the allowlist explicit, not a prefix or regex.
 is_protected() {
   case "$1" in
-    docker-socket-proxy|pihole|traefik|cloudflared|postgres|redis|kafka|mongo|clickhouse|opensearch|sentry-clickhouse|vaultwarden|garage|crowdsec|adguard-home)
+    docker-socket-proxy|pihole|traefik|cloudflared|postgres|redis|kafka|mongo|clickhouse|opensearch|vaultwarden|garage|crowdsec|adguard-home)
       return 0 ;;
     *) return 1 ;;
   esac

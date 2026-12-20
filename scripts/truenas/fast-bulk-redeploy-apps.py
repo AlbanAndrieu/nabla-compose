@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[2]
 CRITICAL = {
     "docker-socket-proxy", "vaultwarden", "pihole", "adguard-home",
     "traefik", "cloudflared", "postgres", "mongo", "redis", "kafka",
-    "clickhouse", "opensearch", "sentry-clickhouse", "garage",
+    "clickhouse", "opensearch", "garage",
     "prometheus", "grafana",
 }
 ID = re.compile(r"^[a-z0-9][a-z0-9._-]{0,127}$")

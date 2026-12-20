@@ -726,15 +726,6 @@ endpoints:
     conditions:
       - "[STATUS] >= 200"
       - "[STATUS] < 400"
-  - name: Sentry ClickHouse
-    group: data
-    interval: 60s
-    extra-labels:
-      nabla_monitor_id: sentry-clickhouse
-      nabla_service_id: sentry-clickhouse
-    url: tcp://sentry-clickhouse:9000
-    conditions:
-      - "[CONNECTED] == true"
   - name: Sentry Edge
     group: network
     interval: 60s

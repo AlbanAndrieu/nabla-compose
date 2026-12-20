@@ -39,7 +39,6 @@ FALLBACK_APP_POLICIES: dict[str, tuple[str, int]] = {
     "influxdb": ("primary-data", 20),
     "redis": ("primary-data", 20),
     "kafka": ("primary-data", 20),
-    "sentry-clickhouse": ("secondary-data", 30),
     "clickhouse": ("secondary-data", 30),
     "opensearch": ("secondary-data", 30),
     "minio": ("secondary-data", 30),

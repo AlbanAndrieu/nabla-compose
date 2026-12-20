@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:e2c4fec138b4a6c2bb413a7930ea90ffa16f5861f82b9500b8b6ee78a81c0364",
+  "catalogRevision": "sha256:37c6c4d8d1483c979b1265a89fc52c4aa021650180b89ca64292562512caa251",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -123,7 +123,6 @@
     "scrutiny-collector": "component:default/scrutiny-collector",
     "seerr": "component:default/seerr",
     "sentry": "component:default/sentry",
-    "sentry-clickhouse": "resource:default/sentry-clickhouse",
     "sentry-edge": "component:default/sentry-edge",
     "sentry-relay": "component:default/sentry-relay",
     "sentry-snuba-api": "component:default/sentry-snuba-api",
@@ -3335,33 +3334,6 @@
       "url": "https://sentry.int.albandrieu.com"
     },
     {
-      "category": "data",
-      "criticality": "critical",
-      "id": "sentry-clickhouse",
-      "kind": "database",
-      "lifecycle": {
-        "phase": "secondary-data",
-        "priority": 30
-      },
-      "monitoring": {
-        "host": "sentry-clickhouse",
-        "port": 9000,
-        "type": "port"
-      },
-      "name": "Sentry ClickHouse",
-      "presentationRole": "support",
-      "runtime": {
-        "appId": "sentry-clickhouse",
-        "containerService": "sentry-clickhouse",
-        "networks": [
-          "intranet"
-        ],
-        "provider": "truenas-app"
-      },
-      "sourcePath": "apps/sentry-clickhouse/compose.yml",
-      "status": "disabled"
-    },
-    {
       "category": "network",
       "criticality": "high",
       "id": "sentry-edge",
@@ -4075,7 +4047,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:02487cc70dc2d2ec654defc7c9604c1de3f1979ec999a84d299c1731afc3dee4",
+  "operatorRevision": "sha256:c576ece1881c5dd7a71265c1df021e6a8a17a28482cf89bac4963b92ae2c9d9b",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -7329,16 +7301,6 @@
       "strength": "required",
       "target": "sentry-snuba-api",
       "type": "dependsOn"
-    },
-    {
-      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
-      "evidence": [
-        "apps/sentry-clickhouse/compose.yml:sentry-clickhouse.x-nabla.runtime.containerService"
-      ],
-      "source": "sentry-clickhouse",
-      "strength": "required",
-      "target": "docker",
-      "type": "hostedBy"
     },
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -10794,34 +10756,6 @@
       "sourcePath": "apps/sentry/compose.yml",
       "status": "disabled",
       "url": "https://sentry.int.albandrieu.com"
-    },
-    {
-      "category": "data",
-      "composeService": "sentry-clickhouse",
-      "criticality": "critical",
-      "id": "sentry-clickhouse",
-      "kind": "database",
-      "lifecycle": {
-        "phase": "secondary-data",
-        "priority": 30
-      },
-      "monitoring": {
-        "host": "sentry-clickhouse",
-        "port": 9000,
-        "type": "port"
-      },
-      "name": "Sentry ClickHouse",
-      "presentationRole": "support",
-      "runtime": {
-        "appId": "sentry-clickhouse",
-        "containerService": "sentry-clickhouse",
-        "networks": [
-          "intranet"
-        ],
-        "provider": "truenas-app"
-      },
-      "sourcePath": "apps/sentry-clickhouse/compose.yml",
-      "status": "disabled"
     },
     {
       "category": "network",

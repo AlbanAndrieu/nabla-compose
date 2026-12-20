@@ -87,7 +87,9 @@ class AlbanWafContract(unittest.TestCase):
         self.assertIn('gen  = { action = "log", active = true }', config)
         self.assertEqual(config.count("local.owasp_attack_action"), 3)
         self.assertRegex(config, r'prevent_destroy\s*=\s*true')
-        self.assertEqual(len(re.findall(r'^\s*rule\s*\{', config, re.M)), 1)
+        # Règle de débit support-chat + exception H17 (19/12/2026).
+        self.assertEqual(len(re.findall(r'^\s*rule\s*\{', config, re.M)), 2)
+        self.assertIn('dynamic "owasp"', config)
         self.assertIn('alban_support_kill_switch', config)
         self.assertIn('var.alban_support_kill_switch ? "deny" : "rate_limit"', config)
         self.assertIn('limit  = 6', config)
@@ -97,6 +99,17 @@ class AlbanWafContract(unittest.TestCase):
         self.assertIn('value = "www.albanandrieu.com"', config)
         self.assertIn('value = "albanandrieu.com"', config)
         self.assertNotIn('vercel.app', config)
+
+    def test_h17_bypass_is_scoped_to_catalog_path_and_secret_header(self):
+        config = ALBAN.read_text(encoding="utf-8")
+        self.assertEqual(config.count('action = "bypass"'), 1)
+        self.assertIn('value = "/api/homelab-catalog-v2"', config)
+        self.assertIn('key = "x-nabla-catalog-probe"', config)
+        # Chaque groupe exige le chemin ; la valeur secrète n'est jamais dans le code.
+        self.assertEqual(config.count("[local.catalog_probe_path, {"), 2)
+        self.assertRegex(config, r'variable "alban_catalog_probe_key" \{[^}]*sensitive\s*=\s*true')
+        self.assertRegex(config, r'variable "alban_catalog_probe_key" \{[^}]*default\s*=\s*""')
+        self.assertNotIn("bypassSystem", config)
 
 
 if __name__ == "__main__":

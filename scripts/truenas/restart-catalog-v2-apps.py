@@ -33,7 +33,7 @@ ACK = "I_ACCEPT_SEQUENTIAL_TRUENAS_RESTART"
 FOUNDATION = (
     "docker-socket-proxy", "vaultwarden", "pihole", "adguard-home",
     "traefik", "cloudflared", "postgres", "mongo", "redis", "kafka",
-    "clickhouse", "opensearch", "sentry-clickhouse", "garage",
+    "clickhouse", "opensearch", "garage",
     "prometheus", "grafana",
 )
 APP_NAME = re.compile(r"^[a-z0-9][a-z0-9._-]*$")

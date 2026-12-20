@@ -105,11 +105,11 @@ def audit(apps: list[dict], plan: dict, topology: dict, *, deep: bool, color: bo
             # Docker DNS-only endpoints must be tested from a container network.
             host_only = [
                 (node, monitor) for node, monitor in checks
-                if monitor.get("host") in {"kafka", "sentry-clickhouse"}
+                if monitor.get("host") in {"kafka"}
             ]
             checks = [
                 (node, monitor) for node, monitor in checks
-                if monitor.get("host") not in {"kafka", "sentry-clickhouse"}
+                if monitor.get("host") not in {"kafka"}
             ]
             uncovered += len(host_only)
             wave_uncovered += len(host_only)
