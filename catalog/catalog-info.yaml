@@ -249,6 +249,9 @@ metadata:
   annotations:
     # MTPD PT4H (au lieu de PT1H) : sans WAN, le tunnel Cloudflare et les routes
     # publiques tombent, mais le LAN et le Site (Vercel) continuent ; 4 h reste « critical ».
+    # Adresse côté R7000 (segment 192.168.1.0/24 de la Freebox) : saut 2 de `tracepath`
+    # depuis la Workstation, entre la passerelle 172.17.0.1 et l'IP publique (20/12/2026).
+    albandrieu.com/lan-address: 192.168.1.254
     albandrieu.com/bia-mtpd: PT4H
     # RTO PT1H (au lieu de PT15M) : redémarrage ou réinitialisation Freebox OS par
     # l'opérateur ; l'échange matériel par le FAI sort du RTO (risque accepté).
