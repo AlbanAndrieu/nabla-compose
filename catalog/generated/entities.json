@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:af2b146819a44d7fef1fcb9860de2573a88fd73b8f5e46e51d94efea856e7f50",
+  "catalogRevision": "sha256:04e5f2db8776d8bf24d9cd7d9a1d41f476cef84410198d377cc53ab46488408e",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -3178,12 +3178,12 @@
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional"
         },
-        "description": "Application dashboard, installed as a TrueNAS catalog App.",
+        "description": "Application dashboard, replaced by Homarr; the TrueNAS catalog App is kept stopped.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "heimdall",
         "tags": [
