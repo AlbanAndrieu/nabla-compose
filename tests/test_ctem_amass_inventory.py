@@ -59,6 +59,29 @@ class AmassInventoryTests(unittest.TestCase):
                 "COMPLETE",
             )
 
+    def test_timeout_still_exports_partial_names(self):
+        # 20/12 : Amass actif dépasse son -timeout ; les noms déjà stockés restent exportés.
+        g = MODULE["discover"].__globals__
+        engine = mock.Mock(**{"poll.return_value": None})
+
+        def export(args, env, cwd, timeout):
+            Path(args[args.index("-o") + 1]).write_text("www.example.com\n", encoding="utf-8")
+            return True
+
+        version = mock.Mock(returncode=0, stdout="v5.1.3")
+        for outcome, exported, expected in (("ENUM_TIMEOUT", True, "ENUM_TIMEOUT_PARTIAL"),
+                                            ("ENUM_TIMEOUT", False, "ENUM_TIMEOUT"),
+                                            ("ENUM_FAILED", True, "ENUM_FAILED")):
+            with mock.patch.dict(g, {"port_in_use": mock.Mock(side_effect=[False, True]),
+                                     "enumeration_outcome": mock.Mock(return_value=outcome),
+                                     "command": export if exported else mock.Mock(return_value=False),
+                                     "postgres_config": mock.Mock(return_value=None)}), \
+                 mock.patch.object(g["subprocess"], "run", return_value=version), \
+                 mock.patch.object(g["subprocess"], "Popen", return_value=engine):
+                candidates, _, status = MODULE["discover"](Path("/bin/true"), ["example.com"])
+            self.assertEqual(status, expected)
+            self.assertEqual(len(candidates), 1 if expected == "ENUM_TIMEOUT_PARTIAL" else 0)
+
     def test_scope_uses_reviewed_owned_domains(self):
         # The 20 zones of the Cloudflare account (public-mail-domains.json).
         domains = MODULE["load_domains"]()
