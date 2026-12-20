@@ -188,8 +188,9 @@ def test_new_assets_have_single_canonical_resource_and_no_fake_hosting():
         item = refs[f"resource:default/{name}"]
         assert item["kind"] == "Resource"
         assert (item["spec"].get("dependsOn") or []) == allowed.get(name, [])
-        # Seule adresse prouvée : R7000 = passerelle 172.17.0.1 (route DHCP, OUI Netgear, 20/12/2026).
-        expected = {"r7000": "172.17.0.1"}.get(name)
+        # Adresses prouvées le 20/12/2026 : R7000 = passerelle 172.17.0.1 (route DHCP, OUI
+        # Netgear) ; Freebox = 192.168.1.254 (deuxième saut du traceroute, côté WAN du R7000).
+        expected = {"r7000": "172.17.0.1", "freebox": "192.168.1.254"}.get(name)
         assert item["metadata"].get("annotations", {}).get("albandrieu.com/lan-address") == expected
 
 
