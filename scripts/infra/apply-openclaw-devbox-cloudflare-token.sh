@@ -48,7 +48,8 @@ scripts/infra/terragrunt-safe.sh "${unit}" plan -input=false -target="${target}"
 
 scripts/infra/terragrunt-safe.sh "${unit}" apply -input=false "${plan_file}" -no-color
 token=$(scripts/infra/terragrunt-safe.sh "${unit}" output -raw openclaw_devbox_readonly_token)
-status=$(curl -fsS -H "Authorization: Bearer ${token}" \
+# Jeton jamais dans argv (ps) : en-tête via descripteur, valeur jq via l'environnement.
+status=$(curl -fsS --header @<(printf 'Authorization: Bearer %s\n' "${token}") \
   "https://api.cloudflare.com/client/v4/accounts/$(sed -n 's/.*default *= *"\([0-9a-f]\{32\}\)".*/\1/p' terraform/cloudflaretokens/variables.tofu | head -1)/tokens/verify" \
   | jq -r .result.status)
 echo "verification=${status}"
@@ -57,10 +58,10 @@ echo "verification=${status}"
 if bw list items --search "${item}" | jq -e --arg n "${item}" 'any(.[]; .name == $n)' >/dev/null; then
   echo "vaultwarden=existant (mise à jour à faire par le propriétaire si la valeur a changé)"
 else
-  jq -n --arg n "${item}" --arg v "${token}" \
+  NABLA_TOKEN_VALUE="${token}" jq -n --arg n "${item}" \
     '{type: 2, secureNote: {type: 0}, name: $n,
       notes: "Jeton Cloudflare nabla-openclaw-devbox-readonly (OpenTofu terraform/cloudflaretokens), Read uniquement.",
-      fields: [{name: "CLOUDFLARE_READONLY_TOKEN", value: $v, type: 1}]}' | bw encode | bw create item >/dev/null
+      fields: [{name: "CLOUDFLARE_READONLY_TOKEN", value: $ENV.NABLA_TOKEN_VALUE, type: 1}]}' | bw encode | bw create item >/dev/null
   echo "vaultwarden=cree"
 fi
 printf '%s' "${token}" | ssh -o BatchMode=yes truenas \
