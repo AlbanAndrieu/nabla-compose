@@ -1,3 +1,10 @@
+## [0.218.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.218.1...0.218.2) (2026-12-20)
+
+
+### Bug Fixes
+
+* **catalog:** declare Heimdall disabled, replaced by Homarr ([#703](https://github.com/AlbanAndrieu/nabla-compose/issues/703)) ([bc95c05](https://github.com/AlbanAndrieu/nabla-compose/commit/bc95c05f4bbb5791d72e52d8656fe3a2c5435767))
+
 ## [0.218.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.218.0...0.218.1) (2026-12-20)
 
 

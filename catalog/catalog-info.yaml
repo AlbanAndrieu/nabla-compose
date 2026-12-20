@@ -1274,9 +1274,9 @@ kind: Component
 metadata:
   name: heimdall
   title: Heimdall
-  description: Application dashboard, installed as a TrueNAS catalog App.
+  description: Application dashboard, replaced by Homarr; the TrueNAS catalog App is kept stopped.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
