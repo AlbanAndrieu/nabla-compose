@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:2da94a003fca53360309e567d0c3ca50a2df3d6f375607b59dec3258c27b25ea",
+  "catalogRevision": "sha256:37c6c4d8d1483c979b1265a89fc52c4aa021650180b89ca64292562512caa251",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -3533,10 +3533,8 @@
           }
         ],
         "runtime": {
-          "appId": "home-assistant",
-          "containerService": "homeassistant",
           "image": "ghcr.io/home-assistant/home-assistant:2026.10.4@sha256:23f4dfbb69ce76315dbc4de7915504f1c2dcecd7ca2648113a493a385972e133",
-          "provider": "truenas-app",
+          "provider": "truenas-vm",
           "source": "apps/homeassistant/compose.yml#services/homeassistant"
         }
       }
