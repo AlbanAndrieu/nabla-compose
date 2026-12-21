@@ -9,6 +9,9 @@
 - [x] Coder l'alias opt-in pentest vers gpt-5.6, le contrat de deux clés distinctes et les tests hors ligne.
 - [ ] Confirmer l'alias réel, les droits exclusifs, la tarification effective, la limite de budget, l'absence de fallback et l'expurgation des traces côté Workstation et TrueNAS. Provisionner les clés via Vaultwarden uniquement après revue.
 
+- [x] Autoriser uniquement le JSON DAST minimal du collecteur Strix, via import privé TLS TrueNAS avec engagement existant, jeton dédié, SHA-256 approuvé et tests négatifs.
+- [ ] Confirmer l'idempotence et la classification dynamique/non vérifiée dans DefectDojo; aucune clôture automatique.
+
 ## 2. Réception
 
 - [ ] Vérifier les prérequis inter-dépôts et obtenir l'autorisation opérateur avant toute exécution connectée.
