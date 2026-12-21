@@ -5,7 +5,7 @@ services:
     # Available images with CUDA, ROCm, SYCL, Vulkan
     # Image list (quay.io): https://quay.io/repository/go-skynet/local-ai?tab=tags
     # Image list (dockerhub): https://hub.docker.com/r/localai/localai
-    image: localai/localai:master
+    image: localai/localai:master@sha256:2aef33405cabdcac7e9ec6a2ff763764f5d2e4a97771912350bf4fd7dc5bba0c
     command:
       - ${MODEL_NAME:-gemma-3-4b-it-qat}
       - ${MULTIMODAL_MODEL:-moondream2-20250414}
@@ -27,7 +27,7 @@ services:
       - ./volumes/images:/tmp/generated/images
 
   localrecall:
-    image: quay.io/mudler/localrecall:main
+    image: quay.io/mudler/localrecall:main@sha256:88a429ce943516a24ad7730c03b60426cd788ce99e0f2f1447632e033c78d266
     ports:
       - 8083 # 8080
     environment:
@@ -44,7 +44,7 @@ services:
     depends_on:
       localrecall:
         condition: service_started
-    image: busybox
+    image: busybox@sha256:850f8d5ddea5167d5818f023fbbf809d9dcffc9d3c844e597e26b27b401ab7d5
     command:
       [
         "sh",
@@ -67,7 +67,7 @@ services:
         condition: service_healthy
 
   dind:
-    image: docker:dind
+    image: docker:dind@sha256:2e5afaf0dca61bfd7da2939d4d446772b9fdcd2f9da0d18a4613d4a454dfb30c
     privileged: true
     environment:
       - DOCKER_TLS_CERTDIR=""
