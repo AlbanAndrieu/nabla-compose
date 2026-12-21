@@ -22,9 +22,9 @@ services:
       criticality: critical
       description: Central OIDC/SAML identity provider. Migrating from the (deleted) TrueNAS App to the Talos/Kubernetes cluster (kubernetes/keycloak/); not currently running.
       runtime:
-        provider: truenas-app
-        appId: keycloak
-        containerService: keycloak
+        provider: kubernetes
+        namespace: keycloak
+        workload: keycloak
       monitoring:
         type: http
         target: http://172.17.0.24:30239/health/ready

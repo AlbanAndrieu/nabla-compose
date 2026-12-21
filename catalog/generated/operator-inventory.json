@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:83734abdd0e7cae2bd1cd5d520d3a46125c13e48bd5e24b826b68366b31bcaa9",
+  "catalogRevision": "sha256:a1270e82d5cff59f93cef6fafbb4d2f799aa3832b13f250755d926e0b7b3810a",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -1671,12 +1671,12 @@
       "name": "Keycloak",
       "presentationRole": "core",
       "runtime": {
-        "appId": "keycloak",
-        "containerService": "keycloak",
+        "namespace": "keycloak",
         "networks": [
           "intranet"
         ],
-        "provider": "truenas-app"
+        "provider": "kubernetes",
+        "workload": "keycloak"
       },
       "sourcePath": "apps/keycloak/compose.yml",
       "status": "planned"
@@ -4070,7 +4070,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:bc638a59ec2192253537b2a8b69005ef8d39b6557fe4df4b08eb542637fb62b1",
+  "operatorRevision": "sha256:524bb4e2938c52f9acfe9bb1556f67d2005f17d4578361965914f5dbd809ed04",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -5422,16 +5422,6 @@
       "strength": "required",
       "target": "prometheus",
       "type": "observedBy"
-    },
-    {
-      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
-      "evidence": [
-        "apps/keycloak/compose.yml:keycloak.x-nabla.runtime.containerService"
-      ],
-      "source": "keycloak",
-      "strength": "required",
-      "target": "docker",
-      "type": "hostedBy"
     },
     {
       "description": "On the Talos target, Keycloak's admin/DB credentials are delivered as a Kubernetes Secret synced by External Secrets from Vault, replacing the TrueNAS /mnt/cpool runtime secret file.",
@@ -9297,12 +9287,12 @@
       "name": "Keycloak",
       "presentationRole": "core",
       "runtime": {
-        "appId": "keycloak",
-        "containerService": "keycloak",
+        "namespace": "keycloak",
         "networks": [
           "intranet"
         ],
-        "provider": "truenas-app"
+        "provider": "kubernetes",
+        "workload": "keycloak"
       },
       "sourcePath": "apps/keycloak/compose.yml",
       "status": "planned"
