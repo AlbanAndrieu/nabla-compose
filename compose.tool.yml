@@ -25,7 +25,7 @@ services:
   # See "http://127.0.0.1:8888/lab"
 
   convertx:
-    image: ghcr.io/c4illin/convertx
+    image: ghcr.io/c4illin/convertx@sha256:6259e0c1e063120b1ddbc6937372a83be58182b2c9dc82264f58e100907b3e51
     container_name: convertx
     restart: unless-stopped
     ports:
@@ -40,7 +40,7 @@ services:
       - ./data:/app/data
 
   stirling-pdf:
-    image: stirlingtools/stirling-pdf:latest
+    image: stirlingtools/stirling-pdf:latest@sha256:0f41c2a866925e049394adcc1cd00347501038ee30cacddf4b3a74fb0aae9660
     container_name: stirling-pdf
     ports:
       - "8085:8080"
@@ -49,7 +49,7 @@ services:
     restart: unless-stopped
 
   dockge:
-    image: louislam/dockge:1
+    image: louislam/dockge:1@sha256:335c6368b880ecc203236ed89e6e5232e0d6578e8ef5920e4a502390451502bf
     container_name: dockge
     restart: unless-stopped
     ports:
@@ -65,7 +65,7 @@ services:
   # If 8000 is taken (e.g. Prowler MCP), set PORTAINER_HTTP_PORT before `compose up`.
   # Temporal stack: merge this file instead of temporal/compose-services portainer (see temporal/compose-services.yml header).
   portainer:
-    image: portainer/portainer-ce:lts
+    image: portainer/portainer-ce:lts@sha256:5f54937b7cd8db38d917f529153ad77bdd79752fc6beef9b34b45c6ef305ab9f
     container_name: portainer
     restart: always
     security_opt:
@@ -79,7 +79,7 @@ services:
       - portainer_data:/data
 
   uptime-kuma:
-    image: louislam/uptime-kuma:1
+    image: louislam/uptime-kuma:1@sha256:70233f4acb5163fd2a59a49909cf01e44415cecff13dba69e3a86647a2919f83
     container_name: uptime-kuma
     restart: unless-stopped
     ports:
