@@ -62,7 +62,8 @@ Aucun défaut reproduit ni nouvelle rotation/activation.
 
 ## Item suivant : H04
 
-Garde DECEPTION, audits autostart et cron testés hors ligne ; aucune
+Garde DECEPTION, audits autostart et cron : 23 tests / 45 sous-tests PASS,
+5 tests NOT_RUN car fixture root requise (aucune élévation tentée) ; aucune
 activation, aucun marqueur de profil et aucune nouvelle exposition.
 
 | item | classe | blocage | fiche de recette ou question |

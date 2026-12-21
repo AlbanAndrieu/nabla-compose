@@ -32,6 +32,8 @@ restauration restent obligatoires avant une décision opérateur distincte.
 
 ## Reçu
 
+21/12 devbox : 23 tests / 45 sous-tests PASS ; 5 tests NOT_RUN
+(fixture root requise, aucune élévation).
 Runtime exhaustif NOT_RUN : captures privées et accès Workstation absents.
 Responsable : propriétaire / agent Workstation ; déclencheur : inventaire
 privé autorisé et revue des garanties. Les tests hors ligne ne prouvent ni
