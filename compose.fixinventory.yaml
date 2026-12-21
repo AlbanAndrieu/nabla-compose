@@ -3,7 +3,7 @@
 # https://korben.info/fix-inventory-scanner-securite-cloud-open-source.html
 services:
   graphdb-upgrade:
-    image: arangodb:3.11.12
+    image: arangodb:3.11.12@sha256:0c1a07e71d55b1b8a5a99478774d70405dfee41d5229396172cf69d940a39ae6
     container_name: graphdb-upgrade
     environment:
       - ARANGO_ROOT_PASSWORD=
@@ -14,7 +14,7 @@ services:
     command:
       - --database.auto-upgrade
   graphdb:
-    image: arangodb:3.11.12
+    image: arangodb:3.11.12@sha256:0c1a07e71d55b1b8a5a99478774d70405dfee41d5229396172cf69d940a39ae6
     depends_on:
       graphdb-upgrade:
         condition: service_completed_successfully
@@ -43,7 +43,7 @@ services:
   #     - --web.console.libraries=/usr/share/prometheus/console_libraries
   #     - --web.console.templates=/usr/share/prometheus/consoles
   fixcore:
-    image: ghcr.io/someengineering/fixcore:edge
+    image: ghcr.io/someengineering/fixcore:edge@sha256:5b264ec34d6eae66f4cc3c4ea8656c1a5e94a053a6bed284873a70978d2b5546
     container_name: fixcore
     depends_on:
       - graphdb
@@ -67,7 +67,7 @@ services:
     restart: always
     stop_grace_period: 2m
   fixworker:
-    image: ghcr.io/someengineering/fixworker:edge
+    image: ghcr.io/someengineering/fixworker:edge@sha256:093916a6d3bd19587d08239bf426b69ffc0ba22fed106252d37f0d864fb5d5af
     container_name: fixworker
     depends_on:
       - fixcore
@@ -86,7 +86,7 @@ services:
     restart: always
     stop_grace_period: 2m
   fixmetrics:
-    image: ghcr.io/someengineering/fixmetrics:edge
+    image: ghcr.io/someengineering/fixmetrics:edge@sha256:9fc503a3b5d1b98ef1f1091f29a8274340c9fec800f90694a70bef7b083de3af
     container_name: fixmetrics
     depends_on:
       - fixcore
@@ -100,7 +100,7 @@ services:
     restart: always
     stop_grace_period: 2m
   fixshell:
-    image: ghcr.io/someengineering/fixshell:edge
+    image: ghcr.io/someengineering/fixshell:edge@sha256:9f332f81225c22efcc06a4defe87b8b5951c2abe5872e048bdba46bd550a1b68
     container_name: fixshell
     depends_on:
       - fixcore

@@ -6,7 +6,7 @@
 services:
   nprobe_collector:
     # container_name: nprobe
-    image: ntop/nprobe:latest
+    image: ntop/nprobe:latest@sha256:bebf0f64a8732fefd74fbff2a51c0a142e02dfa5bdb1968931eff0bbcea23687
     restart: always
     network_mode: "host"
     volumes:
@@ -28,7 +28,7 @@ services:
       ]
 
   ntopng:
-    image: ntop/ntopng:latest
+    image: ntop/ntopng:latest@sha256:f04cf26b7d11426cb9970c73258d26a50424264afda0cbf270424d4358ca588b
     # container_name: ntopng
     restart: always
     network_mode: "host"

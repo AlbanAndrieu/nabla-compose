@@ -1,11 +1,11 @@
 ---
 services:
   clickhouse:
-    image: clickhouse/clickhouse-server:25.8
+    image: clickhouse/clickhouse-server:25.8@sha256:0152dd511befe6a2c2ef53e930726179669b08116da78500b37c51c96ff5ee77
 
   litellm:
     # image: docker.litellm.ai/berriai/litellm:main-latest # Buggy v1.82.x # main-stable
-    image: ghcr.io/berriai/litellm:main-stable # ghcr.io/berriai/litellm:main-stable
+    image: ghcr.io/berriai/litellm:main-stable@sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3 # ghcr.io/berriai/litellm:main-stable
     command:
       - "--config"
       - "/app/config.yaml"

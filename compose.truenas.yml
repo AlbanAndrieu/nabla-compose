@@ -1,7 +1,7 @@
 services:
   homarr:
     container_name: homarr
-    image: ghcr.io/homarr-labs/homarr:latest
+    image: ghcr.io/homarr-labs/homarr:latest@sha256:b0b3ce2b5c025331b78c899938eefc56e073bfe973cb387a0d44957cf60ef33a
     restart: unless-stopped
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock # Optional, only if you want docker integration
@@ -12,7 +12,7 @@ services:
       - "7575:7575"
 
   ddns-updater:
-    image: qmcgaw/ddns-updater
+    image: qmcgaw/ddns-updater@sha256:62c3d69566395999565e07ad009feccd1800bde05a64492c30b7171cfbaafa7c
     container_name: ddns-updater
     network_mode: bridge
     ports:

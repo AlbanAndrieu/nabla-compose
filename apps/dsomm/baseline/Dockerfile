@@ -1,4 +1,7 @@
-FROM python:3.14.9-slim-bookworm
+FROM python:3.14.9-slim-bookworm@sha256:945c2676dc2b18e0c1f16879244122c57c0ffede60006bf3df159c507a31bcae
+# Version of the local wrapper; upstream baseline is pinned by DSOMM_BASELINE_REF.
+LABEL name="nabla-dsomm-baseline" \
+      version="0.1.0"
 
 ARG DSOMM_BASELINE_REF=3255561bc9162e335d2c79b72e12b1478075e610
 
