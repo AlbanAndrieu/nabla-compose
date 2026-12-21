@@ -37,7 +37,18 @@ def test_plan_maps_devices_vms_status_and_capacity():
         ("truenas", "nas", "active", "172.17.0.24/24")]
     # Sans TSV privé, aucune MAC n'est inventée.
     assert data["vms"] == [{"name": "vm1", "status": "active", "ip": "172.17.0.50/24", "mac": None,
-                            "entity_ref": "resource:default/vm1", "vcpus": 4, "memory_mib": 6144}]
+                            "entity_ref": "resource:default/vm1", "cluster": "truenas",
+                            "vcpus": 4, "memory_mib": 6144}]
+
+
+def test_vm_cluster_follows_its_hosted_by_relation():
+    # taloswkws tourne sous libvirt sur la workstation, pas dans la grappe TrueNAS.
+    ws = entity("talos-worker-ws", "virtual-machine", "172.17.0.53")
+    ws["x-nabla"] = {"relations": [{"type": "partOf", "target": "kubernetes"},
+                                   {"type": "hostedBy", "target": "workstation"}]}
+    data = mod.plan({**CATALOG, "entities": CATALOG["entities"] + [ws]})
+    assert {v["name"]: v["cluster"] for v in data["vms"]} == {
+        "talos-worker-ws": "workstation", "vm1": "truenas"}
 
 
 def test_plan_without_capture_does_not_invent_capacity():
@@ -91,11 +102,27 @@ def test_catalog_without_any_lan_address_is_refused():
 def test_mac_joined_by_ip_and_ambiguous_ip_dropped():
     macs = mod.macs_by_ip("name\tip\tmac\nfreenas\t172.17.0.24\tAA-BB-CC-00-00-01\n"
                           "br0\t172.17.0.24\taa:bb:cc:00:00:02\nvm\t172.17.0.50\t02:00:00:00:10:01\n")
-    assert macs == {"172.17.0.50": "02:00:00:00:10:01"}
+    # Deux MAC administrées localement : aucun pont identifiable, IP écartée.
+    assert macs == {"172.17.0.50": {"mac": "02:00:00:00:10:01"}}
     rows = {r["name"]: r for r in (lambda p: p["devices"] + p["vms"])(mod.plan(CATALOG, macs=macs))}
     assert rows["vm1"]["mac"] == "02:00:00:00:10:01"
     assert rows["truenas"]["mac"] is None
     assert "primary_mac_address" in mod.DJANGO_PROGRAM
+
+
+def test_bridge_mac_carries_the_ip_and_physical_mac_becomes_a_member():
+    macs = mod.macs_by_ip("name\tip\tmac\nfreenas\t172.17.0.24\t00:1b:21:00:00:01\n"
+                          "br0\t172.17.0.24\t5e:00:00:00:00:02\n")
+    assert macs == {"172.17.0.24": {"mac": "5e:00:00:00:00:02", "member_mac": "00:1b:21:00:00:01"}}
+    truenas = next(r for r in mod.plan(CATALOG, macs=macs)["devices"] if r["name"] == "truenas")
+    assert (truenas["mac"], truenas["member_mac"]) == ("5e:00:00:00:00:02", "00:1b:21:00:00:01")
+    assert 'type="bridge"' in mod.DJANGO_PROGRAM and "bridge=iface" in mod.DJANGO_PROGRAM
+
+
+def test_three_macs_on_one_ip_stay_ambiguous():
+    macs = mod.macs_by_ip("name\tip\tmac\na\t172.17.0.24\t00:1b:21:00:00:01\n"
+                          "b\t172.17.0.24\t5e:00:00:00:00:02\nc\t172.17.0.24\t00:1b:21:00:00:03\n")
+    assert macs == {}
 
 
 @pytest.mark.parametrize("text", ["ip\tmac\n", "name\tip\tmac\nx\t172.17.0.5\tnot-a-mac\n"])

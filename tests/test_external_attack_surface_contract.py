@@ -45,6 +45,11 @@ class ExternalAttackSurfaceContract(unittest.TestCase):
         b = text.index("- name: Scan (bounded, non-intrusive templates)")
         self.assertLess(a, b)
         self.assertIn("NUCLEI_PREFLIGHT_BLOCKED", text[a:b])
+        # Seul « hôte introuvable » (curl 6) est sauté ; toute autre erreur réseau reste bloquante.
+        pre = text[a:b]
+        self.assertIn("if (( curl_rc == 6 )); then", pre)
+        self.assertLess(pre.index("NUCLEI_PREFLIGHT_NO_WEB_RECORD"), pre.index("NUCLEI_PREFLIGHT_UNREACHABLE"))
+        self.assertIn("elif (( curl_rc != 0 )); then", pre)
         self.assertIn("PREFLIGHT_OUTCOME", text)
         self.assertEqual(text.count("X-Nabla-Scan: nabla-compose/nuclei/" +
                                     "$" + "{GITHUB_RUN_ID}"), 3)

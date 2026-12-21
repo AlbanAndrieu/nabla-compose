@@ -33,11 +33,18 @@ DEVICE_ROLES = {"virtualization-platform": "nas", "firewall-router": "firewall",
 STATUS = {"active": "active", "disabled": "offline", "planned": "planned", "retired": "decommissioning"}
 
 
-def macs_by_ip(text: str) -> dict[str, str]:
+def is_local_mac(mac: str) -> bool:
+    """Bit U/L du premier octet : MAC administrée localement (pont, interface virtuelle)."""
+    return bool(int(mac[:2], 16) & 0x02)
+
+
+def macs_by_ip(text: str) -> dict[str, dict[str, str]]:
     """Lit un TSV privé `name<TAB>ip<TAB>mac` (couples revus, PAIR_MATCH) et l'indexe par IP.
 
-    Les MAC réelles restent hors du dépôt. Une IP portant plusieurs MAC (TrueNAS : carte
-    et bridge) est ambiguë : elle est écartée plutôt que tranchée par le nom.
+    Les MAC réelles restent hors du dépôt. Une IP à deux MAC dont une seule est administrée
+    localement est un pont et sa carte membre (TrueNAS : br0 sur enp10s0, 21/12) : l'IP va à
+    la MAC du pont, la MAC constructeur à l'interface membre. Tout autre cas reste ambigu et
+    est écarté plutôt que tranché par le nom.
     """
     lines = text.splitlines()
     if not lines or lines[0] != "name\tip\tmac":
@@ -48,10 +55,17 @@ def macs_by_ip(text: str) -> dict[str, str]:
         if not re.fullmatch(r"(?:[0-9a-f]{2}:){5}[0-9a-f]{2}", mac := mac.lower().replace("-", ":")):
             raise ValueError(f"TSV MAC : MAC invalide pour {ip}")
         seen.setdefault(ip, set()).add(mac)
-    return {ip: next(iter(m)) for ip, m in seen.items() if len(m) == 1}
+    result: dict[str, dict[str, str]] = {}
+    for ip, found in seen.items():
+        local = [m for m in found if is_local_mac(m)]
+        if len(found) == 1:
+            result[ip] = {"mac": next(iter(found))}
+        elif len(found) == 2 and len(local) == 1:
+            result[ip] = {"mac": local[0], "member_mac": next(iter(found - set(local)))}
+    return result
 
 
-def plan(entities: dict, vms: list[dict] | None = None, macs: dict[str, str] | None = None) -> dict:
+def plan(entities: dict, vms: list[dict] | None = None, macs: dict[str, dict[str, str]] | None = None) -> dict:
     """Projette les entités V2 en appareils et VMs NetBox (sans effet de bord)."""
     capacity = {}
     for vm in vms or []:
@@ -71,14 +85,18 @@ def plan(entities: dict, vms: list[dict] | None = None, macs: dict[str, str] | N
             "name": name,
             "status": STATUS[state],
             "ip": f"{ip}/{LAN_PREFIX}" if ip else None,
-            "mac": (macs or {}).get(ip) if ip else None,
+            "mac": (macs or {}).get(ip, {}).get("mac") if ip else None,
             "entity_ref": f"resource:default/{name}",
         }
         if kind == "virtual-machine":
-            machines.append({**row, **capacity.get(name, {})})
+            # Grappe NetBox = hôte de la relation hostedBy (taloswkws : libvirt de la workstation).
+            hosts = [r["target"] for r in (entity.get("x-nabla") or {}).get("relations", [])
+                     if r.get("type") == "hostedBy"]
+            machines.append({**row, "cluster": hosts[0] if hosts else "truenas", **capacity.get(name, {})})
         elif kind in DEVICE_ROLES:
             # Sans adresse vérifiée (Freebox, pfSense retiré) : appareil importé sans IP.
-            devices.append({**row, "role": DEVICE_ROLES[kind]})
+            member = (macs or {}).get(ip, {}).get("member_mac") if ip else None
+            devices.append({**row, "role": DEVICE_ROLES[kind], **({"member_mac": member} if member else {})})
     if not any(d["ip"] for d in devices):
         raise ValueError("aucun appareil avec adresse LAN dans le catalogue")
     names = [r["name"] for r in devices + machines]
@@ -153,13 +171,21 @@ with transaction.atomic():
         dev = upsert(Device, {"name": row["name"], "site": site}, device_type=dtype, role=role,
                      status=row["status"], description=row["entity_ref"], comments=note)
         dev.tags.add(tag)
-        iface = upsert(Interface, {"device": dev, "name": "lan"}, type="other")
+        member_mac = row.get("member_mac")
+        iface = upsert(Interface, {"device": dev, "name": "lan"}, type="bridge" if member_mac else "other")
         assign_ip(row["ip"], iface, dev)
         assign_mac(row.get("mac"), iface)
-    ctype = upsert(ClusterType, {"slug": "truenas-vm"}, name="truenas-vm")
-    cluster = upsert(Cluster, {"name": "truenas"}, type=ctype, scope=site, status="active")
+        if member_mac:
+            # Carte physique membre du pont : porte la MAC constructeur, pas l'IP.
+            member = upsert(Interface, {"device": dev, "name": "lan-member"}, type="other", bridge=iface)
+            assign_mac(member_mac, member)
+    clusters = {}
     for row in PLAN["vms"]:
-        values = {"cluster": cluster, "site": site, "status": row["status"],
+        name = row["cluster"]
+        if name not in clusters:
+            ctype = upsert(ClusterType, {"slug": f"{name}-vm"}, name=f"{name}-vm")
+            clusters[name] = upsert(Cluster, {"name": name}, type=ctype, scope=site, status="active")
+        values = {"cluster": clusters[name], "site": site, "status": row["status"],
                   "description": row["entity_ref"], "comments": note}
         if "vcpus" in row:
             values.update(vcpus=row["vcpus"], memory=row["memory_mib"])
