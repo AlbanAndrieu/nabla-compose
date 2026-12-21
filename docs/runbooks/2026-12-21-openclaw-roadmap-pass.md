@@ -29,3 +29,14 @@ présenter l'absence de preuve comme une bonne santé actuelle.
 | Item | Classe | Blocage | Fiche de recette ou question |
 | --- | --- | --- | --- |
 | 2 | RUNTIME | Réception du SHA déployé NOT_RUN : devbox hors ligne ; agent Workstation après revue/fusion | docs/recettes/h05-audit-observations.md |
+
+## Publication et reprise
+
+La convergence native via `uv run bash scripts/agent-quality-gate.sh --fix`
+échoue à installer les dépendances Go des hooks : redirection vers
+`storage.googleapis.com` refusée (403). Aucun scanner désactivé ni contournement.
+L3 reste NOT_RUN ; ne pas pousser la branche de PR sans porte complète.
+H13 proposé par le moteur n'est pas entamé : arrêt sur la porte de publication,
+priorité à la réception et à la publication correcte de H05. Responsable : coder
+prochaine passe après disponibilité de la chaîne autorisée, ou mainteneur sur
+Workstation avec la même porte. OpenSpec CLI absent : validation NOT_RUN.
