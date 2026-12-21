@@ -13,6 +13,32 @@ spec.loader.exec_module(module)
 
 
 class DefectDojoImportPolicyTests(unittest.TestCase):
+    def test_strix_dast_minimal_only(self):
+        identity = "strix-" + "a" * 64
+        finding = {
+            "title": f"Strix DAST CWE-79 ({identity})",
+            "description": "Unverified Strix finding; review the private native SARIF before remediation.",
+            "severity": "Critical", "unique_id_from_tool": identity,
+            "active": True, "verified": False, "static_finding": False, "dynamic_finding": True,
+        }
+        report = {"name": "Nabla FastAPI Strix DAST", "type": "Strix DAST", "findings": [finding]}
+        def validate(value, service="fastapi-sample-strix", parser="Generic Findings Import"):
+            module.validate(service, parser, json.dumps(value).encode())
+        validate(report)
+        for changes in ({"description": "private evidence"}, {"dynamic_finding": False},
+                        {"static_finding": True}, {"verified": True}, {"url": "synthetic.invalid"},
+                        {"severity": "Unknown"}, {"title": "raw description"},
+                        {"unique_id_from_tool": "wrong"}):
+            with self.subTest(changes=changes), self.assertRaises(ValueError):
+                validate(dict(report, findings=[dict(finding, **changes)]))
+        for rows in ([], [finding, finding]):
+            with self.assertRaises(ValueError):
+                validate(dict(report, findings=rows))
+        with self.assertRaises(ValueError):
+            validate(report, service="fastapi-sample")
+        with self.assertRaises(ValueError):
+            validate(report, parser="SARIF")
+
     def test_valid_trivy_for_compose(self):
         module.validate("nabla-compose", "Trivy Scan", b'{"Results": []}')
 
