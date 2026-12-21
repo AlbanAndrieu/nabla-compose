@@ -5,3 +5,4 @@ Cet index ne vaut ni autorisation d'appliquer ni preuve de réception.
 | Item | Fiche | État | Responsable / déclencheur |
 | --- | --- | --- | --- |
 | H05 / 2 — instantané d'audit | [Fraîcheur et preuves absentes](recettes/h05-audit-freshness.md) | NOT_RUN runtime ; tests hors ligne | Propriétaire / agent Workstation, après fusion revue et déploiement autorisé |
+| H13 / 3 — CLI commune | [Contrat de scan](recettes/h13-scan-contract.md) | 25 tests + 147 sous-tests PASS ; runtime NOT_RUN | Propriétaire / Workstation, accès privé autorisé et SHA connus |

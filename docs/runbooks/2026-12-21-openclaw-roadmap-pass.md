@@ -30,3 +30,14 @@ Aucun statut DEPLOYED/ACCEPTED déduit des tests.
 Le diagnostic OpenSearch déjà documenté le 21/12 (exporteurs non installés)
 n'est pas une panne reproduite ici. Compte de monitoring et installation :
 actions privées du propriétaire, sans compte admin ni accès implicite.
+
+## Item suivant : H13
+
+CLI commune déjà livrée : 25 tests / 147 sous-tests PASS avec schéma OASIS
+au digest épinglé (les 3 skips initiaux sont levés). Aucun défaut reproduit
+sur ce corpus ; ne pas réimplémenter les acquis. Adoption consommateurs,
+RBAC, scans/imports privés et réception restent hors capacité de la devbox.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| 3 | RUNTIME | Adoption consommateurs et provenance réelle NOT_RUN : accès privé non autorisé depuis la devbox | docs/recettes/h13-scan-contract.md |
