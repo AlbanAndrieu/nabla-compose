@@ -59,3 +59,12 @@ Aucun défaut reproduit ni nouvelle rotation/activation.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | 5 | RUNTIME | ghcr-pull et parcours SSO NOT_RUN : accès privé cluster/navigateur absent | docs/recettes/h16-eso-keycloak.md |
+
+## Item suivant : H04
+
+Garde DECEPTION, audits autostart et cron testés hors ligne ; aucune
+activation, aucun marqueur de profil et aucune nouvelle exposition.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| 6 | RUNTIME | Inventaire exhaustif et isolation réelle NOT_RUN : captures privées absentes ; DECEPTION reste BLOCKED | docs/recettes/h04-deception-inventory.md |
