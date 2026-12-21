@@ -11,12 +11,44 @@ Interrupteur : scripts/truenas/litellm-external-llm.sh check|off|on.
 
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
 import yaml
 
 FALLBACK_KEYS = ("fallbacks", "content_policy_fallbacks", "context_window_fallbacks")
+
+
+def add_strix_pentest(config: dict) -> None:
+    """Add the dedicated, externally billed route only after explicit opt-in."""
+    if not os.environ.get("LITELLM_STRIX_WORKSTATION_API_KEY", "").strip():
+        raise ValueError("Strix upstream credential is missing")
+    if any(route["model_name"] == "pentest" for route in config["model_list"]):
+        raise ValueError("Strix pentest model already exists")
+    if "pentest" in (config.get("router_settings", {}).get("model_group_alias") or {}):
+        raise ValueError("Strix pentest alias already exists")
+    config["model_list"].append(
+        {
+            "model_name": "pentest",
+            "litellm_params": {
+                "model": "openai/gpt-5.6",
+                "api_base": "os.environ/LITELLM_WORKSTATION_API_BASE",
+                "api_key": "os.environ/LITELLM_STRIX_WORKSTATION_API_KEY",
+                "request_timeout": 300,
+                "stream_ttft_timeout": 90,
+            },
+            "model_info": {"mode": "chat", "supports_function_calling": True},
+        }
+    )
+    settings = config.setdefault("litellm_settings", {})
+    for key in FALLBACK_KEYS:
+        entries = settings.setdefault(key, [])
+        if any("pentest" in entry or any("pentest" in targets for targets in entry.values()) for entry in entries):
+            raise ValueError("Unexpected Strix fallback")
+        entries.append({"pentest": []})
+    if "pentest" in settings.get("default_fallbacks", []):
+        raise ValueError("Unexpected Strix default fallback")
 
 
 def local_only(config: dict) -> list[str]:
@@ -50,7 +82,21 @@ def main(argv: list[str]) -> int:
     with open(src, encoding="utf-8") as handle:
         text = handle.read()
     if mode == "on":
-        state, body = "on: config inchangée", text
+        enabled = os.environ.get("LITELLM_STRIX_PENTEST_ENABLED", "NO")
+        if enabled == "YES":
+            config = yaml.safe_load(text)
+            try:
+                add_strix_pentest(config)
+            except ValueError as exc:
+                print(f"nabla-external-llm: {exc}", file=sys.stderr)
+                return 2
+            state = "on: Strix pentest activé"
+            body = yaml.safe_dump(config, sort_keys=False, allow_unicode=True)
+        elif enabled == "NO":
+            state, body = "on: config inchangée", text
+        else:
+            print("nabla-external-llm: Strix opt-in must be YES or NO", file=sys.stderr)
+            return 2
     elif mode == "off":
         config = yaml.safe_load(text)
         removed = local_only(config)
