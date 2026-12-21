@@ -50,3 +50,12 @@ Les mesures et previews réelles ne peuvent être déduites des fixtures.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | 4 | RUNTIME | Budgets et capture privée des Apps NOT_RUN : accès Workstation absent | docs/recettes/h10-profile-preview.md |
+
+## Item suivant : H16
+
+30 tests de contrats existants PASS ; acquis du 20/12 conservés.
+Aucun défaut reproduit ni nouvelle rotation/activation.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| 5 | RUNTIME | ghcr-pull et parcours SSO NOT_RUN : accès privé cluster/navigateur absent | docs/recettes/h16-eso-keycloak.md |
