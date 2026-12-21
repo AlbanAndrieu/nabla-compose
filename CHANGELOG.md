@@ -1,3 +1,10 @@
+# [0.222.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.221.1...0.222.0) (2026-12-21)
+
+
+### Features
+
+* **security:** validate and import private Strix DAST findings ([#714](https://github.com/AlbanAndrieu/nabla-compose/issues/714)) ([439c7df](https://github.com/AlbanAndrieu/nabla-compose/commit/439c7df063198db710dae5c73617180145ca3212))
+
 ## [0.221.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.221.0...0.221.1) (2026-12-21)
 
 
