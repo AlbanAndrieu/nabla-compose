@@ -36,6 +36,6 @@ def test_http_probe_conditions_survive_projection() -> None:
     assert after["autoxpose"]["url"] == before["autoxpose"]["url"]
     assert after["autoxpose"]["conditions"] == before["autoxpose"]["conditions"]
     assert after["autoxpose"]["url"].startswith("http://")
-    # pfSense is disabled since 19/11/2026: declared in the native source, not rendered.
-    assert "pfsense" in before and "pfsense" not in after
+    # Doco-CD est désactivé depuis le 06/11/2026 : déclaré dans la source native, non rendu.
+    assert "doco-cd" in before and "doco-cd" not in after
     assert after["truenas"]["extra-labels"]["nabla_service_id"] == "truenas"

@@ -560,24 +560,6 @@ endpoints:
     url: tcp://172.17.0.24:31028
     conditions:
       - "[CONNECTED] == true"
-  - name: pfSense
-    group: network
-    interval: 60s
-    extra-labels:
-      nabla_monitor_id: pfsense
-      nabla_service_id: pfsense
-    url: tcp://172.17.0.1:10443
-    conditions:
-      - "[CONNECTED] == true"
-  - name: pfSense Exporter
-    group: observability
-    interval: 60s
-    extra-labels:
-      nabla_monitor_id: pfsense-exporter
-      nabla_service_id: pfsense-exporter
-    url: tcp://172.17.0.24:9945
-    conditions:
-      - "[CONNECTED] == true"
   - name: Pi-hole
     group: network
     interval: 60s
@@ -815,6 +797,153 @@ endpoints:
       nabla_monitor_id: wazuh-manager
       nabla_service_id: wazuh-manager
     url: tcp://172.17.0.24:1514
+    conditions:
+      - "[CONNECTED] == true"
+  # Couverture des services « unknown » (décision propriétaire 21/12/2026) : un check
+  # Gatus par service quand une sonde fiable existe, sinon not_observed documenté.
+  - name: Talos API taloscp01
+    group: infrastructure
+    interval: 60s
+    extra-labels:
+      nabla_monitor_id: taloscp01-apid
+      nabla_service_id: taloscp01
+    url: tcp://172.17.0.50:50000
+    conditions:
+      - "[CONNECTED] == true"
+  - name: Talos API taloswk01
+    group: infrastructure
+    interval: 60s
+    extra-labels:
+      nabla_monitor_id: taloswk01-apid
+      nabla_service_id: taloswk01
+    url: tcp://172.17.0.51:50000
+    conditions:
+      - "[CONNECTED] == true"
+  - name: Talos API taloswk02
+    group: infrastructure
+    interval: 60s
+    extra-labels:
+      nabla_monitor_id: taloswk02-apid
+      nabla_service_id: taloswk02
+    url: tcp://172.17.0.52:50000
+    conditions:
+      - "[CONNECTED] == true"
+  - name: Talos API taloswkws
+    group: infrastructure
+    interval: 60s
+    extra-labels:
+      nabla_monitor_id: talos-worker-ws-apid
+      nabla_service_id: talos-worker-ws
+    url: tcp://172.17.0.53:50000
+    conditions:
+      - "[CONNECTED] == true"
+  # /readyz et /livez exigent une authentification (401 anonyme) : le listener
+  # kube-apiserver du control plane sert de preuve de disponibilité du cluster.
+  - name: Talos Kubernetes API
+    group: infrastructure
+    interval: 60s
+    extra-labels:
+      nabla_monitor_id: talos-kube-apiserver
+      nabla_service_id: talos
+    url: tcp://172.17.0.50:6443
+    conditions:
+      - "[CONNECTED] == true"
+  # api_version est public et ne demande aucun jeton applicatif Freebox.
+  - name: Freebox API
+    group: network
+    interval: 60s
+    extra-labels:
+      nabla_monitor_id: freebox
+      nabla_service_id: freebox
+    url: http://192.168.1.254/api_version
+    conditions:
+      - "[STATUS] == 200"
+      - "has([BODY].api_version) == true"
+  # Le R7000 n'expose ni /health ni /metrics : relais DNS (53) et page
+  # d'administration (401 = interface servie) donnent une confiance suffisante.
+  - name: R7000 DNS relay
+    group: network
+    interval: 60s
+    extra-labels:
+      nabla_monitor_id: r7000-dns
+      nabla_service_id: r7000
+    url: tcp://172.17.0.1:53
+    conditions:
+      - "[CONNECTED] == true"
+  - name: R7000 administration
+    group: network
+    interval: 120s
+    extra-labels:
+      nabla_monitor_id: r7000-admin
+      nabla_service_id: r7000
+    url: http://172.17.0.1/
+    conditions:
+      - "[STATUS] == 401"
+  # Pooler régional eu-west-1 : prouve la plateforme, pas le projet ; la readiness
+  # de FastAPI Sample (PostgreSQL bloquant au démarrage) couvre le projet.
+  - name: Supabase pooler eu-west-1
+    group: data
+    interval: 120s
+    extra-labels:
+      nabla_monitor_id: supabase-pooler
+      nabla_service_id: supabase
+    url: tcp://aws-0-eu-west-1.pooler.supabase.com:6543
+    conditions:
+      - "[CONNECTED] == true"
+  # Vercel répond 429 « challenge » aux clients automatisés : 429 prouve que
+  # l'edge sert le site, pas le rendu applicatif (résiduel dans la roadmap).
+  - name: Site Alban
+    group: development
+    interval: 300s
+    extra-labels:
+      nabla_monitor_id: site-alban
+      nabla_service_id: site-alban
+    url: https://www.albanandrieu.com/
+    conditions:
+      - "[STATUS] == any(200, 429)"
+  - name: Site Bababou
+    group: development
+    interval: 300s
+    extra-labels:
+      nabla_monitor_id: site-bababou
+      nabla_service_id: site-bababou
+    url: https://www.bababou.com/
+    conditions:
+      - "[STATUS] == any(200, 429)"
+  - name: Workstation node exporter
+    group: infrastructure
+    interval: 60s
+    extra-labels:
+      nabla_monitor_id: workstation-node-exporter
+      nabla_service_id: workstation
+    url: http://172.17.0.57:9100/metrics
+    conditions:
+      - "[STATUS] == 200"
+  - name: Workstation GPU inference
+    group: ai
+    interval: 60s
+    extra-labels:
+      nabla_monitor_id: gpu-openai-compatible-inference
+      nabla_service_id: gpu-openai-compatible-inference
+    url: http://172.17.0.57:11434/api/version
+    conditions:
+      - "[STATUS] == 200"
+  - name: Plumber (workstation)
+    group: development
+    interval: 120s
+    extra-labels:
+      nabla_monitor_id: plumber-albandrieu
+      nabla_service_id: plumber-albandrieu
+    url: tcp://172.17.0.57:3001
+    conditions:
+      - "[CONNECTED] == true"
+  - name: Reactive (workstation)
+    group: development
+    interval: 120s
+    extra-labels:
+      nabla_monitor_id: reactive-albandrieu
+      nabla_service_id: reactive-albandrieu
+    url: tcp://172.17.0.57:3008
     conditions:
       - "[CONNECTED] == true"
 # Push-based results: gatus-mcp submit_external_result (App mcp-gatus) posts here with
