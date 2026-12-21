@@ -147,16 +147,22 @@ jobs:
           while IFS= read -r target || [[ -n "$target" ]]; do
             [[ -z "$target" ]] && continue
             count=$((count + 1))
+            curl_rc=0
             status="$(curl --silent --show-error \
               --connect-timeout 5 --max-time 12 --max-redirs 0 --proto '=https' --retry 0 \
               --header "User-Agent: Nabla-Security-Scan/1.0 (nabla-compose; nuclei)" \
               --header "X-Nabla-Scan: nabla-compose/nuclei/${GITHUB_RUN_ID}" \
               --header "@${access}" \
               --output /dev/null --dump-header "$headers" --write-out '%{http_code}' \
-              -- "$target/")" || {
-                echo "::error::NUCLEI_PREFLIGHT_UNREACHABLE: target_index=$count scanner NOT_RUN"
-                exit 1
-              }
+              -- "$target/")" || curl_rc=$?
+            if (( curl_rc == 6 )); then
+              # Apex sans enregistrement A/AAAA (domaine de messagerie seule) : pas de surface HTTP.
+              echo "::notice::NUCLEI_PREFLIGHT_NO_WEB_RECORD: target_index=$count not scanned"
+              continue
+            elif (( curl_rc != 0 )); then
+              echo "::error::NUCLEI_PREFLIGHT_UNREACHABLE: target_index=$count scanner NOT_RUN"
+              exit 1
+            fi
             rc=0
             python3 scripts/security/nuclei-preflight.py "$status" "$headers" || rc=$?
             if (( rc == 10 )); then
