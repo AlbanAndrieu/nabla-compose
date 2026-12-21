@@ -2941,6 +2941,8 @@ metadata:
   tags:
     - infrastructure
   annotations:
+    # Adresse statique de config/talos/nodes/taloswkws.yaml (import NetBox, H18).
+    albandrieu.com/lan-address: 172.17.0.53
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: optional-worker-capacity-can-wait-for-the-operator
@@ -2948,7 +2950,7 @@ metadata:
     albandrieu.com/bia-reviewed-at: "2026-12-13"
     albandrieu.com/bia-impact-operational: low
 spec:
-  type: host-platform
+  type: virtual-machine
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
 x-nabla:

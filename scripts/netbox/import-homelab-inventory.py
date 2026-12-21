@@ -89,7 +89,10 @@ def plan(entities: dict, vms: list[dict] | None = None, macs: dict[str, dict[str
             "entity_ref": f"resource:default/{name}",
         }
         if kind == "virtual-machine":
-            machines.append({**row, **capacity.get(name, {})})
+            # Grappe NetBox = hôte de la relation hostedBy (taloswkws : libvirt de la workstation).
+            hosts = [r["target"] for r in (entity.get("x-nabla") or {}).get("relations", [])
+                     if r.get("type") == "hostedBy"]
+            machines.append({**row, "cluster": hosts[0] if hosts else "truenas", **capacity.get(name, {})})
         elif kind in DEVICE_ROLES:
             # Sans adresse vérifiée (Freebox, pfSense retiré) : appareil importé sans IP.
             member = (macs or {}).get(ip, {}).get("member_mac") if ip else None
@@ -176,10 +179,13 @@ with transaction.atomic():
             # Carte physique membre du pont : porte la MAC constructeur, pas l'IP.
             member = upsert(Interface, {"device": dev, "name": "lan-member"}, type="other", bridge=iface)
             assign_mac(member_mac, member)
-    ctype = upsert(ClusterType, {"slug": "truenas-vm"}, name="truenas-vm")
-    cluster = upsert(Cluster, {"name": "truenas"}, type=ctype, scope=site, status="active")
+    clusters = {}
     for row in PLAN["vms"]:
-        values = {"cluster": cluster, "site": site, "status": row["status"],
+        name = row["cluster"]
+        if name not in clusters:
+            ctype = upsert(ClusterType, {"slug": f"{name}-vm"}, name=f"{name}-vm")
+            clusters[name] = upsert(Cluster, {"name": name}, type=ctype, scope=site, status="active")
+        values = {"cluster": clusters[name], "site": site, "status": row["status"],
                   "description": row["entity_ref"], "comments": note}
         if "vcpus" in row:
             values.update(vcpus=row["vcpus"], memory=row["memory_mib"])
