@@ -407,6 +407,26 @@ endpoints:
   url: tcp://172.17.0.24:5601
   conditions:
   - '[CONNECTED] == true'
+- name: OpenSearch Exporter
+  group: observability
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: opensearch-exporter
+    nabla_service_id: opensearch-exporter
+    nabla_entity_ref: component:default/opensearch-exporter
+  url: tcp://172.17.0.24:9114
+  conditions:
+  - '[CONNECTED] == true'
+- name: OpenSearch Security Exporter
+  group: observability
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: opensearch-security-exporter
+    nabla_service_id: opensearch-security-exporter
+    nabla_entity_ref: component:default/opensearch-security-exporter
+  url: tcp://172.17.0.24:9115
+  conditions:
+  - '[CONNECTED] == true'
 - name: Open WebUI
   group: ai
   interval: 60s

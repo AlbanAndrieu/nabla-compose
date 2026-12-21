@@ -427,7 +427,7 @@ scrape_configs:
           - 172.17.0.24:9114
         labels:
           platform: truenas
-          operational_state: planned
+          operational_state: active
           role: database
           database: opensearch
 
@@ -437,6 +437,6 @@ scrape_configs:
           - 172.17.0.24:9115
         labels:
           platform: truenas
-          operational_state: planned
+          operational_state: active
           role: database
           database: opensearch-security

@@ -422,6 +422,28 @@
     "port": 5601
   },
   {
+    "id": "opensearch-exporter",
+    "type": "port",
+    "name": "OpenSearch Exporter",
+    "description": "Nabla generated monitor: opensearch-exporter",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "hostname": "172.17.0.24",
+    "port": 9114
+  },
+  {
+    "id": "opensearch-security-exporter",
+    "type": "port",
+    "name": "OpenSearch Security Exporter",
+    "description": "Nabla generated monitor: opensearch-security-exporter",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "hostname": "172.17.0.24",
+    "port": 9115
+  },
+  {
     "id": "openwebui",
     "type": "port",
     "name": "Open WebUI",
