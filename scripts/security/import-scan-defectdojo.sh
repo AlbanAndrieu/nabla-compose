@@ -17,7 +17,7 @@ TOKEN_FILE="${DEFECTDOJO_IMPORT_TOKEN_FILE:-/mnt/cpool/secrets/runtime/defectdoj
 API="http://172.17.0.24:31085/api/v2/reimport-scan/"
 TRANSPORT=(--proto '=http')
 # FastAPI native image imports use verified TLS/SNI at the existing LAN ingress.
-if [[ "${SERVICE_ID}" == fastapi-sample-image || "${SERVICE_ID}" == *-security-audit || "${SERVICE_ID}" == *-opengrep || "${SERVICE_ID}" == ctem-mail || "${SERVICE_ID}" == workstation-host || "${ZAP_IMPORT_PROFILE}" == private-native ]]; then
+if [[ "${SERVICE_ID}" == fastapi-sample-image || "${SERVICE_ID}" == *-security-audit || "${SERVICE_ID}" == *-opengrep || "${SERVICE_ID}" == ctem-mail || "${SERVICE_ID}" == fastapi-sample-strix || "${SERVICE_ID}" == workstation-host || "${ZAP_IMPORT_PROFILE}" == private-native ]]; then
   API="https://defectdojo.int.albandrieu.com/api/v2/reimport-scan/"
   TRANSPORT=(--proto '=https' --resolve 'defectdojo.int.albandrieu.com:443:172.17.0.24')
 fi
@@ -82,6 +82,25 @@ if [[ "${ZAP_IMPORT_PROFILE}" == private-native ]]; then
   [[ "${DEFECTDOJO_PRIVATE_ZAP_APPROVED:-}" == YES ]] ||
     fail "private native ZAP evidence requires DEFECTDOJO_PRIVATE_ZAP_APPROVED=YES"
 fi
+if [[ "${SERVICE_ID}" == fastapi-sample-strix ]]; then
+  STRIX_DIR=/mnt/cpool/defectdojo/imports/strix
+  [[ "${REPORT}" =~ ^/mnt/cpool/defectdojo/imports/strix/strix-[a-f0-9]{64}[.]json$ ]] ||
+    fail "Strix report must use the dedicated inbox and digest filename"
+  [[ -d "${STRIX_DIR}" && ! -L "${STRIX_DIR}" && "$(realpath -e -- "${REPORT}")" == "${REPORT}" ]] ||
+    fail "Strix report must have a canonical private path"
+  [[ "$(stat -c %u:%g "${STRIX_DIR}")" == 0:0 && "$(stat -c %a "${STRIX_DIR}")" == 700 ]] ||
+    fail "Strix inbox must be root:root 0700"
+  [[ "$(stat -c %u:%g "${REPORT}")" == 0:0 && "$(stat -c %a "${REPORT}")" == 600 ]] ||
+    fail "Strix report must be root:root 0600"
+  [[ "${DEFECTDOJO_STRIX_APPROVED_SHA256:-}" =~ ^[a-f0-9]{64}$ ]] ||
+    fail "explicit reviewed Strix export SHA-256 required"
+  strix_digest="$(sha256sum -- "${REPORT}")"
+  [[ "${strix_digest%% *}" == "${DEFECTDOJO_STRIX_APPROVED_SHA256}" &&
+     "${REPORT}" == "${STRIX_DIR}/strix-${DEFECTDOJO_STRIX_APPROVED_SHA256}.json" ]] ||
+    fail "reviewed Strix digest mismatch"
+  [[ "${DEFECTDOJO_IMPORT_TOKEN_FILE:-}" == /mnt/cpool/secrets/runtime/defectdojo/strix-import-token ]] ||
+    fail "dedicated Strix import token required"
+fi
 command -v curl >/dev/null || fail "curl required"
 # Fail closed outside the canonical TrueNAS host: the API is bound to its LAN
 # address, not to loopback. Dataset presence alone does not prove host identity.
@@ -111,7 +130,7 @@ if [[ -n "${RECEIPT_FILE}" ]]; then
   else
     # The receipt is bound to the exact reviewed staged report, never a caller-
     # selected path. No arbitrary filesystem output and no raw GitHub artifact.
-    [[ "${REPORT}" =~ ^/mnt/cpool/defectdojo/imports/(nabla-compose/compose-[1-9][0-9]*-trivy[.]json|fastapi-sample/fastapi-[1-9][0-9]*-trivy[.]json|site-alban/site-alban-[1-9][0-9]*-(trivy|nuclei)[.]json|site-alban/site-alban-[1-9][0-9]*-zap[.]xml|site-bababou/site-bababou-[1-9][0-9]*-zap[.]xml|site-bababou/site-bababou-[1-9][0-9]*-(trivy|nuclei)[.]json|security-audit/(fastapi-sample|nabla-compose|nabla-site-alban|nabla-site-bababou)-[0-9]{4}-[0-9]{2}-[0-9]{2}-security-audit[.]json|opengrep/(fastapi-sample|nabla-compose|nabla-site-alban|nabla-site-bababou)-[0-9]{4}-[0-9]{2}-[0-9]{2}-opengrep[.]json)$ ]] ||
+    [[ "${REPORT}" =~ ^/mnt/cpool/defectdojo/imports/(strix/strix-[a-f0-9]{64}[.]json|nabla-compose/compose-[1-9][0-9]*-trivy[.]json|fastapi-sample/fastapi-[1-9][0-9]*-trivy[.]json|site-alban/site-alban-[1-9][0-9]*-(trivy|nuclei)[.]json|site-alban/site-alban-[1-9][0-9]*-zap[.]xml|site-bababou/site-bababou-[1-9][0-9]*-zap[.]xml|site-bababou/site-bababou-[1-9][0-9]*-(trivy|nuclei)[.]json|security-audit/(fastapi-sample|nabla-compose|nabla-site-alban|nabla-site-bababou)-[0-9]{4}-[0-9]{2}-[0-9]{2}-security-audit[.]json|opengrep/(fastapi-sample|nabla-compose|nabla-site-alban|nabla-site-bababou)-[0-9]{4}-[0-9]{2}-[0-9]{2}-opengrep[.]json)$ ]] ||
       fail "receipt requires a reviewed GitHub Actions inbox report"
     [[ "${RECEIPT_FILE}" == "${REPORT%.*}.import-response.json" ]] ||
       fail "receipt filename must match its staged report"
