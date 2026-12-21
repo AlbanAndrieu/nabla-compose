@@ -8,3 +8,8 @@
 - [ ] 1.4 Comparer app.stats et cAdvisor borné, OTLP FastAPI/LiteLLM/Alloy/Tempo, dashboard métriques absentes ≠ zéro.
 
 Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu'après preuve de la tâche, conserver les limites et NOT_RUN. Aucun changement de priorité.
+
+Préparation 1.1 au 21/12 : collecteur d’audit CODED/TESTED hors ligne
+(fraîcheur Gatus partagée, board périmé/inconnu, absence de séries).
+[Recette ciblée](../../../docs/recettes/h05-audit-freshness.md) NOT_RUN ;
+la tâche reste ouverte pour la réception et le relais bout-en-bout.
