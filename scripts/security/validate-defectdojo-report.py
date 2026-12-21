@@ -198,6 +198,42 @@ def validate_dependency_track_fpf(report: dict) -> None:
             raise ValueError("unapproved Dependency-Track FPF finding")
 
 
+def validate_strix_dast(report: dict) -> None:
+    """Only minimized, unverified DAST findings from the private FastAPI collector."""
+    if set(report) != {"name", "type", "findings"} or (
+        report["name"] != "Nabla FastAPI Strix DAST"
+        or report["type"] != "Strix DAST"
+        or not isinstance(report["findings"], list)
+        or not 0 < len(report["findings"]) <= 1000
+    ):
+        raise ValueError("invalid Strix DAST envelope")
+    seen = set()
+    for row in report["findings"]:
+        if not isinstance(row, dict) or set(row) != {
+            "title", "description", "severity", "unique_id_from_tool",
+            "active", "verified", "static_finding", "dynamic_finding",
+        }:
+            raise ValueError("unapproved Strix DAST fields")
+        identity = row["unique_id_from_tool"]
+        title = row["title"]
+        if not isinstance(identity, str) or not re.fullmatch(r"strix-[a-f0-9]{64}", identity):
+            raise ValueError("invalid Strix identity")
+        if (
+            not isinstance(title, str)
+            or not re.fullmatch(r"Strix DAST (?:CWE-[1-9][0-9]{0,5}|CVE-[0-9]{4}-[0-9]{4,10}|UNCLASSIFIED) \(" + identity + r"\)", title)
+            or row["description"] != "Unverified Strix finding; review the private native SARIF before remediation."
+            or not isinstance(row["severity"], str)
+            or row["severity"] not in SECURITY_AUDIT_SEVERITY
+            or row["active"] is not True
+            or row["verified"] is not False
+            or row["static_finding"] is not False
+            or row["dynamic_finding"] is not True
+            or identity in seen
+        ):
+            raise ValueError("unapproved Strix finding or duplicate")
+        seen.add(identity)
+
+
 def validate(service: str, scanner: str, data: bytes, *, private_zap_native: bool = False) -> None:
     policy = json.loads(POLICY.read_text(encoding="utf-8"))
     if not policy.get("defaultDeny"):
@@ -287,6 +323,9 @@ def validate(service: str, scanner: str, data: bytes, *, private_zap_native: boo
         validate_dependency_track_fpf(report)
         return
     if scanner == "Generic Findings Import":
+        if service == "fastapi-sample-strix":
+            validate_strix_dast(report)
+            return
         if service == "workstation-host":
             validate_workstation_host(report)
             return
