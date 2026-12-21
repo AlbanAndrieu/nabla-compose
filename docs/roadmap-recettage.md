@@ -1,0 +1,19 @@
+# Index des recettes Workstation
+
+Cet index ne vaut ni autorisation d'appliquer ni preuve de réception.
+
+| Item | Fiche | État | Responsable / déclencheur |
+| --- | --- | --- | --- |
+| H05 / 2 — instantané d'audit | [Fraîcheur et preuves absentes](recettes/h05-audit-freshness.md) | NOT_RUN runtime ; tests hors ligne | Propriétaire / agent Workstation, après fusion revue et déploiement autorisé |
+| H13 / 3 — CLI commune | [Contrat de scan](recettes/h13-scan-contract.md) | 25 tests + 147 sous-tests PASS ; runtime NOT_RUN | Propriétaire / Workstation, accès privé autorisé et SHA connus |
+| H10 / 4 — profils | [Preview et budgets](recettes/h10-profile-preview.md) | 56 tests + 58 sous-tests PASS ; runtime NOT_RUN | Propriétaire / Workstation, capture privée autorisée |
+| H16 / 5 — ESO/Keycloak | [Reliquats](recettes/h16-eso-keycloak.md) | 30 tests PASS ; nouvelle réception NOT_RUN | Propriétaire / Workstation, accès autorisé |
+| H04 / 6 — DECEPTION | [Inventaire préalable](recettes/h04-deception-inventory.md) | 23 tests / 45 sous-tests PASS, 5 NOT_RUN (root) ; runtime NOT_RUN, BLOCKED | Propriétaire / Workstation, inventaire autorisé |
+
+## Chemins canoniques des fiches
+
+- `docs/recettes/h05-audit-freshness.md`
+- `docs/recettes/h13-scan-contract.md`
+- `docs/recettes/h10-profile-preview.md`
+- `docs/recettes/h16-eso-keycloak.md`
+- `docs/recettes/h04-deception-inventory.md`

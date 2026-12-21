@@ -2,11 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 import importlib.util
 import json
 from pathlib import Path
 import stat
+
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
@@ -25,8 +27,8 @@ def responses(**overrides):
         "/livez": {"status": "alive", "version": "v0+1.76.2", "contract": "x", "checked_at": "t"},
         "/v2/version": {"release_version": "1.76.2", "build_revision": REVISION, "mcp": {"secret": "no"}},
         "/api/v1/endpoints/statuses": [
-            {"key": "core_vaultwarden", "results": [{"success": False}, {"success": True}]},
-            {"key": "home_home-assistant", "results": [{"success": False}]},
+            {"key": "core_vaultwarden", "results": [{"success": False, "timestamp": NOW.isoformat()}, {"success": True, "timestamp": NOW.isoformat()}]},
+            {"key": "home_home-assistant", "results": [{"success": False, "timestamp": NOW.isoformat()}]},
             {"key": "new_endpoint", "results": []},
         ],
         "/api/v1/query": {"data": {"result": [
@@ -101,7 +103,7 @@ def test_unreadable_source_is_not_run_not_a_service_failure():
 
 def test_all_green_is_pass_and_missing_revision_is_unverified():
     healthy = responses(**{
-        "/api/v1/endpoints/statuses": [{"key": "a", "results": [{"success": True}]}],
+        "/api/v1/endpoints/statuses": [{"key": "a", "results": [{"success": True, "timestamp": NOW.isoformat()}]}],
         "/api/v1/query": {"data": {"result": [{"metric": {"job": "node"}, "value": [0, "1"]}]}},
     })
     green = board(rows=[{"id": "immich", "state": "ok"}])
@@ -165,3 +167,72 @@ def test_real_inventory_declares_the_stopped_apps():
     assert catalog["clickhouse"] == "disabled" and catalog["opensearch"] == "active"
     assert collector.component_of("exportarr_sonarr", catalog) == "sonarr-exporter"
     assert collector.component_of("opensearch-security", catalog) == "opensearch-security"
+
+
+@pytest.mark.parametrize("state", ["stale", "pending"])
+@pytest.mark.parametrize("observed", ["ok", "fail"])
+def test_board_without_fresh_evidence_is_unverified(state, observed):
+    result = collector.check_health_board(board(state=state, rows=[{"id": "app", "state": observed}]))
+    assert result["verdict"] == "UNVERIFIED"
+
+
+@pytest.mark.parametrize("rows", [[], [{"id": "app", "state": "unknown"}],
+                                    [{"id": "app", "state": "profile_inactive"}]])
+def test_board_empty_or_unknown_never_passes(rows):
+    assert collector.check_health_board(board(rows=rows))["verdict"] == "UNVERIFIED"
+
+
+def test_board_failure_verdict_does_not_depend_on_exportable_identifier():
+    result = collector.check_health_board(board(rows=[{"id": "not exportable", "state": "fail"}]))
+    assert result["verdict"] == "FAIL"
+    assert result["details"]["failing_components"] == []
+
+
+@pytest.mark.parametrize("success", [True, False])
+@pytest.mark.parametrize("offset", [-181, 1])
+def test_gatus_old_or_future_samples_never_assert_service_health(success, offset):
+    result = collector.check_gatus(responses(**{"/api/v1/endpoints/statuses": [
+        {"key": "app", "results": [{"success": success, "timestamp":
+                                   (NOW + timedelta(seconds=offset)).isoformat()}]},
+    ]}), now=NOW)
+    assert result["verdict"] == "UNVERIFIED"
+    assert result["details"]["down"] == result["details"]["up"] == 0
+
+
+@pytest.mark.parametrize("error", ["HTTP 401 private", "HTTP 403 private"])
+def test_gatus_denial_is_not_service_failure(error):
+    result = collector.check_gatus(responses(**{"/api/v1/endpoints/statuses": [
+        {"key": "app", "results": [{"success": False, "timestamp": NOW.isoformat(), "error": error}]},
+    ]}), now=NOW)
+    assert result["verdict"] == "UNVERIFIED"
+    assert result["details"]["unverified"] == 1
+    assert "private" not in json.dumps(result)
+
+
+def test_gatus_failure_verdict_does_not_depend_on_exportable_identifier():
+    result = collector.check_gatus(responses(**{"/api/v1/endpoints/statuses": [
+        {"key": "not exportable", "results": [{"success": False, "timestamp": NOW.isoformat()}]},
+    ]}), now=NOW)
+    assert result["verdict"] == "FAIL"
+    assert result["details"]["failing_components"] == []
+
+
+@pytest.mark.parametrize("endpoints", [[], [{"key": "app", "results": []}],
+                                         [{"key": "app", "results": [{"success": True}]}]])
+def test_gatus_empty_or_undated_evidence_never_passes(endpoints):
+    assert collector.check_gatus(responses(**{"/api/v1/endpoints/statuses": endpoints}), now=NOW)["verdict"] == "UNVERIFIED"
+
+
+def test_empty_prometheus_result_is_not_healthy():
+    assert collector.check_prometheus(responses(**{"/api/v1/query": {"data": {"result": []}}}), {})["verdict"] == "UNVERIFIED"
+
+
+@pytest.mark.parametrize("state", ["stale", "pending", "fresh"])
+def test_snapshot_without_board_evidence_is_incomplete_not_green(state):
+    healthy = responses(**{
+        "/api/v1/endpoints/statuses": [{"key": "app", "results": [{"success": True, "timestamp": NOW.isoformat()}]}],
+        "/api/v1/query": {"data": {"result": [{"metric": {"job": "node"}, "value": [0, "1"]}]}},
+    })
+    snap = collector.build_snapshot(healthy, board(state=state, rows=[]), now=NOW, catalog={})
+    assert snap["overall"] == "INCOMPLETE"
+    assert snap["verdict_counts"] == {"PASS": 4, "UNVERIFIED": 1}

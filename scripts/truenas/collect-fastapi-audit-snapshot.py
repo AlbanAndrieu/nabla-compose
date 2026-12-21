@@ -32,6 +32,10 @@ from urllib.request import urlopen
 
 SCHEMA = "nabla-fastapi-audit-snapshot/v1"
 CHECKOUT = Path(__file__).resolve().parents[2]
+if str(CHECKOUT) not in sys.path:
+    sys.path.insert(0, str(CHECKOUT))
+from scripts.lib.gatus_observations import interpret_monitor_result, probe_verdict  # noqa: E402
+
 DEFAULT_OUTPUT = Path("/mnt/cpool/logs/fastapi-audit/fastapi-audit-snapshot.json")
 SAMPLE_URL = os.environ.get("SAMPLE_URL", "http://172.17.0.24:8091")
 GATUS_URL = os.environ.get("GATUS_URL", "http://127.0.0.1:8085")
@@ -111,24 +115,27 @@ def check_health_board(fetch_keyed: Fetch) -> dict[str, Any]:
         "unverified": sum(1 for s in states if s not in ("ok", "fail", "scheduled")),
         "failing_components": failing,
     }
-    if board.get("state") not in ("fresh", "stale"):
+    if board.get("state") != "fresh":
         verdict = "UNVERIFIED"
+        details.update(up=0, down=0, unverified=len(states), failing_components=[])
     else:
-        verdict = "FAIL" if failing else "PASS"
+        verdict = "FAIL" if details["down"] else "UNVERIFIED" if not states or details["unverified"] else "PASS"
     return {"verdict": verdict, "details": details}
 
 
-def check_gatus(fetch: Fetch) -> dict[str, Any]:
+def check_gatus(fetch: Fetch, now: datetime | None = None) -> dict[str, Any]:
     endpoints = fetch(f"{GATUS_URL}/api/v1/endpoints/statuses?page=1&pageSize=500")
-    last = [(e.get("key"), (e.get("results") or [{}])[-1].get("success")) for e in endpoints]
-    failing = ids([key for key, success in last if success is False])
+    observed_at = now or datetime.now(UTC)
+    # Réutiliser la fraîcheur (180 s) et les refus du contrat Gatus existant.
+    last = [(e.get("key"), probe_verdict(*interpret_monitor_result(e.get("results"), observed_at))) for e in endpoints]
     details = {
-        "up": sum(1 for _, s in last if s is True),
-        "down": sum(1 for _, s in last if s is False),
-        "unverified": sum(1 for _, s in last if s is None),
-        "failing_components": failing,
+        "up": sum(1 for _, verdict in last if verdict == "PASS"),
+        "down": sum(1 for _, verdict in last if verdict == "FAIL"),
+        "unverified": sum(1 for _, verdict in last if verdict not in ("PASS", "FAIL")),
+        "failing_components": ids([key for key, verdict in last if verdict == "FAIL"]),
     }
-    return {"verdict": "FAIL" if failing else "PASS", "details": details}
+    verdict = "FAIL" if details["down"] else "UNVERIFIED" if not last or details["unverified"] else "PASS"
+    return {"verdict": verdict, "details": details}
 
 
 def catalog_status() -> dict[str, str]:
@@ -164,7 +171,7 @@ def check_prometheus(fetch: Fetch, catalog: dict[str, str] | None = None) -> dic
         "failing_components": ids(failing),
         "expected_components": ids(expected),
     }
-    return {"verdict": "FAIL" if failing else "PASS", "details": details}
+    return {"verdict": "FAIL" if failing else "PASS" if series else "UNVERIFIED", "details": details}
 
 
 def checkout_sha() -> str | None:
@@ -185,7 +192,7 @@ def build_snapshot(fetch: Fetch = http_json, fetch_keyed: Fetch = keyed_json,
         timed("fastapi_livez", lambda: check_livez(fetch)),
         timed("fastapi_version", lambda: check_version(fetch)),
         timed("health_board", lambda: check_health_board(fetch_keyed)),
-        timed("gatus", lambda: check_gatus(fetch)),
+        timed("gatus", lambda: check_gatus(fetch, now=now)),
         timed("prometheus_targets", lambda: check_prometheus(fetch, catalog)),
     ]
     counts: dict[str, int] = {}
