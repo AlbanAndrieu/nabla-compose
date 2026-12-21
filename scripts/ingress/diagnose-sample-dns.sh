@@ -8,7 +8,9 @@ case "${MODE}" in
   *) echo "Usage: $0 [--check|--truenas|--workstation]" >&2; exit 2 ;;
 esac
 PUBLIC_HOST="${SAMPLE_DNS_PUBLIC_HOST:-fastapi-sample.albandrieu.com}"
-PRIVATE_HOST="${SAMPLE_DNS_PRIVATE_HOST:-sample.int.albandrieu.com}"
+# sample.int.albandrieu.com supprimé le 21/12/2026 (plus d'Unbound/pfSense) : le nom
+# privé ne se vérifie plus que s'il est fourni explicitement.
+PRIVATE_HOST="${SAMPLE_DNS_PRIVATE_HOST:-}"
 TRUENAS_IP="${SAMPLE_DNS_TRUENAS_IP:-172.17.0.24}"
 PFSENSE_DNS="${SAMPLE_DNS_PFSENSE_IP:-172.17.0.1}"
 PIHOLE_DNS="${SAMPLE_DNS_PIHOLE_IP:-172.17.0.24}"
@@ -16,7 +18,7 @@ PUBLIC_DNS="${SAMPLE_DNS_PUBLIC_RESOLVER:-1.1.1.1}"
 IFACE="${SAMPLE_DNS_IFACE:-eno1}"
 PIHOLE_CONTAINER="${SAMPLE_DNS_PIHOLE_CONTAINER:-pihole}"
 
-for hostname in "${PUBLIC_HOST}" "${PRIVATE_HOST}"; do
+for hostname in "${PUBLIC_HOST}" ${PRIVATE_HOST:+"${PRIVATE_HOST}"}; do
   [[ "${hostname}" =~ ^[a-zA-Z0-9][a-zA-Z0-9.-]{0,251}$ ]] || { echo 'invalid DNS hostname' >&2; exit 2; }
 done
 for address in "${TRUENAS_IP}" "${PFSENSE_DNS}" "${PIHOLE_DNS}" "${PUBLIC_DNS}"; do
@@ -74,7 +76,8 @@ check_public Pi-hole "${PIHOLE_DNS}" "${pihole_public}"
 check_public public-resolver "${PUBLIC_DNS}" "${external_public}"
 
 echo '==> Sample DNS private: TrueNAS-bound hostname'
-for resolver in "${PIHOLE_DNS}" "${PFSENSE_DNS}"; do
+[[ -n "${PRIVATE_HOST}" ]] || echo 'SKIP: no private hostname configured (SAMPLE_DNS_PRIVATE_HOST)'
+for resolver in ${PRIVATE_HOST:+"${PIHOLE_DNS}" "${PFSENSE_DNS}"}; do
   answers="$(lookup_a "${resolver}" "${PRIVATE_HOST}")"
   printf 'dns=%s name=%s A=%s\n' "${resolver}" "${PRIVATE_HOST}" "${answers//$'\n'/,}"
   if grep -Fxq "${TRUENAS_IP}" <<<"${answers}"; then
@@ -140,7 +143,7 @@ else
 
 fi
 
-if [[ "${MODE}" == --workstation ]]; then
+if [[ "${MODE}" == --workstation && -n "${PRIVATE_HOST}" ]]; then
   echo '==> Sample workstation: system resolution of private .int hostname'
   if command -v getent >/dev/null 2>&1; then
     private_system="$(getent ahostsv4 "${PRIVATE_HOST}" 2>/dev/null |
@@ -210,7 +213,9 @@ if [[ "${MODE}" == --workstation ]]; then
 fi
 
 if [[ "${pihole_public}" == *"${TRUENAS_IP}"* ]]; then
-  echo "ACTION: Pi-hole v6 Local DNS: remove only '${TRUENAS_IP} ${PUBLIC_HOST}'; preserve '${PRIVATE_HOST}'"
+  preserve=''
+  [[ -z "${PRIVATE_HOST}" ]] || preserve="; preserve '${PRIVATE_HOST}'"
+  echo "ACTION: Pi-hole v6 Local DNS: remove only '${TRUENAS_IP} ${PUBLIC_HOST}'${preserve}"
   echo "ACTION: rerun the diagnostic after Pi-hole's managed DNS configuration is updated"
 fi
 if [[ "${MODE}" == --workstation && -n "${active_dns:-}" ]] &&

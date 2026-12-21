@@ -121,11 +121,20 @@ esac
         outcome = self.run_dns(
             "--workstation", MOCK_ACTIVE_DNS="1.1.1.1 1.0.0.1",
             MOCK_PRIVATE_SYS="missing",
+            SAMPLE_DNS_PRIVATE_HOST="sample.int.albandrieu.com",
         )
         self.assertEqual(outcome.returncode, 0, outcome.stdout + outcome.stderr)
         self.assertIn("public DNS (Cloudflare) alone is not sufficient", outcome.stdout)
         self.assertIn("DNS differs from pfSense", outcome.stdout)
         self.assertIn("sample_dns_summary failures=0 warnings=2", outcome.stdout)
+
+    def test_retired_private_hostname_is_not_queried_by_default(self) -> None:
+        # Nom privé supprimé le 21/12/2026 : sans configuration explicite, ni requête ni avertissement.
+        outcome = self.run_dns("--workstation", MOCK_PRIVATE_SYS="missing")
+        self.assertEqual(outcome.returncode, 0, outcome.stdout + outcome.stderr)
+        self.assertIn("SKIP: no private hostname configured", outcome.stdout)
+        self.assertNotIn("sample.int.albandrieu.com", outcome.stdout)
+        self.assertNotIn("private .int hostname", outcome.stdout)
 
     def test_check_mode_never_attempts_local_truenas_docker(self) -> None:
         result = self.run_dns("--check", MOCK_MISSING_PIHOLE="1")

@@ -111,7 +111,7 @@ def test_critical_monitor_ids_come_from_backstage_refs():
         endpoint["extra-labels"]["nabla_monitor_id"]: endpoint
         for endpoint in source["endpoints"]
     }
-    for service_id in ("pfsense", "postgresql", "truenas"):
+    for service_id in ("freebox", "postgresql", "truenas"):
         assert monitors[service_id]["extra-labels"]["nabla_service_id"] == service_id
 
 
