@@ -53,6 +53,18 @@ class EsoOptionBContract(unittest.TestCase):
         # keycloak-idp est poussé par scripts/talos/materialize-keycloak-idp-secret.py.
         self.assertEqual({entry["name"] for entry in config["objects"]} | {"keycloak-idp"}, granted)
 
+    def test_ghcr_pull_is_rendered_as_dockerconfigjson_from_the_pushed_token(self) -> None:
+        docs = [d for d in yaml.safe_load_all((ESO / "consumers/keycloak.yaml").read_text(encoding="utf-8")) if d]
+        es = next(d for d in docs if d["kind"] == "ExternalSecret" and d["metadata"]["name"] == "ghcr-pull")
+        target = es["spec"]["target"]
+        # imagePullSecrets n'accepte que ce type ; Retain garde le pull si la source disparaît.
+        self.assertEqual(target["template"]["type"], "kubernetes.io/dockerconfigjson")
+        self.assertEqual((target["creationPolicy"], target["deletionPolicy"]), ("Orphan", "Retain"))
+        self.assertIn("{{ .CR_PAT }}", target["template"]["data"][".dockerconfigjson"])
+        self.assertEqual([d["remoteRef"]["key"] for d in es["spec"]["data"]], ["ghcr-pull"])
+        deployment = yaml.safe_load((ROOT / "kubernetes/keycloak/deployment.yaml").read_text(encoding="utf-8"))
+        self.assertIn({"name": "ghcr-pull"}, deployment["spec"]["template"]["spec"]["imagePullSecrets"])
+
     def test_push_manifest_carries_only_a_fingerprint_of_the_values(self) -> None:
         push = load_push_module()
         doc = push.secret_manifest("secrets-source", "eso-smoke", {"token": "s3cr3t"})

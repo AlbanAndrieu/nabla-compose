@@ -20,7 +20,6 @@ services:
       - 8083:8080
     environment:
       - DEBUG=true
-      #- LOCALAI_API_KEY=sk-1234567890 #nosec allow:gitleaks
     volumes:
       - ./volumes/models:/models
       - ./volumes/backends:/backends
@@ -90,13 +89,12 @@ services:
       dockerfile: Dockerfile.webui
     ports:
       - 3002:3000 # 3001 is used by anythingllm API
-    #image: quay.io/mudler/localagi:master
+    # image: quay.io/mudler/localagi:master
     environment:
       - LOCALAGI_MODEL=${MODEL_NAME:-gemma-3-4b-it-qat}
       - LOCALAGI_MULTIMODAL_MODEL=${MULTIMODAL_MODEL:-moondream2-20250414}
       - LOCALAGI_IMAGE_MODEL=${IMAGE_MODEL:-sd-1.5-ggml}
       - LOCALAGI_LLM_API_URL=http://localai:8080
-      #- LOCALAGI_LLM_API_KEY=sk-1234567890 #nosec allow:gitleaks
       - LOCALAGI_LOCALRAG_URL=http://localrecall:8080
       - LOCALAGI_STATE_DIR=/pool
       - LOCALAGI_TIMEOUT=5m

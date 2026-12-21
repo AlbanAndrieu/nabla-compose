@@ -133,6 +133,7 @@ services:
       # - REDIS_URL=redis://:XXX@172.17.0.24:30059
       # Optional upstream LiteLLM proxy on the GPU workstation. The existing
       # LITELLM_IDE_API_KEY is injected through runtime secrets.
+      LITELLM_STRIX_PENTEST_ENABLED: ${LITELLM_STRIX_PENTEST_ENABLED:-NO}
       LITELLM_WORKSTATION_API_BASE: ${LITELLM_WORKSTATION_API_BASE:-http://172.17.0.57:4000/v1}
       # Streamable HTTP endpoint exposed by apps/cyberbro/compose.yml.
       CYBERBRO_MCP_URL: ${CYBERBRO_MCP_URL:-http://172.17.0.24:8013/mcp}

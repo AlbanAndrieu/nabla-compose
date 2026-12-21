@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:3effff41864df77d596a28aa8c9136a5320c34b0193789b3e35f528d6a6c5dd8",
+  "catalogRevision": "sha256:35eb2ea94c67b810c1615bbe161d40d97508402dabf46d9e1c37c32c8ba4f510",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -12027,7 +12027,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/lan-address": "172.17.0.53"
         },
         "description": "Talos worker VM taloswkws (172.17.0.53, libvirt macvtap on eno1) on the GPU workstation (172.17.0.57): 8 GiB, 4 vCPU of schedulable capacity as a regular worker (test taint removed 07/12), isolated from the GPU inference stack. LAN-only, no WAN exposure.",
         "labels": {
@@ -12046,7 +12047,7 @@
       "spec": {
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
-        "type": "host-platform"
+        "type": "virtual-machine"
       },
       "x-nabla": {
         "relations": [

@@ -1,3 +1,17 @@
+## [0.221.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.221.0...0.221.1) (2026-12-21)
+
+
+### Bug Fixes
+
+* **truenas:** release scheduled jobs once a rebooted transaction has accepted deferred debt ([#710](https://github.com/AlbanAndrieu/nabla-compose/issues/710)) ([9740a43](https://github.com/AlbanAndrieu/nabla-compose/commit/9740a4348acdfb0a2e3ef4e19a1ccb63672d53e4))
+
+# [0.221.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.220.0...0.221.0) (2026-12-21)
+
+
+### Features
+
+* **security:** add opt-in Strix pentest model route ([#709](https://github.com/AlbanAndrieu/nabla-compose/issues/709)) ([be1cbc7](https://github.com/AlbanAndrieu/nabla-compose/commit/be1cbc72ee1c9c7b6a7b9c795a4c37d25327e074))
+
 # [0.220.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.219.1...0.220.0) (2026-12-20)
 
 
