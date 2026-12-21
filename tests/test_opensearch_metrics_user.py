@@ -85,3 +85,13 @@ def test_secret_file_read(tmp_path: Path) -> None:
     path.write_text(f"OTHER=1\nES_PASSWORD={FAKE}\n", encoding="utf-8")
     path.chmod(0o600)
     assert MOD.read_secret(path, "ES_PASSWORD", require_root_owner=False) == FAKE
+
+
+def test_admin_secret_falls_back_to_canonical_env(tmp_path: Path) -> None:
+    secrets, env = tmp_path / ".env.secrets", tmp_path / ".env"
+    with pytest.raises(ValueError):
+        MOD.first_present((secrets, env))
+    env.write_text("OPENSEARCH_PASSWORD=x\n", encoding="utf-8")
+    assert MOD.first_present((secrets, env)) == env
+    secrets.write_text("OPENSEARCH_PASSWORD=y\n", encoding="utf-8")
+    assert MOD.first_present((secrets, env)) == secrets

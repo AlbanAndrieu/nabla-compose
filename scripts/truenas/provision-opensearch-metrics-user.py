@@ -41,7 +41,11 @@ ROLE_BODY = {
         }
     ],
 }
-ADMIN_ENV = Path("/mnt/cpool/secrets/runtime/opensearch/.env.secrets")
+# Le mot de passe admin vit aujourd'hui dans .env (constat du 21/12) ; .env.secrets est la cible.
+ADMIN_ENVS = (
+    Path("/mnt/cpool/secrets/runtime/opensearch/.env.secrets"),
+    Path("/mnt/cpool/secrets/runtime/opensearch/.env"),
+)
 METRICS_ENV = Path("/mnt/cpool/secrets/runtime/opensearch-exporter/.env.secrets")
 SAFE_MODES = {0o600, 0o400, 0o640}
 
@@ -66,6 +70,14 @@ def read_secret(path: Path, key: str, *, require_root_owner: bool = True) -> str
     if len(values) != 1 or not values[0]:
         raise ValueError(f"{key} absente, vide ou dupliquée dans {path}")
     return values[0]
+
+
+def first_present(paths: tuple[Path, ...]) -> Path:
+    """Premier fichier existant ; read_secret contrôle ensuite propriétaire et mode."""
+    for path in paths:
+        if path.exists() or path.is_symlink():
+            return path
+    raise ValueError("aucun fichier secret OpenSearch admin dans " + ", ".join(map(str, paths)))
 
 
 def http_request(base_url: str, *, verify_tls: bool) -> Request:
@@ -139,7 +151,7 @@ def main(argv: list[str] | None = None) -> int:
         print("BLOCKED: lancer en root sur TrueNAS pour lire les secrets runtime", file=sys.stderr)
         return 2
     try:
-        admin = ("admin", read_secret(ADMIN_ENV, "OPENSEARCH_PASSWORD"))
+        admin = ("admin", read_secret(first_present(ADMIN_ENVS), "OPENSEARCH_PASSWORD"))
         metrics = (USER, read_secret(METRICS_ENV, "ES_PASSWORD"))
     except ValueError as exc:
         print(f"BLOCKED: {exc}", file=sys.stderr)
