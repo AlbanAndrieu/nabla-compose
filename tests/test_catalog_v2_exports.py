@@ -275,7 +275,7 @@ services:
             if "runtime" not in row:
                 continue
             ref = ref_by_source[f"{row['sourcePath']}#services/{row['composeService']}"]
-            expected = {key: row["runtime"][key] for key in ("provider", "appId", "containerService") if key in row["runtime"]}
+            expected = {key: row["runtime"][key] for key in ("provider", "appId", "containerService", "namespace", "workload") if key in row["runtime"]}
             projected = dict(runtime_by_ref[ref] or {})
             projected.pop("source", None)
             projected.pop("composeProfiles", None)  # services.json keeps it out until Sample accepts it.

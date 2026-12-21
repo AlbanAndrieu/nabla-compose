@@ -166,7 +166,7 @@ _DEFAULT_VALUE_RE = re.compile(r"^\$\{[A-Za-z0-9_]+:?-([^}]*)\}$")
 _LAN_ADDRESS = "albandrieu.com/lan-address"
 _DEFAULT_HOST_REF = "resource:default/truenas"
 # The runtime join consumers need once services.json is gone; networks derive from Compose.
-_RUNTIME_FIELDS = ("provider", "appId", "containerService")
+_RUNTIME_FIELDS = ("provider", "appId", "containerService", "namespace", "workload")
 # endoflife.date product slug; Sample /api/homelab/versions fetches it as-is.
 _LTS_PRODUCT_RE = re.compile(r"^[a-z0-9][a-z0-9-]{0,62}$")
 # A moving tag names no release, so it can never be compared with an LTS cycle.

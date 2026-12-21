@@ -1,3 +1,10 @@
+# [0.224.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.223.0...0.224.0) (2026-12-21)
+
+
+### Features
+
+* **catalog:** declare Keycloak as a Kubernetes runtime ([#717](https://github.com/AlbanAndrieu/nabla-compose/issues/717)) ([45c7d85](https://github.com/AlbanAndrieu/nabla-compose/commit/45c7d85ec36f2aaf9cd5b3fbf2df64f2bd786baf)), closes [fastapi-sample#606](https://github.com/fastapi-sample/issues/606)
+
 # [0.223.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.222.0...0.223.0) (2026-12-21)
 
 
