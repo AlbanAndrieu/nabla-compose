@@ -2,43 +2,43 @@ name: greenbone-community-edition
 
 services:
   vulnerability-tests:
-    image: registry.community.greenbone.net/community/vulnerability-tests
+    image: registry.community.greenbone.net/community/vulnerability-tests@sha256:0883618b9cc0105dd65f2e72cbf4b77d98980e2a7d5c464700a8f55464ed661c
     environment:
       FEED_RELEASE: "24.10"
     volumes:
       - vt_data_vol:/mnt
 
   notus-data:
-    image: registry.community.greenbone.net/community/notus-data
+    image: registry.community.greenbone.net/community/notus-data@sha256:0860cad58f67e02e6e51dec8c21bd69b8415f54c8eb1c8a3554684ac39e61b3d
     volumes:
       - notus_data_vol:/mnt
 
   scap-data:
-    image: registry.community.greenbone.net/community/scap-data
+    image: registry.community.greenbone.net/community/scap-data@sha256:aaa3a8f3347317fb369c331359fce7d5475672d366e82b48132912d2a834894c
     volumes:
       - scap_data_vol:/mnt
 
   cert-bund-data:
-    image: registry.community.greenbone.net/community/cert-bund-data
+    image: registry.community.greenbone.net/community/cert-bund-data@sha256:aac96c1a130493e050a8cafb6cf7fa1f86aa8621a99cf0c09d6b5214a2bf9a9d
     volumes:
       - cert_data_vol:/mnt
 
   dfn-cert-data:
-    image: registry.community.greenbone.net/community/dfn-cert-data
+    image: registry.community.greenbone.net/community/dfn-cert-data@sha256:decd485e08adead120b753fac522946eebec49640836d87eb26f7bd7b15b6430
     volumes:
       - cert_data_vol:/mnt
     depends_on:
       - cert-bund-data
 
   data-objects:
-    image: registry.community.greenbone.net/community/data-objects
+    image: registry.community.greenbone.net/community/data-objects@sha256:9f6b1be80cd8f571199ad3f11a05652f3f756352600a965db5edd40af945d866
     environment:
       FEED_RELEASE: "24.10"
     volumes:
       - data_objects_vol:/mnt
 
   report-formats:
-    image: registry.community.greenbone.net/community/report-formats
+    image: registry.community.greenbone.net/community/report-formats@sha256:a881cd80c04ad465a932b26dc4ad4ce1a3554183255850f0f98a61044327216a
     environment:
       FEED_RELEASE: "24.10"
     volumes:
@@ -47,7 +47,7 @@ services:
       - data-objects
 
   gpg-data:
-    image: registry.community.greenbone.net/community/gpg-data
+    image: registry.community.greenbone.net/community/gpg-data@sha256:af0a9d948c07feb07fb685f27406283988f1f93e90a1eaf77003fcfb25d89970
     volumes:
       - gpg_data_vol:/mnt
 
@@ -66,14 +66,14 @@ services:
   #     start_period: 10s
 
   pg-gvm:
-    image: registry.community.greenbone.net/community/pg-gvm:stable
+    image: registry.community.greenbone.net/community/pg-gvm:stable@sha256:4f03fb67e8d2fbe142402b5bbf78bda8c89ae5e2b0fa88d6c0a4aa0f72891ad0
     restart: on-failure
     volumes:
       - psql_data_vol:/var/lib/postgresql
       - psql_socket_vol:/var/run/postgresql
 
   gvmd:
-    image: registry.community.greenbone.net/community/gvmd:stable
+    image: registry.community.greenbone.net/community/gvmd:stable@sha256:ddb290476ed422c0d36e9f22bb0e5a3f956230b6ba9fbe797042ab31d2af51fc
     restart: on-failure
     ports:
       - 127.0.0.1:5433:5432
@@ -105,7 +105,7 @@ services:
         condition: service_completed_successfully
 
   gsa:
-    image: registry.community.greenbone.net/community/gsa:stable
+    image: registry.community.greenbone.net/community/gsa:stable@sha256:957811aefa3ab04c5ce078d836f61741009e5ea2a971ab2636b38f19dc6eeff4
     restart: on-failure
     ports:
       - 127.0.0.1:9392:80
@@ -117,7 +117,7 @@ services:
   # and changes log output to /var/log/openvas instead /var/log/gvm
   # to reduce likelyhood of unwanted log interferences
   configure-openvas:
-    image: registry.community.greenbone.net/community/openvas-scanner:stable
+    image: registry.community.greenbone.net/community/openvas-scanner:stable@sha256:3a8ada8ce8849cd9df0bdf2d2430d9a1322390f1326dfaa7e018356c5a7d2090
     volumes:
       - openvas_data_vol:/mnt
       - openvas_log_data_vol:/var/log/openvas
@@ -134,7 +134,7 @@ services:
 
   # shows logs of openvas
   openvas:
-    image: registry.community.greenbone.net/community/openvas-scanner:stable
+    image: registry.community.greenbone.net/community/openvas-scanner:stable@sha256:3a8ada8ce8849cd9df0bdf2d2430d9a1322390f1326dfaa7e018356c5a7d2090
     restart: on-failure
     volumes:
       - openvas_data_vol:/etc/openvas
@@ -150,7 +150,7 @@ services:
         condition: service_completed_successfully
 
   openvasd:
-    image: registry.community.greenbone.net/community/openvas-scanner:stable
+    image: registry.community.greenbone.net/community/openvas-scanner:stable@sha256:3a8ada8ce8849cd9df0bdf2d2430d9a1322390f1326dfaa7e018356c5a7d2090
     restart: on-failure
     environment:
       # `service_notus` is set to disable everything but notus,
@@ -179,7 +179,7 @@ services:
           - openvasd
 
   ospd-openvas:
-    image: registry.community.greenbone.net/community/ospd-openvas:stable
+    image: registry.community.greenbone.net/community/ospd-openvas:stable@sha256:31a85272abc77521c98451ce6834ed7d2f887e98ff1b26ff3fd94f00d000b169
     restart: on-failure
     hostname: ospd-openvas.local
     cap_add:
@@ -218,7 +218,7 @@ services:
         condition: service_completed_successfully
 
   gvm-tools:
-    image: registry.community.greenbone.net/community/gvm-tools
+    image: registry.community.greenbone.net/community/gvm-tools@sha256:53d294ab34b1a7fe3582826560aa8a6dcdfb395e396b195a03dd7d4b3b9cd885
     volumes:
       - gvmd_socket_vol:/run/gvmd
       - ospd_openvas_socket_vol:/run/ospd

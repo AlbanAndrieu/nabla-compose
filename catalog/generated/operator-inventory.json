@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:d716d86826735c6fb9b9649fc493889ca35588b3b6693a0fd8ba7e83b73437f2",
+  "catalogRevision": "sha256:60d533028f275bb679c960c53e146f10c0add3bd322ebd904f76d6011aac5075",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -3456,6 +3456,27 @@
     },
     {
       "category": "development",
+      "criticality": "medium",
+      "description": "Public Next.js site www.bababou.com hosted on Vercel (repository nabla-site-bababou); declared here because it is not a Compose App.",
+      "environments": [
+        {
+          "cloudflareTunnel": false,
+          "external": true,
+          "name": "production",
+          "url": "https://www.bababou.com"
+        }
+      ],
+      "id": "site-bababou",
+      "kind": "web-app",
+      "name": "Site Bababou",
+      "presentationRole": "service",
+      "runtime": {
+        "provider": "external"
+      },
+      "sourcePath": "catalog/catalog-info.yaml"
+    },
+    {
+      "category": "development",
       "icon": "🧹",
       "id": "sonarqube",
       "kind": "code-quality",
@@ -4031,6 +4052,7 @@
     "reactive-resume",
     "searxng",
     "site-alban",
+    "site-bababou",
     "supabase",
     "sybase",
     "talos",
@@ -4046,7 +4068,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:bddaff88f9893f8f59c45e2dcb6a6ed4c2610cfd966b5010d2aefc8ac33ff54d",
+  "operatorRevision": "sha256:e1e832437c9de749163098025827729b2c76eab559cfd5975ad9fbf5d404af08",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",

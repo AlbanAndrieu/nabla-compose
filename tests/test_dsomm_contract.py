@@ -114,6 +114,8 @@ class DsommContractTests(unittest.TestCase):
         self.assertRegex(
             dockerfile, re.compile(r"^FROM python:3\.\d+\.\d+-slim\S*$", re.M)
         )
+        self.assertIn('LABEL name="nabla-dsomm-baseline"', dockerfile)
+        self.assertRegex(dockerfile, r'\bversion="\d+\.\d+\.\d+"')
         self.assertIn(
             "apt-get install -y --no-install-recommends ca-certificates git gh",
             dockerfile,

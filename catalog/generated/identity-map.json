@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:d716d86826735c6fb9b9649fc493889ca35588b3b6693a0fd8ba7e83b73437f2",
+  "catalogRevision": "sha256:60d533028f275bb679c960c53e146f10c0add3bd322ebd904f76d6011aac5075",
   "mappings": [
     {
       "entityRef": "component:default/2fauth",
@@ -1082,6 +1082,12 @@
       "sourceType": "gatus"
     },
     {
+      "entityRef": "resource:default/freebox",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "freebox",
+      "sourceType": "gatus"
+    },
+    {
       "entityRef": "component:default/garage",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "garage",
@@ -1097,6 +1103,12 @@
       "entityRef": "component:default/gatus",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "gatus",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "resource:default/gpu-openai-compatible-inference",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "gpu-openai-compatible-inference",
       "sourceType": "gatus"
     },
     {
@@ -1322,18 +1334,6 @@
       "sourceType": "gatus"
     },
     {
-      "entityRef": "resource:default/pfsense",
-      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
-      "sourceId": "pfsense",
-      "sourceType": "gatus"
-    },
-    {
-      "entityRef": "component:default/pfsense-exporter",
-      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
-      "sourceId": "pfsense-exporter",
-      "sourceType": "gatus"
-    },
-    {
       "entityRef": "resource:default/pihole",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "pihole",
@@ -1349,6 +1349,12 @@
       "entityRef": "component:default/plumber",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "plumber",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "component:default/plumber-albandrieu",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "plumber-albandrieu",
       "sourceType": "gatus"
     },
     {
@@ -1400,6 +1406,24 @@
       "sourceType": "gatus"
     },
     {
+      "entityRef": "resource:default/r7000",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "r7000-admin",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "resource:default/r7000",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "r7000-dns",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "component:default/reactive-albandrieu",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "reactive-albandrieu",
+      "sourceType": "gatus"
+    },
+    {
       "entityRef": "resource:default/redis",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "redis",
@@ -1436,6 +1460,18 @@
       "sourceType": "gatus"
     },
     {
+      "entityRef": "component:default/site-alban",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "site-alban",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "component:default/site-bababou",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "site-bababou",
+      "sourceType": "gatus"
+    },
+    {
       "entityRef": "component:default/sonarqube",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "sonarqube",
@@ -1448,9 +1484,45 @@
       "sourceType": "gatus"
     },
     {
+      "entityRef": "resource:default/supabase",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "supabase-pooler",
+      "sourceType": "gatus"
+    },
+    {
       "entityRef": "component:default/sybase-exporter",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "sybase-exporter",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "resource:default/talos",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "talos-kube-apiserver",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "resource:default/talos-worker-ws",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "talos-worker-ws-apid",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "resource:default/taloscp01",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "taloscp01-apid",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "resource:default/taloswk01",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "taloswk01-apid",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "resource:default/taloswk02",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "taloswk02-apid",
       "sourceType": "gatus"
     },
     {
@@ -1487,6 +1559,12 @@
       "entityRef": "component:default/wazuh-manager",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "wazuh-manager",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "resource:default/workstation",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "workstation-node-exporter",
       "sourceType": "gatus"
     }
   ],

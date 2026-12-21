@@ -39,8 +39,10 @@ resolvectl dns eno1
 Docker, NetworkManager et systemd ; aucune CI payante. Le contrôle Pi-hole
 inspecte uniquement la présence du hostname public dans les fichiers
 connus et n'en affiche jamais le contenu. La correction de `pihole.toml`
-doit être réalisée par la configuration gérée de Pi-hole après revue,
-sans effacer le hostname privé `sample.int.albandrieu.com`.
+doit être réalisée par la configuration gérée de Pi-hole après revue.
+Le hostname privé `sample.int.albandrieu.com` est supprimé depuis le 21/12/2026
+(plus d'Unbound/pfSense) : le diagnostic ne l'interroge plus que si
+`SAMPLE_DNS_PRIVATE_HOST` est fourni ; l'accès LAN direct reste `http://172.17.0.24:8091`.
 
 **Interprétation des retours du 23 octobre :** une sortie `just sample-dns`
 avec `failures=1` reste un échec attendu tant que Pi-hole répond par
@@ -57,8 +59,8 @@ Un WARN Docker sur un poste Linux qui n'héberge pas Pi-hole n'est plus attendu.
 `just sample-dns-workstation` lit désormais les propriétés
 `ipv4.dns`, `ipv4.ignore-auto-dns`, `ipv4.dns-priority` et
 `ipv4.dns-search` du **profil NetworkManager actif**, sans secrets.
-Elle vérifie également `getent ahostsv4 sample.int.albandrieu.com`
-pour éviter qu'un DNS Quad9 public cache une régression sur la zone
+Elle vérifie également `getent ahostsv4` du nom privé, quand
+`SAMPLE_DNS_PRIVATE_HOST` est fourni, pour éviter qu'un DNS Quad9 public cache une régression sur la zone
 privée. Les cas mockés ont été portés à **8 tests**, incluant une réponse DNS NetworkManager vide (code de sortie zéro) et les modes TrueNAS/workstation (exécution du
 nouveau HEAD : `NOT_RUN`). Voir le dossier d'incident pour les
 étapes de remédiation sous Pi-hole v6.

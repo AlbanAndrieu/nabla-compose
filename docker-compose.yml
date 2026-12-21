@@ -8,7 +8,7 @@ configs:
 
 services:
   docker-socket-proxy:
-    image: tecnativa/docker-socket-proxy:0.3.0
+    image: tecnativa/docker-socket-proxy:0.3.0@sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2
     container_name: docker-socket-proxy
     # Workstation-local proxy. The catalog identity component:default/docker-socket-proxy
     # belongs to the TrueNAS service in apps/docker-socket-proxy/compose.yml.
@@ -39,7 +39,7 @@ services:
     # is paused until its Docker write boundary is decided. Opt-in profile keeps
     # the definition without starting it on `docker compose up`.
     profiles: ["doco-cd-legacy-workstation"]
-    image: ghcr.io/kimdre/doco-cd:0.85.1
+    image: ghcr.io/kimdre/doco-cd:0.85.1@sha256:2f4650dfcd25c17d7c6b274a47b1e205d8408e3ee12a33aa3a2459b4604757ef
     container_name: doco-cd
     restart: unless-stopped
     ports:

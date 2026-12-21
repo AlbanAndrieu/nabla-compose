@@ -136,6 +136,17 @@ endpoints:
   url: http://172.17.0.24:8091/health
   conditions:
   - '[STATUS] == 200'
+- name: Freebox API
+  group: network
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: freebox
+    nabla_service_id: freebox
+    nabla_entity_ref: resource:default/freebox
+  url: http://192.168.1.254/api_version
+  conditions:
+  - '[STATUS] == 200'
+  - has([BODY].api_version) == true
 - name: Garage S3 API
   group: data
   interval: 60s
@@ -166,6 +177,16 @@ endpoints:
   url: tcp://172.17.0.24:8085
   conditions:
   - '[CONNECTED] == true'
+- name: Workstation GPU inference
+  group: ai
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: gpu-openai-compatible-inference
+    nabla_service_id: gpu-openai-compatible-inference
+    nabla_entity_ref: resource:default/gpu-openai-compatible-inference
+  url: http://172.17.0.57:11434/api/version
+  conditions:
+  - '[STATUS] == 200'
 - name: Grafana
   group: observability
   interval: 60s
@@ -468,6 +489,16 @@ endpoints:
   url: tcp://172.17.0.24:31070
   conditions:
   - '[CONNECTED] == true'
+- name: Plumber (workstation)
+  group: development
+  interval: 120s
+  extra-labels:
+    nabla_monitor_id: plumber-albandrieu
+    nabla_service_id: plumber-albandrieu
+    nabla_entity_ref: component:default/plumber-albandrieu
+  url: tcp://172.17.0.57:3001
+  conditions:
+  - '[CONNECTED] == true'
 - name: Plumber API
   group: development
   interval: 60s
@@ -550,6 +581,36 @@ endpoints:
   conditions:
   - '[STATUS] >= 200'
   - '[STATUS] < 400'
+- name: R7000 administration
+  group: network
+  interval: 120s
+  extra-labels:
+    nabla_monitor_id: r7000-admin
+    nabla_service_id: r7000
+    nabla_entity_ref: resource:default/r7000
+  url: http://172.17.0.1/
+  conditions:
+  - '[STATUS] == 401'
+- name: R7000 DNS relay
+  group: network
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: r7000-dns
+    nabla_service_id: r7000
+    nabla_entity_ref: resource:default/r7000
+  url: tcp://172.17.0.1:53
+  conditions:
+  - '[CONNECTED] == true'
+- name: Reactive (workstation)
+  group: development
+  interval: 120s
+  extra-labels:
+    nabla_monitor_id: reactive-albandrieu
+    nabla_service_id: reactive-albandrieu
+    nabla_entity_ref: component:default/reactive-albandrieu
+  url: tcp://172.17.0.57:3008
+  conditions:
+  - '[CONNECTED] == true'
 - name: Redis
   group: data
   interval: 60s
@@ -590,6 +651,26 @@ endpoints:
   url: http://172.17.0.24:31054/api/health
   conditions:
   - '[STATUS] == 200'
+- name: Site Alban
+  group: development
+  interval: 300s
+  extra-labels:
+    nabla_monitor_id: site-alban
+    nabla_service_id: site-alban
+    nabla_entity_ref: component:default/site-alban
+  url: https://www.albanandrieu.com/
+  conditions:
+  - '[STATUS] == any(200, 429)'
+- name: Site Bababou
+  group: development
+  interval: 300s
+  extra-labels:
+    nabla_monitor_id: site-bababou
+    nabla_service_id: site-bababou
+    nabla_entity_ref: component:default/site-bababou
+  url: https://www.bababou.com/
+  conditions:
+  - '[STATUS] == any(200, 429)'
 - name: Squid Proxy
   group: network
   interval: 60s
@@ -598,6 +679,66 @@ endpoints:
     nabla_service_id: squid
     nabla_entity_ref: component:default/squid
   url: tcp://172.17.0.24:3128
+  conditions:
+  - '[CONNECTED] == true'
+- name: Supabase pooler eu-west-1
+  group: data
+  interval: 120s
+  extra-labels:
+    nabla_monitor_id: supabase-pooler
+    nabla_service_id: supabase
+    nabla_entity_ref: resource:default/supabase
+  url: tcp://aws-0-eu-west-1.pooler.supabase.com:6543
+  conditions:
+  - '[CONNECTED] == true'
+- name: Talos Kubernetes API
+  group: infrastructure
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: talos-kube-apiserver
+    nabla_service_id: talos
+    nabla_entity_ref: resource:default/talos
+  url: tcp://172.17.0.50:6443
+  conditions:
+  - '[CONNECTED] == true'
+- name: Talos API taloswkws
+  group: infrastructure
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: talos-worker-ws-apid
+    nabla_service_id: talos-worker-ws
+    nabla_entity_ref: resource:default/talos-worker-ws
+  url: tcp://172.17.0.53:50000
+  conditions:
+  - '[CONNECTED] == true'
+- name: Talos API taloscp01
+  group: infrastructure
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: taloscp01-apid
+    nabla_service_id: taloscp01
+    nabla_entity_ref: resource:default/taloscp01
+  url: tcp://172.17.0.50:50000
+  conditions:
+  - '[CONNECTED] == true'
+- name: Talos API taloswk01
+  group: infrastructure
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: taloswk01-apid
+    nabla_service_id: taloswk01
+    nabla_entity_ref: resource:default/taloswk01
+  url: tcp://172.17.0.51:50000
+  conditions:
+  - '[CONNECTED] == true'
+- name: Talos API taloswk02
+  group: infrastructure
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: taloswk02-apid
+    nabla_service_id: taloswk02
+    nabla_entity_ref: resource:default/taloswk02
+  url: tcp://172.17.0.52:50000
   conditions:
   - '[CONNECTED] == true'
 - name: Tempo
@@ -650,6 +791,16 @@ endpoints:
   url: tcp://172.17.0.24:1514
   conditions:
   - '[CONNECTED] == true'
+- name: Workstation node exporter
+  group: infrastructure
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: workstation-node-exporter
+    nabla_service_id: workstation
+    nabla_entity_ref: resource:default/workstation
+  url: http://172.17.0.57:9100/metrics
+  conditions:
+  - '[STATUS] == 200'
 external-endpoints:
 - name: Agent acceptance
   group: agents

@@ -834,6 +834,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "component:default/site-bababou"
+    },
+    {
+      "dependsOn": [],
       "ref": "component:default/sonarqube"
     },
     {
@@ -1103,7 +1107,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:d716d86826735c6fb9b9649fc493889ca35588b3b6693a0fd8ba7e83b73437f2"
+        "value": "sha256:60d533028f275bb679c960c53e146f10c0add3bd322ebd904f76d6011aac5075"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1111,7 +1115,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:d716d868-2673-5c6f-b9b9-649fc493889c",
+  "serialNumber": "urn:uuid:60d53302-8f27-5bb6-79c9-60c53e146f10",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -5749,6 +5753,33 @@
         {
           "name": "nabla:backstage:entity-ref",
           "value": "component:default/site-alban"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "website"
+        },
+        {
+          "name": "nabla:backstage:lifecycle",
+          "value": "production"
+        }
+      ]
+    },
+    {
+      "bom-ref": "component:default/site-bababou",
+      "description": "Public Next.js site www.bababou.com hosted on Vercel (repository nabla-site-bababou); declared here because it is not a Compose App.",
+      "name": "Site Bababou",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Component"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "component:default/site-bababou"
         },
         {
           "name": "nabla:source-path",
