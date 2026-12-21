@@ -24,6 +24,14 @@ nabla_reboot_transaction_active() {
   phase="$(cat "${latest%/}/phase" 2>/dev/null)" || return 1
   case "${phase}" in
     PREPARING | PREPARED | RESUMED)
+      # Reboot observé et dette différée acceptée (--accept-deferred) : --verify
+      # ne peut plus passer, la transaction est close pour les jobs planifiés
+      # (18-21/12/2026 : cron horaire, fenêtre de nuit et ClamAV gelés 3 jours).
+      if [[ -f "${latest%/}/operator-acceptance.json" ]] &&
+        [[ "$(cat "${latest%/}/boot-id-before" 2>/dev/null)" != \
+          "$(cat "${NABLA_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}" 2>/dev/null)" ]]; then
+        return 1
+      fi
       printf '%s\n' "${phase}"
       return 0
       ;;

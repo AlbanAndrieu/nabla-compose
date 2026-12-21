@@ -936,6 +936,9 @@ The command is intentionally narrow:
   manifest file;
 - it does not make `--verify` pass. A later strict verification still checks
   every saved App and reports unresolved runtime debt.
+- once the reboot is observed, it closes the transaction for scheduled jobs:
+  the hourly cron, the night window and ClamAV stop waiting for `VERIFIED`
+  (a transaction with accepted deferred Apps can never reach it).
 
 Use this only to preserve the operator decision and incident context. Fix the
 deferred services independently, then rerun strict `--verify` when they are

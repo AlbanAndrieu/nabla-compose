@@ -432,6 +432,14 @@ reboot_transaction_phase() {
   latest="$(sudo -n cat "${REBOOT_STATE_ROOT}/latest" 2>/dev/null || true)"
   [[ -n "${latest}" ]] || return 0
   state_dir="${latest%/}"
+  # Même règle que nabla_reboot_transaction_active : reboot observé + dette
+  # différée acceptée = transaction close, la convergence reprend.
+  if sudo -n cat "${state_dir}/operator-acceptance.json" >/dev/null 2>&1 &&
+    [[ "$(sudo -n cat "${state_dir}/boot-id-before" 2>/dev/null)" != \
+      "$(cat "${NABLA_BOOT_ID_FILE:-/proc/sys/kernel/random/boot_id}" 2>/dev/null)" ]]; then
+    printf 'ACCEPTED_DEFERRED\n'
+    return 0
+  fi
   sudo -n cat "${state_dir}/phase" 2>/dev/null || true
 }
 
