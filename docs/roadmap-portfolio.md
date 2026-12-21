@@ -272,7 +272,7 @@ La [mesure inter-dépôts des hotspots](code-hotspots.md) du 14/11 était **volu
 
 ## DAST agentique — décision du 20/12/2026
 
-DAST-03/06 : [tâches OpenSpec](../openspec/changes/add-agentic-dast-infrastructure/tasks.md). Préparation documentaire, runtime NOT_RUN. Extension H13/AISEC, PentAGI conditionné à H10/H04; ordre global inchangé. Ne pas rejouer les acquis ni dupliquer les tâches existantes. Strix prioritaire, ZAP/Nuclei conservés. Référence transverse : [portefeuille Compose](https://github.com/AlbanAndrieu/nabla-compose/blob/docs/agentic-dast-openspec/docs/roadmap-portfolio.md).
+DAST-03/06 : [tâches OpenSpec](../openspec/changes/add-agentic-dast-infrastructure/tasks.md). Alias LiteLLM pentest opt-in vers gpt-5.6 Workstation et politique de clés dédiées CODED ; provisionnement, isolation, tarifs, plafonds et recette runtime NOT_RUN (propriétaire Compose + Workstation). Extension H13/AISEC, PentAGI conditionné à H10/H04; ordre global inchangé. Ne pas rejouer les acquis ni dupliquer les tâches existantes. Strix prioritaire, ZAP/Nuclei conservés. Référence transverse : [portefeuille Compose](https://github.com/AlbanAndrieu/nabla-compose/blob/docs/agentic-dast-openspec/docs/roadmap-portfolio.md).
 
 - DAST-01/04/05 : [fastapi-sample](https://github.com/AlbanAndrieu/fastapi-sample/tree/docs/agentic-dast-openspec/openspec/changes/add-agentic-dast-orchestration)
 - DAST-03/06 : [nabla-compose](https://github.com/AlbanAndrieu/nabla-compose/tree/docs/agentic-dast-openspec/openspec/changes/add-agentic-dast-infrastructure)
