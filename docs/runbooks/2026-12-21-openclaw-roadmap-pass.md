@@ -41,3 +41,12 @@ RBAC, scans/imports privés et réception restent hors capacité de la devbox.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | 3 | RUNTIME | Adoption consommateurs et provenance réelle NOT_RUN : accès privé non autorisé depuis la devbox | docs/recettes/h13-scan-contract.md |
+
+## Item suivant : H10
+
+Contrats existants : 56 tests / 58 sous-tests PASS, aucun défaut reproduit.
+Les mesures et previews réelles ne peuvent être déduites des fixtures.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| 4 | RUNTIME | Budgets et capture privée des Apps NOT_RUN : accès Workstation absent | docs/recettes/h10-profile-preview.md |
