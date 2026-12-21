@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:35eb2ea94c67b810c1615bbe161d40d97508402dabf46d9e1c37c32c8ba4f510",
+  "catalogRevision": "sha256:566b78c9387a0b66a86d37c74ff304b20b968d20bf2736cb10cd961fbd4eafe2",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -4078,11 +4078,11 @@
           "ltsProduct": "keycloak"
         },
         "runtime": {
-          "appId": "keycloak",
-          "containerService": "keycloak",
           "image": "quay.io/keycloak/keycloak:26.8.3@sha256:d4b6ba7b426d96b94d4b47d631d6eaa435c86a4857785491522aec92c51bc222",
-          "provider": "truenas-app",
-          "source": "apps/keycloak/compose.yml#services/keycloak"
+          "namespace": "keycloak",
+          "provider": "kubernetes",
+          "source": "apps/keycloak/compose.yml#services/keycloak",
+          "workload": "keycloak"
         }
       }
     },

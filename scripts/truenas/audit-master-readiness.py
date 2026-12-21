@@ -168,6 +168,8 @@ def row(app: str, ctx: dict, root: Path = ROOT) -> dict:
         deploy = "deploy-media-stack.sh"
     elif app in ctx["native"]:
         deploy = "native App"
+    elif (root / f"kubernetes/{app}/kustomization.yaml").exists():
+        deploy = f"kubernetes/{app}"
     else:
         deploy = None
     diagnose = [s for s in ctx["scripts"] if s.startswith("diagnose-") and app in s]
