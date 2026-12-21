@@ -36,19 +36,19 @@ services:
   #  #depends_on:
   #  # - other
   selenium-hub:
-    image: selenium/hub:3.12.0-cobalt
+    image: selenium/hub:3.12.0-cobalt@sha256:3b921757f2aaf924c076e3b8da96a70c61a0db52782e8e8b7372ebfa6734aaf0
     container_name: selenium-hub
     ports:
       - 4444:4444
   chrome:
-    image: selenium/node-chrome:3.12.0-cobalt
+    image: selenium/node-chrome:3.12.0-cobalt@sha256:af1631b57102f828dbf21ce66e7f394a8a42fc7d61ffe13f3b955be3e44b910a
     depends_on:
       - selenium-hub
     environment:
       - HUB_HOST=selenium-hub
       - HUB_PORT=4444
   firefox:
-    image: selenium/node-firefox:3.12.0-cobalt
+    image: selenium/node-firefox:3.12.0-cobalt@sha256:9db4cfebd8399e1921cfe5c107f03af059c1f38290dc2811f13dd5497011ad36
     depends_on:
       - selenium-hub
     environment:
@@ -56,7 +56,7 @@ services:
       - HUB_PORT=4444
   artifactory:
     # image: docker.bintray.io/jfrog/artifactory-oss:6.1.0
-    image: docker.bintray.io/jfrog/artifactory-cpp-ce
+    image: docker.bintray.io/jfrog/artifactory-cpp-ce@sha256:00786913559be26cf2965672d3438e5073e40c7b8e7afbd7004c377d12dd42fa
     container_name: artifactory
     ports:
       - 80:8081
@@ -72,7 +72,7 @@ services:
         soft: 32000
         hard: 40000
   mysql:
-    image: mysql
+    image: mysql@sha256:b2d806b60b499a55279a781a292f057263190c4a769e81cd18af013b31ebee92
     ports:
       - 3306:3306
     environment:
@@ -81,7 +81,7 @@ services:
     volumes:
       - ./conf.d:/etc/mysql/conf.d:ro
   elasticsearch:
-    image: elasticsearch:2.3.3
+    image: elasticsearch:2.3.3@sha256:59a7522cad52e6e323aedf62d638ee8d4f0391dd645d48f68579c875cc791ebe
     container_name: elasticsearch
     ports:
       - 9200:9200
@@ -107,7 +107,7 @@ services:
   #  max-size: "10m"
   #  max-file: "20"
   kibana:
-    image: kibana:4.5.1
+    image: kibana:4.5.1@sha256:1682f6e072172744e728c15bbb9eb60eff4b95a1c58db09a8625dd5a6c3d700e
     container_name: kibana
     ports:
       - 5601:5601
@@ -118,7 +118,7 @@ services:
   #  max-size: "10m"
   #  max-file: "20"
   grafana:
-    image: grafana/grafana:3.0.4
+    image: grafana/grafana:3.0.4@sha256:14935145d8f755f2f94109ace4479f0590226211e40094f77c8074963437f50e
     ports:
       - 30037:3000
     links:
