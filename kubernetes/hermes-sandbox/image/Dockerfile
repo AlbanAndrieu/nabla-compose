@@ -2,7 +2,7 @@
 # Offline homelab checks only: git, just, pre-commit, docker-compose config.
 # No kubectl, no Docker daemon/CLI, no credentials. Tool versions and
 # checksums mirror mise.lock; update both together.
-FROM python:3.14.9-slim-bookworm
+FROM python:3.14.9-slim-bookworm@sha256:945c2676dc2b18e0c1f16879244122c57c0ffede60006bf3df159c507a31bcae
 LABEL name="hermes-homelab-sandbox" \
       version="0.1.0"
 

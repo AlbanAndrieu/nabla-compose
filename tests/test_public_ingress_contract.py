@@ -12,6 +12,14 @@ ROOT = Path(__file__).parents[1]
 
 
 class PublicIngressContractTests(unittest.TestCase):
+    def test_keycloak_realm_has_no_retired_sample_int_redirect(self) -> None:
+        # sample.int.albandrieu.com supprimé (21/12/2026, plus d'Unbound/pfSense) :
+        # une redirection OIDC vers un nom non résolu ne doit pas rester autorisée.
+        realm = (ROOT / "kubernetes" / "keycloak" / "config-cli" / "realms" / "nabla.yaml").read_text(encoding="utf-8")
+
+        self.assertNotIn("sample.int.albandrieu.com", realm)
+        self.assertIn("https://fastapi-sample.fastapicloud.dev/api/ui/session/keycloak/callback", realm)
+
     def test_sample_internal_traefik_host_is_retired(self) -> None:
         compose = (ROOT / "apps" / "sample" / "compose.yml").read_text(encoding="utf-8")
 

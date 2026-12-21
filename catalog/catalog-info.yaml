@@ -3152,3 +3152,44 @@ x-nabla:
         site falls back to the human contact form when it is unavailable.
       evidence:
         - scripts/openwebui/reconcile-site-support.py:site-support
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: site-bababou
+  title: Site Bababou
+  description:
+    Public Next.js site www.bababou.com hosted on Vercel (repository nabla-site-bababou);
+    declared here because it is not a Compose App.
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: medium
+    albandrieu.com/business-criticality: medium
+    albandrieu.com/bia-scope: direct
+  tags:
+    - development
+  annotations:
+    albandrieu.com/bia-mtpd: P3D
+    albandrieu.com/bia-rto: P1D
+    albandrieu.com/bia-mbco: public-site-reachable
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-21"
+    albandrieu.com/bia-impact-operational: low
+    albandrieu.com/bia-impact-reputation: medium
+spec:
+  type: website
+  lifecycle: production
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: web-app
+    category: development
+    presentationRole: service
+    environments:
+      - name: production
+        url: https://www.bababou.com
+        external: true
+        cloudflareTunnel: false
+    runtime:
+      provider: external

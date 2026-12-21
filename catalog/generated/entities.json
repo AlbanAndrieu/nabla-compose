@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:566b78c9387a0b66a86d37c74ff304b20b968d20bf2736cb10cd961fbd4eafe2",
+  "catalogRevision": "sha256:a1270e82d5cff59f93cef6fafbb4d2f799aa3832b13f250755d926e0b7b3810a",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -9237,6 +9237,59 @@
               "external": true,
               "name": "production",
               "url": "https://www.albanandrieu.com"
+            }
+          ],
+          "kind": "web-app",
+          "presentationRole": "service",
+          "runtime": {
+            "provider": "external"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "component:default/site-bababou",
+      "kind": "Component",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-impact-reputation": "medium",
+          "albandrieu.com/bia-mbco": "public-site-reachable",
+          "albandrieu.com/bia-mtpd": "P3D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-21",
+          "albandrieu.com/bia-rto": "P1D",
+          "albandrieu.com/bia-status": "provisional"
+        },
+        "description": "Public Next.js site www.bababou.com hosted on Vercel (repository nabla-site-bababou); declared here because it is not a Compose App.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "medium",
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "site-bababou",
+        "tags": [
+          "development"
+        ],
+        "title": "Site Bababou"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "lifecycle": "production",
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "website"
+      },
+      "x-nabla": {
+        "topology": {
+          "category": "development",
+          "environments": [
+            {
+              "cloudflareTunnel": false,
+              "external": true,
+              "name": "production",
+              "url": "https://www.bababou.com"
             }
           ],
           "kind": "web-app",

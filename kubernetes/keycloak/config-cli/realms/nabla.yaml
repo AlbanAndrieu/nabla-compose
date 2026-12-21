@@ -85,12 +85,11 @@ clients:
     redirectUris:
       - https://fastapi-sample.albandrieu.com/api/ui/session/keycloak/callback
       - https://fastapi-sample.fastapicloud.dev/api/ui/session/keycloak/callback
-      - https://sample.int.albandrieu.com/api/ui/session/keycloak/callback
     webOrigins: []
     attributes:
       pkce.code.challenge.method: S256
       # La déconnexion OIDC revient à la page owner du même hôte (URI exactes).
-      post.logout.redirect.uris: https://fastapi-sample.albandrieu.com/api##https://fastapi-sample.fastapicloud.dev/api##https://sample.int.albandrieu.com/api
+      post.logout.redirect.uris: https://fastapi-sample.albandrieu.com/api##https://fastapi-sample.fastapicloud.dev/api
       oauth2.device.authorization.grant.enabled: "false"
   # Clients publics de la connexion des Sites (Vercel) : code d'autorisation +
   # PKCE S256 uniquement ; le serveur Next.js échange le code (aucune origine

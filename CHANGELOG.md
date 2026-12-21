@@ -1,3 +1,10 @@
+# [0.223.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.222.0...0.223.0) (2026-12-21)
+
+
+### Features
+
+* **observability:** probe the unknown services through Gatus ([#715](https://github.com/AlbanAndrieu/nabla-compose/issues/715)) ([7fa1a20](https://github.com/AlbanAndrieu/nabla-compose/commit/7fa1a2038a4284a280345a3c8f5070cdd89d500f))
+
 # [0.222.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.221.1...0.222.0) (2026-12-21)
 
 

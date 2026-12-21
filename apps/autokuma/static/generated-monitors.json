@@ -135,6 +135,16 @@
     "url": "http://172.17.0.24:8091/health"
   },
   {
+    "id": "freebox",
+    "type": "http",
+    "name": "Freebox API",
+    "description": "Primary router and WAN edge since pfSense left (18 November 2026), upstream of the Netgear R7000; secondary DNS for the R7000 relay (DNS ingress ownership). Freebox v8 (r1), LAN 192.168.1.254 on the R7000 WAN side.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "url": "http://192.168.1.254/api_version"
+  },
+  {
     "id": "garage",
     "type": "port",
     "name": "Garage S3 API",
@@ -166,6 +176,16 @@
     "retry_interval": 60,
     "hostname": "172.17.0.24",
     "port": 8085
+  },
+  {
+    "id": "gpu-openai-compatible-inference",
+    "type": "http",
+    "name": "Workstation GPU inference",
+    "description": "Logical GPU inference capability consumed by AI gateways and RAG services; currently backed by the workstation and intended to gain a cloud fallback.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "url": "http://172.17.0.57:11434/api/version"
   },
   {
     "id": "grafana",
@@ -465,6 +485,17 @@
     "port": 31070
   },
   {
+    "id": "plumber-albandrieu",
+    "type": "port",
+    "name": "Plumber (workstation)",
+    "description": "Plumber web UI instance running on the workstation.",
+    "interval": 120,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "hostname": "172.17.0.57",
+    "port": 3001
+  },
+  {
     "id": "plumber-api",
     "type": "port",
     "name": "Plumber API",
@@ -549,6 +580,38 @@
     "url": "http://172.17.0.24:4040/"
   },
   {
+    "id": "r7000-admin",
+    "type": "http",
+    "name": "R7000 administration",
+    "description": "LAN router behind the Freebox since pfSense removal; DHCP and DNS relay for the LAN, documented in DNS ingress ownership. NetBox identity pending.",
+    "interval": 120,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "url": "http://172.17.0.1/"
+  },
+  {
+    "id": "r7000-dns",
+    "type": "port",
+    "name": "R7000 DNS relay",
+    "description": "LAN router behind the Freebox since pfSense removal; DHCP and DNS relay for the LAN, documented in DNS ingress ownership. NetBox identity pending.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "hostname": "172.17.0.1",
+    "port": 53
+  },
+  {
+    "id": "reactive-albandrieu",
+    "type": "port",
+    "name": "Reactive (workstation)",
+    "description": "Reactive Resume instance running on the workstation.",
+    "interval": 120,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "hostname": "172.17.0.57",
+    "port": 3008
+  },
+  {
     "id": "redis",
     "type": "port",
     "name": "Redis",
@@ -592,6 +655,26 @@
     "url": "http://172.17.0.24:31054/api/health"
   },
   {
+    "id": "site-alban",
+    "type": "http",
+    "name": "Site Alban",
+    "description": "Public Next.js site www.albanandrieu.com hosted on Vercel; declared here because it is not a Compose App.",
+    "interval": 300,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "url": "https://www.albanandrieu.com/"
+  },
+  {
+    "id": "site-bababou",
+    "type": "http",
+    "name": "Site Bababou",
+    "description": "Public Next.js site www.bababou.com hosted on Vercel (repository nabla-site-bababou); declared here because it is not a Compose App.",
+    "interval": 300,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "url": "https://www.bababou.com/"
+  },
+  {
     "id": "squid",
     "type": "port",
     "name": "Squid Proxy",
@@ -601,6 +684,72 @@
     "retry_interval": 60,
     "hostname": "172.17.0.24",
     "port": 3128
+  },
+  {
+    "id": "supabase-pooler",
+    "type": "port",
+    "name": "Supabase pooler eu-west-1",
+    "description": "Managed cloud PostgreSQL (eu-west-1) outside the homelab: FastAPI Sample production and the Site Alban Stripe webhook ledger.",
+    "interval": 120,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "hostname": "aws-0-eu-west-1.pooler.supabase.com",
+    "port": 6543
+  },
+  {
+    "id": "talos-kube-apiserver",
+    "type": "port",
+    "name": "Talos Kubernetes API",
+    "description": "Immutable operating system for the homelab Kubernetes nodes.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "hostname": "172.17.0.50",
+    "port": 6443
+  },
+  {
+    "id": "talos-worker-ws-apid",
+    "type": "port",
+    "name": "Talos API taloswkws",
+    "description": "Talos worker VM taloswkws (172.17.0.53, libvirt macvtap on eno1) on the GPU workstation (172.17.0.57): 8 GiB, 4 vCPU of schedulable capacity as a regular worker (test taint removed 07/12), isolated from the GPU inference stack. LAN-only, no WAN exposure.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "hostname": "172.17.0.53",
+    "port": 50000
+  },
+  {
+    "id": "taloscp01-apid",
+    "type": "port",
+    "name": "Talos API taloscp01",
+    "description": "Talos Linux control-plane VM (single-node scheduling) on TrueNAS.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "hostname": "172.17.0.50",
+    "port": 50000
+  },
+  {
+    "id": "taloswk01-apid",
+    "type": "port",
+    "name": "Talos API taloswk01",
+    "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "hostname": "172.17.0.51",
+    "port": 50000
+  },
+  {
+    "id": "taloswk02-apid",
+    "type": "port",
+    "name": "Talos API taloswk02",
+    "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "hostname": "172.17.0.52",
+    "port": 50000
   },
   {
     "id": "tempo",
@@ -655,5 +804,15 @@
     "retry_interval": 60,
     "hostname": "172.17.0.24",
     "port": 1514
+  },
+  {
+    "id": "workstation-node-exporter",
+    "type": "http",
+    "name": "Workstation node exporter",
+    "description": "Operator Linux workstation hosting GPU inference and personal service instances on the LAN.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "url": "http://172.17.0.57:9100/metrics"
   }
 ]
