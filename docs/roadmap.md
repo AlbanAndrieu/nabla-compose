@@ -4,6 +4,8 @@
 
 > **Décision opérateur validée le 13 décembre :** [portefeuille et ordre approuvé](roadmap-portfolio.md) ; [historique du 5 décembre](roadmap-priorities-review-2026-12-05.md) — H17 → H05 → H13 → H10 → H16 → H04 → H19 → H18. Les recettes Home Assistant sont les derniers chantiers actifs. IPv6 et média/VPN demeurent différés hors séquence.
 
+> **Recettes préparées :** [file de recettage Workstation](roadmap-recettage.md), sans acceptation implicite.
+
 ## Règles d'acceptation
 
 `CODED` = code versionné ; `TESTED` = tests associés à un SHA ; `DEPLOYED` = installation prouvée ; `ACCEPTED` = recette runtime indépendante, datée et réussie. `PARTIAL` et `NOT_VERIFIED` ne sont pas des succès. `DENIED`, `NOT_RUN`, `STALE` et `UNVERIFIED` ne prouvent jamais `DOWN`. Conserver les preuves privées, hors GitHub public, avec provenance, horodatage et rollback.

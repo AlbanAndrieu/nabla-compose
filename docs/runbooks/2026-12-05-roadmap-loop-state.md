@@ -46,3 +46,9 @@ ne peut pas prouver.
 
 - Profils opérationnels TrueNAS / DECEPTION (TP-06/TP-07) : PR #503.
 - GPU pilot / correction clé Prometheus : branches dédiées.
+
+## File externe — passe du 21 décembre 2026
+
+| Item | Classe | Blocage | Fiche de recette ou question |
+| --- | --- | --- | --- |
+| 2 | RUNTIME | H05/1.1 : correctif d'audit hors ligne ; réception du SHA déployé et parité Cloud/TrueNAS NOT_RUN, Workstation requise | docs/recettes/h05-audit-observations.md |

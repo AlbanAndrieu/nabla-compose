@@ -102,7 +102,7 @@ def check_version(fetch: Fetch) -> dict[str, Any]:
 def check_health_board(fetch_keyed: Fetch) -> dict[str, Any]:
     board = fetch_keyed("/api/health-board")
     services = (board.get("homelab") or {}).get("services") or []
-    states = [row.get("state") for row in services if isinstance(row, dict)]
+    states = [row.get("state") if isinstance(row, dict) else None for row in services]
     failing = ids([row.get("id") for row in services if isinstance(row, dict) and row.get("state") == "fail"])
     details = {
         "state": ident(board.get("state")),
@@ -111,10 +111,16 @@ def check_health_board(fetch_keyed: Fetch) -> dict[str, Any]:
         "unverified": sum(1 for s in states if s not in ("ok", "fail", "scheduled")),
         "failing_components": failing,
     }
-    if board.get("state") not in ("fresh", "stale"):
+    # Un identifiant expurgé ne doit pas effacer une panne ; un relevé périmé
+    # ne prouve ni la santé ni la panne actuelle, même dans un agrégat neuf.
+    if board.get("state") != "fresh":
+        verdict = "UNVERIFIED"
+    elif details["down"]:
+        verdict = "FAIL"
+    elif not states or details["unverified"]:
         verdict = "UNVERIFIED"
     else:
-        verdict = "FAIL" if failing else "PASS"
+        verdict = "PASS"
     return {"verdict": verdict, "details": details}
 
 
@@ -125,10 +131,16 @@ def check_gatus(fetch: Fetch) -> dict[str, Any]:
     details = {
         "up": sum(1 for _, s in last if s is True),
         "down": sum(1 for _, s in last if s is False),
-        "unverified": sum(1 for _, s in last if s is None),
+        "unverified": sum(1 for _, s in last if s is not True and s is not False),
         "failing_components": failing,
     }
-    return {"verdict": "FAIL" if failing else "PASS", "details": details}
+    if details["down"]:
+        verdict = "FAIL"
+    elif not last or details["unverified"]:
+        verdict = "UNVERIFIED"
+    else:
+        verdict = "PASS"
+    return {"verdict": verdict, "details": details}
 
 
 def catalog_status() -> dict[str, str]:
@@ -164,7 +176,7 @@ def check_prometheus(fetch: Fetch, catalog: dict[str, str] | None = None) -> dic
         "failing_components": ids(failing),
         "expected_components": ids(expected),
     }
-    return {"verdict": "FAIL" if failing else "PASS", "details": details}
+    return {"verdict": "FAIL" if failing else "PASS" if series else "UNVERIFIED", "details": details}
 
 
 def checkout_sha() -> str | None:

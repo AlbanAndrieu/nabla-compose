@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 import stat
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location(
     "collect_fastapi_audit_snapshot", ROOT / "scripts/truenas/collect-fastapi-audit-snapshot.py"
@@ -165,3 +167,58 @@ def test_real_inventory_declares_the_stopped_apps():
     assert catalog["clickhouse"] == "disabled" and catalog["opensearch"] == "active"
     assert collector.component_of("exportarr_sonarr", catalog) == "sonarr-exporter"
     assert collector.component_of("opensearch-security", catalog) == "opensearch-security"
+
+
+@pytest.mark.parametrize("state", ["stale", "pending", "unknown"])
+@pytest.mark.parametrize("service_state", ["ok", "fail"])
+def test_stale_or_unavailable_board_never_proves_health(state, service_state):
+    result = collector.check_health_board(board(state=state, rows=[{"id": "app", "state": service_state}]))
+    assert result["verdict"] == "UNVERIFIED"
+
+
+@pytest.mark.parametrize("rows", [[], [None], [{"id": "app", "state": "unknown"}], [
+    {"id": "app", "state": "ok"}, {"id": "other", "state": "pending"},
+]])
+def test_empty_or_partial_board_cannot_pass(rows):
+    assert collector.check_health_board(board(rows=rows))["verdict"] == "UNVERIFIED"
+
+
+def test_scheduled_board_is_expected_and_real_failure_has_precedence():
+    assert collector.check_health_board(board(rows=[{"id": "app", "state": "scheduled"}]))["verdict"] == "PASS"
+    result = collector.check_health_board(board(rows=[
+        {"id": "bad id with spaces", "state": "fail"}, {"id": "other", "state": "unknown"},
+    ]))
+    assert result["verdict"] == "FAIL"
+    assert result["details"]["failing_components"] == []
+
+
+@pytest.mark.parametrize("endpoints", [[], [{"key": "app", "results": []}],
+    [{"key": "app", "results": [{"success": "true"}]}], [
+    {"key": "app", "results": [{"success": True}]}, {"key": "other", "results": []},
+]])
+def test_empty_or_partial_gatus_cannot_pass(endpoints):
+    fetch = responses(**{"/api/v1/endpoints/statuses": endpoints})
+    assert collector.check_gatus(fetch)["verdict"] == "UNVERIFIED"
+
+
+def test_gatus_failure_does_not_depend_on_publishable_identifier():
+    fetch = responses(**{"/api/v1/endpoints/statuses": [
+        {"key": "bad id with spaces", "results": [{"success": False}]},
+    ]})
+    result = collector.check_gatus(fetch)
+    assert result["verdict"] == "FAIL"
+    assert result["details"]["failing_components"] == []
+
+
+def test_empty_prometheus_cannot_pass():
+    fetch = responses(**{"/api/v1/query": {"data": {"result": []}}})
+    assert collector.check_prometheus(fetch, {})["verdict"] == "UNVERIFIED"
+
+
+def test_absent_observations_make_snapshot_incomplete():
+    fetch = responses(**{
+        "/api/v1/endpoints/statuses": [], "/api/v1/query": {"data": {"result": []}},
+    })
+    snap = collector.build_snapshot(fetch, board(rows=[]), now=NOW, catalog={})
+    assert snap["overall"] == "INCOMPLETE"
+    assert snap["verdict_counts"] == {"PASS": 2, "UNVERIFIED": 3}
