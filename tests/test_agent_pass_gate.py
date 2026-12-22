@@ -1,0 +1,62 @@
+"""Tests hermétiques de scripts/agent-pass-gate.sh : le modèle n'est appelé qu'avec du travail."""
+from __future__ import annotations
+
+import os
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import unittest
+
+GATE = Path(__file__).resolve().parents[1] / "scripts/agent-pass-gate.sh"
+
+
+class GateTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        self.work = Path(temp.name)
+        self.clone = self.work / "nabla-compose"
+        (self.clone / "scripts").mkdir(parents=True)
+        self.bin = self.work / "bin"
+        self.bin.mkdir()
+        self.calls = self.work / "claude-calls.txt"
+        # Faux triage : sortie et code fournis par l'environnement du test.
+        (self.clone / "scripts/agent-pass-triage.py").write_text(
+            "import os,sys\nprint(os.environ['FAKE_TRIAGE_OUT'] if sys.argv[1]=='start' else 'REPORT')\n"
+            "sys.exit(int(os.environ.get('FAKE_TRIAGE_RC','0')) if sys.argv[1]=='start' else 0)\n")
+        claude = self.bin / "claude"
+        claude.write_text("#!" + sys.executable + "\nimport os,sys\n"
+                          "open(os.environ['FAKE_CALLS'],'a').write(' '.join(sys.argv[1:])+'\\n')\n")
+        claude.chmod(0o755)
+        self.env = {**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}", "FAKE_CALLS": str(self.calls),
+                    "AGENT_PASS_OPS_DIR": str(self.work / "ops"), "FAKE_TRIAGE_RC": "0"}
+        for k in ("AGENT_PASS_MODEL", "AGENT_PASS_DRY_RUN"):
+            self.env.pop(k, None)
+
+    def gate(self, out, rc="0"):
+        self.env.update(FAKE_TRIAGE_OUT=out, FAKE_TRIAGE_RC=rc)
+        v = subprocess.run(["bash", str(GATE), str(self.clone)], env=self.env, capture_output=True,
+                           text=True, timeout=20)
+        self.assertEqual(v.returncode, 0, v.stderr)
+        return self.calls.read_text() if self.calls.exists() else ""
+
+    def test_idle_pass_never_calls_the_model(self):
+        self.assertEqual(self.gate("ITEMS (1/5) :\n1. ROADMAP_UNCHANGED : echo\nACTIONABLE : non"), "")
+        logs = list((self.work / "ops/logs").glob("agent-pass-*.log"))
+        self.assertIn("REPORT", logs[0].read_text())
+
+    def test_unusable_triage_never_calls_the_model(self):
+        self.assertEqual(self.gate("ITEM : ARBRE_NON_COMMITÉ", rc="2"), "")
+
+    def test_roadmap_item_goes_to_the_code_model(self):
+        calls = self.gate("1. ROADMAP_H05 : grep\nACTIONABLE : oui")
+        self.assertIn("--model opus", calls)
+        self.assertIn("--permission-mode auto", calls)
+
+    def test_conflict_only_goes_to_the_light_model(self):
+        self.assertIn("--model sonnet", self.gate("1. PR_CONFLICT_#726 : gh\nACTIONABLE : oui"))
+
+
+if __name__ == "__main__":
+    unittest.main()

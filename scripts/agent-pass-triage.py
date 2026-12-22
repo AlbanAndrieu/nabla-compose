@@ -12,7 +12,9 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shlex
+from datetime import datetime
 from pathlib import Path
 import subprocess
 import sys
@@ -52,6 +54,19 @@ MAX_ITEMS = max(1, min(10, int(os.getenv("AGENT_PASS_MAX_ITEMS", "5") or 5)))
 # Une ligne de roadmap déjà proposée et inchangée n'a pas avancé : elle attend le propriétaire.
 # `start` la saute pendant ce délai (17/12, passes à vide répétées), puis la repropose.
 UNCHANGED_HOURS = max(0.0, float(os.getenv("AGENT_PASS_UNCHANGED_HOURS", "24") or 24))
+# Réservations partagées entre sessions (23/12, travail en double sur #723) : une branche de PR
+# ou une ligne de roadmap réservée par un autre agent est sautée tant que la réservation vit.
+# Format commun avec le moteur pass-triage (nabla-openclaw) : PR réservée par le label GitHub
+# `claim:<propriétaire>` (visible des devbox), ligne de roadmap par un fichier du dossier partagé.
+CLAIMS = Path(os.getenv("AGENT_PASS_CLAIMS_DIR")
+              or Path(os.getenv("PASS_TRIAGE_STATE") or Path.home() / ".pass-triage") / "claims")
+CLAIM_HOURS = max(0.0, float(os.getenv("AGENT_PASS_CLAIM_HOURS") or os.getenv("PASS_TRIAGE_CLAIM_HOURS") or 6))
+CLAIM_PREFIX = "claim:"
+# Défaut : identifiant de la session Claude Code (stable entre les appels Bash d'une session).
+OWNER = re.sub(r"[^A-Za-z0-9_.-]", "-", os.getenv("PASS_TRIAGE_OWNER") or os.getenv("AGENT_PASS_OWNER")
+               or os.getenv("CLAUDE_CODE_HOST_SESSION_ID") or "")[:40]
+# Seuls ces éléments demandent du travail au modèle ; le reste se rapporte sans lui.
+IDLE_ITEMS = {"ROADMAP_UNCHANGED"}
 
 
 def command(argv: list[str], cwd: Path, timeout: float = 25) -> tuple[int, str]:
@@ -230,7 +245,7 @@ def pr_status(p: dict) -> str:
 
 def observe(root: Path) -> tuple[list[dict] | None, list[dict] | None]:
     prs = gh(root, "pr", "list", "--state", "open", "--limit", "50", "--json",
-             "number,title,headRefName,baseRefName,mergeable,mergeStateStatus,statusCheckRollup,isDraft,url")
+             "number,title,headRefName,baseRefName,mergeable,mergeStateStatus,statusCheckRollup,isDraft,url,labels,updatedAt")
     runs = gh(root, "run", "list", "--branch", "master", "--limit", "30",
               "--json", "workflowName,conclusion,databaseId,headSha,event")
     # Les runs « dynamic » (Dependabot Updates, CodeQL par défaut) sont gérés par
@@ -254,8 +269,35 @@ def roadmap_rows(root: Path, repo: str) -> dict[str, str] | None:
     return rows
 
 
+def claim_file(repo: str, key: str) -> Path:
+    return CLAIMS / f"{repo}--{safe_id(key.replace('/', '-'))}.json"
+
+
+def label_owner(p: dict, now: float) -> str:
+    """Propriétaire d'un label claim: récent posé par quelqu'un d'autre, sinon ''."""
+    other = next((n for n in (lb.get("name", "") for lb in p.get("labels") or [])
+                  if n.startswith(CLAIM_PREFIX) and not (OWNER and n == CLAIM_PREFIX + OWNER)), "")
+    try:
+        age = now - datetime.fromisoformat(str(p.get("updatedAt")).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        age = 0
+    return other.removeprefix(CLAIM_PREFIX) if other and age < CLAIM_HOURS * 3600 else ""
+
+
+def taken(repo: str, now: float) -> dict[str, str]:
+    """Live claims by other owners: key (branch or roadmap item) -> owner."""
+    out = {}
+    for f in CLAIMS.glob(f"{repo}--*.json") if CLAIMS.is_dir() else ():
+        c = read(f)
+        key, owner = str(c.get("key", "")), str(c.get("owner", "")) or "?"
+        if key and now - float(c.get("at", 0) or 0) < CLAIM_HOURS * 3600 and not (OWNER and owner == OWNER):
+            out[key] = owner
+    return out
+
+
 def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs: list[dict] | None,
-               runs: list[dict] | None, unchanged: frozenset[str] = frozenset()):
+               runs: list[dict] | None, unchanged: frozenset[str] = frozenset(),
+               claimed: frozenset[str] = frozenset()):
     """Actions in priority order: fail-closed gate, open PRs, red master, reuse, roadmap.
 
     A blocking item (gate, observation, source) is yielded alone: nothing else is trustworthy.
@@ -267,6 +309,7 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
     if prs is None or runs is None:
         yield "OBSERVATION_INCOMPLETE", "gh auth status"
         return
+    prs = [p for p in prs if p.get("headRefName") not in claimed]
     ours = [p for p in prs if p.get("headRefName") == branch]
     ordered = ours + [p for p in prs if p not in ours]
     for s in ("CONFLICT", "RED", "BEHIND"):
@@ -294,7 +337,7 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
     if rows is None:
         yield "SOURCE_MISSING", "git status --short"
         return
-    fresh = [item for item in rows if item not in unchanged]
+    fresh = [item for item in rows if item not in unchanged and item not in claimed]
     for item in fresh:
         yield f"ROADMAP_{item}", f"grep -nF {shlex.quote('| '+item+' |')} {shlex.quote(str(roadmap))}"
     if rows and not fresh:
@@ -305,10 +348,11 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
 
 def select(root: Path, state: Path, repo: str, branch: str, gate: dict, prs: list[dict] | None,
            runs: list[dict] | None, limit: int = 1,
-           unchanged: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
+           unchanged: frozenset[str] = frozenset(),
+           claimed: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
     """The first `limit` distinct actions; a blocking item always stands alone."""
     chosen: list[tuple[str, str]] = []
-    for item, action in candidates(root, state, repo, branch, gate, prs, runs, unchanged):
+    for item, action in candidates(root, state, repo, branch, gate, prs, runs, unchanged, claimed):
         if item not in {i for i, _ in chosen}:
             chosen.append((item, action))
         if len(chosen) >= limit:
@@ -386,16 +430,50 @@ def inventory(root: Path) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("start", "check", "report", "inventory", "_worker"))
+    parser.add_argument("action", choices=("start", "check", "report", "inventory", "claim", "release", "_worker"))
     parser.add_argument("--repo-root", type=Path, required=True)
     parser.add_argument("--sha", default="")
     parser.add_argument("--run-id", default="")
+    parser.add_argument("--key", default="", help="claim/release : branche ou ligne (H05) ; défaut : branche courante")
     a = parser.parse_args(argv)
     root = a.repo_root.resolve()
     try:
         repo, branch, state, sha = metadata(root)
         if a.action == "inventory":
             print(inventory(root))
+            return 0
+        if a.action in ("claim", "release") and a.key.isdigit():
+            label = CLAIM_PREFIX + (OWNER or "agent")
+            if a.action == "claim":
+                rc, out = command(["gh", "pr", "view", a.key, "--json", "labels,updatedAt"], root)
+                try:
+                    pr = json.loads(out) if rc == 0 else None
+                except ValueError:
+                    pr = None
+                if pr is None or (o := label_owner(pr, time.time())):
+                    print(f"RÉSERVÉ : #{a.key} par {o}" if pr is not None else f"RÉSERVATION : NOT_RUN ; PR #{a.key} illisible")
+                    return 3 if pr is not None else 2
+                command(["gh", "label", "create", label, "--color", "BFD4F2", "--force",
+                         "--description", "PR réservée par une session agent"], root)
+            rc, out = command(["gh", "pr", "edit", a.key, "--add-label" if a.action == "claim" else "--remove-label", label], root)
+            print(f"{'RÉSERVATION' if a.action == 'claim' else 'LIBÉRÉ'} : #{a.key} ({label})" if rc == 0
+                  else f"RÉSERVATION : NOT_RUN ; {out.strip()[-200:]}")
+            return 0 if rc == 0 else 2
+        if a.action in ("claim", "release"):
+            key = a.key or branch
+            path, owner = claim_file(repo, key), OWNER or f"pid:{os.getppid()}"
+            current = read(path)
+            if current and current.get("owner") not in (owner, None) and time.time() - float(
+                    current.get("at", 0) or 0) < CLAIM_HOURS * 3600:
+                print(f"RÉSERVÉ : {key} par {current.get('owner')}")
+                return 3
+            if a.action == "claim":
+                CLAIMS.mkdir(parents=True, mode=0o700, exist_ok=True)
+                atomic(path, {"key": key, "owner": owner, "at": time.time()})
+                print(f"RÉSERVATION : {key} ({owner}, {CLAIM_HOURS:g} h)")
+            else:
+                path.unlink(missing_ok=True)
+                print(f"LIBÉRÉ : {key}")
             return 0
         if a.action == "_worker":
             if a.sha != sha:
@@ -427,7 +505,9 @@ def main(argv: list[str] | None = None) -> int:
         # `check` relit les éléments de la passe en cours : seul `start` les saute.
         unchanged = frozenset(k for k, h in rows.items() if a.action == "start" and isinstance(seen.get(k), dict)
                               and seen[k].get("row") == h and now - float(seen[k].get("at", 0)) < UNCHANGED_HOURS * 3600)
-        chosen = select(root, state, repo, branch, gate, prs, runs, MAX_ITEMS, unchanged)
+        others = taken(repo, now)
+        others.update({str(p.get("headRefName")): o for p in prs or [] if (o := label_owner(p, now))})
+        chosen = select(root, state, repo, branch, gate, prs, runs, MAX_ITEMS, unchanged, frozenset(others))
         if a.action == "start":
             proposed = {i.removeprefix("ROADMAP_") for i, _ in chosen} & rows.keys()
             atomic(seen_path, {**{k: v for k, v in seen.items() if k in rows},
@@ -440,7 +520,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"SHA : {sha}\nBranche : {branch}\nPorte : {gate['status']}\n"
               f"ITEM : {item}\nCOMMAND : cd {shlex.quote(str(root))} && {action}\n"
               f"ITEMS ({len(chosen)}/{MAX_ITEMS}) :\n{queue}"
-              f"FOLLOW_UP : {cmd}\n"
+              f"ACTIONABLE : {'non' if {i for i, _ in chosen} <= IDLE_ITEMS else 'oui'}\n"
+              + (f"RÉSERVÉS : {', '.join(f'{k} ({o})' for k, o in sorted(others.items()))}\n" if others else "")
+              + f"FOLLOW_UP : {cmd}\n"
               f"SOURCES : {', '.join(PROJECTS[repo]['roadmaps'])}")
         return 0
     except RuntimeError as exc:

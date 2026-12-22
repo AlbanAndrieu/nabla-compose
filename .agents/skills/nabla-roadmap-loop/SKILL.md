@@ -22,7 +22,14 @@ La liste `ITEMS` renvoyée (jusqu'à `AGENT_PASS_MAX_ITEMS`, 5 par défaut, dans
 l'ordre de priorité) est le travail de la passe, avant toute optimisation
 libre : traiter chaque élément dans l'ordre, relancer `check` après chaque
 commit et s'arrêter sur un élément bloquant (porte, secret, matériel).
-Un élément déjà pris par une autre session ou PR est sauté, pas dupliqué.
+Un élément déjà pris par une autre session ou PR est sauté, pas dupliqué :
+avant de modifier une PR ou une ligne, la réserver avec
+`agent-pass-triage.py claim --repo-root "$PWD" --key <n° PR|H05>` (PR : label GitHub
+`claim:<session>`, commun avec `pass-triage claim` des devbox ; code 3 :
+réservée ailleurs, sauter) et la libérer par `release` une fois la PR publiée ;
+`start` saute ce que d'autres ont réservé (`RÉSERVÉS`).
+Quand le prompt contient déjà la sortie du triage (passe lancée par
+`scripts/agent-pass-gate.sh`), ne pas relancer `start`.
 Une ligne de roadmap déjà proposée et inchangée est sautée par `start` pendant
 `AGENT_PASS_UNCHANGED_HOURS` (24 h) ; `ROADMAP_UNCHANGED` seul signifie « tout
 attend le propriétaire » : faire `check` et `report`, sans rejouer les sondes.
@@ -42,7 +49,9 @@ python3 scripts/agent-pass-triage.py check --repo-root "$PWD" --run-id "$PASS_RU
 ```
 
 La validation complète de publication demeure `mise run agent-pre-push`
-exécutée sur la Workstation, **sur le SHA commité**. Le contrôle automatique
+exécutée sur la Workstation, **sur le SHA commité**, sortie redirigée vers un
+journal de `~/w/nabla-ops/logs/` dont seules les 15 dernières lignes sont lues
+(`> "$log" 2>&1; tail -n 15 "$log"`) ; de même, `gh` toujours avec `--json … --jq`. Le contrôle automatique
 ne prétend pas remplacer L3 ni accepter une recette TrueNAS. L'agent ne
 fusionne pas et laisse sa PR en Draft jusqu'aux validations appropriées.
 
