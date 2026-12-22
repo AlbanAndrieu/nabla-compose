@@ -1,6 +1,6 @@
 {
   "name": "nabla-compose",
-  "version": "0.226.3",
+  "version": "0.227.0",
   "private": true,
   "description": "Homelab Docker Compose and infrastructure-as-code automation",
   "scripts": {
