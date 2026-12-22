@@ -29,7 +29,7 @@ class DeveloperToolingContractTests(unittest.TestCase):
         ]
         self.assertEqual(len(hooks), 1)
         self.assertEqual(hooks[0]["language"], "python")
-        self.assertIn("PyYAML==6.0.3", hooks[0]["additional_dependencies"])
+        self.assertIn("PyYAML==6.0.5", hooks[0]["additional_dependencies"])
 
     def test_precommit_manifest_integrity_hook_isolates_pyyaml(self) -> None:
         """Manifest validation must not depend on the caller's mise Python."""
@@ -48,7 +48,7 @@ class DeveloperToolingContractTests(unittest.TestCase):
         self.assertEqual(
             hooks[0]["entry"], "python scripts/quality/check-precommit-config.py"
         )
-        self.assertIn("PyYAML==6.0.3", hooks[0]["additional_dependencies"])
+        self.assertIn("PyYAML==6.0.5", hooks[0]["additional_dependencies"])
 
     def test_shellcheck_is_native_and_preserves_source_aware_lint(self) -> None:
         config = yaml.safe_load(
@@ -148,18 +148,18 @@ class DeveloperToolingContractTests(unittest.TestCase):
         self.assertNotIn("docker system prune", justfile)
 
         mise = tomllib.loads((ROOT / "mise.toml").read_text(encoding="utf-8"))
-        self.assertEqual(mise["tools"]["just"], "1.58.0")
-        self.assertEqual(mise["tools"]["go"], "1.25.12")
+        self.assertEqual(mise["tools"]["just"], "1.60.0")
+        self.assertEqual(mise["tools"]["go"], "1.27.5")
         self.assertEqual(
-            mise["tools"]["go:github.com/betterleaks/betterleaks"], "v1.9.0"
+            mise["tools"]["go:github.com/betterleaks/betterleaks"], "v1.10.1"
         )
 
         lock = tomllib.loads((ROOT / "mise.lock").read_text(encoding="utf-8"))
-        self.assertEqual(lock["tools"]["just"][0]["version"], "1.58.0")
-        self.assertEqual(lock["tools"]["go"][0]["version"], "1.25.12")
+        self.assertEqual(lock["tools"]["just"][0]["version"], "1.60.0")
+        self.assertEqual(lock["tools"]["go"][0]["version"], "1.27.5")
         self.assertEqual(
             lock["tools"]["go:github.com/betterleaks/betterleaks"][0]["version"],
-            "v1.9.0",
+            "1.10.1",
         )
 
     def test_ansible_group_caps_core_for_dependabot_resolution(self) -> None:

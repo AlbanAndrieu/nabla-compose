@@ -91,13 +91,13 @@ repos:
         name: "🐮 Makefile · Lint Makefile"
 
   - repo: https://github.com/biomejs/pre-commit
-    rev: "v2.6.4"
+    rev: "v2.6.11"
     hooks:
       - id: biome-check
         name: "🟨 javascript · Biome check"
         # nodeenv 1.11 cannot parse pre-release Node versions when downloading one.
         language_version: system
-        additional_dependencies: ["@biomejs/biome@2.4.12"]
+        additional_dependencies: ["@biomejs/biome@2.6.11"]
         # These JSON artifacts are fully generated and checked byte-for-byte.
         # A second formatter must not compete with the canonical generator
         # (Claude Code rewrites .claude/settings.local.json on every permission grant).
@@ -179,7 +179,7 @@ repos:
         language: python
         entry: python -m unittest tests.test_dev_tooling_contract -v
         additional_dependencies:
-          - PyYAML==6.0.3
+          - PyYAML==6.0.5
         pass_filenames: false
         files: >-
           ^([.]pre-commit-config[.]yaml|[.]gitleaks[.]toml|[.]mega-linter[.]yml|[.]ruff[.]toml|mise[.]toml|mise[.]lock|justfile|Makefile|tests/test_dev_tooling_contract[.]py)$
@@ -188,7 +188,7 @@ repos:
         name: "🚀 homelab · Validate operator-approved mass upgrade invariants"
         language: python
         entry: python -m pytest -q tests/test_bigbang_upgrade_contract.py tests/test_bigbang_tooling_stage_contract.py tests/test_wazuh_logstash_pilot_contract.py tests/test_resource_convergence_roadmap_contract.py
-        additional_dependencies: ["pytest==9.1.1"]
+        additional_dependencies: ["pytest==9.2.0"]
         pass_filenames: false
         files: >-
           ^(apps/(?:pihole|wazuh|scrutiny|redis|uptimekuma|homarr|dozzle|openwebui|sentry|litellm|n8n|langfuse|homeassistant)/.*|scripts/(?:truenas/reconcile-sentry-system-secret[.]sh|maintenance/stage-bigbang-tooling[.]py|wazuh/check-logstash-opensearch-pilot[.]py)|docs/(?:roadmap(?:-portfolio)?[.]md|runbooks/(?:big-bang-upgrades-2026-12-05|wazuh-opensearch-resource-convergence-2026-12-05)[.]md)|tests/test_(?:bigbang_.*|wazuh_logstash_pilot_contract|resource_convergence_roadmap_contract)[.]py|[.]pre-commit-config[.]yaml)$
@@ -205,7 +205,7 @@ repos:
         name: "📋 roadmap · Validate the canonical worklist"
         language: python
         entry: python -m pytest -q tests/test_roadmap_portfolio_contract.py
-        additional_dependencies: ["pytest==9.1.1"]
+        additional_dependencies: ["pytest==9.2.0"]
         pass_filenames: false
         files: >-
           ^(docs/(?:roadmap(?:-portfolio|-homeassistant-integrations)?|README)[.]md|scripts/quality/check-roadmap-portfolio[.]py|tests/test_roadmap_portfolio_contract[.]py)$
@@ -214,7 +214,7 @@ repos:
         name: "🏠 homelab · Validate fresh HAOS deployment safety"
         language: python
         entry: python -m pytest -q tests/test_homeassistant_os_deploy.py
-        additional_dependencies: ["pytest==9.1.1"]
+        additional_dependencies: ["pytest==9.2.0"]
         pass_filenames: false
         files: >-
           ^(scripts/truenas/deploy-homeassistant-os[.]py|tests/test_homeassistant_os_deploy[.]py|docs/(?:roadmap-homeassistant-integrations|runbooks/homeassistant-os-fresh-install|adr/0002-home-assistant-installation-type)[.]md)$
@@ -223,7 +223,7 @@ repos:
         name: "📚 agent · Validate Context7 free-first routing"
         language: python
         entry: python -m pytest -q tests/test_context7_agent_contract.py
-        additional_dependencies: ["pytest==9.1.1"]
+        additional_dependencies: ["pytest==9.2.0"]
         pass_filenames: false
         files: >-
           ^(opencode[.]json|[.]mcp[.]json|[.]cursor/mcp[.]json|AGENTS[.]md|[.]agents/skills/(?:context7-docs|local-first-quality)/SKILL[.]md|docs/roadmap[.]md|tests/test_context7_agent_contract[.]py)$
@@ -232,7 +232,7 @@ repos:
         name: "🗡️ agent · Validate bounded Dagger local-first PoC"
         language: python
         entry: python -m pytest -q tests/test_dagger_agent_contract.py
-        additional_dependencies: ["pytest==9.1.1"]
+        additional_dependencies: ["pytest==9.2.0"]
         pass_filenames: false
         files: >-
           ^(dagger[.]toml|package(?:-lock)?[.]json|biome[.]json|mise[.]toml|mise[.]lock|justfile|scripts/agent-task-context[.]py|[.]agents/skills/local-first-quality/SKILL[.]md|docs/roadmap[.]md|tests/test_dagger_agent_contract[.]py)$
@@ -257,7 +257,7 @@ repos:
         name: "🔐 secrets · Validate metadata-only manifest"
         language: python
         entry: python scripts/secrets/render_from_bitwarden.py --check
-        additional_dependencies: ["jsonschema==4.22.0"]
+        additional_dependencies: ["jsonschema==4.26.0"]
         pass_filenames: false
         files: '^(config/secrets/manifest(?:[.]schema)?\.json|scripts/secrets/render_from_bitwarden\.py|tests/test_secrets_renderer\.py)$'
 
@@ -265,7 +265,7 @@ repos:
         name: "🔐 secrets · Test Bitwarden renderer"
         language: python
         entry: python -m unittest tests.test_secrets_renderer -v
-        additional_dependencies: ["jsonschema==4.22.0"]
+        additional_dependencies: ["jsonschema==4.26.0"]
         pass_filenames: false
         files: '^(config/secrets/manifest(?:[.]schema)?\.json|scripts/secrets/render_from_bitwarden\.py|tests/(?:__init__|git_test_env|test_secrets_renderer)[.]py)$'
 
@@ -289,7 +289,7 @@ repos:
         name: "🔐 secrets · Validate bounded legacy dotenv migration"
         language: python
         entry: python -m unittest tests.test_legacy_secret_import tests.test_legacy_secret_import_remote -v
-        additional_dependencies: ["python-dotenv==1.2.4", "jsonschema==4.22.0"]
+        additional_dependencies: ["python-dotenv==1.2.4", "jsonschema==4.26.0"]
         pass_filenames: false
         files: >-
           ^(scripts/secrets/(?:audit_consumers|import_dotenv_to_bitwarden|import_env_to_bitwarden|render_from_bitwarden)[.]py|config/secrets/(?:manifest(?:[.]schema)?|debt-baseline)[.]json|tests/test_legacy_secret_import(?:_remote)?[.]py)$
@@ -298,7 +298,7 @@ repos:
         name: "🔐 secrets · Validate dotenv alias comparison"
         language: python
         entry: python -m pytest -q tests/test_compare_dotenv_sources.py
-        additional_dependencies: ["pytest==9.1.1", "python-dotenv==1.2.4", "jsonschema==4.22.0"]
+        additional_dependencies: ["pytest==9.2.0", "python-dotenv==1.2.4", "jsonschema==4.26.0"]
         pass_filenames: false
         files: >-
           ^(apps/scrutiny/compose[.]yml|scripts/secrets/(?:compare_dotenv_sources|import_dotenv_to_bitwarden|render_from_bitwarden)[.]py|scripts/truenas/(?:bootstrap-scrutiny-influxdb|deploy-scrutiny)[.]sh|config/secrets/manifest(?:[.]schema)?[.]json|tests/test_compare_dotenv_sources[.]py)$
@@ -307,7 +307,7 @@ repos:
         name: "🔐🕸️ migration · Validate P0.3 + Backstage service bundle"
         language: python
         entry: python -m pytest -q tests/test_runtime_layout_policy_contract.py
-        additional_dependencies: ["pytest==9.1.1", "PyYAML==6.0.3"]
+        additional_dependencies: ["pytest==9.2.0", "PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(apps/(?:scanopy|joplin|autokuma|code)/(?:catalog-info[.]yaml|compose[.]yml)|config/secrets/manifest[.]json|scripts/(?:check-service-migration-bundle[.]py|truenas/(?:accept-runtime-env-first-wave|bootstrap-repository-(?:env-files|runtime)|deploy-scanopy)[.]sh)|[.]agents/skills/(?:docker-compose-orchestration|homelab-secrets|nabla-service-catalog)/SKILL[.]md|docs/(?:roadmap|secrets-migration-roadmap|truenas-runtime-layout)[.]md|tests/test_runtime_layout_policy_contract[.]py)$
@@ -324,7 +324,7 @@ repos:
         name: "🧰 truenas · Validate initialization and local ops classifier"
         language: python
         entry: python -m pytest -q tests/test_service_initialization_audit.py tests/test_nabla_ops_contract.py
-        additional_dependencies: ["pytest==9.1.1", "PyYAML==6.0.3"]
+        additional_dependencies: ["pytest==9.2.0", "PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(catalog/services[.]json|config/secrets/(?:manifest|debt-baseline)[.]json|scripts/(?:nabla-service[.]py|nabla_ops/(?:__init__|catalog|model|state)[.]py|secrets/audit_consumers[.]py|truenas/audit-service-initialization[.]py)|tests/(?:test_service_initialization_audit|test_nabla_ops_contract)[.]py)$
@@ -335,7 +335,7 @@ repos:
         name: "🕸️ catalog · Validate v2 migration inventory coverage"
         language: python
         entry: bash -c 'python scripts/audit-service-catalog-v2-parity.py --check && python -m pytest -q tests/test_catalog_v2_exports.py tests/test_catalog_security_inventory.py'
-        additional_dependencies: ["pytest==9.1.1", "PyYAML==6.0.3"]
+        additional_dependencies: ["pytest==9.2.0", "PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(catalog/(?:business-criticality-policy[.]yaml|catalog-info[.]yaml)|docker-compose(?:-truenas)?[.]yml|apps/[^/]+/(?:catalog-info[.]yaml|(?:compose|docker-compose)(?:[.][^.]*)?[.]ya?ml)|scripts/(?:audit-service-catalog-v2-parity[.]py|generate-catalog-v2-artifacts[.]py|nabla_ops/(?:business_criticality|catalog_exports|catalog_v2|compose_paths)[.]py)|tests/(?:test_business_criticality|test_catalog_v2_exports|test_catalog_security_inventory|test_catalog_v2_parity)[.]py|docs/(?:service-catalog-v2-normalization|service-catalog-security-graph|roadmap)[.]md)$
@@ -368,7 +368,7 @@ repos:
         name: "💾 continuity · Validate OpenWebUI BIA/PRA contract"
         language: python
         entry: python -m unittest tests.test_openwebui_pra_contract -v
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(apps/(?:openwebui|openrag|litellm)/(?:catalog-info[.]yaml|compose[.]yml)|catalog/catalog-info[.]yaml|docs/(?:openwebui-backup-pra|roadmap)[.]md|scripts/truenas/diagnose-openwebui-backup-pra[.]sh|tests/test_openwebui_pra_contract[.]py)$
@@ -393,7 +393,7 @@ repos:
         name: "✅ quality · Validate agent-first gate contract"
         language: python
         entry: python -m pytest -q tests/test_agent_quality_gate_contract.py
-        additional_dependencies: ["pytest==9.1.1", "PyYAML==6.0.3"]
+        additional_dependencies: ["pytest==9.2.0", "PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(scripts/(?:agent-(?:quality-gate|pre-push|task-context)[.](?:sh|py)|truenas/bootstrap-dev-tools[.]sh)|tests/(?:__init__|git_test_env|test_agent_quality_gate_contract)[.]py|[.]pre-commit-(?:config|pre-push)[.]yaml|[.]mega-linter[.]yml|[.]github/workflows/(?:pre-commit|mega-linter|compose-validate|observability-ci|secret-contract|service-consumers|terragrunt-ci)[.]ya?ml|[.]agents/skills/local-first-quality/(?:SKILL[.]md|references/.*)|[.]opencode/.*|opencode[.]json|AGENTS[.]md|agent[.]md|justfile|mise[.]toml)$
@@ -410,7 +410,7 @@ repos:
         name: "🚢 truenas · Validate Doco-CD deployment authority"
         language: python
         entry: python -m pytest -q tests/test_truenas_deployment_automation.py
-        additional_dependencies: ["pytest==9.1.1", "PyYAML==6.0.3"]
+        additional_dependencies: ["pytest==9.2.0", "PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(docker-compose(?:-truenas)?[.]yml|bootstrap/compose[.]ya?ml|catalog/(?:catalog-info[.]yaml|services[.]json|service-topology[.]json)|docs/truenas-deployment-automation[.]md|scripts/(?:cron[.]sh|truenas/bootstrap-dev-tools[.]sh)|tests/test_truenas_deployment_automation[.]py)$
@@ -443,7 +443,7 @@ repos:
         name: "🛡️ kubernetes · Validate Hermes Talos bundle contract"
         language: python
         entry: python -m unittest tests.test_kubernetes_hermes_contract -v
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(kubernetes/(?:hermes/.*|truenas-csi/storageclass-nfs[.]yaml)|config/hermes/config[.]yaml|scripts/hermes/readonly_mcp[.]py|docs/security/hermes-talos-migration[.]md|tests/test_kubernetes_hermes_contract[.]py)$
@@ -452,7 +452,7 @@ repos:
         name: "🛡️ kubernetes · Validate Hermes sandbox namespace contract"
         language: python
         entry: python -m unittest tests.test_kubernetes_hermes_sandbox_contract -v
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(kubernetes/hermes-sandbox/.*|scripts/hermes/smoke-sandbox-image[.]sh|mise[.]lock|docs/security/hermes-talos-migration[.]md|tests/test_kubernetes_hermes_sandbox_contract[.]py)$
@@ -461,7 +461,7 @@ repos:
         name: "💾 kubernetes · Validate TrueNAS NFS CSI contract"
         language: python
         entry: python -m unittest tests.test_truenas_csi_nfs_contract -v
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(kubernetes/truenas-csi/|scripts/lib/truenas[.]sh|scripts/talos/(?:validate-csi-prereqs|install-truenas-csi-nfs|smoke-truenas-csi-nfs)[.]sh|docs/(?:kubernetes-csi-preflight|roadmap)[.]md|tests/test_truenas_csi_nfs_contract[.]py)$
@@ -494,7 +494,7 @@ repos:
         name: "🧭 dsomm · Validate maturity UI and baseline evidence contract"
         language: python
         entry: bash -c 'python scripts/dsomm/validate-seed.py && python -m unittest tests.test_dsomm_contract tests.test_dsomm_baseline_summary tests.test_dsomm_repository_assessment_aggregate -v'
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(apps/dsomm/|config/secrets/manifest[.]json|scripts/dsomm/(?:validate-seed|aggregate-repository-assessments)[.]py|scripts/truenas/(?:deploy-dsomm|prepare-security-tooling-secrets)[.]sh|docs/(?:roadmap|security-tooling-control-architecture)[.]md|tests/(?:test_dsomm_contract|test_dsomm_baseline_summary|test_dsomm_repository_assessment_aggregate|test_secrets_renderer)[.]py)$
@@ -511,7 +511,7 @@ repos:
         name: "🧭 opencre · Validate standards-correlation service contract"
         language: python
         entry: python -m pytest -q tests/test_opencre_contract.py
-        additional_dependencies: ["pytest==9.1.1", "PyYAML==6.0.3"]
+        additional_dependencies: ["pytest==9.2.0", "PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(apps/opencre/|docs/(?:roadmap|security-tooling-control-architecture)[.]md|scripts/truenas/(?:bootstrap-repository-storage|deploy-opencre)[.]sh|tests/test_opencre_contract[.]py)$
@@ -544,7 +544,7 @@ repos:
         name: "🩺 truenas · Validate stuck-app recovery diagnostics"
         language: python
         entry: python -m pytest -q tests/test_stuck_app_diagnostic_contract.py
-        additional_dependencies: ["pytest==9.1.1"]
+        additional_dependencies: ["pytest==9.2.0"]
         pass_filenames: false
         files: >-
           ^(apps/vaultwarden/compose[.]yml|scripts/truenas/(?:diagnose-stuck-apps|diagnose-nginx-proxy-manager|repair-grafana-storage-permissions|diagnose-sentry-migrator-credential|reconcile-sentry-migrator-credential|reconcile-openrag-opensearch-secret|reconcile-sentry-system-secret|recover-sentry-deploying)[.]sh|tests/test_stuck_app_diagnostic_contract[.]py)$
@@ -561,7 +561,7 @@ repos:
         name: "🕸️ catalog · Generate declared services and topology"
         language: python
         entry: python scripts/generate-service-topology.py --check
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: '^(catalog/(?:service-topology(?:\.static)?|service-icons|services)(?:\.schema)?\.json|scripts/(?:generate-service-topology|nabla_ops/compose_paths)\.py|(?:apps/[^/]+/)?(?:compose|docker-compose)(?:[.-][^./]+)?\.ya?ml)$'
 
@@ -569,7 +569,7 @@ repos:
         name: "🧩 catalog · Validate service consumers and unit tests"
         language: python
         entry: bash scripts/quality/check-service-consumers.sh
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(catalog/(?:catalog-info[.]yaml|generated/(?:entities|homelab[.]cdx)[.]json|service-consumers[.]static[.]yml|service-icons[.]json|service-topology(?:[.]static)?[.]json|service-topology[.]schema[.]json|services(?:[.]schema)?[.]json)|scripts/(?:generate-service-(?:consumers|topology)[.]py|generate-catalog-v2-artifacts[.]py|nabla_ops/(?:compose_paths|catalog_exports)[.]py|quality/check-service-consumers[.]sh)|(?:compose|docker-compose)(?:[.-][^./]+)?[.]ya?ml|apps/[^/]+/(?:catalog-info[.]yaml|(?:compose|docker-compose)(?:[.-][^./]+)?[.]ya?ml)|config/monitoring/gatus-endpoints[.]yml|apps/(?:homarr/sync[.]py|homarr/generated/apps[.]json|gatus/config/config[.]yml|autokuma/static/generated-monitors[.]json)|tests/(?:test_homarr_sync|test_autokuma_materialization|test_service_consumers_status_contract|test_service_consumer_monitor_coverage|test_service_consumer_archive_contract|test_reconcile_gatus_catalog|test_service_topology_generator)[.]py)$
@@ -586,7 +586,7 @@ repos:
         name: "📈 prometheus · Catalogue-driven metric/alert relevance"
         language: python
         entry: python scripts/truenas/reconcile-prometheus-relevance.py --check
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^(config/monitoring/prometheus-relevance[.]yml|config/truenas/custom-apps[.]yml|catalog/services[.]json|scripts/truenas/reconcile-prometheus-relevance[.]py|tests/test_prometheus_relevance[.]py|apps/prometheus/(?:rules|scrape)/.*[.]ya?ml)$
@@ -633,7 +633,7 @@ repos:
         name: "✅ pre-commit · Reject duplicated security/quality hooks"
         language: python
         entry: python scripts/quality/check-precommit-config.py
-        additional_dependencies: ["PyYAML==6.0.3"]
+        additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
           ^([.]pre-commit-config[.]yaml|scripts/quality/check-precommit-config[.]py|tests/test_precommit_integrity[.]py)$
