@@ -39,6 +39,15 @@ testing. Accumulate non-urgent cleanups; only production stabilization
 or a completed cross-service migration justifies an immediate
 coordinated publication. Preserve all gates and Draft status.
 
+Workstation shortcuts (CPU instead of tokens): `bash scripts/git/rebase-onto-master.sh`
+rebases the current branch, regenerates `catalog/generated/**` (marked
+`merge=nabla-generated`, never a conflict) and stops only on a real conflict,
+printing the changed commits from `range-diff`. `bash scripts/agent-publish-pr.sh`
+rebases first when `origin/master` moved (fail fast instead of `QG_BASE_STALE`
+after the full gate), runs `mise run agent-pre-push` on the exact HEAD, refuses
+if another session moved HEAD meanwhile, then pushes with a lease
+(`PUSH_SCRIPT=` delegates the transport, e.g. the owner's HTTPS push script).
+
 ### OpenCode : éviter le double chargement des instructions
 
 OpenCode charge le `AGENTS.md` racine sans qu'il soit nécessaire de l'ajouter
