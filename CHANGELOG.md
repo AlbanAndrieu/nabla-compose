@@ -1,3 +1,10 @@
+## [0.226.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.2...0.226.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **catalog:** ignore the BIA profile of retired entities ([#727](https://github.com/AlbanAndrieu/nabla-compose/issues/727)) ([13166c1](https://github.com/AlbanAndrieu/nabla-compose/commit/13166c1c05e5584b0e8dd45149b6d22e8c70d9bb))
+
 ## [0.226.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.1...0.226.2) (2026-12-22)
 
 
