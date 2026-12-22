@@ -6,13 +6,20 @@ metadata:
   title: Entra ID MCP
   description: Read-only Microsoft Entra ID / Graph MCP (Lokka), LAN-only behind a bearer.
   labels:
-    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: low
-    albandrieu.com/bia-scope: inherited
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
   tags:
     - security
     - mcp
   annotations:
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: directory-reads-through-az-cli-or-entra-portal
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-22"
+    albandrieu.com/bia-impact-operational: low
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/mcpentra/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:

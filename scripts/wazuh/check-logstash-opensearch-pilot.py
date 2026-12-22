@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Read-only Wazuh -> Logstash -> shared OpenSearch pilot check.
 
-The operator activates forwarding/security profiles separately. This tool
+The operator activates the forwarding profile separately; opensearch-security
+starts by default since the owner decision of 2026-12-22 (loopback port only). This tool
 never creates resources, sends alerts, installs images or changes TrueNAS.
 """
 from __future__ import annotations
@@ -30,7 +31,6 @@ def check() -> None:
         ('/var/ossec/logs/alerts/alerts.json', pipeline),
         ('opensearch-security:9200', pipeline),
         ('wazuh-alerts-4.x-', pipeline),
-        ('profiles: ["security"]', search),
         ('DISABLE_SECURITY_PLUGIN: "true"', search),
         ('127.0.0.1:${OPENSEARCH_SECURITY_PORT:-9201}:9200', search),
     )
