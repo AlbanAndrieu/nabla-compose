@@ -1,3 +1,10 @@
+## [0.231.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.0...0.231.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **litellm:** chaînes de code sans repli vers un modèle local ([#732](https://github.com/AlbanAndrieu/nabla-compose/issues/732)) ([4d26dde](https://github.com/AlbanAndrieu/nabla-compose/commit/4d26dde5d603156179ad37046676354d8f4c5897))
+
 # [0.231.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.230.0...0.231.0) (2026-12-22)
 
 
