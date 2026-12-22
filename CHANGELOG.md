@@ -1,3 +1,10 @@
+# [0.227.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.3...0.227.0) (2026-12-22)
+
+
+### Features
+
+* **vercel,catalog:** exempt homelab egress IP from the Vercel challenge, retire reactive-albandrieu ([#728](https://github.com/AlbanAndrieu/nabla-compose/issues/728)) ([fd82373](https://github.com/AlbanAndrieu/nabla-compose/commit/fd8237379caa989de6c08da4103e1b3722e3ca57))
+
 ## [0.226.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.2...0.226.3) (2026-12-22)
 
 

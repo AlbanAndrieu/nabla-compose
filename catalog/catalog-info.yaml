@@ -2235,7 +2235,9 @@ metadata:
   title: Reactive Resume - albandrieu
   description: Reactive Resume instance running on the workstation.
   labels:
-    albandrieu.com/operational-state: active
+    # Retrait définitif (décision propriétaire 22/12/2026) : instance workstation
+    # abandonnée ; l'instance Reactive Resume TrueNAS (reactive-resume) reste active.
+    albandrieu.com/operational-state: retired
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct

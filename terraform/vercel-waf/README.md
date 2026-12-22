@@ -24,6 +24,15 @@ bw-session run scripts/infra/with-vercel-token.sh scripts/infra/terragrunt-safe.
 
 La règle `bypass` du scan Nuclei et la variable `nuclei_waf_bypass_token` (#632, jamais appliquées) sont retirées. Le scan de Bababou franchit la Bot Protection avec le secret natif Vercel `VERCEL_AUTOMATION_BYPASS_SECRET` (Bababou #330, prouvé par le run Security deep 49901074846). Cette unité ne porte donc plus que la règle de débit, et le garde-fou de plan refuse tout `bypass` et toute valeur sensible. Il lit la forme réelle du plan du provider 3.15.3 (`rules` est un objet dont `rule` est la liste). Si la règle avait tout de même été appliquée hors de ce dépôt, le plan afficherait sa suppression : le garde-fou la refuserait (`UNMANAGED_RULES_ALREADY_EXIST`), ce qui impose une relecture par le propriétaire.
 
+## Sortie du homelab exemptée du challenge (22 décembre 2026)
+
+**CODED, NOT APPLIED.** Décision du propriétaire : Gatus et les sondes du LAN recevaient 429 (challenge anti-bot) sur `www.albanandrieu.com/` et `www.bababou.com/`, alors que `/api/homelab-catalog-v2` passait déjà grâce à l'IP du LAN. La variable `homelab_egress_ip` (`main.tf`, une IPv4 exacte) alimente :
+
+- Bababou : règle `Homelab egress bypass`, évaluée avant la règle de débit ;
+- Alban : le groupe IP de la règle `homelab-egress-and-catalog-probe-bypass` couvre tout le site, l'en-tête de la sonde H17 reste limité au chemin du catalogue.
+
+Le garde-fou `check_vercel_waf_plan.py` accepte ce seul bypass (une IPv4 publique exacte, sans CIDR ni en-tête) et refuse toute autre forme. Limite : toutes les machines du LAN partagent cette IP et franchissent donc le WAF ; si l'IP Free change, mettre à jour la variable. Apply ciblé après fusion, puis contrôle : `curl -s -o /dev/null -w '%{http_code}' https://www.bababou.com/` depuis le LAN → 200.
+
 ## Site Alban — exception H17 du catalogue (19 décembre 2026)
 
 **DEPLOYED** (`apply -target=vercel_firewall_config.alban`, `1 imported, 1 changed`). Règle `bypass` limitée à `/api/homelab-catalog-v2`, avec l'en-tête `x-nabla-catalog-probe` (valeur : Vaultwarden `nabla/prod/fastapisample`, champ `SITE_CATALOG_PROBE_KEY`, passée en `TF_VAR_alban_catalog_probe_key`) ou depuis l'IP publique du LAN. Elle remplace la règle posée à la main le 13/12. La règle de débit `/api/support-chat` (#455) a été appliquée au même moment. Effet de bord, comme sur Bababou : sans bloc OWASP (refusé sur Hobby), Vercel a désactivé le jeu OWASP managé (`gen/rce/sqli/xss` étaient en `log`). Reste à faire : la sonde FastAPI Cloud doit envoyer l'en-tête (dépôt fastapi-sample).
@@ -43,12 +52,12 @@ rule available for the site's Vercel Hobby WAF, scoped to only
 `POST /api/support-chat` (WAF matches all methods on the path;
 the app route itself only accepts POST).
 
-| Protection | Setting |
-| --- | --- |
-| Per-IP quota | 6 calls / 300 s, fixed window |
-| Hostnames | `www.albanandrieu.com`, `albanandrieu.com` |
-| Human contact | `/api/support-contact` stays available |
-| Normal action | `rate_limit`; excess is denied |
+| Protection            | Setting                                                   |
+| --------------------- | --------------------------------------------------------- |
+| Per-IP quota          | 6 calls / 300 s, fixed window                             |
+| Hostnames             | `www.albanandrieu.com`, `albanandrieu.com`                |
+| Human contact         | `/api/support-contact` stays available                    |
+| Normal action         | `rate_limit`; excess is denied                            |
 | Emergency kill switch | `alban_support_kill_switch=true` changes action to `deny` |
 
 Before enabling, inspect the existing Garage state and live WAF settings:
@@ -79,7 +88,7 @@ without running a load test against a shared NAT. The application additionally
 provides a server-side `SUPPORT_CHAT_ENABLED=false` switch, but changing a
 Vercel environment variable requires an updated deployment.
 
-LiteLLM support cost policy is **3 USD / 30d** for the *customer*
+LiteLLM support cost policy is **3 USD / 30d** for the _customer_
 `site-support@albanandrieu.com` via
 `scripts/truenas/reconcile-site-support-budget.py`. It is independent of
 the existing shared OpenWebUI **10 USD / 30d** virtual key. Runtime enforcement
@@ -102,15 +111,15 @@ project API keys in the Vercel Production environment.
 
 ## Desired policy (Hobby-safe default, Enterprise opt-in)
 
-| Control | Desired behavior | Note |
-| --- | --- | --- |
-| Managed SQLi | `log` by default; `deny` if `enable_owasp_blocking=true` | `deny` requires Enterprise |
-| Managed XSS | `log` by default; `deny` if `enable_owasp_blocking=true` | `deny` requires Enterprise |
-| Managed RCE | `log` by default; `deny` if `enable_owasp_blocking=true` | `deny` requires Enterprise |
-| Generic `gen` | `log`, active | Preserve baseline, false positives first |
-| Bot Protection | `challenge`, active | Preserve existing behavior |
+| Control              | Desired behavior                                                                                         | Note                                                    |
+| -------------------- | -------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Managed SQLi         | `log` by default; `deny` if `enable_owasp_blocking=true`                                                 | `deny` requires Enterprise                              |
+| Managed XSS          | `log` by default; `deny` if `enable_owasp_blocking=true`                                                 | `deny` requires Enterprise                              |
+| Managed RCE          | `log` by default; `deny` if `enable_owasp_blocking=true`                                                 | `deny` requires Enterprise                              |
+| Generic `gen`        | `log`, active                                                                                            | Preserve baseline, false positives first                |
+| Bot Protection       | `challenge`, active                                                                                      | Preserve existing behavior                              |
 | Public rate limiting | **One rule**, `300 requests / 60 s / IP` (fixed-window), `deny` on excess, **without persistent action** | Hobby-compatible in principle; verify provider API/plan |
-| WAF | `enabled = true` | Cannot destroy the resource unintentionally |
+| WAF                  | `enabled = true`                                                                                         | Cannot destroy the resource unintentionally             |
 
 The single-rule limit also fits Vercel Hobby. Do not add a second rate limit for `/api` while on Hobby. The existing Bababou ZAP jobs throttle to **1 request/second**; the rate limit is intentionally higher, but simultaneous runners and shared NATs can still receive 429.
 
@@ -132,7 +141,7 @@ python3 -m unittest discover -s tests -p 'test_vercel_waf_preflight.py' -v
 python3 scripts/security/check_vercel_waf.py --phase baseline --live
 ```
 
-The `baseline` phase proves **no new custom rule**, OWASP `log`, bot `challenge` and the exact project/team. If unexpected rules have appeared, reconcile code/state first. After an independently reviewed and successful *rate-only* apply:
+The `baseline` phase proves **no new custom rule**, OWASP `log`, bot `challenge` and the exact project/team. If unexpected rules have appeared, reconcile code/state first. After an independently reviewed and successful _rate-only_ apply:
 
 ```bash
 python3 scripts/security/check_vercel_waf.py --phase rate-only --live
@@ -223,6 +232,7 @@ rather than forcing a paid capability or replacing the whole WAF via API.
 5. Keep the PR draft until exact-SHA `fmt/validate`, contract tests, Garage state inspection, a clean plan and real acceptance are evidenced. `payment_required` is a hard stop, not success. No assertion of DEPLOYED based only on code or a healthy Preview.
 
 Reference documentation:
+
 - https://registry.terraform.io/providers/vercel/vercel/3.15.3/docs/resources/firewall_config
 - https://vercel.com/docs/vercel-firewall/vercel-waf/rate-limiting
 - https://vercel.com/docs/vercel-firewall/vercel-waf/usage-and-pricing

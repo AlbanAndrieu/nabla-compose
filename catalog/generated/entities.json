@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:db19e06717acc748d5c65d516859060122f1815e103401ac0fbe4f3686c4acba",
+  "catalogRevision": "sha256:2debe4d7650ec7d3f7f1694101205fb29c730d1ce5d337a958170a24eed282f6",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -7947,7 +7947,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "reactive-albandrieu",
         "tags": [
