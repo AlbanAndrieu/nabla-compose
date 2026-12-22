@@ -8,15 +8,19 @@ imported Bababou WAF resource; an unchanged firewall being imported
 3.15.3 porte `rules` comme un objet (`rules.rule` = liste), pas comme une liste.
 Le bypass Nuclei par règle WAF est retiré (17/12/2026) : le scan utilise le
 secret natif Vercel `VERCEL_AUTOMATION_BYPASS_SECRET`, donc aucune valeur
-sensible ne doit apparaître dans le plan. No plan file or JSON is stored or
-printed.
+sensible ne doit apparaître dans le plan. Seule exception (décision propriétaire
+du 22/12/2026) : une règle `bypass` dont l'unique condition est l'IP publique
+exacte du homelab, pour que Gatus et les sondes du LAN ne reçoivent plus le
+challenge anti-bot (429). No plan file or JSON is stored or printed.
 """
 
+import ipaddress
 import json
 import sys
 
 ADDRESS = "vercel_firewall_config.bababou"
 HOSTS = {"bababou.com", "www.bababou.com", "bababou.albandrieu.com"}
+EGRESS_RULE_NAME = "Homelab egress bypass"
 PROJECT = "prj_9eUAYmWQtHFIRKIOBYsumhU3QLU0"
 TEAM = "team_3vukFMXCzaUZEyGAqLAGmXaf"
 
@@ -88,11 +92,41 @@ def check_rate_rule(rule: dict) -> None:
            and rate.get("action") == "deny", "RATE_SETTINGS_DRIFT")
 
 
+def check_egress_rule(rule: object) -> None:
+    """Bypass toléré : une seule IPv4 publique exacte (pas de CIDR, pas d'en-tête)."""
+    ensure(isinstance(rule, dict) and rule.get("name") == EGRESS_RULE_NAME
+           and rule.get("active") is True, "UNAPPROVED_RULE")
+    groups = rule.get("condition_group")
+    ensure(isinstance(groups, list) and len(groups) == 1 and isinstance(groups[0], dict),
+           "UNAPPROVED_RULE")
+    conditions = groups[0].get("conditions")
+    ensure(isinstance(conditions, list) and len(conditions) == 1, "UNAPPROVED_RULE")
+    c = conditions[0]
+    ensure(isinstance(c, dict) and c.get("type") == "ip_address" and c.get("op") == "eq"
+           and c.get("neg") in (None, False) and not c.get("key"), "UNAPPROVED_RULE")
+    try:
+        address = ipaddress.IPv4Address(c.get("value"))
+    except (ValueError, TypeError):
+        raise Rejected("EGRESS_IP_INVALID") from None
+    ensure(address.is_global, "EGRESS_IP_INVALID")
+    action = rule.get("action")
+    ensure(isinstance(action, dict) and action.get("action") == "bypass"
+           and action.get("action_duration") in (None, "")
+           and not action.get("rate_limit") and not action.get("redirect"),
+           "UNAPPROVED_RULE")
+
+
 def check_rules(value: object) -> None:
-    """Exactement la règle de débit approuvée, rien d'autre (donc aucun bypass)."""
+    """La règle de débit approuvée, plus au plus le bypass de l'IP du homelab."""
     rules = rule_items(value)
-    ensure(len(rules) == 1 and isinstance(rules[0], dict), "EXPECTED_ONE_RATE_RULE")
-    check_rate_rule(rules[0])
+    ensure(all(isinstance(rule, dict) for rule in rules), "INVALID_RULES_CONTAINER")
+    rates = [r for r in rules if (r.get("action") or {}).get("action") == "rate_limit"]
+    others = [r for r in rules if r not in rates]
+    ensure(len(rates) == 1, "EXPECTED_ONE_RATE_RULE")
+    check_rate_rule(rates[0])
+    ensure(len(others) <= 1, "UNAPPROVED_RULE")
+    for rule in others:
+        check_egress_rule(rule)
 
 
 def check_plan(plan: object) -> None:
@@ -118,9 +152,13 @@ def check_plan(plan: object) -> None:
            "WRONG_PROJECT_OR_TEAM")
     ensure(before.get("enabled") is True and after.get("enabled") is True,
            "FIREWALL_MUST_REMAIN_ENABLED")
+    # Avant : aucune règle, ou seulement la règle de débit déjà appliquée (19/12).
     before_rules = before.get("rules")
-    ensure(before_rules in (None, {}) or rule_items(before_rules) == [],
-           "UNMANAGED_RULES_ALREADY_EXIST")
+    if before_rules not in (None, {}) and rule_items(before_rules):
+        try:
+            check_rules(before_rules)
+        except Rejected:
+            raise Rejected("UNMANAGED_RULES_ALREADY_EXIST") from None
 
     # No other field may change, including provider-managed OWASP, anti-bot,
     # IP rules, resource ID or unknown attributes.
@@ -146,7 +184,7 @@ def main() -> int:
     except (ValueError, TypeError, OSError):
         print("WAF_PLAN_REJECTED: INVALID_JSON", file=sys.stderr)
         return 2
-    print("WAF_PLAN_ALLOWED: rate rule only, one imported firewall resource")
+    print("WAF_PLAN_ALLOWED: rate rule and optional homelab egress bypass, one imported firewall resource")
     return 0
 
 

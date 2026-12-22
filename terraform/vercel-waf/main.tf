@@ -30,8 +30,23 @@ variable "manage_owasp_ruleset" {
   default     = false
 }
 
+# Décision propriétaire du 22/12/2026 : tout ce qui sort du homelab (Gatus, sondes
+# TrueNAS, workstation) franchit le challenge anti-bot, qui renvoyait 429 sur les
+# pages publiques. Une seule IPv4 exacte, sans CIDR ; à mettre à jour si l'IP Free
+# change (ddns-updater). Le garde-fou du plan refuse toute autre forme de bypass.
+variable "homelab_egress_ip" {
+  type        = string
+  default     = "82.66.4.247"
+  description = "IP publique de sortie du homelab (box Free), seule source exemptée du challenge Vercel"
+  validation {
+    condition     = can(regex("^\\d{1,3}(\\.\\d{1,3}){3}$", var.homelab_egress_ip))
+    error_message = "Une seule IPv4 exacte, sans CIDR."
+  }
+}
+
 locals {
-  owasp_attack_action = var.enable_owasp_blocking ? "deny" : "log"
+  homelab_egress_condition = { type = "ip_address", op = "eq", value = var.homelab_egress_ip }
+  owasp_attack_action      = var.enable_owasp_blocking ? "deny" : "log"
 }
 
 resource "vercel_firewall_config" "bababou" {
@@ -59,11 +74,22 @@ resource "vercel_firewall_config" "bababou" {
     }
   }
 
-  # Exactly ONE rate-limiting rule (Vercel Hobby project limit).
-  # Conditions within a group are AND; separate groups are OR.
-  # Scope to verified public custom domains, not the Vercel preview aliases:
-  # ZAP CI is configured to run at <= 1 req/s and uses the preview aliases.
+  # Évaluée en premier : l'IP du homelab n'est ni challengée ni limitée.
   rules {
+    rule {
+      name            = "Homelab egress bypass"
+      description     = "Owner decision 22/12/2026: homelab public egress IP skips the bot challenge (Gatus 429)"
+      active          = true
+      condition_group = [{ conditions = [local.homelab_egress_condition] }]
+      action = {
+        action = "bypass"
+      }
+    }
+
+    # Exactly ONE rate-limiting rule (Vercel Hobby project limit).
+    # Conditions within a group are AND; separate groups are OR.
+    # Scope to verified public custom domains, not the Vercel preview aliases:
+    # ZAP CI is configured to run at <= 1 req/s and uses the preview aliases.
     rule {
       name        = "Bababou public traffic rate limit"
       description = "Production custom domains: per-IP 300 requests/minute; fixed-window deny"

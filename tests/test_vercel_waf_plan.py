@@ -3,7 +3,8 @@
 Les fixtures reprennent la forme réelle de `tofu show -json` avec le provider
 vercel 3.15.3 : `rules` et `managed_rulesets` sont des objets (blocs `single`).
 Le bypass Nuclei par règle WAF est retiré (17/12/2026) : seul reste le plan de
-la règle de débit, sans aucune valeur sensible.
+la règle de débit, sans aucune valeur sensible, plus le bypass de l'IP publique
+exacte du homelab (décision propriétaire du 22/12/2026).
 """
 import contextlib
 import copy
@@ -50,6 +51,18 @@ def legacy_bypass_rule():
             {"type": "host", "op": "eq", "value": "www.bababou.com"},
             {"type": "header", "op": "eq", "key": "x-nabla-scan-token", "value": FAKE_TOKEN},
         ]}],
+        "action": {"action": "bypass", "action_duration": None,
+                   "rate_limit": None, "redirect": None},
+    }
+
+
+def egress_rule(value="82.66.4.247"):
+    """Bypass approuvé le 22/12 : l'IP publique exacte du homelab, rien d'autre."""
+    return {
+        "name": guard.EGRESS_RULE_NAME,
+        "active": True,
+        "condition_group": [{"conditions": [
+            {"type": "ip_address", "op": "eq", "value": value}]}],
         "action": {"action": "bypass", "action_duration": None,
                    "rate_limit": None, "redirect": None},
     }
@@ -137,10 +150,33 @@ class WafPlanGuardTests(unittest.TestCase):
         change(p)["before"]["rules"] = {"rule": [{"name": "other"}]}
         self.refused(p, "UNMANAGED_RULES_ALREADY_EXIST")
 
-    def test_already_applied_rate_rule_rejected(self):
+    def test_egress_bypass_added_to_applied_rate_rule_allowed(self):
         p = sample()
         change(p)["before"]["rules"] = {"rule": [rate_rule()]}
-        self.refused(p, "UNMANAGED_RULES_ALREADY_EXIST")
+        rules_of(p).append(egress_rule())
+        guard.check_plan(p)
+
+    def test_egress_bypass_rejects_cidr_private_ip_header_or_second_rule(self):
+        for value, code in (("82.66.4.0/24", "EGRESS_IP_INVALID"),
+                            ("0.0.0.0", "EGRESS_IP_INVALID"),
+                            ("172.17.0.24", "EGRESS_IP_INVALID")):
+            p = sample()
+            rules_of(p).append(egress_rule(value))
+            self.refused(p, code)
+        p = sample()
+        rule = egress_rule()
+        rule["condition_group"][0]["conditions"].append(
+            {"type": "header", "op": "eq", "key": "x-any", "value": FAKE_TOKEN})
+        rules_of(p).append(rule)
+        self.refused(p, "UNAPPROVED_RULE")
+        p = sample()
+        rules_of(p).extend([egress_rule(), egress_rule()])
+        self.refused(p, "UNAPPROVED_RULE")
+        p = sample()
+        rule = egress_rule()
+        rule["condition_group"][0]["conditions"][0]["neg"] = True
+        rules_of(p).append(rule)
+        self.refused(p, "UNAPPROVED_RULE")
 
     def test_wrong_hostname_rejected(self):
         p = sample()
@@ -198,10 +234,10 @@ class WafPlanGuardTests(unittest.TestCase):
     def test_legacy_bypass_rule_rejected(self):
         p = sample()
         rules_of(p).append(legacy_bypass_rule())
-        self.refused(p, "EXPECTED_ONE_RATE_RULE")
+        self.refused(p, "UNAPPROVED_RULE")
         p = sample()
         change(p)["after"]["rules"]["rule"] = [legacy_bypass_rule()]
-        self.refused(p, "RATE_CONDITION_DRIFT")
+        self.refused(p, "EXPECTED_ONE_RATE_RULE")
 
     def test_no_rule_or_two_rate_rules_rejected(self):
         p = sample()

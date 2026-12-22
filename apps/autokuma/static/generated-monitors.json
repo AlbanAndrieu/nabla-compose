@@ -623,17 +623,6 @@
     "port": 53
   },
   {
-    "id": "reactive-albandrieu",
-    "type": "port",
-    "name": "Reactive (workstation)",
-    "description": "Reactive Resume instance running on the workstation.",
-    "interval": 120,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "hostname": "172.17.0.57",
-    "port": 3008
-  },
-  {
     "id": "redis",
     "type": "port",
     "name": "Redis",
