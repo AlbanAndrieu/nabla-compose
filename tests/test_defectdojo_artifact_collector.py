@@ -617,6 +617,14 @@ class GitHubArtifactsTests(TestCase):
             "workflows/prod-rce.yml/runs?branch=master&per_page=10"
         ))
 
+    def test_every_polled_workflow_route_is_allowlisted(self):
+        # Une source sans sa route faisait échouer la collecte (GITHUB_ROUTE_NOT_ALLOWED, fastapi ZAP).
+        for name, source in poll.SOURCES.items():
+            for workflow in source["workflow_files"].values():
+                route = (f"repos/{source['repository']}/actions/workflows/"
+                         f"{workflow}/runs?branch=master&per_page=10")
+                self.assertIsNotNone(github._RUNS.fullmatch(route), (name, workflow))
+
     def test_poll_default_is_offline_without_token_or_network(self):
         with (
             mock.patch.object(poll, "installation_token", side_effect=AssertionError("token touched")),

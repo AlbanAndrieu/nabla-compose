@@ -370,6 +370,7 @@ def main() -> None:
     if inbox.is_symlink():
         fail("inbox must not be a symlink")
     inbox.mkdir(parents=True, exist_ok=True, mode=0o700)
+    inbox.chmod(0o700)  # ACL NFSv4 héritées (dataset defectdojo) : mkdir donne 770, chmod explicite
     if inbox.stat().st_uid != 0 or inbox.stat().st_mode & 0o077:
         fail("inbox ownership/permissions must be root-only")
     suffix = "xml" if args.kind == "zap" else "json"
