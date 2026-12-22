@@ -214,6 +214,18 @@ class TriageTests(unittest.TestCase):
         self.env["AGENT_PASS_CLAIM_HOURS"] = "0"  # réservation expirée : l'élément revient
         self.assertIn("PR_CONFLICT_#723", self.triage("check").stdout)
 
+    def test_pr_labelled_claim_by_other_owner_is_skipped(self):
+        # Même format que pass-triage (devbox) : label GitHub claim:<propriétaire>.
+        recent = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
+        pr = {"number": 726, "headRefName": "fix/x", "baseRefName": "master", "mergeable": "CONFLICTING",
+              "statusCheckRollup": [], "labels": [{"name": "claim:devbox-1"}], "updatedAt": recent}
+        self.env["FAKE_GH_PRS"] = json.dumps([pr])
+        out = self.finished().stdout
+        self.assertNotIn("PR_CONFLICT_#726", out)
+        self.assertIn("RÉSERVÉS : fix/x (devbox-1)", out)
+        self.env["FAKE_GH_PRS"] = json.dumps([{**pr, "labels": [{"name": "claim:session-a"}]}])
+        self.assertIn("PR_CONFLICT_#726", self.triage("check").stdout)  # sa propre réservation
+
     def triage_key(self, action, key):
         return subprocess.run([sys.executable, str(SCRIPT), action, "--repo-root", str(self.clone), "--key", key],
                               cwd=self.work, env=self.env, capture_output=True, text=True, timeout=5)

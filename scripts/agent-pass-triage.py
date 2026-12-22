@@ -12,7 +12,9 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shlex
+from datetime import datetime
 from pathlib import Path
 import subprocess
 import sys
@@ -54,10 +56,15 @@ MAX_ITEMS = max(1, min(10, int(os.getenv("AGENT_PASS_MAX_ITEMS", "5") or 5)))
 UNCHANGED_HOURS = max(0.0, float(os.getenv("AGENT_PASS_UNCHANGED_HOURS", "24") or 24))
 # Réservations partagées entre sessions (23/12, travail en double sur #723) : une branche de PR
 # ou une ligne de roadmap réservée par un autre agent est sautée tant que la réservation vit.
-CLAIMS = Path(os.getenv("AGENT_PASS_CLAIMS_DIR") or Path.home() / ".local/state/agent-pass/claims")
-CLAIM_HOURS = max(0.0, float(os.getenv("AGENT_PASS_CLAIM_HOURS", "6") or 6))
+# Format commun avec le moteur pass-triage (nabla-openclaw) : PR réservée par le label GitHub
+# `claim:<propriétaire>` (visible des devbox), ligne de roadmap par un fichier du dossier partagé.
+CLAIMS = Path(os.getenv("AGENT_PASS_CLAIMS_DIR")
+              or Path(os.getenv("PASS_TRIAGE_STATE") or Path.home() / ".pass-triage") / "claims")
+CLAIM_HOURS = max(0.0, float(os.getenv("AGENT_PASS_CLAIM_HOURS") or os.getenv("PASS_TRIAGE_CLAIM_HOURS") or 6))
+CLAIM_PREFIX = "claim:"
 # Défaut : identifiant de la session Claude Code (stable entre les appels Bash d'une session).
-OWNER = os.getenv("AGENT_PASS_OWNER") or os.getenv("CLAUDE_CODE_HOST_SESSION_ID", "")
+OWNER = re.sub(r"[^A-Za-z0-9_.-]", "-", os.getenv("PASS_TRIAGE_OWNER") or os.getenv("AGENT_PASS_OWNER")
+               or os.getenv("CLAUDE_CODE_HOST_SESSION_ID") or "")[:40]
 # Seuls ces éléments demandent du travail au modèle ; le reste se rapporte sans lui.
 IDLE_ITEMS = {"ROADMAP_UNCHANGED"}
 
@@ -238,7 +245,7 @@ def pr_status(p: dict) -> str:
 
 def observe(root: Path) -> tuple[list[dict] | None, list[dict] | None]:
     prs = gh(root, "pr", "list", "--state", "open", "--limit", "50", "--json",
-             "number,title,headRefName,baseRefName,mergeable,mergeStateStatus,statusCheckRollup,isDraft,url")
+             "number,title,headRefName,baseRefName,mergeable,mergeStateStatus,statusCheckRollup,isDraft,url,labels,updatedAt")
     runs = gh(root, "run", "list", "--branch", "master", "--limit", "30",
               "--json", "workflowName,conclusion,databaseId,headSha,event")
     # Les runs « dynamic » (Dependabot Updates, CodeQL par défaut) sont gérés par
@@ -264,6 +271,17 @@ def roadmap_rows(root: Path, repo: str) -> dict[str, str] | None:
 
 def claim_file(repo: str, key: str) -> Path:
     return CLAIMS / f"{repo}--{safe_id(key.replace('/', '-'))}.json"
+
+
+def label_owner(p: dict, now: float) -> str:
+    """Propriétaire d'un label claim: récent posé par quelqu'un d'autre, sinon ''."""
+    other = next((n for n in (lb.get("name", "") for lb in p.get("labels") or [])
+                  if n.startswith(CLAIM_PREFIX) and not (OWNER and n == CLAIM_PREFIX + OWNER)), "")
+    try:
+        age = now - datetime.fromisoformat(str(p.get("updatedAt")).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        age = 0
+    return other.removeprefix(CLAIM_PREFIX) if other and age < CLAIM_HOURS * 3600 else ""
 
 
 def taken(repo: str, now: float) -> dict[str, str]:
@@ -424,6 +442,23 @@ def main(argv: list[str] | None = None) -> int:
         if a.action == "inventory":
             print(inventory(root))
             return 0
+        if a.action in ("claim", "release") and a.key.isdigit():
+            label = CLAIM_PREFIX + (OWNER or "agent")
+            if a.action == "claim":
+                rc, out = command(["gh", "pr", "view", a.key, "--json", "labels,updatedAt"], root)
+                try:
+                    pr = json.loads(out) if rc == 0 else None
+                except ValueError:
+                    pr = None
+                if pr is None or (o := label_owner(pr, time.time())):
+                    print(f"RÉSERVÉ : #{a.key} par {o}" if pr is not None else f"RÉSERVATION : NOT_RUN ; PR #{a.key} illisible")
+                    return 3 if pr is not None else 2
+                command(["gh", "label", "create", label, "--color", "BFD4F2", "--force",
+                         "--description", "PR réservée par une session agent"], root)
+            rc, out = command(["gh", "pr", "edit", a.key, "--add-label" if a.action == "claim" else "--remove-label", label], root)
+            print(f"{'RÉSERVATION' if a.action == 'claim' else 'LIBÉRÉ'} : #{a.key} ({label})" if rc == 0
+                  else f"RÉSERVATION : NOT_RUN ; {out.strip()[-200:]}")
+            return 0 if rc == 0 else 2
         if a.action in ("claim", "release"):
             key = a.key or branch
             path, owner = claim_file(repo, key), OWNER or f"pid:{os.getppid()}"
@@ -471,6 +506,7 @@ def main(argv: list[str] | None = None) -> int:
         unchanged = frozenset(k for k, h in rows.items() if a.action == "start" and isinstance(seen.get(k), dict)
                               and seen[k].get("row") == h and now - float(seen[k].get("at", 0)) < UNCHANGED_HOURS * 3600)
         others = taken(repo, now)
+        others.update({str(p.get("headRefName")): o for p in prs or [] if (o := label_owner(p, now))})
         chosen = select(root, state, repo, branch, gate, prs, runs, MAX_ITEMS, unchanged, frozenset(others))
         if a.action == "start":
             proposed = {i.removeprefix("ROADMAP_") for i, _ in chosen} & rows.keys()

@@ -24,7 +24,8 @@ libre : traiter chaque élément dans l'ordre, relancer `check` après chaque
 commit et s'arrêter sur un élément bloquant (porte, secret, matériel).
 Un élément déjà pris par une autre session ou PR est sauté, pas dupliqué :
 avant de modifier une PR ou une ligne, la réserver avec
-`agent-pass-triage.py claim --repo-root "$PWD" --key <branche|H05>` (code 3 :
+`agent-pass-triage.py claim --repo-root "$PWD" --key <n° PR|H05>` (PR : label GitHub
+`claim:<session>`, commun avec `pass-triage claim` des devbox ; code 3 :
 réservée ailleurs, sauter) et la libérer par `release` une fois la PR publiée ;
 `start` saute ce que d'autres ont réservé (`RÉSERVÉS`).
 Quand le prompt contient déjà la sortie du triage (passe lancée par
