@@ -125,6 +125,16 @@ Valider dans l'UI le nombre **exact** et les URL des abonnements ;
 l'import OPML ne garantit pas que tous les feeds distants répondent.
 Ne pas auto-supprimer des flux supplémentaires sur des comptes existants.
 
+Pour abonner **un seul flux** à `securitypublic` sans réimporter tout l'OPML
+(import additif, `securityagent` inchangé) : l'URL doit déjà figurer dans
+l'OPML du site épinglé par le gitlink, sinon le script refuse.
+
+```bash
+sudo -E env FRESHRSS_APPROVE_APPLY=YES FRESHRSS_IMPORT_APPROVED=YES \
+  FRESHRSS_IMPORT_FEED_URL=https://security.edebost.com/fr/nouveautes/rss.xml \
+  bash scripts/truenas/freshrss-ops.sh --import-feed
+```
+
 ## 3 — API GReader et identités séparées
 
 Si l'API n'est pas activée, examiner puis activer `api-enabled` via

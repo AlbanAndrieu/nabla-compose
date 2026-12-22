@@ -1,6 +1,7 @@
 """Offline checks for the FreshRSS/SBOM/DefectDojo integration handoff."""
 import json
 import subprocess
+import tempfile
 import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
@@ -79,6 +80,32 @@ class FreshRSSHandoffContract(unittest.TestCase):
         self.assertNotIn('opml_count', script)
         self.assertIn('[[ "${MODE}" == --enable-api ]] || verify_pinned_opml', script)
         self.assertIn('local target="/tmp/nabla-security-${user}-$$.opml"', script)
+
+    def test_single_feed_import_is_pinned_approved_and_public_only(self):
+        script = SCRIPTS[0].read_text(encoding="utf-8")
+        block = script.split('if [[ "${MODE}" == --import-feed ]]; then', 1)[1].split("\nfi\n", 1)[0]
+        self.assertIn("FRESHRSS_IMPORT_APPROVED", block)
+        self.assertIn('import_one securitypublic "${single_opml}"', block)
+        self.assertNotIn("securityagent", block)
+        snippet = block.split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
+        with tempfile.TemporaryDirectory() as tmp:
+            source, output = Path(tmp, "pinned.opml"), Path(tmp, "one.opml")
+            source.write_text(
+                '<opml version="2.0"><body>'
+                '<outline type="rss" text="A" xmlUrl="https://a.example/rss.xml" category="security" />'
+                '<outline type="rss" text="B" xmlUrl="https://b.example/rss.xml" />'
+                "</body></opml>",
+                encoding="utf-8",
+            )
+            run = lambda url: subprocess.run(  # noqa: E731
+                ["python3", "-c", snippet, str(source), url, str(output)],
+                capture_output=True, text=True, check=False,
+            )
+            self.assertEqual(run("https://a.example/rss.xml").returncode, 0)
+            outlines = list(ET.parse(output).getroot().iter("outline"))
+            self.assertEqual([o.get("xmlUrl") for o in outlines], ["https://a.example/rss.xml"])
+            self.assertEqual(outlines[0].get("category"), "security")
+            self.assertNotEqual(run("https://unapproved.example/rss.xml").returncode, 0)
 
     def test_trusted_proxy_never_prints_the_app_config(self):
         script = (ROOT / "scripts/truenas/freshrss-ops.sh").read_text(encoding="utf-8")
