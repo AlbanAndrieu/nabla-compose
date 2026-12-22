@@ -30,7 +30,8 @@ class TriageTests(unittest.TestCase):
                     "GIT_CONFIG_GLOBAL": str(self.global_config), "GIT_CONFIG_NOSYSTEM": "1",
                     "AGENT_PASS_WAIT": "0.06", "AGENT_PASS_GATE_TIMEOUT": "7",
                     "FAKE_GH_PRS": "[]", "FAKE_GH_RUNS": "[]", "FAKE_COUNTER": str(self.counter),
-                    "FAKE_UV_RC": "0", "FAKE_UV_SLEEP": "0"}
+                    "FAKE_UV_RC": "0", "FAKE_UV_SLEEP": "0",
+                    "AGENT_PASS_CLAIMS_DIR": str(self.work / "claims"), "AGENT_PASS_OWNER": "session-a", "CLAUDE_CODE_HOST_SESSION_ID": ""}
         self.cmd(["git", "init", "--bare", "--initial-branch=master", str(self.origin)], self.work)
         self.cmd(["git", "clone", str(self.origin), str(self.clone)], self.work)
         self.cmd(["git", "config", "user.name", "Triage Test"], self.clone)
@@ -185,6 +186,49 @@ class TriageTests(unittest.TestCase):
         self.assertIn("1. ROADMAP_H17", self.finished().stdout)
         self.env["AGENT_PASS_UNCHANGED_HOURS"] = "0"
         self.assertIn("1. ROADMAP_H17", self.triage("start").stdout)
+
+    def test_idle_pass_is_not_actionable(self):
+        # 23/12 : une passe sans travail ne doit pas réveiller le modèle.
+        self.assertIn("ACTIONABLE : oui", self.finished().stdout)
+        self.assertIn("ACTIONABLE : non", self.triage("start").stdout)
+
+    def test_pr_and_row_claimed_by_other_session_are_skipped(self):
+        # 22/12 : #723 développée deux fois par deux sessions.
+        self.env["FAKE_GH_PRS"] = json.dumps([{"number": 723, "headRefName": "feat/roadmap", "baseRefName": "master",
+                                               "mergeable": "CONFLICTING", "statusCheckRollup": []}])
+        self.env["AGENT_PASS_OWNER"] = "homelab"
+        for key in ("feat/roadmap", "H17"):
+            self.assertEqual(self.triage_key("claim", key).returncode, 0)
+        self.env["AGENT_PASS_OWNER"] = "session-a"
+        self.assertEqual(self.triage_key("claim", "H17").returncode, 3)  # pas de vol de réservation
+        out = self.finished().stdout
+        self.assertNotIn("PR_CONFLICT_#723", out)
+        self.assertNotIn("ROADMAP_H17", out)
+        self.assertIn("RÉSERVÉS : H17 (homelab), feat/roadmap (homelab)", out)
+        self.assertIn("ACTIONABLE : non", out)
+        self.env["AGENT_PASS_OWNER"] = "homelab"  # le propriétaire de la réservation voit son travail
+        self.assertIn("1. PR_CONFLICT_#723", self.triage("check").stdout)
+        self.assertEqual(self.triage_key("release", "H17").returncode, 0)
+        self.env["AGENT_PASS_OWNER"] = "session-a"
+        self.assertIn("ROADMAP_H17", self.triage("check").stdout)
+        self.env["AGENT_PASS_CLAIM_HOURS"] = "0"  # réservation expirée : l'élément revient
+        self.assertIn("PR_CONFLICT_#723", self.triage("check").stdout)
+
+    def test_pr_labelled_claim_by_other_owner_is_skipped(self):
+        # Même format que pass-triage (devbox) : label GitHub claim:<propriétaire>.
+        recent = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(time.time() - 60))
+        pr = {"number": 726, "headRefName": "fix/x", "baseRefName": "master", "mergeable": "CONFLICTING",
+              "statusCheckRollup": [], "labels": [{"name": "claim:devbox-1"}], "updatedAt": recent}
+        self.env["FAKE_GH_PRS"] = json.dumps([pr])
+        out = self.finished().stdout
+        self.assertNotIn("PR_CONFLICT_#726", out)
+        self.assertIn("RÉSERVÉS : fix/x (devbox-1)", out)
+        self.env["FAKE_GH_PRS"] = json.dumps([{**pr, "labels": [{"name": "claim:session-a"}]}])
+        self.assertIn("PR_CONFLICT_#726", self.triage("check").stdout)  # sa propre réservation
+
+    def triage_key(self, action, key):
+        return subprocess.run([sys.executable, str(SCRIPT), action, "--repo-root", str(self.clone), "--key", key],
+                              cwd=self.work, env=self.env, capture_output=True, text=True, timeout=5)
 
     def test_blocking_gate_item_stands_alone(self):
         self.env["FAKE_JUST_FILES"] = "0"
