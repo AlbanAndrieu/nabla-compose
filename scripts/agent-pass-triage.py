@@ -47,7 +47,9 @@ SOURCES = {
     "docs/agent-pass-job.message.md": "gpt-4.1 / codex / Claude; scheduler installation conditional",
 }
 RED = {"failure", "timed_out", "startup_failure", "cancelled", "action_required"}
-WAIT = min(110.0, max(0.0, float(os.getenv("AGENT_PASS_WAIT", "110"))))
+# 110 s par défaut (yieldMs 120000) ; un appel en arrière-plan peut attendre toute la porte.
+MAX_WAIT = 1800.0
+WAIT = min(MAX_WAIT, max(0.0, float(os.getenv("AGENT_PASS_WAIT", "110"))))
 TIMEOUT = max(1.0, float(os.getenv("AGENT_PASS_GATE_TIMEOUT", "900")))
 # Éléments traités par passe (16/12, propriétaire : 5 pour commencer) ; borné pour garder une passe revue.
 MAX_ITEMS = max(1, min(10, int(os.getenv("AGENT_PASS_MAX_ITEMS", "5") or 5)))
@@ -190,6 +192,18 @@ def gate_worker(root: Path, state: Path, repo: str, sha: str) -> None:
     atomic(state / "result.json", result)
 
 
+def alive(pid: object) -> bool:
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+        status = Path(f"/proc/{pid}/stat")
+        return not (status.is_file() and status.read_text().split()[2] == "Z")
+    except OSError:
+        # Process is gone or inaccessible; treat as not live and allow restart.
+        return False
+
+
 def resume(root: Path, state: Path, repo: str, sha: str) -> dict | None:
     state.mkdir(parents=True, mode=0o700, exist_ok=True)
     lockfile = state / "lock"
@@ -198,29 +212,23 @@ def resume(root: Path, state: Path, repo: str, sha: str) -> dict | None:
         result = read(state / "result.json")
         if result.get("sha") == sha:
             return result
-        info = read(state / "worker.json")
-        pid = info.get("pid", 0)
-        live = False
-        if isinstance(pid, int) and pid > 0:
-            try:
-                os.kill(pid, 0)
-                status = Path(f"/proc/{pid}/stat")
-                live = not (status.is_file() and status.read_text().split()[2] == "Z")
-            except OSError:
-                # Process is gone or inaccessible; treat as not live and allow restart.
-                live = False
-        if not live:
+        pid = read(state / "worker.json").get("pid", 0)
+        if not alive(pid):
             proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()),
                                      "_worker", "--repo-root", str(root), "--sha", sha],
                                     cwd=root, stdin=subprocess.DEVNULL,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                     start_new_session=True)
-            atomic(state / "worker.json", {"pid": proc.pid, "sha": sha})
+            pid = proc.pid
+            atomic(state / "worker.json", {"pid": pid, "sha": sha})
     until = time.monotonic() + WAIT
     while time.monotonic() < until:
+        running = alive(pid)  # avant la lecture : un résultat écrit juste avant la fin est vu
         result = read(state / "result.json")
         if result.get("sha") == sha:
             return result
+        if not running:
+            return None  # worker tué sans résultat : ne pas attendre tout le délai
         time.sleep(min(0.15, max(0.0, until - time.monotonic())))
     return None
 
