@@ -29,7 +29,7 @@ def test_coder_group_is_codex_then_astra_then_gpt41_then_small_model() -> None:
     assert small["litellm_params"]["model"] == ROUTES["gpt-4.1-mini"]["litellm_params"]["model"]
     assert 0 < coder["litellm_params"]["max_budget"] <= 30 and coder["litellm_params"]["budget_duration"] == "7d"
     assert coder["model_info"].get("input_cost_per_token", 1) > 0  # jamais un prix nul : la dépense est comptée
-    assert FALLBACKS["coder"] == ["gpt-6-astra", "gpt-4.1", "coder-small"] and FALLBACKS["coder-small"] == ["bonsai"]
+    assert FALLBACKS["coder"] == ["gpt-6-astra", "gpt-4.1-code", "coder-small"] and FALLBACKS["coder-small"] == []
     assert {"code"} <= set(coder["model_info"]["access_groups"]) & set(small["model_info"]["access_groups"])
 
 
@@ -97,8 +97,29 @@ def test_astra_precedes_gpt41_in_every_code_chain() -> None:
     """Décision du 19/12 : codex, codex-plus, Claude et coder épuisés passent par Astra avant gpt-4.1."""
     for group in ("gpt-5.3-codex", "gpt-5.3-codex-plus", "claude-sonnet-5-5", "coder"):
         chain = FALLBACKS[group]
-        assert chain.index("gpt-6-astra") < chain.index("gpt-4.1"), group
-    assert FALLBACKS["gpt-6-astra"] == ["gpt-4.1"]
+        assert chain.index("gpt-6-astra") < chain.index("gpt-4.1-code"), group
+    assert FALLBACKS["gpt-6-astra"] == ["gpt-4.1-code"]
+
+
+def test_no_code_chain_ends_on_a_local_model() -> None:
+    """23/12 (propriétaire) : le 22/12, Astra plafonnée sur la Workstation, 157 requêtes des passes
+    OpenClaw sont tombées par gpt-4.1 et gpt-4.1-mini sur bonsai-2:9b local. Chaque palier d'une
+    chaîne de code est un relais sans repli Workstation, et la chaîne s'arrête sans modèle local."""
+    local = {"bonsai", "bonsai-think", "bonsai-uncensored", "qwen", "workstation-qwen", "qwen-abliterated"}
+    for group in ("gpt-5.3-codex", "gpt-5.3-codex-plus", "claude-sonnet-5-5", "coder", "gpt-6-astra"):
+        seen, todo = set(), [group]
+        while todo:  # fermeture transitive : un palier peut avoir ses propres replis
+            g = todo.pop()
+            if g not in seen:
+                seen.add(g)
+                todo += FALLBACKS.get(g, CONFIG["litellm_settings"]["default_fallbacks"])
+        assert not seen & local, (group, seen & local)
+        for g in seen:
+            params = ROUTES[g]["litellm_params"]
+            if params.get("api_base") == "os.environ/LITELLM_WORKSTATION_API_BASE":
+                assert params.get("extra_body") == {"disable_fallbacks": True}, g
+    assert ROUTES["gpt-4.1-code"]["litellm_params"]["model"] == ROUTES["gpt-4.1"]["litellm_params"]["model"]
+    assert ROUTES["gpt-4.1-code"]["model_info"]["access_groups"] == ["code"]
 
 
 def test_astra_is_capped_below_the_shared_workstation_key() -> None:
