@@ -13,18 +13,18 @@ apply), depuis une seule workstation sur le LAN (`s3.int.albandrieu.com`).
 
 ## Ressources et propriété
 
-| Adresse | Objet Cloudflare | Particularité |
-| --- | --- | --- |
-| `cloudflare_zero_trust_tunnel_cloudflared_config.homelab` | Public Hostnames du tunnel partagé `1d98bede-…` (`config_src=cloudflare`) | Remplace la configuration **entière** : possède les routes de **tous** les services (Garage, OpenWebUI, Vaultwarden, 2FAuth…). Une route absente du code est supprimée à l'apply. |
-| `cloudflare_zero_trust_tunnel_cloudflared_config.workstation` | Routes du tunnel workstation `nabla-albandrieu` (`ab5097ef-…`) | Remplace la configuration **entière** de ce tunnel ; voir [Tunnel workstation](#tunnel-workstation-nabla-albandrieu). |
-| `cloudflare_dns_record.fastapi_sample` | CNAME proxied vers `<tunnel>.cfargotunnel.com` | Renommage = update in-place (`name` ne force pas de remplacement). |
-| `cloudflare_zero_trust_access_application.fastapi_sample` | Application Access `fastapi-sample` (tout le hostname) | Politiques `nabla` (allow), `fastapi-sample-monitor` (jeton de service) et, une fois le jeton créé, `zap-dast-service-auth` ([jeton ZAP partagé](#jeton-zap-partagé)). Le tag AUD ne change pas : la validation JWT côté FastAPI reste valide. |
-| `cloudflare_zero_trust_access_application.fastapi_sample_api` | Application Access `fastapi-sample-api` (chemin `/api`) | Mêmes politiques que l'application principale (`nabla`, monitor, ZAP). À renommer **avec** l'application principale, sinon `/api` retombe sous ses politiques. |
-| `cloudflare_zero_trust_access_application.keycloak_oidc` | Application Access `keycloak-oidc` (chemins `/realms/nabla` et `/resources`) | **Créée**. Politique réutilisable `Everyone bypass` : sans application Access, le compte répond 403 « error code: 1050 » (Default-Deny). `/realms/master` et les autres chemins restent refusés au bord, puis par le Tunnel. Depuis le 16/11, la route Tunnel des chemins publics répond aussi 404 tant qu'aucune App Keycloak n'écoute sur :30238 (H01). |
-| `cloudflare_zero_trust_access_application.vaultwarden_admin` | Application Access `vaultwarden-admin` (chemin `/admin`) | **Créée**. Politique `nabla` : l'application `vaultwarden` du dashboard laisse passer tout le hostname pour les clients Bitwarden ; ce chemin plus précis garde `/admin` derrière Access. |
-| `cloudflare_zero_trust_access_application.honeypot_login` | Application Access `honeypot-login` (tout `login.albandrieu.com`) | **Créée**. `Everyone bypass` : le piège doit être joignable par tous, collecteurs compris (décision du propriétaire du 20/11). Ni challenge WAF ni règle Bot Fight sur ce nom. La route Tunnel vise `http://172.17.0.24:31090`, le port publié de l'App honeypot (en service sur TrueNAS depuis le 21/11). |
-| `cloudflare_managed_transforms.albandrieu` | Managed Transforms de la zone `albandrieu.com` | **Importée** le 22/11, sans `remove_visitor_ip_headers` : ce réglage retirait `CF-Connecting-IP` avant chaque origine, donc le honeypot signalait la passerelle Docker `10.200.49.1` pour tout visiteur, et CrowdSec (décision du 21/11) ne voyait pas l'IP cliente. Les origines ne croient l'en-tête que depuis le pool de `cloudflared`. |
-| `cloudflare_zero_trust_access_application.joplin` | Application Access `joplin` (tout le hostname) | **Créée**. `Everyone bypass` : les clients de synchronisation ne savent pas passer un login Access ; l'authentification Joplin protège le serveur. |
+| Adresse                                                       | Objet Cloudflare                                                             | Particularité                                                                                                                                                                                                                                                                                                                                             |
+| ------------------------------------------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cloudflare_zero_trust_tunnel_cloudflared_config.homelab`     | Public Hostnames du tunnel partagé `1d98bede-…` (`config_src=cloudflare`)    | Remplace la configuration **entière** : possède les routes de **tous** les services (Garage, OpenWebUI, Vaultwarden, 2FAuth…). Une route absente du code est supprimée à l'apply.                                                                                                                                                                         |
+| `cloudflare_zero_trust_tunnel_cloudflared_config.workstation` | Routes du tunnel workstation `nabla-albandrieu` (`ab5097ef-…`)               | Remplace la configuration **entière** de ce tunnel ; voir [Tunnel workstation](#tunnel-workstation-nabla-albandrieu).                                                                                                                                                                                                                                     |
+| `cloudflare_dns_record.fastapi_sample`                        | CNAME proxied vers `<tunnel>.cfargotunnel.com`                               | Renommage = update in-place (`name` ne force pas de remplacement).                                                                                                                                                                                                                                                                                        |
+| `cloudflare_zero_trust_access_application.fastapi_sample`     | Application Access `fastapi-sample` (tout le hostname)                       | Politiques `nabla` (allow), `fastapi-sample-monitor` (jeton de service) et, une fois le jeton créé, `zap-dast-service-auth` ([jeton ZAP partagé](#jeton-zap-partagé)). Le tag AUD ne change pas : la validation JWT côté FastAPI reste valide.                                                                                                            |
+| `cloudflare_zero_trust_access_application.fastapi_sample_api` | Application Access `fastapi-sample-api` (chemin `/api`)                      | Mêmes politiques que l'application principale (`nabla`, monitor, ZAP). À renommer **avec** l'application principale, sinon `/api` retombe sous ses politiques.                                                                                                                                                                                            |
+| `cloudflare_zero_trust_access_application.keycloak_oidc`      | Application Access `keycloak-oidc` (chemins `/realms/nabla` et `/resources`) | **Créée**. Politique réutilisable `Everyone bypass` : sans application Access, le compte répond 403 « error code: 1050 » (Default-Deny). `/realms/master` et les autres chemins restent refusés au bord, puis par le Tunnel. Depuis le 16/11, la route Tunnel des chemins publics répond aussi 404 tant qu'aucune App Keycloak n'écoute sur :30238 (H01). |
+| `cloudflare_zero_trust_access_application.vaultwarden_admin`  | Application Access `vaultwarden-admin` (chemin `/admin`)                     | **Créée**. Politique `nabla` : l'application `vaultwarden` du dashboard laisse passer tout le hostname pour les clients Bitwarden ; ce chemin plus précis garde `/admin` derrière Access.                                                                                                                                                                 |
+| `cloudflare_zero_trust_access_application.honeypot_login`     | Application Access `honeypot-login` (tout `login.albandrieu.com`)            | **Créée**. `Everyone bypass` : le piège doit être joignable par tous, collecteurs compris (décision du propriétaire du 20/11). Ni challenge WAF ni règle Bot Fight sur ce nom. La route Tunnel vise `http://172.17.0.24:31090`, le port publié de l'App honeypot (en service sur TrueNAS depuis le 21/11).                                                |
+| `cloudflare_managed_transforms.albandrieu`                    | Managed Transforms de la zone `albandrieu.com`                               | **Importée** le 22/11, sans `remove_visitor_ip_headers` : ce réglage retirait `CF-Connecting-IP` avant chaque origine, donc le honeypot signalait la passerelle Docker `10.200.49.1` pour tout visiteur, et CrowdSec (décision du 21/11) ne voyait pas l'IP cliente. Les origines ne croient l'en-tête que depuis le pool de `cloudflared`.               |
+| `cloudflare_zero_trust_access_application.joplin`             | Application Access `joplin` (tout le hostname)                               | **Créée**. `Everyone bypass` : les clients de synchronisation ne savent pas passer un login Access ; l'authentification Joplin protège le serveur.                                                                                                                                                                                                        |
 
 Les politiques réutilisables ne contiennent aucun hostname et `nabla` est
 partagée avec d'autres applications : elles restent gérées dans le dashboard,
@@ -72,6 +72,8 @@ Access disparaît ou est mal configurée échoue donc fermée au lieu de devenir
 
 - **Appliqué le 22/11** : 33 routes du tunnel TrueNAS + `famp-albandrieu` (tunnel workstation).
   Contrôle : sans session → 302 login ; jeton de service `fastapi-sample-monitor` → réponse de l'application.
+  Décision du 22/12/2026 : ce jeton est conservé (32 rattachements de politique Access) ; il sert aussi aux
+  scripts locaux de la workstation (variables `CF_ACCESS_CLIENT_*`). Ne pas le révoquer lors d'un nettoyage.
 - **Exceptions (bypass, aucun JWT émis)** : `keycloak`, `login`, `joplin`, `n8n` (callback OAuth Slack),
   `vaultwarden`, `fastapi-sample` (webhook GitHub). Listées dans `tests/test_tunnel_access_jwt_contract.py`,
   qui fait échouer toute nouvelle route sans AUD ni exception.
@@ -121,14 +123,14 @@ Deux jetons distincts, limités au compte `bdfe00ee…` et à la zone
 `albandrieu.com` (plus `albanandrieu.com` pour [`mail.tofu`](mail.tofu)),
 idéalement avec filtrage d'IP client et date d'expiration :
 
-| Usage | Type | Élément | Permission |
-| --- | --- | --- | --- |
-| capture, plan | Account | Cloudflare Tunnel | Read |
-| capture, plan | Account | Access: Apps and Policies | Read |
-| capture, plan | Zone | Zone, DNS | Read |
-| apply | Account | Cloudflare Tunnel | Edit |
-| apply | Account | Access: Apps and Policies | Edit |
-| apply | Zone | DNS | Edit |
+| Usage         | Type    | Élément                   | Permission |
+| ------------- | ------- | ------------------------- | ---------- |
+| capture, plan | Account | Cloudflare Tunnel         | Read       |
+| capture, plan | Account | Access: Apps and Policies | Read       |
+| capture, plan | Zone    | Zone, DNS                 | Read       |
+| apply         | Account | Cloudflare Tunnel         | Edit       |
+| apply         | Account | Access: Apps and Policies | Edit       |
+| apply         | Zone    | DNS                       | Edit       |
 
 Source : [guide Terraform Cloudflare Tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/deployment-guides/terraform/).
 L'état Garage exige en plus `AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY`
@@ -336,16 +338,16 @@ dans le dashboard, sauf les deux clés DKIM Google de `mail_dkim` (23/11). [`mai
 `mail-record-ids.auto.tfvars` (zones et enregistrements, lus en `GET` le
 20/11) :
 
-| Enregistrements | Zones | Action |
-| --- | --- | --- |
-| SPF de l'apex `~all` → `-all` (`include:_spf.google.com`) | `albandrieu.com`, `albanandrieu.com`, `bababou.com`, `dr-alban.com` ; créé sur `heoko.com`, `papapou.com` (23/11) | 4 imports et mises à jour du seul `content`, 2 créations |
-| `_dmarc` : `rua`/`ruf` vers `openclaw@albandrieu.com` | `albandrieu.com`, `albanandrieu.com` (`p=reject` strict) ; `bababou.com`, `dr-alban.com` (`p=quarantine` depuis le 23/11, l'adresse DMARC Management de Cloudflare reste à côté) | 4 imports, 4 mises à jour |
-| `_dmarc` `p=quarantine` avec `rua`/`ruf` (`p=none` du 22/11 au 23/11) | `heoko.com`, `papapou.com` (MX et DKIM Google) | 2 créations |
-| `_dmarc` `p=reject`, `sp=reject`, alignement strict ; MX nul `0 .` (RFC 7505) ; SPF `v=spf1 -all` | les 14 zones sans mail (`no_mail_domains`) | 42 créations |
-| `<domaine>._report._dmarc.albandrieu.com` (`v=DMARC1`, RFC 7489 §7.1) | les 19 autres zones | 19 créations dans `albandrieu.com` |
-| TLS-RPT `_smtp._tls` ; MTA-STS `testing` : domaine personnalisé `mta-sts.<domaine>` et TXT `_mta-sts` | les 6 zones qui reçoivent par Google (`mta_sts_mx`) | 18 créations |
-| Worker `mta-sts` ([`mta-sts-worker.js.tftpl`](mta-sts-worker.js.tftpl)) | compte | 1 création |
-| DKIM `google._domainkey` (`v=DKIM1; k=rsa; p=…`, clé publique copiée du dashboard) | `dr-alban.com` (import, saut de ligne retiré), `bababou.com` (création au bon nom) | 1 import, 1 mise à jour, 1 création |
+| Enregistrements                                                                                       | Zones                                                                                                                                                                            | Action                                                   |
+| ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| SPF de l'apex `~all` → `-all` (`include:_spf.google.com`)                                             | `albandrieu.com`, `albanandrieu.com`, `bababou.com`, `dr-alban.com` ; créé sur `heoko.com`, `papapou.com` (23/11)                                                                | 4 imports et mises à jour du seul `content`, 2 créations |
+| `_dmarc` : `rua`/`ruf` vers `openclaw@albandrieu.com`                                                 | `albandrieu.com`, `albanandrieu.com` (`p=reject` strict) ; `bababou.com`, `dr-alban.com` (`p=quarantine` depuis le 23/11, l'adresse DMARC Management de Cloudflare reste à côté) | 4 imports, 4 mises à jour                                |
+| `_dmarc` `p=quarantine` avec `rua`/`ruf` (`p=none` du 22/11 au 23/11)                                 | `heoko.com`, `papapou.com` (MX et DKIM Google)                                                                                                                                   | 2 créations                                              |
+| `_dmarc` `p=reject`, `sp=reject`, alignement strict ; MX nul `0 .` (RFC 7505) ; SPF `v=spf1 -all`     | les 14 zones sans mail (`no_mail_domains`)                                                                                                                                       | 42 créations                                             |
+| `<domaine>._report._dmarc.albandrieu.com` (`v=DMARC1`, RFC 7489 §7.1)                                 | les 19 autres zones                                                                                                                                                              | 19 créations dans `albandrieu.com`                       |
+| TLS-RPT `_smtp._tls` ; MTA-STS `testing` : domaine personnalisé `mta-sts.<domaine>` et TXT `_mta-sts` | les 6 zones qui reçoivent par Google (`mta_sts_mx`)                                                                                                                              | 18 créations                                             |
+| Worker `mta-sts` ([`mta-sts-worker.js.tftpl`](mta-sts-worker.js.tftpl))                               | compte                                                                                                                                                                           | 1 création                                               |
+| DKIM `google._domainkey` (`v=DKIM1; k=rsa; p=…`, clé publique copiée du dashboard)                    | `dr-alban.com` (import, saut de ligne retiré), `bababou.com` (création au bon nom)                                                                                               | 1 import, 1 mise à jour, 1 création                      |
 
 Une précondition refuse de créer un second `_dmarc` sur une zone qui en publie
 déjà un : deux enregistrements annuleraient la politique. Pour le SPF, rien

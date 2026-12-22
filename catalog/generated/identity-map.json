@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:30351e78adfc97449bef42fce6eebeb3617c044e499ca2ea12cd5a5ba9341e5d",
+  "catalogRevision": "sha256:4f64c08dfc14d0f6de4e7d88807e8f00f6ab06c1f6896367455559fe4afb2cec",
   "mappings": [
     {
       "entityRef": "component:default/2fauth",
@@ -1415,12 +1415,6 @@
       "entityRef": "resource:default/r7000",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "r7000-dns",
-      "sourceType": "gatus"
-    },
-    {
-      "entityRef": "component:default/reactive-albandrieu",
-      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
-      "sourceId": "reactive-albandrieu",
       "sourceType": "gatus"
     },
     {

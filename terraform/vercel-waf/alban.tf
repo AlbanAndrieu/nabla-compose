@@ -33,16 +33,11 @@ variable "alban_catalog_probe_key" {
   description = "Valeur de l'en-tête x-nabla-catalog-probe envoyé par la sonde H17 (vide : seule l'IP du LAN passe)"
 }
 
-variable "alban_catalog_probe_lan_ip" {
-  type        = string
-  default     = "82.66.4.247"
-  description = "IP publique du LAN (observateur TrueNAS), règle posée à la main le 13/12/2026 et adoptée ici"
-}
-
 locals {
   catalog_probe_path = { type = "path", op = "eq", value = "/api/homelab-catalog-v2" }
   catalog_probe_groups = concat(
-    [{ conditions = [local.catalog_probe_path, { type = "ip_address", op = "eq", value = var.alban_catalog_probe_lan_ip }] }],
+    # 22/12/2026 : l'IP du homelab passe sur tout le site, plus seulement sur ce chemin.
+    [{ conditions = [local.homelab_egress_condition] }],
     var.alban_catalog_probe_key == "" ? [] : [
       { conditions = [local.catalog_probe_path, { type = "header", key = "x-nabla-catalog-probe", op = "eq", value = var.alban_catalog_probe_key }] },
     ],
@@ -76,8 +71,8 @@ resource "vercel_firewall_config" "alban" {
   # Switch action to deny for immediate shutdown without consuming model tokens.
   rules {
     rule {
-      name            = "h17-catalog-v2-probe-bypass"
-      description     = "H17: bot challenge bypass for /api/homelab-catalog-v2, probe header or LAN IP only; the route still refuses anonymous callers"
+      name            = "homelab-egress-and-catalog-probe-bypass"
+      description     = "Bot challenge bypass: homelab egress IP on every path (22/12/2026), or the H17 probe header on /api/homelab-catalog-v2 only; the route still refuses anonymous callers"
       active          = true
       condition_group = local.catalog_probe_groups
       action = {

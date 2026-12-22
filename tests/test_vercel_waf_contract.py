@@ -44,9 +44,10 @@ class BababouWafContract(unittest.TestCase):
         self.assertRegex(self.config, r'prevent_destroy\s*=\s*true')
 
     def test_one_hobby_compatible_rate_rule(self):
-        # Only one custom rule to respect Vercel Hobby's limit.
-        self.assertEqual(len(re.findall(r'^\s*rule\s*\{', self.config, re.M)), 1)
-        self.assertIn('action = "rate_limit"', self.config)
+        # Hobby : une seule règle de débit (le projet Alban, Hobby lui aussi, porte deux
+        # règles depuis le 19/12) ; la seconde règle est le bypass de l'IP du homelab.
+        self.assertEqual(len(re.findall(r'^\s*rule\s*\{', self.config, re.M)), 2)
+        self.assertEqual(self.config.count('action = "rate_limit"'), 1)
         self.assertIn('active      = true', self.config)
         self.assertRegex(self.config, r'\blimit\s*=\s*300\b')
         self.assertRegex(self.config, r'\bwindow\s*=\s*60\b')
@@ -56,14 +57,14 @@ class BababouWafContract(unittest.TestCase):
         self.assertIn('action = "deny"', self.config)
 
     def test_only_verified_custom_domains_no_preview(self):
-        actual_hosts = set(re.findall(r'value\s*=\s*"([^"]+)"', self.config))
+        actual_hosts = set(re.findall(r'value\s*=\s*"([^"]+)"', self.config)) - {"82.66.4.247"}
         self.assertEqual(
             actual_hosts,
             {"www.bababou.com", "bababou.com", "bababou.albandrieu.com"},
         )
         self.assertNotIn("vercel.app", self.config)
         self.assertEqual(len(re.findall(r'type\s*=\s*"host"', self.config)), 3)
-        self.assertEqual(len(re.findall(r'op\s*=\s*"eq"', self.config)), 3)
+        self.assertEqual(len(re.findall(r'op\s*=\s*"eq"', self.config)), 4)  # 3 hôtes + IP du homelab
 
     def test_garage_ownership_and_safe_apply_runbook(self):
         self.assertIn('include "root"', self.terragrunt)
@@ -105,11 +106,23 @@ class AlbanWafContract(unittest.TestCase):
         self.assertEqual(config.count('action = "bypass"'), 1)
         self.assertIn('value = "/api/homelab-catalog-v2"', config)
         self.assertIn('key = "x-nabla-catalog-probe"', config)
-        # Chaque groupe exige le chemin ; la valeur secrète n'est jamais dans le code.
-        self.assertEqual(config.count("[local.catalog_probe_path, {"), 2)
+        # L'en-tête n'ouvre que le chemin du catalogue ; la valeur secrète n'est jamais
+        # dans le code. Le seul groupe sans chemin est l'IP du homelab (22/12/2026).
+        self.assertEqual(config.count("[local.catalog_probe_path, {"), 1)
+        self.assertEqual(config.count("[local.homelab_egress_condition]"), 1)
         self.assertRegex(config, r'variable "alban_catalog_probe_key" \{[^}]*sensitive\s*=\s*true')
         self.assertRegex(config, r'variable "alban_catalog_probe_key" \{[^}]*default\s*=\s*""')
         self.assertNotIn("bypassSystem", config)
+
+    def test_homelab_egress_bypass_is_one_exact_ip_on_both_sites(self):
+        main = (ALBAN.parent / "main.tf").read_text(encoding="utf-8")
+        self.assertRegex(main, r'variable "homelab_egress_ip" \{[^}]*default\s*=\s*"\d+\.\d+\.\d+\.\d+"')
+        self.assertIn('{ type = "ip_address", op = "eq", value = var.homelab_egress_ip }', main)
+        self.assertNotIn("/", main.split('variable "homelab_egress_ip"')[1].split("}")[0].split("default")[1].split("\n")[0])
+        # Bababou : le bypass précède la règle de débit et ne porte que l'IP.
+        self.assertLess(main.index('"Homelab egress bypass"'), main.index('"Bababou public traffic rate limit"'))
+        self.assertEqual(main.count('action = "bypass"'), 1)
+        self.assertIn("condition_group = [{ conditions = [local.homelab_egress_condition] }]", main)
 
 
 if __name__ == "__main__":
