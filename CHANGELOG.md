@@ -1,3 +1,17 @@
+## [0.225.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.225.0...0.225.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **litellm:** plafond gpt-6-astra à 120 USD par semaine ([#720](https://github.com/AlbanAndrieu/nabla-compose/issues/720)) ([a5fad9c](https://github.com/AlbanAndrieu/nabla-compose/commit/a5fad9cb7eee2ba3d288e12680ef9e4e5a19ea17))
+
+# [0.225.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.224.0...0.225.0) (2026-12-22)
+
+
+### Features
+
+* **opensearch:** read-only metrics account and active OpenSearch exporters ([#716](https://github.com/AlbanAndrieu/nabla-compose/issues/716)) ([62759e8](https://github.com/AlbanAndrieu/nabla-compose/commit/62759e8950d5db60318006bc1e8614eaef471b19))
+
 # [0.224.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.223.0...0.224.0) (2026-12-21)
 
 

@@ -221,6 +221,11 @@ apps:
     include:
       - apps/opensearch/compose.yml
     state: running
+  - name: opensearch-exporter
+    include:
+      - apps/opensearch-exporter/compose.yml
+    state: running
+    note: owner decision 2026-12-21; needs the nabla-metrics account first (scripts/truenas/provision-opensearch-metrics-user.py); the security exporter waits for the Compose profile security
   - name: openwebui
     include:
       - apps/openwebui/compose.yml
