@@ -35,7 +35,7 @@ def test_tooling_script_requires_explicit_workstation_for_mutation() -> None:
 def test_tooling_script_regenerates_both_locks_and_never_fabricates_digests() -> None:
     source = SCRIPT.read_text(encoding="utf-8")
     for marker in ('["mise", "lock"]', '"--package-lock-only"', '"--ignore-scripts"',
-                   '"mise.lock"', '"package-lock.json"', '"2.6.10"',
+                   '"mise.lock"', '"package-lock.json"', '"2.6.11"',
                    "AGENT_EXECUTION_MODE", "--porcelain",
                    "write_bytes(value)"):
         assert marker in source
@@ -45,7 +45,7 @@ def test_tooling_script_regenerates_both_locks_and_never_fabricates_digests() ->
 
 def test_generated_dagger_and_biome_contracts_are_preserved() -> None:
     source = SCRIPT.read_text(encoding="utf-8")
-    for marker in ("DAGGER_STABLE", "BIOME_VERSION", "0.21.12", "1.59.0",
-                   "0.13.13", "1.2.4"):
+    for marker in ("DAGGER_STABLE", "BIOME_VERSION", "0.21.12", "1.60.0",
+                   "0.14.0", "1.2.4"):
         assert marker in source
     assert "tests/test_dagger_agent_contract.py" in source

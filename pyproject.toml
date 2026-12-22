@@ -9,14 +9,14 @@ dependencies = []
 
 [dependency-groups]
 test = [
-  "jsonschema==4.22.0",
-  "pytest==9.1.1",
+  "jsonschema==4.26.0",
+  "pytest==9.2.0",
   "python-dotenv==1.2.4",
-  "PyYAML==6.0.3",
+  "PyYAML==6.0.5",
 ]
 dev = [
   { include-group = "test" },
-  "pre-commit==4.6.2",
+  "pre-commit==4.7.0",
 ]
 # Optional Ansible/SQL tooling, formerly in Pipfile: `uv sync --group ansible`.
 ansible = [
