@@ -45,7 +45,7 @@ groups:
           requested_model: gpt-5.3-codex-plus
       # GPT-6 Astra : 100 USD / 7 j depuis le 20/12 (25 le 19/12), sous la clé « ide » (150 USD / 7 j).
       - record: litellm:route_max_budget_usd:7d
-        expr: vector(100)
+        expr: vector(120)
         labels:
           requested_model: gpt-6-astra
       # requested_model = groupe de la route qui a servi (fallback compris). Fenêtre glissante,
