@@ -135,3 +135,13 @@ def test_mac_tsv_refuses_bad_header_or_mac(text):
 
 def test_program_releases_a_primary_ip_held_by_another_device():
     assert "holder.primary_ip4 = None" in mod.DJANGO_PROGRAM
+
+
+def test_iot_objects_become_iot_devices():
+    # Objets IoT entrés au catalogue le 22/12/2026 : appareils NetBox de rôle iot avec leur IP.
+    data = mod.plan({"entities": [entity("truenas", "virtualization-platform", "172.17.0.24"),
+                                  entity("link-somfy", "iot-gateway", "172.17.0.63"),
+                                  entity("roborock", "iot-device", "172.17.0.45")]})
+    roles = {d["name"]: (d["role"], d["ip"]) for d in data["devices"]}
+    assert roles["link-somfy"] == ("iot", "172.17.0.63/24")
+    assert roles["roborock"] == ("iot", "172.17.0.45/24")

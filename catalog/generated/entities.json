@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:30351e78adfc97449bef42fce6eebeb3617c044e499ca2ea12cd5a5ba9341e5d",
+  "catalogRevision": "sha256:db19e06717acc748d5c65d516859060122f1815e103401ac0fbe4f3686c4acba",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -11225,6 +11225,39 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/link-somfy",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "manual-restore-can-wait-for-the-operator",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-22",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/lan-address": "172.17.0.63"
+        },
+        "description": "Somfy home automation bridge seen on the LAN by Scanopy; DHCP lease from the R7000.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "link-somfy",
+        "tags": [
+          "iot"
+        ],
+        "title": "Somfy link"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "iot-gateway"
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "resource:default/loki",
       "kind": "Resource",
       "metadata": {
@@ -11929,6 +11962,39 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/roborock",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "manual-restore-can-wait-for-the-operator",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-22",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/lan-address": "172.17.0.45"
+        },
+        "description": "Roborock robot vacuum seen on the LAN by Scanopy; DHCP lease from the R7000.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "roborock",
+        "tags": [
+          "iot"
+        ],
+        "title": "Roborock vacuum"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "iot-device"
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "resource:default/sonoff-zigbee",
       "kind": "Resource",
       "metadata": {
@@ -12402,6 +12468,39 @@
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/tempo"
         }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/tizen",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "manual-restore-can-wait-for-the-operator",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-22",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/lan-address": "172.17.0.81"
+        },
+        "description": "Samsung Tizen device (hostname TIZEN) seen on the LAN by Scanopy; DHCP lease from the R7000.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "tizen",
+        "tags": [
+          "iot"
+        ],
+        "title": "Samsung Tizen TV"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "iot-device"
       }
     },
     {

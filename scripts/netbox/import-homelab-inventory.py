@@ -29,7 +29,8 @@ from nabla_ops.private_io import read_private_bytes  # noqa: E402
 
 ENTITIES = ROOT / "catalog/generated/entities.json"
 LAN_PREFIX = 24
-DEVICE_ROLES = {"virtualization-platform": "nas", "firewall-router": "firewall", "host": "workstation"}
+DEVICE_ROLES = {"virtualization-platform": "nas", "firewall-router": "firewall", "host": "workstation",
+                "iot-gateway": "iot", "iot-device": "iot"}
 STATUS = {"active": "active", "disabled": "offline", "planned": "planned", "retired": "decommissioning"}
 
 
