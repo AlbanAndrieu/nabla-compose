@@ -435,6 +435,11 @@ class AgentQualityGateContractTests(unittest.TestCase):
         self.assertIn("complete suite runs once below", text)
         self.assertIn("full tests passed once", text)
         self.assertEqual(text.count("agent-quality-gate.sh --publish"), 1)
+        # Verdict en cache par SHA : lu après le contrôle d'arbre propre, écrit
+        # seulement après la porte de publication réussie (set -e).
+        self.assertLess(text.index("QG_PRE_PUSH_DIRTY"), text.index('-f "${pass_marker}"'))
+        self.assertLess(text.index("agent-quality-gate.sh --publish"), text.rindex('>"${pass_marker}"'))
+        self.assertIn("AGENT_PRE_PUSH_NO_CACHE", text)
 
     def test_test_package_removes_hook_git_repository_redirection(self) -> None:
         hostile = os.environ | {

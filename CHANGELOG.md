@@ -1,3 +1,17 @@
+# [0.230.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.229.0...0.230.0) (2026-12-22)
+
+
+### Features
+
+* **agent:** scripted rebase and PR publication, promtool umask fix ([#730](https://github.com/AlbanAndrieu/nabla-compose/issues/730)) ([4243f75](https://github.com/AlbanAndrieu/nabla-compose/commit/4243f751700769d4f2e2acc49b52b53b1631c463))
+
+# [0.229.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.228.0...0.229.0) (2026-12-22)
+
+
+### Features
+
+* **defectdojo:** importeur workstation tous dépôts + porte pre-push en cache ([#729](https://github.com/AlbanAndrieu/nabla-compose/issues/729)) ([801badd](https://github.com/AlbanAndrieu/nabla-compose/commit/801baddc0bd0990ac9825b1be12d85a831dd0ae9))
+
 # [0.228.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.227.1...0.228.0) (2026-12-22)
 
 
