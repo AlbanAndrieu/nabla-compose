@@ -1,3 +1,10 @@
+## [0.226.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.1...0.226.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **defectdojo:** rapport préparé en 0600 malgré l'ACL ZFS et noms produit/engagement transmis ([#725](https://github.com/AlbanAndrieu/nabla-compose/issues/725)) ([543bbbb](https://github.com/AlbanAndrieu/nabla-compose/commit/543bbbb867d24cd5912bb8dd4149c4b441a56da2))
+
 ## [0.226.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.0...0.226.1) (2026-12-22)
 
 
