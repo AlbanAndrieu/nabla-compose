@@ -324,6 +324,87 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
+  name: link-somfy
+  title: Somfy link
+  description: Somfy home automation bridge seen on the LAN by Scanopy; DHCP lease from the R7000.
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
+  tags:
+    - iot
+  annotations:
+    # Observé par Scanopy (rapprochement H18 du 20/12/2026) ; entrée au catalogue décidée le 22/12/2026.
+    albandrieu.com/lan-address: 172.17.0.63
+    # Profil BIA provisoire des objets grand public non critiques, à revoir par le propriétaire.
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-22"
+    albandrieu.com/bia-impact-operational: low
+spec:
+  type: iot-gateway
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: roborock
+  title: Roborock vacuum
+  description: Roborock robot vacuum seen on the LAN by Scanopy; DHCP lease from the R7000.
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
+  tags:
+    - iot
+  annotations:
+    # Observé par Scanopy (rapprochement H18 du 20/12/2026) ; entrée au catalogue décidée le 22/12/2026.
+    albandrieu.com/lan-address: 172.17.0.45
+    # Profil BIA provisoire des objets grand public non critiques, à revoir par le propriétaire.
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-22"
+    albandrieu.com/bia-impact-operational: low
+spec:
+  type: iot-device
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
+  name: tizen
+  title: Samsung Tizen TV
+  description: Samsung Tizen device (hostname TIZEN) seen on the LAN by Scanopy; DHCP lease from the R7000.
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/business-criticality: low
+    albandrieu.com/bia-scope: direct
+  tags:
+    - iot
+  annotations:
+    # Observé par Scanopy (rapprochement H18 du 20/12/2026) ; entrée au catalogue décidée le 22/12/2026.
+    albandrieu.com/lan-address: 172.17.0.81
+    # Profil BIA provisoire des objets grand public non critiques, à revoir par le propriétaire.
+    albandrieu.com/bia-mtpd: P7D
+    albandrieu.com/bia-rto: P3D
+    albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
+    albandrieu.com/bia-status: provisional
+    albandrieu.com/bia-reviewed-at: "2026-12-22"
+    albandrieu.com/bia-impact-operational: low
+spec:
+  type: iot-device
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Resource
+metadata:
   name: sonoff-zigbee
   title: Sonoff Zigbee dongle
   description: Zigbee 3.0 Dongle Plus V2 recorded with ZHA on 22 November 2026; HAOS USB assignment pending.

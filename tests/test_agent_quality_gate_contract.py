@@ -772,10 +772,13 @@ class AgentQualityGateContractTests(unittest.TestCase):
         self.assertIn("bash scripts/agent-quality-gate.sh --ci", raw)
         self.assertLess(
             raw.index("bash scripts/agent-quality-gate.sh --preflight"),
-            raw.index("name: Setup Python"),
+            raw.index("name: Set up mise tools"),
         )
-        self.assertIn("pre-commit==4.7.0", raw)
-        self.assertIn("pytest==9.2.0", raw)
+        # Les versions viennent de pyproject.toml/uv.lock, comme sur le poste.
+        self.assertIn("uv sync --frozen", raw)
+        pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn('"pre-commit==4.7.0"', pyproject)
+        self.assertIn('"pytest==9.2.0"', pyproject)
         self.assertIn("restore-keys:", raw)
         self.assertIn("Detect MegaLinter security/IaC scope", raw)
         self.assertNotIn("[.](ya?ml|json5?|sh)$", raw)

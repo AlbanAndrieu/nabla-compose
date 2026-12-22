@@ -1,5 +1,6 @@
 """Offline contract: security-audit skill findings exported to DefectDojo Generic Findings."""
 import json
+import os
 from pathlib import Path
 import runpy
 import unittest
@@ -152,6 +153,22 @@ class DevboxRunImportTests(unittest.TestCase):
         (self.run / "findings.json").write_text("[]")
         with self.assertRaises(ValueError):
             self.importer["needs_validation"](self.run)
+
+    def test_fifo_or_symlinked_findings_are_refused_without_blocking(self):
+        findings = self.run / "findings.json"
+        findings.unlink()
+        os.mkfifo(findings)
+        with self.assertRaises(ValueError):
+            self.importer["needs_validation"](self.run)
+        findings.unlink()
+        (self.root / "elsewhere.json").write_text("[]")
+        findings.symlink_to(self.root / "elsewhere.json")
+        with self.assertRaises(OSError):
+            self.importer["needs_validation"](self.run)
+
+    def test_cron_bounds_the_root_import(self):
+        cron = (ROOT / "scripts/cron.sh").read_text()
+        self.assertIn('timeout 900 sudo -n python3 "${SCRIPT_DIR}/security/import-devbox-security-audit.py"', cron)
 
     def test_every_configured_repo_has_an_import_producer(self):
         config = json.loads((ROOT / "config/security/security-audit-engagements.json").read_text())

@@ -40,10 +40,12 @@ jobs:
           permission-issues: write
           permission-pull-requests: write
 
-      - name: Set up Node.js
-        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+      - name: Set up mise tools
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          node-version: "24"
+          # Mêmes versions que le poste : mise.toml et mise.lock font foi.
+          version: 2026.12.6
+          install_args: node
 
       - name: Configure authenticated git access
         env:

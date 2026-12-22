@@ -193,7 +193,7 @@ class DeveloperToolingContractTests(unittest.TestCase):
 
     def test_security_control_ownership_stays_explicit_and_blocking(self) -> None:
         production = (
-            ROOT / ".github" / "workflows" / "production-security.yml"
+            ROOT / ".github" / "workflows" / "master-security.yml"
         ).read_text(encoding="utf-8")
         codeql = (ROOT / ".github" / "workflows" / "codeql.yml").read_text(
             encoding="utf-8"
@@ -223,6 +223,17 @@ class DeveloperToolingContractTests(unittest.TestCase):
             (ROOT / ".mega-linter.yml").read_text(encoding="utf-8")
         )
         self.assertIn("REPOSITORY_GITLEAKS", config["DISABLE_LINTERS"])
+
+    def test_ci_takes_python_and_node_from_mise(self) -> None:
+        # Mêmes versions qu'en local : pas de setup-python/setup-node ni de pins pip recopiés.
+        for workflow in (ROOT / ".github/workflows").glob("*.yml"):
+            text = workflow.read_text(encoding="utf-8")
+            self.assertNotIn("actions/setup-python@", text, workflow.name)
+            self.assertNotIn("actions/setup-node@", text, workflow.name)
+            self.assertNotIn("pip install --disable-pip-version-check --quiet pre-commit", text)
+        precommit = (ROOT / ".github/workflows/pre-commit.yml").read_text(encoding="utf-8")
+        self.assertIn("jdx/mise-action@", precommit)
+        self.assertIn("uv sync --frozen", precommit)
 
     def test_biome_leaves_yaml_and_markdown_to_their_contracts(self) -> None:
         # Biome 2.6 formate YAML et Markdown : il réalignait les tableaux de la

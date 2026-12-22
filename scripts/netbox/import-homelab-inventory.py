@@ -29,7 +29,8 @@ from nabla_ops.private_io import read_private_bytes  # noqa: E402
 
 ENTITIES = ROOT / "catalog/generated/entities.json"
 LAN_PREFIX = 24
-DEVICE_ROLES = {"virtualization-platform": "nas", "firewall-router": "firewall", "host": "workstation"}
+DEVICE_ROLES = {"virtualization-platform": "nas", "firewall-router": "firewall", "host": "workstation",
+                "iot-gateway": "iot", "iot-device": "iot"}
 STATUS = {"active": "active", "disabled": "offline", "planned": "planned", "retired": "decommissioning"}
 
 
@@ -172,7 +173,10 @@ with transaction.atomic():
                      status=row["status"], description=row["entity_ref"], comments=note)
         dev.tags.add(tag)
         member_mac = row.get("member_mac")
-        iface = upsert(Interface, {"device": dev, "name": "lan"}, type="bridge" if member_mac else "other")
+        # Sans MAC fournie (pas de --mac-tsv), le type existant est conservé : un import
+        # sans TSV ne doit pas défaire le pont posé par un import avec TSV.
+        known = None if row.get("mac") else Interface.objects.filter(device=dev, name="lan").first()
+        iface = known or upsert(Interface, {"device": dev, "name": "lan"}, type="bridge" if member_mac else "other")
         assign_ip(row["ip"], iface, dev)
         assign_mac(row.get("mac"), iface)
         if member_mac:

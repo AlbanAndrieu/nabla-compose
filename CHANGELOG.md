@@ -1,3 +1,10 @@
+# [0.228.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.227.1...0.228.0) (2026-12-22)
+
+
+### Features
+
+* passes roadmap 22/12 (NetBox IoT, CI sur mise, flux RSS [#422](https://github.com/AlbanAndrieu/nabla-compose/issues/422)) ([#723](https://github.com/AlbanAndrieu/nabla-compose/issues/723)) ([d6e8048](https://github.com/AlbanAndrieu/nabla-compose/commit/d6e8048d3ed389fd1a3ee792310ab95e23c04a1a)), closes [#721](https://github.com/AlbanAndrieu/nabla-compose/issues/721) [#718](https://github.com/AlbanAndrieu/nabla-compose/issues/718) [#719](https://github.com/AlbanAndrieu/nabla-compose/issues/719) [#690](https://github.com/AlbanAndrieu/nabla-compose/issues/690) [#725](https://github.com/AlbanAndrieu/nabla-compose/issues/725) [#690](https://github.com/AlbanAndrieu/nabla-compose/issues/690) [#725](https://github.com/AlbanAndrieu/nabla-compose/issues/725)
+
 ## [0.227.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.227.0...0.227.1) (2026-12-22)
 
 
