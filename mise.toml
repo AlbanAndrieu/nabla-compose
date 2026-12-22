@@ -27,6 +27,9 @@ sops = "latest"
 docker-compose = "latest"
 dagger = "0.21.12"
 hyperfine = "2.0.0"
+# Déclaré ici et non dans .tool-versions : `mise lock` ignore ce fichier et
+# `mise install --locked` y refuse tout outil, même présent dans mise.lock.
+ripgrep = "16.0.0"
 
 [settings]
 lockfile = true
