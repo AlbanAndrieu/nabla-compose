@@ -208,6 +208,7 @@ def stage_compose_handoff(token: str, run_id: int) -> str:
     if COMPOSE_INBOX.is_symlink():
         fail("compose inbox symlink forbidden")
     COMPOSE_INBOX.mkdir(parents=True, exist_ok=True, mode=0o700)
+    COMPOSE_INBOX.chmod(0o700)  # ACL NFSv4 héritées (dataset defectdojo) : mkdir donne 770, chmod explicite
     st = COMPOSE_INBOX.stat()
     if st.st_uid != os.geteuid() or st.st_mode & 0o077:
         fail("compose inbox not private")
@@ -322,6 +323,7 @@ def stage_fastapi_handoff(token: str, run_id: int) -> str:
     if FASTAPI_INBOX.is_symlink():
         fail("FastAPI inbox symlink forbidden")
     FASTAPI_INBOX.mkdir(parents=True, mode=0o700, exist_ok=True)
+    FASTAPI_INBOX.chmod(0o700)  # ACL NFSv4 héritées (dataset defectdojo) : mkdir donne 770, chmod explicite
     meta = FASTAPI_INBOX.stat()
     if meta.st_uid != os.geteuid() or meta.st_mode & 0o077:
         fail("FastAPI inbox not private")
