@@ -43,7 +43,7 @@ groups:
         expr: vector(20)
         labels:
           requested_model: gpt-5.3-codex-plus
-      # GPT-6 Astra : 100 USD / 7 j depuis le 20/12 (25 le 19/12), sous la clé « ide » (150 USD / 7 j).
+      # GPT-6 Astra : 120 USD / 7 j depuis le 22/12 (#720 ; 100 le 20/12, 25 le 19/12), sous la clé « ide » (150 USD / 7 j).
       - record: litellm:route_max_budget_usd:7d
         expr: vector(120)
         labels:
