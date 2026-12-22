@@ -115,7 +115,7 @@ def read_token(stream) -> str:
     return token
 
 
-def submit(target: dict, report: Path, token: str) -> str:
+def submit(target: dict, report: Path, token: str, first_import: bool = False) -> str:
     receipt = report.with_suffix(".import-response.json")
     # O_EXCL : un reçu existant (même réussi) bloque un second envoi du même rapport.
     os.close(os.open(receipt, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600))
@@ -144,7 +144,8 @@ def submit(target: dict, report: Path, token: str) -> str:
         "%{http_code}",
         "--request",
         "POST",
-        API,
+        # reimport-scan ne crée pas de Test : le premier import d'un engagement passe par import-scan.
+        API.replace("reimport-scan", "import-scan") if first_import else API,
         "--form-string",
         f"engagement={target['engagement']}",
         "--form-string",
@@ -200,6 +201,7 @@ def main(argv=None) -> int:
     parser.add_argument("--engagement-id", type=int)
     parser.add_argument("--product-name")
     parser.add_argument("--engagement-name")
+    parser.add_argument("--first-import", action="store_true", help="engagement without Test yet (import-scan)")
     args = parser.parse_args(argv)
     try:
         if args.security_audit_run:
@@ -217,7 +219,7 @@ def main(argv=None) -> int:
             print("INFO: dry-run, no network request or token read")
             return 0
         lan_source()
-        print(submit(target, report, read_token(sys.stdin)))
+        print(submit(target, report, read_token(sys.stdin), args.first_import))
         return 0
     except (ValueError, OSError, RuntimeError, KeyError) as exc:
         print(f"REJECTED: {exc}", file=sys.stderr)

@@ -87,6 +87,22 @@ class WorkstationImportTests(unittest.TestCase):
         receipt = self.run / "defectdojo-generic-findings.import-response.json"
         self.assertEqual(os.stat(receipt).st_mode & 0o777, 0o600)
 
+    def test_first_import_uses_import_scan(self):
+        urls = []
+
+        def fake_curl(command, **kwargs):
+            urls.append(next(arg for arg in command if arg.startswith("https://")))
+            Path(command[command.index("--output") + 1]).write_text('{"test_id": 7}')
+            return mock.Mock(returncode=0, stdout="201")
+
+        with (
+            mock.patch("subprocess.run", side_effect=fake_curl),
+            mock.patch.dict(self.mod["main"].__globals__, {"lan_source": lambda: None}),
+        ):
+            args = ("--apply", "--first-import", "--security-audit-run", str(self.run), "--repo", "nabla-site-alban")
+            self.assertEqual(self.main(*args, stdin=io.StringIO(TOKEN)), 0)
+        self.assertTrue(urls[0].endswith("/api/v2/import-scan/"))
+
     def test_failed_upload_leaves_no_receipt(self):
         def fake_curl(command, **kwargs):
             Path(command[command.index("--output") + 1]).write_text('{"detail": "bad"}')
