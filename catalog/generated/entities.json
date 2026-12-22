@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:a1270e82d5cff59f93cef6fafbb4d2f799aa3832b13f250755d926e0b7b3810a",
+  "catalogRevision": "sha256:943e5f620eb1f7581daf80b01d53ae369e6dce86471ca1f837be304f56f48b37",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -6417,7 +6417,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "opensearch-exporter",
         "tags": [
@@ -6491,7 +6491,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "opensearch-security-exporter",
         "tags": [
@@ -6512,6 +6512,9 @@
       },
       "x-nabla": {
         "runtime": {
+          "composeProfiles": [
+            "security"
+          ],
           "containerService": "opensearch-security-exporter",
           "image": "quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0@sha256:a056739b095df4baaa076f0b31321394233da9a240eeada2623d1b028b7ee7a6",
           "provider": "truenas-app",
