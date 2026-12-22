@@ -1,12 +1,12 @@
 ---
-name: Production Security
+name: Master Security
 
 on:
   pull_request:
     branches: [master]
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - ".github/workflows/production-security.yml"
+      - ".github/workflows/master-security.yml"
       - "config/security/**"
       - "scripts/testing/runtime-baseline.py"
       - "catalog/**"
@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: production-security-${{ github.event.pull_request.number || github.ref }}
+  group: master-security-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
@@ -48,10 +48,12 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Setup Python
-        uses: actions/setup-python@e797f83bcb11b83ae66e0230d6156d7c80228e7c # v6.0.0
+      - name: Set up mise tools
+        uses: jdx/mise-action@409a78585f16b1cb5a75497118d8054c35839b01 # v5.6.2
         with:
-          python-version: "3.13"
+          # Mêmes versions que le poste : mise.toml et mise.lock font foi.
+          version: 2026.12.6
+          install_args: python
 
       - name: Verify production health and version
         run: >-

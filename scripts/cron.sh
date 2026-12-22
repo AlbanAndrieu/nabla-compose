@@ -392,7 +392,8 @@ run_daily_security_audit_import() {
   if [[ "${SECURITY_AUDIT_IMPORT_ENABLED}" != true || "$(date +%H)" != 08 ]]; then
     return 0
   fi
-  sudo -n python3 "${SCRIPT_DIR}/security/import-devbox-security-audit.py" --run || rc=$?
+  # Borné : un import bloqué garderait le verrou du cron horaire indéfiniment.
+  timeout 900 sudo -n python3 "${SCRIPT_DIR}/security/import-devbox-security-audit.py" --run || rc=$?
   if ((rc != 0)); then
     log_error "Security audit import: incomplete (exit ${rc}); runs without receipt are retried tomorrow"
   fi

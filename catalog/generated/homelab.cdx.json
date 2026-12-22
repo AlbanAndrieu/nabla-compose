@@ -998,6 +998,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/link-somfy"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/loki"
     },
     {
@@ -1056,6 +1060,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/roborock"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/sonoff-zigbee"
     },
     {
@@ -1088,6 +1096,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/tizen"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/traefik-k8s"
     },
     {
@@ -1107,7 +1119,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:4f64c08dfc14d0f6de4e7d88807e8f00f6ab06c1f6896367455559fe4afb2cec"
+        "value": "sha256:2debe4d7650ec7d3f7f1694101205fb29c730d1ce5d337a958170a24eed282f6"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1115,7 +1127,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:4f64c08d-fc14-d0f6-de4e-7d88807e8f00",
+  "serialNumber": "urn:uuid:2debe4d7-650e-c7d3-f7f1-694101205fb2",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -6758,6 +6770,29 @@
       ]
     },
     {
+      "bom-ref": "resource:default/link-somfy",
+      "description": "Somfy home automation bridge seen on the LAN by Scanopy; DHCP lease from the R7000.",
+      "name": "Somfy link",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/link-somfy"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "iot-gateway"
+        }
+      ]
+    },
+    {
       "bom-ref": "resource:default/loki",
       "name": "Loki",
       "properties": [
@@ -7052,6 +7087,29 @@
       ]
     },
     {
+      "bom-ref": "resource:default/roborock",
+      "description": "Roborock robot vacuum seen on the LAN by Scanopy; DHCP lease from the R7000.",
+      "name": "Roborock vacuum",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/roborock"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "iot-device"
+        }
+      ]
+    },
+    {
       "bom-ref": "resource:default/sonoff-zigbee",
       "description": "Zigbee 3.0 Dongle Plus V2 recorded with ZHA on 22 November 2026; HAOS USB assignment pending.",
       "name": "Sonoff Zigbee dongle",
@@ -7231,6 +7289,29 @@
         {
           "name": "nabla:backstage:type",
           "value": "trace-store"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/tizen",
+      "description": "Samsung Tizen device (hostname TIZEN) seen on the LAN by Scanopy; DHCP lease from the R7000.",
+      "name": "Samsung Tizen TV",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/tizen"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "iot-device"
         }
       ]
     },

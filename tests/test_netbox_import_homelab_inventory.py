@@ -117,6 +117,8 @@ def test_bridge_mac_carries_the_ip_and_physical_mac_becomes_a_member():
     truenas = next(r for r in mod.plan(CATALOG, macs=macs)["devices"] if r["name"] == "truenas")
     assert (truenas["mac"], truenas["member_mac"]) == ("5e:00:00:00:00:02", "00:1b:21:00:00:01")
     assert 'type="bridge"' in mod.DJANGO_PROGRAM and "bridge=iface" in mod.DJANGO_PROGRAM
+    # Sans MAC, l'interface existante n'est pas réécrite (type pont préservé).
+    assert 'None if row.get("mac") else Interface.objects.filter(device=dev, name="lan").first()' in mod.DJANGO_PROGRAM
 
 
 def test_three_macs_on_one_ip_stay_ambiguous():
@@ -133,3 +135,13 @@ def test_mac_tsv_refuses_bad_header_or_mac(text):
 
 def test_program_releases_a_primary_ip_held_by_another_device():
     assert "holder.primary_ip4 = None" in mod.DJANGO_PROGRAM
+
+
+def test_iot_objects_become_iot_devices():
+    # Objets IoT entrés au catalogue le 22/12/2026 : appareils NetBox de rôle iot avec leur IP.
+    data = mod.plan({"entities": [entity("truenas", "virtualization-platform", "172.17.0.24"),
+                                  entity("link-somfy", "iot-gateway", "172.17.0.63"),
+                                  entity("roborock", "iot-device", "172.17.0.45")]})
+    roles = {d["name"]: (d["role"], d["ip"]) for d in data["devices"]}
+    assert roles["link-somfy"] == ("iot", "172.17.0.63/24")
+    assert roles["roborock"] == ("iot", "172.17.0.45/24")

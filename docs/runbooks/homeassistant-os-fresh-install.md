@@ -198,6 +198,20 @@ création automatique d'actif ou de fausse IP.
   Backstage V2 existante `component:default/homeassistant` en un lot
   coordonné H17. Ne pas déclarer une seconde identité ni inventer d'IP.
   Le catalogue actuel décrit encore l'observation de l'App native.
+- Proxy inverse (tunnel `ha.albandrieu.com` → `172.17.0.19:8123` depuis le
+  22/12) : sans `trusted_proxies`, HA répond 400 à toute requête portant
+  `X-Forwarded-For`. Depuis HA 2026.8 ce réglage vit dans `.storage/http`
+  (un bloc `http:` en YAML est ignoré) ; il est porté par le script versionné,
+  root sur TrueNAS, avec l'id ou le nom libvirt courant de la VM
+  (`virsh -c 'qemu+unix:///system?socket=/run/truenas_libvirt/libvirt-sock' list`) :
+
+  ```bash
+  ssh truenas 'sudo -n python3 - --domain <vm>' < scripts/truenas/set-haos-http-port.py          # check, code 1 si écart
+  ssh truenas 'sudo -n python3 - --domain <vm> --apply' < scripts/truenas/set-haos-http-port.py  # arrête puis relance Core
+  ```
+
+  Recette : `https://ha.albandrieu.com/manifest.json` avec le jeton de service
+  Cloudflare Access du moniteur (`nabla/prod/fastapisample`) répond 200.
 - Configurer sauvegardes HAOS et intégrer le nouveau zvol à la politique ZFS
   après confirmation de l'ownership ; tester restauration vers une instance
   isolée. Aucun backup de l'ancienne base importé.
