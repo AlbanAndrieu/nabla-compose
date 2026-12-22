@@ -174,8 +174,8 @@ apps:
   - name: mcpentra
     include:
       - apps/mcpentra/compose.yml
-    state: stopped
-    note: read-only Entra ID / Graph MCP (Lokka, Directory.Read.All), waits for its Entra app registration
+    state: running
+    note: read-only Entra ID / Graph MCP (Lokka, Directory.Read.All); started on owner decision 2026-12-22 (RSA 4096 certificate, rotate every 90 days)
   - name: minio
     include:
       - apps/minio/compose.yml

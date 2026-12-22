@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:94e016d8833fb006c18f6733d17fec44fc1fdb4ca50a6a7b71e943a29721e0d5",
+  "catalogRevision": "sha256:30351e78adfc97449bef42fce6eebeb3617c044e499ca2ea12cd5a5ba9341e5d",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -2038,8 +2038,7 @@
       "securityFunctions": [
         "identify"
       ],
-      "sourcePath": "apps/mcpentra/compose.yml",
-      "status": "planned"
+      "sourcePath": "apps/mcpentra/compose.yml"
     },
     {
       "category": "observability",
@@ -4068,7 +4067,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:630c83e64c48a4bd84e7d7c6a957a2e028f62848b640330124046cae6a5fa5af",
+  "operatorRevision": "sha256:99d35db19f882fbd3d00435a916d6726ea67fe7df088fdd04a10574e26be0130",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -9600,8 +9599,7 @@
       "securityFunctions": [
         "identify"
       ],
-      "sourcePath": "apps/mcpentra/compose.yml",
-      "status": "planned"
+      "sourcePath": "apps/mcpentra/compose.yml"
     },
     {
       "category": "observability",

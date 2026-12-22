@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:94e016d8833fb006c18f6733d17fec44fc1fdb4ca50a6a7b71e943a29721e0d5",
+  "catalogRevision": "sha256:30351e78adfc97449bef42fce6eebeb3617c044e499ca2ea12cd5a5ba9341e5d",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -4885,14 +4885,21 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "directory-reads-through-az-cli-or-entra-portal",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-22",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/mcpentra/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
         "description": "Read-only Microsoft Entra ID / Graph MCP (Lokka), LAN-only behind a bearer.",
         "labels": {
-          "albandrieu.com/bia-scope": "inherited",
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "mcpentra",
         "tags": [
