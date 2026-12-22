@@ -373,6 +373,12 @@ class GitHubArtifactsTests(TestCase):
         ):
             self.assertEqual(poll.stage("zap", 88, source="alban"), "ARTIFACT_EXPIRED")
 
+    def test_staged_report_is_forced_private_despite_inherited_acl(self):
+        # Sur TrueNAS l'ACL héritée a créé les rapports en 0770 : l'import les rejetait.
+        src = (SECURITY / "pull-site-alban-security-report.py").read_text(encoding="utf-8")
+        write = src.index('os.fdopen(descriptor, "wb")')
+        self.assertIn("os.fchmod(descriptor, 0o600)", src[src.index("descriptor = os.open"):write])
+
     def test_one_rejected_scan_never_stops_the_other_sources(self):
         def stage(kind, run_id, source="alban", token=""):
             if source == "alban":
