@@ -1,3 +1,10 @@
+## [0.226.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.0...0.226.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **observabilité:** reprise des passes roadmap du 21/12 (audit H05, fiches de recette) et ripgrep verrouillé par mise ([#724](https://github.com/AlbanAndrieu/nabla-compose/issues/724)) ([8661bf0](https://github.com/AlbanAndrieu/nabla-compose/commit/8661bf009f0fa6c0a580801b6aa43df36239aae7)), closes [#721](https://github.com/AlbanAndrieu/nabla-compose/issues/721) [#718](https://github.com/AlbanAndrieu/nabla-compose/issues/718) [#719](https://github.com/AlbanAndrieu/nabla-compose/issues/719)
+
 # [0.226.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.225.1...0.226.0) (2026-12-22)
 
 
