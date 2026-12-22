@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:943e5f620eb1f7581daf80b01d53ae369e6dce86471ca1f837be304f56f48b37",
+  "catalogRevision": "sha256:30351e78adfc97449bef42fce6eebeb3617c044e499ca2ea12cd5a5ba9341e5d",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -4885,14 +4885,21 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "directory-reads-through-az-cli-or-entra-portal",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-22",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/mcpentra/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
         "description": "Read-only Microsoft Entra ID / Graph MCP (Lokka), LAN-only behind a bearer.",
         "labels": {
-          "albandrieu.com/bia-scope": "inherited",
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "mcpentra",
         "tags": [
@@ -6473,9 +6480,6 @@
         },
         "runtime": {
           "appId": "opensearch",
-          "composeProfiles": [
-            "security"
-          ],
           "containerService": "opensearch-security",
           "image": "docker.io/opensearchproject/opensearch:2.19.9@sha256:a18d1ba5245830372a50c159074e35caefbd9bf8300a3183815a5b6bae181b43",
           "provider": "truenas-app",
@@ -6512,9 +6516,6 @@
       },
       "x-nabla": {
         "runtime": {
-          "composeProfiles": [
-            "security"
-          ],
           "containerService": "opensearch-security-exporter",
           "image": "quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0@sha256:a056739b095df4baaa076f0b31321394233da9a240eeada2623d1b028b7ee7a6",
           "provider": "truenas-app",

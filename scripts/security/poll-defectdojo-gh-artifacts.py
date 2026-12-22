@@ -449,6 +449,23 @@ def engagement_id(env_name: str) -> str:
         return ""  # illisible : on refuse l'import plus bas, jamais d'id deviné
 
 
+def engagement_names(prefix: str) -> tuple[str, str]:
+    """Noms produit/engagement : variables d'environnement, sinon ceux déclarés en IaC.
+
+    Le réimport DefectDojo répond HTTP 400 « product_name parameter missing » sans eux.
+    """
+    product = os.environ.get(f"DEFECTDOJO_{prefix}_PRODUCT_NAME", "")
+    engagement = os.environ.get(f"DEFECTDOJO_{prefix}_ENGAGEMENT_NAME", "")
+    if product or engagement:
+        return product, engagement
+    try:
+        products = json.loads(ENGAGEMENTS.read_text(encoding="utf-8"))["products"]
+        return next(((str(p["name"]), str(e["name"])) for p in products for e in p["engagements"]
+                     if e.get("importEnv") == f"DEFECTDOJO_{prefix}_ENGAGEMENT_ID"), ("", ""))
+    except (OSError, ValueError, KeyError, TypeError):
+        return "", ""  # le script d'import valide ensuite les noms, jamais de nom deviné
+
+
 def import_report(kind: str, run_id: int, source: str = "alban") -> None:
     if os.environ.get("DEFECTDOJO_IMPORT_APPROVED") != "YES":
         fail("import requires DEFECTDOJO_IMPORT_APPROVED=YES")
@@ -458,6 +475,7 @@ def import_report(kind: str, run_id: int, source: str = "alban") -> None:
     if not engagement.isascii() or not engagement.isdecimal() or not int(engagement):
         fail("approved DefectDojo site-alban engagement ID missing")
     output = staged_path(kind, run_id, source)
+    product_name, engagement_name = engagement_names(prefix)
     env = {
         **os.environ,
         "DEFECTDOJO_IMPORT_RECEIPT_FILE": str(output.with_suffix(".import-response.json")),
@@ -465,8 +483,8 @@ def import_report(kind: str, run_id: int, source: str = "alban") -> None:
         "DEFECTDOJO_SCAN_TYPE": SOURCES[source]["workflows"][kind][1],
         "DEFECTDOJO_ENGAGEMENT_ID": engagement,
         # Toujours redéfinis par source : un nom global ne doit jamais viser un autre produit.
-        "DEFECTDOJO_PRODUCT_NAME": os.environ.get(f"DEFECTDOJO_{prefix}_PRODUCT_NAME", ""),
-        "DEFECTDOJO_ENGAGEMENT_NAME": os.environ.get(f"DEFECTDOJO_{prefix}_ENGAGEMENT_NAME", ""),
+        "DEFECTDOJO_PRODUCT_NAME": product_name,
+        "DEFECTDOJO_ENGAGEMENT_NAME": engagement_name,
     }
     result = subprocess.run(
         ["bash", str(IMPORT), "--apply", str(output)],

@@ -174,8 +174,8 @@ apps:
   - name: mcpentra
     include:
       - apps/mcpentra/compose.yml
-    state: stopped
-    note: read-only Entra ID / Graph MCP (Lokka, Directory.Read.All), waits for its Entra app registration
+    state: running
+    note: read-only Entra ID / Graph MCP (Lokka; User, Group and Application.Read.All, certificate only); started on owner decision 2026-12-22 (RSA 4096 certificate, rotate every 90 days)
   - name: minio
     include:
       - apps/minio/compose.yml
@@ -225,7 +225,7 @@ apps:
     include:
       - apps/opensearch-exporter/compose.yml
     state: running
-    note: owner decision 2026-12-21; needs the nabla-metrics account first (scripts/truenas/provision-opensearch-metrics-user.py); the security exporter waits for the Compose profile security
+    note: owner decision 2026-12-21; needs the nabla-metrics account first (scripts/truenas/provision-opensearch-metrics-user.py); the security exporter starts with opensearch-security (owner decision 2026-12-22)
   - name: openwebui
     include:
       - apps/openwebui/compose.yml

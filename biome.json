@@ -23,5 +23,13 @@
     "clientKind": "git",
     "useIgnoreFile": true,
     "defaultBranch": "master"
+  },
+  "markdown": {
+    "formatter": {
+      "enabled": false
+    },
+    "linter": {
+      "enabled": false
+    }
   }
 }

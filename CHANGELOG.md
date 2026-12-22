@@ -1,3 +1,24 @@
+## [0.226.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.1...0.226.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **defectdojo:** rapport préparé en 0600 malgré l'ACL ZFS et noms produit/engagement transmis ([#725](https://github.com/AlbanAndrieu/nabla-compose/issues/725)) ([543bbbb](https://github.com/AlbanAndrieu/nabla-compose/commit/543bbbb867d24cd5912bb8dd4149c4b441a56da2))
+
+## [0.226.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.0...0.226.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **observabilité:** reprise des passes roadmap du 21/12 (audit H05, fiches de recette) et ripgrep verrouillé par mise ([#724](https://github.com/AlbanAndrieu/nabla-compose/issues/724)) ([8661bf0](https://github.com/AlbanAndrieu/nabla-compose/commit/8661bf009f0fa6c0a580801b6aa43df36239aae7)), closes [#721](https://github.com/AlbanAndrieu/nabla-compose/issues/721) [#718](https://github.com/AlbanAndrieu/nabla-compose/issues/718) [#719](https://github.com/AlbanAndrieu/nabla-compose/issues/719)
+
+# [0.226.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.225.1...0.226.0) (2026-12-22)
+
+
+### Features
+
+* **opensearch:** start opensearch-security by default; mcpentra RSA 4096; astra budget alert ([#722](https://github.com/AlbanAndrieu/nabla-compose/issues/722)) ([bfc76c5](https://github.com/AlbanAndrieu/nabla-compose/commit/bfc76c5e14a2b27735c5ab2938de410eb9a395f3)), closes [#720](https://github.com/AlbanAndrieu/nabla-compose/issues/720) [#721](https://github.com/AlbanAndrieu/nabla-compose/issues/721)
+
 ## [0.225.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.225.0...0.225.1) (2026-12-22)
 
 

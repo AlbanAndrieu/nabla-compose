@@ -98,10 +98,10 @@ repos:
         # nodeenv 1.11 cannot parse pre-release Node versions when downloading one.
         language_version: system
         additional_dependencies: ["@biomejs/biome@2.6.11"]
-        # These JSON artifacts are fully generated and checked byte-for-byte.
+        # These artifacts (JSON, and the master-readiness report) are fully generated and checked byte-for-byte.
         # A second formatter must not compete with the canonical generator
         # (Claude Code rewrites .claude/settings.local.json on every permission grant).
-        exclude: '^(trivy-sbom\.json|catalog/(?:service-topology|services)\.json|catalog/generated/.*\.json|apps/(?:homarr/generated/apps|autokuma/static/generated-monitors)\.json|apps/n8n/.*|\.claude/settings\.local\.json)$'
+        exclude: '^(trivy-sbom\.json|catalog/(?:service-topology|services)\.json|catalog/generated/.*\.json|apps/(?:homarr/generated/apps|autokuma/static/generated-monitors)\.json|apps/n8n/.*|\.claude/settings\.local\.json|docs/master-readiness\.md)$'
 
   # pre-commit/mirrors-prettier is archived: install the pinned npm package
   # directly instead of trusting another third-party mirror.
