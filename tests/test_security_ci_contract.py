@@ -24,7 +24,7 @@ class SecurityCiContractTest(unittest.TestCase):
 
     def test_production_security_keeps_bounded_runtime_checks(self) -> None:
         workflow = (
-            ROOT / ".github/workflows/production-security.yml"
+            ROOT / ".github/workflows/master-security.yml"
         ).read_text(encoding="utf-8")
 
         self.assertIn("  pull_request:", workflow)
@@ -42,9 +42,9 @@ class SecurityCiContractTest(unittest.TestCase):
 
     def test_production_security_is_targeted(self) -> None:
         workflow = (
-            ROOT / ".github/workflows/production-security.yml"
+            ROOT / ".github/workflows/master-security.yml"
         ).read_text(encoding="utf-8")
-        self.assertIn('      - ".github/workflows/production-security.yml"', workflow)
+        self.assertIn('      - ".github/workflows/master-security.yml"', workflow)
         self.assertIn('      - "config/security/**"', workflow)
         self.assertIn('      - "scripts/testing/runtime-baseline.py"', workflow)
         self.assertIn('      - "catalog/**"', workflow)
@@ -53,7 +53,7 @@ class SecurityCiContractTest(unittest.TestCase):
 
     def test_zap_is_delegated_to_fastapi_sample(self) -> None:
         workflow = (
-            ROOT / ".github/workflows/production-security.yml"
+            ROOT / ".github/workflows/master-security.yml"
         ).read_text(encoding="utf-8")
         self.assertIn("blocking ownership stays with AlbanAndrieu/fastapi-sample", workflow)
         self.assertNotIn("zaproxy/", workflow)

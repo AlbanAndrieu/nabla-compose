@@ -347,7 +347,7 @@ Recommended J0-30 metrics:
 
 - `catalog/README.md`, `catalog/generated/operator-inventory.json`
 - `.mega-linter.yml`, `.gitleaks.toml`, `.grype.yaml`, `Makefile`
-- `.github/workflows/{codeql,pre-commit,production-security,...}.yml`
+- `.github/workflows/{codeql,pre-commit,master-security,...}.yml`
 - `apps/{wazuh,suricata,crowdsec,cyberbro,keycloak,2fauth,opconnect,vaultwarden,opensearch,scanopy}/`
 - `openvas/docker-compose-openvas.yml`
 - `kubernetes/platform-tools/falco-values.yaml`, platform-tool scripts/docs

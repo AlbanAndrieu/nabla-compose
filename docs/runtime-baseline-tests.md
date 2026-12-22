@@ -53,7 +53,7 @@ This is a smoke test, not a load/performance benchmark.
 
 ## GitHub Actions ownership
 
-`.github/workflows/production-security.yml` runs the integration and HTTP
+`.github/workflows/master-security.yml` runs the integration and HTTP
 security checks on relevant pull requests. Master/scheduled/manual runs also
 execute the bounded performance smoke.
 

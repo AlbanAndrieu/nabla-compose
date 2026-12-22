@@ -193,7 +193,7 @@ class DeveloperToolingContractTests(unittest.TestCase):
 
     def test_security_control_ownership_stays_explicit_and_blocking(self) -> None:
         production = (
-            ROOT / ".github" / "workflows" / "production-security.yml"
+            ROOT / ".github" / "workflows" / "master-security.yml"
         ).read_text(encoding="utf-8")
         codeql = (ROOT / ".github" / "workflows" / "codeql.yml").read_text(
             encoding="utf-8"

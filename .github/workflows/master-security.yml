@@ -1,12 +1,12 @@
 ---
-name: Production Security
+name: Master Security
 
 on:
   pull_request:
     branches: [master]
     types: [opened, synchronize, reopened, ready_for_review]
     paths:
-      - ".github/workflows/production-security.yml"
+      - ".github/workflows/master-security.yml"
       - "config/security/**"
       - "scripts/testing/runtime-baseline.py"
       - "catalog/**"
@@ -29,7 +29,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: production-security-${{ github.event.pull_request.number || github.ref }}
+  group: master-security-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
