@@ -684,6 +684,42 @@ x-nabla:
                 "fixture",
             )
 
+    def test_kubernetes_runtime_keeps_namespace_and_workload(self) -> None:
+        node = MODULE.topology_node(
+            {
+                "id": "keycloak",
+                "name": "Keycloak",
+                "kind": "identity-provider",
+                "category": "security",
+                "runtime": {
+                    "provider": "kubernetes",
+                    "namespace": "keycloak",
+                    "workload": "keycloak",
+                },
+            },
+            "apps/keycloak/compose.yml",
+            "fixture",
+        )
+
+        self.assertEqual(
+            node["runtime"],
+            {"provider": "kubernetes", "namespace": "keycloak", "workload": "keycloak"},
+        )
+
+    def test_kubernetes_runtime_rejects_missing_workload(self) -> None:
+        with self.assertRaisesRegex(ValueError, "requires namespace and workload"):
+            MODULE.topology_node(
+                {
+                    "id": "keycloak",
+                    "name": "Keycloak",
+                    "kind": "identity-provider",
+                    "category": "security",
+                    "runtime": {"provider": "kubernetes", "namespace": "keycloak"},
+                },
+                "apps/keycloak/compose.yml",
+                "fixture",
+            )
+
     def test_unknown_relation_type_is_rejected_before_generation(self) -> None:
         with self.assertRaisesRegex(ValueError, "type must be one of"):
             MODULE.topology_relation(

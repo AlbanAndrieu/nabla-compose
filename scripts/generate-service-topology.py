@@ -27,7 +27,7 @@ from nabla_ops.compose_paths import tracked_compose_paths as discover_compose_pa
 ROOT = SCRIPTS_DIR.parent
 ICON_CATALOG = ROOT / "catalog" / "service-icons.json"
 IDENTIFIER_RE = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
-RUNTIME_PROVIDERS = {"truenas-app", "truenas-vm", "logical", "external", "host"}
+RUNTIME_PROVIDERS = {"truenas-app", "truenas-vm", "kubernetes", "logical", "external", "host"}
 PRESENTATION_ROLES = {"service", "core", "support"}
 CRITICALITIES = {"critical", "high", "medium", "low"}
 SERVICE_STATUSES = {"active", "planned", "disabled"}
@@ -233,7 +233,7 @@ def runtime_binding(
         supported = ", ".join(sorted(RUNTIME_PROVIDERS))
         fail(f"{context}.runtime.provider must be one of: {supported}")
     binding: dict[str, Any] = {"provider": provider}
-    for key in ("appId", "containerService"):
+    for key in ("appId", "containerService", "namespace", "workload"):
         value = optional_text(raw_runtime, key)
         if value is not None:
             binding[key] = value
@@ -243,6 +243,12 @@ def runtime_binding(
         fail(
             f"{context}.runtime requires appId or containerService for provider truenas-app"
         )
+
+    # Charges Talos/Kubernetes : jamais observées par TrueNAS app.query.
+    if provider == "kubernetes" and not (
+        binding.get("namespace") and binding.get("workload")
+    ):
+        fail(f"{context}.runtime requires namespace and workload for provider kubernetes")
 
     instances = raw_runtime.get("instances")
     if instances is not None:
