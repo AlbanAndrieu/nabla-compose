@@ -224,6 +224,15 @@ class DeveloperToolingContractTests(unittest.TestCase):
         )
         self.assertIn("REPOSITORY_GITLEAKS", config["DISABLE_LINTERS"])
 
+    def test_biome_leaves_yaml_and_markdown_to_their_contracts(self) -> None:
+        # Biome 2.6 formate YAML et Markdown : il réalignait les tableaux de la
+        # roadmap, dont le contrat exige des lignes `| Hxx | Px |` compactes.
+        import json
+
+        config = json.loads((ROOT / "biome.json").read_text(encoding="utf-8"))
+        for language in ("yaml", "markdown"):
+            self.assertFalse(config[language]["formatter"]["enabled"], language)
+
 
 if __name__ == "__main__":
     unittest.main()

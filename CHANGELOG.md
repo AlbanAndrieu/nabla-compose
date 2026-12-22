@@ -1,3 +1,10 @@
+# [0.226.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.225.1...0.226.0) (2026-12-22)
+
+
+### Features
+
+* **opensearch:** start opensearch-security by default; mcpentra RSA 4096; astra budget alert ([#722](https://github.com/AlbanAndrieu/nabla-compose/issues/722)) ([bfc76c5](https://github.com/AlbanAndrieu/nabla-compose/commit/bfc76c5e14a2b27735c5ab2938de410eb9a395f3)), closes [#720](https://github.com/AlbanAndrieu/nabla-compose/issues/720) [#721](https://github.com/AlbanAndrieu/nabla-compose/issues/721)
+
 ## [0.225.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.225.0...0.225.1) (2026-12-22)
 
 
