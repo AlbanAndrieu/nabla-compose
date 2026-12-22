@@ -42,6 +42,12 @@ fi
 
 triage() { python3 "${root}/scripts/agent-pass-triage.py" "$@" --repo-root "${root}" --run-id "${run_id}"; }
 
+# `start` marque les lignes proposées comme vues (sautées 24 h) : si le modèle ne tourne pas,
+# rendre l'état d'avant, sinon un échec d'authentification fait perdre une journée de passes.
+seen=$(git -C "${root}" rev-parse --absolute-git-dir 2>/dev/null || true)/agent-pass/roadmap-seen.json
+if [[ -f ${seen} ]]; then cp -p "${seen}" "${seen}.gate"; else rm -f "${seen}.gate"; fi
+restore_seen() { if [[ -f ${seen}.gate ]]; then mv -f "${seen}.gate" "${seen}"; else rm -f "${seen}"; fi; }
+
 # La porte de qualité tourne en arrière-plan : `start` répond EN_COURS jusqu'à son verdict (borné).
 for _ in $(seq 1 "${AGENT_PASS_GATE_POLLS:-12}"); do
   rc=0
@@ -80,14 +86,18 @@ ${out}"
 
 if [[ ${AGENT_PASS_DRY_RUN:-} == 1 ]]; then
   echo "agent-pass-gate : DRY_RUN, claude non appelé" >>"${log}"
+  restore_seen
   exit 0
 fi
 
 cd "${root}"
-AGENT_PASS_OWNER=${run_id} PASS_RUN_ID=${run_id} claude -p "${prompt}" --model "${model}" \
-  --permission-mode "${AGENT_PASS_PERMISSION_MODE:-auto}" --output-format text >>"${log}" 2>&1 || {
-  echo "agent-pass-gate : claude a échoué (rc=$?)" >>"${log}"
+if AGENT_PASS_OWNER=${run_id} PASS_RUN_ID=${run_id} claude -p "${prompt}" --model "${model}" \
+  --permission-mode "${AGENT_PASS_PERMISSION_MODE:-auto}" --output-format text >>"${log}" 2>&1; then
+  rm -f "${seen}.gate"
+else
+  echo "agent-pass-gate : claude a échoué (rc=$?), lignes de roadmap remises à proposer" >>"${log}"
+  restore_seen
   grep -q 'Failed to authenticate' "${log}" &&
     echo "agent-pass-gate : AUTH à faire par le propriétaire : claude setup-token, puis CLAUDE_CODE_OAUTH_TOKEN dans ${env_file} (0600)" >>"${log}"
   exit 1
-}
+fi

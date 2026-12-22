@@ -72,6 +72,24 @@ class GateTests(unittest.TestCase):
         branch = subprocess.run(["git", "branch", "--show-current"], cwd=self.clone, capture_output=True, text=True).stdout
         self.assertRegex(branch, r"^feat/roadmap-pass-\d{8}$")
 
+    def test_failed_model_call_restores_the_seen_rows(self):
+        # 23/12 00:07 : OAuth expiré, mais start avait déjà marqué H04/H19/H18 « vues » pour 24 h.
+        subprocess.run(["git", "init", "-q"], cwd=self.clone, check=True, env=self.env)
+        seen = self.clone / ".git/agent-pass/roadmap-seen.json"
+        seen.parent.mkdir()
+        seen.write_text('{"H05": "avant"}')
+        (self.clone / "scripts/agent-pass-triage.py").write_text(
+            "import os,sys,pathlib\n"
+            "pathlib.Path(sys.argv[3], '.git/agent-pass/roadmap-seen.json').write_text('{\"H05\": \"apres\"}')\n"
+            "print(os.environ['FAKE_TRIAGE_OUT'])\n")
+        (self.bin / "claude").write_text("#!/bin/sh\necho 'Failed to authenticate: OAuth session expired'\nexit 1\n")
+        self.env.update(FAKE_TRIAGE_OUT="1. ROADMAP_H05 : grep\nACTIONABLE : oui")
+        v = subprocess.run(["bash", str(GATE), str(self.clone)], env=self.env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(v.returncode, 1)
+        self.assertEqual(seen.read_text(), '{"H05": "avant"}')
+        log = next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text()
+        self.assertIn("AUTH à faire par le propriétaire", log)
+
     def test_conflict_only_goes_to_the_light_model(self):
         self.assertIn("--model sonnet", self.gate("1. PR_CONFLICT_#726 : gh\nACTIONABLE : oui"))
 
