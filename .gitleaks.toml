@@ -1,5 +1,5 @@
 # This is the default gitleaks configuration file.
-# Betterleaks v1.9.0: ignore only three reviewed upstream Docker examples.
+# Betterleaks v1.10.1: ignore only three reviewed upstream Docker examples.
 # Do not exclude .agents/skills globally; all other findings remain active.
 filter = '''
 finding["rule_id"] == "generic-password" &&

@@ -288,8 +288,8 @@ class AgentQualityGateContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         mise = (ROOT / "mise.toml").read_text(encoding="utf-8")
-        self.assertIn('node = "24.22.1"', mise)
-        self.assertIn('NODE_VERSION="${NABLA_NODE_VERSION:-24.22.1}"', script)
+        self.assertIn('node = "26.15.1"', mise)
+        self.assertIn('NODE_VERSION="${NABLA_NODE_VERSION:-26.15.1}"', script)
         self.assertIn('"node@${NODE_VERSION}"', script)
         # The Biome hook runs with language_version: system and needs npm too.
         self.assertIn("for node_tool in node npm npx; do", script)
@@ -327,7 +327,7 @@ class AgentQualityGateContractTests(unittest.TestCase):
         self.assertIn("nabla-compose operator path", bootstrap)
         self.assertIn("$HOME/.local/bin", bootstrap)
         self.assertIn("$NABLA_TRUENAS_DEV_VENV/bin", bootstrap)
-        self.assertIn('PYTEST_VERSION="${NABLA_PYTEST_VERSION:-9.1.1}"', bootstrap)
+        self.assertIn('PYTEST_VERSION="${NABLA_PYTEST_VERSION:-9.2.0}"', bootstrap)
         self.assertIn('"pytest==${PYTEST_VERSION}"', bootstrap)
 
     def test_precommit_config_parses_and_local_hook_ids_are_unique(self) -> None:
@@ -478,7 +478,7 @@ class AgentQualityGateContractTests(unittest.TestCase):
             config,
         )
         self.assertIn("tests/test_catalog_v2_exports.py", config)
-        self.assertGreaterEqual(config.count('"pytest==9.1.1"'), 4)
+        self.assertGreaterEqual(config.count('"pytest==9.2.0"'), 4)
         self.assertIn("docker-compose(?:-truenas)?[.]yml", config)
         self.assertIn("truenas-deployment-automation-contract", config)
         self.assertGreaterEqual(config.count("(?:[.-][^./]+)?"), 3)
@@ -604,7 +604,7 @@ class AgentQualityGateContractTests(unittest.TestCase):
             "entry: python -m pytest -q tests/test_agent_quality_gate_contract.py",
             config,
         )
-        self.assertIn('"pytest==9.1.1"', config)
+        self.assertIn('"pytest==9.2.0"', config)
         self.assertNotIn(
             "entry: python -m unittest tests.test_agent_quality_gate_contract -v",
             config,
@@ -769,8 +769,8 @@ class AgentQualityGateContractTests(unittest.TestCase):
             raw.index("bash scripts/agent-quality-gate.sh --preflight"),
             raw.index("name: Setup Python"),
         )
-        self.assertIn("pre-commit==4.6.2", raw)
-        self.assertIn("pytest==9.1.1", raw)
+        self.assertIn("pre-commit==4.7.0", raw)
+        self.assertIn("pytest==9.2.0", raw)
         self.assertIn("restore-keys:", raw)
         self.assertIn("Detect MegaLinter security/IaC scope", raw)
         self.assertNotIn("[.](ya?ml|json5?|sh)$", raw)

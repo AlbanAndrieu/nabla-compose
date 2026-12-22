@@ -48,7 +48,7 @@ jobs:
           scripts/secrets/inventory_vaultwarden.py
       - name: Test planning and safety invariants (no TrueNAS access)
         run: |
-          python -m pip install 'pytest==9.1.1'
+          python -m pip install 'pytest==9.2.0'
           python -m pytest -q \
             tests/test_catalog_v2_restart_plan.py \
             tests/test_catalog_v2_restart_waves.py \
