@@ -11,3 +11,7 @@ package-lock.json -gitlab-generated
 yarn.lock -gitlab-generated
 poetry.lock -gitlab-generated
 uv.lock -gitlab-generated
+
+# Artefacts régénérés : gardés tels quels pendant un rebase puis régénérés
+# (scripts/git/rebase-onto-master.sh), au lieu d'un conflit à résoudre à la main.
+catalog/generated/** merge=nabla-generated
