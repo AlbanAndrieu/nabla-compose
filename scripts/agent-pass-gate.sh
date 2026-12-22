@@ -22,6 +22,24 @@ log=${ops}/logs/agent-pass-$(basename "${root}")-${run_id#pass-}.log
 exec 9>"${ops}/tmp/agent-pass-gate-$(basename "${root}").lock"
 flock -n 9 || { echo "agent-pass-gate : passe déjà en cours" >>"${log}"; exit 0; }
 
+# Jeton longue durée pour `claude -p` hors de l'app (cron) : `claude setup-token` par le
+# propriétaire, rangé en 0600 dans ce fichier (CLAUDE_CODE_OAUTH_TOKEN=...). Jamais affiché.
+env_file=${AGENT_PASS_ENV:-${HOME}/.config/agent-pass/env}
+# shellcheck source=/dev/null
+[[ -r ${env_file} ]] && set -a && . "${env_file}" && set +a
+
+# Branche de passe : sur master ou sur une branche déjà fusionnée (amont supprimé), le triage
+# refuse (PROTECTED_BRANCH) et chaque passe resterait vide ; repartir d'origin/master si l'arbre est propre.
+if [[ -z $(git -C "${root}" status --porcelain) ]] && git -C "${root}" fetch -q --prune origin 2>>"${log}"; then
+  branch=$(git -C "${root}" symbolic-ref --quiet --short HEAD || true)
+  track=$(git -C "${root}" for-each-ref --format='%(upstream:track)' "refs/heads/${branch}")
+  if [[ ${branch} == master || ${branch} == main || ${track} == "[gone]" ]]; then
+    pass=feat/roadmap-pass-$(date +%Y%m%d)
+    git -C "${root}" switch -q "${pass}" 2>/dev/null || git -C "${root}" switch -q -c "${pass}" origin/master
+    echo "agent-pass-gate : ${branch} fusionnée ou protégée, passe sur ${pass}" >>"${log}"
+  fi
+fi
+
 triage() { python3 "${root}/scripts/agent-pass-triage.py" "$@" --repo-root "${root}" --run-id "${run_id}"; }
 
 # La porte de qualité tourne en arrière-plan : `start` répond EN_COURS jusqu'à son verdict (borné).
@@ -69,5 +87,7 @@ cd "${root}"
 AGENT_PASS_OWNER=${run_id} PASS_RUN_ID=${run_id} claude -p "${prompt}" --model "${model}" \
   --permission-mode "${AGENT_PASS_PERMISSION_MODE:-auto}" --output-format text >>"${log}" 2>&1 || {
   echo "agent-pass-gate : claude a échoué (rc=$?)" >>"${log}"
+  grep -q 'Failed to authenticate' "${log}" &&
+    echo "agent-pass-gate : AUTH à faire par le propriétaire : claude setup-token, puis CLAUDE_CODE_OAUTH_TOKEN dans ${env_file} (0600)" >>"${log}"
   exit 1
 }

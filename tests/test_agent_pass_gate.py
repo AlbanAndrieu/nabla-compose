@@ -54,6 +54,24 @@ class GateTests(unittest.TestCase):
         self.assertIn("--model opus", calls)
         self.assertIn("--permission-mode auto", calls)
 
+    def test_master_or_merged_branch_moves_to_a_pass_branch(self):
+        # 23/12 : après fusion de la PR du clone, chaque passe s'arrêtait en PROTECTED_BRANCH.
+        origin = self.work / "origin.git"
+        git = lambda *a, cwd=self.clone: subprocess.run(["git", *a], cwd=cwd, env=self.env, check=True, capture_output=True)
+        self.env.update(GIT_CONFIG_GLOBAL=str(self.work / "gitconfig"), GIT_CONFIG_NOSYSTEM="1")
+        (self.work / "gitconfig").write_text("[user]\n name = t\n email = t@example.invalid\n")
+        git("init", "-q", "--bare", "--initial-branch=master", str(origin), cwd=self.work)
+        git("init", "-q", "--initial-branch=master")
+        (self.clone / ".gitignore").write_text("scripts/\n")
+        git("add", ".gitignore")
+        git("commit", "-qm", "init")
+        git("remote", "add", "origin", str(origin))
+        git("push", "-q", "origin", "master")
+        git("fetch", "-q", "origin")
+        self.gate("1. ROADMAP_UNCHANGED : echo\nACTIONABLE : non")
+        branch = subprocess.run(["git", "branch", "--show-current"], cwd=self.clone, capture_output=True, text=True).stdout
+        self.assertRegex(branch, r"^feat/roadmap-pass-\d{8}$")
+
     def test_conflict_only_goes_to_the_light_model(self):
         self.assertIn("--model sonnet", self.gate("1. PR_CONFLICT_#726 : gh\nACTIONABLE : oui"))
 
