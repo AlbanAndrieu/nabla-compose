@@ -591,6 +591,16 @@ repos:
         files: >-
           ^(config/monitoring/prometheus-relevance[.]yml|config/truenas/custom-apps[.]yml|catalog/services[.]json|scripts/truenas/reconcile-prometheus-relevance[.]py|tests/test_prometheus_relevance[.]py|apps/prometheus/(?:rules|scrape)/.*[.]ya?ml)$
 
+      # Plafonds des routes LiteLLM -> règles Prometheus : réécrit le bloc généré (le hook échoue alors une fois, à recommiter).
+      - id: litellm-budget-rules-sync
+        name: "📈 prometheus · Sync LiteLLM route budgets from apps/litellm/config.yaml"
+        language: python
+        entry: python scripts/quality/sync-litellm-budget-rules.py
+        additional_dependencies: ["PyYAML==6.0.5"]
+        pass_filenames: false
+        files: >-
+          ^(apps/litellm/config[.]yaml|apps/prometheus/rules/litellm-budget[.]rules[.]yml|scripts/quality/sync-litellm-budget-rules[.]py)$
+
       - id: compose-config
         name: "🐳 compose · Validate Compose configuration"
         language: system
