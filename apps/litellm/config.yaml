@@ -247,6 +247,23 @@ model_list:
       supports_function_calling: true
       access_groups: [chat]
 
+  # Code profile relay of gpt-4.1 (propriétaire, 23/12) : même déploiement que gpt-4.1, mais la
+  # Workstation ne se replie pas (disable_fallbacks). Le 22/12, Astra plafonnée sur la Workstation,
+  # les passes OpenClaw sont tombées par gpt-4.1 et gpt-4.1-mini sur bonsai-2:9b local : 157 requêtes
+  # « aucun changement ». Une chaîne de code échoue désormais franchement plutôt que de servir un modèle local.
+  - model_name: gpt-4.1-code
+    litellm_params:
+      model: openai/gpt-4.1
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 180
+      stream_ttft_timeout: 60
+      extra_body: { disable_fallbacks: true }
+    model_info:
+      mode: chat
+      supports_function_calling: true
+      access_groups: [code]
+
   # Legal documents (owner decision 05/12): gpt-4.1 answered 6/6 cited BGB/ECHR/Hague
   # questions in the fastapi-sample use-case suite; qwen3.5:4b, 6/6 locally, is its only
   # fallback (bonsai missed the false-premise cases). A separate group, so the fallback does
@@ -305,6 +322,7 @@ model_list:
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 180
       stream_ttft_timeout: 60
+      extra_body: { disable_fallbacks: true }
     model_info:
       mode: chat
       supports_function_calling: true
@@ -323,6 +341,7 @@ model_list:
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 300
       stream_ttft_timeout: 60
+      extra_body: { disable_fallbacks: true }
       max_budget: 120
       budget_duration: 7d
     model_info:
@@ -578,13 +597,16 @@ litellm_settings:
     - { "legal-local": [] }
     # Keys calling these groups need the next ones in their scope (enforce_fallback_model_access).
     # Plus de crédit Anthropic (20/12) : Claude n'est plus un relais des chaînes de code.
-    - { "gpt-5.3-codex": ["gpt-5.3-codex-plus", "gpt-6-astra", "gpt-4.1"] }
-    - { "gpt-5.3-codex-plus": ["gpt-6-astra", "gpt-4.1"] }
-    - { "claude-sonnet-5-5": ["gpt-6-astra", "gpt-4.1"] }
-    - { "gpt-6-astra": ["gpt-4.1"] }
-    # Groupe IDE : gpt-5.3-codex, Astra (plafonné), gpt-4.1, puis le petit modèle ; les clés doivent tous les couvrir (et bonsai).
-    - { "coder": ["gpt-6-astra", "gpt-4.1", "coder-small"] }
-    - { "coder-small": ["bonsai"] }
+    # Chaînes de code sans modèle local (propriétaire, 23/12) : gpt-4.1-code et les relais du profil
+    # code coupent aussi les replis de la Workstation ; au bout de la chaîne, une erreur franche.
+    - { "gpt-5.3-codex": ["gpt-5.3-codex-plus", "gpt-6-astra", "gpt-4.1-code"] }
+    - { "gpt-5.3-codex-plus": ["gpt-6-astra", "gpt-4.1-code"] }
+    - { "claude-sonnet-5-5": ["gpt-6-astra", "gpt-4.1-code"] }
+    - { "gpt-6-astra": ["gpt-4.1-code"] }
+    - { "gpt-4.1-code": [] }
+    # Groupe IDE : gpt-5.3-codex, Astra (plafonné), gpt-4.1-code, puis le petit modèle ; les clés doivent tous les couvrir.
+    - { "coder": ["gpt-6-astra", "gpt-4.1-code", "coder-small"] }
+    - { "coder-small": [] }
     # Explicitly no alternate paid/local model for this budget-scoped service.
     - { "fastapi-qwen": [] }
     # Strict paid-model order for Hermes (no local/random model substitution).
