@@ -336,6 +336,15 @@ class BusinessCriticalityTests(unittest.TestCase):
             [],
         )
 
+    def test_retired_entity_bia_profile_is_ignored(self) -> None:
+        # Profil incohérent (label low, calcul high) : ignoré car retired.
+        entity = _entity(declared="low", mtpd="P1D", rto="PT4H")
+        entity["metadata"]["labels"]["albandrieu.com/operational-state"] = "retired"
+
+        self.assertIsNone(business_criticality(entity, _policy()))
+        self.assertEqual(business_continuity_errors([entity], _policy()), [])
+        self.assertEqual(business_criticality_inventory([entity], _policy()), [])
+
     def test_stateful_resource_requires_rpo(self) -> None:
         entity = _entity(
             declared="high",

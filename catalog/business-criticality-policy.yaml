@@ -62,6 +62,9 @@ coverage:
     - retired
   requiredOperationalStates:
     - active
+  # BIA ignorée (validation et inventaires) : le service n'existe plus.
+  ignoredOperationalStates:
+    - retired
   directScopes:
     - direct
   inheritedScopes:
