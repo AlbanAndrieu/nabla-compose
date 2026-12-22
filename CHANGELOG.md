@@ -1,3 +1,10 @@
+# [0.225.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.224.0...0.225.0) (2026-12-22)
+
+
+### Features
+
+* **opensearch:** read-only metrics account and active OpenSearch exporters ([#716](https://github.com/AlbanAndrieu/nabla-compose/issues/716)) ([62759e8](https://github.com/AlbanAndrieu/nabla-compose/commit/62759e8950d5db60318006bc1e8614eaef471b19))
+
 # [0.224.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.223.0...0.224.0) (2026-12-21)
 
 

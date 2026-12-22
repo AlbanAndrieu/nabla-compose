@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:a1270e82d5cff59f93cef6fafbb4d2f799aa3832b13f250755d926e0b7b3810a",
+  "catalogRevision": "sha256:943e5f620eb1f7581daf80b01d53ae369e6dce86471ca1f837be304f56f48b37",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -2529,8 +2529,7 @@
         "containerService": "opensearch-exporter",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/opensearch-exporter/compose.yml",
-      "status": "planned"
+      "sourcePath": "apps/opensearch-exporter/compose.yml"
     },
     {
       "category": "security",
@@ -2565,8 +2564,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/opensearch-exporter/compose.yml",
-      "status": "planned"
+      "sourcePath": "apps/opensearch-exporter/compose.yml"
     },
     {
       "category": "security",
@@ -4070,7 +4068,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:524bb4e2938c52f9acfe9bb1556f67d2005f17d4578361965914f5dbd809ed04",
+  "operatorRevision": "sha256:630c83e64c48a4bd84e7d7c6a957a2e028f62848b640330124046cae6a5fa5af",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -6496,7 +6494,7 @@
     {
       "description": "The exporter collects metrics from the OpenRAG OpenSearch service.",
       "evidence": [
-        "apps/opensearch-exporter/compose.yml:OPENSEARCH_EXPORTER_URI"
+        "apps/opensearch-exporter/compose.yml:ES_USERNAME"
       ],
       "source": "opensearch-exporter",
       "strength": "required",
@@ -10057,8 +10055,7 @@
         "containerService": "opensearch-exporter",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/opensearch-exporter/compose.yml",
-      "status": "planned"
+      "sourcePath": "apps/opensearch-exporter/compose.yml"
     },
     {
       "category": "security",
@@ -10095,8 +10092,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/opensearch-exporter/compose.yml",
-      "status": "planned"
+      "sourcePath": "apps/opensearch-exporter/compose.yml"
     },
     {
       "category": "security",
