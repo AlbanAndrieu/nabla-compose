@@ -1,3 +1,10 @@
+## [0.227.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.227.0...0.227.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **defectdojo:** inbox et staging privés sous ACL NFSv4, route ZAP FastAPI ([#726](https://github.com/AlbanAndrieu/nabla-compose/issues/726)) ([85f6082](https://github.com/AlbanAndrieu/nabla-compose/commit/85f6082989c6965013e915b3fb7134669f0db99c)), closes [#689](https://github.com/AlbanAndrieu/nabla-compose/issues/689) [fastapi-sample#590](https://github.com/fastapi-sample/issues/590)
+
 # [0.227.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.3...0.227.0) (2026-12-22)
 
 
