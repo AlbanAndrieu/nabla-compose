@@ -1,3 +1,10 @@
+# [0.231.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.230.0...0.231.0) (2026-12-22)
+
+
+### Features
+
+* **agent-pass:** porte shell avant passe, réservations entre sessions ([#731](https://github.com/AlbanAndrieu/nabla-compose/issues/731)) ([3d4fd9b](https://github.com/AlbanAndrieu/nabla-compose/commit/3d4fd9b84bcf83d7b073e1590c77a34e22bbe5dd)), closes [nabla-openclaw#118](https://github.com/nabla-openclaw/issues/118)
+
 # [0.230.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.229.0...0.230.0) (2026-12-22)
 
 
