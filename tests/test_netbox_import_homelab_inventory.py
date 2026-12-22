@@ -117,6 +117,8 @@ def test_bridge_mac_carries_the_ip_and_physical_mac_becomes_a_member():
     truenas = next(r for r in mod.plan(CATALOG, macs=macs)["devices"] if r["name"] == "truenas")
     assert (truenas["mac"], truenas["member_mac"]) == ("5e:00:00:00:00:02", "00:1b:21:00:00:01")
     assert 'type="bridge"' in mod.DJANGO_PROGRAM and "bridge=iface" in mod.DJANGO_PROGRAM
+    # Sans MAC, l'interface existante n'est pas réécrite (type pont préservé).
+    assert 'None if row.get("mac") else Interface.objects.filter(device=dev, name="lan").first()' in mod.DJANGO_PROGRAM
 
 
 def test_three_macs_on_one_ip_stay_ambiguous():
