@@ -11,7 +11,7 @@ Usage: sudo bash scripts/truenas/diagnose-crowdsec-cutover.sh [--runtime|--check
 
 Read-only validation for the CrowdSec Security Engine/LAPI migration to TrueNAS.
 --runtime Validate only the central TrueNAS runtime: image, scenario exclusion,
-          LAPI/listeners and pfSense log acquisition through Loki.
+          LAPI/listeners and Suricata log acquisition (pfSense retired).
 --check   Pre-cutover readiness. Adds canonical credential and bouncer
           registration checks. A missing last_pull is only a warning.
 --accept  Post-cutover acceptance. Requires the pfSense bouncer to have polled
@@ -41,8 +41,6 @@ APP_ID="${CROWDSEC_APP_ID:-crowdsec}"
 SERVICE="${CROWDSEC_SERVICE:-crowdsec}"
 EXPECTED_IMAGE="${CROWDSEC_EXPECTED_IMAGE:-crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42}"
 SECRET_FILE="${CROWDSEC_SECRET_FILE:-/mnt/cpool/secrets/runtime/crowdsec/.env.secrets}"
-LOKI_URL="${CROWDSEC_LOKI_URL:-http://172.17.0.24:3100}"
-PFSENSE_LOG_LOOKBACK="${PFSENSE_LOG_LOOKBACK:-30m}"
 LAPI_HOST="${CROWDSEC_LAPI_BIND_ADDRESS:-172.17.0.24}"
 LAPI_PORT="${CROWDSEC_LAPI_PORT:-8084}"
 METRICS_HOST="${CROWDSEC_METRICS_BIND_ADDRESS:-172.17.0.24}"
@@ -136,91 +134,30 @@ else
   fi
 fi
 
-printf '\n==> pfSense log acquisition via Loki\n'
-if [[ -n "${container_id:-}" ]] &&
-  timeout 12 docker exec "${container_id}" grep -q 'source: loki' /etc/crowdsec/acquis.d/security.yaml 2>/dev/null &&
-  timeout 12 docker exec "${container_id}" grep -q 'job="pfsense", device="pfsense"' /etc/crowdsec/acquis.d/security.yaml 2>/dev/null; then
-  ok "CrowdSec runtime acquisition uses the canonical pfSense Loki stream"
-else
-  error "CrowdSec runtime acquisition is not yet using the canonical pfSense Loki stream"
+printf '\n==> Log acquisition\n'
+# pfSense was retired on 18/11/2026: its Loki stream is gone and must not be configured.
+if [[ -n "${container_id:-}" ]]; then
+  acquisition="$(timeout 12 docker exec "${container_id}" cat /etc/crowdsec/acquis.d/security.yaml 2>/dev/null || true)"
+  if [[ -z "${acquisition}" ]]; then
+    error "CrowdSec runtime acquisition is unreadable"
+  elif grep -qi 'pfsense' <<<"${acquisition}"; then
+    error "CrowdSec runtime still acquires the retired pfSense stream; redeploy the App"
+  elif grep -q '/logs/suricata/eve.json' <<<"${acquisition}"; then
+    ok "CrowdSec runtime acquires Suricata events and no retired pfSense stream"
+  else
+    error "CrowdSec runtime does not acquire Suricata events"
+  fi
 fi
 
-loki_ready_status="$(
-  curl --silent --show-error --connect-timeout 4 --max-time 10 \
-    --output /dev/null --write-out '%{http_code}' \
-    "${LOKI_URL%/}/ready" 2>/dev/null || true
-)"
-if [[ "${loki_ready_status}" == "200" ]]; then
-  ok "Loki readiness: HTTP 200"
-else
-  error "Loki readiness failed: HTTP ${loki_ready_status:-none}"
-fi
-
-loki_probe="$(mktemp)"
 crowdsec_metrics_probe="$(mktemp)"
-trap 'rm -f "${loki_probe:-}" "${crowdsec_metrics_probe:-}"' EXIT
-# One transient retry is allowed for a canonical Loki stream only.
-# The two runtime invocations in the operator report disagreed; a single
-# negative query must not be attributed immediately to Alloy relabeling.
-# Keep failures fail-closed after a second bounded negative observation.
-query_pfsense_loki() {
-  local selector="$1"
-  curl --silent --show-error --get --connect-timeout 4 --max-time 12 \
-    --data-urlencode "query=${selector}" \
-    --data-urlencode "since=${PFSENSE_LOG_LOOKBACK}" \
-    --data-urlencode 'limit=1' \
-    --data-urlencode 'direction=backward' \
-    --output "${loki_probe}" \
-    "${LOKI_URL%/}/loki/api/v1/query_range" 2>/dev/null &&
-    jq -e '.status == "success" and (.data.result | length) > 0' \
-      "${loki_probe}" >/dev/null 2>&1
-}
-
-pfsense_loki_event_observed=false
-if query_pfsense_loki '{job="pfsense",device="pfsense"}'; then
-  pfsense_loki_event_observed=true
-  printf 'crowdsec_loki_classification=CANONICAL_CONFIRMED\n'
-  ok "fresh pfSense events are queryable in Loki (lookback ${PFSENSE_LOG_LOOKBACK})"
-elif query_pfsense_loki '{job="pfsense",device="pfsense"}'; then
-  pfsense_loki_event_observed=true
-  printf 'crowdsec_loki_classification=CANONICAL_RECOVERED_AFTER_RETRY\n'
-  warn "canonical pfSense Loki query failed once but recovered on bounded retry; investigate intermittent ingestion/query behavior"
-  ok "fresh pfSense events are queryable in Loki after retry (lookback ${PFSENSE_LOG_LOOKBACK})"
-elif query_pfsense_loki '{job="pfsense",app!="nabla-smoke"}'; then
-  printf 'crowdsec_loki_classification=CANONICAL_MISSING_NONSMOKE_PRESENT\n'
-  error "non-smoke job=pfsense events exist but canonical device=pfsense was not observed twice; inspect Alloy source-IP relabeling and event timestamps"
-else
-  printf 'crowdsec_loki_classification=NO_CONFIRMED_RECENT_PFSENSE_EVENTS\n'
-  error "no canonical pfSense syslog event observed after two queries, and no non-smoke event found in Loki in lookback ${PFSENSE_LOG_LOOKBACK}; verify pfSense -> Alloy UDP/1514"
-fi
-
-printf '\n==> CrowdSec Loki datasource metric\n'
+trap 'rm -f "${crowdsec_metrics_probe:-}"' EXIT
 if curl --silent --show-error --connect-timeout 4 --max-time 10 \
   --output "${crowdsec_metrics_probe}" \
   "http://${METRICS_HOST}:${METRICS_PORT}/metrics" 2>/dev/null &&
-  grep -Eq '^cs_lokisource_hits_total([ {]|$)' "${crowdsec_metrics_probe}"; then
-  loki_hits="$(
-    awk '/^cs_lokisource_hits_total([ {]|$)/ {
-      found = 1
-      value = $NF + 0
-      total += value
-    }
-    END {
-      if (found) printf "%.0f", total
-    }' "${crowdsec_metrics_probe}"
-  )"
-  printf 'crowdsec_loki_datasource_metric=present hits=%s\n' "${loki_hits:-0}"
-  ok "CrowdSec Loki datasource metric is exported"
-  if [[ "${loki_hits:-0}" == "0" ]]; then
-    warn "CrowdSec Loki datasource has not consumed a post-start event yet"
-  fi
+  grep -Eq '^cs_filesource_hits_total\{.*suricata.*\} [1-9]' "${crowdsec_metrics_probe}"; then
+  ok "CrowdSec has read Suricata events since its start"
 else
-  printf 'crowdsec_loki_datasource_metric=absent\n'
-  if [[ "${pfsense_loki_event_observed}" == true ]]; then
-    error "CrowdSec metric cs_lokisource_hits_total is missing despite recent matching pfSense events"
-  else
-    warn "CrowdSec Loki metric is not exported yet because no matching post-start pfSense event has been consumed"
-  fi
+  warn "no Suricata event read since the CrowdSec start; NOT_VERIFIED, check eve.json freshness"
 fi
 
 printf '\n==> Central decisions\n'

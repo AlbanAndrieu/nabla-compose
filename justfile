@@ -375,11 +375,6 @@ crowdsec-pfsense-preflight:
 crowdsec-pfsense-accept:
     bash scripts/workstation/verify-crowdsec-pfsense.sh --accept
 
-crowdsec-loki-evidence-test:
-    bash -n scripts/truenas/diagnose-crowdsec-cutover.sh
-    python3 -m py_compile tests/test_crowdsec_loki_evidence_contract.py
-    python3 tests/test_crowdsec_loki_evidence_contract.py -v
-
 # Fail closed on stale/different worktrees: direct execution cannot report
 # 0 tests as success when the expected test module is absent.
 nexus-private-ingress-test:
