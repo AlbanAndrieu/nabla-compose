@@ -117,6 +117,32 @@ item_contents() {
 }
 commit_msg=${ops}/tmp/${run_id}.commit-msg
 
+# Revue Strix #741 (CWE-829) : publish() exécute hors sandbox les hooks, la porte L3 et le triage
+# du clone que le moteur vient d'écrire, et se fie au « Porte : PASS » imprimé. Empreinte de cette
+# surface prise avant le moteur : un lot qui la modifie n'est ni commité ni publié, si bien que
+# le code qui s'exécute et rend le verdict est celui d'avant la passe. Les tests du lot tournent
+# encore (c'est le rôle de la porte), mais sans les variables du fichier de secrets.
+gate_surface=(.pre-commit-config.yaml .pre-commit-pre-push.yaml .pre-commit-hooks.yaml Makefile justfile
+  Justfile mise.toml mise.dev.toml mise.lock .mise.toml .mise .config package.json package-lock.json
+  scripts/agent-pass-gate.sh scripts/agent-pass-triage.py scripts/agent-pre-push.sh
+  scripts/agent-publish-pr.sh scripts/agent-quality-gate.sh scripts/quality-gate.sh scripts/quality)
+surface_digest() {
+  local gitdir
+  gitdir=$(git -C "${root}" rev-parse --absolute-git-dir 2>/dev/null || echo "${root}/.git")
+  # `|| true` : find signale les chemins absents (rc 1) ; seule l'empreinte des présents compte.
+  { cd "${root}" && find "${gate_surface[@]}" "${gitdir}/hooks" "${gitdir}/config" -type f 2>/dev/null \
+    | LC_ALL=C sort | xargs -r -d '\n' sha256sum; } | sha256sum || true
+}
+surface_before=$(surface_digest)
+# Noms (jamais les valeurs) des variables du fichier de secrets, retirées des commandes qui
+# exécutent du code du clone.
+unset_secrets=(--unset=GH_TOKEN --unset=GITHUB_TOKEN)
+if [[ -r ${env_file} ]]; then
+  mapfile -t names < <(sed -nE 's/^(export[[:space:]]+)?([A-Za-z_][A-Za-z0-9_]*)=.*/\2/p' "${env_file}")
+  unset_secrets+=("${names[@]/#/--unset=}")
+fi
+untrusted() { env "${unset_secrets[@]}" "$@"; }
+
 # Skill canonique des passes (nabla-openclaw, au SHA revu d'origin/master, jamais l'arbre de
 # travail) + adaptateur du dépôt : recopiés dans la consigne, l'exécutant (Codex, OpenHands)
 # n'a ainsi rien à chercher hors du clone. 23/12 : règles normalisées et centralisées.
@@ -232,13 +258,17 @@ publish() {
   [[ -s ${commit_msg} ]] || { echo "agent-pass-gate : aucun lot à publier" >>"${log}"; return 0; }
   local branch n pr
   branch=$(git -C "${root}" symbolic-ref --quiet --short HEAD)
+  if [[ $(surface_digest) != "${surface_before}" ]]; then
+    echo "agent-pass-gate : surface d'exécution de la porte modifiée par le lot (hooks, porte, triage) : ni commit ni publication, revue du propriétaire" >>"${log}"
+    return 1
+  fi
   for n in 1 2 3; do  # les autofixers des hooks modifient puis refusent : réindexer et recommencer
     git -C "${root}" add --all
-    git -C "${root}" commit -q -F "${commit_msg}" >>"${log}" 2>&1 && break
+    untrusted git -C "${root}" commit -q -F "${commit_msg}" >>"${log}" 2>&1 && break
     ((n < 3)) || { echo "agent-pass-gate : commit refusé par les hooks, lot laissé dans le clone" >>"${log}"; return 1; }
   done
   for _ in $(seq 1 "${AGENT_PASS_GATE_POLLS:-12}"); do
-    out=$(triage check 2>&1) || true
+    out=$(untrusted python3 "${root}/scripts/agent-pass-triage.py" check --repo-root "${root}" --run-id "${run_id}" 2>&1) || true
     grep -q '^EN_COURS' <<<"${out}" || break
   done
   printf '%s\n' "${out}" >>"${log}"

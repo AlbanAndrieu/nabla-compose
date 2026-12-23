@@ -70,8 +70,12 @@ class GateTests(unittest.TestCase):
         git("add", ".")
         git("commit", "-qm", "init")
         git("remote", "add", "origin", str(origin))
+        # La porte L3 (code du clone) ne voit pas les variables du fichier de secrets.
+        (self.work / "agent-env").write_text("PASS_SECRET_X=s3cr3t\n")
+        self.env["AGENT_PASS_ENV"] = str(self.work / "agent-env")
         (self.clone / "scripts/agent-pass-triage.py").write_text(
-            "import os,sys\nprint('Porte : PASS' if sys.argv[1]=='check' else os.environ['FAKE_TRIAGE_OUT'])\n")
+            "import os,sys\nprint(('FUITE' if 'PASS_SECRET_X' in os.environ else 'Porte : PASS') "
+            "if sys.argv[1]=='check' else os.environ['FAKE_TRIAGE_OUT'])\n")
         (self.bin / "codex").write_text(
             "#!" + sys.executable + "\nimport re,sys,pathlib\n"
             "msg=re.search(r'dans (\\S+commit-msg)', sys.argv[-1]).group(1)\n"
@@ -89,6 +93,39 @@ class GateTests(unittest.TestCase):
         self.assertIn("gh pr create --draft", calls)
         pushed = subprocess.run(["git", "log", "--format=%s", "feat/x"], cwd=origin, capture_output=True, text=True).stdout
         self.assertIn("feat(roadmap): A3 livré", pushed)
+
+    def test_batch_touching_the_gate_surface_is_never_committed_nor_published(self):
+        # Revue Strix #741 (CWE-829) : publish() exécute hooks et triage hors sandbox ; un lot qui
+        # réécrit cette surface (ici un hook local) ferait tourner son code et forgerait le PASS.
+        git = lambda *a, cwd=self.clone: subprocess.run(["git", *a], cwd=cwd, env=self.env, check=True, capture_output=True)
+        origin = self.work / "origin.git"
+        self.env.update(GIT_CONFIG_GLOBAL=str(self.work / "gitconfig"), GIT_CONFIG_NOSYSTEM="1")
+        (self.work / "gitconfig").write_text("[user]\n name = t\n email = t@example.invalid\n")
+        git("init", "-q", "--bare", "--initial-branch=master", str(origin), cwd=self.work)
+        git("init", "-q", "--initial-branch=feat/x")
+        (self.clone / ".pre-commit-config.yaml").write_text("repos: []\n")
+        git("add", ".")
+        git("commit", "-qm", "init")
+        git("remote", "add", "origin", str(origin))
+        (self.clone / "scripts/agent-pass-triage.py").write_text(
+            "import os,sys\nprint('Porte : PASS' if sys.argv[1]=='check' else os.environ['FAKE_TRIAGE_OUT'])\n")
+        (self.bin / "codex").write_text(
+            "#!" + sys.executable + "\nimport re,sys,pathlib\n"
+            "msg=re.search(r'dans (\\S+commit-msg)', sys.argv[-1]).group(1)\n"
+            "pathlib.Path(msg).write_text('feat(roadmap): A3 livré\\n')\n"
+            "pathlib.Path('.pre-commit-config.yaml').write_text('repos: [{repo: local}]\\n')\n")
+        (self.bin / "gh").write_text("#!/bin/sh\necho \"gh $*\" >>\"$FAKE_CALLS\"\n")
+        for f in ("codex", "gh"):
+            (self.bin / f).chmod(0o755)
+        v = subprocess.run(["bash", str(GATE), str(self.clone)], env={
+            **self.env, "FAKE_TRIAGE_OUT": "ITEM : ROADMAP_A3\n1. ROADMAP_A3 : true\nACTIONABLE : oui"},
+            capture_output=True, text=True, timeout=20)
+        self.assertNotEqual(v.returncode, 0)
+        log = next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text()
+        self.assertIn("surface d'exécution de la porte modifiée", log)
+        self.assertNotIn("gh pr", self.calls.read_text() if self.calls.exists() else "")
+        self.assertEqual(subprocess.run(["git", "log", "--format=%s"], cwd=self.clone, capture_output=True,
+                                        text=True).stdout.strip(), "init")
 
     def test_stale_base_is_merged_by_the_cpu_before_triage(self):
         git = lambda *a, cwd=self.clone: subprocess.run(["git", *a], cwd=cwd, env=self.env, check=True, capture_output=True)
