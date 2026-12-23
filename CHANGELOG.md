@@ -1,3 +1,10 @@
+# [0.242.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.241.0...0.242.0) (2026-12-23)
+
+
+### Features
+
+* **security:** alertes d'intrusion de la workstation (OpenSpec 3.2) ([#759](https://github.com/AlbanAndrieu/nabla-compose/issues/759)) ([20fce07](https://github.com/AlbanAndrieu/nabla-compose/commit/20fce0758b5e695ff31de5694264fd535c2efecd))
+
 # [0.241.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.240.0...0.241.0) (2026-12-23)
 
 
