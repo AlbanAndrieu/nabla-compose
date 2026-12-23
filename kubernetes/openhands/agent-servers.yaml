@@ -150,8 +150,9 @@ spec:
             capabilities: { drop: [ALL] }
             readOnlyRootFilesystem: true
           resources:
-            requests: { cpu: 250m, memory: 512Mi }
-            limits: { cpu: 1500m, memory: 1536Mi }
+            # 23/12 (propriétaire, « augmente la puissance x 2 ») : worker des passes planifiées.
+            requests: { cpu: "1", memory: 2Gi }
+            limits: { cpu: "4", memory: 6Gi }
           startupProbe:
             httpGet: { path: /alive, port: http }
             periodSeconds: 5
@@ -180,7 +181,7 @@ spec:
         - name: home
           emptyDir: { sizeLimit: 4Gi }
         - name: workspace
-          emptyDir: { sizeLimit: 8Gi }
+          emptyDir: { sizeLimit: 16Gi }
         - name: tmp
           emptyDir: { sizeLimit: 2Gi }
 ---

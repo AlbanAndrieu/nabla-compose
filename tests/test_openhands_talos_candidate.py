@@ -139,20 +139,27 @@ class OpenHandsTaskStart(unittest.TestCase):
 
 
 class OpenHandsGithubEgress(unittest.TestCase):
-    """La sortie GitHub reste limitée aux noms GitHub, en 443, pour le canvas et les workers."""
+    """Sortie limitée à la liste blanche de la devbox (23/12), en 443, pour le canvas et les workers."""
 
-    def test_only_github_names_on_443_and_dns(self):
+    def test_only_devbox_allowlist_names_on_443_and_dns(self):
         policy = yaml.safe_load((ROOT / "github-egress.yaml").read_text())
         self.assertEqual(policy["kind"], "CiliumNetworkPolicy")
         self.assertEqual(policy["metadata"]["namespace"], "openhands")
         self.assertNotIn("ingress", policy["spec"])
+        # Copie de nabla-openclaw deploy/truenas/devbox/egress/allowed-domains.txt (motif = sous-domaines
+        # de release GitHub) ; toute autre destination reste refusée par deny-all.
         names = {"github.com", "api.github.com", "codeload.github.com",
-                 "objects.githubusercontent.com", "raw.githubusercontent.com"}
+                 "objects.githubusercontent.com", "raw.githubusercontent.com", "pypi.org",
+                 "files.pythonhosted.org", "registry.npmjs.org", "go.dev", "dl.google.com",
+                 "proxy.golang.org", "sum.golang.org", "fastapi-sample.fastapicloud.dev",
+                 "albandrieu.com", "www.albandrieu.com", "albanandrieu.com", "www.albanandrieu.com",
+                 "bababou.com", "www.bababou.com", "*.githubusercontent.com"}
+        name = lambda r: r.get("matchName") or r["matchPattern"]
         dns, web = policy["spec"]["egress"]
         self.assertEqual(dns["toEndpoints"][0]["matchLabels"]["k8s-app"], "kube-dns")
-        self.assertEqual({r["matchName"] for r in dns["toPorts"][0]["rules"]["dns"]}, names)
+        self.assertEqual({name(r) for r in dns["toPorts"][0]["rules"]["dns"]}, names)
         self.assertEqual([p["port"] for p in dns["toPorts"][0]["ports"]], ["53"])
-        self.assertEqual({f["matchName"] for f in web["toFQDNs"]}, names)
+        self.assertEqual({name(f) for f in web["toFQDNs"]}, names)
         self.assertEqual(web["toPorts"], [{"ports": [{"port": "443", "protocol": "TCP"}]}])
         self.assertNotIn("toCIDR", web)
         self.assertNotIn("toEntities", web)
