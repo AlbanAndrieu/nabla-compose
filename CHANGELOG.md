@@ -1,3 +1,10 @@
+# [0.239.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.238.1...0.239.0) (2026-12-23)
+
+
+### Features
+
+* **access:** préparer des accès invités nominatifs à échéance ([#753](https://github.com/AlbanAndrieu/nabla-compose/issues/753)) ([371b653](https://github.com/AlbanAndrieu/nabla-compose/commit/371b6537cbd7e6d17aabd412f731d8276a971f45))
+
 ## [0.238.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.238.0...0.238.1) (2026-12-23)
 
 
