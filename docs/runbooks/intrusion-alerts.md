@@ -158,7 +158,7 @@ Déployer d'abord la règle dans Loki, sinon l'observateur annonce `HEARTBEAT_AB
 
 1. **Keycloak** : `kubernetes/keycloak/deployment.yaml` passe le niveau des succès à `info`. Le pod redémarre (stratégie `Recreate`, coupure brève du SSO). Les succès, avec compte et adresse, sont alors conservés 30 jours dans Loki.
 2. **Falco** : réappliquer les valeurs (`json_output`, relevé périodique), puis `kubernetes/platform-tools/falco-loki-rules.yaml`.
-3. **Loki, Prometheus, Alertmanager** : recharger règles et routage.
+3. **Loki, Prometheus, Alertmanager** : recharger règles et routage. Le redéploiement de l'App `grafana` active aussi l'envoi des alertes à Mimir : après une première alerte, `ALERTS{state!=""}` doit renvoyer une série dans la source Mimir de Grafana.
 4. **Vaultwarden**, dans cet ordre : Alloy **avant** l'étiquette `com.albandrieu.nabla.logs`, sinon des lignes non filtrées, jetons de session compris, entrent dans Loki ; puis l'App Vaultwarden, Gatus, et les règles. Vérifier que `{container="vaultwarden"} |= "token="` ne renvoie rien, et que l'adresse d'un échec volontaire depuis Internet est bien celle du client.
 
 Vérifier que Loki a chargé les groupes : **un seul fichier de règles invalide empêche le chargement de toutes les règles du même Loki**. Retour arrière : revert Git, puis redéploiement revu ; supprimer le ConfigMap `falco-loki-rules` si nécessaire.

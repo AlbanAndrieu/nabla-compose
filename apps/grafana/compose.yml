@@ -126,6 +126,13 @@ services:
         target: http://172.17.0.24:3100/ready
         conditions:
           - "[STATUS] == 200"
+      relations:
+        - target: mimir
+          type: storesIn
+          strength: optional
+          description: The Loki ruler remote-writes the state of its alerts to Mimir.
+          evidence:
+            - apps/grafana/config/loki.yml:ruler.remote_write
       # endoflife.date pkg:docker/grafana/loki
       releasePolicy:
         ltsProduct: grafana-loki

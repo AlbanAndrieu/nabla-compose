@@ -44,6 +44,19 @@ ruler:
     type: local
     local:
       directory: /etc/loki/rules
+  # Alertmanager forgets an alert once resolved: ALERTS goes to Mimir for the 24 h summary
+  # (docs/security/intrusion-coverage.md). Labels hold addresses and signatures: untrusted text.
+  wal:
+    dir: /loki/ruler-wal # default: relative path, outside the volume
+  remote_write:
+    enabled: true
+    clients:
+      mimir:
+        url: http://mimir:9009/api/v1/push
+        write_relabel_configs:
+          - source_labels: [__name__]
+            regex: ALERTS
+            action: keep
 
 compactor:
   working_directory: /loki/compactor
