@@ -77,8 +77,8 @@ diagnose_public_dns() {
     system_ips="$(getent ahostsv4 "${PUBLIC_HOST}" 2>/dev/null | awk '{print $1}' | sort -u | paste -sd, - || true)"
   fi
   if command -v dig >/dev/null 2>&1; then
-    lan_ips="$(dig +time=2 +tries=1 +short A "${PUBLIC_HOST}" @"${LAN_RESOLVER}" 2>/dev/null | awk '/^([0-9]{1,3}\.){3}[0-9]{1,3}$/' | sort -u | paste -sd, - || true)"
-    public_ips="$(dig +time=2 +tries=1 +short A "${PUBLIC_HOST}" @"${PUBLIC_RESOLVER}" 2>/dev/null | awk '/^([0-9]{1,3}\.){3}[0-9]{1,3}$/' | sort -u | paste -sd, - || true)"
+    lan_ips="$(dig +time=2 +tries=1 +short A "${PUBLIC_HOST}" @"${LAN_RESOLVER}" 2>/dev/null | awk '/^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/' | sort -u | paste -sd, - || true)"
+    public_ips="$(dig +time=2 +tries=1 +short A "${PUBLIC_HOST}" @"${PUBLIC_RESOLVER}" 2>/dev/null | awk '/^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/' | sort -u | paste -sd, - || true)"
   fi
 
   printf 'vaultwarden_public_host=%s system_ips=%s lan_resolver_ips=%s public_resolver=%s public_resolver_source=%s public_resolver_ips=%s\n' \
