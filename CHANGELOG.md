@@ -1,3 +1,10 @@
+# [0.238.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.237.1...0.238.0) (2026-12-23)
+
+
+### Features
+
+* **security:** étude de couverture des intrusions et alertes Vaultwarden (OpenSpec 1.1 à 1.4, 2.9) ([#751](https://github.com/AlbanAndrieu/nabla-compose/issues/751)) ([958781d](https://github.com/AlbanAndrieu/nabla-compose/commit/958781d52da7b31fa54d29ce30923334286df518))
+
 ## [0.237.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.237.0...0.237.1) (2026-12-23)
 
 
