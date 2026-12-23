@@ -2134,7 +2134,9 @@ metadata:
   title: Plumber - albandrieu
   description: Plumber web UI instance running on the workstation.
   labels:
-    albandrieu.com/operational-state: active
+    # Désactivée (passe du 23/12/2026) : :3001 refusé les 21 et 23/12, ni conteneur
+    # ni unité systemd sur la workstation ; l'instance TrueNAS (plumber) reste active.
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct

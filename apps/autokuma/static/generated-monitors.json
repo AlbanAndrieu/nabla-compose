@@ -507,17 +507,6 @@
     "port": 31070
   },
   {
-    "id": "plumber-albandrieu",
-    "type": "port",
-    "name": "Plumber (workstation)",
-    "description": "Plumber web UI instance running on the workstation.",
-    "interval": 120,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "hostname": "172.17.0.57",
-    "port": 3001
-  },
-  {
     "id": "plumber-api",
     "type": "port",
     "name": "Plumber API",

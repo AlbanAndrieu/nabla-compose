@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:2debe4d7650ec7d3f7f1694101205fb29c730d1ce5d337a958170a24eed282f6",
+  "catalogRevision": "sha256:f8f32cd148ad931b91724a0628811f7e36e0b682d077191680496ecdd820e2eb",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -7027,7 +7027,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "plumber-albandrieu",
         "tags": [
