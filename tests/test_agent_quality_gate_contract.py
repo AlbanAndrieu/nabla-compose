@@ -739,13 +739,10 @@ class AgentQualityGateContractTests(unittest.TestCase):
         self.assertNotIn("contents: write", workflow)
 
     def test_heavy_specialized_jobs_skip_drafts_and_resume_when_ready(self) -> None:
-        for path in (
-            ".github/workflows/observability-ci.yml",
-            ".github/workflows/terragrunt-ci.yaml",
-        ):
-            workflow = (ROOT / path).read_text(encoding="utf-8")
-            self.assertIn("github.event.pull_request.draft == false", workflow, path)
-            self.assertIn("ready_for_review", workflow, path)
+        path = ".github/workflows/terragrunt-ci.yaml"
+        workflow = (ROOT / path).read_text(encoding="utf-8")
+        self.assertIn("github.event.pull_request.draft == false", workflow, path)
+        self.assertIn("ready_for_review", workflow, path)
 
     def test_runtime_baseline_workflow_is_bounded_and_targetable(self) -> None:
         workflow = (

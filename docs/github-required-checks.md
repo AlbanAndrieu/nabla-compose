@@ -9,7 +9,8 @@ Configure a GitHub repository ruleset for `master` that requires pull requests a
 - `Compose Validate` for Docker Compose changes;
 - `Pre-commit` for repository quality, generated service catalog synchronization and JSON/YAML validation;
 - `MegaLinter` for repository-wide lint/security validation;
-- `Terragrunt CI` for OpenTofu/Terragrunt changes.
+- `Terragrunt CI` for OpenTofu/Terragrunt changes;
+- `Alloy / Loki / Prometheus contract` for every pull request, Draft included. It has no path filter and no skipped job, so it can be made required in `infrastructure/github/terragrunt.hcl`.
 
 Do not bypass the ruleset solely because a check has not started. A missing expected check is a release-blocking condition until its trigger or repository Actions configuration is understood.
 
