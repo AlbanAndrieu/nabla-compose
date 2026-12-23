@@ -1,3 +1,10 @@
+# [0.233.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.232.1...0.233.0) (2026-12-23)
+
+
+### Features
+
+* **agent-pass:** passes roadmap confiées à OpenHands sur Talos, sans jeton Claude ([#740](https://github.com/AlbanAndrieu/nabla-compose/issues/740)) ([8eb7fbf](https://github.com/AlbanAndrieu/nabla-compose/commit/8eb7fbfae78a5b2521ce5a1669344adf2dd4cefd))
+
 ## [0.232.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.232.0...0.232.1) (2026-12-23)
 
 
