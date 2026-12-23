@@ -22,7 +22,7 @@ def function_source(name: str) -> str:
 class RebootParallelStopTests(unittest.TestCase):
     """Les fonctions réelles du script, avec midclt/app_state simulés."""
 
-    def run_waves(self, waves: list[list[str]], parallel: int, failing: str = "") -> subprocess.CompletedProcess[str]:
+    def run_waves(self, waves: list[list[str]], parallel: int, failing: str = "", prelude: str = "") -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             (root / "shutdown-plan.json").write_text(json.dumps({"stop_waves": waves}), encoding="utf-8")
@@ -53,6 +53,7 @@ wait_app_stopped() {{ app_state "$1" | grep -q STOPPED; }}
 export PATH="{root}/bin:$PATH"
 {function_source("stop_one_app")}
 {function_source("stop_apps_by_wave")}
+{prelude}
 stop_apps_by_wave {root}
 """
             result = subprocess.run(["bash", "-c", harness], text=True, capture_output=True, check=False)
@@ -80,6 +81,18 @@ stop_apps_by_wave {root}
         result = self.run_waves([["a1", "a2"], ["b1"]], parallel=4, failing="a2")
         self.assertEqual(result.returncode, 1)
         self.assertIn("stop wave 1 failed for: a2", result.stderr)
+        self.assertNotIn("b1", [app for app, _ in self.started(result)])
+
+    def test_stop_missed_by_wait_n_keeps_its_real_exit_code(self) -> None:
+        """bash 5.2 : `wait -n` rend 127 sans PID si l'arrêt s'est terminé juste avant."""
+        missed = 'wait() { [[ "$1" != -n ]] || { unset reaped; return 127; }; builtin wait "$@"; }'
+        result = self.run_waves([["a1", "a2", "a3"], ["b1"]], parallel=2, prelude=missed)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual({app for app, _ in self.started(result)}, {"a1", "a2", "a3", "b1"})
+
+        result = self.run_waves([["a1", "a2"], ["b1"]], parallel=2, failing="a2", prelude=missed)
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("stop wave 1 failed for: a2;", result.stderr)
         self.assertNotIn("b1", [app for app, _ in self.started(result)])
 
     def test_already_stopped_app_is_skipped(self) -> None:
