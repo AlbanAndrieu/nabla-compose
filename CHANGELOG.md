@@ -1,3 +1,10 @@
+# [0.232.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.5...0.232.0) (2026-12-23)
+
+
+### Features
+
+* **truenas:** garde de profil sur tous les déployeurs et writer transactionnel (TP-03) ([#738](https://github.com/AlbanAndrieu/nabla-compose/issues/738)) ([ad5c702](https://github.com/AlbanAndrieu/nabla-compose/commit/ad5c7026f0b77ebe75f1b1b2251e6356478f61b3))
+
 ## [0.231.5](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.4...0.231.5) (2026-12-23)
 
 
