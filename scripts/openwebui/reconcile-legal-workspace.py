@@ -15,9 +15,7 @@ OPEN_WEBUI_API_KEY; OPEN_WEBUI_URL defaults to the LAN port of the TrueNAS App.
 
 from __future__ import annotations
 
-import argparse
 import importlib.util
-import os
 from pathlib import Path
 
 _SPEC = importlib.util.spec_from_file_location("site_support", Path(__file__).with_name("reconcile-site-support.py"))
@@ -66,17 +64,8 @@ def ensure_model(api, apply: bool) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true")
-    mode.add_argument("--apply", action="store_true")
-    args = parser.parse_args(argv)
-    api = site.Api(os.environ.get("OPEN_WEBUI_URL") or site.DEFAULT_URL, os.environ.get("OPEN_WEBUI_API_KEY", ""))
-    email, password = os.environ.get("OPEN_WEBUI_EMAIL", ""), os.environ.get("OPEN_WEBUI_PASSWORD", "")
-    if email and password:
-        api.token = api.call("POST", "/api/v1/auths/signin", {"email": email, "password": password}, token="")["token"]
-    if not api.token:
-        raise RuntimeError("set OPEN_WEBUI_EMAIL and OPEN_WEBUI_PASSWORD (admin), or OPEN_WEBUI_API_KEY")
+    args = site.mode_parser(__doc__.splitlines()[0]).parse_args(argv)
+    api = site.admin_api()
     if BASE_MODEL not in site.base_models(api):
         print(f"BLOCKED: base model {BASE_MODEL} not offered by LiteLLM to Open WebUI (deploy the route, widen the key)")
         return 2
