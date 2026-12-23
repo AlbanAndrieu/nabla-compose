@@ -101,8 +101,11 @@ if [[ ${AGENT_PASS_RUNNER:-claude} == openhands ]]; then
   {
     cat <<EOF
 Passe roadmap ${run_id} du dépôt GitHub ${slug:-AlbanAndrieu/$(basename "${root}")}, langue : français.
-1. Cloner https://github.com/${slug} avec GITHUB_TOKEN, créer la branche openhands/roadmap-pass-$(date +%Y%m%d)
-   depuis master. Lire AGENTS.md avant tout changement.
+1. git clone --depth 50 --no-recurse-submodules https://github.com/${slug} (GITHUB_TOKEN), branche
+   openhands/roadmap-pass-$(date +%Y%m%d) depuis master. Lire AGENTS.md avant tout changement.
+   Ressources du conteneur : 2 CPU et 4 Gio partagés avec le serveur de l'agent. Tests uniquement par
+   « timeout 600 uv run --no-default-groups --group test pytest -q <fichiers ciblés> » ; jamais
+   pip install, ni la suite complète, ni mise/just/pre-commit : un conteneur saturé tue la passe (23/12).
 2. Traiter dans l'ordre les éléments ci-dessous qui se codent et se testent dans ce conteneur :
    test ciblé qui échoue, correction minimale, test qui passe. Sauter ce qui exige TrueNAS, SSH,
    Vaultwarden, du matériel ou une décision du propriétaire, en le notant.
@@ -127,10 +130,11 @@ EOF
   rc=0
   bash "${root}/scripts/talos/start-openhands-task.sh" "${task}" "${AGENT_PASS_OPENHANDS_ITERATIONS:-80}" >>"${log}" 2>&1 || rc=$?
   # Conversation créée : le travail a commencé (il continue au-delà des 30 min d'attente), garder l'état « vu ».
-  if grep -q '^OPENHANDS_CONVERSATION=' "${log}"; then
+  # Conversation créée et ni en erreur ni bloquée : travail en cours ou fini, garder l'état « vu ».
+  if grep -q '^OPENHANDS_CONVERSATION=' "${log}" && ! grep -qE '^OPENHANDS_STATUS=(error|stuck)$' "${log}"; then
     rm -f "${seen}.gate"
   else
-    echo "agent-pass-gate : OpenHands injoignable (rc=${rc}), lignes de roadmap remises à proposer" >>"${log}"
+    echo "agent-pass-gate : OpenHands injoignable ou en erreur (rc=${rc}), lignes de roadmap remises à proposer" >>"${log}"
     restore_seen
   fi
   exit "${rc}"
