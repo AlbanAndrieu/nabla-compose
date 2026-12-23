@@ -55,16 +55,20 @@
 
 | Tactique | Technique | Source et règle | Statut |
 | --- | --- | --- | --- |
-| Accès initial | T1078 connexion SSH ou locale inhabituelle | Journal | SOURCE |
+| Accès initial | T1078 connexion SSH | `WorkstationSshLogin` | RÈGLE |
+| Accès initial | T1078 connexion locale inhabituelle | Journal | SOURCE |
 | Accès initial | T1566, T1189 logiciel ou page piégés | `WorkstationSuricataAlert` ; contenu chiffré | RÈGLE (signal réseau) |
 | Identifiants | T1110 force brute | `WorkstationAuthFailureBurst` | RÈGLE |
-| Élévation | T1548.003 sudo | Journal ; sans mot de passe demandé, un abus ne produit aucun échec | SOURCE |
-| Persistance | T1543.002, T1053.003, T1574.006, T1547.006 unités, cron, préchargement, modules | auditd | AVEUGLE jusqu'à 3.1 |
-| Persistance | T1098.004 clé SSH ajoutée | Aucune règle auditd sur `authorized_keys` ni sur les unités utilisateur | AVEUGLE |
+| Élévation | T1548.003, T1098, T1136 règles sudo, comptes, PAM modifiés | `WorkstationPrivilegeChanged` | RÈGLE, sous réserve de 3.1 |
+| Élévation | T1548.003 usage de sudo | Journal ; sans mot de passe demandé, un abus ne produit aucun échec | SOURCE |
+| Persistance | T1543.002, T1053.003 unités système et utilisateur, cron | `WorkstationPersistenceChanged` | RÈGLE, sous réserve de 3.1 |
+| Persistance | T1574.006 préchargement | `WorkstationPreloadChanged` | RÈGLE, sous réserve de 3.1 |
+| Persistance | T1547.006 modules du noyau | auditd ; aucune règle, usage légitime fréquent | SOURCE, sous réserve de 3.1 |
+| Persistance | T1098.004 clé SSH ajoutée | `WorkstationSshKeyChanged` | RÈGLE, sous réserve de 3.1 |
 | Mouvement latéral | T1021.004 SSH vers le LAN | `NtopngAlert`, Suricata par le miroir | RÈGLE (signal réseau) |
 | Exfiltration | T1048, T1567 | `WorkstationSuricataAlert`, `NtopngAlert` ; contenu chiffré | RÈGLE (indice faible) |
 | Neutralisation | T1562 journal coupé | `WorkstationJournalAbsent` | RÈGLE |
-| Neutralisation | T1562 auditd ou règles modifiés | auditd surveille `/etc/audit`, sans alerte | AVEUGLE jusqu'à 3.1 |
+| Neutralisation | T1562 capteur arrêté, audit coupé ou muet | `WorkstationSensorStopped`, `WorkstationAuditDisabled`, `WorkstationAuditAbsent` | RÈGLE |
 
 ### Écarts, par exposition et impact
 
@@ -72,7 +76,7 @@
 | --- | --- | --- | --- | --- |
 | 1 | Vaultwarden | Exposé sur Internet, contient tous les secrets | Codé le 23/12, à déployer : collecte filtrée et trois règles | 2.9 |
 | 2 | TrueNAS : sessions, sudo, comptes | Héberge presque tout, chaîne d'alerte comprise ; exposition LAN et Access | Audit intégré vers Alloy, faisabilité à établir | 2.10 |
-| 3 | auditd de la workstation, clés SSH, sudo | Poste d'administration de tout le reste | Journal déjà expédié ; deux surveillances à ajouter | 3.1, 3.2 |
+| 3 | auditd de la workstation, clés SSH, sudo | Poste d'administration de tout le reste | Règles codées le 23/12 (3.2) ; arrivée des événements à prouver sur le poste | 3.1, 3.2 |
 | 4 | Cloudflare Access | Porte d'entrée publique, mais Keycloak et les applications voient la suite | Lecture périodique, à étudier après les rangs 1 à 3 | — |
 | 5 | Docker TrueNAS, exécution | Impact fort, exposition indirecte | Aucune sans nouveau capteur | — |
 

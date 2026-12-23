@@ -129,6 +129,42 @@ def test_maintenance_is_bounded(monkeypatch, tmp_path, hours) -> None:
     assert not chain.state_file().exists()
 
 
+def test_maintenance_silences_planned_work_only_and_ends_the_previous_silence(monkeypatch, tmp_path, capsys) -> None:
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
+    calls = []
+
+    def call(request) -> bytes:
+        calls.append((request.get_method(), request.full_url, request.data))
+        return b'{"silenceID": "new"}'
+
+    monkeypatch.setattr(chain.silence, "__defaults__", (call,))
+    chain.save_state({"silence_id": "old/1"})
+    assert chain.maintenance(T0, 2) == 0
+    assert chain.load_state() == {"silence_id": "new", "maintenance_until": T0 + 7200}
+    (method, url, data), (deleted, old_url, _) = calls
+    assert (method, deleted) == ("POST", "DELETE")
+    assert url.endswith("/api/v2/silences") and old_url.endswith("/api/v2/silence/old%2F1")
+    body = json.loads(data)
+    assert (body["startsAt"], body["endsAt"]) == ("2027-01-15T08:00:00Z", "2027-01-15T10:00:00Z")
+    asset, names = body["matchers"]
+    assert (asset["name"], asset["value"]) == ("asset", "workstation")
+    silenced = set(names["value"].split("|"))
+    [group] = yaml.safe_load((ROOT / "apps/grafana/config/loki-rules/workstation.yml").read_text())["groups"]
+    assert silenced < {r["alert"] for r in group["rules"]}
+    assert not silenced & {"WorkstationSshLogin", "WorkstationPreloadChanged", "WorkstationAuditAbsent", "WorkstationJournalAbsent"}
+
+    calls.clear()
+    assert chain.maintenance(T0, 0) == 0
+    assert [c[0] for c in calls] == ["DELETE"] and chain.load_state()["silence_id"] is None
+
+    def down(request) -> bytes:
+        raise OSError
+
+    monkeypatch.setattr(chain.silence, "__defaults__", (down,))
+    assert chain.maintenance(T0, 1) == 1
+    assert chain.load_state()["maintenance_until"] == T0 + 3600 and "ERROR" in capsys.readouterr().err
+
+
 def test_heartbeat_rule_and_units_match_the_observer() -> None:
     [group] = yaml.safe_load((ROOT / "apps/grafana/config/loki-rules/heartbeat.yml").read_text())["groups"]
     [rule] = group["rules"]

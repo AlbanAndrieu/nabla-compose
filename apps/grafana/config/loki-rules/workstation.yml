@@ -32,3 +32,142 @@ groups:
         annotations:
           summary: "Workstation journal no longer reaches Loki"
           description: "No workstation journal line in 30 min: Alloy on the workstation is stopped, or the workstation is off."
+
+      # sshd is installed but stopped (ansible-workstation playbooks/harden-os.yml): any login is unexpected.
+      - alert: WorkstationSshLogin
+        expr: |
+          sum by (host) (count_over_time(
+            {job="workstation-journal", syslog_identifier=~"sshd.*"} |~ `^Accepted \S+ for ` [5m])) > 0
+        labels:
+          state: INTRUSION_PROBABLE
+          notify: observation
+          asset: workstation
+          severity: critical
+          scope: security
+          impact: valid_account
+        annotations:
+          summary: "Workstation: SSH login accepted"
+          description: "{{ $value }} SSH login(s) accepted in 5 min on {{ $labels.host }}, where sshd is meant to stay off."
+
+      # Audit rules: ansible-workstation files/audit-workstation.rules, one key per alert. The transport label
+      # is set by journald and cannot be forged; the kernel hex-encodes a hostile program name.
+      - alert: WorkstationSshKeyChanged
+        expr: |
+          sum by (host, watch) (count_over_time(
+            {job="workstation-journal", transport="audit"} |~ `^SYSCALL .* success=yes .* key="(ssh_keys)"$`
+              | regexp `key="(?P<watch>\w+)"$` [5m])) > 0
+        labels:
+          state: INTRUSION_PROBABLE
+          notify: observation
+          asset: workstation
+          severity: critical
+          scope: security
+          impact: persistence
+        annotations:
+          summary: "Workstation: authorized SSH keys changed"
+          description: "authorized_keys was written on {{ $labels.host }}."
+
+      - alert: WorkstationPreloadChanged
+        expr: |
+          sum by (host, watch) (count_over_time(
+            {job="workstation-journal", transport="audit"} |~ `^SYSCALL .* success=yes .* key="(preload)"$`
+              | regexp `key="(?P<watch>\w+)"$` [5m])) > 0
+        labels:
+          state: INTRUSION_PROBABLE
+          notify: observation
+          asset: workstation
+          severity: critical
+          scope: security
+          impact: persistence
+        annotations:
+          summary: "Workstation: ld.so.preload changed"
+          description: "/etc/ld.so.preload was written on {{ $labels.host }}: it loads code into every program."
+
+      # snapd rewrites its mount units at every refresh.
+      - alert: WorkstationPersistenceChanged
+        expr: |
+          sum by (host, watch) (count_over_time(
+            {job="workstation-journal", transport="audit"} |~ `^SYSCALL .* success=yes .* key="(persistence|systemd_units)"$`
+              !~ ` exe="(/snap/snapd/[0-9]+)?/usr/lib/snapd/snapd" `
+              | regexp `key="(?P<watch>\w+)"$` [5m])) > 0
+        labels:
+          state: INTRUSION_PROBABLE
+          notify: observation
+          asset: workstation
+          severity: warning
+          scope: security
+          impact: persistence
+        annotations:
+          summary: "Workstation: scheduled job or systemd unit changed"
+          description: "{{ $value }} write(s) in 5 min on {{ $labels.host }} ({{ $labels.watch }})."
+
+      - alert: WorkstationPrivilegeChanged
+        expr: |
+          sum by (host, watch) (count_over_time(
+            {job="workstation-journal", transport="audit"} |~ `^SYSCALL .* success=yes .* key="(identity|privilege|pam|sshd|auditconfig)"$`
+              | regexp `key="(?P<watch>\w+)"$` [5m])) > 0
+        labels:
+          state: INTRUSION_PROBABLE
+          notify: observation
+          asset: workstation
+          severity: warning
+          scope: security
+          impact: privilege_escalation
+        annotations:
+          summary: "Workstation: accounts, sudo, PAM, sshd or audit configuration changed"
+          description: "{{ $value }} write(s) in 5 min on {{ $labels.host }} ({{ $labels.watch }})."
+
+      # The unit label is set by journald. A restart (Started or Finished follows) and a shutdown are not alerts.
+      - alert: WorkstationSensorStopped
+        expr: |
+          sum by (host, sensor) (count_over_time(
+            {job="workstation-journal", unit="init.scope"}
+              | regexp `^Stopped (?P<sensor>auditd|crowdsec|fail2ban|ufw|apparmor)\.service` | sensor != "" [15m]))
+          unless on (host, sensor) sum by (host, sensor) (count_over_time(
+            {job="workstation-journal", unit="init.scope"}
+              | regexp `^(Started|Finished) (?P<sensor>auditd|crowdsec|fail2ban|ufw|apparmor)\.service` | sensor != "" [15m]))
+          unless on (host) sum by (host) (count_over_time(
+            {job="workstation-journal", unit="systemd-logind.service"} |~ `^System is (powering down|rebooting)` [15m]))
+        for: 2m
+        labels:
+          state: VISIBILITE_PERDUE
+          notify: observation
+          asset: workstation
+          severity: critical
+          scope: observability
+          impact: detection_blind
+        annotations:
+          summary: "Workstation: {{ $labels.sensor }} stopped"
+          description: "{{ $labels.sensor }} stopped on {{ $labels.host }} without restart or shutdown."
+
+      - alert: WorkstationAuditDisabled
+        expr: |
+          sum by (host) (count_over_time(
+            {job="workstation-journal", transport="audit"} |~ `^CONFIG_CHANGE (.* )?(op=remove_rule|audit_enabled=0) ` [5m])) > 0
+        labels:
+          state: VISIBILITE_PERDUE
+          notify: observation
+          asset: workstation
+          severity: critical
+          scope: observability
+          impact: detection_blind
+        annotations:
+          summary: "Workstation: audit rules removed or audit disabled"
+          description: "{{ $value }} change(s) in 5 min on {{ $labels.host }}. Reloading the rules also removes the old ones."
+
+      # Also the proof that journald receives audit events at all; hourly cron jobs produce some.
+      - alert: WorkstationAuditAbsent
+        expr: |
+          absent_over_time({job="workstation-journal", transport="audit"}[2h])
+          unless on () absent_over_time({job="workstation-journal"}[30m])
+        for: 5m
+        labels:
+          state: VISIBILITE_PERDUE
+          notify: observation
+          asset: workstation
+          severity: warning
+          scope: observability
+          impact: detection_blind
+        annotations:
+          summary: "Workstation audit events no longer reach Loki"
+          description: "No audit event in 2 h while the journal still arrives: see systemd-journald-audit.socket and auditd."
