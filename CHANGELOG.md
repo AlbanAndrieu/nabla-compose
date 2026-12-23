@@ -1,3 +1,10 @@
+## [0.231.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.2...0.231.3) (2026-12-23)
+
+
+### Performance Improvements
+
+* **agents:** attente de porte sans relance et contexte racine réduit ([#734](https://github.com/AlbanAndrieu/nabla-compose/issues/734)) ([51e3fe5](https://github.com/AlbanAndrieu/nabla-compose/commit/51e3fe5803767198f29bd2c551fa7c14dda38822))
+
 ## [0.231.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.1...0.231.2) (2026-12-23)
 
 
