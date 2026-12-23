@@ -25,7 +25,7 @@
 ## 3. Workstation (ansible-workstation)
 
 - [ ] 3.1 Prouver l'arrivée des événements auditd dans Loki, sinon proposer leur expédition.
-- [ ] 3.2 Ajouter à auditd les clés SSH et les unités systemd utilisateur, puis couvrir connexion inhabituelle, sudo, clé SSH, unité systemd, `ld.so.preload` et arrêt d'un capteur, avec exclusion des maintenances déclarées.
+- [x] 3.2 Ajouter à auditd les clés SSH et les unités systemd utilisateur, puis couvrir connexion inhabituelle, sudo, clé SSH, unité systemd, `ld.so.preload` et arrêt d'un capteur, avec exclusion des maintenances déclarées. **23/12 : `CODED/TESTED`**, essai avec un vrai noyau, journald, Alloy, Loki et Alertmanager. Règles auditd dans ansible-workstation. Reste `SOURCE` : l'usage de sudo et la connexion locale, indiscernables d'un usage normal. Déploiement `NOT_RUN`, dépend de 3.1.
 - [ ] 3.3 Activer l'agent Wazuh seulement si 1.4 le retient. **Non retenu le 23/12** : à rouvrir selon les critères de l'étude, sinon à retirer à l'archivage.
 
 ## 4. Briefing et Slack (nabla-openclaw)
@@ -36,8 +36,40 @@
 
 ## 5. Réception (autorisation du propriétaire requise)
 
-- [ ] 5.1 Observer 14 jours sans notification immédiate et mesurer faux positifs, mémoire et volume. Les règles nouvelles portent `notify: observation` (muettes sur Slack) ; retirer ce libellé règle par règle après la mesure.
-- [ ] 5.2 Exécuter les scénarios bénins autorisés sur le homelab et la workstation ; relever les heures d'arrivée sur Slack et Telegram.
-- [ ] 5.3 Tester l'arrêt d'un capteur, l'échec d'un canal, l'indisponibilité de la chaîne et le retour arrière.
+**En attente** (décision du propriétaire, 23/12) : la recette se fera quand SSH sera disponible. D'ici là, tout reste `NOT_RUN` et aucune passe hors ligne ne coche ces tâches. Pour chacune, noter la date, le SHA déployé, la commande et le résultat, sans secret ni journal brut. Procédures : [runbook](../../../docs/runbooks/intrusion-alerts.md).
+
+### 5.A Mise en service, dans cet ordre
+
+- [ ] 5.4 **Préalables** : PR nabla-compose #759 et ansible-workstation #74 fusionnées ; `--check` sans dérive inattendue ; SHA déployés notés pour le retour arrière.
+- [ ] 5.5 **Workstation** : installer l'observateur et son minuteur, déclarer une maintenance, simuler puis appliquer `playbooks/security-scans.yml`. Attendu : `auditctl -l` liste les 31 règles du dépôt. Faire ensuite la preuve 3.1 ; si elle échoue, corriger la collecte avant 5.7.
+- [ ] 5.6 **Keycloak et Falco** : appliquer le niveau `info`, puis les valeurs et les règles Falco. Attendu : une connexion réussie et le relevé périodique de Falco sont lisibles dans Loki.
+- [ ] 5.7 **Grafana/Loki/Alertmanager, CrowdSec, puis Vaultwarden, puis Gatus** : Alloy **avant** Vaultwarden, jamais un redéploiement groupé. Attendu : tous les groupes de règles sont chargés sans erreur, `ALERTS` arrive dans Mimir, et `{container="vaultwarden"} |= "token="` ne renvoie rien.
+
+### 5.B Preuves par alerte
+
+Les règles nouvelles sont muettes sur Slack : lire le résultat dans Alertmanager, puis dans Mimir. **Clore la maintenance avant les scénarios**, sauf mention contraire, et supprimer chaque fichier d'essai.
+
+- [ ] 5.8 **Workstation, déclenchement** : une alerte attendue par ligne.
+
+  | Scénario bénin | Alerte attendue |
+  | --- | --- |
+  | Créer puis supprimer une unité utilisateur vide | `WorkstationPersistenceChanged` |
+  | Ajouter puis retirer un commentaire dans `authorized_keys` | `WorkstationSshKeyChanged` |
+  | Créer puis supprimer un `/etc/ld.so.preload` vide | `WorkstationPreloadChanged` |
+  | Créer puis supprimer un fichier de commentaires dans `/etc/sudoers.d` | `WorkstationPrivilegeChanged` |
+  | Arrêter fail2ban plus de 5 min, puis le relancer | `WorkstationSensorStopped` |
+  | Recharger les règles auditd | `WorkstationAuditDisabled` |
+  | Ouvrir une session SSH autorisée | `WorkstationSshLogin` |
+
+  `WorkstationAuditAbsent` : ne pas couper l'audit 2 h pour l'essai ; vérifier seulement qu'elle est inactive quand 3.1 est prouvée.
+- [ ] 5.9 **Workstation, silence** : aucune alerte pour une mise à jour snap, un `restart` de fail2ban et une extinction. Pendant une maintenance, une unité créée reste visible dans Mimir mais en silence dans Alertmanager ; une connexion SSH n'est pas mise en silence. Le silence expire seul.
+- [ ] 5.10 **Homelab** : succès après une rafale d'échecs sur Keycloak avec un compte de test, action d'administration Keycloak, shell dans un conteneur de test (Falco), échecs volontaires sur Vaultwarden. L'adresse relevée pour Vaultwarden est celle du client, pas celle du proxy.
+- [ ] 5.11 **Décision du propriétaire** : si SSH reste actif sur la workstation, `WorkstationSshLogin` se déclenchera à chaque connexion. Choisir avant 5.1 entre `sshd` arrêté hors recette (défaut) et une règle limitée aux adresses inconnues, à coder et tester. Ne pas désactiver la règle.
+
+### 5.C Observation et activation
+
+- [ ] 5.1 Observer 14 jours sans notification immédiate et mesurer faux positifs, mémoire et volume. Les règles nouvelles portent `notify: observation` (muettes sur Slack) ; retirer ce libellé règle par règle après la mesure, si le budget de 2 fausses alertes par semaine est tenu.
+- [ ] 5.2 Après activation, rejouer les scénarios bénins de 5.8 et 5.10 ; relever les heures d'arrivée sur Slack (moins de 5 min) et Telegram (synthèse, dépend de la section 4). Vérifier qu'une alerte résolue reste visible sur une fenêtre réelle de 24 h (2.8).
+- [ ] 5.3 Tester l'échec d'un canal, l'indisponibilité de la chaîne (notification de l'observateur en moins de 30 min) et le retour arrière.
 
 État runtime : `NOT_RUN`. Ne cocher qu'après la preuve propre à la tâche. Aucun changement de priorité ni activation implicite.

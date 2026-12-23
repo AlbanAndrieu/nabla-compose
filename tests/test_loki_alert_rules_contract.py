@@ -92,7 +92,7 @@ def test_keycloak_admin_rule_reads_admin_events_only() -> None:
 def test_workstation_rules_watch_the_alloy_journal() -> None:
     [group] = yaml.safe_load((ROOT / "apps/grafana/config/loki-rules/workstation.yml").read_text())["groups"]
     rules = {r["alert"]: r for r in group["rules"]}
-    assert set(rules) == {"WorkstationAuthFailureBurst", "WorkstationJournalAbsent"}
+    assert {"WorkstationAuthFailureBurst", "WorkstationJournalAbsent"} < set(rules)
     burst = rules["WorkstationAuthFailureBurst"]["expr"]
     assert '{job="workstation-journal"}' in burst
     pam = "pam_unix(sudo:auth): authentication failure; logname=alice uid=1000 euid=0 tty=/dev/pts/1"
