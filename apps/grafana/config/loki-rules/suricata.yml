@@ -14,6 +14,7 @@ groups:
             | json src_ip, dest_ip, sev="alert.severity", signature="alert.signature"
             | sev = "1" [5m])) > 0
         labels:
+          state: TENTATIVE
           # The LAN side of the flow, whichever direction it goes.
           asset: '{{ if match "^172[.]17[.]0[.]" $labels.dest_ip }}{{ $labels.dest_ip }}{{ else }}{{ $labels.src_ip }}{{ end }}'
           severity: critical
@@ -30,6 +31,7 @@ groups:
             | json src_ip, dest_ip, sev="alert.severity", signature="alert.signature"
             | sev = "2" and (src_ip = "172.17.0.57" or dest_ip = "172.17.0.57") [5m])) > 0
         labels:
+          state: TENTATIVE
           asset: workstation
           severity: warning
           scope: security
@@ -42,6 +44,7 @@ groups:
         expr: absent_over_time({job="suricata", filename="/var/log/suricata/eve.json"}[15m])
         for: 5m
         labels:
+          state: VISIBILITE_PERDUE
           asset: suricata
           severity: warning
           scope: observability

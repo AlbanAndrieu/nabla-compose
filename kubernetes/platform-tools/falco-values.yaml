@@ -10,9 +10,15 @@ driver:
 metrics:
   enabled: true
   interval: 15m
+  # Heartbeat of FalcoHeartbeatAbsent (falco-loki-rules.yaml).
+  outputRule: true
   service:
     create: true
     type: ClusterIP
+
+falco:
+  # falco-loki-rules.yaml reads rule, priority and hostname.
+  json_output: true
 
 falcosidekick:
   enabled: false

@@ -111,8 +111,9 @@ class ObservabilityContractTests(unittest.TestCase):
             (prometheus / "compose.yml").read_text(encoding="utf-8")
         )
         self.assertEqual(config["route"]["receiver"], "apprise")
-        self.assertEqual(len(config["receivers"]), 1)
-        receiver = config["receivers"][0]
+        # "observation" has no transport: Apprise stays the only sender.
+        receiver, silent = config["receivers"]
+        self.assertEqual(silent, {"name": "observation"})
         self.assertEqual(receiver["name"], "apprise")
         webhook = receiver["webhook_configs"][0]
         self.assertEqual(webhook["url"], "http://apprise:8000/notify")

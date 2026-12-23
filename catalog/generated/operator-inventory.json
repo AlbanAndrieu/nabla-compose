@@ -4067,7 +4067,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:99d35db19f882fbd3d00435a916d6726ea67fe7df088fdd04a10574e26be0130",
+  "operatorRevision": "sha256:fe97873426e29ee03cfb9b2f8fc38460d83fe2941bbe7866f5732717f40bce62",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -4467,17 +4467,6 @@
       "strength": "required",
       "target": "docker",
       "type": "hostedBy"
-    },
-    {
-      "description": "CrowdSec consumes the canonical pfSense RFC5424 stream already centralized by Alloy into Loki.",
-      "evidence": [
-        "apps/crowdsec/acquis.d/security.yaml",
-        "apps/grafana/config/alloy.alloy:loki.source.syslog"
-      ],
-      "source": "crowdsec",
-      "strength": "required",
-      "target": "loki",
-      "type": "dependsOn"
     },
     {
       "description": "Prometheus scrapes CrowdSec metrics.",
