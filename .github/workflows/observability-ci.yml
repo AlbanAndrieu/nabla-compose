@@ -87,6 +87,7 @@ jobs:
         run: |
           docker run --rm \
             --read-only \
+            --tmpfs /tmp \
             --cap-drop ALL \
             --security-opt no-new-privileges \
             --entrypoint /bin/promtool \
