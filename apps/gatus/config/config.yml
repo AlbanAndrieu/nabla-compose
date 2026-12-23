@@ -758,9 +758,9 @@ endpoints:
     nabla_monitor_id: vaultwarden
     nabla_service_id: vaultwarden
     nabla_entity_ref: component:default/vaultwarden
-  url: tcp://172.17.0.24:30032
+  url: http://172.17.0.24:30032/api/version
   conditions:
-  - '[CONNECTED] == true'
+  - '[STATUS] == 200'
 - name: Wazuh Manager
   group: security
   interval: 60s

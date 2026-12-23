@@ -1,3 +1,24 @@
+# [0.239.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.238.1...0.239.0) (2026-12-23)
+
+
+### Features
+
+* **access:** préparer des accès invités nominatifs à échéance ([#753](https://github.com/AlbanAndrieu/nabla-compose/issues/753)) ([371b653](https://github.com/AlbanAndrieu/nabla-compose/commit/371b6537cbd7e6d17aabd412f731d8276a971f45))
+
+## [0.238.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.238.0...0.238.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **openhands:** résolution DNS **.cluster.local pour uv (musl) sous Cilium ([#752](https://github.com/AlbanAndrieu/nabla-compose/issues/752)) ([8e2f665](https://github.com/AlbanAndrieu/nabla-compose/commit/8e2f6651c1080cf99ba1d3cab2735baffc0384d7))
+
+# [0.238.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.237.1...0.238.0) (2026-12-23)
+
+
+### Features
+
+* **security:** étude de couverture des intrusions et alertes Vaultwarden (OpenSpec 1.1 à 1.4, 2.9) ([#751](https://github.com/AlbanAndrieu/nabla-compose/issues/751)) ([958781d](https://github.com/AlbanAndrieu/nabla-compose/commit/958781d52da7b31fa54d29ce30923334286df518))
+
 ## [0.237.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.237.0...0.237.1) (2026-12-23)
 
 

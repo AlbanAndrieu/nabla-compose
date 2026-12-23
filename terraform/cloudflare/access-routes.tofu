@@ -134,6 +134,7 @@ locals {
       policies = concat(
         [local.access_policy_nabla_id, local.access_policy_temporary_access_id, local.access_policy_fastapi_sample_monitor_id],
         [for policy in cloudflare_zero_trust_access_policy.site_support : policy.id],
+        [for app, policy in cloudflare_zero_trust_access_policy.guest : policy.id if app == "openwebui"],
       )
       tags = []
     }
@@ -264,8 +265,11 @@ locals {
         { type = "public", uri = "openrag.albandrieu.com", cidr = null, port_range = null },
         { type = "private", uri = null, cidr = "172.17.0.24/32", port_range = "31060" },
       ]
-      policies = [local.access_policy_nabla_id, local.access_policy_fastapi_sample_monitor_id]
-      tags     = []
+      policies = concat(
+        [local.access_policy_nabla_id, local.access_policy_fastapi_sample_monitor_id],
+        [for app, policy in cloudflare_zero_trust_access_policy.guest : policy.id if app == "openrag"],
+      )
+      tags = []
     }
     "garage" = {
       domain = "garage.albandrieu.com"

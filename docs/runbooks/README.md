@@ -17,6 +17,7 @@
 | Secrets Vaultwarden / runtime | [Initialisation secrets](../secrets-runtime-initialization.md) | Permissions 0600, source cohérente, aucun secret en logs |
 | Cloudflare / Traefik / réseau | [Provenance DNS/ingress](../dns-ingress-ownership.md) · [bascule TrueNAS](truenas-cloudflare-cutover-20261121.md) | SNI/TLS, tests WAN négatifs, pas d'exposition nouvelle |
 | Gatus / Prometheus | [Réconciliation](gatus-catalog-reconciliation.md) · [sondes](2026-11-04-probe-remediation.md) | Cible `planned` distincte d'un échec réel |
+| Donner ou retirer un accès externe à échéance | [Accès invités](guest-access.md) | Accès refusé avant ouverture et après la date de fin |
 | Alerte d'intrusion ou capteur muet | [Contrat et fiches de réponse](intrusion-alerts.md) | Preuves conservées avant action, confinement avec l'accord du propriétaire |
 | CTEM et SBOM | [CTEM exposition](ctem-external-exposure.md) · [Dependency-Track](ctem-dependency-track-acceptance.md) | Autorisation de scan, API 401 anonyme, import/déduplication |
 | Nexus et postes clients | [Ingress privé Nexus](nexus-private-dns-ingress.md) | HTTPS vérifié, jamais d'exception TLS globale |

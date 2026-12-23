@@ -31,6 +31,7 @@ setup-token` n'est donc plus demandé.
 | Déployer et réceptionner (TrueNAS, Talos) | Oui, ou une session workstation autorisée | `DEPLOYED`/`ACCEPTED` `NOT_RUN`, commande de réception dans la PR |
 | Dépense nouvelle (Sentinel après essai, plafond LiteLLM) | Oui, argent | Aucune dépense ; à vérifier avant janvier 2027 pour Sentinel |
 | Perte de données, exposition WAN, authentification affaiblie, secret ou clé matérielle | Oui | Ne pas faire |
+| Accès invités à échéance (BB-07, 23/12) : envoi des pièces à GPT-4.1, plafonds 20/5 USD, pièces par personne | Oui, vie privée, exposition et argent | Socle CODED, toutes applications fermées : [add-expiring-guest-access](../openspec/changes/add-expiring-guest-access/tasks.md) |
 | Canal, seuils, heures calmes, observateur des alertes d'intrusion | Non | Défauts de [define-intrusion-alerting](../openspec/changes/define-intrusion-alerting/design.md) |
 | Choix technique réversible | Non | La passe tranche et le note dans la PR |
 
@@ -173,7 +174,7 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
 
 ### H13/H05 — alertes d'intrusion homelab et workstation (demande du 23/12)
 
-Contrat, règles Keycloak/CrowdSec/Falco et [fiches](runbooks/intrusion-alerts.md) `CODED/TESTED` le 23/12 ; signal de vie et observateur workstation (2.5) codés ; étude (1.x) et runtime `NOT_RUN` : [tâches OpenSpec](../openspec/changes/define-intrusion-alerting/tasks.md).
+Contrat, règles Keycloak/CrowdSec/Falco et [fiches](runbooks/intrusion-alerts.md) `CODED/TESTED` le 23/12 ; signal de vie et observateur workstation (2.5) codés ; [étude de couverture](security/intrusion-coverage.md) (1.1 à 1.4) faite hors ligne : synthèse par Mimir, auditd + Loki plutôt que Wazuh, Vaultwarden (2.9, `CODED/TESTED`) et TrueNAS en premiers écarts ; runtime `NOT_RUN` : [tâches OpenSpec](../openspec/changes/define-intrusion-alerting/tasks.md).
 Alerte immédiate sur Slack et synthèse des 24 h dans le briefing Telegram et sur Slack.
 Écart constaté dans le code : le briefing lit les alertes de Prometheus, pas celles
 de Loki (Suricata, workstation, Keycloak, ntopng). Décision propriétaire datée :
