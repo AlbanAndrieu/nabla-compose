@@ -44,7 +44,7 @@ l'automation planifiée reste sur l'agent-server du canvas (limite amont).
 devbox OpenClaw).** `github-egress.yaml` (Cilium) ouvre la résolution DNS et le 443
 vers les seuls noms GitHub, pour le canvas et les workers.
 `scripts/talos/configure-openhands-llm-github.sh check|apply` (via `bw-session run`)
-pose le profil `coder` sur `litellm_proxy/gpt-4.1-code` (gpt-4.1 sans repli vers un modèle local) avec la clé `openhands`, et les
+pose le profil `coder` sur `litellm_proxy/coder` (ni Claude ni modèle local) avec la clé `openhands`, et les
 secrets `GITHUB_TOKEN`/`GH_TOKEN` = jeton fine-grained de la devbox (Vaultwarden
 `nabla/prod/github`, champ `GITHUB_ACCESS_TOKEN_OPENCLAW_DEVBOX` : 5 dépôts,
 Contents et Pull requests, ni Workflows ni Administration). Le jeton est le même
@@ -52,7 +52,7 @@ que celui de la devbox : sa révocation coupe les deux. La séparation
 worker/publication de SF-04 n'est pas encore en place : le worker peut pousser
 une branche et ouvrir une PR, jamais fusionner (protection de `master`).
 Rollback : `kubectl delete -f kubernetes/openhands/github-egress.yaml`, `apply`
-avec `OPENHANDS_MODEL=litellm_proxy/coder`, puis suppression des deux secrets
+avec `OPENHANDS_MODEL=litellm_proxy/gpt-4.1`, puis suppression des deux secrets
 (`DELETE /api/settings/secrets/<nom>`).
 
 **Lancer une tâche par l'API (recette SF-05 du 20/12, nabla-site-alban#415).**
@@ -73,7 +73,7 @@ l'agent-server muet et relancé le pod.
 Lancer et suivre une passe depuis la workstation (modèle, coût et PR livrée dans le journal) :
 
 ```bash
-bw-session run scripts/talos/configure-openhands-llm-github.sh apply   # une fois : profil gpt-4.1-code
+bw-session run scripts/talos/configure-openhands-llm-github.sh apply   # une fois : profil coder
 bash scripts/agent-pass-gate.sh ~/w/nabla-ops/clones/cf/nabla-compose
 grep -hE '^OPENHANDS_|LIVRAISON' "$(ls -t ~/w/nabla-ops/logs/agent-pass-nabla-compose-*.log | head -1)"
 ```

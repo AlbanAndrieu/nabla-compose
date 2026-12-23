@@ -48,17 +48,38 @@ echo "OPENHANDS_CONVERSATION=${id}"
 
 # La conversation démarre seule ; au-delà de 30 min, la laisser tourner et rendre la main.
 status=unknown
-for _ in $(seq 90); do
-  # Le canvas se relance quand son agent-server ne répond plus : ne pas abandonner le suivi sur un
-  # appel raté, relancer la redirection de port et réessayer au tour suivant.
-  if ! status=$(api "${base}/api/conversations/${id}" | jq -r '.execution_status'); then
-    status=unreachable
-    kill "${pf}" 2>/dev/null || true
-    kubectl -n openhands port-forward --address 127.0.0.1 svc/openhands "${port}:8000" >/dev/null 2>&1 &
-    pf=$!
-  fi
-  [[ ${status} =~ ^(finished|error|stuck|paused|waiting_for_confirmation)$ ]] && break
-  sleep 20
+turns=90
+wait_end() {
+  while ((turns-- > 0)); do
+    # Le canvas se relance quand son agent-server ne répond plus : ne pas abandonner le suivi sur un
+    # appel raté, relancer la redirection de port et réessayer au tour suivant.
+    if ! status=$(api "${base}/api/conversations/${id}" | jq -r '.execution_status'); then
+      status=unreachable
+      kill "${pf}" 2>/dev/null || true
+      kubectl -n openhands port-forward --address 127.0.0.1 svc/openhands "${port}:8000" >/dev/null 2>&1 &
+      pf=$!
+    fi
+    [[ ${status} =~ ^(finished|error|stuck|paused|waiting_for_confirmation)$ ]] && return 0
+    sleep "${OPENHANDS_POLL_SECONDS:-20}"
+  done
+}
+final_response() { api "${base}/api/conversations/${id}/agent_final_response" | jq -r '.response'; }
+delivered() { grep -qE '/pull/[0-9]+|AUCUNE_PR' <<<"$1"; }
+
+wait_end
+response=
+[[ ${status} != finished ]] || response=$(final_response)
+# Un message sans appel d'outil termine la conversation (23/12 17:16 : « je vais maintenant livrer »,
+# branche poussée sans commit) : relancer la même conversation, deux fois au plus.
+for _ in 1 2; do
+  if [[ ${status} != finished ]] || delivered "${response}"; then break; fi
+  echo "OPENHANDS_CONTINUE=1"
+  jq -n '{role: "user", run: true, content: [{type: "text", text:
+      "Continue : le travail annoncé n'"'"'est pas livré. Appelle les outils maintenant. N'"'"'écris un message sans outil que pour la réponse finale : URL de la PR, ou AUCUNE_PR avec la raison."}]}' \
+    | api -X POST -H 'Content-Type: application/json' --data-binary @- "${base}/api/conversations/${id}/events" >/dev/null || break
+  sleep "${OPENHANDS_POLL_SECONDS:-20}" # laisser l'exécution repartir avant de relire le statut
+  wait_end
+  [[ ${status} != finished ]] || response=$(final_response)
 done
 echo "OPENHANDS_STATUS=${status}"
 # Coût relevé par OpenHands, pour comparer les passes ; « inconnu » plutôt que zéro s'il manque.
@@ -66,4 +87,5 @@ cost=$(api "${base}/api/conversations/${id}" \
   | jq -r '[.stats.usage_to_metrics // {} | .[].accumulated_cost // empty] | if length > 0 then add else "inconnu" end') || cost=inconnu
 echo "OPENHANDS_COST_USD=${cost}"
 [[ ${status} == finished ]] || exit 1
-api "${base}/api/conversations/${id}/agent_final_response" | jq -r '.response'
+printf '%s\n' "${response}"
+delivered "${response}" || { echo "OPENHANDS_DELIVERY=NONE : fini sans PR ni raison" >&2; exit 5; }

@@ -87,7 +87,10 @@ case "$url" in
   */api/profiles/coder) echo '{"config": {"model": "litellm_proxy/gpt-4.1-code"}}' ;;
   */api/conversations) [ -n "$post" ] && cat > "$FAKE/body.json"; echo '{"id": "c-1"}' ;;
   */api/conversations/c-1) echo '{"execution_status": "finished"}' ;;
-  */agent_final_response) echo '{"response": "PR https://github.com/x/y/pull/1"}' ;;
+  */api/conversations/c-1/events) cat >> "$FAKE/continue.json" ;;
+  */agent_final_response) n=$(grep -c '"run": true' "$FAKE/continue.json" 2>/dev/null)
+    if [ "${n:-0}" -ge "${NEEDED:-0}" ]; then echo '{"response": "PR https://github.com/x/y/pull/1"}'
+    else echo '{"response": "Je vais maintenant livrer un commit"}'; fi ;;
 esac
 """
 
@@ -95,7 +98,7 @@ esac
 class OpenHandsTaskStart(unittest.TestCase):
     """SF-05 : une conversation lancée par l'API reçoit GITHUB_TOKEN par LookupSecret, sans fuite de clé."""
 
-    def run_script(self, task_text="Ouvre une PR Draft."):
+    def run_script(self, task_text="Ouvre une PR Draft.", needed=0):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
             for name, body in {"kubectl": FAKE_KUBECTL, "curl": FAKE_CURL}.items():
@@ -103,7 +106,7 @@ class OpenHandsTaskStart(unittest.TestCase):
                 (tmp / name).chmod(0o755)
             task = tmp / "task.txt"
             task.write_text(task_text)
-            env = {**os.environ, "PATH": f"{tmp}:{os.environ['PATH']}", "FAKE": str(tmp)}
+            env = {**os.environ, "PATH": f"{tmp}:{os.environ['PATH']}", "FAKE": str(tmp), "NEEDED": str(needed), "OPENHANDS_POLL_SECONDS": "0"}
             run = subprocess.run(["bash", str(REPO / "scripts/talos/start-openhands-task.sh"), str(task), "5"],
                                  capture_output=True, text=True, env=env, timeout=60, check=False)
             body = json.loads((tmp / "body.json").read_text()) if (tmp / "body.json").exists() else None
@@ -121,6 +124,13 @@ class OpenHandsTaskStart(unittest.TestCase):
             secret = body["secrets"][name]
             self.assertEqual(secret["kind"], "LookupSecret")
             self.assertEqual(secret["url"], f"http://127.0.0.1:8000/api/settings/secrets/{name}")
+
+    def test_announcement_without_delivery_is_continued_twice_at_most(self):
+        # 23/12 17:16 : « finished » sur une annonce, branche poussée sans commit.
+        for needed, continues, code in ((1, 1, 0), (2, 2, 0), (3, 2, 5)):
+            run, _ = self.run_script(needed=needed)
+            self.assertEqual((run.stdout.count("OPENHANDS_CONTINUE=1"), run.returncode), (continues, code), run.stderr)
+            self.assertEqual("pull/1" in run.stdout, code == 0)
 
     def test_empty_task_is_refused(self):
         run, body = self.run_script("")

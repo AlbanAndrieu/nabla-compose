@@ -90,7 +90,7 @@ case "$*" in
   *agent-profiles*) echo '{{"active_agent_profile_id": "p"}}';;
   *api/profiles/coder*) echo '{{"config": {{"model": "{model}"}}}}';;
   *POST*) cat >{posts}; echo '{{"id": "abc"}}';;
-  *agent_final_response*) echo '{{"response": "fini"}}';;
+  *agent_final_response*) echo '{{"response": "AUCUNE_PR : fini"}}';;
   *conversations/abc*) echo '{{"execution_status": "finished", "stats": {{"usage_to_metrics": {{"a": {{"accumulated_cost": 0.4}}}}}}}}';;
 esac
 """)

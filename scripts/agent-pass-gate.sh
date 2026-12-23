@@ -103,6 +103,7 @@ Passe roadmap ${run_id} du dépôt GitHub ${slug}, langue : français.
    Résumé, Preuves (sorties de tests), Risque de fusion, Décisions différées, statut CODED/TESTED.
    La porte complète agent-pre-push ne tourne pas ici : la déclarer NOT_RUN.
 Interdits : merge, push sur master, PR Ready, contourner un hook, afficher un secret, affaiblir un test.
+Un message sans appel d'outil termine la passe : n'en écrire qu'un, à la toute fin, jamais une annonce.
 Réponse finale : URL de la PR (ou AUCUNE_PR avec la raison) et une ligne par élément.
 
 Triage :
