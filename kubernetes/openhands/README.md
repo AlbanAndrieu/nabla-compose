@@ -63,6 +63,13 @@ enregistrés : l'agent voit `GITHUB_TOKEN` vide. `scripts/talos/start-openhands-
 d'agent actif, attend au plus 30 min et affiche la réponse finale, sans afficher
 la clé de session.
 
+**Passes roadmap par OpenHands (23/12/2026).** `AGENT_PASS_RUNNER=openhands scripts/agent-pass-gate.sh <clone>`
+confie la passe au canvas, sans jeton Claude. Le pod n'a de sortie que vers GitHub : les tests
+tournent dans un venv hors ligne posé sur le volume persistant par
+`scripts/talos/seed-openhands-test-venv.sh check|apply` (wheels du groupe `test` de `uv.lock`,
+téléchargées depuis la workstation). Un `pip install` dans le canvas (2 CPU, 4 Gio) a rendu
+l'agent-server muet et relancé le pod.
+
 Suite, avec sa recette : sauvegarde du PV vers TrueNAS.
 Rollback : `kubectl delete -f <plan>/lan-access.yaml -f <plan>/agent-servers.yaml -f <plan>/rendered.yaml`
 (namespace, PV/PVC, données et clés conservés), puis

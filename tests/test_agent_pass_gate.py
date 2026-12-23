@@ -93,6 +93,42 @@ class GateTests(unittest.TestCase):
     def test_conflict_only_goes_to_the_light_model(self):
         self.assertIn("--model sonnet", self.gate("1. PR_CONFLICT_#726 : gh\nACTIONABLE : oui"))
 
+    def test_openhands_runner_gets_item_content_and_never_calls_claude(self):
+        # 23/12 : sans jeton Claude en cron, la passe part vers OpenHands (LiteLLM) sur Talos.
+        talos = self.clone / "scripts/talos"
+        talos.mkdir()
+        (talos / "start-openhands-task.sh").write_text(
+            "cp \"$1\" \"$FAKE_CALLS.task\"\necho OPENHANDS_CONVERSATION=abc\necho OPENHANDS_STATUS=finished\n")
+        self.env.update(AGENT_PASS_RUNNER="openhands")
+        calls = self.gate("ITEMS (1/5) :\n1. ROADMAP_H05 : echo contenu-H05\nACTIONABLE : oui")
+        self.assertEqual(calls, "")
+        task = Path(f"{self.calls}.task").read_text()
+        self.assertIn("--- 1. ROADMAP_H05\ncontenu-H05", task)
+        self.assertIn("Interdits : merge", task)
+        log = next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text()
+        self.assertIn("passe confiée à OpenHands", log)
+        self.assertNotIn("passe confiée à opus", log)
+
+
+    def test_openhands_error_restores_the_seen_rows(self):
+        # 23/12 16:10 : pip install dans le canvas, agent-server muet, conversation en « error ».
+        subprocess.run(["git", "init", "-q"], cwd=self.clone, check=True, env=self.env)
+        seen = self.clone / ".git/agent-pass/roadmap-seen.json"
+        seen.parent.mkdir()
+        seen.write_text('{"H05": "avant"}')
+        (self.clone / "scripts/agent-pass-triage.py").write_text(
+            "import os,sys,pathlib\n"
+            "pathlib.Path(sys.argv[3], '.git/agent-pass/roadmap-seen.json').write_text('{\"H05\": \"apres\"}')\n"
+            "print(os.environ['FAKE_TRIAGE_OUT'])\n")
+        talos = self.clone / "scripts/talos"
+        talos.mkdir()
+        (talos / "start-openhands-task.sh").write_text(
+            "echo OPENHANDS_CONVERSATION=abc\necho OPENHANDS_STATUS=error\nexit 1\n")
+        self.env.update(AGENT_PASS_RUNNER="openhands", FAKE_TRIAGE_OUT="1. ROADMAP_H05 : echo x\nACTIONABLE : oui")
+        v = subprocess.run(["bash", str(GATE), str(self.clone)], env=self.env, capture_output=True, text=True, timeout=20)
+        self.assertEqual(v.returncode, 1)
+        self.assertEqual(seen.read_text(), '{"H05": "avant"}')
+
 
 if __name__ == "__main__":
     unittest.main()
