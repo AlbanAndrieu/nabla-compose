@@ -92,6 +92,10 @@ spec:
               value: "true"
             - name: KC_METRICS_ENABLED
               value: "true"
+            # Default is debug: without it, LOGIN and admin events never reach Loki and
+            # the KeycloakLoginAfterFailureBurst*/KeycloakAdminAction rules stay silent.
+            - name: KC_SPI_EVENTS_LISTENER__JBOSS_LOGGING__SUCCESS_LEVEL
+              value: info
             - name: KC_HTTP_MANAGEMENT_PORT
               value: "9000"
             - name: JAVA_OPTS_KC_HEAP

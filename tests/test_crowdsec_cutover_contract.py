@@ -23,7 +23,7 @@ class CrowdSecCutoverContractTest(unittest.TestCase):
         self.assertRegex(service["image"], r"^crowdsecurity/crowdsec:v1\.8\.3@sha256:[0-9a-f]{64}$")
         self.assertEqual("firewallservices/pf-scan-multi_ports", service["environment"]["DISABLE_SCENARIOS"])
         self.assertEqual(
-            "crowdsecurity/pfsense crowdsecurity/suricata crowdsecurity/traefik"
+            "crowdsecurity/suricata crowdsecurity/traefik"
             " crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules",
             service["environment"]["COLLECTIONS"],
         )
@@ -57,41 +57,49 @@ class CrowdSecCutoverContractTest(unittest.TestCase):
         self.assertIn('"${CROWDSEC_METRICS_BIND_ADDRESS:-172.17.0.24}:${CROWDSEC_METRICS_PORT:-6060}:6060"', text)
         self.assertNotIn("0.0.0.0:${CROWDSEC_LAPI_PORT", text)
 
-    def test_pfsense_acquisition_reuses_canonical_loki_stream(self) -> None:
-        documents = list(yaml.safe_load_all(ACQUIS.read_text(encoding="utf-8")))
-        pfsense = documents[0]
-
-        self.assertEqual("loki", pfsense["source"])
-        self.assertEqual("http://172.17.0.24:3100/", pfsense["url"])
-        self.assertIn('job="pfsense"', pfsense["query"])
-        self.assertIn('device="pfsense"', pfsense["query"])
-        self.assertEqual("syslog", pfsense["labels"]["type"])
+    def test_retired_pfsense_stream_is_no_longer_acquired(self) -> None:
+        sources = [
+            document
+            for path in sorted(ACQUIS.parent.glob("*.yaml"))
+            for document in yaml.safe_load_all(path.read_text(encoding="utf-8"))
+        ]
+        self.assertEqual({"appsec", "file"}, {source["source"] for source in sources})
+        self.assertNotIn("pfsense", str(sources).lower())
+        [suricata] = yaml.safe_load_all(ACQUIS.read_text(encoding="utf-8"))
+        self.assertEqual(["/logs/suricata/eve.json"], suricata["filenames"])
 
         compose = COMPOSE.read_text(encoding="utf-8")
-        self.assertNotIn("PFSENSE_LOG_DIR", compose)
         self.assertNotIn("/logs/pfsense", compose)
         self.assertIn("/mnt/cpool/secrets/runtime/crowdsec/.env.secrets", compose)
         self.assertNotIn("/mnt/cpool/crowdsec/.env.secrets", compose)
 
-    def test_loki_metric_absence_is_only_fatal_after_matching_activity(self) -> None:
-        text = DIAGNOSE.read_text(encoding="utf-8")
+    def run_acquisition_gate(self, acquisition: str, metrics: str) -> str:
+        """Run the real gate with docker and curl replaced by fixtures."""
+        gate = DIAGNOSE.read_text(encoding="utf-8")
+        gate = gate.split("printf '\\n==> Log acquisition\\n'\n", 1)[1].split("printf '\\n==> Central decisions", 1)[0]
+        fixture = r"""
+set -euo pipefail
+ACQUISITION="$1" METRICS="$2" container_id=abc METRICS_HOST=h METRICS_PORT=1 failures=0 warnings=0
+ok() { printf 'OK: %s\n' "$*"; }
+warn() { warnings=$((warnings + 1)); }
+error() { failures=$((failures + 1)); }
+timeout() { printf '%s' "${ACQUISITION}"; }
+curl() { printf '%s\n' "${METRICS}" >"${crowdsec_metrics_probe}"; }
+""" + gate + "\nprintf 'failures=%s warnings=%s\\n' \"${failures}\" \"${warnings}\"\n"
+        result = subprocess.run(
+            ["bash", "-c", fixture, "fixture", acquisition, metrics],
+            capture_output=True, text=True, check=False, timeout=10,
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        return result.stdout.splitlines()[-1]
 
-        self.assertIn("pfsense_loki_event_observed=false", text)
-        self.assertIn("pfsense_loki_event_observed=true", text)
-        self.assertIn("query_pfsense_loki '{job=\"pfsense\",device=\"pfsense\"}'", text)
-        self.assertIn("query_pfsense_loki '{job=\"pfsense\",app!=\"nabla-smoke\"}'", text)
-        self.assertIn(
-            "non-smoke job=pfsense events exist but canonical device=pfsense was not observed twice",
-            text,
-        )
-        self.assertIn(
-            'if [[ "${pfsense_loki_event_observed}" == true ]]',
-            text,
-        )
-        self.assertIn(
-            "CrowdSec Loki metric is not exported yet because no matching post-start pfSense event has been consumed",
-            text,
-        )
+    def test_acquisition_gate_accepts_suricata_and_refuses_pfsense(self) -> None:
+        source = ACQUIS.read_text(encoding="utf-8")
+        hits = 'cs_filesource_hits_total{acquis_type="suricata",source="/logs/suricata/eve.json"} '
+        self.assertEqual("failures=0 warnings=0", self.run_acquisition_gate(source, hits + "42"))
+        self.assertEqual("failures=0 warnings=1", self.run_acquisition_gate(source, hits + "0"))
+        self.assertEqual("failures=1 warnings=0", self.run_acquisition_gate(source + 'query: {job="pfsense"}', hits + "42"))
+        self.assertEqual("failures=1 warnings=1", self.run_acquisition_gate("", ""))
 
     def test_cutover_diagnostic_parses_with_bash(self) -> None:
         result = subprocess.run(
@@ -104,11 +112,11 @@ class CrowdSecCutoverContractTest(unittest.TestCase):
 
     def test_cutover_diagnostic_is_read_only_bounded_and_secret_safe(self) -> None:
         text = DIAGNOSE.read_text(encoding="utf-8")
-        for expected in ("--runtime", "--check", "--accept", "truenas_app_state", "truenas_compose_container_id", "cscli lapi status", "expected healthy", "DISABLE_SCENARIOS", "firewallservices/pf-scan-multi_ports", "BOUNCER_KEY_PFSENSE_FIREWALL", "cscli bouncers list -o json", "PFSENSE_FIREWALL", "CROWDSEC_LOKI_URL", "/loki/api/v1/query_range", "cs_lokisource_hits_total", "crowdsec_loki_datasource_metric=present", "172.17.0.24", "8084", "6060", "timeout 12"):
+        for expected in ("--runtime", "--check", "--accept", "truenas_app_state", "truenas_compose_container_id", "cscli lapi status", "expected healthy", "DISABLE_SCENARIOS", "firewallservices/pf-scan-multi_ports", "BOUNCER_KEY_PFSENSE_FIREWALL", "cscli bouncers list -o json", "PFSENSE_FIREWALL", "cs_filesource_hits_total", "172.17.0.24", "8084", "6060", "timeout 12"):
             self.assertIn(expected, text)
         self.assertIn("value redacted", text)
         self.assertEqual(text.count("CrowdSec cutover summary"), 1)
-        self.assertEqual(text.count("==> pfSense log acquisition via Loki"), 1)
+        self.assertEqual(text.count("==> Log acquisition"), 1)
         self.assertTrue(text.rstrip().endswith("((failures == 0))"))
         self.assertNotRegex(
             text,

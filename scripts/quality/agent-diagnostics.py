@@ -31,7 +31,7 @@ OFFLINE = {
     ),
     "openclaw": (
         ("openclaw-tests", (PYTHON, "-m", "unittest", "discover", "-s",
-                            "tests", "-p", "test_openclaw_migration_evidence.py", "-q")),
+                            "tests", "-p", "test_openclaw_policy_relocation.py", "-q")),
     ),
     "secrets": (
         ("secret-source-tests", (PYTHON, "-m", "unittest", "discover", "-s",
@@ -43,8 +43,8 @@ OFFLINE = {
     ),
 }
 # Existing host probes, never attempted unless explicitly selected on Workstation.
+# OpenClaw has none: its Gateway runs on TrueNAS since 03/11 (nabla-openclaw roadmap step 10).
 RUNTIME_READONLY = {
-    "openclaw": ("openclaw-readonly", ("just", "openclaw-migration-evidence-check")),
     "services": ("services-two-vantage", (
         PYTHON, "scripts/quality/service-observer-evidence.py",
         "--mode", "workstation", "--execute"
@@ -59,7 +59,7 @@ OFFLINE_ENV = (
 
 REQUIRED_TEST = {
     "precedence-tests": "test_agent_skill_precedence_contract.py",
-    "openclaw-tests": "test_openclaw_migration_evidence.py",
+    "openclaw-tests": "test_openclaw_policy_relocation.py",
     "secret-source-tests": "test_litellm_fastapi_upstream_source.py",
     "observer-contract-tests": "test_service_observer_sources.py",
 }
@@ -84,22 +84,6 @@ def safe_environment(runtime: bool = False) -> dict[str, str]:
     env["PYTHONDONTWRITEBYTECODE"] = "1"
     env["NO_COLOR"] = "1"
     return env
-
-
-def workstation_runtime_ready() -> bool:
-    """Require local user systemd Gateway unit before any OpenClaw host probe."""
-    if sys.platform != "linux" or os.getenv("CI"):
-        return False
-    try:
-        status = subprocess.run(
-            ["systemctl", "--user", "show", "openclaw-gateway.service",
-             "-p", "LoadState", "--value"],
-            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
-            timeout=4, check=False, env=safe_environment(runtime=True),
-        )
-    except (OSError, subprocess.TimeoutExpired):
-        return False
-    return status.returncode == 0 and status.stdout.strip() == b"loaded"
 
 
 def run_steps(steps: list[dict], root: Path, timeout: int) -> bool:
@@ -188,14 +172,12 @@ def main(argv: list[str] | None = None) -> int:
         # Offline source tests can run in a remote checkout. Runtime cannot.
         if not (root / "AGENTS.md").is_file():
             status = "NO_CHECKOUT"
-        elif args.runtime_readonly and args.scope == "openclaw" and not workstation_runtime_ready():
-            status = "HOST_UNVERIFIED"
         else:
             status = "PASS" if run_steps(steps, root, args.timeout) else "UNVERIFIED"
     print(json.dumps({
         "schema": "nabla-agent-diagnostics/v1",
         "mode": args.mode, "scope": args.scope, "status": status,
-        "executed": bool(args.execute and status not in ("BLOCKED_MODE", "NO_CHECKOUT", "HOST_UNVERIFIED")),
+        "executed": bool(args.execute and status not in ("BLOCKED_MODE", "NO_CHECKOUT")),
         "runtime_allowed": bool(args.mode == "workstation" and args.runtime_readonly),
         "steps": steps,
     }, sort_keys=True, separators=(",", ":")))

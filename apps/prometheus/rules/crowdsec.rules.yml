@@ -1,7 +1,8 @@
 ---
 # Source of truth: apps/prometheus/prometheus.yml job=crowdsec,
-# static LAN metrics endpoint :6060. These alerts detect missing telemetry,
-# NOT missing/remediating login attacks or CrowdSec LAPI functionality.
+# static LAN metrics endpoint :6060. The CrowdSecMetrics* alerts detect missing
+# telemetry, NOT login attacks or CrowdSec LAPI functionality. Contract of the
+# state/asset/notify labels: docs/runbooks/intrusion-alerts.md.
 groups:
   - name: CrowdSec
     rules:
@@ -9,6 +10,8 @@ groups:
         expr: up{job="crowdsec"} == 0
         for: 2m
         labels:
+          state: VISIBILITE_PERDUE
+          asset: crowdsec
           severity: warning
           scope: observability
           impact: blind_spot
@@ -20,9 +23,27 @@ groups:
         expr: absent(up{job="crowdsec"})
         for: 5m
         labels:
+          state: VISIBILITE_PERDUE
+          asset: crowdsec
           severity: warning
           scope: observability
           impact: unverified
         annotations:
           summary: "CrowdSec metrics target missing"
           description: "No crowdsec up series exists; inspect the static scrape job before interpreting CrowdSec as down."
+
+      # origin="crowdsec" is a decision of our own scenarios. CAPI and lists are the
+      # community blocklist (thousands of entries), cscli is a manual ban.
+      - alert: CrowdSecLocalDecision
+        expr: sum by (reason) (cs_active_decisions{job="crowdsec", origin="crowdsec"}) > 0
+        for: 1m
+        labels:
+          state: TENTATIVE
+          notify: observation
+          asset: crowdsec
+          severity: warning
+          scope: security
+          impact: attack_blocked
+        annotations:
+          summary: "CrowdSec: active decision for {{ $labels.reason }}"
+          description: "{{ $value }} active decision(s) taken by the local scenario {{ $labels.reason }}."

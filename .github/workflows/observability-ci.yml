@@ -82,6 +82,18 @@ jobs:
             prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c \
             check config /etc/prometheus/prometheus.yml
 
+      - name: Test Prometheus rules
+        shell: bash
+        run: |
+          docker run --rm \
+            --read-only \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --entrypoint /bin/promtool \
+            -v "${PWD}/apps/prometheus:/etc/prometheus:ro" \
+            prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c \
+            test rules /etc/prometheus/tests/crowdsec.test.yml
+
       - name: Validate Alloy configuration
         shell: bash
         run: |

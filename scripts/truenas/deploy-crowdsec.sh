@@ -66,11 +66,11 @@ if grep -q 'DISABLE_SCENARIOS: firewallservices/pf-scan-multi_ports' "${COMPOSE}
 else
   fail_check 'pf-scan-multi_ports exclusion is missing from source'
 fi
-if grep -q 'source: loki' "${ROOT}/apps/crowdsec/acquis.d/security.yaml" &&
-  grep -q 'job="pfsense", device="pfsense"' "${ROOT}/apps/crowdsec/acquis.d/security.yaml"; then
-  ok 'pfSense acquisition uses the canonical Loki stream'
+if grep -q '/logs/suricata/eve.json' "${ROOT}/apps/crowdsec/acquis.d/security.yaml" &&
+  ! grep -qi 'pfsense' "${ROOT}/apps/crowdsec/acquis.d/security.yaml"; then
+  ok 'acquisition reads Suricata and no retired pfSense stream'
 else
-  fail_check 'pfSense Loki acquisition contract is missing'
+  fail_check 'acquisition must read Suricata and not the retired pfSense stream'
 fi
 if docker compose -f "${COMPOSE}" config --quiet >/dev/null 2>&1; then
   ok 'CrowdSec Compose renders successfully'

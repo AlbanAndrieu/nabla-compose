@@ -1,7 +1,7 @@
 # CrowdSec
 
 This deployment is the **central CrowdSec Security Engine + Local API (LAPI)** for the homelab.
-pfSense should run in CrowdSec **Small / remediation-only** mode and consume decisions from this LAPI instead of hosting the Security Engine itself.
+It reads Suricata, Traefik and AppSec events. pfSense was retired on 18 November 2026: its Loki acquisition and its collection were removed on 23 December, and every pfSense section below is history.
 
 ## Bouncer Traefik et journaux d'accès (opt-in, 18/11/2026)
 

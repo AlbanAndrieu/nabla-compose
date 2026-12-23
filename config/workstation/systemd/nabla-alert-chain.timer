@@ -1,0 +1,10 @@
+[Unit]
+Description=Observe the TrueNAS alert chain every 5 minutes
+
+[Timer]
+OnStartupSec=3min
+OnUnitActiveSec=5min
+AccuracySec=30s
+
+[Install]
+WantedBy=timers.target
