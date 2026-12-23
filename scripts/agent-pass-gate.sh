@@ -96,8 +96,8 @@ fi
 # en échec) : réglage fort ; sinon (conflit, rebase, reprise de PR, relecture) réglage léger.
 # 23/12 : l'ancien motif `ROADMAP_H` envoyait les items du Site au réglage léger.
 code=0
-grep -E '^[0-9]+\. (TASK_|ROADMAP_|MASTER_CI_RED|PR_RED|GATE_)' <<<"${out}" |
-  grep -qvE '^[0-9]+\. ROADMAP_(UNCHANGED|REVIEW) ' && code=1
+heavy=$(grep -E '^[0-9]+\. (TASK_|ROADMAP_|MASTER_CI_RED|PR_RED|GATE_)' <<<"${out}" || true)
+if [[ -n ${heavy} ]] && grep -qvE '^[0-9]+\. ROADMAP_(UNCHANGED|REVIEW) ' <<<"${heavy}"; then code=1; fi
 if [[ ${runner} == codex ]]; then
   model=${AGENT_PASS_CODEX_MODEL:-gpt-5.6-sol}
   if [[ ${model,,} =~ claude|anthropic|sonnet|opus|haiku|fable ]]; then
