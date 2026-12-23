@@ -34,6 +34,10 @@ def test_docling_is_private_versioned_and_openrag_addressable() -> None:
     assert metadata["url"] == "https://docling.int.albandrieu.com"
     assert metadata["monitoring"]["target"].endswith(":5001/ready")
 
+    # Une limite de 2 Gio ne couvre pas un PDF de 110 pages (apps/docling/README.md).
+    assert service["mem_limit"] == "4g"
+    assert service["environment"]["DOCLING_SERVE_ENG_LOC_NUM_WORKERS"] == "1"
+
     relation = compose["x-nabla"]["relations"][0]
     assert relation == {
         "source": "openrag-backend",

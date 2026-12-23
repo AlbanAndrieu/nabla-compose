@@ -23,7 +23,8 @@ services:
     image: quay.io/docling-project/docling-serve-cpu:${DOCLING_VERSION:-v1.43.0@sha256:1e16b2a58b0c54aece1b2fbed1f6fa6c9934d6b35222fd4678dd4f92aaecb731}
     container_name: docling
     restart: unless-stopped
-    mem_limit: 2g
+    # Mesuré sur la 1.43.0 : voir README, « Mémoire ».
+    mem_limit: 4g
     x-nabla:
       id: docling
       name: Docling Serve
@@ -68,6 +69,8 @@ services:
           backendPort: web
     environment:
       DOCLING_SERVE_ENABLE_UI: "true"
+      # Une conversion à la fois : la limite couvre un seul long PDF.
+      DOCLING_SERVE_ENG_LOC_NUM_WORKERS: "1"
     ports:
       - name: web
         target: 5001
