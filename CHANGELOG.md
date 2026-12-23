@@ -1,3 +1,10 @@
+## [0.239.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.239.0...0.239.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **cron:** respecter une plage de report vide et partager la connexion OpenWebUI ([#755](https://github.com/AlbanAndrieu/nabla-compose/issues/755)) ([6f5916a](https://github.com/AlbanAndrieu/nabla-compose/commit/6f5916a5f0c116f76e9f2f9c1a9df9cff25b57f4))
+
 # [0.239.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.238.1...0.239.0) (2026-12-23)
 
 

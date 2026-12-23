@@ -32,7 +32,7 @@ FASTAPI_TIMEOUT="${NABLA_CRON_FASTAPI_TIMEOUT:-50m}"
 # Chaîne de nuit du coder (nabla-openclaw : audit 21:30 jusqu'à l'amélioration de 22:50) : un build de
 # FastAPI Sample à 21:00 a saturé TrueNAS les 20 et 22/12 (charge 259 et 784, OOM) et fait échouer
 # l'audit en timeout. Heures de Paris, bornes comprises ; vide = jamais reporté.
-FASTAPI_QUIET_HOURS="${NABLA_CRON_FASTAPI_QUIET_HOURS:-21-23}"
+FASTAPI_QUIET_HOURS="${NABLA_CRON_FASTAPI_QUIET_HOURS-21-23}"
 OPS_LOG_DIR="${NABLA_CRON_LOG_DIR:-/mnt/cpool/var/nabla/ops-logs}"
 REBOOT_STATE_ROOT="${NABLA_REBOOT_STATE_ROOT:-/mnt/cpool/var/nabla/reboot}"
 # Fully healthy = top-level status and every component healthy, as update-fastapi-sample.sh requires locally.

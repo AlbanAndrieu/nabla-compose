@@ -255,21 +255,33 @@ def issue_key(api: Api, user: dict, out: Path) -> None:
     print(f"ISSUED: API key of {NAME} written to output file")
 
 
-def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+def mode_parser(description: str) -> argparse.ArgumentParser:
+    """Return a parser that requires exactly one of --check and --apply."""
+    parser = argparse.ArgumentParser(description=description, formatter_class=argparse.RawDescriptionHelpFormatter)
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--apply", action="store_true")
-    parser.add_argument("--base-model", help="base model id for --apply (see --check)")
-    parser.add_argument("--knowledge-dir", type=Path, help="Markdown files of the knowledge base")
-    parser.add_argument("--api-key-out", type=Path, help="issue a fresh API key into this file (0600)")
-    args = parser.parse_args()
+    return parser
+
+
+def admin_api() -> Api:
+    """Return an API client signed in as admin from the OPEN_WEBUI_* environment."""
     api = Api(os.environ.get("OPEN_WEBUI_URL") or DEFAULT_URL, os.environ.get("OPEN_WEBUI_API_KEY", ""))
     email, password = os.environ.get("OPEN_WEBUI_EMAIL", ""), os.environ.get("OPEN_WEBUI_PASSWORD", "")
     if email and password:  # the admin session: an admin API key may be refused on admin endpoints
         api.token = api.call("POST", "/api/v1/auths/signin", {"email": email, "password": password}, token="")["token"]
     if not api.token:
         raise RuntimeError("set OPEN_WEBUI_EMAIL and OPEN_WEBUI_PASSWORD (admin), or OPEN_WEBUI_API_KEY")
+    return api
+
+
+def main() -> int:
+    parser = mode_parser(__doc__)
+    parser.add_argument("--base-model", help="base model id for --apply (see --check)")
+    parser.add_argument("--knowledge-dir", type=Path, help="Markdown files of the knowledge base")
+    parser.add_argument("--api-key-out", type=Path, help="issue a fresh API key into this file (0600)")
+    args = parser.parse_args()
+    api = admin_api()
     models = base_models(api)
     print(f"BASE MODELS: {' '.join(models)}")
     if args.check:

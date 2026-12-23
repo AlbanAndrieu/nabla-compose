@@ -10,6 +10,7 @@ file outside Git, {"guest-id": "address"}, mode 0600, read by the reconcilers.
 """
 import argparse
 from datetime import date, datetime, timezone
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -23,6 +24,14 @@ GUEST_KEYS = {"id", "role", "startsOn", "expiresOn", "apps", "documents"}
 # Neutral ids only: no name, no address.
 GUEST_ID = re.compile(r"^guest-(?:%s)-[0-9]{2}$" % "|".join(sorted(ROLES)))
 DOCUMENT = re.compile(r"^(?:SITE-DOC-[0-9a-f]{16}|NRE-PROOF-[0-9]{4})$")
+
+
+def load_script(name: str, path: Path):
+    """Load a sibling script whose hyphenated file name cannot be imported."""
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def today() -> date:
