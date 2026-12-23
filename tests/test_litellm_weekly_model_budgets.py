@@ -10,7 +10,7 @@ ROUTES = {d["model_name"]: d for d in CONFIG["model_list"]}
 
 
 def test_paid_code_routes_have_weekly_caps():
-    for name, cap in (("claude-sonnet-5-5", 50), ("gpt-5.3-codex-plus", 20), ("gpt-6-astra", 120)):
+    for name, cap in (("claude-sonnet-5-5", 50), ("gpt-5.3-codex-plus", 20), ("gpt-6-astra", 90), ("coder", 30), ("codex-chatgpt", 50)):
         params = ROUTES[name]["litellm_params"]
         assert (params.get("max_budget"), params.get("budget_duration")) == (cap, "7d"), name
 
