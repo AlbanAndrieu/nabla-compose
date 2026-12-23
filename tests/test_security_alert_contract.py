@@ -72,6 +72,12 @@ def test_every_security_rule_honours_the_contract() -> None:
     assert sheets() == set(rules), "a sheet without a rule is stale"
 
 
+def test_coverage_matrix_names_exactly_the_existing_rules() -> None:
+    matrix = read("docs/security/intrusion-coverage.md").split("## 2. ")[1].split("## 3. ")[0]
+    # CamelCase names in code spans of the matrix; a removed rule must not keep a technique marked RÈGLE.
+    assert set(re.findall(r"`((?:[A-Z][a-z]+){2,}\w*)`", matrix)) == set(security_rules())
+
+
 @pytest.mark.parametrize(
     ("label", "value", "problem"),
     [
