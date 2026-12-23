@@ -224,5 +224,17 @@ class OpenWebuiTests(unittest.TestCase):
         self.assertEqual(api.writes, [])
 
 
+class AdminLoginTests(unittest.TestCase):
+    def test_admin_api_signs_in_or_refuses_without_credentials(self):
+        site = openwebui.site
+        with patch.dict("os.environ", {}, clear=True), self.assertRaisesRegex(RuntimeError, "OPEN_WEBUI_EMAIL"):
+            site.admin_api()
+        login = dict.fromkeys(("OPEN_WEBUI_EMAIL", "OPEN_WEBUI_PASSWORD"), "synthetic")
+        with patch.dict("os.environ", login, clear=True), \
+             patch.object(site.Api, "call", return_value={"token": "session"}) as call:
+            self.assertEqual(site.admin_api().token, "session")
+        self.assertEqual(call.call_args.args[:2], ("POST", "/api/v1/auths/signin"))
+
+
 if __name__ == "__main__":
     unittest.main()

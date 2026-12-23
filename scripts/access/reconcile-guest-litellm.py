@@ -11,7 +11,6 @@ The team cap only covers keys issued in the team. Until Open WebUI uses such a k
 Prints guest ids and states, never an address or a key.
 """
 import argparse
-import importlib.util
 from pathlib import Path
 import sys
 import urllib.parse
@@ -19,16 +18,10 @@ import urllib.parse
 ROOT = Path(__file__).resolve().parents[2]
 IDENTITIES = Path("/mnt/cpool/secrets/runtime/guest-access/identities.json")
 
+sys.path.insert(0, str(ROOT / "scripts/access"))
+import guest_access as guests  # noqa: E402
 
-def _load(name: str, path: Path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-guests = _load("guest_access", ROOT / "scripts/access/guest_access.py")
-lib = _load("guest_litellm_lib", ROOT / "scripts/truenas/provision-openclaw-litellm-keys.py")
+lib = guests.load_script("guest_litellm_lib", ROOT / "scripts/truenas/provision-openclaw-litellm-keys.py")
 
 
 def team_state(master: str, policy: dict) -> str:

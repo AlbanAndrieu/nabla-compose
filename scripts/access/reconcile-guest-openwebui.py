@@ -11,9 +11,6 @@ outside the group is never taken over. A new account gets a random password that
 is never shown: the owner sets the first one in the admin panel. Admin access as
 in reconcile-site-support.py. Prints guest ids and counts, never an address.
 """
-import argparse
-import importlib.util
-import os
 from pathlib import Path
 import secrets
 import sys
@@ -21,16 +18,10 @@ import urllib.parse
 
 ROOT = Path(__file__).resolve().parents[2]
 
+sys.path.insert(0, str(ROOT / "scripts/access"))
+import guest_access as guests  # noqa: E402
 
-def _load(name: str, path: Path):
-    spec = importlib.util.spec_from_file_location(name, path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-guests = _load("guest_access", ROOT / "scripts/access/guest_access.py")
-site = _load("site_support", ROOT / "scripts/openwebui/reconcile-site-support.py")
+site = guests.load_script("site_support", ROOT / "scripts/openwebui/reconcile-site-support.py")
 GROUP = "external-guests"
 PERMISSIONS = {"features": {"api_keys": False}}
 
@@ -102,10 +93,7 @@ def reconcile(api, active: dict[str, str], model: str, apply: bool) -> list[str]
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--check", action="store_true")
-    mode.add_argument("--apply", action="store_true")
+    parser = site.mode_parser(__doc__)
     parser.add_argument("--identities", type=Path, required=True)
     args = parser.parse_args(argv)
     registry = guests.load()
@@ -113,12 +101,7 @@ def main(argv: list[str] | None = None) -> int:
            if "openwebui" in g["apps"] and guests.state(g, guests.today()) == "ACTIVE"]
     addresses = guests.identities(args.identities) if ids else {}
     active = {guest_id: addresses[guest_id] for guest_id in ids}
-    api = site.Api(os.environ.get("OPEN_WEBUI_URL") or site.DEFAULT_URL, os.environ.get("OPEN_WEBUI_API_KEY", ""))
-    email, password = os.environ.get("OPEN_WEBUI_EMAIL", ""), os.environ.get("OPEN_WEBUI_PASSWORD", "")
-    if email and password:
-        api.token = api.call("POST", "/api/v1/auths/signin", {"email": email, "password": password}, token="")["token"]
-    if not api.token:
-        raise RuntimeError("set OPEN_WEBUI_EMAIL and OPEN_WEBUI_PASSWORD (admin), or OPEN_WEBUI_API_KEY")
+    api = site.admin_api()
     model = registry["litellm"]["models"][0]
     drift = reconcile(api, active, model, args.apply)
     for line in drift:
