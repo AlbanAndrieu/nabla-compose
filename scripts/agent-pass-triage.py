@@ -67,6 +67,7 @@ OWNER = re.sub(r"[^A-Za-z0-9_.-]", "-", os.getenv("PASS_TRIAGE_OWNER") or os.get
                or os.getenv("CLAUDE_CODE_HOST_SESSION_ID") or "")[:40]
 # Seuls ces éléments demandent du travail au modèle ; le reste se rapporte sans lui.
 IDLE_ITEMS = {"ROADMAP_UNCHANGED"}
+ROW_CHARS = max(200, int(os.getenv("AGENT_PASS_ROW_CHARS", "1500") or 1500))
 
 
 def command(argv: list[str], cwd: Path, timeout: float = 25) -> tuple[int, str]:
@@ -339,7 +340,10 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
         return
     fresh = [item for item in rows if item not in unchanged and item not in claimed]
     for item in fresh:
-        yield f"ROADMAP_{item}", f"grep -nF {shlex.quote('| '+item+' |')} {shlex.quote(str(roadmap))}"
+        # Les cellules vont du plus récent au plus ancien et pèsent 4 à 10 ko (23/12) : la tête
+        # suffit pour reprendre l'item ; la ligne entière se relit seulement si besoin.
+        yield f"ROADMAP_{item}", (f"grep -nF {shlex.quote('| '+item+' |')} {shlex.quote(str(roadmap))}"
+                                  f" | cut -c1-{ROW_CHARS}")
     if rows and not fresh:
         yield "ROADMAP_UNCHANGED", "echo " + shlex.quote("attente propriétaire : " + ", ".join(rows))
     elif not rows:
