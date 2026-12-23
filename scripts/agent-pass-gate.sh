@@ -40,10 +40,20 @@ env_file=${AGENT_PASS_ENV:-${HOME}/.config/agent-pass/env}
 if [[ -z $(git -C "${root}" status --porcelain) ]] && git -C "${root}" fetch -q --prune origin 2>>"${log}"; then
   branch=$(git -C "${root}" symbolic-ref --quiet --short HEAD || true)
   track=$(git -C "${root}" for-each-ref --format='%(upstream:track)' "refs/heads/${branch}")
+  base=$(git -C "${root}" symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/master)
   if [[ ${branch} == master || ${branch} == main || ${track} == "[gone]" ]]; then
     pass=feat/roadmap-pass-$(date +%Y%m%d)
-    git -C "${root}" switch -q "${pass}" 2>/dev/null || git -C "${root}" switch -q -c "${pass}" origin/master
+    git -C "${root}" switch -q "${pass}" 2>/dev/null || git -C "${root}" switch -q -c "${pass}" "${base}"
     echo "agent-pass-gate : ${branch} fusionnée ou protégée, passe sur ${pass}" >>"${log}"
+  elif ! git -C "${root}" merge-base --is-ancestor "${base}" HEAD; then
+    # Base en retard (QG_BASE_STALE) : travail mécanique, fait par le CPU. Passe Site du 23/12 :
+    # 458k tokens pour conclure « fusionner origin/master ». Conflit : rendu au modèle (GATE_*).
+    if git -C "${root}" merge -q --no-edit "${base}" >>"${log}" 2>&1; then
+      echo "agent-pass-gate : ${base} fusionnée dans ${branch}" >>"${log}"
+    else
+      git -C "${root}" merge --abort 2>/dev/null || true
+      echo "agent-pass-gate : fusion de ${base} en conflit, laissée au modèle" >>"${log}"
+    fi
   fi
 fi
 

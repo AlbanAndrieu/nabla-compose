@@ -90,6 +90,32 @@ class GateTests(unittest.TestCase):
         pushed = subprocess.run(["git", "log", "--format=%s", "feat/x"], cwd=origin, capture_output=True, text=True).stdout
         self.assertIn("feat(roadmap): A3 livré", pushed)
 
+    def test_stale_base_is_merged_by_the_cpu_before_triage(self):
+        git = lambda *a, cwd=self.clone: subprocess.run(["git", *a], cwd=cwd, env=self.env, check=True, capture_output=True)
+        origin = self.work / "origin.git"
+        self.env.update(GIT_CONFIG_GLOBAL=str(self.work / "gitconfig"), GIT_CONFIG_NOSYSTEM="1")
+        (self.work / "gitconfig").write_text("[user]\n name = t\n email = t@example.invalid\n")
+        git("init", "-q", "--bare", "--initial-branch=master", str(origin), cwd=self.work)
+        git("init", "-q", "--initial-branch=master")
+        (self.clone / ".gitignore").write_text("scripts/\n")
+        git("add", ".gitignore")
+        git("commit", "-qm", "init")
+        git("remote", "add", "origin", str(origin))
+        git("push", "-q", "origin", "master")
+        git("switch", "-qc", "feat/x")
+        git("push", "-q", "-u", "origin", "feat/x")
+        (self.clone / "release.txt").write_text("1\n")  # release poussée sur master entre-temps
+        git("switch", "-q", "master")
+        git("add", "release.txt")
+        git("commit", "-qm", "release")
+        git("push", "-q", "origin", "master")
+        git("switch", "-q", "feat/x")
+        git("reset", "-q", "--hard", "origin/feat/x")
+        self.gate("1. ROADMAP_UNCHANGED : echo\nACTIONABLE : non")
+        self.assertTrue((self.clone / "release.txt").exists())
+        log = next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text()
+        self.assertIn("origin/master fusionnée dans feat/x", log)
+
     def test_codex_prompt_embeds_item_content(self):
         (self.clone / "row.md").write_text("contenu-A3\n")
         calls = self.gate("1. ROADMAP_A3 : cat row.md\nACTIONABLE : oui")
