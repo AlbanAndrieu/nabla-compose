@@ -187,6 +187,10 @@ class TriageTests(unittest.TestCase):
         self.env["AGENT_PASS_UNCHANGED_HOURS"] = "0"
         self.assertIn("1. ROADMAP_H17", self.triage("start").stdout)
 
+    def test_roadmap_item_command_reads_only_the_head_of_the_row(self):
+        # 23/12 : cinq lignes de 4 à 10 ko relues à chaque passe.
+        self.assertIn("| cut -c1-1500", self.finished().stdout)
+
     def test_idle_pass_is_not_actionable(self):
         # 23/12 : une passe sans travail ne doit pas réveiller le modèle.
         self.assertIn("ACTIONABLE : oui", self.finished().stdout)
