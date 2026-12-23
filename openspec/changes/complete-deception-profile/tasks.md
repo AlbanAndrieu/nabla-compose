@@ -11,3 +11,6 @@
 - [ ] 1.7 [TP-07 / HP-02 / HP-10] Recevoir les preuves indépendantes du lot workstation et de l'export ; revue opérateur explicite de la transition, de l'arrêt/rollback et de l'isolation. Lever BLOCKED seulement par une décision distincte au périmètre exact.
 
 Les gates et reçus historiques restent dans la roadmap ; ne cocher qu'avec preuve au périmètre de la tâche. Aucune activation implicite.
+
+Reprise 1.1 : [inventaire DECEPTION](../../../docs/recettes/h04-deception-inventory.md), capture décrite dans les
+[préalables communs](../../../docs/recettes/README.md#captures-privées-communes). NOT_RUN sans SSH.

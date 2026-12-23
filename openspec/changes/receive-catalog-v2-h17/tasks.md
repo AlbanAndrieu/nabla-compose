@@ -7,3 +7,6 @@
 - [ ] 1.3 Compléter jointure version/LTS/Renovate/VM/NetBox et test d'absence/inconnu ; ne pas rouvrir le retrait V1.
 
 Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu'après preuve de la tâche, conserver les limites et NOT_RUN. Aucun changement de priorité.
+
+Reprise 1.1/1.2 : [sonde du catalogue](../../../docs/recettes/h17-catalog-probe.md). `SITE_CATALOG_PROBE_KEY` DEPLOYED
+dans FastAPI Cloud le 23/12 ; lecture de `/sickz` NOT_RUN.

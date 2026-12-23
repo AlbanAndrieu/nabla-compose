@@ -13,6 +13,8 @@ Pas de collecte distante depuis la devbox ni d'accès guest à la production.
 
 ## Commandes
 
+Obtenir `CRON_SNAPSHOT` : [captures communes](README.md#captures-privées-communes).
+
 ```sh
 git rev-parse HEAD
 AGENT_EXECUTION_MODE=offline uv run pytest -q tests/test_deception_guard_contract.py tests/test_operational_profile_autostart.py tests/test_operational_profile_cron_review.py

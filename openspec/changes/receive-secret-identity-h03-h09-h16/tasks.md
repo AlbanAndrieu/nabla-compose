@@ -16,3 +16,5 @@ Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu
 - [ ] 2.3 Configurer la sélection du compte Microsoft et le retour au choix du fournisseur après erreur ; coordonner le parcours FastAPI et le logout OIDC.
 - [ ] 2.4 Tester compte erroné, changement de compte, connexion GitHub, refus des comptes non liés, logout et absence de fuite de secrets.
 - [ ] 2.5 Recevoir le lien Entra propriétaire sur Talos après autorisation ; vérifier rollback et preuves au SHA exact. GitHub confirmé par le propriétaire le 19/12, recette de non-régression du futur correctif NOT_RUN.
+
+Reprise 1.3/1.4 : [reliquats ESO et Keycloak](../../../docs/recettes/h16-eso-keycloak.md) ; seul le parcours SSO reste NOT_RUN.

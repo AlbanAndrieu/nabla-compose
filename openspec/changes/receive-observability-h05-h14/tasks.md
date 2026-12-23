@@ -27,3 +27,6 @@ Préparation 1.1 au 21/12 : collecteur d’audit CODED/TESTED hors ligne
 (fraîcheur Gatus partagée, board périmé/inconnu, absence de séries).
 [Recette ciblée](../../../docs/recettes/h05-audit-freshness.md) NOT_RUN ;
 la tâche reste ouverte pour la réception et le relais bout-en-bout.
+
+Reprise 1.1 dès que SSH revient : [exporteur `opensearch-security`](../../../docs/recettes/h05-opensearch-security-exporter.md)
+(diagnostic, redéploiement de deux Apps, retour arrière) NOT_RUN au 23/12.
