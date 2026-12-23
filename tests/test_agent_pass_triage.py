@@ -203,9 +203,11 @@ class TriageTests(unittest.TestCase):
         self.offline_backlog()
         self.env.update(AGENT_PASS_OFFLINE="1")
         self.env["FAKE_GH_PRS"] = json.dumps([{"number": 9, "headRefName": "openhands/demo-1-3", "baseRefName": "master",
-                                               "statusCheckRollup": []}])
+                                               "statusCheckRollup": []},
+                                              {"number": 10, "title": "roadmap", "headRefName": "feat/x", "statusCheckRollup": []}])
         out = self.finished().stdout
         self.assertIn("1. TASK_demo-1-4", out)
+        self.assertNotIn("git switch", out)  # la porte exécute ces commandes : lecture seule
         self.assertNotIn("TASK_demo-1-4", self.triage("start").stdout)  # déjà proposée : pas de boucle payante
 
     def test_unchanged_roadmap_item_is_skipped_until_row_changes(self):

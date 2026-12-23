@@ -360,7 +360,8 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
     reuse = [p for p in prs if p.get("headRefName") != branch and
              any(token in str(p.get("title", "")).lower() for token in
                  ("roadmap", "agent pass", "agent instruction"))]
-    if reuse:
+    # Hors ligne, une branche par tâche ; et cette commande changerait la branche du clone de la porte.
+    if reuse and not OFFLINE_PASS:
         p = reuse[0]
         name = p.get("headRefName", "")
         if name.startswith(("openclaw/", "feat/", "fix/", "docs/")):
