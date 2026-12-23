@@ -57,6 +57,10 @@ for previous in "${DATA_ROOT}"/.metastore-backup-*; do
     fail 'previous recovery backup exists; diagnose the current startup first'
   fi
 done
+guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=operational-profile-guard.sh
+source "${guard_dir}/operational-profile-guard.sh"
+nabla_profile_guard_legacy_mutation "${guard_dir}" || fail "profile guard refused Pyroscope recovery"
 backup="${DATA_ROOT}/.metastore-backup-$(date -u +%Y%m%dT%H%M%SZ)"
 [[ ! -e "${backup}" ]] || fail 'backup path already exists'
 # Do not touch storage if Docker cannot stop the exact container.

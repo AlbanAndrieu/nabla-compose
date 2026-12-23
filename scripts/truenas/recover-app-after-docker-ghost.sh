@@ -111,6 +111,10 @@ fi
 
 [[ -n "${APP}" ]] || { usage; fail "--recover-app requires an App id"; }
 
+# shellcheck source=operational-profile-guard.sh
+source "${SCRIPT_DIR}/operational-profile-guard.sh"
+nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused App recovery"
+
 state="$(app_state "${APP}")"
 case "${state}" in
   STOPPED | CRASHED | ERROR) ;;

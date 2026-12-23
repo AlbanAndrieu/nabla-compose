@@ -231,7 +231,9 @@ def main(argv: list[str] | None = None) -> int:
                   + "; repair each App before using a fleet-wide operation",
                   file=sys.stderr)
             return 1
-        return execute(report)
+        from operational_profile_state import legacy_mutation
+        with legacy_mutation():
+            return execute(report)
     except (ValueError, RuntimeError, subprocess.CalledProcessError,
             subprocess.TimeoutExpired, OSError, json.JSONDecodeError) as exc:
         print(f"BLOCKED bulk Apps operation ({type(exc).__name__})",

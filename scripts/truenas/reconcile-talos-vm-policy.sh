@@ -26,6 +26,12 @@ require_commands midclt jq
 ((TARGET_SHUTDOWN_TIMEOUT >= 5 && TARGET_SHUTDOWN_TIMEOUT <= 300)) ||
   fail "TALOS_VM_SHUTDOWN_TIMEOUT must be between 5 and 300 seconds"
 
+if [[ "${MODE}" == "--apply" ]]; then
+  # shellcheck source=operational-profile-guard.sh
+  source "${SCRIPT_DIR}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused Talos VM policy"
+fi
+
 query="$(midclt call vm.query)"
 changes=0
 
