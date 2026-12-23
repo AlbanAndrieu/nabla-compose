@@ -9,19 +9,6 @@ on:
   pull_request:
     branches: ["master"]
     types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - apps/grafana/**
-      - apps/prometheus/**
-      - apps/gatus/**
-      - apps/autokuma/static/generated-monitors.json
-      - scripts/observability/**
-      - tests/test_observability_contract.py
-      - tests/test_observability_wave2_versions.py
-      - scripts/prometheus/check-config.sh
-      - .mcp.json
-      - .cursor/mcp.json
-      - config/secrets/manifest.json
-      - .github/workflows/observability-ci.yml
   workflow_dispatch:
 
 concurrency:
@@ -30,7 +17,8 @@ concurrency:
 
 jobs:
   validate:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    # Runs on every PR, Draft included, so it can be a required check: a path
+    # filter would leave it pending forever, a skipped job would count as passed.
     name: Alloy / Loki / Prometheus contract
     runs-on: ubuntu-latest
     timeout-minutes: 10
