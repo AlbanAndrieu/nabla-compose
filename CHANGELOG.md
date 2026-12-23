@@ -1,3 +1,10 @@
+# [0.241.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.240.0...0.241.0) (2026-12-23)
+
+
+### Features
+
+* **observability:** conserver l'état des alertes Loki dans Mimir (OpenSpec 2.8) ([#757](https://github.com/AlbanAndrieu/nabla-compose/issues/757)) ([2f7bad8](https://github.com/AlbanAndrieu/nabla-compose/commit/2f7bad81f48a5171aed0d54cfa38ceddf877e158))
+
 # [0.240.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.239.1...0.240.0) (2026-12-23)
 
 
