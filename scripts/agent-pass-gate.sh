@@ -10,6 +10,8 @@
 # Variables : AGENT_PASS_MODEL (force le modèle), AGENT_PASS_CODE_MODEL (défaut opus),
 #             AGENT_PASS_LIGHT_MODEL (défaut sonnet), AGENT_PASS_PERMISSION_MODE (défaut auto),
 #             AGENT_PASS_OPS_DIR (défaut ~/w/nabla-ops), AGENT_PASS_DRY_RUN=1 (n'appelle pas claude).
+#             AGENT_PASS_RUNNER=openhands : confie la passe à OpenHands sur Talos (LLM LiteLLM, aucun
+#             jeton Claude), via scripts/talos/start-openhands-task.sh ; AGENT_PASS_OPENHANDS_ITERATIONS (80).
 set -euo pipefail
 
 root=$(cd "${1:?usage: agent-pass-gate.sh <clone>}" && pwd)
@@ -78,7 +80,7 @@ elif grep -qE '^[0-9]+\. (ROADMAP_H|MASTER_CI_RED|PR_RED|GATE_)' <<<"${out}"; th
 else
   model=${AGENT_PASS_LIGHT_MODEL:-sonnet}
 fi
-echo "agent-pass-gate : passe confiée à ${model}" >>"${log}"
+[[ ${AGENT_PASS_RUNNER:-claude} == openhands ]] || echo "agent-pass-gate : passe confiée à ${model}" >>"${log}"
 
 prompt="/nabla-roadmap-loop
 PASS_RUN_ID=${run_id}. Le triage est déjà fait (ne pas relancer start) :
@@ -91,6 +93,48 @@ if [[ ${AGENT_PASS_DRY_RUN:-} == 1 ]]; then
 fi
 
 cd "${root}"
+if [[ ${AGENT_PASS_RUNNER:-claude} == openhands ]]; then
+  # L'agent du pod ne voit ni ce clone ni la workstation : la consigne embarque le résultat
+  # des commandes des ITEMS (lecture seule, produites par notre triage), bornées en taille.
+  slug=$(git remote get-url origin 2>/dev/null | sed -E 's#^.*github\.com[:/]##; s#\.git$##' || true)
+  task=${ops}/tmp/openhands-${run_id}.txt
+  {
+    cat <<EOF
+Passe roadmap ${run_id} du dépôt GitHub ${slug:-AlbanAndrieu/$(basename "${root}")}, langue : français.
+1. Cloner https://github.com/${slug} avec GITHUB_TOKEN, créer la branche openhands/roadmap-pass-$(date +%Y%m%d)
+   depuis master. Lire AGENTS.md avant tout changement.
+2. Traiter dans l'ordre les éléments ci-dessous qui se codent et se testent dans ce conteneur :
+   test ciblé qui échoue, correction minimale, test qui passe. Sauter ce qui exige TrueNAS, SSH,
+   Vaultwarden, du matériel ou une décision du propriétaire, en le notant.
+3. Un seul commit par élément, message conventionnel en français ; pousser la branche, ouvrir une PR
+   Draft (gh) dont le corps a les sections Résumé, Preuves (sorties de tests), Risque de fusion et
+   le statut CODED/TESTED ; DEPLOYED et ACCEPTED restent NOT_RUN.
+Interdits : merge, push sur master, PR Ready, contourner un hook, afficher un secret.
+Réponse finale : URL de la PR (ou AUCUNE_PR avec la raison) et une ligne par élément.
+
+Triage :
+${out}
+
+Contenu des éléments :
+EOF
+    grep -E '^[0-9]+\. [A-Z_0-9]+ : ' <<<"${out}" | while IFS= read -r line; do
+      printf -- '--- %s\n' "${line%% : *}"
+      timeout 60 bash -c "${line#* : }" 2>&1 | head -c 3000
+      printf '\n'
+    done
+  } >"${task}"
+  echo "agent-pass-gate : passe confiée à OpenHands (${task})" >>"${log}"
+  rc=0
+  bash "${root}/scripts/talos/start-openhands-task.sh" "${task}" "${AGENT_PASS_OPENHANDS_ITERATIONS:-80}" >>"${log}" 2>&1 || rc=$?
+  # Conversation créée : le travail a commencé (il continue au-delà des 30 min d'attente), garder l'état « vu ».
+  if grep -q '^OPENHANDS_CONVERSATION=' "${log}"; then
+    rm -f "${seen}.gate"
+  else
+    echo "agent-pass-gate : OpenHands injoignable (rc=${rc}), lignes de roadmap remises à proposer" >>"${log}"
+    restore_seen
+  fi
+  exit "${rc}"
+fi
 if AGENT_PASS_OWNER=${run_id} PASS_RUN_ID=${run_id} claude -p "${prompt}" --model "${model}" \
   --permission-mode "${AGENT_PASS_PERMISSION_MODE:-auto}" --output-format text >>"${log}" 2>&1; then
   rm -f "${seen}.gate"

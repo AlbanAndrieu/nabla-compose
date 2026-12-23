@@ -93,6 +93,22 @@ class GateTests(unittest.TestCase):
     def test_conflict_only_goes_to_the_light_model(self):
         self.assertIn("--model sonnet", self.gate("1. PR_CONFLICT_#726 : gh\nACTIONABLE : oui"))
 
+    def test_openhands_runner_gets_item_content_and_never_calls_claude(self):
+        # 23/12 : sans jeton Claude en cron, la passe part vers OpenHands (LiteLLM) sur Talos.
+        talos = self.clone / "scripts/talos"
+        talos.mkdir()
+        (talos / "start-openhands-task.sh").write_text(
+            "cp \"$1\" \"$FAKE_CALLS.task\"\necho OPENHANDS_CONVERSATION=abc\necho OPENHANDS_STATUS=finished\n")
+        self.env.update(AGENT_PASS_RUNNER="openhands")
+        calls = self.gate("ITEMS (1/5) :\n1. ROADMAP_H05 : echo contenu-H05\nACTIONABLE : oui")
+        self.assertEqual(calls, "")
+        task = Path(f"{self.calls}.task").read_text()
+        self.assertIn("--- 1. ROADMAP_H05\ncontenu-H05", task)
+        self.assertIn("Interdits : merge", task)
+        log = next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text()
+        self.assertIn("passe confiée à OpenHands", log)
+        self.assertNotIn("passe confiée à opus", log)
+
 
 if __name__ == "__main__":
     unittest.main()
