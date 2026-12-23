@@ -1,3 +1,10 @@
+# [0.236.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.235.0...0.236.0) (2026-12-23)
+
+
+### Features
+
+* **security:** libellés obligatoires des alertes d'intrusion (OpenSpec 2.1), réception H05 ([#746](https://github.com/AlbanAndrieu/nabla-compose/issues/746)) ([fd41626](https://github.com/AlbanAndrieu/nabla-compose/commit/fd41626df5d9422f2639b967f8d8114facb90272))
+
 # [0.235.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.234.1...0.235.0) (2026-12-23)
 
 
