@@ -1,3 +1,10 @@
+## [0.234.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.234.0...0.234.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **diagnostics:** drop the dead OpenClaw Workstation probe ([#744](https://github.com/AlbanAndrieu/nabla-compose/issues/744)) ([8d7d115](https://github.com/AlbanAndrieu/nabla-compose/commit/8d7d11589df3d5f32a0304b52c9dddea34150917))
+
 # [0.234.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.233.0...0.234.0) (2026-12-23)
 
 
