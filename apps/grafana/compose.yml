@@ -138,8 +138,7 @@ services:
         ltsProduct: grafana-loki
     command:
       - -config.file=/etc/loki/config.yml
-    ports:
-      - "${LOKI_PORT:-3100}:3100"
+    # Published by observability-gateway only.
     volumes:
       - ./config/loki.yml:/etc/loki/config.yml:ro
       - ./config/loki-rules:/etc/loki/rules/fake:ro
@@ -174,8 +173,7 @@ services:
           - "[STATUS] == 200"
     command:
       - -config.file=/etc/mimir/config.yml
-    ports:
-      - "${MIMIR_PORT:-9009}:9009"
+    # Published by observability-gateway only.
     volumes:
       - ./config/mimir.yml:/etc/mimir/config.yml:ro
       - /mnt/cpool/mimir:/data
@@ -204,11 +202,80 @@ services:
           - "[STATUS] == 200"
     command:
       - -config.file=/etc/tempo/config.yml
-    ports:
-      - "${TEMPO_HTTP_PORT:-3200}:3200"
+    # Published by observability-gateway only.
     volumes:
       - ./config/tempo.yml:/etc/tempo/config.yml:ro
       - /mnt/cpool/tempo:/var/tempo
+
+  # Loki, Mimir and Tempo have no authentication: the LAN reaches them through an allowlist of routes.
+  observability-gateway:
+    logging: *nabla-logging
+    labels:
+      com.albandrieu.nabla.entity-ref: component:default/observabilitygateway
+    image: nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
+    container_name: observability-gateway
+    restart: unless-stopped
+    mem_limit: 64m
+    user: "101:101"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs:
+      - /tmp:size=64m,mode=1777
+    x-nabla:
+      id: observabilitygateway
+      name: Observability Gateway
+      kind: reverse-proxy
+      category: observability
+      presentationRole: support
+      criticality: high
+      runtime:
+        provider: truenas-app
+        appId: grafana
+        containerService: observability-gateway
+      monitoring:
+        type: port
+        host: 172.17.0.24
+        port: 3100
+      relations:
+        - target: loki
+          type: routesTo
+          strength: required
+          description: LAN log shipping and queries reach Loki through the allowlist.
+          evidence:
+            - apps/grafana/config/observability-gateway.conf:listen 3100
+        - target: mimir
+          type: routesTo
+          strength: required
+          description: Prometheus remote-write reaches Mimir through the allowlist.
+          evidence:
+            - apps/grafana/config/observability-gateway.conf:listen 9009
+        - target: tempo
+          type: routesTo
+          strength: optional
+          description: LAN trace checks reach Tempo through the allowlist.
+          evidence:
+            - apps/grafana/config/observability-gateway.conf:listen 3200
+      # endoflife.date pkg:docker/library/nginx
+      releasePolicy:
+        ltsProduct: nginx
+    # The gateway itself only: a stopped backend must not restart it.
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "nc -z 127.0.0.1 3100 && nc -z 127.0.0.1 9009 && nc -z 127.0.0.1 3200",
+        ]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    ports:
+      - "${LOKI_PORT:-3100}:3100"
+      - "${MIMIR_PORT:-9009}:9009"
+      - "${TEMPO_HTTP_PORT:-3200}:3200"
+    volumes:
+      - ./config/observability-gateway.conf:/etc/nginx/nginx.conf:ro
 
   alloy:
     logging: *nabla-logging
