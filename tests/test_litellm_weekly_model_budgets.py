@@ -25,6 +25,8 @@ def test_capped_routes_fall_back_to_a_cheaper_route():
 
 def test_budget_counters_survive_restarts():
     assert CONFIG["router_settings"]["redis_url"] == "os.environ/REDIS_URL"
+    # Suite d'un raisonnement chiffré sur le déploiement émetteur (passe OpenHands du 23/12).
+    assert "encrypted_content_affinity" in CONFIG["router_settings"]["optional_pre_call_checks"]
 
 
 def test_claude_marks_its_prompt_cache_points():

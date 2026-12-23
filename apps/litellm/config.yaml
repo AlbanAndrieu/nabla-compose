@@ -660,6 +660,10 @@ router_settings:
   cooldown_time: 30
   timeout: 120
   enable_pre_call_checks: true
+  # Raisonnement chiffré (Responses API, enable_encrypted_reasoning d'OpenHands) lié à l'organisation qui l'a
+  # émis : renvoyer la suite au même déploiement. 23/12 : passe S1 du site arrêtée en invalid_encrypted_content.
+  optional_pre_call_checks:
+    - encrypted_content_affinity
   # Do not copy the Workstation's five retries: repeated requests amplify 429s.
   num_retries: 1
   # Former names of the Bonsai routes (renamed 05/12), hidden from /models.
