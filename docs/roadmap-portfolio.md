@@ -19,6 +19,19 @@
 
 H01/H02 restent reçus sur leurs gates du 21/11 ; les preuves datées sont conservées dans les runbooks. Ordre du 13/12 approuvé ; H16 devient la cinquième porte.
 
+## Actions propriétaire en attente — passes planifiées (23/12/2026)
+
+Sur la workstation, sans urgence : tant que ce n'est pas fait, la passe cron de 2 h
+(`scripts/agent-pass-gate.sh`) fait son triage sans modèle puis échoue à l'appel de
+`claude -p` (« OAuth session expired », journal `~/w/nabla-ops/logs/agent-pass-*.log`).
+
+1. `claude setup-token`, puis ranger le jeton sans l'afficher :
+   `mkdir -p -m 700 ~/.config/agent-pass && (umask 077; read -rsp 'Jeton : ' t && printf 'CLAUDE_CODE_OAUTH_TOKEN=%s\n' "$t" > ~/.config/agent-pass/env)`.
+2. Optionnel : lancer `claude` une fois dans `~/w/nabla-ops/clones/cf/nabla-compose` et accepter
+   la confiance du dossier, pour que les autorisations du projet s'appliquent aussi en headless.
+3. Relire et fusionner nabla-compose#733 et nabla-openclaw#121 (lecture du jeton, alerte AUTH,
+   branche de passe après fusion).
+
 ## Autorités et règles
 
 - **Infrastructure** : [roadmap nabla-compose](roadmap.md), source pour TrueNAS, Talos, CSI, pfSense, Cloudflare, sauvegardes et secrets.
