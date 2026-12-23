@@ -1,5 +1,7 @@
 # Alertes d'intrusion — contrat et fiches de réponse
 
+Ce que ces alertes ne voient pas : [étude de couverture](../security/intrusion-coverage.md).
+
 Spec : [define-intrusion-alerting](../../openspec/changes/define-intrusion-alerting/specs/intrusion-alerting/spec.md). Une fiche par règle ; le titre est le nom exact de l'alerte, car Alertmanager en déduit le lien envoyé sur Slack. Le contrôle hors ligne est `tests/test_security_alert_contract.py`.
 
 ## Contrat des libellés

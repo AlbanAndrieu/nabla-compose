@@ -1,0 +1,144 @@
+# Couverture des intrusions — homelab et workstation
+
+Étude des tâches 1.1 à 1.4 de [define-intrusion-alerting](../../openspec/changes/define-intrusion-alerting/tasks.md), le 23/12/2026. **Lecture du code et essais locaux seulement : aucun accès au runtime.** Alertes et fiches de réponse : [runbook](../runbooks/intrusion-alerts.md).
+
+**Aucune technique n'est comptée comme couverte** : une règle dans Git sans événement récent observé reste `NOT_RUN`. La réception (tâches 5.x) peut seule changer ce statut.
+
+## 1. Sources
+
+« Centralisé » signifie que le code l'envoie dans un Loki ou dans Prometheus, donc qu'une règle peut le lire.
+
+| Source | Événements utiles | Chemin dans le code | Rétention | Propriétaire | Centralisé |
+| --- | --- | --- | --- | --- | --- |
+| Suricata | Signatures, TLS, DNS, flux du LAN et de la workstation (miroir) | `eve.json` → Alloy → Loki, et CrowdSec | Loki 30 j ; fichier 7 rotations (1 j ou 1 Go) | nabla-compose | Oui |
+| ntopng | Anomalies de flux | syslog → Alloy → Loki | Loki 30 j | nabla-compose | Oui |
+| CrowdSec | Décisions locales | métriques → Prometheus → Mimir | Mimir 90 j | nabla-compose | Oui, en nombre par raison |
+| Traefik | Requêtes HTTP, statut, adresse | `access.log` → CrowdSec | Non établie | nabla-compose | Non : lu par CrowdSec seul |
+| Keycloak | Connexions, échecs, administration | pod → Alloy → Loki de Talos | 30 j annoncés ; configuration dans le dépôt Kubara, à vérifier | nabla-compose, Kubara | Oui |
+| Falco | Comportement des conteneurs Talos | pod → Alloy → Loki de Talos | Idem | nabla-compose, Kubara | Oui |
+| Journal workstation | sudo, SSH, PAM, unités systemd | journald → Alloy → Loki (rôle optionnel) | Loki 30 j | ansible-workstation | Oui |
+| auditd workstation | Écritures sur identités, sudoers, PAM, sshd, cron, unités, modules, `ld.so.preload` | `/var/log/audit` | 8 × 32 Mo | ansible-workstation | **À prouver (3.1)** |
+| AIDE, rkhunter, Lynis, ClamAV | Intégrité et rootkits, chaque jour ou semaine | rapports locaux | Non établie | ansible-workstation | Non |
+| Docker workstation | Journaux des conteneurs | `json-file` local, écarté : lire le socket équivaut à root | Rotation Docker | ansible-workstation | Non, choix documenté |
+| Docker TrueNAS | Journaux des conteneurs | proxy en lecture → Alloy, sur étiquette | Loki 30 j | nabla-compose | Seulement le rôle `media` |
+| TrueNAS | Sessions, sudo, partages SMB | [audit intégré](https://www.truenas.com/docs/scale/25.10/scaletutorials/systemsettings/auditingscale/) | Une semaine au moins selon l'éditeur | nabla-compose | Non |
+| Vaultwarden | [Échecs de connexion et de jeton d'administration](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup) | sortie standard → `json-file` | 3 × 10 Mo | nabla-compose | Non |
+| Cloudflare Access | Autorisations et refus | portail Cloudflare | [24 h en offre gratuite, 30 j ou 180 j sinon](https://developers.cloudflare.com/cloudflare-one/insights/logs/) | nabla-compose | Non |
+| Wazuh | Intégrité, paquets, journaux d'hôte | gestionnaire et indexeur dédiés | Non établie | nabla-compose, ansible-workstation | Non : agent désactivé, alertes non reliées |
+| Microsoft Sentinel | Connexions Entra ID, règles `kc01` à `kc06` | Azure | Non établie | nabla-compose | Séparé, voir 1.5 |
+
+## 2. Matrice ATT&CK
+
+- **RÈGLE** : règle codée et testée hors ligne, runtime `NOT_RUN`.
+- **SOURCE** : la donnée est centralisée, mais aucune règle ne la lit.
+- **AVEUGLE** : aucune donnée centralisée.
+
+### Homelab
+
+| Tactique | Technique | Actif | Source et règle | Statut |
+| --- | --- | --- | --- | --- |
+| Accès initial | T1190 service exposé | Applications derrière Traefik | `CrowdSecLocalDecision`, `SuricataHighSeverityAlert` ; HTTPS opaque pour Suricata | RÈGLE (tentative) |
+| Accès initial | T1078 compte valide | Keycloak | `KeycloakLoginAfterFailureBurstByIp`, `KeycloakLoginAfterFailureBurstByUser` | RÈGLE |
+| Accès initial | T1078 compte valide | Cloudflare Access, TrueNAS | Journaux non centralisés | AVEUGLE |
+| Identifiants | T1110 force brute | Keycloak | `KeycloakLoginErrorBurstByIp`, `KeycloakLoginErrorBurstByUser` | RÈGLE |
+| Identifiants | T1110, T1555 coffre de mots de passe | Vaultwarden | Sortie du conteneur non collectée | AVEUGLE |
+| Élévation | T1611 évasion de conteneur | Talos | `FalcoRuntimeAlert` | RÈGLE |
+| Élévation | T1611 évasion de conteneur | Docker TrueNAS | Aucun capteur d'exécution | AVEUGLE |
+| Persistance | T1098, T1136 comptes | Keycloak | `KeycloakAdminAction` | RÈGLE |
+| Persistance | T1098, T1136, T1610 comptes et conteneurs | TrueNAS | Audit local seulement | AVEUGLE |
+| Mouvement latéral | T1021 services distants | LAN | `NtopngAlert`, `SuricataHighSeverityAlert` | RÈGLE (signal réseau) |
+| Exfiltration | T1048, T1567 | LAN | `NtopngAlert` ; contenu chiffré | RÈGLE (indice faible) |
+| Neutralisation | T1562 capteur arrêté | Suricata, CrowdSec, Keycloak, Falco | `SuricataEventsAbsent`, `CrowdSecMetricsTargetDown`, `CrowdSecMetricsTargetAbsent`, `KeycloakLogsAbsent`, `FalcoHeartbeatAbsent` | RÈGLE |
+| Neutralisation | T1562 chaîne d'alerte arrêtée | Loki de TrueNAS, Alertmanager, Apprise | `AlertChainHeartbeat` et observateur de la workstation | RÈGLE |
+
+### Workstation
+
+| Tactique | Technique | Source et règle | Statut |
+| --- | --- | --- | --- |
+| Accès initial | T1078 connexion SSH ou locale inhabituelle | Journal | SOURCE |
+| Accès initial | T1566, T1189 logiciel ou page piégés | `WorkstationSuricataAlert` ; contenu chiffré | RÈGLE (signal réseau) |
+| Identifiants | T1110 force brute | `WorkstationAuthFailureBurst` | RÈGLE |
+| Élévation | T1548.003 sudo | Journal ; sans mot de passe demandé, un abus ne produit aucun échec | SOURCE |
+| Persistance | T1543.002, T1053.003, T1574.006, T1547.006 unités, cron, préchargement, modules | auditd | AVEUGLE jusqu'à 3.1 |
+| Persistance | T1098.004 clé SSH ajoutée | Aucune règle auditd sur `authorized_keys` ni sur les unités utilisateur | AVEUGLE |
+| Mouvement latéral | T1021.004 SSH vers le LAN | `NtopngAlert`, Suricata par le miroir | RÈGLE (signal réseau) |
+| Exfiltration | T1048, T1567 | `WorkstationSuricataAlert`, `NtopngAlert` ; contenu chiffré | RÈGLE (indice faible) |
+| Neutralisation | T1562 journal coupé | `WorkstationJournalAbsent` | RÈGLE |
+| Neutralisation | T1562 auditd ou règles modifiés | auditd surveille `/etc/audit`, sans alerte | AVEUGLE jusqu'à 3.1 |
+
+### Écarts, par exposition et impact
+
+| Rang | Écart | Pourquoi ce rang | Fermeture avec l'existant | Tâche |
+| --- | --- | --- | --- | --- |
+| 1 | Vaultwarden | Exposé sur Internet, contient tous les secrets | Étiquette de collecte Alloy et règle sur les échecs | 2.9 |
+| 2 | TrueNAS : sessions, sudo, comptes | Héberge presque tout, chaîne d'alerte comprise ; exposition LAN et Access | Audit intégré vers Alloy, faisabilité à établir | 2.10 |
+| 3 | auditd de la workstation, clés SSH, sudo | Poste d'administration de tout le reste | Journal déjà expédié ; deux surveillances à ajouter | 3.1, 3.2 |
+| 4 | Cloudflare Access | Porte d'entrée publique, mais Keycloak et les applications voient la suite | Lecture périodique, à étudier après les rangs 1 à 3 | — |
+| 5 | Docker TrueNAS, exécution | Impact fort, exposition indirecte | Aucune sans nouveau capteur | — |
+
+Aucun nouvel outil n'est justifié : les rangs 1 à 3 se ferment avec Alloy, Loki et auditd.
+
+**Écarts dont l'acceptation est proposée au propriétaire, à revoir le 31/03/2027 :**
+
+- **Exécution Docker sur TrueNAS** : un capteur eBPF demanderait des privilèges élevés et de la mémoire sur l'hôte qui porte la chaîne d'alerte.
+- **Contenu chiffré et exfiltration** : l'inspection TLS créerait un point de compromission plus grave que l'écart.
+- **Cloudflare Access** : revoir après les rangs 1 à 3.
+- **Docker de la workstation** : la collecte donnerait à Alloy un accès équivalent à root.
+
+## 3. Synthèse sur 24 h : option A retenue
+
+Essai du 23/12 avec Loki 3.7.11, Mimir 3.2.7 et leurs configurations du dépôt ; règles Suricata et workstation réelles, fenêtres raccourcies à 8 s.
+
+| Critère | A : `ALERTS` de Loki vers Mimir | B : rejouer les requêtes LogQL | C : API d'Alertmanager |
+| --- | --- | --- | --- |
+| Alerte résolue avant la synthèse | **Conservée**, début et fin compris | Retrouvée | **Perdue** : liste vide après résolution |
+| Alertes de Prometheus (CrowdSec) | Déjà dans Mimir, même requête | Autre moteur à interroger | Oui |
+| Coupure de 12 s du stockage | Alerte reçue au retour, aucun échantillon en échec | Sans objet | Sans objet |
+| Fidélité | État réellement calculé par la règle | Recalcul : ignore les pannes d'évaluation, à tenir égal aux règles | État réel |
+| Coût | Une option de Loki, aucun service | Une requête par règle et par Loki | Aucun |
+
+Requête de la synthèse, limitée à des champs fermés :
+
+```promql
+count by (alertname, state, asset, severity) (
+  max_over_time(ALERTS{alertstate="firing", state!=""}[24h])
+)
+```
+
+Début et fin : `min_over_time` et `max_over_time` de `timestamp(ALERTS{…})[24h:1m]`, avec le même regroupement.
+
+À respecter à l'implémentation (tâche 2.8) :
+
+- **Dossier du journal d'écriture :** `ruler.wal.dir` vaut par défaut `ruler-wal`, un chemin relatif hors du volume, même avec `path_prefix`. Le fixer à `/loki/ruler-wal`.
+- **Texte hostile :** Mimir reçoit tous les libellés, dont `signature`, `user` et `src_ip`. Le collecteur ne lit que le résultat regroupé ci-dessus.
+- **Deux Loki :** celui de Talos demande la même option dans le dépôt Kubara, sinon Keycloak et Falco manquent à la synthèse.
+- **Pertes possibles :** coupure de Mimir plus longue que `ruler.wal.max-age` (4 h par défaut), ou évaluation pendant le démarrage de Loki ([documentation](https://grafana.com/docs/loki/latest/operations/recording-rules/)).
+- **Absence de résultat :** elle ne prouve rien sans les signaux de vie. La synthèse vérifie d'abord la fraîcheur des sources.
+
+Non mesuré : mémoire ajoutée à Loki (limite 640 Mio) et à Mimir (960 Mio) en charge réelle.
+
+## 4. Workstation : auditd + Loki retenu
+
+| Critère | auditd + journal → Loki | Wazuh |
+| --- | --- | --- |
+| Connexion, sudo, unité, préchargement, arrêt de capteur (3.2) | Oui, règles LogQL à écrire | Oui, règles fournies |
+| Clé SSH | Surveillance auditd à ajouter | Chemin à ajouter au contrôle d'intégrité |
+| Intégrité des fichiers | AIDE, chaque nuit | Plus fréquente |
+| Vulnérabilités des paquets | Suivi CTEM existant | Oui, en doublon |
+| Limites mémoire sur TrueNAS | Aucune nouvelle | 3 968 Mio : gestionnaire 1 536, indexeur 2 048, tableau de bord 384 |
+| Chemin d'alerte | Existant et testé | À construire vers Alertmanager |
+| Exploitation | Un fichier de règles auditd, un fichier Loki | Certificats, comptes, versions liées, enrôlement à durcir |
+
+Wazuh sait aussi exploiter auditd : pour les besoins de 3.2, il lirait la même donnée par un chemin plus lourd. L'agent reste donc désactivé et **3.3 n'est pas retenue**. L'arrêt éventuel du gestionnaire relève du [pilote H08](../runbooks/wazuh-opensearch-resource-convergence-2026-12-05.md), pas de cette étude.
+
+**Rouvrir ce choix si** 3.1 échoue, si un second poste entre dans le périmètre, ou si l'observation de 14 jours montre un manque que Loki ne sait pas exprimer.
+
+Preuve attendue de 3.1, sur la workstation : modifier un fichier surveillé sans effet, puis chercher la clé auditd dans Loki.
+
+```logql
+{job="workstation-journal", transport="audit"} |= "persistence"
+```
+
+Journald collecte les événements d'audit par `systemd-journald-audit.socket`, qui [peut être désactivé](https://www.freedesktop.org/software/systemd/man/latest/journald.conf.html). Si la requête est vide, contrôler d'abord cette unité.
+
+Non mesuré : mémoire réelle des deux solutions. Les chiffres de Wazuh sont des limites Compose, pas une consommation.

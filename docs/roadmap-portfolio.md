@@ -173,7 +173,7 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
 
 ### H13/H05 — alertes d'intrusion homelab et workstation (demande du 23/12)
 
-Contrat, règles Keycloak/CrowdSec/Falco et [fiches](runbooks/intrusion-alerts.md) `CODED/TESTED` le 23/12 ; signal de vie et observateur workstation (2.5) codés ; étude (1.x) et runtime `NOT_RUN` : [tâches OpenSpec](../openspec/changes/define-intrusion-alerting/tasks.md).
+Contrat, règles Keycloak/CrowdSec/Falco et [fiches](runbooks/intrusion-alerts.md) `CODED/TESTED` le 23/12 ; signal de vie et observateur workstation (2.5) codés ; [étude de couverture](security/intrusion-coverage.md) (1.1 à 1.4) faite hors ligne : synthèse par Mimir, auditd + Loki plutôt que Wazuh, Vaultwarden et TrueNAS en premiers écarts ; runtime `NOT_RUN` : [tâches OpenSpec](../openspec/changes/define-intrusion-alerting/tasks.md).
 Alerte immédiate sur Slack et synthèse des 24 h dans le briefing Telegram et sur Slack.
 Écart constaté dans le code : le briefing lit les alertes de Prometheus, pas celles
 de Loki (Suricata, workstation, Keycloak, ntopng). Décision propriétaire datée :
