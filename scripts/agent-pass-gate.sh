@@ -103,15 +103,18 @@ if [[ ${AGENT_PASS_RUNNER:-claude} == openhands ]]; then
 Passe roadmap ${run_id} du dépôt GitHub ${slug:-AlbanAndrieu/$(basename "${root}")}, langue : français.
 1. git clone --depth 50 --no-recurse-submodules https://github.com/${slug} (GITHUB_TOKEN), branche
    openhands/roadmap-pass-$(date +%Y%m%d) depuis master. Lire AGENTS.md avant tout changement.
-   Ressources du conteneur : 2 CPU et 4 Gio partagés avec le serveur de l'agent. Tests uniquement par
-   « timeout 600 uv run --no-default-groups --group test pytest -q <fichiers ciblés> » ; jamais
-   pip install, ni la suite complète, ni mise/just/pre-commit : un conteneur saturé tue la passe (23/12).
+   Conteneur : 2 CPU et 4 Gio partagés avec le serveur de l'agent, sortie réseau vers GitHub seulement
+   (ni PyPI ni téléchargement d'interpréteur). Tests uniquement par
+   « timeout 600 ${AGENT_PASS_OPENHANDS_PYTHON:-/home/openhands/workspace/.nabla/venv-test/bin/python} -m pytest -q <fichiers ciblés> »
+   (venv hors ligne de scripts/talos/seed-openhands-test-venv.sh) ; jamais pip/uv install, ni la suite
+   complète, ni mise/just/pre-commit : un conteneur saturé tue la passe (23/12).
 2. Traiter dans l'ordre les éléments ci-dessous qui se codent et se testent dans ce conteneur :
    test ciblé qui échoue, correction minimale, test qui passe. Sauter ce qui exige TrueNAS, SSH,
    Vaultwarden, du matériel ou une décision du propriétaire, en le notant.
 3. Un seul commit par élément, message conventionnel en français ; pousser la branche, ouvrir une PR
    Draft (gh) dont le corps a les sections Résumé, Preuves (sorties de tests), Risque de fusion et
    le statut CODED/TESTED ; DEPLOYED et ACCEPTED restent NOT_RUN.
+Personne ne répond pendant la passe : ne poser aucune question, choisir l'option la plus sûre et finir.
 Interdits : merge, push sur master, PR Ready, contourner un hook, afficher un secret.
 Réponse finale : URL de la PR (ou AUCUNE_PR avec la raison) et une ligne par élément.
 
