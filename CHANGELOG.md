@@ -1,3 +1,10 @@
+# [0.235.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.234.1...0.235.0) (2026-12-23)
+
+
+### Features
+
+* **security:** contrat, règles et signal de vie des alertes d'intrusion ([#745](https://github.com/AlbanAndrieu/nabla-compose/issues/745)) ([3f6b3e8](https://github.com/AlbanAndrieu/nabla-compose/commit/3f6b3e8c3f51e809d51e5313e42dd2adc0ee84ea))
+
 ## [0.234.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.234.0...0.234.1) (2026-12-23)
 
 
