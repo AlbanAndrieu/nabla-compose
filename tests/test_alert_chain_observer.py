@@ -25,8 +25,10 @@ LOST = ["ALERTMANAGER_UNREACHABLE", "APPRISE_UNREACHABLE"]
 WEBHOOK = chain.SLACK_PREFIX + "T000/B000/" + "x" * 24
 
 
-def answers(alerts: object = None, apprise: bool = True):
+def answers(alerts: object = None, apprise: bool = True, silences: object = ()):
     def get(url: str) -> bytes:
+        if "/api/v2/silences" in url:
+            return json.dumps(silences).encode()
         if "/api/v2/alerts" in url:
             if alerts is None:
                 raise OSError
@@ -77,6 +79,40 @@ def test_reminder_after_four_hours_and_no_alert_after_a_resume() -> None:
     assert messages == [None, None, None]  # one failure before sleep, one after: not an outage
 
 
+def silenced(state: str, ends: float, name: str = "s1") -> dict:
+    return {"id": name, "status": {"state": state}, "endsAt": chain.utc(ends, "%Y-%m-%dT%H:%M:%S.000Z"), "createdBy": "observe-alert-chain"}
+
+
+def test_a_silence_nobody_declared_is_reported() -> None:
+    def reasons(silences: object, known: list[str] | None = None) -> list[str]:
+        return chain.observe(answers([{}], silences=silences), known, T0)
+
+    assert reasons([]) == []
+    for state, ends in (("active", T0 + 60), ("pending", T0 + 9999), ("expired", T0 - 2 * STEP)):
+        # createdBy is free text: only the recorded id proves the origin.
+        assert reasons([silenced(state, ends)]) == [chain.UNDECLARED]
+        assert reasons([silenced(state, ends)], ["s1"]) == []
+    assert reasons([silenced("expired", T0 - 86400)]) == []
+    assert reasons([{"id": "s1"}]) == ["ALERTMANAGER_UNREACHABLE"]  # unreadable is not "none"
+    assert chain.EXPIRED_WINDOW > chain.FAILURES_BEFORE_NOTICE * STEP
+
+
+def test_a_silence_is_notified_during_a_maintenance_and_hides_no_later_outage() -> None:
+    mute = [chain.UNDECLARED]
+    _, messages = play([(T0, mute), (T0 + STEP, mute)], {"maintenance_until": T0 + 7200, "last_run": T0})
+    assert messages[0] is None and messages[1] and chain.UNDECLARED in messages[1]
+    state = {"last_run": T0, "notified_at": T0, "notified_reasons": mute, "failures": 2, "lost_since": T0}
+    _, messages = play([(T0 + STEP, LOST), (T0 + 2 * STEP, LOST)], state)
+    assert messages[0] is None and messages[1] and LOST[0] in messages[1]
+
+
+def test_accepted_silence_is_recorded(monkeypatch, tmp_path) -> None:
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
+    monkeypatch.setattr("sys.argv", ["x", "accept-silence", "abc"])
+    assert chain.main() == 0
+    assert chain.load_state()["known_silences"] == ["abc"]
+
+
 def test_bounded_maintenance_defers_then_resumes_alone() -> None:
     until = T0 + 3 * STEP
     _, messages = play([(T0 + i * STEP, LOST) for i in range(5)], {"maintenance_until": until, "last_run": T0})
@@ -86,7 +122,7 @@ def test_bounded_maintenance_defers_then_resumes_alone() -> None:
 
 def test_undelivered_notice_is_retried(monkeypatch, tmp_path) -> None:
     monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path))
-    monkeypatch.setattr(chain, "observe", lambda: LOST)
+    monkeypatch.setattr(chain, "observe", lambda **_: LOST)
     monkeypatch.setattr(chain, "desktop", lambda message: None)
     sent: list[str] = []
     monkeypatch.setattr(chain, "send", lambda message: bool(sent.append(message)) or len(sent) > 1)
@@ -140,7 +176,7 @@ def test_maintenance_silences_planned_work_only_and_ends_the_previous_silence(mo
     monkeypatch.setattr(chain.silence, "__defaults__", (call,))
     chain.save_state({"silence_id": "old/1"})
     assert chain.maintenance(T0, 2) == 0
-    assert chain.load_state() == {"silence_id": "new", "maintenance_until": T0 + 7200}
+    assert chain.load_state() == {"silence_id": "new", "maintenance_until": T0 + 7200, "known_silences": ["new"]}
     (method, url, data), (deleted, old_url, _) = calls
     assert (method, deleted) == ("POST", "DELETE")
     assert url.endswith("/api/v2/silences") and old_url.endswith("/api/v2/silence/old%2F1")

@@ -50,6 +50,7 @@
 | Exfiltration | T1048, T1567 | LAN | `NtopngAlert` ; contenu chiffré | RÈGLE (indice faible) |
 | Neutralisation | T1562 capteur arrêté | Suricata, CrowdSec, Keycloak, Falco, Vaultwarden | `SuricataEventsAbsent`, `CrowdSecMetricsTargetDown`, `CrowdSecMetricsTargetAbsent`, `KeycloakLogsAbsent`, `FalcoHeartbeatAbsent`, `VaultwardenLogsAbsent` | RÈGLE |
 | Neutralisation | T1562 chaîne d'alerte arrêtée | Loki de TrueNAS, Alertmanager, Apprise | `AlertChainHeartbeat` et observateur de la workstation | RÈGLE |
+| Neutralisation | T1562 alertes mises en silence | Alertmanager | Observateur de la workstation, code `SILENCE_UNDECLARED` | RÈGLE |
 
 ### Workstation
 
