@@ -1,5 +1,8 @@
-# Sortie GitHub du canvas et des workers (décision du propriétaire du 17/12/2026 :
-# créer des PR comme la devbox OpenClaw, même jeton fine-grained limité aux 5 dépôts).
+# Sortie du canvas et des workers : même liste blanche que la devbox OpenClaw
+# (nabla-openclaw deploy/truenas/devbox/egress/allowed-domains.txt ; décisions du propriétaire du
+# 17/12, créer des PR comme la devbox, et du 23/12, « la devbox a une whiteliste » : GitHub,
+# PyPI, npm, Go et les sites publics en lecture). Sans PyPI, les passes ne pouvaient ni tester ni
+# installer d'outil ; un venv hors ligne servait de contournement.
 # Cilium (proxy DNS L7 actif) : la résolution n'est permise que pour les noms GitHub,
 # et la sortie 443 que vers les IP renvoyées pour ces noms. Le reste d'internet reste
 # bloqué par deny-all. Rollback : kubectl delete -f kubernetes/openhands/github-egress.yaml
@@ -30,12 +33,42 @@ spec:
               - matchName: codeload.github.com
               - matchName: objects.githubusercontent.com
               - matchName: raw.githubusercontent.com
+              - matchName: pypi.org
+              - matchName: files.pythonhosted.org
+              - matchName: registry.npmjs.org
+              - matchName: go.dev
+              - matchName: dl.google.com
+              - matchName: proxy.golang.org
+              - matchName: sum.golang.org
+              - matchName: fastapi-sample.fastapicloud.dev
+              - matchName: albandrieu.com
+              - matchName: www.albandrieu.com
+              - matchName: albanandrieu.com
+              - matchName: www.albanandrieu.com
+              - matchName: bababou.com
+              - matchName: www.bababou.com
+              - matchPattern: "*.githubusercontent.com"
     - toFQDNs:
         - matchName: github.com
         - matchName: api.github.com
         - matchName: codeload.github.com
         - matchName: objects.githubusercontent.com
         - matchName: raw.githubusercontent.com
+        - matchName: pypi.org
+        - matchName: files.pythonhosted.org
+        - matchName: registry.npmjs.org
+        - matchName: go.dev
+        - matchName: dl.google.com
+        - matchName: proxy.golang.org
+        - matchName: sum.golang.org
+        - matchName: fastapi-sample.fastapicloud.dev
+        - matchName: albandrieu.com
+        - matchName: www.albandrieu.com
+        - matchName: albanandrieu.com
+        - matchName: www.albanandrieu.com
+        - matchName: bababou.com
+        - matchName: www.bababou.com
+        - matchPattern: "*.githubusercontent.com"
       toPorts:
         - ports:
             - port: "443"
