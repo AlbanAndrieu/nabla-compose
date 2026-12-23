@@ -41,7 +41,14 @@ echo "OPENHANDS_CONVERSATION=${id}"
 # La conversation démarre seule ; au-delà de 30 min, la laisser tourner et rendre la main.
 status=unknown
 for _ in $(seq 90); do
-  status=$(api "${base}/api/conversations/${id}" | jq -r '.execution_status')
+  # Le canvas se relance quand son agent-server ne répond plus : ne pas abandonner le suivi sur un
+  # appel raté, relancer la redirection de port et réessayer au tour suivant.
+  if ! status=$(api "${base}/api/conversations/${id}" | jq -r '.execution_status'); then
+    status=unreachable
+    kill "${pf}" 2>/dev/null || true
+    kubectl -n openhands port-forward --address 127.0.0.1 svc/openhands "${port}:8000" >/dev/null 2>&1 &
+    pf=$!
+  fi
   [[ ${status} =~ ^(finished|error|stuck|paused|waiting_for_confirmation)$ ]] && break
   sleep 20
 done
