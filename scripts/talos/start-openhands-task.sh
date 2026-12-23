@@ -88,6 +88,12 @@ for _ in 1 2; do
   [[ ${status} != finished ]] || response=$(final_response)
 done
 echo "OPENHANDS_STATUS=${status}"
+# Cause d'un arrêt en erreur, lue par le CPU plutôt que par un modèle (23/12 : invalid_encrypted_content de LiteLLM).
+if [[ ${status} == error ]]; then
+  api "${base}/api/conversations/${id}/events/search?limit=100" \
+    | jq -r '[.items[]? | select(.kind == "ConversationErrorEvent")] | last | select(.)
+      | "OPENHANDS_ERROR=\(.code // "?") \((.detail // "") | gsub("\\s+"; " ") | .[:240])"' || true
+fi
 # Coût relevé par OpenHands, pour comparer les passes ; « inconnu » plutôt que zéro s'il manque.
 stats=$(api "${base}/api/conversations/${id}") || stats='{}'
 cost=$(jq -r '[.stats.usage_to_metrics // {} | .[].accumulated_cost // empty] | if length > 0 then add else "inconnu" end' <<<"${stats}") || cost=inconnu
