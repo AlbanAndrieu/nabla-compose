@@ -9,7 +9,7 @@
       "env": "LITELLM_BABABOU_BB10_API_KEY",
       "paid": true,
       "proposal": {
-        "key_alias": "ide-bababou",
+        "key_alias": "bench_model",
         "models": [
           "coder",
           "coder-small",

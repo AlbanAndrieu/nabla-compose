@@ -29,7 +29,7 @@ def ide_keys() -> dict[str, list[str]]:
 
 
 def test_every_ide_key_declares_the_same_scope() -> None:
-    assert ide_keys() == {alias: IDE_SCOPE for alias in ("ide", "openhands", "ide-bababou")}
+    assert ide_keys() == {alias: IDE_SCOPE for alias in ("ide", "openhands", "bench_model")}
 
 
 def test_the_scope_covers_the_whole_coder_chain_with_astra_first() -> None:
