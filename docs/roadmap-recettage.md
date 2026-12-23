@@ -9,3 +9,5 @@ Cet index ne vaut ni autorisation d'appliquer ni preuve de réception.
 | H10 / 4 — profils | [Preview et budgets](recettes/h10-profile-preview.md) | 56 tests + 58 sous-tests PASS ; runtime NOT_RUN | Propriétaire / Workstation, capture privée autorisée |
 | H16 / 5 — ESO/Keycloak | [Reliquats](recettes/h16-eso-keycloak.md) | 30 tests PASS ; ghcr-pull reçu le 21/12 soir ; parcours SSO NOT_RUN | Propriétaire / Workstation, accès autorisé |
 | H04 / 6 — DECEPTION | [Inventaire préalable](recettes/h04-deception-inventory.md) | 23 tests / 45 sous-tests PASS, 5 NOT_RUN (root) ; runtime NOT_RUN, BLOCKED | Propriétaire / Workstation, inventaire autorisé |
+| H19 / 7 — recette finale | [Recette H19 HAOS](recettes/7.md) | NOT_RUN | Propriétaire / agent, hors ligne |
+

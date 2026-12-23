@@ -1,4 +1,6 @@
 # Portefeuille Homelab — arbitrage inter-dépôts
+[Voir la recette H19 HAOS dans recettes/7.md](recettes/7.md)
+
 
 [Recettes Workstation en attente](roadmap-recettage.md) — réception distincte du code et des tests.
 

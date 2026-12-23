@@ -9,6 +9,8 @@ réussissent (collecteur, contrat Gatus, diagnostic et rapprochement).
 Réutilisation du contrat Gatus existant, sans nouvelle dépendance ni sonde.
 Les compteurs déterminent le verdict indépendamment de l'expurgation des IDs.
 Aucun statut DEPLOYED/ACCEPTED déduit des tests.
+| 7 | RUNTIME | blocage | docs/recettes/7.md |
+
 
 ## Consolidation
 
