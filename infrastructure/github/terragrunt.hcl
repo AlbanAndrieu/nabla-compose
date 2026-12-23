@@ -195,8 +195,9 @@ inputs = {
     # passed alone and broke master together, hence the up-to-date branch requirement.
     "nabla-compose" = {
       required_checks = {
-        "GitGuardian Security Checks" = 46505
-        "pre-commit"                  = 15368
+        "GitGuardian Security Checks"        = 46505
+        "pre-commit"                         = 15368
+        "Alloy / Loki / Prometheus contract" = 15368
       }
       strict_required_status_checks = true
     }
