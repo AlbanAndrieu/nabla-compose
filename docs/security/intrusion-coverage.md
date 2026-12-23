@@ -20,9 +20,9 @@
 | auditd workstation | Écritures sur identités, sudoers, PAM, sshd, cron, unités, modules, `ld.so.preload` | `/var/log/audit` | 8 × 32 Mo | ansible-workstation | **À prouver (3.1)** |
 | AIDE, rkhunter, Lynis, ClamAV | Intégrité et rootkits, chaque jour ou semaine | rapports locaux | Non établie | ansible-workstation | Non |
 | Docker workstation | Journaux des conteneurs | `json-file` local, écarté : lire le socket équivaut à root | Rotation Docker | ansible-workstation | Non, choix documenté |
-| Docker TrueNAS | Journaux des conteneurs | proxy en lecture → Alloy, sur étiquette | Loki 30 j | nabla-compose | Seulement le rôle `media` |
+| Docker TrueNAS | Journaux des conteneurs | proxy en lecture → Alloy, sur étiquette | Loki 30 j | nabla-compose | Rôles `media` et `security` (Vaultwarden) |
 | TrueNAS | Sessions, sudo, partages SMB | [audit intégré](https://www.truenas.com/docs/scale/25.10/scaletutorials/systemsettings/auditingscale/) | Une semaine au moins selon l'éditeur | nabla-compose | Non |
-| Vaultwarden | [Échecs de connexion et de jeton d'administration](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup) | sortie standard → `json-file` | 3 × 10 Mo | nabla-compose | Non |
+| Vaultwarden | [Échecs de connexion et de jeton d'administration](https://github.com/dani-garcia/vaultwarden/wiki/Fail2Ban-Setup) | sortie standard → Alloy (liste blanche, compte masqué) → Loki | Loki 30 j | nabla-compose | Oui, échecs et battement seuls |
 | Cloudflare Access | Autorisations et refus | portail Cloudflare | [24 h en offre gratuite, 30 j ou 180 j sinon](https://developers.cloudflare.com/cloudflare-one/insights/logs/) | nabla-compose | Non |
 | Wazuh | Intégrité, paquets, journaux d'hôte | gestionnaire et indexeur dédiés | Non établie | nabla-compose, ansible-workstation | Non : agent désactivé, alertes non reliées |
 | Microsoft Sentinel | Connexions Entra ID, règles `kc01` à `kc06` | Azure | Non établie | nabla-compose | Séparé, voir 1.5 |
@@ -41,14 +41,14 @@
 | Accès initial | T1078 compte valide | Keycloak | `KeycloakLoginAfterFailureBurstByIp`, `KeycloakLoginAfterFailureBurstByUser` | RÈGLE |
 | Accès initial | T1078 compte valide | Cloudflare Access, TrueNAS | Journaux non centralisés | AVEUGLE |
 | Identifiants | T1110 force brute | Keycloak | `KeycloakLoginErrorBurstByIp`, `KeycloakLoginErrorBurstByUser` | RÈGLE |
-| Identifiants | T1110, T1555 coffre de mots de passe | Vaultwarden | Sortie du conteneur non collectée | AVEUGLE |
+| Identifiants | T1110, T1555 coffre de mots de passe | Vaultwarden | `VaultwardenLoginFailureBurst`, `VaultwardenAdminTokenFailure` ; le succès ne laisse aucune ligne exploitable | RÈGLE (tentative) |
 | Élévation | T1611 évasion de conteneur | Talos | `FalcoRuntimeAlert` | RÈGLE |
 | Élévation | T1611 évasion de conteneur | Docker TrueNAS | Aucun capteur d'exécution | AVEUGLE |
 | Persistance | T1098, T1136 comptes | Keycloak | `KeycloakAdminAction` | RÈGLE |
 | Persistance | T1098, T1136, T1610 comptes et conteneurs | TrueNAS | Audit local seulement | AVEUGLE |
 | Mouvement latéral | T1021 services distants | LAN | `NtopngAlert`, `SuricataHighSeverityAlert` | RÈGLE (signal réseau) |
 | Exfiltration | T1048, T1567 | LAN | `NtopngAlert` ; contenu chiffré | RÈGLE (indice faible) |
-| Neutralisation | T1562 capteur arrêté | Suricata, CrowdSec, Keycloak, Falco | `SuricataEventsAbsent`, `CrowdSecMetricsTargetDown`, `CrowdSecMetricsTargetAbsent`, `KeycloakLogsAbsent`, `FalcoHeartbeatAbsent` | RÈGLE |
+| Neutralisation | T1562 capteur arrêté | Suricata, CrowdSec, Keycloak, Falco, Vaultwarden | `SuricataEventsAbsent`, `CrowdSecMetricsTargetDown`, `CrowdSecMetricsTargetAbsent`, `KeycloakLogsAbsent`, `FalcoHeartbeatAbsent`, `VaultwardenLogsAbsent` | RÈGLE |
 | Neutralisation | T1562 chaîne d'alerte arrêtée | Loki de TrueNAS, Alertmanager, Apprise | `AlertChainHeartbeat` et observateur de la workstation | RÈGLE |
 
 ### Workstation
@@ -70,7 +70,7 @@
 
 | Rang | Écart | Pourquoi ce rang | Fermeture avec l'existant | Tâche |
 | --- | --- | --- | --- | --- |
-| 1 | Vaultwarden | Exposé sur Internet, contient tous les secrets | Étiquette de collecte Alloy et règle sur les échecs | 2.9 |
+| 1 | Vaultwarden | Exposé sur Internet, contient tous les secrets | Codé le 23/12, à déployer : collecte filtrée et trois règles | 2.9 |
 | 2 | TrueNAS : sessions, sudo, comptes | Héberge presque tout, chaîne d'alerte comprise ; exposition LAN et Access | Audit intégré vers Alloy, faisabilité à établir | 2.10 |
 | 3 | auditd de la workstation, clés SSH, sudo | Poste d'administration de tout le reste | Journal déjà expédié ; deux surveillances à ajouter | 3.1, 3.2 |
 | 4 | Cloudflare Access | Porte d'entrée publique, mais Keycloak et les applications voient la suite | Lecture périodique, à étudier après les rangs 1 à 3 | — |
