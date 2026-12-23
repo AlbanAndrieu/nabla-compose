@@ -109,6 +109,38 @@ Plus de 5 échecs PAM en 10 min. `sudo` ou le verrou d'écran indiquent souvent 
 
 Le journal n'arrive plus depuis 30 min. Workstation éteinte : normal. Allumée : contrôler Alloy, et traiter un arrêt inexpliqué comme une tentative de dissimulation.
 
+### WorkstationSshLogin
+
+Connexion SSH acceptée, alors que `sshd` est installé mais arrêté par choix : **attendue seulement si vous venez de l'activer**. Lire l'adresse, le compte et l'empreinte de clé dans `{job="workstation-journal", syslog_identifier=~"sshd.*"}`. Confinement possible : arrêter `ssh.service`, fermer la session, retirer la clé.
+
+### WorkstationSshKeyChanged
+
+`authorized_keys` a été écrit, pour l'utilisateur ou `root`. Comparer le fichier à la sauvegarde Restic et relever le programme (`comm`, `exe`) et la session (`auid`, `ses`) de la ligne d'audit. Confinement possible : retirer la clé inconnue, puis chercher par où elle est arrivée.
+
+### WorkstationPreloadChanged
+
+`/etc/ld.so.preload` charge du code dans tous les programmes ; ce fichier n'a pas d'usage normal ici. Traiter comme une compromission jusqu'à preuve du contraire. **Ne pas se fier aux commandes du poste** : examiner le disque depuis un support externe.
+
+### WorkstationPersistenceChanged
+
+Tâche cron (`persistence`) ou unité systemd (`systemd_units`) écrite, système ou utilisateur. Fausses alertes typiques : installation d'un paquet, `systemctl enable`, Ansible. Les écritures de `snapd` sont ignorées. Confinement possible : désactiver l'unité et en garder une copie.
+
+### WorkstationPrivilegeChanged
+
+Écriture sur les comptes, `sudoers`, PAM, `sshd` ou la configuration d'audit ; `watch` dit lequel. Fausses alertes typiques : mise à jour de paquets, Ansible. L'usage de `sudo` lui-même n'est pas couvert. Confinement possible : restaurer le fichier, verrouiller le compte ajouté.
+
+### WorkstationSensorStopped
+
+`auditd`, CrowdSec, fail2ban, UFW ou AppArmor s'est arrêté sans redémarrage ni extinction du poste. Relancer le service, puis chercher qui l'a arrêté.
+
+### WorkstationAuditDisabled
+
+Des règles d'audit ont été retirées, ou l'audit coupé. `augenrules --load` retire aussi les anciennes règles : normal pendant un apply Ansible. Sinon, recharger les règles et traiter comme une tentative de dissimulation.
+
+### WorkstationAuditAbsent
+
+Le journal arrive mais aucun événement d'audit depuis 2 h : les règles ci-dessus sont aveugles. Contrôler `systemd-journald-audit.socket`, puis `auditctl -s` et `auditctl -l`. **C'est aussi le résultat attendu si la preuve 3.1 échoue.**
+
 ### FalcoRuntimeAlert
 
 Falco a vu un comportement de gravité avertissement ou plus, ou un shell interactif dans un conteneur. Lire la règle, l'espace de noms et le pod dans `{namespace="falco"}`. Un `kubectl exec` du propriétaire est une fausse alerte. Confinement possible : isoler le pod par NetworkPolicy **avant** de le supprimer, sinon les preuves sont perdues.
@@ -144,7 +176,7 @@ systemctl --user daemon-reload && systemctl --user enable --now nabla-alert-chai
 
 Déployer d'abord la règle dans Loki, sinon l'observateur annonce `HEARTBEAT_ABSENT`. Pour observer sans session ouverte : `loginctl enable-linger`.
 
-**Maintenance annoncée** : `observe-alert-chain.py maintenance --hours 2` (24 h au plus, `0` pour y mettre fin). La surveillance reprend seule à l'échéance.
+**Maintenance annoncée** : `observe-alert-chain.py maintenance --hours 2` (24 h au plus, `0` pour y mettre fin). La surveillance reprend seule à l'échéance. La commande pose aussi un silence Alertmanager sur les alertes que des travaux déclenchent : clés SSH, persistance, privilèges, capteur arrêté, audit désactivé. Une connexion SSH et `ld.so.preload` alertent toujours. Le silence coupe seulement Slack : Alertmanager l'affiche et Mimir garde l'alerte.
 
 **Réception** : déclarer l'essai, arrêter Apprise moins de 30 min, relever les heures des deux messages (perte, retour).
 
@@ -160,5 +192,6 @@ Déployer d'abord la règle dans Loki, sinon l'observateur annonce `HEARTBEAT_AB
 2. **Falco** : réappliquer les valeurs (`json_output`, relevé périodique), puis `kubernetes/platform-tools/falco-loki-rules.yaml`.
 3. **Loki, Prometheus, Alertmanager** : recharger règles et routage. Le redéploiement de l'App `grafana` active aussi l'envoi des alertes à Mimir : après une première alerte, `ALERTS{state!=""}` doit renvoyer une série dans la source Mimir de Grafana.
 4. **Vaultwarden**, dans cet ordre : Alloy **avant** l'étiquette `com.albandrieu.nabla.logs`, sinon des lignes non filtrées, jetons de session compris, entrent dans Loki ; puis l'App Vaultwarden, Gatus, et les règles. Vérifier que `{container="vaultwarden"} |= "token="` ne renvoie rien, et que l'adresse d'un échec volontaire depuis Internet est bien celle du client.
+5. **Workstation** : règles auditd par `playbooks/security-scans.yml` d'ansible-workstation, **avant** les règles Loki, puis réinstaller `observe-alert-chain.py`. Preuve 3.1 : déclarer une maintenance, exécuter `touch ~/.config/systemd/user/nabla-test.service`, le supprimer, puis chercher `{job="workstation-journal", transport="audit"} |= "systemd_units"`.
 
 Vérifier que Loki a chargé les groupes : **un seul fichier de règles invalide empêche le chargement de toutes les règles du même Loki**. Retour arrière : revert Git, puis redéploiement revu ; supprimer le ConfigMap `falco-loki-rules` si nécessaire.

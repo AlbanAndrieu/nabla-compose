@@ -8,7 +8,8 @@ It sends closed reason codes only, never an alert, a log line or an account name
 
   observe-alert-chain.py check                 read-only, sends nothing (exit 1 when the chain is lost)
   observe-alert-chain.py run                   timer entry point: remembers failures, notifies
-  observe-alert-chain.py maintenance --hours 2 defer notifications for at most 24 h (0 ends it)
+  observe-alert-chain.py maintenance --hours 2 defer notifications for at most 24 h (0 ends it), and
+                                               silence the workstation alerts that planned work triggers
 
 Procedure: docs/runbooks/intrusion-alerts.md#alertchainheartbeat
 """
@@ -39,6 +40,15 @@ FAILURES_BEFORE_NOTICE = 2  # one slow answer, or the first run after a resume, 
 STALE_RUN = 15 * 60  # the workstation slept: older failures prove nothing
 REMINDER = 4 * 3600
 MAX_MAINTENANCE_HOURS = 24
+# Never silenced: an SSH login, ld.so.preload, or audit events that stop arriving. A silence only mutes
+# Slack: Alertmanager lists it, it expires alone, and Mimir keeps the state of the alert.
+PLANNED_WORK = (
+    "WorkstationAuditDisabled",
+    "WorkstationPersistenceChanged",
+    "WorkstationPrivilegeChanged",
+    "WorkstationSensorStopped",
+    "WorkstationSshKeyChanged",
+)
 
 
 def config_file() -> Path:
@@ -49,7 +59,7 @@ def state_file() -> Path:
     return Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state") / "nabla/alert-chain.json"
 
 
-def fetch(url: str) -> bytes:
+def fetch(url: str | urllib.request.Request) -> bytes:
     # LAN addresses only: never through a proxy.
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     with opener.open(url, timeout=10) as response:
@@ -114,8 +124,8 @@ def decide(state: dict, reasons: list[str], now: float) -> tuple[dict, str | Non
     return state, f"VISIBILITE_PERDUE: alert chain, {', '.join(reasons)} since {utc(state['lost_since'])}. {SHEET}"
 
 
-def utc(timestamp: float) -> str:
-    return datetime.fromtimestamp(timestamp, timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+def utc(timestamp: float, layout: str = "%Y-%m-%dT%H:%MZ") -> str:
+    return datetime.fromtimestamp(timestamp, timezone.utc).strftime(layout)
 
 
 def webhook() -> str:
@@ -155,6 +165,47 @@ def desktop(message: str) -> None:
         pass  # no desktop session: Slack stays the channel of record
 
 
+def silence(previous: str | None, now: float, until: float, call: Callable = fetch) -> str | None:
+    """Replace the maintenance silence in Alertmanager; returns the new id, None once ended."""
+    created = None
+    if until > now:
+        body = {
+            "matchers": [
+                {"name": "asset", "value": "workstation", "isRegex": False, "isEqual": True},
+                {"name": "alertname", "value": "|".join(PLANNED_WORK), "isRegex": True, "isEqual": True},
+            ],
+            "startsAt": utc(now, "%Y-%m-%dT%H:%M:%SZ"),
+            "endsAt": utc(until, "%Y-%m-%dT%H:%M:%SZ"),
+            "createdBy": "observe-alert-chain",
+            "comment": "Declared workstation maintenance",
+        }
+        request = urllib.request.Request(
+            f"{ALERTMANAGER}/api/v2/silences", json.dumps(body).encode(), {"Content-Type": "application/json"}
+        )
+        created = str(json.loads(call(request))["silenceID"])
+    if previous:
+        try:
+            call(urllib.request.Request(f"{ALERTMANAGER}/api/v2/silence/{urllib.parse.quote(previous, safe='')}", method="DELETE"))
+        except urllib.error.HTTPError as error:
+            if error.code not in {404, 500}:  # already expired or forgotten
+                raise
+    return created
+
+
+def maintenance(now: float, hours: float) -> int:
+    until = now + hours * 3600
+    state = load_state() | {"maintenance_until": until}
+    save_state(state)
+    print(f"maintenance_until={utc(until)}")
+    try:
+        state["silence_id"] = silence(state.get("silence_id"), now, until)
+    except (OSError, ValueError, KeyError, TypeError):
+        print("ERROR: Alertmanager did not change its silence: workstation alerts are handled as before", file=sys.stderr)
+        return 1
+    save_state(state)
+    return 0
+
+
 def run(now: float) -> int:
     reasons = observe()
     state, message = decide(load_state(), reasons, now)
@@ -185,10 +236,7 @@ def main() -> int:
     if options.command == "maintenance":
         if not 0 <= options.hours <= MAX_MAINTENANCE_HOURS:
             parser.error(f"--hours must be between 0 and {MAX_MAINTENANCE_HOURS}")
-        until = time.time() + options.hours * 3600
-        save_state(load_state() | {"maintenance_until": until})
-        print(f"maintenance_until={utc(until)}")
-        return 0
+        return maintenance(time.time(), options.hours)
     return run(time.time())
 
 

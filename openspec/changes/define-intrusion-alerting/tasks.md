@@ -25,7 +25,7 @@
 ## 3. Workstation (ansible-workstation)
 
 - [ ] 3.1 Prouver l'arrivée des événements auditd dans Loki, sinon proposer leur expédition.
-- [ ] 3.2 Ajouter à auditd les clés SSH et les unités systemd utilisateur, puis couvrir connexion inhabituelle, sudo, clé SSH, unité systemd, `ld.so.preload` et arrêt d'un capteur, avec exclusion des maintenances déclarées.
+- [x] 3.2 Ajouter à auditd les clés SSH et les unités systemd utilisateur, puis couvrir connexion inhabituelle, sudo, clé SSH, unité systemd, `ld.so.preload` et arrêt d'un capteur, avec exclusion des maintenances déclarées. **23/12 : `CODED/TESTED`**, essai avec un vrai noyau, journald, Alloy, Loki et Alertmanager. Règles auditd dans ansible-workstation. Reste `SOURCE` : l'usage de sudo et la connexion locale, indiscernables d'un usage normal. Déploiement `NOT_RUN`, dépend de 3.1.
 - [ ] 3.3 Activer l'agent Wazuh seulement si 1.4 le retient. **Non retenu le 23/12** : à rouvrir selon les critères de l'étude, sinon à retirer à l'archivage.
 
 ## 4. Briefing et Slack (nabla-openclaw)
