@@ -88,5 +88,5 @@ Une seule question attend le propriétaire. Les quatre autres sont réversibles 
 1. **Sentinel, propriétaire requis** : selon le type d'abonnement Azure, la fin de l'essai arrête le service ou commence à facturer. Seul le portail le dit. Défaut recommandé : aucune dépense, donc arrêt avant l'échéance.
 2. Alerte immédiate : Slack seul. Telegram reste dans la synthèse.
 3. Heures calmes : Slack sans réveil, puis réévaluation après les 14 jours d'observation.
-4. Observateur hors TrueNAS : la workstation ou Talos, sans service externe ; choix à la tâche 2.5.
+4. Observateur hors TrueNAS : la workstation, sans service externe. Talos est écarté (2.5) : `taloscp01` est une VM de TrueNAS. Contrepartie : rien n'observe quand la workstation est éteinte.
 5. Seuils de la spec retenus au départ : 5 minutes, 30 minutes et 2 fausses alertes par semaine, à ajuster sur mesure.

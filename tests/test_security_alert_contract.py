@@ -47,6 +47,9 @@ def sheets() -> set[str]:
 
 def violations(rule: dict, known: set[str]) -> list[str]:
     labels, problems = rule["labels"], []
+    if labels.get("notify") == "heartbeat":  # proof of life, not an alert: no state to report
+        expected = {"notify": "heartbeat", "asset": "alert-chain", "severity": "none", "scope": "heartbeat"}
+        return [] if labels == expected and rule["alert"] in known else ["heartbeat"]
     if labels.get("state") not in AUTOMATIC_STATES:
         problems.append("state")
     if not labels.get("asset") or "$labels.user" in labels["asset"]:
@@ -91,7 +94,7 @@ def test_contract_rejects_an_incomplete_rule(label: str, value: str | None, prob
 def test_observed_rules_stay_silent_and_the_message_links_the_sheet() -> None:
     config = yaml.safe_load(read("apps/prometheus/alertmanager.yml"))
     [route] = config["route"]["routes"]
-    assert route == {"receiver": "observation", "matchers": ['notify = "observation"']}
+    assert route == {"receiver": "observation", "matchers": ['notify =~ "observation|heartbeat"']}
     receivers = {r["name"]: r for r in config["receivers"]}
     assert receivers["observation"] == {"name": "observation"}
     body = receivers["apprise"]["webhook_configs"][0]["payload"]["body"]

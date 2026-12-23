@@ -1,0 +1,18 @@
+---
+# Signal of life of the alert chain, always firing while it works and never sent to Slack.
+# Fed by the workstation journal, it proves Alloy -> Loki -> ruler -> Alertmanager in one signal.
+# scripts/workstation/observe-alert-chain.py watches it from outside TrueNAS and reports its absence.
+groups:
+  - name: Heartbeat
+    interval: 1m
+    rules:
+      - alert: AlertChainHeartbeat
+        expr: sum(count_over_time({job="workstation-journal"}[10m])) > 0
+        labels:
+          notify: heartbeat
+          asset: alert-chain
+          severity: none
+          scope: heartbeat
+        annotations:
+          summary: "The alert chain is alive"
+          description: "Expected to fire permanently; its absence is reported by the workstation observer."

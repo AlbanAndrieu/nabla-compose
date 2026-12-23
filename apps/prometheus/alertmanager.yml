@@ -17,9 +17,10 @@ route:
   routes:
     # New security rules are observed for 14 days before they may notify (define-intrusion-alerting
     # 5.1): visible in Alertmanager, silent on Slack. Promote a rule by removing its label.
+    # The heartbeat is read by the workstation observer (observe-alert-chain.py), never sent.
     - receiver: observation
       matchers:
-        - notify = "observation"
+        - notify =~ "observation|heartbeat"
 
 receivers:
   - name: apprise

@@ -11,6 +11,7 @@ Spec : [define-intrusion-alerting](../../openspec/changes/define-intrusion-alert
 | `alertname` | Nom de la règle, et ancre de sa fiche ci-dessous |
 | `severity` | `warning` ou `critical` |
 | `notify: observation` | Facultatif : visible dans Alertmanager, **muet sur Slack** |
+| `notify: heartbeat` | Réservé au signal de vie, sans `state` |
 
 Une règle nouvelle naît avec `notify: observation`. Après 14 jours de mesure (tâche 5.1) et au plus 2 fausses alertes par semaine, retirer ce libellé par une PR ; sinon régler la règle. Pendant l'observation, consulter Alertmanager : **l'absence de message Slack ne prouve rien pour ces règles**.
 
@@ -97,6 +98,41 @@ Falco a vu un comportement de gravité avertissement ou plus, ou un shell intera
 ### FalcoHeartbeatAbsent
 
 Aucun relevé périodique de Falco depuis 45 min, tous nœuds confondus. Contrôler le DaemonSet avec `scripts/talos/install-platform-tools.sh --check falco`, puis la collecte. Limite : la panne d'un seul nœud n'est pas détectée.
+
+## Chaîne d'alerte
+
+### AlertChainHeartbeat
+
+Ce signal est **toujours actif** quand la chaîne fonctionne ; Slack ne le reçoit jamais. Le journal de la workstation l'alimente : il prouve la collecte, Loki, ses règles et Alertmanager. `scripts/workstation/observe-alert-chain.py` le lit toutes les 5 min depuis la workstation et écrit directement à Slack `VISIBILITE_PERDUE`, avec un code :
+
+| Code | À contrôler |
+| --- | --- |
+| `ALERTMANAGER_UNREACHABLE` | TrueNAS, réseau, puis App Prometheus |
+| `HEARTBEAT_ABSENT` | Alloy de la workstation, Loki, puis le chargement des règles |
+| `APPRISE_UNREACHABLE` | App Apprise ; les alertes sont calculées mais ne partent plus |
+
+L'observateur est sur la workstation parce que le plan de contrôle Talos est lui-même une VM de TrueNAS.
+
+**Installation** (utilisateur, sans `sudo`), depuis un checkout publié :
+
+```sh
+install -D -m 0755 scripts/workstation/observe-alert-chain.py ~/.local/lib/nabla/observe-alert-chain.py
+install -D -m 0644 -t ~/.config/systemd/user config/workstation/systemd/nabla-alert-chain.{service,timer}
+install -d -m 0700 ~/.config/nabla
+( umask 077; "${EDITOR:-vi}" ~/.config/nabla/alert-chain.env )  # NABLA_ALERT_CHAIN_SLACK_WEBHOOK_URL=…
+~/.local/lib/nabla/observe-alert-chain.py check
+systemctl --user daemon-reload && systemctl --user enable --now nabla-alert-chain.timer
+```
+
+Déployer d'abord la règle dans Loki, sinon l'observateur annonce `HEARTBEAT_ABSENT`. Pour observer sans session ouverte : `loginctl enable-linger`.
+
+**Maintenance annoncée** : `observe-alert-chain.py maintenance --hours 2` (24 h au plus, `0` pour y mettre fin). La surveillance reprend seule à l'échéance.
+
+**Réception** : déclarer l'essai, arrêter Apprise moins de 30 min, relever les heures des deux messages (perte, retour).
+
+**Limites** : aucune surveillance quand la workstation est éteinte ou en veille ; `/status` d'Apprise ne prouve pas la livraison sur Slack ; le Loki de Talos (règles Keycloak et Falco) n'a pas ce battement.
+
+**Retour arrière** : `systemctl --user disable --now nabla-alert-chain.timer`.
 
 ## Mise en service
 
