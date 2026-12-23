@@ -58,6 +58,44 @@ class GateTests(unittest.TestCase):
         self.assertIn(".agents/skills/nabla-roadmap-loop/SKILL.md", calls)
         self.assertNotIn("claude", calls)
 
+    def test_codex_batch_is_committed_checked_and_published_by_the_gate(self):
+        # 23/12 : sandbox Codex, .git en lecture seule et SWC refusé : rien publié. La porte publie.
+        git = lambda *a, cwd=self.clone: subprocess.run(["git", *a], cwd=cwd, env=self.env, check=True, capture_output=True)
+        origin = self.work / "origin.git"
+        self.env.update(GIT_CONFIG_GLOBAL=str(self.work / "gitconfig"), GIT_CONFIG_NOSYSTEM="1")
+        (self.work / "gitconfig").write_text("[user]\n name = t\n email = t@example.invalid\n")
+        git("init", "-q", "--bare", "--initial-branch=master", str(origin), cwd=self.work)
+        git("init", "-q", "--initial-branch=feat/x")
+        (self.clone / "row.md").write_text("A3\n")
+        git("add", ".")
+        git("commit", "-qm", "init")
+        git("remote", "add", "origin", str(origin))
+        (self.clone / "scripts/agent-pass-triage.py").write_text(
+            "import os,sys\nprint('Porte : PASS' if sys.argv[1]=='check' else os.environ['FAKE_TRIAGE_OUT'])\n")
+        (self.bin / "codex").write_text(
+            "#!" + sys.executable + "\nimport re,sys,pathlib\n"
+            "msg=re.search(r'dans (\\S+commit-msg)', sys.argv[-1]).group(1)\n"
+            "pathlib.Path(msg).write_text('feat(roadmap): A3 livré\\n')\n"
+            "pathlib.Path('row.md').write_text('A3 RUNTIME_WAIT\\n')\n")
+        (self.bin / "gh").write_text("#!/bin/sh\necho \"gh $*\" >>\"$FAKE_CALLS\"\n"
+                                     "case \"$1 $2\" in 'pr create') echo https://pr/1;; esac\n")
+        for f in ("codex", "gh"):
+            (self.bin / f).chmod(0o755)
+        (self.bin / "git-agent-push").write_text("#!/bin/sh\nexec git push -q \"$@\"\n")
+        (self.bin / "git-agent-push").chmod(0o755)
+        calls = self.gate("ITEM : ROADMAP_A3\n1. ROADMAP_A3 : cat row.md\nACTIONABLE : oui")
+        log = next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text()
+        self.assertIn("publié sur https://pr/1", log)
+        self.assertIn("gh pr create --draft", calls)
+        pushed = subprocess.run(["git", "log", "--format=%s", "feat/x"], cwd=origin, capture_output=True, text=True).stdout
+        self.assertIn("feat(roadmap): A3 livré", pushed)
+
+    def test_codex_prompt_embeds_item_content(self):
+        (self.clone / "row.md").write_text("contenu-A3\n")
+        calls = self.gate("1. ROADMAP_A3 : cat row.md\nACTIONABLE : oui")
+        self.assertIn("--- 1. ROADMAP_A3", calls)
+        self.assertIn("contenu-A3", calls)
+
     def test_site_roadmap_items_are_code_work(self):
         # 23/12 : `ROADMAP_H` seul envoyait A3, SEC-02, S5 du Site au réglage léger.
         for item in ("ROADMAP_A3", "ROADMAP_SEC-02", "ROADMAP_S5"):

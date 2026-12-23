@@ -95,11 +95,36 @@ case ${runner} in
     echo "agent-pass-gate : passe confiée à codex ${model} (effort ${effort})" >>"${log}" ;;
 esac
 
+# Sortie bornée des COMMAND d'ITEM (lecture seule, produites par notre triage) : le moteur ne
+# relance pas ces lectures, chaque commande évitée épargne une relecture de tout son contexte.
+item_contents() {
+  # `|| true` : sans ITEM lisible (grep vide) ou commande en échec, la passe continue (set -e).
+  { grep -E '^[0-9]+\. [A-Z_0-9#-]+ : ' <<<"${out}" || true; } | while IFS= read -r line; do
+    printf -- '--- %s\n' "${line%% : *}"
+    (cd "${root}" && timeout 60 bash -c "${line#* : }" 2>&1 | head -c 3000) || true
+    printf '\n'
+  done
+}
+commit_msg=${ops}/tmp/${run_id}.commit-msg
+
 # Codex ne connaît pas les commandes /skill : chemin du skill explicite, valable pour tout moteur.
 prompt="Passe roadmap planifiée : lis et applique .agents/skills/nabla-roadmap-loop/SKILL.md, puis AGENTS.md.
 Personne ne répond pendant la passe : ne pose aucune question, applique les règles du skill.
 PASS_RUN_ID=${run_id}. Le triage est déjà fait (ne pas relancer start) :
 ${out}"
+if [[ ${runner} == codex ]]; then
+  # Sandbox Codex : .git en lecture seule et cache SWC refusé (passe A4 du 23/12, rien publié).
+  # Le modèle édite et lance ses tests ciblés ; la porte commite, lance check (L3) et publie.
+  prompt+="
+
+Publication par la porte : ne lance ni git commit, ni git push, ni gh pr, ni npm run quality:agent:publish.
+Quand le lot est prêt, écris le message de commit (conventionnel, français, ligne
+Co-Authored-By: Codex <noreply@openai.com> à la fin) dans ${commit_msg} ; la porte commite tout le
+diff du clone, lance check puis pousse et ouvre la PR Draft. Sans changement utile, n'écris pas ce fichier.
+
+Contenu des éléments :
+$(item_contents)"
+fi
 
 if [[ ${AGENT_PASS_DRY_RUN:-} == 1 ]]; then
   echo "agent-pass-gate : DRY_RUN, moteur non appelé" >>"${log}"
@@ -138,11 +163,7 @@ ${out}
 
 Contenu des éléments :
 EOF
-    grep -E '^[0-9]+\. [A-Z_0-9]+ : ' <<<"${out}" | while IFS= read -r line; do
-      printf -- '--- %s\n' "${line%% : *}"
-      timeout 60 bash -c "${line#* : }" 2>&1 | head -c 3000
-      printf '\n'
-    done
+    item_contents
   } >"${task}"
   echo "agent-pass-gate : passe confiée à OpenHands (${task})" >>"${log}"
   rc=0
@@ -173,8 +194,43 @@ run_engine() {
     return "${rc}"
   fi
 }
+# Publication par le CPU (moteur codex) : commit (hooks actifs), check = porte L3 hors sandbox,
+# puis push et PR Draft. Le clone de passe est dédié et propre au départ (le triage refuse un
+# arbre sale) : tout son diff appartient à la passe.
+publish() {
+  [[ -s ${commit_msg} ]] || { echo "agent-pass-gate : aucun lot à publier" >>"${log}"; return 0; }
+  local branch n pr
+  branch=$(git -C "${root}" symbolic-ref --quiet --short HEAD)
+  for n in 1 2 3; do  # les autofixers des hooks modifient puis refusent : réindexer et recommencer
+    git -C "${root}" add --all
+    git -C "${root}" commit -q -F "${commit_msg}" >>"${log}" 2>&1 && break
+    ((n < 3)) || { echo "agent-pass-gate : commit refusé par les hooks, lot laissé dans le clone" >>"${log}"; return 1; }
+  done
+  for _ in $(seq 1 "${AGENT_PASS_GATE_POLLS:-12}"); do
+    out=$(triage check 2>&1) || true
+    grep -q '^EN_COURS' <<<"${out}" || break
+  done
+  printf '%s\n' "${out}" >>"${log}"
+  if ! grep -q '^Porte : PASS' <<<"${out}"; then
+    echo "agent-pass-gate : porte L3 non verte, commit local gardé pour la passe suivante (GATE_*)" >>"${log}"
+    return 1
+  fi
+  if command -v git-agent-push >/dev/null; then
+    (cd "${root}" && git-agent-push -u origin "${branch}") >>"${log}" 2>&1 || return 1
+  else
+    git -C "${root}" push -q -u origin "${branch}" >>"${log}" 2>&1 || return 1
+  fi
+  pr=$(cd "${root}" && gh pr list --head "${branch}" --state open --json url --jq '.[0].url' 2>/dev/null)
+  if [[ -z ${pr} ]]; then
+    pr=$(cd "${root}" && gh pr create --draft --head "${branch}" --title "$(head -1 "${commit_msg}")" \
+      --body-file "$([[ -s ${log%.log}.last.md ]] && echo "${log%.log}.last.md" || echo "${commit_msg}")" 2>>"${log}") || return 1
+  fi
+  echo "agent-pass-gate : publié sur ${pr}" >>"${log}"
+}
+
 if AGENT_PASS_OWNER=${run_id} PASS_RUN_ID=${run_id} run_engine; then
   rm -f "${seen}.gate"
+  if [[ ${runner} == codex ]]; then publish || exit 1; fi
 else
   echo "agent-pass-gate : ${runner} a échoué (rc=$?), lignes de roadmap remises à proposer" >>"${log}"
   restore_seen
