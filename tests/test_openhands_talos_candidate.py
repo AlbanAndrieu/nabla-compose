@@ -118,6 +118,7 @@ class OpenHandsTaskStart(unittest.TestCase):
         self.assertIn("OPENHANDS_CONVERSATION=c-1", run.stdout)
         self.assertIn("pull/1", run.stdout)
         self.assertIn("OPENHANDS_COST_USD=inconnu", run.stdout)  # absent de l'API : jamais zéro
+        self.assertIn("OPENHANDS_TOKENS=inconnu", run.stdout)
         self.assertNotIn("session-secret", run.stdout + run.stderr)
         self.assertEqual((body["agent_profile_id"], body["max_iterations"]), ("p-1", 5))
         for name in ("GITHUB_TOKEN", "GH_TOKEN"):

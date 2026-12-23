@@ -9,6 +9,8 @@ from pathlib import Path
 import re
 import unittest
 
+import yaml
+
 ROOT = Path(__file__).resolve().parents[1]
 GATUS = ROOT / "apps/gatus/compose.yml"
 PROM = ROOT / "apps/prometheus/compose.yml"
@@ -46,18 +48,18 @@ class ObservabilityWave2VersionsTest(unittest.TestCase):
         self.assertIn("/mnt/cpool/loki:/loki", source)
         self.assertIn("-verify-config=true", ci)
 
-    def test_observability_ci_runs_on_all_image_and_validator_changes(self) -> None:
-        ci = text(WORKFLOW)
-        for marker in (
-            "apps/gatus/**",
-            "apps/grafana/**",
-            "apps/prometheus/**",
-            "scripts/prometheus/check-config.sh",
-            "tests/test_observability_wave2_versions.py",
-            "tests.test_observability_wave2_versions",
-        ):
-            with self.subTest(marker=marker):
-                self.assertIn(marker, ci)
+    def test_observability_ci_can_be_a_required_check(self) -> None:
+        # Path filter: check never reported, PR blocked. Skipped job: counted as passed.
+        workflow = yaml.load(text(WORKFLOW), Loader=yaml.BaseLoader)
+        pull_request = workflow["on"]["pull_request"]
+        self.assertEqual(pull_request["branches"], ["master"])
+        self.assertLessEqual({"opened", "synchronize", "reopened"}, set(pull_request["types"]))
+        self.assertFalse({"paths", "paths-ignore"} & set(pull_request))
+        job = workflow["jobs"]["validate"]
+        self.assertEqual(job["name"], "Alloy / Loki / Prometheus contract")
+        self.assertNotIn("if", job)
+        for step in job["steps"]:
+            self.assertFalse({"if", "continue-on-error"} & set(step), step["name"])
 
     def test_prometheus_validator_is_shell_checked_in_observability_ci(self) -> None:
         ci = text(WORKFLOW)

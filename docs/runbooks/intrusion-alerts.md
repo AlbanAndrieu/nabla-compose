@@ -1,5 +1,7 @@
 # Alertes d'intrusion — contrat et fiches de réponse
 
+Ce que ces alertes ne voient pas : [étude de couverture](../security/intrusion-coverage.md).
+
 Spec : [define-intrusion-alerting](../../openspec/changes/define-intrusion-alerting/specs/intrusion-alerting/spec.md). Une fiche par règle ; le titre est le nom exact de l'alerte, car Alertmanager en déduit le lien envoyé sur Slack. Le contrôle hors ligne est `tests/test_security_alert_contract.py`.
 
 ## Contrat des libellés
@@ -48,6 +50,22 @@ Une action d'administration a eu lieu. Elle est attendue pendant un import `scri
 ### KeycloakLogsAbsent
 
 Aucune ligne de Keycloak depuis 30 min : les règles d'identité sont aveugles. Contrôler le pod, puis la collecte, puis Loki de Talos. Une coupure sans maintenance est un signal, pas un simple incident technique.
+
+## Coffre — Vaultwarden
+
+Loki ne reçoit que trois formes de lignes, compte masqué. Le compte visé se lit sur l'hôte : `docker logs vaultwarden`.
+
+### VaultwardenLoginFailureBurst
+
+Plus de 5 échecs en 10 min, tous comptes et adresses confondus. Lire les adresses dans `{container="vaultwarden"} |= "Username or password"`. Un client Bitwarden mal configuré ou un mot de passe oublié sont les fausses alertes typiques. Vérifier ensuite les appareils et sessions récents du compte : **Vaultwarden n'écrit pas les connexions réussies de façon exploitable, l'alerte ne dit donc pas si l'attaque a abouti**. Confinement possible : bloquer l'adresse dans Cloudflare, fermer les sessions, changer le mot de passe maître.
+
+### VaultwardenAdminTokenFailure
+
+Un jeton d'administration faux. Depuis Internet, Cloudflare Access protège `/admin` : une adresse publique signifie qu'Access a été franchi ou contourné. Une adresse du LAN désigne un poste à identifier. Confinement possible : désactiver la page d'administration, changer le jeton.
+
+### VaultwardenLogsAbsent
+
+Aucune ligne depuis 15 min. Gatus lit `/api/version` chaque minute, ce qui en produit une. Contrôler dans l'ordre Vaultwarden, Gatus, le proxy Docker, puis Alloy.
 
 ## Réseau
 
@@ -141,5 +159,6 @@ Déployer d'abord la règle dans Loki, sinon l'observateur annonce `HEARTBEAT_AB
 1. **Keycloak** : `kubernetes/keycloak/deployment.yaml` passe le niveau des succès à `info`. Le pod redémarre (stratégie `Recreate`, coupure brève du SSO). Les succès, avec compte et adresse, sont alors conservés 30 jours dans Loki.
 2. **Falco** : réappliquer les valeurs (`json_output`, relevé périodique), puis `kubernetes/platform-tools/falco-loki-rules.yaml`.
 3. **Loki, Prometheus, Alertmanager** : recharger règles et routage.
+4. **Vaultwarden**, dans cet ordre : Alloy **avant** l'étiquette `com.albandrieu.nabla.logs`, sinon des lignes non filtrées, jetons de session compris, entrent dans Loki ; puis l'App Vaultwarden, Gatus, et les règles. Vérifier que `{container="vaultwarden"} |= "token="` ne renvoie rien, et que l'adresse d'un échec volontaire depuis Internet est bien celle du client.
 
 Vérifier que Loki a chargé les groupes : **un seul fichier de règles invalide empêche le chargement de toutes les règles du même Loki**. Retour arrière : revert Git, puis redéploiement revu ; supprimer le ConfigMap `falco-loki-rules` si nécessaire.

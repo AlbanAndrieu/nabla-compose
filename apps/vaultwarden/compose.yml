@@ -19,6 +19,8 @@ services:
     container_name: vaultwarden
     labels:
       com.albandrieu.nabla.entity-ref: component:default/vaultwarden
+      # Alloy ships only the allowlisted lines of this role (apps/grafana/config/alloy.alloy).
+      com.albandrieu.nabla.logs: security
     x-nabla:
       id: vaultwarden
       name: Vaultwarden
@@ -72,7 +74,8 @@ services:
       SMTP_PASSWORD: "${VAULTWARDEN_SMTP_PASSWORD}"
 
       HELO_NAME: "vaultwarden.albandrieu.com"
-      IP_HEADER: "X-Forwarded-For"
+      # Set by Cloudflare on every tunnel request. Vaultwarden rate-limits and logs this address.
+      IP_HEADER: "CF-Connecting-IP"
     volumes:
       - /mnt/cpool/vaultwarden/vw-data/:/data/
     ports:

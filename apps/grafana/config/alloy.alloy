@@ -120,7 +120,29 @@ discovery.relabel "labelled_logs" {
 loki.source.docker "labelled" {
   host       = "tcp://docker-socket-proxy:2375"
   targets    = discovery.relabel.labelled_logs.output
+  forward_to = [loki.process.labelled.receiver]
+}
+
+// role="security" ships an allowlist only. Vaultwarden logs request URIs, session tokens included
+// (/notifications/hub?access_token=...), and Loki has no authentication. The login name is masked:
+// it is typed by the visitor, and may be a password entered in the wrong field.
+loki.process "labelled" {
   forward_to = [loki.write.default.receiver]
+
+  stage.match {
+    selector            = "{role=\"security\"} !~ `^\\[[^\\]]+\\](\\[vaultwarden::api::identity\\]\\[ERROR\\] Username or password is incorrect\\.|\\[vaultwarden::api::admin\\]\\[ERROR\\] Invalid admin token\\.|\\[response\\]\\[INFO\\] \\(version\\) GET /api/version => 200)`"
+    action              = "drop"
+    drop_counter_reason = "security_allowlist"
+  }
+
+  stage.match {
+    selector = "{role=\"security\"}"
+
+    stage.replace {
+      expression = " Username: (.*)$"
+      replace    = "masked"
+    }
+  }
 }
 
 loki.write "default" {

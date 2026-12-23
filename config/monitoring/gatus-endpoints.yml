@@ -787,9 +787,10 @@ endpoints:
     extra-labels:
       nabla_monitor_id: vaultwarden
       nabla_service_id: vaultwarden
-    url: tcp://172.17.0.24:30032
+    # Also the heartbeat of VaultwardenLogsAbsent: /alive leaves no log line, /api/version does.
+    url: http://172.17.0.24:30032/api/version
     conditions:
-      - "[CONNECTED] == true"
+      - "[STATUS] == 200"
   - name: Wazuh Manager
     group: security
     interval: 60s
