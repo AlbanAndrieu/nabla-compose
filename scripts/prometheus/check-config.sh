@@ -38,3 +38,11 @@ docker run --rm \
   --entrypoint promtool \
   "${IMAGE}" \
   check config /etc/prometheus/prometheus.yml
+
+# Positive and negative cases of the rules that have a unit test.
+docker run --rm \
+  --user 568:568 \
+  --volume "${PROMETHEUS_DIR}:/etc/prometheus:ro" \
+  --entrypoint sh \
+  "${IMAGE}" \
+  -c 'promtool test rules /etc/prometheus/tests/*.test.yml'

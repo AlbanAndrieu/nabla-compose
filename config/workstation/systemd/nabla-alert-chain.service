@@ -1,0 +1,9 @@
+# Installed as a systemd USER unit on the workstation: docs/runbooks/intrusion-alerts.md#alertchainheartbeat
+[Unit]
+Description=Observe the TrueNAS alert chain from outside TrueNAS
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/lib/nabla/observe-alert-chain.py run
+TimeoutStartSec=90
+NoNewPrivileges=yes

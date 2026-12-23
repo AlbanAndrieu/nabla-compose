@@ -11,6 +11,7 @@ groups:
           sum by (host, syslog_identifier) (count_over_time(
             {job="workstation-journal"} |= `authentication failure` [10m])) > 5
         labels:
+          state: TENTATIVE
           asset: workstation
           severity: warning
           scope: security
@@ -23,6 +24,7 @@ groups:
         expr: absent_over_time({job="workstation-journal"}[30m])
         for: 5m
         labels:
+          state: VISIBILITE_PERDUE
           asset: workstation
           severity: warning
           scope: observability
