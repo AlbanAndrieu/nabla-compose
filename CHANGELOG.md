@@ -1,3 +1,10 @@
+## [0.232.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.232.0...0.232.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **truenas:** garde de profil, arrêt par vagues sans course et étude des alertes d'intrusion ([#739](https://github.com/AlbanAndrieu/nabla-compose/issues/739)) ([13a9369](https://github.com/AlbanAndrieu/nabla-compose/commit/13a9369f8edb1b69f7de389de1b2db0df0838ef6))
+
 # [0.232.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.5...0.232.0) (2026-12-23)
 
 
