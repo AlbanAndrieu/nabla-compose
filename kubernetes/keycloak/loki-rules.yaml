@@ -26,7 +26,6 @@ data:
               asset: keycloak
               severity: warning
               scope: security
-              intrusion_state: TENTATIVE
               impact: credential_attack
             annotations:
               summary: "Keycloak: login error burst from {{ $labels.ip }}"
@@ -40,7 +39,6 @@ data:
               asset: keycloak
               severity: warning
               scope: security
-              intrusion_state: TENTATIVE
               impact: credential_attack
             annotations:
               summary: "Keycloak: repeated login errors for {{ $labels.user }}"

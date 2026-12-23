@@ -18,7 +18,6 @@ groups:
           asset: '{{ if match "^172[.]17[.]0[.]" $labels.dest_ip }}{{ $labels.dest_ip }}{{ else }}{{ $labels.src_ip }}{{ end }}'
           severity: critical
           scope: security
-          intrusion_state: TENTATIVE
           impact: intrusion_signal
         annotations:
           summary: "Suricata: {{ $labels.signature }}"
@@ -34,7 +33,6 @@ groups:
           asset: workstation
           severity: warning
           scope: security
-          intrusion_state: TENTATIVE
           impact: workstation_egress
         annotations:
           summary: "Workstation: {{ $labels.signature }}"
