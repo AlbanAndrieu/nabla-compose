@@ -186,7 +186,7 @@ Déployer d'abord la règle dans Loki, sinon l'observateur annonce `HEARTBEAT_AB
 
 ## Mise en service
 
-`NOT_RUN` depuis une session distante. Prérequis, à déployer ensemble :
+`NOT_RUN` depuis une session distante. L'ordre de la recette et les preuves attendues sont dans les [tâches OpenSpec 5.4 à 5.11](../../openspec/changes/define-intrusion-alerting/tasks.md) ; détail par composant :
 
 1. **Keycloak** : `kubernetes/keycloak/deployment.yaml` passe le niveau des succès à `info`. Le pod redémarre (stratégie `Recreate`, coupure brève du SSO). Les succès, avec compte et adresse, sont alors conservés 30 jours dans Loki.
 2. **Falco** : réappliquer les valeurs (`json_output`, relevé périodique), puis `kubernetes/platform-tools/falco-loki-rules.yaml`.
