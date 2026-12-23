@@ -1,3 +1,10 @@
+## [0.237.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.237.0...0.237.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **litellm:** affinité du raisonnement chiffré, jetons et erreurs des passes OpenHands ([#749](https://github.com/AlbanAndrieu/nabla-compose/issues/749)) ([27dec4e](https://github.com/AlbanAndrieu/nabla-compose/commit/27dec4e79b9e1eb3375a53c43e84f1461cbe6f2c))
+
 # [0.237.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.236.1...0.237.0) (2026-12-23)
 
 
