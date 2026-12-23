@@ -1,3 +1,10 @@
+# [0.240.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.239.1...0.240.0) (2026-12-23)
+
+
+### Features
+
+* **litellm:** route codex, coder sur Astra et coûts au plus juste ([#756](https://github.com/AlbanAndrieu/nabla-compose/issues/756)) ([8d78d0f](https://github.com/AlbanAndrieu/nabla-compose/commit/8d78d0f111050ed81d158d15aead1f68525e807b))
+
 ## [0.239.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.239.0...0.239.1) (2026-12-23)
 
 
