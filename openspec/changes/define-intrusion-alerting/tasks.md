@@ -10,7 +10,7 @@
 
 ## 2. Contrat et corrections prioritaires (nabla-compose)
 
-- [ ] 2.1 [hors-ligne] Définir les libellés obligatoires (état, actif, règle, fiche) et un contrôle hors ligne sur toutes les règles de sécurité.
+- [x] 2.1 [hors-ligne] Définir les libellés obligatoires (état, actif, règle, fiche) et un contrôle hors ligne sur toutes les règles de sécurité. **23/12, CODED/TESTED** : `scripts/security/check-intrusion-alert-labels.py` lit les règles Prometheus, Loki TrueNAS et Loki Kubara ; toute règle `scope: security` porte `intrusion_state` (TENTATIVE, INTRUSION_PROBABLE ou VISIBILITE_PERDUE, jamais INTRUSION_CONFIRMEE) et `asset`, plus l'annotation `runbook_url` si INTRUSION_PROBABLE (règle = `alertname`). Les 5 règles existantes (Suricata ×2, PAM workstation, Keycloak ×2) passent en `TENTATIVE`. Tests positifs et négatifs : `tests/test_intrusion_alert_labels.py`. Rechargement des rulers `NOT_RUN`.
 - [x] 2.2 Corriger le message Alertmanager : transmettre gravité et actif, grouper par règle et actif, sans annotation libre. **23/12, CODED/TESTED** avec le binaire Alertmanager 0.35.0 et un faux Apprise : l'ancien corps `[firing] …` était relu comme du YAML et arrivait réduit à `["firing"]`. Déploiement et réception Slack `NOT_RUN`.
 - [ ] 2.3 [hors-ligne] Retirer ou remplacer l'acquisition CrowdSec visant pfSense, en cohérence avec le retrait déjà décidé.
 - [ ] 2.4 [hors-ligne] Écrire les règles Keycloak : succès après rafale d'échecs et actions d'administration ; tests positifs et négatifs.

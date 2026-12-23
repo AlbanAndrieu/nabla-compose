@@ -14,6 +14,7 @@ groups:
           asset: workstation
           severity: warning
           scope: security
+          intrusion_state: TENTATIVE
           impact: credential_attack
         annotations:
           summary: "Workstation: authentication failures ({{ $labels.syslog_identifier }})"
