@@ -1,4 +1,4 @@
-"""LAN clients reach Loki, Mimir and Tempo through an allowlist: no administration route is served."""
+"""LAN clients reach Loki, Mimir, Tempo and Alloy through an allowlist: no administration route is served."""
 
 from __future__ import annotations
 
@@ -22,6 +22,7 @@ ALLOWED = {
         "/loki/api/v1/rules": "GET",
     },
     "9009": {"/ready": "GET", "/metrics": "GET", "/api/v1/push": "POST", "/prometheus/api/v1/query": "GET POST"},
+    "12345": {"/metrics": "GET", "/-/ready": "GET", "/-/healthy": "GET"},
     "3200": {"/ready": "GET", "/metrics": "GET", "/api/traces/0af7651916cd43dd8448eb211c80319c": "GET"},
 }
 DENIED = (
@@ -29,6 +30,11 @@ DENIED = (
     "/ingester/prepare_shutdown",
     "/flush",
     "/config",
+    "/",
+    "/-/reload",
+    "/-/support",
+    "/graph",
+    "/api/v0/web/components",
     "/ring",
     "/services",
     "/shutdown",
@@ -56,6 +62,13 @@ def test_backends_are_published_by_the_gateway_only() -> None:
     assert {p.rsplit(":", 1)[1] for p in gateway["ports"]} == set(SERVERS) == set(ALLOWED)
     assert gateway["read_only"] is True and gateway["cap_drop"] == ["ALL"] and gateway["user"] == "101:101"
     assert "environment" not in gateway and len(gateway["volumes"]) == 1
+
+
+def test_alloy_publishes_only_syslog_to_the_lan() -> None:
+    ports = SERVICES["alloy"]["ports"]
+    otlp = [p for p in ports if p.endswith((":4319", ":4320"))]
+    assert len(otlp) == 2 and all(p.startswith("${ALLOY_OTLP_BIND_ADDRESS:-127.0.0.1}:") for p in otlp)
+    assert [p.rsplit(":", 1)[1] for p in ports if p not in otlp] == ["1514/udp"]
 
 
 @pytest.mark.parametrize("port", ALLOWED)
