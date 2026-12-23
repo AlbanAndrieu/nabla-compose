@@ -1,3 +1,11 @@
+# [0.234.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.233.0...0.234.0) (2026-12-23)
+
+
+### Features
+
+* **agent-pass:** moteur Codex par défaut, items de roadmap de tout dépôt en code ([#741](https://github.com/AlbanAndrieu/nabla-compose/issues/741)) ([83de4ae](https://github.com/AlbanAndrieu/nabla-compose/commit/83de4ae42c9fa4e8097545aabd9960891467c732))
+* **agent-pass:** passes sans Claude qui livrent hors ligne, alertes Alertmanager complètes ([#742](https://github.com/AlbanAndrieu/nabla-compose/issues/742)) ([f015926](https://github.com/AlbanAndrieu/nabla-compose/commit/f0159269f3331c5da6e83a94f0055ac2d2835c47))
+
 # [0.233.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.232.1...0.233.0) (2026-12-23)
 
 
