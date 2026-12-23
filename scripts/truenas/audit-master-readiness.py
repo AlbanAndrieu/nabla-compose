@@ -74,7 +74,10 @@ def context(root: Path = ROOT) -> dict:
         "manifest_apps": {item["app"] for item in manifest["items"]},
         "custom": {e["name"] for e in custom.get("apps") or []},
         "native": set(custom.get("catalog_native") or []),
-        "jobs": {job["job_name"] for job in prometheus.get("scrape_configs") or []},
+        # Jobs en dur et jobs basculés par le catalogue (scrape/*.scrape[.disabled].yml) :
+        # un job désactivé reste une métrique déclarée pour l'App.
+        "jobs": {job["job_name"] for doc in [prometheus, *(load_yaml(f) for f in sorted((root / "apps/prometheus/scrape").glob("*.yml")))]
+                 for job in (doc.get("scrape_configs") or [])},
         "databases": databases, "app_databases": app_databases, "scripts": scripts,
         "terraform": sorted(p.name for p in (root / "terraform").iterdir() if p.is_dir()),
         "media_settings": set(load_yaml(root / "config/media/settings.yml")) - {"version"},
