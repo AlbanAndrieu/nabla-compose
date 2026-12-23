@@ -1,3 +1,10 @@
+## [0.238.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.238.0...0.238.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **openhands:** résolution DNS **.cluster.local pour uv (musl) sous Cilium ([#752](https://github.com/AlbanAndrieu/nabla-compose/issues/752)) ([8e2f665](https://github.com/AlbanAndrieu/nabla-compose/commit/8e2f6651c1080cf99ba1d3cab2735baffc0384d7))
+
 # [0.238.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.237.1...0.238.0) (2026-12-23)
 
 
