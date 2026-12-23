@@ -1,6 +1,7 @@
 """Tests hermétiques de scripts/agent-pass-gate.sh : le modèle n'est appelé qu'avec du travail."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -34,6 +35,7 @@ class GateTests(unittest.TestCase):
                     "AGENT_PASS_OPS_DIR": str(self.work / "ops"), "FAKE_TRIAGE_RC": "0"}
         for k in ("AGENT_PASS_MODEL", "AGENT_PASS_DRY_RUN", "AGENT_PASS_RUNNER"):
             self.env.pop(k, None)
+        self.env["AGENT_PASS_RUNNER"] = "codex"  # moteur explicite ; `launch` teste le moteur par défaut
 
     def gate(self, out, rc="0"):
         self.env.update(FAKE_TRIAGE_OUT=out, FAKE_TRIAGE_RC=rc)
@@ -41,6 +43,20 @@ class GateTests(unittest.TestCase):
                            text=True, timeout=20)
         self.assertEqual(v.returncode, 0, v.stderr)
         return self.calls.read_text() if self.calls.exists() else ""
+
+    def launcher(self, body):
+        talos = self.clone / "scripts/talos"
+        talos.mkdir(exist_ok=True)
+        (talos / "start-openhands-task.sh").write_text(body)
+
+    def launch(self, out):
+        self.env.pop("AGENT_PASS_RUNNER", None)
+        self.launcher('cp "$1" "$FAKE_CALLS.task"\necho OPENHANDS_CONVERSATION=abc\necho OPENHANDS_STATUS=finished\n')
+        gh = self.bin / "gh"
+        gh.write_text("#!/bin/sh\necho https://example.invalid/pr/7\n")
+        gh.chmod(0o755)
+        self.gate(out)
+        return next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text()
 
     def test_idle_pass_never_calls_the_model(self):
         self.assertEqual(self.gate("ITEMS (1/5) :\n1. ROADMAP_UNCHANGED : echo\nACTIONABLE : non"), "")
@@ -196,11 +212,73 @@ class GateTests(unittest.TestCase):
     def test_roadmap_review_is_light_work(self):
         self.assertIn("effort=low", self.gate("1. ROADMAP_REVIEW : sed\nACTIONABLE : oui"))
 
-    def test_claude_runner_only_on_explicit_request(self):
-        self.env["AGENT_PASS_RUNNER"] = "claude"
-        calls = self.gate("1. ROADMAP_H05 : grep\nACTIONABLE : oui")
-        self.assertIn("--model opus", calls)
-        self.assertIn("--permission-mode auto", calls)
+    def test_claude_is_refused_as_runner_and_as_codex_model(self):
+        # Propriétaire, 23/12 : jamais Claude, même sur demande explicite.
+        for extra in ({"AGENT_PASS_RUNNER": "claude"}, {"AGENT_PASS_CODEX_MODEL": "claude-sonnet-5-5"}):
+            v = subprocess.run(["bash", str(GATE), str(self.clone)], capture_output=True, text=True, timeout=20,
+                               env={**self.env, "FAKE_TRIAGE_OUT": "1. ROADMAP_H05 : echo\nACTIONABLE : oui", **extra})
+            self.assertEqual(v.returncode, 2, v.stderr)
+            self.assertFalse(self.calls.exists())
+
+    def test_clone_without_launcher_uses_the_one_beside_the_gate(self):
+        # Site Alban n'a pas scripts/talos : la porte de Compose fournit son lanceur.
+        tool = self.work / "tool"
+        (tool / "talos").mkdir(parents=True)
+        (tool / "agent-pass-gate.sh").write_text(GATE.read_text())
+        (tool / "talos/start-openhands-task.sh").write_text("echo OPENHANDS_CONVERSATION=voisin\necho OPENHANDS_STATUS=finished\n")
+        self.env.pop("AGENT_PASS_RUNNER")
+        subprocess.run(["bash", str(tool / "agent-pass-gate.sh"), str(self.clone)], check=True, timeout=20, capture_output=True,
+                       env={**self.env, "FAKE_TRIAGE_OUT": "1. ROADMAP_A3 : echo\nACTIONABLE : oui"})
+        self.assertIn("OPENHANDS_CONVERSATION=voisin", next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text())
+
+    def test_task_goes_to_openhands_and_never_to_claude(self):
+        # Propriétaire, 23/12 : aucun modèle Claude pour les passes, OpenHands par défaut.
+        self.env.update(AGENT_PASS_MODEL="opus")
+        log = self.launch("ITEMS (1/2) :\n1. TASK_demo-1-3 : echo contenu\nACTIONABLE : oui")
+        self.assertFalse(self.calls.exists())
+        task = Path(f"{self.calls}.task").read_text()
+        for expected in ("--- 1. TASK_demo-1-3\ncontenu", "openhands/demo-1-3", "Interdits : merge",
+                         "Décisions différées", "ne bloque jamais la livraison", "NOT_RUN"):
+            self.assertIn(expected, task)
+        self.assertIn("LIVRAISON=https://example.invalid/pr/7 branche=openhands/demo-1-3", log)
+
+    def test_dry_run_writes_the_task_without_launching(self):
+        self.env["AGENT_PASS_DRY_RUN"] = "1"
+        log = self.launch("1. TASK_demo-1-3 : echo contenu\nACTIONABLE : oui")
+        self.assertFalse(Path(f"{self.calls}.task").exists())
+        self.assertIn("DRY_RUN", log)
+        self.assertTrue(list((self.work / "ops/tmp").glob("openhands-*.txt")))
+
+    def test_launcher_refuses_a_claude_profile_before_any_conversation(self):
+        # Le profil d'agent actif « p » fait foi : son LLM peut différer de « coder », ou être un agent ACP.
+        def agent(kind, ref):
+            return json.dumps({"id": "p", "agent_kind": kind, "llm_profile_ref": ref})
+        for active, model, code in ((agent("openhands", "autre"), "litellm_proxy/claude-sonnet-5-5", 4),
+                                    (agent("acp", None), "litellm_proxy/gpt-4.1-code", 4),
+                                    (agent("openhands", "../x"), "litellm_proxy/gpt-4.1-code", 4),
+                                    (agent("openhands", "autre"), "litellm_proxy/gpt-4.1-code", 0)):
+            posts = self.work / "posts"
+            posts.unlink(missing_ok=True)
+            (self.bin / "kubectl").write_text("#!/bin/sh\ncase \"$*\" in *jsonpath*) printf c2Vzc2lvbg==;; esac\n")
+            (self.bin / "curl").write_text(f"""#!/bin/sh
+case "$*" in
+  *agent-profiles*) echo '{{"active_agent_profile_id": "p", "profiles": [{active}]}}';;
+  *api/profiles/coder*) echo '{{"config": {{"model": "litellm_proxy/coder"}}}}';;
+  *api/profiles/autre*) echo '{{"config": {{"model": "{model}"}}}}';;
+  *POST*) cat >{posts}; echo '{{"id": "abc"}}';;
+  *agent_final_response*) echo '{{"response": "AUCUNE_PR : fini"}}';;
+  *conversations/abc*) echo '{{"execution_status": "finished", "stats": {{"usage_to_metrics": {{"a": {{"accumulated_cost": 0.4}}}}}}}}';;
+esac
+""")
+            for name in ("kubectl", "curl"):
+                (self.bin / name).chmod(0o755)
+            task = self.work / "task.txt"
+            task.write_text("x")
+            v = subprocess.run(["bash", str(GATE.parent / "talos/start-openhands-task.sh"), str(task)],
+                               env=self.env, capture_output=True, text=True, timeout=20)
+            self.assertEqual(v.returncode, code, v.stderr)
+            self.assertEqual(posts.exists(), code == 0)
+        self.assertIn("OPENHANDS_COST_USD=0.4", v.stdout)
 
     def test_master_or_merged_branch_moves_to_a_pass_branch(self):
         # 23/12 : après fusion de la PR du clone, chaque passe s'arrêtait en PROTECTED_BRANCH.

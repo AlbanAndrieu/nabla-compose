@@ -27,6 +27,10 @@ TP/HP/W15/AISEC/A9 et les preuves historiques sans recréer de tâches.
 mots clés syntaxiques OpenSpec restent en anglais. Le CLI valide la
 structure, pas la sécurité ni la réalité du runtime.
 
+`[hors-ligne]` après le numéro d'une tâche (`- [ ] 2.3 [hors-ligne] …`) la rend
+éligible aux passes automatiques : codable et testable sans TrueNAS, SSH, coffre
+ni propriétaire. Découper une tâche mixte plutôt que marquer l'ensemble.
+
 Aucune modification de service, d'identité, de réseau, d'OS ou activation
 issue de cette initialisation. Appliquer les gates locales et les PR Draft.
 

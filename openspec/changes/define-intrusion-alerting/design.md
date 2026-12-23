@@ -83,10 +83,10 @@ Chaque alerte est reçue par un scénario bénin autorisé et daté, avec l'heur
 
 ## Open Questions
 
-Décisions du propriétaire :
+Une seule question attend le propriétaire. Les quatre autres sont réversibles et gratuites : un défaut s'applique jusqu'à avis contraire (23/12).
 
-1. Sentinel : arrêter à la fin de l'essai (recommandé, sauf usage prouvé), ou payer.
-2. Immédiat : Slack seul (recommandé pour commencer), ou Telegram aussi.
-3. Heures calmes : une `INTRUSION_PROBABLE` doit-elle réveiller la nuit ?
-4. Observateur hors TrueNAS : workstation, Talos ou service externe recevant un simple battement.
-5. Seuils proposés dans la spec : 5 minutes, 30 minutes et 2 fausses alertes par semaine.
+1. **Sentinel, propriétaire requis** : selon le type d'abonnement Azure, la fin de l'essai arrête le service ou commence à facturer. Seul le portail le dit. Défaut recommandé : aucune dépense, donc arrêt avant l'échéance.
+2. Alerte immédiate : Slack seul. Telegram reste dans la synthèse.
+3. Heures calmes : Slack sans réveil, puis réévaluation après les 14 jours d'observation.
+4. Observateur hors TrueNAS : la workstation ou Talos, sans service externe ; choix à la tâche 2.5.
+5. Seuils de la spec retenus au départ : 5 minutes, 30 minutes et 2 fausses alertes par semaine, à ajuster sur mesure.

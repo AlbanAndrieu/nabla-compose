@@ -29,6 +29,9 @@ python3 scripts/agent-pass-triage.py report --repo-root "$PWD" --run-id "$PASS_R
   `agent-pass-triage.py claim --repo-root "$PWD" --key <n° PR|H05>` (label
   `claim:<session>` ; code 3 = réservée ailleurs, sauter), `release` après
   publication.
+- `TASK_<changement>-<n>` : tâche OpenSpec marquée `[hors-ligne]`, à livrer en PR
+  Draft sans runtime (`DEPLOYED`/`ACCEPTED` `NOT_RUN`). Ne marquer ainsi qu'une
+  tâche codable et testable sans TrueNAS, SSH, coffre ni propriétaire.
 - `ROADMAP_UNCHANGED` : lignes déjà proposées et inchangées depuis moins de 24 h,
   pas « tout attend le propriétaire ».
 
