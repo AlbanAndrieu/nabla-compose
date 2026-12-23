@@ -57,6 +57,9 @@ class ObservabilityWave2VersionsTest(unittest.TestCase):
         self.assertFalse({"paths", "paths-ignore"} & set(pull_request))
         job = workflow["jobs"]["validate"]
         self.assertEqual(job["name"], "Alloy / Loki / Prometheus contract")
+        # The ruleset waits for this exact name: renaming the job alone would block every PR.
+        ruleset = text(ROOT / "infrastructure/github/terragrunt.hcl").split('"nabla-compose" = {')[1].split("\n    }")[0]
+        self.assertIn(f'"{job["name"]}" = 15368', ruleset)
         self.assertNotIn("if", job)
         for step in job["steps"]:
             self.assertFalse({"if", "continue-on-error"} & set(step), step["name"])

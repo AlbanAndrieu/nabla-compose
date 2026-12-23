@@ -10,7 +10,7 @@ Configure a GitHub repository ruleset for `master` that requires pull requests a
 - `Pre-commit` for repository quality, generated service catalog synchronization and JSON/YAML validation;
 - `MegaLinter` for repository-wide lint/security validation;
 - `Terragrunt CI` for OpenTofu/Terragrunt changes;
-- `Alloy / Loki / Prometheus contract` for every pull request, Draft included. It has no path filter and no skipped job, so it can be made required in `infrastructure/github/terragrunt.hcl`.
+- `Alloy / Loki / Prometheus contract` for every pull request, Draft included. Required in `infrastructure/github/terragrunt.hcl`, effective after the owner's apply. Keep it free of path filters and job conditions: a check that never reports blocks every pull request.
 
 Do not bypass the ruleset solely because a check has not started. A missing expected check is a release-blocking condition until its trigger or repository Actions configuration is understood.
 
