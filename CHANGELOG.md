@@ -1,3 +1,10 @@
+## [0.242.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.242.0...0.242.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **security:** fermer au LAN les routes d'administration de Loki, Mimir et Tempo ([#761](https://github.com/AlbanAndrieu/nabla-compose/issues/761)) ([cbd7b4e](https://github.com/AlbanAndrieu/nabla-compose/commit/cbd7b4e8107959f33c531ea8a481f7bd8d0b385e))
+
 # [0.242.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.241.0...0.242.0) (2026-12-23)
 
 
