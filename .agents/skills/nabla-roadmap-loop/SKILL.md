@@ -31,8 +31,12 @@ réservée ailleurs, sauter) et la libérer par `release` une fois la PR publié
 Quand le prompt contient déjà la sortie du triage (passe lancée par
 `scripts/agent-pass-gate.sh`), ne pas relancer `start`.
 Une ligne de roadmap déjà proposée et inchangée est sautée par `start` pendant
-`AGENT_PASS_UNCHANGED_HOURS` (24 h) ; `ROADMAP_UNCHANGED` seul signifie « tout
-attend le propriétaire » : faire `check` et `report`, sans rejouer les sondes.
+`AGENT_PASS_UNCHANGED_HOURS` (24 h) ; `ROADMAP_UNCHANGED` seul signifie « lignes
+déjà proposées et inchangées », pas « tout attend le propriétaire » : faire
+`check` et `report` sans rejouer les sondes, puis nommer en une ligne la part
+faisable sans le propriétaire (correctif de code, test, diagnostic LAN en
+lecture seule) au lieu de conclure au blocage. Un accès manquant (SSH, jeton)
+bloque l'étape qui l'exige, pas le reste de la ligne.
 Le modèle reproduit la défaillance avec le test ciblé et corrige le code, la
 configuration ou le contrat concerné ; les modifications restent petites,
 réversibles et accompagnées d'un test négatif adapté. Une erreur de CI prouvée

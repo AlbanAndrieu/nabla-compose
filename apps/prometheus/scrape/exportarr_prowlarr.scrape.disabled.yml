@@ -1,0 +1,20 @@
+---
+# Job basculé par le catalogue. Géré par
+# scripts/truenas/reconcile-prometheus-relevance.py : actif seulement tant que
+# prowlarr est surveillé (état custom-apps.yml running et statut catalogue active).
+# Sinon renommé exportarr_prowlarr.scrape.disabled.yml ; le glob de prometheus.yml
+# /etc/prometheus/scrape/*.scrape.yml l'ignore alors.
+# Pile média *arr : docs/arr-media-library-roadmap.md.
+scrape_configs:
+  - job_name: exportarr_prowlarr
+    metrics_path: /metrics
+    scrape_interval: 60s
+    scrape_timeout: 50s
+    static_configs:
+      - targets:
+          - prowlarr-exporter:9707
+        labels:
+          platform: truenas
+          operational_state: planned
+          role: media
+          app: prowlarr

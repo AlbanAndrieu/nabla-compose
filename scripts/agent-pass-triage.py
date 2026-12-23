@@ -353,7 +353,7 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
         yield f"ROADMAP_{item}", (f"grep -nF {shlex.quote('| '+item+' |')} {shlex.quote(str(roadmap))}"
                                   f" | cut -c1-{ROW_CHARS}")
     if rows and not fresh:
-        yield "ROADMAP_UNCHANGED", "echo " + shlex.quote("attente propriétaire : " + ", ".join(rows))
+        yield "ROADMAP_UNCHANGED", "echo " + shlex.quote("déjà proposées, inchangées (< 24 h) ; part faisable sans propriétaire à nommer : " + ", ".join(rows))
     elif not rows:
         yield "ROADMAP_REVIEW", f"sed -n '1,60p' {shlex.quote(str(roadmap))}"
 

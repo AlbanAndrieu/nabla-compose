@@ -489,16 +489,6 @@ endpoints:
   url: tcp://172.17.0.24:31070
   conditions:
   - '[CONNECTED] == true'
-- name: Plumber (workstation)
-  group: development
-  interval: 120s
-  extra-labels:
-    nabla_monitor_id: plumber-albandrieu
-    nabla_service_id: plumber-albandrieu
-    nabla_entity_ref: component:default/plumber-albandrieu
-  url: tcp://172.17.0.57:3001
-  conditions:
-  - '[CONNECTED] == true'
 - name: Plumber API
   group: development
   interval: 60s
