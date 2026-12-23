@@ -55,7 +55,7 @@ class GateTests(unittest.TestCase):
         self.assertTrue(calls.startswith("codex exec "), calls)
         self.assertIn("model_reasoning_effort=medium", calls)
         self.assertIn("sandbox_workspace_write.network_access=true", calls)
-        self.assertIn(".agents/skills/nabla-roadmap-loop/SKILL.md", calls)
+        self.assertIn("skill canonique", calls)
         self.assertNotIn("claude", calls)
 
     def test_codex_batch_is_committed_checked_and_published_by_the_gate(self):
@@ -115,6 +115,34 @@ class GateTests(unittest.TestCase):
         self.assertTrue((self.clone / "release.txt").exists())
         log = next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text()
         self.assertIn("origin/master fusionnée dans feat/x", log)
+
+    def test_central_skill_and_repo_adapter_are_embedded_for_every_executor(self):
+        skills = self.work / "openclaw"
+        g = lambda *a: subprocess.run(["git", "-C", str(skills), *a], check=True, capture_output=True, env=self.env)
+        path = skills / "workspaces/coder/skills/nabla-roadmap-pass"
+        path.mkdir(parents=True)
+        (path / "SKILL.md").write_text("REGLE-CENTRALE-REVUE\n")
+        g("init", "-q", "-b", "master")
+        g("-c", "user.email=t@e.invalid", "-c", "user.name=t", "add", ".")
+        g("-c", "user.email=t@e.invalid", "-c", "user.name=t", "commit", "-qm", "skill")
+        (path / "SKILL.md").write_text("BROUILLON-NON-REVU\n")  # arbre de travail ignoré
+        adapter = self.clone / ".agents/skills/nabla-roadmap-loop"
+        adapter.mkdir(parents=True)
+        (adapter / "SKILL.md").write_text("ADAPTATEUR-L3\n")
+        self.env.update(AGENT_PASS_SKILL_REPO=str(skills), AGENT_PASS_SKILL_REF="master")
+        calls = self.gate("1. ROADMAP_A3 : echo\nACTIONABLE : oui")
+        for marker in ("REGLE-CENTRALE-REVUE", "ADAPTATEUR-L3"):
+            self.assertIn(marker, calls)
+        self.assertNotIn("BROUILLON-NON-REVU", calls)
+        talos = self.clone / "scripts/talos"
+        talos.mkdir()
+        (talos / "start-openhands-task.sh").write_text(
+            "cp \"$1\" \"$FAKE_CALLS.task\"\necho OPENHANDS_CONVERSATION=abc\necho OPENHANDS_STATUS=finished\n")
+        self.env["AGENT_PASS_RUNNER"] = "openhands"
+        self.gate("1. ROADMAP_A3 : echo\nACTIONABLE : oui")
+        task = Path(f"{self.calls}.task").read_text()
+        self.assertIn("REGLE-CENTRALE-REVUE", task)
+        self.assertIn("ADAPTATEUR-L3", task)
 
     def test_codex_prompt_embeds_item_content(self):
         (self.clone / "row.md").write_text("contenu-A3\n")

@@ -117,9 +117,27 @@ item_contents() {
 }
 commit_msg=${ops}/tmp/${run_id}.commit-msg
 
+# Skill canonique des passes (nabla-openclaw, au SHA revu d'origin/master, jamais l'arbre de
+# travail) + adaptateur du dépôt : recopiés dans la consigne, l'exécutant (Codex, OpenHands)
+# n'a ainsi rien à chercher hors du clone. 23/12 : règles normalisées et centralisées.
+skill_repo=${AGENT_PASS_SKILL_REPO:-${HOME}/w/nabla-openclaw}
+skill_ref=${AGENT_PASS_SKILL_REF:-origin/master}
+pass_rules() {
+  local central adapter
+  central=$(git -C "${skill_repo}" show "${skill_ref}:workspaces/coder/skills/nabla-roadmap-pass/SKILL.md" 2>/dev/null) ||
+    central="(skill canonique introuvable dans ${skill_repo} ${skill_ref} : suivre AGENTS.md)"
+  adapter=${root}/.agents/skills/nabla-roadmap-loop/SKILL.md
+  printf 'Règles communes (skill canonique nabla-openclaw nabla-roadmap-pass) :\n%s\n\n' "${central}"
+  [[ -f ${adapter} ]] && printf 'Adaptateur du dépôt (%s) :\n%s\n' "${adapter#"${root}"/}" "$(cat "${adapter}")"
+  return 0
+}
+
 # Codex ne connaît pas les commandes /skill : chemin du skill explicite, valable pour tout moteur.
-prompt="Passe roadmap planifiée : lis et applique .agents/skills/nabla-roadmap-loop/SKILL.md, puis AGENTS.md.
-Personne ne répond pendant la passe : ne pose aucune question, applique les règles du skill.
+prompt="Passe roadmap planifiée : applique les règles ci-dessous puis AGENTS.md du clone ; exécutant :
+porte Workstation (section 0 du skill). Personne ne répond : aucune question, aucun arrêt.
+
+$(pass_rules)
+
 PASS_RUN_ID=${run_id}. Le triage est déjà fait (ne pas relancer start) :
 ${out}"
 if [[ ${runner} == codex ]]; then
@@ -167,6 +185,9 @@ Passe roadmap ${run_id} du dépôt GitHub ${slug:-AlbanAndrieu/$(basename "${roo
 Personne ne répond pendant la passe : ne poser aucune question, choisir l'option la plus sûre et finir.
 Interdits : merge, push sur master, PR Ready, contourner un hook, afficher un secret.
 Réponse finale : URL de la PR (ou AUCUNE_PR avec la raison) et une ligne par élément.
+Exécutant : OpenHands (section 0 du skill ci-dessous).
+
+$(pass_rules)
 
 Triage :
 ${out}
