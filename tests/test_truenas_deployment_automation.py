@@ -350,6 +350,11 @@ def _git(cwd: Path, *args: str) -> str:
             "FastAPI Cloud is not fully healthy (status=degraded, failing: sensor)",
             id="degraded-cloud-skips",
         ),
+        pytest.param(
+            '{"status":"healthy","components":{"api":{"status":"healthy"}}}',
+            "deferred during the coder night chain (0-23 h Europe/Paris)",
+            id="quiet-hours-defers",
+        ),
     ],
 )
 def test_cron_reports_runtime_and_gates_fastapi_on_cloud_health(tmp_path: Path, health: str, expected: str) -> None:
@@ -435,6 +440,8 @@ esac""",
         "NABLA_CRON_SECURITY_AUDIT_IMPORT_ENABLED": "false",
         "NABLA_CRON_CONVERGE_ENABLED": "false",
         "NABLA_REBOOT_STATE_ROOT": str(tmp_path / "reboot"),
+        # Plage de report de 0 à 23 h = toujours reportée ; vide = indépendant de l'horloge.
+        "NABLA_CRON_FASTAPI_QUIET_HOURS": "0-23" if "deferred" in expected else "",
     }
     if "Reboot transaction active" in expected:
         state = tmp_path / "reboot" / "tx"
