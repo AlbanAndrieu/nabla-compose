@@ -9,8 +9,8 @@
 
 ## 2. Décisions du propriétaire
 
-- [ ] 2.1 Autoriser ou refuser l'envoi des pièces concernées à GPT-4.1 (voir `design.md`).
-- [ ] 2.2 Confirmer 20 USD par équipe, 5 USD par personne et 90 jours au plus.
+- [x] 2.1 Envoi des pièces à GPT-4.1 : **autorisé par le propriétaire le 23/12** (portée dans `design.md`).
+- [x] 2.2 Plafonds de 20 USD par équipe et 5 USD par personne sur 30 jours : **confirmés le 23/12**. La durée de 90 jours au plus reste le défaut proposé.
 - [ ] 2.3 Choisir les pièces par personne ; aucune n'est ouverte par défaut.
 
 ## 3. Ouverture par application
