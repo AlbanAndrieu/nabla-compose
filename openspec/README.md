@@ -40,6 +40,7 @@ La [roadmap canonique](../docs/roadmap-portfolio.md) conserve l'ordre, les preuv
 | H17 architecture/santé (pfSense retiré, raison UNKNOWN/STALE) | [reconcile-architecture-service-health](changes/reconcile-architecture-service-health/tasks.md) |
 | H05/H14 | [receive-observability-h05-h14](changes/receive-observability-h05-h14/tasks.md) |
 | H13/CRYPTO-03a–08 | [receive-ctem-crypto-h13](changes/receive-ctem-crypto-h13/tasks.md) |
+| H13/H05 alertes d'intrusion (étude, demande du 23/12) | [define-intrusion-alerting](changes/define-intrusion-alerting/tasks.md) |
 | H03/H09/H16/H02 résiduel | [receive-secret-identity-h03-h09-h16](changes/receive-secret-identity-h03-h09-h16/tasks.md) |
 | H10/TP-05/TP-08 | [receive-operational-profiles-h10](changes/receive-operational-profiles-h10/tasks.md) |
 | H11/H20/PT-01/SF-04/05 | [receive-factory-governance-h11-h20](changes/receive-factory-governance-h11-h20/tasks.md) |

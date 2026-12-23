@@ -607,8 +607,8 @@ stop_one_app() {
 # Les vagues restent strictement séquentielles : une vague ne démarre qu'une fois
 # la précédente entièrement STOPPED.
 stop_apps_by_wave() {
-  local dir="$1" line app index=0 running reaped rc
-  local -a wave failed
+  local dir="$1" line app index=0 limit reaped rc
+  local -a wave failed pids
   local -A names
   while IFS= read -r line; do
     index=$((index + 1))
@@ -616,23 +616,29 @@ stop_apps_by_wave() {
     printf '%s stop wave %s: %s\n' "$(date +%T)" "${index}" "${line}"
     names=()
     failed=()
-    running=0
-    for app in "${wave[@]}"; do
-      if ((running >= STOP_PARALLEL)); then
+    # L'élément vide final vide la vague : plus aucun arrêt en cours à la sortie.
+    for app in "${wave[@]}" ""; do
+      limit="${STOP_PARALLEL}"
+      [[ -n "${app}" ]] || limit=1
+      while ((${#names[@]} >= limit)); do
         rc=0
+        reaped=""
         wait -n -p reaped || rc=$?
-        running=$((running - 1))
+        # bash 5.2 : un arrêt terminé avant l'appel peut échapper à `wait -n`, qui rend
+        # alors 127 sans PID. Son vrai code reste lisible par `wait PID`.
+        if [[ -z "${reaped:-}" ]]; then
+          pids=("${!names[@]}")
+          reaped="${pids[0]}"
+          rc=0
+          wait "${reaped}" || rc=$?
+        fi
+        [[ -n "${names[${reaped}]:-}" ]] || continue
         ((rc == 0)) || failed+=("${names[${reaped}]}")
-      fi
+        unset "names[${reaped}]"
+      done
+      [[ -n "${app}" ]] || break
       stop_one_app "${app}" &
       names[$!]="${app}"
-      running=$((running + 1))
-    done
-    while ((running > 0)); do
-      rc=0
-      wait -n -p reaped || rc=$?
-      running=$((running - 1))
-      ((rc == 0)) || failed+=("${names[${reaped}]}")
     done
     ((${#failed[@]} == 0)) ||
       fail "stop wave ${index} failed for: ${failed[*]}; preserve manifest and use --continue-prepare"

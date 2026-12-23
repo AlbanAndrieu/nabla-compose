@@ -34,8 +34,9 @@ warn() { printf 'WARN: %s\n' "$*"; warnings=$((warnings + 1)); }
 ok() { printf 'OK: %s\n' "$*"; }
 
 lookup_a() {
+  # Pas de `{n}` : mawk 1.3.4 l'applique mal et rejette 188.114.96.2.
   dig +time=2 +tries=1 +short "@$1" "$2" A 2>/dev/null |
-    awk '/^[0-9]+(\.[0-9]+){3}$/ {print}' | sort -u
+    awk '/^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$/ {print}' | sort -u
 }
 
 is_private_ipv4() {

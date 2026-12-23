@@ -169,6 +169,14 @@ reste inchangé; aucune fermeture/import automatique à ce stade.
   L2/L3, logs réels et vérification de la frontière réseau NOT_RUN.
   [Recette](runbooks/ctem-scan-log-correlation.md).
 
+### H13/H05 — alertes d'intrusion homelab et workstation (demande du 23/12)
+
+Étude à mener, runtime `NOT_RUN` : [tâches OpenSpec](../openspec/changes/define-intrusion-alerting/tasks.md).
+Alerte immédiate sur Slack et synthèse des 24 h dans le briefing Telegram et sur Slack.
+Écart constaté dans le code : le briefing lit les alertes de Prometheus, pas celles
+de Loki (Suricata, workstation, Keycloak, ntopng). Décision propriétaire datée :
+sort du pilote Sentinel avant la fin de l'essai. Ordre global inchangé.
+
 ### H13/H17/H18 — mutualisation OSS (12/12)
 
 - [Étude de réutilisation et lots](architecture/opensource-reuse.md) : #581 réconcilie
