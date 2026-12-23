@@ -10,13 +10,13 @@
 
 ## 2. fastapi-sample — raison des UNKNOWN
 
-- [ ] 2.1 Ajouter le champ optionnel `reason` (valeurs fermées) aux entrées UNKNOWN de `/api/site/health/v2`, lifecycle prioritaire, `stale_evidence` au-delà de 900 s.
-- [ ] 2.2 Tests de contrat : chaque valeur, absence de `reason` hors UNKNOWN, rétrocompatibilité du schéma.
+- [x] 2.1 Ajouter le champ optionnel `reason` (valeurs fermées) aux entrées UNKNOWN de `/api/site/health/v2`, lifecycle prioritaire, `stale_evidence` au-delà de 900 s. Livré par [fastapi-sample#588](https://github.com/AlbanAndrieu/fastapi-sample/pull/588) (`UnknownReason`, `nabla/api/site_health_v2.py`) ; CODED/TESTED, valeur servie NOT_RUN.
+- [x] 2.2 Tests de contrat : chaque valeur, absence de `reason` hors UNKNOWN, rétrocompatibilité du schéma. `tests/unit/test_site_health_v2.py` : 42 PASS sur fastapi-sample `2246f03a` le 23/12.
 
 ## 3. nabla-site-alban — présentation
 
-- [ ] 3.1 Afficher la raison et distinguer DOWN, UNKNOWN et STALE (dernier état et âge, jamais ok).
-- [ ] 3.2 Masquer `retired`/`planned` par défaut et afficher la synthèse des états.
+- [x] 3.1 Afficher la raison et distinguer DOWN, UNKNOWN et STALE (dernier état et âge, jamais ok). Livré par [nabla-site-alban#413](https://github.com/AlbanAndrieu/nabla-site-alban/pull/413) puis #417 (`ServiceHealthReasons.tsx`) ; affichage en production NOT_RUN.
+- [x] 3.2 Masquer `retired`/`planned` par défaut et afficher la synthèse des états. Livré par nabla-site-alban#413 (retirés masqués par défaut) ; CODED/TESTED.
 
 ## 4. Suite
 
