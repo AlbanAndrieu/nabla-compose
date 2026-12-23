@@ -277,11 +277,11 @@ class ProvisionerStatusTests(unittest.TestCase):
         with patch.object(self.provisioner, "container_environment", return_value=self.env), \
              patch.object(self.provisioner, "request", side_effect=fake), \
              contextlib.redirect_stdout(io.StringIO()) as output:
-            code = self.provisioner.main(["--reset-spend", "openclaw-coder"])
+            code = self.provisioner.main(["--reset-spend", "openclaw-pass"])
         self.assertEqual(code, 0)
         self.assertEqual(calls, [("/key/info?key=" + self.hashes["coder"], None),
                                  ("/key/update", {"key": self.hashes["coder"], "spend": 0.0})])
-        self.assertIn("openclaw_coder_spend_reset_http=200", output.getvalue())
+        self.assertIn("openclaw_pass_spend_reset_http=200", output.getvalue())
         for value in self.env.values():
             self.assertNotIn(value, output.getvalue())
 
@@ -304,7 +304,7 @@ class ProvisionerStatusTests(unittest.TestCase):
         self.assertTrue(all(body is None for _, body in calls))
         self.assertIn("openclaw_main_quota_state=below_cap", output.getvalue())
         self.assertIn("openclaw_cron_model_scope=verified", output.getvalue())
-        self.assertIn("openclaw_coder_model_scope=verified", output.getvalue())
+        self.assertIn("openclaw_pass_model_scope=verified", output.getvalue())
         self.assertIn("openclaw_main_budget_cap=2", output.getvalue())
         for value in self.env.values():
             self.assertNotIn(value, output.getvalue())
@@ -411,7 +411,7 @@ class ProvisionerStatusTests(unittest.TestCase):
             {"key": self.hashes["main"], "max_budget": 2, "budget_duration": "7d", "spend": 0.0},
             {"key": self.hashes["cron"], "max_budget": 2, "budget_duration": "7d", "spend": 0.0},
         ])
-        self.assertIn("openclaw_coder_budget_update=already_aligned", output)
+        self.assertIn("openclaw_pass_budget_update=already_aligned", output)
         self.assertIn("openclaw_main_budget_duration=7d", output)
 
     def test_update_budget_cap_change_keeps_the_current_window_spend(self):
@@ -447,14 +447,14 @@ class ProvisionerStatusTests(unittest.TestCase):
     def test_add_missing_registers_only_the_unknown_coder_key(self):
         code, posts, output = self.add_missing_run(404)
         self.assertEqual(code, 0)
-        self.assertEqual(posts, [{"key": self.env["LITELLM_OPENCLAW_CODER_API_KEY"], "key_alias": "openclaw-coder",
+        self.assertEqual(posts, [{"key": self.env["LITELLM_OPENCLAW_CODER_API_KEY"], "key_alias": "openclaw-pass",
                                   "models": self.coder_models, "max_budget": 90, "budget_duration": "7d",
-                                  "metadata": {"managed_by": "nabla-compose", "purpose": "openclaw-coder"}}])
-        self.assertIn("openclaw_coder_budget_cap=90", output)
-        self.assertIn("openclaw_coder_budget_duration=7d", output)
+                                  "metadata": {"managed_by": "nabla-compose", "purpose": "openclaw-pass"}}])
+        self.assertIn("openclaw_pass_budget_cap=90", output)
+        self.assertIn("openclaw_pass_budget_duration=7d", output)
         self.assertIn("openclaw_main_presence=existing", output)
-        self.assertIn("openclaw_coder_presence=missing", output)
-        self.assertIn("openclaw_coder_model_scope=verified", output)
+        self.assertIn("openclaw_pass_presence=missing", output)
+        self.assertIn("openclaw_pass_model_scope=verified", output)
 
     def test_add_missing_fails_closed_on_unverified_key(self):
         code, posts, output = self.add_missing_run(500)
@@ -491,7 +491,7 @@ class ProvisionerStatusTests(unittest.TestCase):
              contextlib.redirect_stdout(io.StringIO()) as output:
             code = self.provisioner.main(["--quota-audit"])
         self.assertEqual(code, 2)
-        self.assertIn("openclaw_coder_budget_cap=mismatch_or_unverified", output.getvalue())
+        self.assertIn("openclaw_pass_budget_cap=mismatch_or_unverified", output.getvalue())
 
     def test_shared_key_values_fail_credential_separation(self):
         self.env["LITELLM_OPENCLAW_CODER_API_KEY"] = self.env["LITELLM_OPENCLAW_MAIN_API_KEY"]
