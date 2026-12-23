@@ -63,8 +63,11 @@ def test_success_persists_private_state_and_marker(host):
 
 @pytest.mark.parametrize("error", [RuntimeError, KeyboardInterrupt])
 def test_failed_work_is_failed_safe_and_final(host, error):
-    with pytest.raises(error), writer.transition(*host, PROFILES, PLAN):
+    def work():
         raise error("synthetic")
+
+    with pytest.raises(error), writer.transition(*host, PROFILES, PLAN):
+        work()
     assert phase(host) == "FAILED_SAFE"
     with pytest.raises(RuntimeError, match="FAILED_SAFE -> TRANSITION refused"):
         with writer.transition(*host, PROFILES, PLAN):

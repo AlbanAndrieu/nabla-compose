@@ -20,6 +20,7 @@ ACTOR = re.compile(
       | \bdocker\s+(?:start|restart|run)\b
       | \bdocker\s+compose\b.*\s(?:up|restart|start)\b
       | ["'](?:app|vm)\.(?:start|restart|create|update|redeploy|upgrade|rollback)["']
+      | ["'](?:app|vm)\.(?:\{|\$)  # verb built at run time
       | \btruenas_job_compact\s+app\.
       | \btruenas_reconcile_custom_(?:app|yaml|config)\s
       | \bapp_deploy_reconcile\s
