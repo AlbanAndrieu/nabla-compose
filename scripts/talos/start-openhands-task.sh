@@ -88,10 +88,22 @@ for _ in 1 2; do
   [[ ${status} != finished ]] || response=$(final_response)
 done
 echo "OPENHANDS_STATUS=${status}"
+# Cause d'un arrêt en erreur, lue par le CPU plutôt que par un modèle (23/12 : invalid_encrypted_content de LiteLLM).
+if [[ ${status} == error ]]; then
+  api "${base}/api/conversations/${id}/events/search?limit=100" \
+    | jq -r '[.items[]? | select(.kind == "ConversationErrorEvent")] | last | select(.)
+      | "OPENHANDS_ERROR=\(.code // "?") \((.detail // "") | gsub("\\s+"; " ") | .[:240])"' || true
+fi
 # Coût relevé par OpenHands, pour comparer les passes ; « inconnu » plutôt que zéro s'il manque.
-cost=$(api "${base}/api/conversations/${id}" \
-  | jq -r '[.stats.usage_to_metrics // {} | .[].accumulated_cost // empty] | if length > 0 then add else "inconnu" end') || cost=inconnu
+stats=$(api "${base}/api/conversations/${id}") || stats='{}'
+cost=$(jq -r '[.stats.usage_to_metrics // {} | .[].accumulated_cost // empty] | if length > 0 then add else "inconnu" end' <<<"${stats}") || cost=inconnu
 echo "OPENHANDS_COST_USD=${cost}"
+# Jetons détaillés : le coût ci-dessus suit le tarif plein du proxy, alors qu'une passe relit ~96 % de son
+# contexte depuis le cache (passe du site du 23/12 : 2,1 M d'entrée dont 2,0 M en cache). On compare les passes là-dessus.
+jq -r '[.stats.usage_to_metrics // {} | .[].accumulated_token_usage // empty] | if length == 0 then "inconnu" else
+    (map(.prompt_tokens // 0) | add) as $p | (map(.cache_read_tokens // 0) | add) as $c
+    | "entrée=\($p) cache=\($c) sortie=\(map(.completion_tokens // 0) | add) raisonnement=\(map(.reasoning_tokens // 0) | add) contexte_tour=\(map(.per_turn_token // 0) | max)" end' \
+  <<<"${stats}" | sed 's/^/OPENHANDS_TOKENS=/' || echo "OPENHANDS_TOKENS=inconnu"
 [[ ${status} == finished ]] || exit 1
 printf '%s\n' "${response}"
 delivered "${response}" || { echo "OPENHANDS_DELIVERY=NONE : fini sans PR ni raison" >&2; exit 5; }

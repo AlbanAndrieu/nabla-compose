@@ -785,14 +785,13 @@
   },
   {
     "id": "vaultwarden",
-    "type": "port",
+    "type": "http",
     "name": "Vaultwarden",
     "description": "Self-hosted Bitwarden-compatible password and secret vault.",
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
-    "hostname": "172.17.0.24",
-    "port": 30032
+    "url": "http://172.17.0.24:30032/api/version"
   },
   {
     "id": "wazuh-manager",

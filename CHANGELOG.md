@@ -1,3 +1,24 @@
+## [0.238.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.238.0...0.238.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **openhands:** résolution DNS **.cluster.local pour uv (musl) sous Cilium ([#752](https://github.com/AlbanAndrieu/nabla-compose/issues/752)) ([8e2f665](https://github.com/AlbanAndrieu/nabla-compose/commit/8e2f6651c1080cf99ba1d3cab2735baffc0384d7))
+
+# [0.238.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.237.1...0.238.0) (2026-12-23)
+
+
+### Features
+
+* **security:** étude de couverture des intrusions et alertes Vaultwarden (OpenSpec 1.1 à 1.4, 2.9) ([#751](https://github.com/AlbanAndrieu/nabla-compose/issues/751)) ([958781d](https://github.com/AlbanAndrieu/nabla-compose/commit/958781d52da7b31fa54d29ce30923334286df518))
+
+## [0.237.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.237.0...0.237.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **litellm:** affinité du raisonnement chiffré, jetons et erreurs des passes OpenHands ([#749](https://github.com/AlbanAndrieu/nabla-compose/issues/749)) ([27dec4e](https://github.com/AlbanAndrieu/nabla-compose/commit/27dec4e79b9e1eb3375a53c43e84f1461cbe6f2c))
+
 # [0.237.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.236.1...0.237.0) (2026-12-23)
 
 

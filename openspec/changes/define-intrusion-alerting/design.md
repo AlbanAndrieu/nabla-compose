@@ -15,7 +15,7 @@
 | Falco (Talos) | DaemonSet eBPF | `falcosidekick` désactivé ; aucune règle d'alerte trouvée |
 | ntopng | Alertes syslog → Loki → Alertmanager | Parité suivie en H05/H14, tâche 1.3 |
 | Microsoft Sentinel | Pilote OpenTofu, règles `kc01` à `kc06` sur Entra ID | Ne voit ni le LAN, ni la workstation, ni Keycloak ; pilote lié à un crédit d'essai |
-| TrueNAS, Docker, Vaultwarden, Cloudflare Access | Non établi dans cette lecture | À inventorier |
+| TrueNAS, Docker, Vaultwarden, Cloudflare Access | Journaux locaux, non centralisés | Inventoriés et classés dans l'[étude](../../../docs/security/intrusion-coverage.md) |
 
 ## Goals / Non-Goals
 
@@ -42,7 +42,7 @@ Toutes les sources rejoignent Alertmanager, qui déduplique, puis Apprise, seul 
 
 ### 3. Une synthèse sur 24 heures, deux destinations
 
-La synthèse est calculée une fois par un collecteur déterministe, puis livrée dans le briefing Telegram et sur Slack. Elle porte sur une fenêtre de 24 h, pas sur l'état à 8 h. Sources à comparer :
+La synthèse est calculée une fois par un collecteur déterministe, puis livrée dans le briefing Telegram et sur Slack. Elle porte sur une fenêtre de 24 h, pas sur l'état à 8 h. Option A retenue le 23/12 après [essai](../../../docs/security/intrusion-coverage.md#3-synthèse-sur-24-h--option-a-retenue) ; options comparées :
 
 - **A, à étudier en premier** : historiser l'état des alertes de Loki dans Prometheus/Mimir par `remote_write` du ruler, puis une seule requête ; faisabilité à vérifier sur la version déployée ;
 - **B** : rejouer sur 24 h les requêtes LogQL des règles ; plus coûteux, risque de divergence ;
@@ -59,7 +59,7 @@ Signatures, noms de compte, agents HTTP et noms de domaine peuvent être écrits
 | Loki | Règles sur journaux, par défaut |
 | Prometheus | Santé des capteurs, compteurs CrowdSec et Falco |
 | Suricata | Signal réseau, corroborant plutôt que probant |
-| Wazuh | Intégrité et événements d'hôte, si le gain sur auditd + Loki justifie sa mémoire |
+| Wazuh | Non retenu pour la workstation le 23/12 : auditd + Loki suffit aux besoins de 3.2 |
 | Falco | Comportement des conteneurs Talos |
 | Sentinel | Identité Entra seulement ; pas d'export des journaux du homelab par défaut |
 

@@ -118,6 +118,7 @@ class OpenHandsTaskStart(unittest.TestCase):
         self.assertIn("OPENHANDS_CONVERSATION=c-1", run.stdout)
         self.assertIn("pull/1", run.stdout)
         self.assertIn("OPENHANDS_COST_USD=inconnu", run.stdout)  # absent de l'API : jamais zéro
+        self.assertIn("OPENHANDS_TOKENS=inconnu", run.stdout)
         self.assertNotIn("session-secret", run.stdout + run.stderr)
         self.assertEqual((body["agent_profile_id"], body["max_iterations"]), ("p-1", 5))
         for name in ("GITHUB_TOKEN", "GH_TOKEN"):
@@ -157,7 +158,7 @@ class OpenHandsGithubEgress(unittest.TestCase):
         name = lambda r: r.get("matchName") or r["matchPattern"]
         dns, web = policy["spec"]["egress"]
         self.assertEqual(dns["toEndpoints"][0]["matchLabels"]["k8s-app"], "kube-dns")
-        self.assertEqual({name(r) for r in dns["toPorts"][0]["rules"]["dns"]}, names)
+        self.assertEqual({name(r) for r in dns["toPorts"][0]["rules"]["dns"]}, names | {"**.cluster.local"})
         self.assertEqual([p["port"] for p in dns["toPorts"][0]["ports"]], ["53"])
         self.assertEqual({name(f) for f in web["toFQDNs"]}, names)
         self.assertEqual(web["toPorts"], [{"ports": [{"port": "443", "protocol": "TCP"}]}])
