@@ -1,3 +1,10 @@
+## [0.236.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.236.0...0.236.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **ci:** donner un /tmp en mémoire aux tests de règles Prometheus ([#748](https://github.com/AlbanAndrieu/nabla-compose/issues/748)) ([be09050](https://github.com/AlbanAndrieu/nabla-compose/commit/be090501d05a0310004ceb734431cdf272c4f707))
+
 # [0.236.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.235.0...0.236.0) (2026-12-23)
 
 
