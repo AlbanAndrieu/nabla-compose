@@ -1,3 +1,10 @@
+## [0.231.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.3...0.231.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **security:** runner ZAP sans suivi de liens, passes sans tour à vide ([#735](https://github.com/AlbanAndrieu/nabla-compose/issues/735)) ([58c3eff](https://github.com/AlbanAndrieu/nabla-compose/commit/58c3eff252e23bc93df843a0a59350c110840eb2))
+
 ## [0.231.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.2...0.231.3) (2026-12-23)
 
 
