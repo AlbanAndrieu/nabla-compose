@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:f8f32cd148ad931b91724a0628811f7e36e0b682d077191680496ecdd820e2eb",
+  "catalogRevision": "sha256:bf24bf9e2e13bfe45ebc4d9f56ae8c40f7729ed485a0038963ba4b4ac126b494",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -83,6 +83,7 @@
     "npmplus": "component:default/npmplus",
     "ntopng": "component:default/ntopng",
     "ntopng-exporter": "component:default/ntopng-exporter",
+    "observabilitygateway": "component:default/observabilitygateway",
     "obsidian": "component:default/obsidian",
     "ollama": "component:default/ollama",
     "op-connect-api": "component:default/op-connect-api",
@@ -2291,6 +2292,25 @@
       "sourcePath": "apps/ntopng-exporter/compose.yml"
     },
     {
+      "category": "observability",
+      "criticality": "high",
+      "id": "observabilitygateway",
+      "kind": "reverse-proxy",
+      "monitoring": {
+        "host": "172.17.0.24",
+        "port": 3100,
+        "type": "port"
+      },
+      "name": "Observability Gateway",
+      "presentationRole": "support",
+      "runtime": {
+        "appId": "grafana",
+        "containerService": "observability-gateway",
+        "provider": "truenas-app"
+      },
+      "sourcePath": "apps/grafana/compose.yml"
+    },
+    {
       "category": "productivity",
       "icon": "💎",
       "id": "obsidian",
@@ -4067,7 +4087,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:91d2194167d44a467646b3413a2cf017a3fabdac983a7b983856578eee717206",
+  "operatorRevision": "sha256:c2238a7e964a3031c7e4822c3e7fa0ce5102389cdbcd0e962dd8546b65f3746b",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -6239,6 +6259,46 @@
       "strength": "optional",
       "target": "prometheus",
       "type": "observedBy"
+    },
+    {
+      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
+      "evidence": [
+        "apps/grafana/compose.yml:observability-gateway.x-nabla.runtime.containerService"
+      ],
+      "source": "observabilitygateway",
+      "strength": "required",
+      "target": "docker",
+      "type": "hostedBy"
+    },
+    {
+      "description": "LAN log shipping and queries reach Loki through the allowlist.",
+      "evidence": [
+        "apps/grafana/config/observability-gateway.conf:listen 3100"
+      ],
+      "source": "observabilitygateway",
+      "strength": "required",
+      "target": "loki",
+      "type": "routesTo"
+    },
+    {
+      "description": "Prometheus remote-write reaches Mimir through the allowlist.",
+      "evidence": [
+        "apps/grafana/config/observability-gateway.conf:listen 9009"
+      ],
+      "source": "observabilitygateway",
+      "strength": "required",
+      "target": "mimir",
+      "type": "routesTo"
+    },
+    {
+      "description": "LAN trace checks reach Tempo through the allowlist.",
+      "evidence": [
+        "apps/grafana/config/observability-gateway.conf:listen 3200"
+      ],
+      "source": "observabilitygateway",
+      "strength": "optional",
+      "target": "tempo",
+      "type": "routesTo"
     },
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -9861,6 +9921,26 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/ntopng-exporter/compose.yml"
+    },
+    {
+      "category": "observability",
+      "composeService": "observability-gateway",
+      "criticality": "high",
+      "id": "observabilitygateway",
+      "kind": "reverse-proxy",
+      "monitoring": {
+        "host": "172.17.0.24",
+        "port": 3100,
+        "type": "port"
+      },
+      "name": "Observability Gateway",
+      "presentationRole": "support",
+      "runtime": {
+        "appId": "grafana",
+        "containerService": "observability-gateway",
+        "provider": "truenas-app"
+      },
+      "sourcePath": "apps/grafana/compose.yml"
     },
     {
       "category": "productivity",

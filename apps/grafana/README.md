@@ -143,12 +143,27 @@ The single-node filesystem Loki deployment has a global **30-day** retention
 `/loki/compactor`, which is already on the persistent `/mnt/cpool/loki`
 mount.
 
-The deletion API is disabled. Retention is the normal cleanup mechanism.
+Retention is the normal cleanup mechanism. Deletion requests are `filter-only`
+and the LAN cannot send any: the gateway below does not serve that route.
 
 Monitor the `/mnt/cpool/loki` dataset independently: filesystem Loki deletes
 by retention age, not by free-space pressure. If 30 days is too large after
 observing real pfSense/application volume, reduce the retention deliberately
 rather than adding another storage backend.
+
+### LAN access to Loki, Mimir and Tempo
+
+These services do not authenticate their clients. `observability-gateway`
+(nginx, [allowlist](config/observability-gateway.conf)) publishes their usual
+ports 3100, 9009 and 3200 and serves only readiness, metrics, queries and
+pushes. Administration routes answer `403`. Grafana, Alloy and the Loki ruler
+keep using the internal addresses, so they do not depend on the gateway.
+
+Still open: a LAN client can read, and can push forged logs, metrics or traces,
+through the gateway or through the Alloy OTLP ports. To administer a backend,
+use `docker exec` on TrueNAS; never widen the allowlist for a one-off command.
+
+Rollback: revert the commit and redeploy the App; no data is touched.
 
 ### pfSense dashboards
 

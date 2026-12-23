@@ -73,7 +73,7 @@ Une alerte de test permanente traverse la chaîne. Son absence est constatée pa
 
 - **Fatigue d'alerte** : observation silencieuse avant notification, budget de faux positifs, exceptions datées et motivées.
 - **Mémoire de TrueNAS** : déjà sous tension ; mesurer avant d'activer un capteur.
-- **Journaux falsifiables** : la réception Loki/OTLP non authentifiée est un risque déjà ouvert dans la roadmap ; tant qu'il l'est, une source seule ne suffit pas à conclure.
+- **Journaux falsifiables** : la réception Loki/OTLP non authentifiée est un risque déjà ouvert dans la roadmap ; tant qu'il l'est, une source seule ne suffit pas à conclure. Le 23/12, les routes d'arrêt et de suppression de Loki et Mimir sont fermées au LAN (`observability-gateway`, `CODED/TESTED`, déploiement `NOT_RUN`) ; l'envoi de faux journaux reste possible.
 - **Capteur effacé par l'intrus** : une interruption de journal est un signal, pas un simple incident technique.
 - **Vie privée** : rétention Loki de 30 jours ; minimiser les champs et ne pas étendre la durée sans décision.
 

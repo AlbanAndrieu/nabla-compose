@@ -460,6 +460,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "component:default/observabilitygateway"
+    },
+    {
+      "dependsOn": [],
       "ref": "component:default/obsidian"
     },
     {
@@ -1119,7 +1123,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:f8f32cd148ad931b91724a0628811f7e36e0b682d077191680496ecdd820e2eb"
+        "value": "sha256:bf24bf9e2e13bfe45ebc4d9f56ae8c40f7729ed485a0038963ba4b4ac126b494"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1127,7 +1131,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:f8f32cd1-48ad-931b-9172-4a0628811f7e",
+  "serialNumber": "urn:uuid:bf24bf9e-2e13-bfe4-5ebc-4d9f56ae8c40",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -3722,6 +3726,32 @@
         {
           "name": "nabla:backstage:type",
           "value": "metrics-exporter"
+        },
+        {
+          "name": "nabla:backstage:lifecycle",
+          "value": "production"
+        }
+      ]
+    },
+    {
+      "bom-ref": "component:default/observabilitygateway",
+      "name": "Observability Gateway",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Component"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "component:default/observabilitygateway"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "apps/grafana/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "reverse-proxy"
         },
         {
           "name": "nabla:backstage:lifecycle",
