@@ -23,7 +23,8 @@ fi
 echo "openhands_pass_secret=${state} ${name}"
 [[ ${action} == apply ]] || { [[ ${state} == PRESENT ]] && exit 0 || exit 3; }
 
-litellm_key=$(field nabla/prod/openhands OPENHANDS_LITELLM_API_KEY)
+# Clé openhands-pass (23/12) : budget séparé de la clé openhands du canvas.
+litellm_key=$(field nabla/prod/openhands OPENHANDS_PASS_LITELLM_API_KEY)
 github_token=$(field nabla/prod/github GITHUB_ACCESS_TOKEN_OPENCLAW_DEVBOX)
 [[ -n ${litellm_key} && -n ${github_token} ]] || { echo "secret manquant dans Vaultwarden" >&2; exit 3; }
 # Manifeste sur stdin : les valeurs ne passent ni en argument ni sur disque.
