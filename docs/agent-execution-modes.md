@@ -80,7 +80,7 @@ protégés. Aucun changement hardware YubiKey sans accord explicite.
 
 ## Sources de diagnostic — ordre de confiance
 
-1. **TrueNAS, interne (priorité)** : `http://172.17.0.24:8091/api/homelab/status` puis `/api/homelab/health`. L'API hébergée sur TrueNAS observe les sondes et fournisseurs internes autorisés. Examiner également le timestamp, le cache et les erreurs d'authentification.
+1. **TrueNAS, interne (priorité)** : `http://172.17.0.24:8091/api/homelab/status` puis `/api/homelab/health`. L'API hébergée sur TrueNAS observe les sondes et fournisseurs internes autorisés. Examiner également le timestamp, le cache et les erreurs d'authentification. Sans identifiant, les deux répondent 401 (fastapi-sample #447), soit `DENIED` : les lire sur l'hôte avec `sudo bash scripts/truenas/read-sample-observer.sh [path]`.
 2. **FastAPI Cloud, externe (indépendant)** : `https://fastapi-sample.fastapicloud.dev/sickz`. Le processus FastAPI Cloud effectue des sondes **outside-in** depuis un environnement hors LAN. Recevoir HTTP 200 du domaine Cloud ne prouve ni l'exposition ni la santé des services cibles.
 3. **Approfondissement ciblé** : sondes directes TrueNAS, Gatus, Prometheus, pfSense uniquement lorsque les deux observateurs ne suffisent pas. Aucune connexion directe implicite vers une IP extraite du catalogue.
 

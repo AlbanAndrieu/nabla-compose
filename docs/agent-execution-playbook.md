@@ -60,6 +60,37 @@ restent autorisés. Ceci protège le budget de tokens et évite les politiques
 concurrentes ; la réception fonctionnelle d'OpenCode est une vérification
 distincte sur la workstation.
 
+### Ownership and history rules behind the short policy
+
+- GUI clicks and unversioned commands on pfSense/TrueNAS are banned because a
+  boot-environment fallback silently reverts anything not reproducible.
+- On a connected workstation sharing the owner's workspaces (one author at a
+  time), a force-push with a verified lease on a non-default feature/PR branch
+  is covered by the standing autonomy. Every other session needs explicit
+  authorization; `master` is never force-updated in any mode.
+- Preserve old script wrappers while consumers or tests still use them.
+- Roadmap sprint mode is owner-approved (21/11/2026): one PR per repository,
+  questions after five passes, a reconciliation cycle every third pass.
+
+## Pass-triage integration
+
+Keep the native `scripts/agent-pass-triage.py` while migrating to the reviewed
+[canonical engine](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/scripts/coder/devbox-pass-triage.py)
+([extension roadmap and contract](https://github.com/AlbanAndrieu/nabla-openclaw/pull/57)).
+Target: `pass-triage start --root /absolute/worktree`, then `check` and `report`
+with that same root, with Compose catalog/infrastructure checks and the existing
+offline/pre-push gates as a registered extension if needed. Keep existing checks
+and workflows until parity at the exact SHA is proven; plugin implementation and
+runtime reception are `NOT_RUN` until then.
+
+### Waiting for a gate without polling
+
+`start` and `check` return `EN_COURS` after `AGENT_PASS_WAIT` seconds (default
+110, maximum 1800). When the tool supports background commands with an end
+notification (Claude Code `run_in_background`), run them once with
+`AGENT_PASS_WAIT=1800` instead of repeating the call: every repeat rereads the
+whole conversation context. Keep the default for tools limited to 120 seconds.
+
 ## Conditional tools and policies
 
 - For Compose, load `.agents/skills/docker-compose-orchestration/SKILL.md` and `.agents/skills/nabla-service-catalog/SKILL.md`; validate without starting Apps. The active Backstage V2 contract stays authoritative.
