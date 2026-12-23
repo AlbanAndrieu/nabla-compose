@@ -107,15 +107,18 @@ count by (alertname, state, asset, severity) (
 
 Début et fin : `min_over_time` et `max_over_time` de `timestamp(ALERTS{…})[24h:1m]`, avec le même regroupement.
 
-À respecter à l'implémentation (tâche 2.8) :
+Mise en œuvre (tâche 2.8) dans `apps/grafana/config/loki.yml`, essayée avec cette configuration :
 
-- **Dossier du journal d'écriture :** `ruler.wal.dir` vaut par défaut `ruler-wal`, un chemin relatif hors du volume, même avec `path_prefix`. Le fixer à `/loki/ruler-wal`.
-- **Texte hostile :** Mimir reçoit tous les libellés, dont `signature`, `user` et `src_ip`. Le collecteur ne lit que le résultat regroupé ci-dessus.
-- **Deux Loki :** celui de Talos demande la même option dans le dépôt Kubara, sinon Keycloak et Falco manquent à la synthèse.
-- **Pertes possibles :** coupure de Mimir plus longue que `ruler.wal.max-age` (4 h par défaut), ou évaluation pendant le démarrage de Loki ([documentation](https://grafana.com/docs/loki/latest/operations/recording-rules/)).
+- **Dossier du journal d'écriture :** `/loki/ruler-wal`, sur le volume. Le défaut est un chemin relatif hors du volume.
+- **Filtre :** seule la série `ALERTS` part vers Mimir.
+- **Texte hostile :** Mimir reçoit tous les libellés, dont `signature`, `user` et `src_ip`, et les garde 90 jours contre 30 dans Loki. Le collecteur ne lit que le résultat regroupé ci-dessus.
+- **Deux Loki :** celui de Talos demande la même option dans le dépôt Kubara (tâche 2.11), sinon Keycloak et Falco manquent à la synthèse.
+- **Délai après une panne de Mimir :** de 8 s à plus de 45 s, car Mimir peut demander à Loki d'attendre (1 min 21 s relevée).
+- **Perte confirmée par essai :** une alerte émise pendant une panne de Mimir disparaît de l'historique si Loki redémarre avant le retour de Mimir. Slack l'a tout de même reçue par Alertmanager. Autres pertes possibles : panne plus longue que `ruler.wal.max-age` (4 h par défaut), évaluation pendant le démarrage de Loki ([documentation](https://grafana.com/docs/loki/latest/operations/recording-rules/)).
+- **Arrêt de Loki :** environ 3 s avec Mimir, plus de 10 s sans ; Docker le tue alors.
 - **Absence de résultat :** elle ne prouve rien sans les signaux de vie. La synthèse vérifie d'abord la fraîcheur des sources.
 
-Non mesuré : mémoire ajoutée à Loki (limite 640 Mio) et à Mimir (960 Mio) en charge réelle.
+Mémoire de Loki dans l'essai : 154 à 166 Mio avant, 187 à 198 Mio après 500 alertes simultanées (limite 640 Mio) ; ce relevé inclut l'évaluation des règles. Charge réelle de Loki et de Mimir (960 Mio) : non mesurée.
 
 ## 4. Workstation : auditd + Loki retenu
 

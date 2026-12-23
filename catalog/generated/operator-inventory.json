@@ -4067,7 +4067,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:fe97873426e29ee03cfb9b2f8fc38460d83fe2941bbe7866f5732717f40bce62",
+  "operatorRevision": "sha256:91d2194167d44a467646b3413a2cf017a3fabdac983a7b983856578eee717206",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -5841,6 +5841,16 @@
       "strength": "required",
       "target": "docker",
       "type": "hostedBy"
+    },
+    {
+      "description": "The Loki ruler remote-writes the state of its alerts to Mimir.",
+      "evidence": [
+        "apps/grafana/config/loki.yml:ruler.remote_write"
+      ],
+      "source": "loki",
+      "strength": "optional",
+      "target": "mimir",
+      "type": "storesIn"
     },
     {
       "description": "Cyberbro MCP submits observables to the Cyberbro HTTP API and retrieves analysis results.",

@@ -17,9 +17,10 @@
 - [x] 2.5 Ajouter le signal de vie et son observateur hors TrueNAS. **23/12, CODED/TESTED** : `AlertChainHeartbeat` et `scripts/workstation/observe-alert-chain.py` sur la workstation, car le plan de contrôle Talos est une VM de TrueNAS. Installation et essai de panne `NOT_RUN` (5.3).
 - [x] 2.6 Rédiger une fiche de réponse par alerte immédiate. **23/12** : une fiche par règle, y compris les pertes de visibilité ; relecture du propriétaire à faire.
 - [x] 2.7 Écrire les règles sur les décisions CrowdSec et les événements Falco ; tests positifs et négatifs. **23/12, CODED/TESTED** avec Prometheus 3.17.0 et Loki 3.7.11 ; Falco passe en JSON avec un relevé toutes les 15 min comme signe de vie. Déploiement `NOT_RUN`.
-- [ ] 2.8 [hors-ligne] Historiser `ALERTS` de Loki dans Mimir (`ruler.remote_write`, journal d'écriture dans `/loki`) ; test : une alerte résolue reste visible sur 24 h. Même option pour le Loki de Talos, dans le dépôt Kubara.
+- [x] 2.8 [hors-ligne] Historiser `ALERTS` de Loki dans Mimir (`ruler.remote_write`, journal d'écriture dans `/loki`) ; test : une alerte résolue reste visible sur 24 h. **23/12 : `CODED/TESTED`** pour le Loki de TrueNAS, essai avec Loki 3.7.11 et Mimir 3.2.7 sur une fenêtre d'une heure ; déploiement et fenêtre réelle de 24 h `NOT_RUN`. Talos : 2.11.
 - [x] 2.9 [hors-ligne] Collecter les journaux de Vaultwarden par l'étiquette Alloy et écrire la règle sur les échecs de connexion et de jeton d'administration ; tests positifs et négatifs, fiche de réponse. **23/12 : `CODED/TESTED`**, essai local avec les images Vaultwarden 1.37.5 et Alloy du dépôt, Loki et Alertmanager ; déploiement `NOT_RUN`.
 - [ ] 2.10 Établir comment l'audit TrueNAS (sessions, sudo, comptes) peut atteindre Alloy, puis écrire les règles. Demande une lecture de la version installée.
+- [ ] 2.11 Même historisation pour le Loki de Talos, dans le dépôt Kubara (`values-nabla.yaml`) : accès réseau de Talos à Mimir à vérifier, volume du journal d'écriture à choisir.
 
 ## 3. Workstation (ansible-workstation)
 
