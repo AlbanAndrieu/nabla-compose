@@ -1,3 +1,10 @@
+## [0.231.5](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.4...0.231.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* **cron:** reporter le build de FastAPI Sample pendant la chaîne de nuit du coder ([#737](https://github.com/AlbanAndrieu/nabla-compose/issues/737)) ([2dc966a](https://github.com/AlbanAndrieu/nabla-compose/commit/2dc966adf2e4600defe44f7fd9b0e411de82afaf))
+
 ## [0.231.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.3...0.231.4) (2026-12-23)
 
 

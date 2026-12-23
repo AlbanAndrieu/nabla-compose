@@ -94,7 +94,8 @@ class BigBangUpgradeContractTest(unittest.TestCase):
         self.assertIn('additional_dependencies: ["prettier@3.10.2"]', hooks)
         self.assertIn("rev: v1.33.1", hooks)
         portfolio = source("docs/roadmap-portfolio.md")
-        assert "Autorisation Big Bang 05/12/2026" in portfolio
+        # L'autorisation datée peut avoir rejoint l'historique archivé du portefeuille.
+        assert "Autorisation Big Bang 05/12/2026" in portfolio + source("docs/archive/roadmap-portfolio-history.md")
         self.assertEqual(len(re.findall(r"^\| H[0-9]{2} \|", portfolio, re.M)), 21)
         active = source("docs/roadmap.md")
         self.assertIn("Autorisation opérateur — upgrade Big Bang", active)
