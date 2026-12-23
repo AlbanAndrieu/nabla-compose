@@ -31,7 +31,7 @@ setup-token` n'est donc plus demandé.
 | Déployer et réceptionner (TrueNAS, Talos) | Oui, ou une session workstation autorisée | `DEPLOYED`/`ACCEPTED` `NOT_RUN`, commande de réception dans la PR |
 | Dépense nouvelle (Sentinel après essai, plafond LiteLLM) | Oui, argent | Aucune dépense ; à vérifier avant janvier 2027 pour Sentinel |
 | Perte de données, exposition WAN, authentification affaiblie, secret ou clé matérielle | Oui | Ne pas faire |
-| Accès invités à échéance (BB-07, 23/12) : envoi des pièces à GPT-4.1, plafonds 20/5 USD, pièces par personne | Oui, vie privée, exposition et argent | Socle CODED, toutes applications fermées : [add-expiring-guest-access](../openspec/changes/add-expiring-guest-access/tasks.md) |
+| Accès invités à échéance (BB-07) : choix des pièces par personne et ouverture. GPT-4.1 et plafonds 20/5 USD accordés le 23/12 | Oui, vie privée et exposition | Socle CODED, toutes applications fermées : [add-expiring-guest-access](../openspec/changes/add-expiring-guest-access/tasks.md) |
 | Canal, seuils, heures calmes, observateur des alertes d'intrusion | Non | Défauts de [define-intrusion-alerting](../openspec/changes/define-intrusion-alerting/design.md) |
 | Choix technique réversible | Non | La passe tranche et le note dans la PR |
 
