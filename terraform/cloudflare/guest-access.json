@@ -11,7 +11,7 @@
   "apps": {
     "openwebui": {
       "ready": false,
-      "blocker": "Recette du compte invité et accord du propriétaire pour envoyer les pièces à gpt-4.1"
+      "blocker": "Recette avec un compte de test non réalisée (tâche 3.1)"
     },
     "openrag": {
       "ready": false,
