@@ -31,7 +31,7 @@ spec:
               # Recherche ndots:5 : pypi.org.openhands.svc.cluster.local… est demandé avant pypi.org.
               # Un REFUSED du proxy Cilium sur ces suffixes fait échouer le résolveur de uv (« Try
               # again », automatisation du 23/12) ; la résolution interne n'ouvre aucune sortie.
-              - matchPattern: "*.cluster.local"
+              - matchPattern: "**.cluster.local"
               - matchName: github.com
               - matchName: api.github.com
               - matchName: codeload.github.com
