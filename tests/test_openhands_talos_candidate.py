@@ -83,7 +83,7 @@ done
 case "$url" in */alive) exit 0 ;; esac
 grep -q 'X-Session-API-Key: session-secret' "$cfg" || exit 22
 case "$url" in
-  */api/agent-profiles) echo '{"active_agent_profile_id": "p-1"}' ;;
+  */api/agent-profiles) echo '{"active_agent_profile_id": "p-1", "profiles": [{"id": "p-1", "agent_kind": "openhands", "llm_profile_ref": "coder"}]}' ;;
   */api/profiles/coder) echo '{"config": {"model": "litellm_proxy/gpt-4.1-code"}}' ;;
   */api/conversations) [ -n "$post" ] && cat > "$FAKE/body.json"; echo '{"id": "c-1"}' ;;
   */api/conversations/c-1) echo '{"execution_status": "finished"}' ;;

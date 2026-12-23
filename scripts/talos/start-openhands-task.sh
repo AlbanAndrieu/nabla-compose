@@ -26,10 +26,16 @@ done
 session=$(kubectl -n openhands get secret openhands-keys -o jsonpath='{.data.sessionApiKey}' | base64 -d)
 api() { curl -fsS -K <(printf 'header = "X-Session-API-Key: %s"\n' "${session}") "$@"; }
 
-profile=$(api "${base}/api/agent-profiles" | jq -er '.active_agent_profile_id')
+profiles=$(api "${base}/api/agent-profiles")
+profile=$(jq -er '.active_agent_profile_id' <<<"${profiles}")
 # Jamais de modèle Claude (propriétaire, 23/12), ni de profil illisible : refuser avant toute dépense.
-model=$(api "${base}/api/profiles/coder" | jq -er '.config.model') \
-  || { echo "modèle du profil coder illisible : passe refusée" >&2; exit 4; }
+# Vérifier le modèle du profil d'agent actif, celui que la conversation utilise, pas un nom supposé ;
+# un profil ACP (Claude Code, Codex) n'a pas de llm_profile_ref et choisit son modèle seul : refusé.
+llm=$(jq -er --arg p "${profile}" '.profiles[] | select(.id == $p and .agent_kind == "openhands") | .llm_profile_ref
+    | select(test("^[A-Za-z0-9][A-Za-z0-9._-]*$"))' <<<"${profiles}") \
+  || { echo "profil d'agent actif sans modèle vérifiable : passe refusée" >&2; exit 4; }
+model=$(api "${base}/api/profiles/${llm}" | jq -er '.config.model') \
+  || { echo "modèle du profil ${llm} illisible : passe refusée" >&2; exit 4; }
 echo "OPENHANDS_MODEL=${model}"
 if grep -qiE 'claude|anthropic|sonnet|opus|haiku|fable' <<<"${model}"; then
   echo "modèle Claude refusé pour une passe : ${model}" >&2

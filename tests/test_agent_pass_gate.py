@@ -1,6 +1,7 @@
 """Tests hermétiques de scripts/agent-pass-gate.sh : le modèle n'est appelé qu'avec du travail."""
 from __future__ import annotations
 
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -81,14 +82,21 @@ class GateTests(unittest.TestCase):
         self.assertTrue(list((self.work / "ops/tmp").glob("openhands-*.txt")))
 
     def test_launcher_refuses_a_claude_profile_before_any_conversation(self):
-        for model, code in (("litellm_proxy/claude-sonnet-5-5", 4), ("litellm_proxy/gpt-4.1-code", 0)):
+        # Le profil d'agent actif « p » fait foi : son LLM peut différer de « coder », ou être un agent ACP.
+        def agent(kind, ref):
+            return json.dumps({"id": "p", "agent_kind": kind, "llm_profile_ref": ref})
+        for active, model, code in ((agent("openhands", "autre"), "litellm_proxy/claude-sonnet-5-5", 4),
+                                    (agent("acp", None), "litellm_proxy/gpt-4.1-code", 4),
+                                    (agent("openhands", "../x"), "litellm_proxy/gpt-4.1-code", 4),
+                                    (agent("openhands", "autre"), "litellm_proxy/gpt-4.1-code", 0)):
             posts = self.work / "posts"
             posts.unlink(missing_ok=True)
             (self.bin / "kubectl").write_text("#!/bin/sh\ncase \"$*\" in *jsonpath*) printf c2Vzc2lvbg==;; esac\n")
             (self.bin / "curl").write_text(f"""#!/bin/sh
 case "$*" in
-  *agent-profiles*) echo '{{"active_agent_profile_id": "p"}}';;
-  *api/profiles/coder*) echo '{{"config": {{"model": "{model}"}}}}';;
+  *agent-profiles*) echo '{{"active_agent_profile_id": "p", "profiles": [{active}]}}';;
+  *api/profiles/coder*) echo '{{"config": {{"model": "litellm_proxy/coder"}}}}';;
+  *api/profiles/autre*) echo '{{"config": {{"model": "{model}"}}}}';;
   *POST*) cat >{posts}; echo '{{"id": "abc"}}';;
   *agent_final_response*) echo '{{"response": "AUCUNE_PR : fini"}}';;
   *conversations/abc*) echo '{{"execution_status": "finished", "stats": {{"usage_to_metrics": {{"a": {{"accumulated_cost": 0.4}}}}}}}}';;
