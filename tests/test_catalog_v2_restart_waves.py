@@ -1,13 +1,49 @@
 """Read-only, ordered and fail-closed TrueNAS Catalog v2 restart plan."""
 from __future__ import annotations
 
+import contextlib
 import runpy
+import sys
+import types
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 ops = runpy.run_path(str(ROOT / "scripts/truenas/restart-catalog-v2-apps.py"))
+
+
+@pytest.fixture(autouse=True)
+def profile_guard(monkeypatch):
+    """The real guard needs root and /run; record its use instead."""
+    held = []
+
+    @contextlib.contextmanager
+    def legacy_mutation():
+        if held == ["deny"]:
+            raise RuntimeError("synthetic managed state")
+        held.append("held")
+        yield
+
+    monkeypatch.setitem(sys.modules, "operational_profile_state",
+                        types.SimpleNamespace(legacy_mutation=legacy_mutation))
+    return held
+
+
+def test_managed_profile_refuses_apply_before_any_effect(monkeypatch, tmp_path, profile_guard):
+    ops = runpy.run_path(str(ROOT / "scripts/truenas/restart-catalog-v2-apps.py"))
+    globals_ = ops["main"].__globals__
+    profile_guard.append("deny")
+    monkeypatch.setitem(globals_, "AUDIT_DIR", tmp_path / "audit")
+    monkeypatch.setitem(globals_, "query_apps", lambda: pytest.fail("queried"))
+    monkeypatch.setattr(globals_["os"], "geteuid", lambda: 0)
+    monkeypatch.setattr(sys, "argv", [
+        "restart-catalog-v2-apps.py", "--apply", "--expected-plan-hash", "a" * 64,
+        "--acknowledge-downtime", ops["ACK"],
+    ])
+    with pytest.raises(RuntimeError, match="synthetic managed state"):
+        ops["main"]()
+    assert not (tmp_path / "audit").exists()
 
 
 def test_gatus_separate_deferred_last_and_core_dependencies():

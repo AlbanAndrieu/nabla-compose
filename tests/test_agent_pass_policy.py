@@ -41,8 +41,9 @@ class InstructionContracts(unittest.TestCase):
     def test_same_clone_path_and_model_routing(self):
         job = normalized("docs/agent-pass-job.message.md")
         for token in ("/home/coder/nabla-compose", "reasoning: true", "--thinking medium",
-                      "drop_params", "gpt-5.3-codex", "claude-sonnet-5-5", "gpt-4.1"):
+                      "drop_params", "gpt-5.3-codex", "gpt-6-astra", "gpt-4.1-code", "jamais de modèle claude"):
             self.assertIn(token, job)
+        self.assertNotIn("sonnet", job)  # propriétaire, 23/12
 
     def test_gate_not_falsely_reported_by_narrative(self):
         script = normalized("scripts/agent-pass-triage.py")

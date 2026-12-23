@@ -69,6 +69,17 @@ class RegisterAppKeysTests(unittest.TestCase):
         self.assertEqual(code, 2)
         self.assertIn("homarr_assistant_presence=unverified", output)
 
+    def test_reset_spend_touches_only_the_spend_of_the_named_key(self):
+        live = (200, {"info": {"models": ["qwen"], "spend": 1.2, "max_budget": 1}})
+        code, output, request = self.run_main([live, (200, {})], "--reset-spend", "--alias", "homarr-assistant")
+        self.assertEqual(code, 0)
+        self.assertEqual(set(request.call_args_list[1].args[2]), {"key", "spend"})
+        self.assertIn("spend_before=1.2", output)
+        code, _, request = self.run_main([(404, None)], "--reset-spend", "--alias", "homarr-assistant")
+        self.assertEqual((code, request.call_count), (2, 1))
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            module.main(["--reset-spend"])
+
     def test_committed_keys_are_scoped_and_budgeted(self):
         keys = json.loads((ROOT / "config/litellm/app-keys.json").read_text())["keys"]
         for key in keys:

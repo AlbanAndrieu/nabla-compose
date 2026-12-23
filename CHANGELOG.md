@@ -1,3 +1,25 @@
+# [0.234.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.233.0...0.234.0) (2026-12-23)
+
+
+### Features
+
+* **agent-pass:** moteur Codex par défaut, items de roadmap de tout dépôt en code ([#741](https://github.com/AlbanAndrieu/nabla-compose/issues/741)) ([83de4ae](https://github.com/AlbanAndrieu/nabla-compose/commit/83de4ae42c9fa4e8097545aabd9960891467c732))
+* **agent-pass:** passes sans Claude qui livrent hors ligne, alertes Alertmanager complètes ([#742](https://github.com/AlbanAndrieu/nabla-compose/issues/742)) ([f015926](https://github.com/AlbanAndrieu/nabla-compose/commit/f0159269f3331c5da6e83a94f0055ac2d2835c47))
+
+# [0.233.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.232.1...0.233.0) (2026-12-23)
+
+
+### Features
+
+* **agent-pass:** passes roadmap confiées à OpenHands sur Talos, sans jeton Claude ([#740](https://github.com/AlbanAndrieu/nabla-compose/issues/740)) ([8eb7fbf](https://github.com/AlbanAndrieu/nabla-compose/commit/8eb7fbfae78a5b2521ce5a1669344adf2dd4cefd))
+
+## [0.232.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.232.0...0.232.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **truenas:** garde de profil, arrêt par vagues sans course et étude des alertes d'intrusion ([#739](https://github.com/AlbanAndrieu/nabla-compose/issues/739)) ([13a9369](https://github.com/AlbanAndrieu/nabla-compose/commit/13a9369f8edb1b69f7de389de1b2db0df0838ef6))
+
 # [0.232.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.5...0.232.0) (2026-12-23)
 
 
