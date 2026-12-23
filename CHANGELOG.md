@@ -1,3 +1,10 @@
+# [0.237.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.236.1...0.237.0) (2026-12-23)
+
+
+### Features
+
+* **openhands:** liste blanche réseau de la devbox, worker des passes x2, secret des passes ([#747](https://github.com/AlbanAndrieu/nabla-compose/issues/747)) ([c8a2f2d](https://github.com/AlbanAndrieu/nabla-compose/commit/c8a2f2d76e07de6e48973dec8feb2b8da9fba413))
+
 ## [0.236.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.236.0...0.236.1) (2026-12-23)
 
 
