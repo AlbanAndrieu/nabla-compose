@@ -84,6 +84,7 @@ case "$url" in */alive) exit 0 ;; esac
 grep -q 'X-Session-API-Key: session-secret' "$cfg" || exit 22
 case "$url" in
   */api/agent-profiles) echo '{"active_agent_profile_id": "p-1"}' ;;
+  */api/profiles/coder) echo '{"config": {"model": "litellm_proxy/gpt-4.1-code"}}' ;;
   */api/conversations) [ -n "$post" ] && cat > "$FAKE/body.json"; echo '{"id": "c-1"}' ;;
   */api/conversations/c-1) echo '{"execution_status": "finished"}' ;;
   */agent_final_response) echo '{"response": "PR https://github.com/x/y/pull/1"}' ;;
@@ -113,6 +114,7 @@ class OpenHandsTaskStart(unittest.TestCase):
         self.assertEqual(run.returncode, 0, run.stderr)
         self.assertIn("OPENHANDS_CONVERSATION=c-1", run.stdout)
         self.assertIn("pull/1", run.stdout)
+        self.assertIn("OPENHANDS_COST_USD=inconnu", run.stdout)  # absent de l'API : jamais zéro
         self.assertNotIn("session-secret", run.stdout + run.stderr)
         self.assertEqual((body["agent_profile_id"], body["max_iterations"]), ("p-1", 5))
         for name in ("GITHUB_TOKEN", "GH_TOKEN"):

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Configure le canvas OpenHands (SF-05, décision du propriétaire du 17/12/2026) :
-#   - profil LLM « coder » sur LiteLLM TrueNAS, modèle gpt-4.1, clé openhands ;
+#   - profil LLM « coder » sur LiteLLM TrueNAS, modèle gpt-4.1-code (gpt-4.1 sans
+#     repli : gpt-4.1 seul glissait vers gpt-4.1-mini puis bonsai local), clé openhands ;
 #   - secrets GITHUB_TOKEN et GH_TOKEN = jeton fine-grained de la devbox OpenClaw
 #     (5 dépôts, Contents + Pull requests, ni Workflows ni Administration).
 # Prérequis : kubectl sur le cluster Talos, sortie GitHub (kubernetes/openhands/github-egress.yaml).
@@ -11,7 +12,7 @@
 set -euo pipefail
 
 action=${1:-check}
-model=${OPENHANDS_MODEL:-litellm_proxy/gpt-4.1}
+model=${OPENHANDS_MODEL:-litellm_proxy/gpt-4.1-code}
 port=${OPENHANDS_LOCAL_PORT:-18800}
 base=http://127.0.0.1:${port}
 

@@ -37,6 +37,11 @@ déjà proposées et inchangées », pas « tout attend le propriétaire » : fa
 faisable sans le propriétaire (correctif de code, test, diagnostic LAN en
 lecture seule) au lieu de conclure au blocage. Un accès manquant (SSH, jeton)
 bloque l'étape qui l'exige, pas le reste de la ligne.
+Un élément `TASK_<changement>-<n>` est une tâche OpenSpec marquée `[hors-ligne]` :
+elle se livre en PR Draft sans runtime (`DEPLOYED`/`ACCEPTED` `NOT_RUN`). Ne marquer
+ainsi qu'une tâche codable et testable sans TrueNAS, SSH, coffre ni propriétaire.
+Le propriétaire ne répond pas pendant une passe : contester la question, appliquer
+le défaut réversible et noter le reste dans « Décisions différées » de la PR.
 Le modèle reproduit la défaillance avec le test ciblé et corrige le code, la
 configuration ou le contrat concerné ; les modifications restent petites,
 réversibles et accompagnées d'un test négatif adapté. Une erreur de CI prouvée

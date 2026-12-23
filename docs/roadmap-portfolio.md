@@ -19,18 +19,20 @@
 
 H01/H02 restent reçus sur leurs gates du 21/11 ; les preuves datées sont conservées dans les runbooks. Ordre du 13/12 approuvé ; H16 devient la cinquième porte.
 
-## Actions propriétaire en attente — passes planifiées (23/12/2026)
+## Décisions et actions propriétaire différées (23/12/2026)
 
-Sur la workstation, sans urgence : tant que ce n'est pas fait, la passe cron de 2 h
-(`scripts/agent-pass-gate.sh`) fait son triage sans modèle puis échoue à l'appel de
-`claude -p` (« OAuth session expired », journal `~/w/nabla-ops/logs/agent-pass-*.log`).
+Les passes n'attendent jamais une réponse : elles contestent la question, appliquent le choix
+réversible, gratuit et sûr, puis continuent. Elles n'utilisent aucun modèle Claude ; `claude
+setup-token` n'est donc plus demandé.
 
-1. `claude setup-token`, puis ranger le jeton sans l'afficher :
-   `mkdir -p -m 700 ~/.config/agent-pass && (umask 077; read -rsp 'Jeton : ' t && printf 'CLAUDE_CODE_OAUTH_TOKEN=%s\n' "$t" > ~/.config/agent-pass/env)`.
-2. Optionnel : lancer `claude` une fois dans `~/w/nabla-ops/clones/cf/nabla-compose` et accepter
-   la confiance du dossier, pour que les autorisations du projet s'appliquent aussi en headless.
-3. Relire et fusionner nabla-compose#733 et nabla-openclaw#121 (lecture du jeton, alerte AUTH,
-   branche de passe après fusion).
+| Sujet | Propriétaire vraiment nécessaire ? | Défaut en attendant |
+| --- | --- | --- |
+| Relire et fusionner les PR Draft | Oui, `master` est protégé | La passe prend la tâche suivante |
+| Déployer et réceptionner (TrueNAS, Talos) | Oui, ou une session workstation autorisée | `DEPLOYED`/`ACCEPTED` `NOT_RUN`, commande de réception dans la PR |
+| Dépense nouvelle (Sentinel après essai, plafond LiteLLM) | Oui, argent | Aucune dépense ; à vérifier avant janvier 2027 pour Sentinel |
+| Perte de données, exposition WAN, authentification affaiblie, secret ou clé matérielle | Oui | Ne pas faire |
+| Canal, seuils, heures calmes, observateur des alertes d'intrusion | Non | Défauts de [define-intrusion-alerting](../openspec/changes/define-intrusion-alerting/design.md) |
+| Choix technique réversible | Non | La passe tranche et le note dans la PR |
 
 ## Autorités et règles
 

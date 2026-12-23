@@ -41,6 +41,19 @@ class GateTests(unittest.TestCase):
         self.assertEqual(v.returncode, 0, v.stderr)
         return self.calls.read_text() if self.calls.exists() else ""
 
+    def launcher(self, body):
+        talos = self.clone / "scripts/talos"
+        talos.mkdir(exist_ok=True)
+        (talos / "start-openhands-task.sh").write_text(body)
+
+    def launch(self, out):
+        self.launcher('cp "$1" "$FAKE_CALLS.task"\necho OPENHANDS_CONVERSATION=abc\necho OPENHANDS_STATUS=finished\n')
+        gh = self.bin / "gh"
+        gh.write_text("#!/bin/sh\necho https://example.invalid/pr/7\n")
+        gh.chmod(0o755)
+        self.gate(out)
+        return next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text()
+
     def test_idle_pass_never_calls_the_model(self):
         self.assertEqual(self.gate("ITEMS (1/5) :\n1. ROADMAP_UNCHANGED : echo\nACTIONABLE : non"), "")
         logs = list((self.work / "ops/logs").glob("agent-pass-*.log"))
@@ -49,10 +62,47 @@ class GateTests(unittest.TestCase):
     def test_unusable_triage_never_calls_the_model(self):
         self.assertEqual(self.gate("ITEM : ARBRE_NON_COMMITÉ", rc="2"), "")
 
-    def test_roadmap_item_goes_to_the_code_model(self):
-        calls = self.gate("1. ROADMAP_H05 : grep\nACTIONABLE : oui")
-        self.assertIn("--model opus", calls)
-        self.assertIn("--permission-mode auto", calls)
+    def test_task_goes_to_openhands_and_never_to_claude(self):
+        # Propriétaire, 23/12 : aucun modèle Claude pour les passes, même si l'environnement en demande un.
+        self.env.update(AGENT_PASS_RUNNER="claude", AGENT_PASS_MODEL="opus")
+        log = self.launch("ITEMS (1/2) :\n1. TASK_demo-1-3 : echo contenu\nACTIONABLE : oui")
+        self.assertFalse(self.calls.exists())
+        task = Path(f"{self.calls}.task").read_text()
+        for expected in ("--- 1. TASK_demo-1-3\ncontenu", "openhands/demo-1-3", "Interdits : merge",
+                         "Décisions différées", "ne bloque jamais la livraison", "NOT_RUN"):
+            self.assertIn(expected, task)
+        self.assertIn("LIVRAISON=https://example.invalid/pr/7 branche=openhands/demo-1-3", log)
+
+    def test_dry_run_writes_the_task_without_launching(self):
+        self.env["AGENT_PASS_DRY_RUN"] = "1"
+        log = self.launch("1. TASK_demo-1-3 : echo contenu\nACTIONABLE : oui")
+        self.assertFalse(Path(f"{self.calls}.task").exists())
+        self.assertIn("DRY_RUN", log)
+        self.assertTrue(list((self.work / "ops/tmp").glob("openhands-*.txt")))
+
+    def test_launcher_refuses_a_claude_profile_before_any_conversation(self):
+        for model, code in (("litellm_proxy/claude-sonnet-5-5", 4), ("litellm_proxy/gpt-4.1-code", 0)):
+            posts = self.work / "posts"
+            posts.unlink(missing_ok=True)
+            (self.bin / "kubectl").write_text("#!/bin/sh\ncase \"$*\" in *jsonpath*) printf c2Vzc2lvbg==;; esac\n")
+            (self.bin / "curl").write_text(f"""#!/bin/sh
+case "$*" in
+  *agent-profiles*) echo '{{"active_agent_profile_id": "p"}}';;
+  *api/profiles/coder*) echo '{{"config": {{"model": "{model}"}}}}';;
+  *POST*) cat >{posts}; echo '{{"id": "abc"}}';;
+  *agent_final_response*) echo '{{"response": "fini"}}';;
+  *conversations/abc*) echo '{{"execution_status": "finished", "stats": {{"usage_to_metrics": {{"a": {{"accumulated_cost": 0.4}}}}}}}}';;
+esac
+""")
+            for name in ("kubectl", "curl"):
+                (self.bin / name).chmod(0o755)
+            task = self.work / "task.txt"
+            task.write_text("x")
+            v = subprocess.run(["bash", str(GATE.parent / "talos/start-openhands-task.sh"), str(task)],
+                               env=self.env, capture_output=True, text=True, timeout=20)
+            self.assertEqual(v.returncode, code, v.stderr)
+            self.assertEqual(posts.exists(), code == 0)
+        self.assertIn("OPENHANDS_COST_USD=0.4", v.stdout)
 
     def test_master_or_merged_branch_moves_to_a_pass_branch(self):
         # 23/12 : après fusion de la PR du clone, chaque passe s'arrêtait en PROTECTED_BRANCH.
@@ -73,7 +123,7 @@ class GateTests(unittest.TestCase):
         self.assertRegex(branch, r"^feat/roadmap-pass-\d{8}$")
 
     def test_failed_model_call_restores_the_seen_rows(self):
-        # 23/12 00:07 : OAuth expiré, mais start avait déjà marqué H04/H19/H18 « vues » pour 24 h.
+        # 23/12 16:10 : agent-server muet, mais start avait déjà marqué les éléments « vus ».
         subprocess.run(["git", "init", "-q"], cwd=self.clone, check=True, env=self.env)
         seen = self.clone / ".git/agent-pass/roadmap-seen.json"
         seen.parent.mkdir()
@@ -82,52 +132,13 @@ class GateTests(unittest.TestCase):
             "import os,sys,pathlib\n"
             "pathlib.Path(sys.argv[3], '.git/agent-pass/roadmap-seen.json').write_text('{\"H05\": \"apres\"}')\n"
             "print(os.environ['FAKE_TRIAGE_OUT'])\n")
-        (self.bin / "claude").write_text("#!/bin/sh\necho 'Failed to authenticate: OAuth session expired'\nexit 1\n")
+        self.launcher("echo OPENHANDS_CONVERSATION=abc\necho OPENHANDS_STATUS=error\nexit 1\n")
         self.env.update(FAKE_TRIAGE_OUT="1. ROADMAP_H05 : grep\nACTIONABLE : oui")
         v = subprocess.run(["bash", str(GATE), str(self.clone)], env=self.env, capture_output=True, text=True, timeout=20)
         self.assertEqual(v.returncode, 1)
         self.assertEqual(seen.read_text(), '{"H05": "avant"}')
         log = next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text()
-        self.assertIn("AUTH à faire par le propriétaire", log)
-
-    def test_conflict_only_goes_to_the_light_model(self):
-        self.assertIn("--model sonnet", self.gate("1. PR_CONFLICT_#726 : gh\nACTIONABLE : oui"))
-
-    def test_openhands_runner_gets_item_content_and_never_calls_claude(self):
-        # 23/12 : sans jeton Claude en cron, la passe part vers OpenHands (LiteLLM) sur Talos.
-        talos = self.clone / "scripts/talos"
-        talos.mkdir()
-        (talos / "start-openhands-task.sh").write_text(
-            "cp \"$1\" \"$FAKE_CALLS.task\"\necho OPENHANDS_CONVERSATION=abc\necho OPENHANDS_STATUS=finished\n")
-        self.env.update(AGENT_PASS_RUNNER="openhands")
-        calls = self.gate("ITEMS (1/5) :\n1. ROADMAP_H05 : echo contenu-H05\nACTIONABLE : oui")
-        self.assertEqual(calls, "")
-        task = Path(f"{self.calls}.task").read_text()
-        self.assertIn("--- 1. ROADMAP_H05\ncontenu-H05", task)
-        self.assertIn("Interdits : merge", task)
-        log = next((self.work / "ops/logs").glob("agent-pass-*.log")).read_text()
-        self.assertIn("passe confiée à OpenHands", log)
-        self.assertNotIn("passe confiée à opus", log)
-
-
-    def test_openhands_error_restores_the_seen_rows(self):
-        # 23/12 16:10 : pip install dans le canvas, agent-server muet, conversation en « error ».
-        subprocess.run(["git", "init", "-q"], cwd=self.clone, check=True, env=self.env)
-        seen = self.clone / ".git/agent-pass/roadmap-seen.json"
-        seen.parent.mkdir()
-        seen.write_text('{"H05": "avant"}')
-        (self.clone / "scripts/agent-pass-triage.py").write_text(
-            "import os,sys,pathlib\n"
-            "pathlib.Path(sys.argv[3], '.git/agent-pass/roadmap-seen.json').write_text('{\"H05\": \"apres\"}')\n"
-            "print(os.environ['FAKE_TRIAGE_OUT'])\n")
-        talos = self.clone / "scripts/talos"
-        talos.mkdir()
-        (talos / "start-openhands-task.sh").write_text(
-            "echo OPENHANDS_CONVERSATION=abc\necho OPENHANDS_STATUS=error\nexit 1\n")
-        self.env.update(AGENT_PASS_RUNNER="openhands", FAKE_TRIAGE_OUT="1. ROADMAP_H05 : echo x\nACTIONABLE : oui")
-        v = subprocess.run(["bash", str(GATE), str(self.clone)], env=self.env, capture_output=True, text=True, timeout=20)
-        self.assertEqual(v.returncode, 1)
-        self.assertEqual(seen.read_text(), '{"H05": "avant"}')
+        self.assertIn("éléments remis à proposer", log)
 
 
 if __name__ == "__main__":

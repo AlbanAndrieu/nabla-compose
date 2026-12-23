@@ -44,7 +44,7 @@ l'automation planifiée reste sur l'agent-server du canvas (limite amont).
 devbox OpenClaw).** `github-egress.yaml` (Cilium) ouvre la résolution DNS et le 443
 vers les seuls noms GitHub, pour le canvas et les workers.
 `scripts/talos/configure-openhands-llm-github.sh check|apply` (via `bw-session run`)
-pose le profil `coder` sur `litellm_proxy/gpt-4.1` avec la clé `openhands`, et les
+pose le profil `coder` sur `litellm_proxy/gpt-4.1-code` (gpt-4.1 sans repli vers un modèle local) avec la clé `openhands`, et les
 secrets `GITHUB_TOKEN`/`GH_TOKEN` = jeton fine-grained de la devbox (Vaultwarden
 `nabla/prod/github`, champ `GITHUB_ACCESS_TOKEN_OPENCLAW_DEVBOX` : 5 dépôts,
 Contents et Pull requests, ni Workflows ni Administration). Le jeton est le même
@@ -63,12 +63,23 @@ enregistrés : l'agent voit `GITHUB_TOKEN` vide. `scripts/talos/start-openhands-
 d'agent actif, attend au plus 30 min et affiche la réponse finale, sans afficher
 la clé de session.
 
-**Passes roadmap par OpenHands (23/12/2026).** `AGENT_PASS_RUNNER=openhands scripts/agent-pass-gate.sh <clone>`
-confie la passe au canvas, sans jeton Claude. Le pod n'a de sortie que vers GitHub : les tests
+**Passes roadmap par OpenHands (23/12/2026).** `scripts/agent-pass-gate.sh <clone>`
+confie la passe au canvas ; `start-openhands-task.sh` refuse un profil Claude et journalise modèle et coût. Le pod n'a de sortie que vers GitHub : les tests
 tournent dans un venv hors ligne posé sur le volume persistant par
 `scripts/talos/seed-openhands-test-venv.sh check|apply` (wheels du groupe `test` de `uv.lock`,
 téléchargées depuis la workstation). Un `pip install` dans le canvas (2 CPU, 4 Gio) a rendu
 l'agent-server muet et relancé le pod.
+
+Lancer et suivre une passe depuis la workstation (modèle, coût et PR livrée dans le journal) :
+
+```bash
+bw-session run scripts/talos/configure-openhands-llm-github.sh apply   # une fois : profil gpt-4.1-code
+bash scripts/agent-pass-gate.sh ~/w/nabla-ops/clones/cf/nabla-compose
+grep -hE '^OPENHANDS_|LIVRAISON' "$(ls -t ~/w/nabla-ops/logs/agent-pass-nabla-compose-*.log | head -1)"
+```
+
+Budget de la clé `openhands` épuisé (10 USD / 7 jours), sur TrueNAS, plafond inchangé :
+`sudo python3 scripts/truenas/register-litellm-app-keys.py --alias openhands --reset-spend`.
 
 Suite, avec sa recette : sauvegarde du PV vers TrueNAS.
 Rollback : `kubectl delete -f <plan>/lan-access.yaml -f <plan>/agent-servers.yaml -f <plan>/rendered.yaml`

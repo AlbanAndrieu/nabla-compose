@@ -174,6 +174,40 @@ class TriageTests(unittest.TestCase):
         self.assertIn("ITEMS (1/1)", out)
         self.assertNotIn("2. ", out)
 
+    def offline_backlog(self):
+        change = self.clone / "openspec/changes/demo"
+        change.mkdir(parents=True)
+        (self.clone / "openspec/README.md").write_text("| H05 | [demo](changes/demo/tasks.md) |\n")
+        (change / "tasks.md").write_text(
+            "- [x] 1.1 [hors-ligne] Faite\n- [ ] 1.2 Réception runtime\n"
+            "- [ ] 1.3 [hors-ligne] Coder A\n- [ ] 1.4 [hors-ligne] Coder B\n")
+        self.cmd(["git", "add", "."])
+        self.cmd(["git", "commit", "-qm", "docs: tasks"])
+
+    def test_offline_pass_gets_one_codable_task_despite_conflicts(self):
+        # 23/12 : trois passes OpenHands sur des lignes de réception runtime, aucune PR.
+        self.offline_backlog()
+        self.env.update(AGENT_PASS_OFFLINE="1", AGENT_PASS_MAX_ITEMS="2")
+        pr = lambda n, **k: {"number": n, "headRefName": f"b{n}", "baseRefName": "master", "statusCheckRollup": [], **k}
+        self.env["FAKE_GH_PRS"] = json.dumps([pr(1, mergeable="CONFLICTING"), pr(2, mergeable="CONFLICTING"),
+                                              pr(3, mergeStateStatus="BEHIND")])
+        out = self.finished().stdout
+        self.assertIn("1. PR_CONFLICT_#1", out)
+        self.assertIn("2. TASK_demo-1-3", out)
+        for absent in ("PR_CONFLICT_#2", "PR_BEHIND", "ROADMAP_", "demo-1-1", "demo-1-2", "demo-1-4"):
+            self.assertNotIn(absent, out)
+        command = next(x for x in out.splitlines() if x.startswith("2. ")).split(" : ", 1)[1]
+        self.assertIn("Coder A", self.cmd(["bash", "-c", command]))
+
+    def test_task_already_in_an_open_pr_gives_way_to_the_next(self):
+        self.offline_backlog()
+        self.env.update(AGENT_PASS_OFFLINE="1")
+        self.env["FAKE_GH_PRS"] = json.dumps([{"number": 9, "headRefName": "openhands/demo-1-3", "baseRefName": "master",
+                                               "statusCheckRollup": []}])
+        out = self.finished().stdout
+        self.assertIn("1. TASK_demo-1-4", out)
+        self.assertNotIn("TASK_demo-1-4", self.triage("start").stdout)  # déjà proposée : pas de boucle payante
+
     def test_unchanged_roadmap_item_is_skipped_until_row_changes(self):
         # 17/12 : trois passes à vide sur les mêmes lignes en attente du propriétaire.
         self.assertIn("1. ROADMAP_H17", self.finished().stdout)

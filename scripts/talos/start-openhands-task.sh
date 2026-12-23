@@ -27,6 +27,14 @@ session=$(kubectl -n openhands get secret openhands-keys -o jsonpath='{.data.ses
 api() { curl -fsS -K <(printf 'header = "X-Session-API-Key: %s"\n' "${session}") "$@"; }
 
 profile=$(api "${base}/api/agent-profiles" | jq -er '.active_agent_profile_id')
+# Jamais de modèle Claude (propriétaire, 23/12), ni de profil illisible : refuser avant toute dépense.
+model=$(api "${base}/api/profiles/coder" | jq -er '.config.model') \
+  || { echo "modèle du profil coder illisible : passe refusée" >&2; exit 4; }
+echo "OPENHANDS_MODEL=${model}"
+if grep -qiE 'claude|anthropic|sonnet|opus|haiku|fable' <<<"${model}"; then
+  echo "modèle Claude refusé pour une passe : ${model}" >&2
+  exit 4
+fi
 id=$(jq -n --rawfile t "${task}" --arg p "${profile}" --arg k "${session}" --argjson n "${max_iterations}" '{
     agent_profile_id: $p, workspace: {working_dir: "workspace/task"},
     max_iterations: $n, stuck_detection: true, autotitle: true,
@@ -53,5 +61,9 @@ for _ in $(seq 90); do
   sleep 20
 done
 echo "OPENHANDS_STATUS=${status}"
+# Coût relevé par OpenHands, pour comparer les passes ; « inconnu » plutôt que zéro s'il manque.
+cost=$(api "${base}/api/conversations/${id}" \
+  | jq -r '[.stats.usage_to_metrics // {} | .[].accumulated_cost // empty] | if length > 0 then add else "inconnu" end') || cost=inconnu
+echo "OPENHANDS_COST_USD=${cost}"
 [[ ${status} == finished ]] || exit 1
 api "${base}/api/conversations/${id}/agent_final_response" | jq -r '.response'

@@ -69,6 +69,12 @@ OWNER = re.sub(r"[^A-Za-z0-9_.-]", "-", os.getenv("PASS_TRIAGE_OWNER") or os.get
                or os.getenv("CLAUDE_CODE_HOST_SESSION_ID") or "")[:40]
 # Seuls ces éléments demandent du travail au modèle ; le reste se rapporte sans lui.
 IDLE_ITEMS = {"ROADMAP_UNCHANGED"}
+# Passe sans runtime (posé par agent-pass-gate.sh) : une réparation au plus et une tâche, rien d'autre.
+OFFLINE_PASS = os.getenv("AGENT_PASS_OFFLINE") == "1"
+# Une ligne de roadmap attend surtout du runtime : reproposée 7 fois moins souvent qu'une tâche.
+ROW_HOURS_FACTOR = 7
+# Tâche codable sans TrueNAS, SSH, coffre ni propriétaire : marquée à la main dans tasks.md (23/12).
+OFFLINE_TASK = re.compile(r"^- \[ \] (\d+(?:\.\d+)*) \[hors-ligne\] ", re.M)
 ROW_CHARS = max(200, int(os.getenv("AGENT_PASS_ROW_CHARS", "1500") or 1500))
 
 
@@ -278,6 +284,23 @@ def roadmap_rows(root: Path, repo: str) -> dict[str, str] | None:
     return rows
 
 
+def offline_tasks(root: Path) -> dict[str, tuple[str, str]]:
+    """Open `[hors-ligne]` OpenSpec tasks, in openspec/README.md order: key -> (task line, tasks path)."""
+    index = root / "openspec/README.md"
+    if not index.is_file():
+        return {}
+    out = {}
+    for change in dict.fromkeys(re.findall(r"\(changes/([a-z0-9-]+)/tasks\.md\)", index.read_text(encoding="utf-8"))):
+        path = root / "openspec/changes" / change / "tasks.md"
+        if not path.is_file():
+            continue
+        text = path.read_text(encoding="utf-8")
+        for m in OFFLINE_TASK.finditer(text):
+            line = text[m.start():].split("\n", 1)[0]
+            out[f"{change}-{m[1].replace('.', '-')}"] = (line, str(path.relative_to(root)))
+    return out
+
+
 def claim_file(repo: str, key: str) -> Path:
     return CLAIMS / f"{repo}--{safe_id(key.replace('/', '-'))}.json"
 
@@ -321,7 +344,8 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
     prs = [p for p in prs if p.get("headRefName") not in claimed]
     ours = [p for p in prs if p.get("headRefName") == branch]
     ordered = ours + [p for p in prs if p not in ours]
-    for s in ("CONFLICT", "RED", "BEHIND"):
+    # Un simple retard sur master ne vaut pas un appel au modèle dans une passe hors ligne.
+    for s in ("CONFLICT", "RED") if OFFLINE_PASS else ("CONFLICT", "RED", "BEHIND"):
         for p in ordered:
             if pr_status(p) == s:
                 n = p.get("number")
@@ -341,6 +365,16 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
         name = p.get("headRefName", "")
         if name.startswith(("openclaw/", "feat/", "fix/", "docs/")):
             yield f"REUSE_PR_#{p.get('number')}", f"git fetch origin {shlex.quote(name)} && git switch {shlex.quote(name)}"
+    # Une tâche déjà portée par une PR ouverte (branche openhands/<tâche>) attend sa revue : passer à la suivante.
+    in_pr = {str(p.get("headRefName")) for p in prs}
+    for key, (line, path) in offline_tasks(root).items():
+        if key not in unchanged and key not in claimed and f"openhands/{key}" not in in_pr:
+            number = line.split()[3]
+            # Une seule tâche par passe : contexte court, une PR par tâche.
+            yield f"TASK_{key}", f"grep -nF -- {shlex.quote(f'- [ ] {number} [hors-ligne]')} {shlex.quote(path)}"
+            if OFFLINE_PASS:
+                return
+            break
     roadmap = root / PROJECTS[repo]["roadmaps"][0]
     rows = roadmap_rows(root, repo)
     if rows is None:
@@ -353,7 +387,7 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
         yield f"ROADMAP_{item}", (f"grep -nF {shlex.quote('| '+item+' |')} {shlex.quote(str(roadmap))}"
                                   f" | cut -c1-{ROW_CHARS}")
     if rows and not fresh:
-        yield "ROADMAP_UNCHANGED", "echo " + shlex.quote("déjà proposées, inchangées (< 24 h) ; part faisable sans propriétaire à nommer : " + ", ".join(rows))
+        yield "ROADMAP_UNCHANGED", "echo " + shlex.quote("déjà proposées, inchangées récemment ; part faisable sans propriétaire à nommer : " + ", ".join(rows))
     elif not rows:
         yield "ROADMAP_REVIEW", f"sed -n '1,60p' {shlex.quote(str(roadmap))}"
 
@@ -363,12 +397,14 @@ def select(root: Path, state: Path, repo: str, branch: str, gate: dict, prs: lis
            unchanged: frozenset[str] = frozenset(),
            claimed: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
     """The first `limit` distinct actions; a blocking item always stands alone."""
-    chosen: list[tuple[str, str]] = []
+    found: dict[str, str] = {}
     for item, action in candidates(root, state, repo, branch, gate, prs, runs, unchanged, claimed):
-        if item not in {i for i, _ in chosen}:
-            chosen.append((item, action))
-        if len(chosen) >= limit:
-            break
+        found.setdefault(item, action)
+    chosen = list(found.items())[:limit]
+    # Des PR en conflit ou en retard ne doivent pas occuper toutes les places : garder une livraison.
+    task = next(((i, a) for i, a in found.items() if i.startswith("TASK_")), None)
+    if task and limit > 1 and task not in chosen:
+        chosen[-1] = task
     return chosen
 
 
@@ -514,14 +550,17 @@ def main(argv: list[str] | None = None) -> int:
         seen_path = state.parent / "roadmap-seen.json"
         seen, now = read(seen_path), time.time()
         rows = {k: hashlib.sha256(v.encode()).hexdigest() for k, v in (roadmap_rows(root, repo) or {}).items()}
+        tasks = {k: hashlib.sha256(v[0].encode()).hexdigest() for k, v in offline_tasks(root).items()}
+        hours = {**{k: UNCHANGED_HOURS * ROW_HOURS_FACTOR for k in rows}, **{k: UNCHANGED_HOURS for k in tasks}}
+        rows.update(tasks)
         # `check` relit les éléments de la passe en cours : seul `start` les saute.
         unchanged = frozenset(k for k, h in rows.items() if a.action == "start" and isinstance(seen.get(k), dict)
-                              and seen[k].get("row") == h and now - float(seen[k].get("at", 0)) < UNCHANGED_HOURS * 3600)
+                              and seen[k].get("row") == h and now - float(seen[k].get("at", 0)) < hours[k] * 3600)
         others = taken(repo, now)
         others.update({str(p.get("headRefName")): o for p in prs or [] if (o := label_owner(p, now))})
         chosen = select(root, state, repo, branch, gate, prs, runs, MAX_ITEMS, unchanged, frozenset(others))
         if a.action == "start":
-            proposed = {i.removeprefix("ROADMAP_") for i, _ in chosen} & rows.keys()
+            proposed = {i.removeprefix("ROADMAP_").removeprefix("TASK_") for i, _ in chosen} & rows.keys()
             atomic(seen_path, {**{k: v for k, v in seen.items() if k in rows},
                                **{k: {"row": rows[k], "at": now} for k in proposed}})
         item, action = chosen[0]
