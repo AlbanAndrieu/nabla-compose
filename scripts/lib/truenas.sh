@@ -4,6 +4,11 @@
 # This file is sourced by operator scripts. Keep diagnostics bounded and never
 # emit environment values or Compose payloads that may contain secrets.
 
+# Résolus au chargement et jamais lus depuis l'environnement : une variable
+# héritée ne doit pas pouvoir faire croire que la garde de profil est tenue.
+TRUENAS_PROFILE_GUARD_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../truenas" && pwd)"
+TRUENAS_PROFILE_GUARD_HELD=false
+
 truenas_lifecycle_mark() {
   local log_path="${TRUENAS_APP_LIFECYCLE_LOG:-/var/log/app_lifecycle.log}"
 
@@ -111,6 +116,16 @@ truenas_repo_provenance() {
     "${head}" "${dirty}" "${upstream:-none}" "${relation}" >&2
 }
 
+# Garde TP-03 de toute mutation passant par truenas_job_compact. En root, le verrou
+# partagé reste tenu jusqu'à la fin du shell appelant (ou de son sous-shell).
+truenas_profile_guard() {
+  [[ "${TRUENAS_PROFILE_GUARD_HELD}" == true ]] && return 0
+  # shellcheck source=../truenas/operational-profile-guard.sh
+  source "${TRUENAS_PROFILE_GUARD_DIR}/operational-profile-guard.sh" || return 2
+  nabla_profile_guard_legacy_mutation "${TRUENAS_PROFILE_GUARD_DIR}" || return 2
+  TRUENAS_PROFILE_GUARD_HELD=true
+}
+
 truenas_job_compact() {
   local method="${1:?TrueNAS middleware job method is required}"
   shift
@@ -121,7 +136,22 @@ truenas_job_compact() {
 
   [[ "${tail_lines}" =~ ^[1-9][0-9]*$ ]] || tail_lines=40
   if ((EUID != 0)) && command -v sudo >/dev/null 2>&1; then
-    job_cmd=(sudo midclt call -j)
+    # Le verrou est réservé à root : la garde et le job partagent le même shell
+    # privilégié, qui reste parent de midclt et tient le verrou jusqu'à sa fin.
+    # shellcheck disable=SC2016
+    job_cmd=(sudo bash -c '
+      source "$1/operational-profile-guard.sh" &&
+        nabla_profile_guard_legacy_mutation "$1" || {
+        echo "REFUSED: operational profile guard blocked TrueNAS job" >&2
+        exit 2
+      }
+      shift
+      midclt call -j "$@"
+      exit "$?"
+    ' nabla-truenas-job "${TRUENAS_PROFILE_GUARD_DIR}")
+  elif ! truenas_profile_guard; then
+    printf 'REFUSED: operational profile guard blocked TrueNAS job %s\n' "${method}" >&2
+    return 2
   fi
 
   case "${verbose}" in

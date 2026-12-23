@@ -182,6 +182,10 @@ printf 'before_members=%s before_lag=%s\n' "${before_members}" "${before_lag}"
 [[ "${before_members}" -eq 0 ]] ||
   fail "taskworker already has ${before_members} active member(s); refusing an unnecessary Taskbroker restart"
 
+guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=operational-profile-guard.sh
+source "${guard_dir}/operational-profile-guard.sh"
+nabla_profile_guard_legacy_mutation "${guard_dir}" || fail "profile guard refused Taskbroker recovery"
 printf '\nRestarting only %s...\n' "${TASKBROKER_CONTAINER}"
 docker restart "${TASKBROKER_CONTAINER}" >/dev/null
 

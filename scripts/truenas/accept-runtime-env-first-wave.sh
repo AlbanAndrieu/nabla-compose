@@ -181,7 +181,7 @@ function deploy_service {
     truenas_reconcile_custom_app "${app}" "${CANONICAL_ROOT}/apps/${app}/compose.yml"
     state="$(truenas_app_state "${app}")"
     if [[ "${state}" == "STOPPED" ]]; then
-      midclt call -j app.start "${app}"
+      truenas_job_compact app.start "${app}"
     fi
     truenas_wait_app_running "${app}" 600 5
     ;;

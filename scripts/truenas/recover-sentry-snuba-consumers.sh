@@ -39,6 +39,11 @@ app_state="$(
 
 printf 'Sentry aggregate state before targeted recovery: %s\n' "${app_state}"
 
+guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=operational-profile-guard.sh
+source "${guard_dir}/operational-profile-guard.sh"
+nabla_profile_guard_legacy_mutation "${guard_dir}" || fail "profile guard refused Snuba consumer recovery"
+
 for container in "${TARGETS[@]}"; do
   docker inspect "${container}" >/dev/null 2>&1 ||
     fail "target Sentry consumer container is missing: ${container}"

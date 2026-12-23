@@ -132,7 +132,14 @@ truenas_app_summary "crowdsec-test"
     assert missing.stdout.strip() == "WARNING: TrueNAS app not found: crowdsec-test"
 
 
-def test_compact_job_helper_preserves_failed_exit_status() -> None:
+def stub_guard(directory: Path, status: int = 0) -> str:
+    """Replace the root-only profile guard; job tests run without root in CI."""
+    (directory / "operational-profile-guard.sh").write_text(
+        f"nabla_profile_guard_legacy_mutation() {{ return {status}; }}\n")
+    return str(directory)
+
+
+def test_compact_job_helper_preserves_failed_exit_status(tmp_path) -> None:
     script = """
 source "$1"
 sudo() { "$@"; }
@@ -140,10 +147,12 @@ midclt() {
   printf 'middleware failure\\n' >&2
   return 23
 }
+export -f midclt
+TRUENAS_PROFILE_GUARD_DIR="$2"
 truenas_job_compact app.update dsomm '{}'
 """
     result = subprocess.run(
-        ["bash", "-c", script, "bash", str(TRUENAS_LIB)],
+        ["bash", "-c", script, "bash", str(TRUENAS_LIB), stub_guard(tmp_path)],
         capture_output=True,
         text=True,
         check=False,
@@ -154,7 +163,7 @@ truenas_job_compact app.update dsomm '{}'
     assert "completed" not in result.stdout
 
 
-def test_compact_job_helper_reports_success() -> None:
+def test_compact_job_helper_reports_success(tmp_path) -> None:
     script = """
 source "$1"
 sudo() { "$@"; }
@@ -162,10 +171,12 @@ midclt() {
   printf 'middleware success\\n'
   return 0
 }
+export -f midclt
+TRUENAS_PROFILE_GUARD_DIR="$2"
 truenas_job_compact app.update dsomm '{}'
 """
     result = subprocess.run(
-        ["bash", "-c", script, "bash", str(TRUENAS_LIB)],
+        ["bash", "-c", script, "bash", str(TRUENAS_LIB), stub_guard(tmp_path)],
         capture_output=True,
         text=True,
         check=False,

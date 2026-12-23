@@ -55,6 +55,9 @@ done
 
 printf '==> Sentry runtime credential preflight\n'
 if [[ "${MODE}" == "--apply" ]]; then
+  # shellcheck source=operational-profile-guard.sh
+  source "${SCRIPT_DIR}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused Sentry recovery"
   if ! bash "${system_secret}" --check; then
     bash "${system_secret}" --apply
   fi
