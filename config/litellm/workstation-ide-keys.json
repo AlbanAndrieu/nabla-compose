@@ -9,7 +9,7 @@
       "env": "LITELLM_OPENCODE_API_KEY",
       "paid": true,
       "proposal": {
-        "key_alias": "opencode-nabla",
+        "key_alias": "ide",
         "models": [
           "coder",
           "coder-small",
