@@ -1,3 +1,10 @@
+## [0.231.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.1...0.231.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **agent-pass:** branche de passe, jeton du cron, lignes bornées, état vu rendu en échec ([#733](https://github.com/AlbanAndrieu/nabla-compose/issues/733)) ([f85e21b](https://github.com/AlbanAndrieu/nabla-compose/commit/f85e21b6f330de302bc3f26d3aca87d0dcee941f))
+
 ## [0.231.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.0...0.231.1) (2026-12-22)
 
 
