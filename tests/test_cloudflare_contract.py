@@ -70,6 +70,7 @@ class CloudflareContract(unittest.TestCase):
         } | {"cloudflare_zero_trust_access_policy.freshrss_site",
              "cloudflare_zero_trust_access_policy.zap_dast",
              "cloudflare_zero_trust_access_policy.site_support",
+             "cloudflare_zero_trust_access_policy.guest",
              "cloudflare_dns_record.mail_tls_rpt", "cloudflare_dns_record.mail_mta_sts",
              "cloudflare_workers_script.mta_sts", "cloudflare_workers_custom_domain.mta_sts",
              "cloudflare_ruleset.mta_sts_config",
