@@ -6,12 +6,17 @@
 # Chaque passe actionnable démarre une session Claude neuve et courte (pas de /loop dans
 # une session longue), avec le résultat du triage en entrée, et un modèle adapté au travail.
 #
-# Usage : agent-pass-gate.sh <clone>          (cron ou timer, toutes les 2 h)
-# Variables : AGENT_PASS_MODEL (force le modèle), AGENT_PASS_CODE_MODEL (défaut opus),
-#             AGENT_PASS_LIGHT_MODEL (défaut sonnet), AGENT_PASS_PERMISSION_MODE (défaut auto),
-#             AGENT_PASS_OPS_DIR (défaut ~/w/nabla-ops), AGENT_PASS_DRY_RUN=1 (n'appelle pas claude).
-#             AGENT_PASS_RUNNER=openhands : confie la passe à OpenHands sur Talos (LLM LiteLLM, aucun
-#             jeton Claude), via scripts/talos/start-openhands-task.sh ; AGENT_PASS_OPENHANDS_ITERATIONS (80).
+# Usage : agent-pass-gate.sh <clone>          (cron ou timer, toutes les 2 h ; tout dépôt dont
+#         scripts/agent-pass-triage.py suit l'interface start/report : Compose, Site Alban…)
+# Moteur AGENT_PASS_RUNNER (décision du propriétaire du 23/12/2026 : pas de Claude pour les passes) :
+#   codex (défaut) : `codex exec` sur la workstation, abonnement ChatGPT (pas de coût au token),
+#     CPU, npm et porte L3 locaux. AGENT_PASS_CODEX_MODEL (gpt-5.6-sol), AGENT_PASS_CODE_EFFORT
+#     (medium), AGENT_PASS_LIGHT_EFFORT (low) ; événements JSON dans <journal>.jsonl (mesure).
+#   openhands : OpenHands sur Talos (LLM LiteLLM), via scripts/talos/start-openhands-task.sh ;
+#     AGENT_PASS_OPENHANDS_ITERATIONS (80). Conteneur 2 CPU sans PyPI : pas de porte L3 npm.
+#   claude : `claude -p`, AGENT_PASS_MODEL / AGENT_PASS_CODE_MODEL (opus) / AGENT_PASS_LIGHT_MODEL
+#     (sonnet), AGENT_PASS_PERMISSION_MODE (auto) ; uniquement sur demande explicite.
+# Autres : AGENT_PASS_OPS_DIR (défaut ~/w/nabla-ops), AGENT_PASS_DRY_RUN=1 (aucun moteur appelé).
 set -euo pipefail
 
 root=$(cd "${1:?usage: agent-pass-gate.sh <clone>}" && pwd)
@@ -71,29 +76,39 @@ if grep -q '^ACTIONABLE : non' <<<"${out}"; then
   exit 0
 fi
 
-# Du code à écrire (ligne de roadmap, CI rouge, porte en échec) : modèle fort ; sinon
-# (conflit, rebase, reprise de PR) un modèle plus léger suffit.
-if [[ -n ${AGENT_PASS_MODEL:-} ]]; then
-  model=${AGENT_PASS_MODEL}
-elif grep -qE '^[0-9]+\. (ROADMAP_H|MASTER_CI_RED|PR_RED|GATE_)' <<<"${out}"; then
-  model=${AGENT_PASS_CODE_MODEL:-opus}
-else
-  model=${AGENT_PASS_LIGHT_MODEL:-sonnet}
-fi
-[[ ${AGENT_PASS_RUNNER:-claude} == openhands ]] || echo "agent-pass-gate : passe confiée à ${model}" >>"${log}"
+# Du code à écrire (toute ligne de roadmap : H05 Compose, A3/SEC-02/S5 Site ; CI rouge, porte
+# en échec) : réglage fort ; sinon (conflit, rebase, reprise de PR, relecture) réglage léger.
+# 23/12 : l'ancien motif `ROADMAP_H` envoyait les items du Site au réglage léger.
+code=0
+grep -E '^[0-9]+\. (ROADMAP_|MASTER_CI_RED|PR_RED|GATE_)' <<<"${out}" |
+  grep -qvE '^[0-9]+\. ROADMAP_(UNCHANGED|REVIEW) ' && code=1
+runner=${AGENT_PASS_RUNNER:-codex}
+case ${runner} in
+  claude)
+    if [[ -n ${AGENT_PASS_MODEL:-} ]]; then model=${AGENT_PASS_MODEL}
+    elif ((code)); then model=${AGENT_PASS_CODE_MODEL:-opus}
+    else model=${AGENT_PASS_LIGHT_MODEL:-sonnet}; fi
+    echo "agent-pass-gate : passe confiée à claude ${model}" >>"${log}" ;;
+  codex)
+    model=${AGENT_PASS_CODEX_MODEL:-gpt-5.6-sol}
+    if ((code)); then effort=${AGENT_PASS_CODE_EFFORT:-medium}; else effort=${AGENT_PASS_LIGHT_EFFORT:-low}; fi
+    echo "agent-pass-gate : passe confiée à codex ${model} (effort ${effort})" >>"${log}" ;;
+esac
 
-prompt="/nabla-roadmap-loop
+# Codex ne connaît pas les commandes /skill : chemin du skill explicite, valable pour tout moteur.
+prompt="Passe roadmap planifiée : lis et applique .agents/skills/nabla-roadmap-loop/SKILL.md, puis AGENTS.md.
+Personne ne répond pendant la passe : ne pose aucune question, applique les règles du skill.
 PASS_RUN_ID=${run_id}. Le triage est déjà fait (ne pas relancer start) :
 ${out}"
 
 if [[ ${AGENT_PASS_DRY_RUN:-} == 1 ]]; then
-  echo "agent-pass-gate : DRY_RUN, claude non appelé" >>"${log}"
+  echo "agent-pass-gate : DRY_RUN, moteur non appelé" >>"${log}"
   restore_seen
   exit 0
 fi
 
 cd "${root}"
-if [[ ${AGENT_PASS_RUNNER:-claude} == openhands ]]; then
+if [[ ${runner} == openhands ]]; then
   # L'agent du pod ne voit ni ce clone ni la workstation : la consigne embarque le résultat
   # des commandes des ITEMS (lecture seule, produites par notre triage), bornées en taille.
   slug=$(git remote get-url origin 2>/dev/null | sed -E 's#^.*github\.com[:/]##; s#\.git$##' || true)
@@ -142,13 +157,33 @@ EOF
   fi
   exit "${rc}"
 fi
-if AGENT_PASS_OWNER=${run_id} PASS_RUN_ID=${run_id} claude -p "${prompt}" --model "${model}" \
-  --permission-mode "${AGENT_PASS_PERMISSION_MODE:-auto}" --output-format text >>"${log}" 2>&1; then
+run_engine() {
+  if [[ ${runner} == claude ]]; then
+    claude -p "${prompt}" --model "${model}" \
+      --permission-mode "${AGENT_PASS_PERMISSION_MODE:-auto}" --output-format text >>"${log}" 2>&1
+  else
+    # Arbre du clone en écriture, réseau ouvert (npm, gh, push), journaux sous ops ; sans la
+    # configuration utilisateur (plugins, effort ultra) : ~20k tokens de contexte fixe (sonde du 23/12).
+    # stdin fermé : sinon codex attend une entrée supplémentaire sous cron.
+    codex exec -C "${root}" -s workspace-write --add-dir "${ops}" --ignore-user-config --ephemeral \
+      -c sandbox_workspace_write.network_access=true -c "model_reasoning_effort=${effort}" \
+      -m "${model}" --json -o "${log%.log}.last.md" "${prompt}" </dev/null >"${log%.log}.jsonl" 2>>"${log}"
+    local rc=$?
+    [[ -f ${log%.log}.last.md ]] && cat "${log%.log}.last.md" >>"${log}"
+    return "${rc}"
+  fi
+}
+if AGENT_PASS_OWNER=${run_id} PASS_RUN_ID=${run_id} run_engine; then
   rm -f "${seen}.gate"
 else
-  echo "agent-pass-gate : claude a échoué (rc=$?), lignes de roadmap remises à proposer" >>"${log}"
+  echo "agent-pass-gate : ${runner} a échoué (rc=$?), lignes de roadmap remises à proposer" >>"${log}"
   restore_seen
-  grep -q 'Failed to authenticate' "${log}" &&
-    echo "agent-pass-gate : AUTH à faire par le propriétaire : claude setup-token, puis CLAUDE_CODE_OAUTH_TOKEN dans ${env_file} (0600)" >>"${log}"
+  if grep -qiE 'Failed to authenticate|not logged in|401 Unauthorized' "${log}" "${log%.log}.jsonl" 2>/dev/null; then
+    if [[ ${runner} == claude ]]; then
+      echo "agent-pass-gate : AUTH à faire par le propriétaire : claude setup-token, puis CLAUDE_CODE_OAUTH_TOKEN dans ${env_file} (0600)" >>"${log}"
+    else
+      echo "agent-pass-gate : AUTH à faire par le propriétaire : codex login" >>"${log}"
+    fi
+  fi
   exit 1
 fi

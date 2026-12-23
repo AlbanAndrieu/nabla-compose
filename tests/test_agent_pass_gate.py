@@ -25,13 +25,14 @@ class GateTests(unittest.TestCase):
         (self.clone / "scripts/agent-pass-triage.py").write_text(
             "import os,sys\nprint(os.environ['FAKE_TRIAGE_OUT'] if sys.argv[1]=='start' else 'REPORT')\n"
             "sys.exit(int(os.environ.get('FAKE_TRIAGE_RC','0')) if sys.argv[1]=='start' else 0)\n")
-        claude = self.bin / "claude"
-        claude.write_text("#!" + sys.executable + "\nimport os,sys\n"
-                          "open(os.environ['FAKE_CALLS'],'a').write(' '.join(sys.argv[1:])+'\\n')\n")
-        claude.chmod(0o755)
+        for engine in ("claude", "codex"):  # faux moteurs : arguments notés, préfixés du nom
+            fake = self.bin / engine
+            fake.write_text("#!" + sys.executable + "\nimport os,sys\n"
+                            f"open(os.environ['FAKE_CALLS'],'a').write('{engine} '+' '.join(sys.argv[1:])+'\\n')\n")
+            fake.chmod(0o755)
         self.env = {**os.environ, "PATH": f"{self.bin}:{os.environ['PATH']}", "FAKE_CALLS": str(self.calls),
                     "AGENT_PASS_OPS_DIR": str(self.work / "ops"), "FAKE_TRIAGE_RC": "0"}
-        for k in ("AGENT_PASS_MODEL", "AGENT_PASS_DRY_RUN"):
+        for k in ("AGENT_PASS_MODEL", "AGENT_PASS_DRY_RUN", "AGENT_PASS_RUNNER"):
             self.env.pop(k, None)
 
     def gate(self, out, rc="0"):
@@ -49,7 +50,25 @@ class GateTests(unittest.TestCase):
     def test_unusable_triage_never_calls_the_model(self):
         self.assertEqual(self.gate("ITEM : ARBRE_NON_COMMITÉ", rc="2"), "")
 
-    def test_roadmap_item_goes_to_the_code_model(self):
+    def test_roadmap_item_goes_to_codex_with_code_effort(self):
+        calls = self.gate("1. ROADMAP_H05 : grep\nACTIONABLE : oui")
+        self.assertTrue(calls.startswith("codex exec "), calls)
+        self.assertIn("model_reasoning_effort=medium", calls)
+        self.assertIn("sandbox_workspace_write.network_access=true", calls)
+        self.assertIn(".agents/skills/nabla-roadmap-loop/SKILL.md", calls)
+        self.assertNotIn("claude", calls)
+
+    def test_site_roadmap_items_are_code_work(self):
+        # 23/12 : `ROADMAP_H` seul envoyait A3, SEC-02, S5 du Site au réglage léger.
+        for item in ("ROADMAP_A3", "ROADMAP_SEC-02", "ROADMAP_S5"):
+            self.calls.unlink(missing_ok=True)
+            self.assertIn("effort=medium", self.gate(f"ITEM : {item}\n1. {item} : grep\nACTIONABLE : oui"))
+
+    def test_roadmap_review_is_light_work(self):
+        self.assertIn("effort=low", self.gate("1. ROADMAP_REVIEW : sed\nACTIONABLE : oui"))
+
+    def test_claude_runner_only_on_explicit_request(self):
+        self.env["AGENT_PASS_RUNNER"] = "claude"
         calls = self.gate("1. ROADMAP_H05 : grep\nACTIONABLE : oui")
         self.assertIn("--model opus", calls)
         self.assertIn("--permission-mode auto", calls)
@@ -82,7 +101,7 @@ class GateTests(unittest.TestCase):
             "import os,sys,pathlib\n"
             "pathlib.Path(sys.argv[3], '.git/agent-pass/roadmap-seen.json').write_text('{\"H05\": \"apres\"}')\n"
             "print(os.environ['FAKE_TRIAGE_OUT'])\n")
-        (self.bin / "claude").write_text("#!/bin/sh\necho 'Failed to authenticate: OAuth session expired'\nexit 1\n")
+        (self.bin / "codex").write_text("#!/bin/sh\necho 'Error: not logged in' >&2\nexit 1\n")
         self.env.update(FAKE_TRIAGE_OUT="1. ROADMAP_H05 : grep\nACTIONABLE : oui")
         v = subprocess.run(["bash", str(GATE), str(self.clone)], env=self.env, capture_output=True, text=True, timeout=20)
         self.assertEqual(v.returncode, 1)
@@ -91,7 +110,7 @@ class GateTests(unittest.TestCase):
         self.assertIn("AUTH à faire par le propriétaire", log)
 
     def test_conflict_only_goes_to_the_light_model(self):
-        self.assertIn("--model sonnet", self.gate("1. PR_CONFLICT_#726 : gh\nACTIONABLE : oui"))
+        self.assertIn("effort=low", self.gate("1. PR_CONFLICT_#726 : gh\nACTIONABLE : oui"))
 
     def test_openhands_runner_gets_item_content_and_never_calls_claude(self):
         # 23/12 : sans jeton Claude en cron, la passe part vers OpenHands (LiteLLM) sur Talos.
