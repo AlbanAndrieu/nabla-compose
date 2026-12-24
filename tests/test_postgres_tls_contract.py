@@ -8,6 +8,7 @@ import re
 import subprocess
 
 import yaml
+from tests.compose_files import tracked_compose_files
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "scripts" / "truenas" / "enable-postgres-tls.sh"
@@ -117,6 +118,6 @@ def test_sonarqube_default_url_verifies_the_server() -> None:
 
 
 def test_no_client_disables_certificate_verification() -> None:
-    for path in sorted((ROOT / "apps").glob("*/compose.yml")):
+    for path in tracked_compose_files():
         text = path.read_text(encoding="utf-8")
         assert not re.search(r"(?im)^[^#\n]*(sslmode[=:]\s*[\"']?(no-verify|disable|allow|prefer)|REJECT_UNAUTHORIZED:\s*[\"']?false)", text), path

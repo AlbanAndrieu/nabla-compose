@@ -6,10 +6,11 @@ LAN is also served on any other IPv4 or IPv6 address TrueNAS holds.
 from __future__ import annotations
 
 import re
-import subprocess
 from pathlib import Path
 
 import yaml
+
+from tests.compose_files import tracked_compose_files
 
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"172.17.0.24", "127.0.0.1"}
@@ -36,10 +37,7 @@ def bindings(port: object) -> tuple[str, str]:
 
 def unbound() -> set[tuple[str, str]]:
     found = set()
-    # Fichiers suivis seulement : un sous-module initialisé en local (apps/reactive) n'est pas déployé.
-    tracked = subprocess.run(["git", "ls-files", "-z", "--", "apps/*/compose.yml"], cwd=ROOT,
-                             capture_output=True, text=True, check=True).stdout.split("\0")
-    for path in sorted(ROOT / name for name in tracked if name.count("/") == 2):
+    for path in tracked_compose_files():
         services = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("services") or {}
         for service in services.values():
             for port in service.get("ports") or []:

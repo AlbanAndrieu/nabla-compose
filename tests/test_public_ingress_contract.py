@@ -6,6 +6,7 @@ import unittest
 import yaml
 from pathlib import Path
 from tests._catalog_state import route
+from tests.compose_files import tracked_compose_files
 
 
 ROOT = Path(__file__).parents[1]
@@ -88,7 +89,7 @@ class PublicIngressContractTests(unittest.TestCase):
         self.assertIn("fastapi-sample-public.middlewares=crowdsec-appsec@file,", compose)
 
     def test_private_int_routes_do_not_enable_autoxpose(self) -> None:
-        for compose_path in (ROOT / "apps").glob("*/compose.yml"):
+        for compose_path in tracked_compose_files():
             compose = compose_path.read_text(encoding="utf-8")
             if ".int.albandrieu.com" not in compose:
                 continue
