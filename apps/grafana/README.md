@@ -151,17 +151,18 @@ by retention age, not by free-space pressure. If 30 days is too large after
 observing real pfSense/application volume, reduce the retention deliberately
 rather than adding another storage backend.
 
-### LAN access to Loki, Mimir and Tempo
+### LAN access to Loki, Mimir, Tempo and Alloy
 
 These services do not authenticate their clients. `observability-gateway`
 (nginx, [allowlist](config/observability-gateway.conf)) publishes their usual
-ports 3100, 9009 and 3200 and serves only readiness, metrics, queries and
-pushes. Administration routes answer `403`. Grafana, Alloy and the Loki ruler
+ports 3100, 9009, 3200 and 12345 and serves only readiness, metrics, queries
+and pushes. For Alloy, it serves probes and metrics, never the interface. Administration routes answer `403`. Grafana, Alloy and the Loki ruler
 keep using the internal addresses, so they do not depend on the gateway.
 
-Still open: a LAN client can read, and can push forged logs, metrics or traces,
-through the gateway or through the Alloy OTLP ports. To administer a backend,
-use `docker exec` on TrueNAS; never widen the allowlist for a one-off command.
+Still open: a LAN client can read, and can push forged logs to Loki or metrics
+to Mimir through the gateway, and syslog to port 1514/udp. To administer a
+backend, use `docker exec` on TrueNAS; never widen the allowlist for a one-off
+command.
 
 Rollback: revert the commit and redeploy the App; no data is touched.
 
@@ -196,12 +197,17 @@ adds:
 
 ### OTLP application logs
 
-The existing Alloy OTLP receiver accepts:
+The Alloy OTLP receiver does not authenticate its clients and no LAN sender is
+declared, so it is published on the TrueNAS loopback only:
 
 ```text
-gRPC: 172.17.0.24:4319
-HTTP: 172.17.0.24:4320
+gRPC: 127.0.0.1:4319
+HTTP: 127.0.0.1:4320
 ```
+
+For a container of another App, prefer a shared Docker network. For a LAN
+sender, add authentication first. Rollback for an undeclared sender: set
+`ALLOY_OTLP_BIND_ADDRESS=172.17.0.24` and redeploy the App.
 
 It now routes all three OpenTelemetry signals:
 
