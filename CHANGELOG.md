@@ -1,3 +1,10 @@
+## [0.250.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.250.0...0.250.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **haos:** refuser les registres ambigus et les identités incohérentes (H19, H18) ([#773](https://github.com/AlbanAndrieu/nabla-compose/issues/773)) ([4f266f1](https://github.com/AlbanAndrieu/nabla-compose/commit/4f266f1dae513e3c8242815eee169c95d6349dee))
+
 # [0.250.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.249.0...0.250.0) (2026-12-24)
 
 
