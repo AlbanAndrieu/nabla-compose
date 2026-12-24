@@ -1,3 +1,10 @@
+# [0.261.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.260.0...0.261.0) (2026-12-24)
+
+
+### Features
+
+* **litellm:** plafond openhands-pass à 20 USD et remise à zéro d'une route ([#785](https://github.com/AlbanAndrieu/nabla-compose/issues/785)) ([b81def5](https://github.com/AlbanAndrieu/nabla-compose/commit/b81def5e78e95dbe9edd05dc1b945eb14ad109dc))
+
 # [0.260.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.259.1...0.260.0) (2026-12-24)
 
 
