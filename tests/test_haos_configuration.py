@@ -63,7 +63,7 @@ timeout() {
         assert canary not in result.stdout + result.stderr
 
 
-@pytest.mark.parametrize("invalid", ["duplicate_entry", "empty_entry", "duplicate_entity", "multiple_documents", "scalar_entry"])
+@pytest.mark.parametrize("invalid", ["duplicate_entry", "empty_entry", "duplicate_entity", "multiple_documents", "scalar_entry", "orphan_entity"])
 def test_haos_configuration_rejects_ambiguous_registry(tmp_path: Path, invalid: str) -> None:
     """Un registre ambigu ne prouve jamais une intégration reçue."""
     storage = tmp_path / ".storage"
@@ -76,6 +76,8 @@ def test_haos_configuration_rejects_ambiguous_registry(tmp_path: Path, invalid: 
         entries[0]["entry_id"] = entities[0]["config_entry_id"] = ""
     elif invalid == "duplicate_entity":
         entities *= 2
+    elif invalid == "orphan_entity":
+        entities.append({"config_entry_id": "MISSING-CANARY", "entity_id": "sensor.orphan"})
     elif invalid == "scalar_entry":
         entries.append("REGISTRY-CANARY")
     document = json.dumps({"data": {"entries": entries}})
@@ -99,3 +101,29 @@ timeout() { printf '{"result":"ok","data":{"version":"18.4","healthy":true,"supp
     assert "overkiz_registration=PRESENT" not in result.stdout
     for canary in ("PRIVATE-ID", "PRIVATE-NAME", "REGISTRY-CANARY"):
         assert canary not in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("response", [
+    '{"result":"ok","data":{"version":"18.4","healthy":true,"supported":true}}\n'
+    '{"result":"error","message":"CLI-CANARY"}',
+    '{"result":"ok","data":{"version":"18.4","healthy":true,"supported":true}}\n'
+    '{"result":"ok","data":{"version":"18.4","healthy":false,"supported":false}}',
+])
+def test_haos_configuration_rejects_multiple_cli_documents(tmp_path: Path, response: str) -> None:
+    """Une réponse CLI ambiguë ne doit pas certifier la santé Supervisor."""
+    storage = tmp_path / ".storage"
+    storage.mkdir()
+    (storage / "core.config_entries").write_text('{"data":{"entries":[]}}', encoding="utf-8")
+    (storage / "core.entity_registry").write_text('{"data":{"entities":[]}}', encoding="utf-8")
+    stub = tmp_path / "ha.sh"
+    stub.write_text('ha() { return 1; }\ntimeout() { printf "%s" "$HA_RESPONSE"; }\n', encoding="utf-8")
+    env = os.environ.copy()
+    env.update({"BASH_ENV": str(stub), "NABLA_HAOS_CONFIG_DIR": str(tmp_path), "HA_RESPONSE": response})
+    result = subprocess.run(
+        ["bash", str(SCRIPT), "--check"],  # noqa: S607
+        env=env, capture_output=True, text=True, timeout=10, check=False,
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "supervisor_version=NOT_VERIFIED" in result.stdout
+    assert "supervisor_health=HEALTHY_SUPPORTED" not in result.stdout
+    assert "CLI-CANARY" not in result.stdout + result.stderr
