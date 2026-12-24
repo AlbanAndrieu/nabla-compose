@@ -155,7 +155,7 @@
             "uid": "mimir"
           },
           "editorMode": "code",
-          "expr": "sum(ALERTS{alertstate=\"firing\",severity=\"critical\"}) OR on() vector(0)",
+          "expr": "sum(ALERTS{alertstate=\"firing\",severity=\"critical\"}) or 0 * max(up{job=\"prometheus\"})",
           "legendFormat": "Critical alerts",
           "range": true,
           "refId": "A"
