@@ -51,6 +51,11 @@ accessibles depuis cette PR.
 
 ## Matrice d'acceptation des clients PostgreSQL
 
+Au 24/12, DefectDojo, Joplin, NetBox, Scanopy, Sentry et SonarQube imposent
+`verify-full` dans Compose, postgres-exporter vérifie l'AC : testé avec les
+images épinglées, non déployé. Recette et clients restants :
+[tâches H09](../../openspec/changes/receive-secret-identity-h03-h09-h16/tasks.md).
+
 - [ ] Keycloak / JDBC : `KC_DB_TLS_MODE=verify-server` (déclaré), `KEYCLOAK_DB_HOST` ou IP avec SAN correspondant, truststore PEM, redémarrage et reconnexion après rotation
 - [ ] SonarQube / JDBC : driver Java et truststore, test TLS 1.3 et SQL applicatif
 - [ ] Dependency-Track / JDBC : driver Java, gestion des migrations

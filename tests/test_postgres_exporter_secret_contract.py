@@ -22,7 +22,8 @@ def test_exporter_uses_dedicated_materialized_secret_without_interpolation() -> 
         "path": EXPECTED_SECRET,
         "required": True,
     }]
-    assert "environment" not in service
+    # Only the public CA path: the DSN never comes from Compose.
+    assert service["environment"] == {"PGSSLROOTCERT": "/etc/nabla/pki/postgres-ca.crt"}
     assert "POSTGRES_EXPORTER_DSN" not in COMPOSE.read_text(encoding="utf-8")
     assert service["ports"][0]["host_ip"] == "172.17.0.24"
     assert service["ports"][0]["published"] == "9187"
