@@ -368,6 +368,8 @@ services:
     healthcheck: *consumer-health
 
   sentry-migrate:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-sentry-migrate
@@ -381,6 +383,8 @@ services:
         condition: service_healthy
 
   sentry-web:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *sentry-service
     mem_limit: 2304m
@@ -432,6 +436,8 @@ services:
       start_period: 120s
 
   sentry-events-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-sentry-events-consumer
@@ -455,6 +461,8 @@ services:
     healthcheck: *consumer-health
 
   sentry-attachments-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-sentry-attachments-consumer
@@ -478,6 +486,8 @@ services:
     healthcheck: *consumer-health
 
   sentry-post-process-forwarder-errors:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-sentry-post-process-forwarder-errors
@@ -505,6 +515,8 @@ services:
   taskbroker:
     logging: *nabla-logging
     image: ghcr.io/getsentry/taskbroker:26.11.0@sha256:451c37d9f36f8840225207cc5887a1900fc51dd3b5dd87ba508b91039e443f2f
+    security_opt:
+      - no-new-privileges:true
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-taskbroker
     x-nabla:
@@ -532,6 +544,8 @@ services:
       - intranet
 
   sentry-taskscheduler:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-sentry-taskscheduler
@@ -545,6 +559,8 @@ services:
         condition: service_started
 
   sentry-taskworker:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *sentry-service
     mem_limit: 1664m

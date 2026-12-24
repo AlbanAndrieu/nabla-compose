@@ -12,9 +12,9 @@ Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu
 
 ## 3. `no-new-privileges`
 
-- [x] 3.1 Activer l'option sur les 62 services dont l'image épinglée n'a ni binaire setuid ni capacité de fichier, ou démarre à l'identique avec elle, et refuser en CI tout nouveau service sans elle. **24/12, CODED/TESTED**.
-- [ ] 3.2 Redéployer une App à la fois (`NOT_RUN`, attend SSH), en commençant par un exportateur et en finissant par Redis. Attendu : `docker inspect -f '{{.HostConfig.SecurityOpt}}' <conteneur>` montre l'option et la sonde Gatus reste verte. Vérifier aussi une collecte SMART de Scrutiny. Retour arrière : SHA précédent.
-- [ ] 3.3 Réduire la liste de `tests/test_no_new_privileges_contract.py`. Graylog, Wazuh, Pi-hole, Squid, Suricata, Portracker et Kafka demandent un essai réel, car leur image utilise des capacités de fichier ou en pose au démarrage. Les autres ont des binaires setuid courants : les démarrer avec et sans l'option suffit.
+- [x] 3.1 Activer l'option sur les 62 services dont l'image épinglée n'a ni binaire setuid ni capacité de fichier, ou démarre à l'identique avec elle, et refuser en CI tout nouveau service sans elle. **24/12, CODED/TESTED**. Un second lot du même jour porte le total à 99 services, comparés avec et sans l'option. Sentry, DefectDojo et NetBox n'ont pas démarré entièrement, faute de base : les surveiller de près au redéploiement.
+- [ ] 3.2 Redéployer une App à la fois (`NOT_RUN`, attend SSH), en commençant par un exportateur et en finissant par Redis, MongoDB, ClickHouse, Kafka puis Vaultwarden. Attendu : `docker inspect -f '{{.HostConfig.SecurityOpt}}' <conteneur>` montre l'option et la sonde Gatus reste verte. Vérifier aussi une collecte SMART de Scrutiny. Retour arrière : SHA précédent.
+- [ ] 3.3 Traiter les 9 services restants de `tests/test_no_new_privileges_contract.py`, chacun avec sa raison en commentaire : essai réel sur TrueNAS pour Pi-hole, Squid, Suricata, Portracker, Graylog et le tableau de bord Wazuh ; décision d'usage pour code-server et Obsidian, dont l'image fournit `sudo`.
 
 ## 2. Ports publiés sur la seule adresse LAN
 

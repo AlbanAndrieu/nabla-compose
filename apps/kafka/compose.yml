@@ -11,6 +11,8 @@ services:
   kafka:
     logging: *nabla-logging
     image: confluentinc/cp-kafka:7.6.15@sha256:6f2d03d3f72f52963558b013848e4c8b50c65a9f1b6de88ba9c20120f7e95801
+    security_opt:
+      - no-new-privileges:true
     labels:
       com.albandrieu.nabla.entity-ref: resource:default/kafka
     x-nabla:

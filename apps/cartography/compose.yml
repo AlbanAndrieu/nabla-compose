@@ -12,6 +12,8 @@ services:
   cartography:
     logging: *nabla-logging
     image: ${CARTOGRAPHY_IMAGE:-ghcr.io/cartography-cncf/cartography:0.145.0@sha256:6b1e9e90a316542a15dce24ee2ade451b53f65a96941e78ceafc7de736313e63}
+    security_opt:
+      - no-new-privileges:true
     container_name: cartography
     init: true
     restart: "no"
