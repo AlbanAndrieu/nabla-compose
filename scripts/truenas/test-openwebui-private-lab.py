@@ -11,7 +11,7 @@ import sys
 import urllib.error
 import urllib.request
 
-BASE = "http://127.0.0.1:31028"
+BASE = "http://172.17.0.24:31028"
 MODEL = "bonsai-uncensored"
 PRESETS = {
     "bonsai-private-lab": (

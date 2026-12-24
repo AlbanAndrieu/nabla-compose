@@ -99,6 +99,7 @@ services:
       - name: web
         target: 5678
         published: "30109"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
     # PostgreSQL/credentials are durable; do not rely on the image's SQLite.

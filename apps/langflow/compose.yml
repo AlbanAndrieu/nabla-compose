@@ -38,6 +38,7 @@ services:
       - name: web
         target: 7860
         published: "7860"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
     volumes:

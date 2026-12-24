@@ -89,6 +89,7 @@ services:
       - name: web
         target: 8080
         published: "${OPEN_WEBUI_PORT-31028}"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
     # OPENAI_API_KEY and RAG_OPENAI_API_KEY: dedicated LiteLLM virtual key
