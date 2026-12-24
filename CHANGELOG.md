@@ -1,3 +1,10 @@
+# [0.248.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.247.0...0.248.0) (2026-12-24)
+
+
+### Features
+
+* **security:** vérifier l'identité du serveur PostgreSQL (H09) ([#770](https://github.com/AlbanAndrieu/nabla-compose/issues/770)) ([657449f](https://github.com/AlbanAndrieu/nabla-compose/commit/657449f19a70f6c2302a39a5aa6d88cf0c68c9db))
+
 # [0.247.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.246.1...0.247.0) (2026-12-24)
 
 
