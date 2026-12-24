@@ -30,7 +30,7 @@ class TriageTests(unittest.TestCase):
                     "GIT_CONFIG_GLOBAL": str(self.global_config), "GIT_CONFIG_NOSYSTEM": "1",
                     "AGENT_PASS_WAIT": "0.06", "AGENT_PASS_GATE_TIMEOUT": "7",
                     "FAKE_GH_PRS": "[]", "FAKE_GH_RUNS": "[]", "FAKE_COUNTER": str(self.counter),
-                    "FAKE_UV_RC": "0", "FAKE_UV_SLEEP": "0",
+                    "FAKE_UV_RC": "0", "FAKE_UV_SLEEP": "0", "FAKE_SSH_RC": "255",
                     "AGENT_PASS_CLAIMS_DIR": str(self.work / "claims"), "AGENT_PASS_OWNER": "session-a", "CLAUDE_CODE_HOST_SESSION_ID": ""}
         self.cmd(["git", "init", "--bare", "--initial-branch=master", str(self.origin)], self.work)
         self.cmd(["git", "clone", str(self.origin), str(self.clone)], self.work)
@@ -53,6 +53,7 @@ class TriageTests(unittest.TestCase):
              "time.sleep(float(os.environ.get('FAKE_UV_SLEEP','0')))\n"
              "with open(os.environ['FAKE_COUNTER'],'a') as f: f.write('uv\\n')\n"
              "sys.exit(int(os.environ.get('FAKE_UV_RC','0')))\n")
+        self.fake("ssh", "import os,sys\nsys.exit(int(os.environ['FAKE_SSH_RC']))\n")
         self.fake("just", "import os,sys\n"
              "with open(os.environ['FAKE_COUNTER'],'a') as f: f.write('just\\n')\n"
              "print('files=' + os.environ.get('FAKE_JUST_FILES', '4'))\n")
@@ -214,7 +215,8 @@ class TriageTests(unittest.TestCase):
         # 17/12 : trois passes à vide sur les mêmes lignes en attente du propriétaire.
         self.assertIn("1. ROADMAP_H17", self.finished().stdout)
         out = self.triage("start").stdout
-        self.assertIn("1. ROADMAP_UNCHANGED", out)
+        self.assertIn("1. MAINTENANCE", out)
+        self.assertIn("2. ROADMAP_UNCHANGED", out)
         self.assertNotIn("ROADMAP_H17", out)
         self.assertIn("ROADMAP_H17", self.triage("check").stdout)  # la passe en cours garde ses éléments
         (self.clone / "docs/roadmap-portfolio.md").write_text("| H17 | P0 | TESTED | NOT_VERIFIED | new proof |\n")
@@ -230,7 +232,45 @@ class TriageTests(unittest.TestCase):
     def test_idle_pass_is_not_actionable(self):
         # 23/12 : une passe sans travail ne doit pas réveiller le modèle.
         self.assertIn("ACTIONABLE : oui", self.finished().stdout)
+        self.assertIn("ACTIONABLE : oui", self.triage("start").stdout)  # maintenance du jour
         self.assertIn("ACTIONABLE : non", self.triage("start").stdout)
+
+    def test_maintenance_is_proposed_once_a_day_when_rows_are_parked(self):
+        # 24/12 : passes 30 à 34 vides ; le moteur commun propose déjà une AMÉLIORATION.
+        self.finished()
+        out = self.triage("start").stdout
+        self.assertIn("ITEM : MAINTENANCE", out)
+        self.assertIn("git log origin/master --since=7.days", out)
+        self.assertNotIn("MAINTENANCE", self.triage("start").stdout)
+        self.env["AGENT_PASS_UNCHANGED_HOURS"] = "0"
+        self.assertIn("ROADMAP_H17", self.triage("start").stdout)
+
+    def test_parked_row_returns_when_runtime_access_opens(self):
+        # 24/12 : H05 et H18 attendaient SSH ; la ligne inchangée restait masquée 7 jours.
+        self.finished()
+        self.triage("start")
+        self.assertNotIn("ROADMAP_H17", self.triage("start").stdout)
+        self.env["FAKE_SSH_RC"] = "0"
+        self.assertIn("1. ROADMAP_H17", self.triage("start").stdout)
+
+    def test_stale_branch_reads_the_roadmap_of_master(self):
+        # 24/12 : deux passes sur une branche fusionnée, roadmap en retard de 22 commits.
+        other = self.work / "other"
+        self.cmd(["git", "clone", "-q", str(self.origin), str(other)], self.work)
+        for key in ("user.name", "user.email"):
+            self.cmd(["git", "config", key, "x@example.invalid"], other)
+        (other / "docs/roadmap-portfolio.md").write_text("| H17 | P0 | ACCEPTED | ACCEPTED | done |\n| H18 | P1 | TESTED | NOT_VERIFIED | new |\n")
+        self.cmd(["git", "commit", "-qam", "docs: H18"], other)
+        self.cmd(["git", "push", "-q", "origin", "master"], other)
+        self.cmd(["git", "fetch", "-q", "origin"])
+        out = self.finished().stdout
+        self.assertIn("1. ROADMAP_H18", out)
+        self.assertNotIn("ROADMAP_H17", out)
+        command = next(x for x in out.splitlines() if x.startswith("1. ")).split(" : ", 1)[1]
+        self.assertIn("| new |", self.cmd(["bash", "-c", command]))
+        (self.clone / "docs/roadmap-portfolio.md").write_text("| H19 | P1 | TESTED | NOT_VERIFIED | branch |\n")
+        self.cmd(["git", "commit", "-qam", "docs: H19"])
+        self.assertIn("1. ROADMAP_H19", self.finished().stdout)  # la branche a modifié la source : elle prime
 
     def test_pr_and_row_claimed_by_other_session_are_skipped(self):
         # 22/12 : #723 développée deux fois par deux sessions.
@@ -245,7 +285,7 @@ class TriageTests(unittest.TestCase):
         self.assertNotIn("PR_CONFLICT_#723", out)
         self.assertNotIn("ROADMAP_H17", out)
         self.assertIn("RÉSERVÉS : H17 (homelab), feat/roadmap (homelab)", out)
-        self.assertIn("ACTIONABLE : non", out)
+        self.assertIn("1. MAINTENANCE", out)  # lignes prises ailleurs : la maintenance reste à faire
         self.env["AGENT_PASS_OWNER"] = "homelab"  # le propriétaire de la réservation voit son travail
         self.assertIn("1. PR_CONFLICT_#723", self.triage("check").stdout)
         self.assertEqual(self.triage_key("release", "H17").returncode, 0)
