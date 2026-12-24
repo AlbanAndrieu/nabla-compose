@@ -1,3 +1,10 @@
+# [0.258.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.257.0...0.258.0) (2026-12-24)
+
+
+### Features
+
+* **agent-pass:** extension pass-triage des faits de roadmap Compose (PT-01, OpenSpec 1.3) ([#782](https://github.com/AlbanAndrieu/nabla-compose/issues/782)) ([260c619](https://github.com/AlbanAndrieu/nabla-compose/commit/260c619e9218efadbb62434af0c5a9e35734a9be))
+
 # [0.257.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.256.0...0.257.0) (2026-12-24)
 
 
