@@ -61,3 +61,41 @@ timeout() {
     assert "backup_restore=NOT_VERIFIED" in result.stdout
     for canary in ("PRIVATE-ID", "PRIVATE-NAME", "TOKEN-CANARY", "CLI-CANARY"):
         assert canary not in result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("invalid", ["duplicate_entry", "empty_entry", "duplicate_entity", "multiple_documents", "scalar_entry"])
+def test_haos_configuration_rejects_ambiguous_registry(tmp_path: Path, invalid: str) -> None:
+    """Un registre ambigu ne prouve jamais une intégration reçue."""
+    storage = tmp_path / ".storage"
+    storage.mkdir()
+    entries = [{"entry_id": "PRIVATE-ID", "domain": "overkiz", "disabled_by": None}]
+    entities = [{"config_entry_id": "PRIVATE-ID", "entity_id": "cover.PRIVATE-NAME", "disabled_by": None}]
+    if invalid == "duplicate_entry":
+        entries *= 2
+    elif invalid == "empty_entry":
+        entries[0]["entry_id"] = entities[0]["config_entry_id"] = ""
+    elif invalid == "duplicate_entity":
+        entities *= 2
+    elif invalid == "scalar_entry":
+        entries.append("REGISTRY-CANARY")
+    document = json.dumps({"data": {"entries": entries}})
+    if invalid == "multiple_documents":
+        document += '\n' + document
+    (storage / "core.config_entries").write_text(document, encoding="utf-8")
+    (storage / "core.entity_registry").write_text(json.dumps({"data": {"entities": entities}}), encoding="utf-8")
+    stub = tmp_path / "ha.sh"
+    stub.write_text('''
+ha() { return 1; }
+timeout() { printf '{"result":"ok","data":{"version":"18.4","healthy":true,"supported":true}}'; }
+''', encoding="utf-8")
+    env = os.environ.copy()
+    env.update({"BASH_ENV": str(stub), "NABLA_HAOS_CONFIG_DIR": str(tmp_path)})
+    result = subprocess.run(
+        ["bash", str(SCRIPT), "--check", "--expect-overkiz"],  # noqa: S607
+        env=env, capture_output=True, text=True, timeout=10, check=False,
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    assert "integration_registration=NOT_VERIFIED" in result.stdout
+    assert "overkiz_registration=PRESENT" not in result.stdout
+    for canary in ("PRIVATE-ID", "PRIVATE-NAME", "REGISTRY-CANARY"):
+        assert canary not in result.stdout + result.stderr

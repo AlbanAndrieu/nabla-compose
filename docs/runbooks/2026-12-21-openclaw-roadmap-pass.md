@@ -69,3 +69,21 @@ activation, aucun marqueur de profil et aucune nouvelle exposition.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | 6 | RUNTIME | Inventaire exhaustif et isolation réelle NOT_RUN : captures privées absentes ; DECEPTION reste BLOCKED | docs/recettes/h04-deception-inventory.md |
+
+## Item suivant : H19 — 24 décembre
+
+Contrôleur HAOS : quatre cas ambigus acceptés avant correction ; 17 tests
+HAOS PASS après correction. Registres privés jamais copiés ni imprimés.
+Statuts consolidés dans H19 ; aucune duplication du runbook d'installation
+et aucun rejeu de l'onboarding/reboot reçus historiquement. Priorité :
+sauvegarde restaurable avant H18. Pas d'optimisation : défaut de justesse,
+sans lenteur mesurée ; profilage réservé à une prochaine passe si nécessaire.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| 7 | RUNTIME | Sauvegarde/restauration et état post-reboot NOT_RUN : VM et preuves privées absentes en devbox | docs/recettes/h19-haos-final.md |
+
+Signal infra reçu le 24/12 du référent : LiteLLMRouteBudgetExhausted firing
+depuis le 21/12, estimation glissante distincte du compteur périodique ;
+bascule non testée, aucune hausse de budget ni modification runtime.
+Suivi par le référent infra et le propriétaire, hors correctif H19.
