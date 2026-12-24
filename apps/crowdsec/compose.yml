@@ -91,6 +91,8 @@ services:
       - path: /mnt/cpool/secrets/runtime/crowdsec/.env.secrets
         required: false
     environment:
+      # Read by cloudflare-worker-bouncer only.
+      CLOUDFLARE_CROWDSEC_BOUNCER_TOKEN: ""
       COLLECTIONS: crowdsecurity/suricata crowdsecurity/traefik crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
       # pfSense evidence on 2026-10-10 showed an internal leaky-bucket spin:
       # 19,899,999 failed sends / 19,900,000 attempts with sigclosed=0.
@@ -147,6 +149,8 @@ services:
     env_file:
       - path: /mnt/cpool/secrets/runtime/crowdsec/.env.secrets
         required: false
+    environment:
+      BOUNCER_KEY_PFSENSE_FIREWALL: ""
     healthcheck:
       test:
         [
