@@ -1,3 +1,10 @@
+## [0.246.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.246.0...0.246.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **docling:** porter la mémoire à 4 Gio et limiter à une conversion à la fois ([#765](https://github.com/AlbanAndrieu/nabla-compose/issues/765)) ([aa09226](https://github.com/AlbanAndrieu/nabla-compose/commit/aa0922678448710bff686ed4620936b01ddffc23))
+
 # [0.246.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.245.0...0.246.0) (2026-12-24)
 
 
