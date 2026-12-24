@@ -16,7 +16,7 @@ Pas de GitOps : installation par `scripts/talos/install-openhands.sh`.
 | Clés | `openhands-keys` (OH_SECRET_KEY, clé de session) et `openhands-agent-servers` générées sans affichage, jamais régénérées |
 | Workers | `agent-server-taloswk02` et `agent-server-taloswkws` (VM Workstation, tolérance du taint `node-role.nabla/test` seule ; 07/12) (agent-server 1.66.0 déployé ; 1.67.0 verrouillé avec le canvas 1.51.0, upgrade NOT_RUN ; digest épinglé), rootfs en lecture seule, sans jeton ni état durable ; clé de session en fichier de config (401 sans clé, 200 avec) |
 | Réseau | deny-all effectif sur Cilium (07/12), puis `lan-access.yaml` : entrée du canvas depuis le seul Traefik TrueNAS (172.17.0.24 → NodePort 30800, `externalTrafficPolicy: Local`), sortie vers le seul LiteLLM `172.17.0.24:4000` ; internet et DNS restent bloqués |
-| LiteLLM | canvas : clé `openhands` (`OPENHANDS_LITELLM_API_KEY`) ; passes sur worker : clé `openhands-pass` (`OPENHANDS_PASS_LITELLM_API_KEY`, 23/12), Vaultwarden `nabla/prod/openhands`, chacune 10 USD / 7 jours sur le groupe `coder` et ses relais |
+| LiteLLM | canvas : clé `openhands` (`OPENHANDS_LITELLM_API_KEY`) ; passes sur worker : clé `openhands-pass` (`OPENHANDS_PASS_LITELLM_API_KEY`, 23/12), Vaultwarden `nabla/prod/openhands`, plafonds 10 et 20 USD / 7 jours sur le groupe `coder` et ses relais |
 | Analyse | Checkov (config du dépôt) sur `agent-servers.yaml` + `namespace-policy.yaml` : 90 PASS, 0 FAIL, sans exclusion |
 | Santé | `/alive` et `/ready` 200 par port-forward, canvas et worker |
 | Télémétrie | opt-out complet (navigateur, agent-server, LiteLLM) en plus du deny-all |
