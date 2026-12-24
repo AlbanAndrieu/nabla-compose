@@ -76,6 +76,13 @@ ROW_HOURS_FACTOR = 7
 # Tâche codable sans TrueNAS, SSH, coffre ni propriétaire : marquée à la main dans tasks.md (23/12).
 OFFLINE_TASK = re.compile(r"^- \[ \] (\d+(?:\.\d+)*) \[hors-ligne\] ", re.M)
 ROW_CHARS = max(200, int(os.getenv("AGENT_PASS_ROW_CHARS", "1500") or 1500))
+# Accès runtime (24/12, passes 27 à 34 vides) : une ligne parquée faute de SSH redevient faisable
+# dès que la connexion maître TrueNAS s'ouvre ; son état entre dans l'empreinte de la ligne.
+RUNTIME_PROBE = shlex.split(os.getenv("AGENT_PASS_RUNTIME_PROBE", "ssh -O check truenas"))
+# Maintenance (24/12, porté du mode AMÉLIORATION du moteur commun) : quand toutes les lignes sont
+# parquées, une passe par jour au plus refactorise, accélère ou stabilise le code chaud de master.
+MAINTENANCE = "MAINTENANCE"
+MAINTENANCE_FOCUS = "refactoring, déduplication, robustesse, performance (gain mesuré ≥ 10 %)"
 
 
 def command(argv: list[str], cwd: Path, timeout: float = 25) -> tuple[int, str]:
@@ -270,12 +277,39 @@ def observe(root: Path) -> tuple[list[dict] | None, list[dict] | None]:
     return prs, runs
 
 
+def source_text(root: Path, rel: str) -> str | None:
+    """Texte d'une source de triage : origin/master, sauf si la branche l'a modifiée.
+
+    24/12 : deux passes ont lu la roadmap d'une branche déjà fusionnée, en retard de 22 commits.
+    """
+    if from_master(root, rel):
+        return command(["git", "show", f"origin/master:{rel}"], root)[1]
+    path = root / rel
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None
+
+
+def from_master(root: Path, rel: str) -> bool:
+    rc, base = command(["git", "merge-base", "origin/master", "HEAD"], root)
+    return (rc == 0 and command(["git", "diff", "--quiet", base.strip(), "--", rel], root)[0] == 0
+            and command(["git", "cat-file", "-e", f"origin/master:{rel}"], root)[0] == 0)
+
+
+def reader(root: Path, rel: str) -> str:
+    """Commande qui affiche la même version que `source_text`."""
+    return (f"git show {shlex.quote('origin/master:' + rel)}" if from_master(root, rel)
+            else f"cat {shlex.quote(str(root / rel))}")
+
+
+def runtime_access(root: Path) -> bool:
+    return bool(RUNTIME_PROBE) and command(RUNTIME_PROBE, root, timeout=5)[0] == 0
+
+
 def roadmap_rows(root: Path, repo: str) -> dict[str, str] | None:
     """Open (non-ACCEPTED) canonical rows by priority item; None if the source is missing."""
-    roadmap = root / PROJECTS[repo]["roadmaps"][0]
-    if not roadmap.is_file():
+    text = source_text(root, PROJECTS[repo]["roadmaps"][0])
+    if text is None:
         return None
-    lines = roadmap.read_text(encoding="utf-8", errors="replace").splitlines()
+    lines = text.splitlines()
     rows = {}
     for item in PROJECTS[repo]["priorities"]:
         matches = [line for line in lines if line.startswith(f"| {item} |")]  # canonical table
@@ -286,18 +320,18 @@ def roadmap_rows(root: Path, repo: str) -> dict[str, str] | None:
 
 def offline_tasks(root: Path) -> dict[str, tuple[str, str]]:
     """Open `[hors-ligne]` OpenSpec tasks, in openspec/README.md order: key -> (task line, tasks path)."""
-    index = root / "openspec/README.md"
-    if not index.is_file():
+    index = source_text(root, "openspec/README.md")
+    if index is None:
         return {}
     out = {}
-    for change in dict.fromkeys(re.findall(r"\(changes/([a-z0-9-]+)/tasks\.md\)", index.read_text(encoding="utf-8"))):
-        path = root / "openspec/changes" / change / "tasks.md"
-        if not path.is_file():
+    for change in dict.fromkeys(re.findall(r"\(changes/([a-z0-9-]+)/tasks\.md\)", index)):
+        rel = f"openspec/changes/{change}/tasks.md"
+        text = source_text(root, rel)
+        if text is None:
             continue
-        text = path.read_text(encoding="utf-8")
         for m in OFFLINE_TASK.finditer(text):
             line = text[m.start():].split("\n", 1)[0]
-            out[f"{change}-{m[1].replace('.', '-')}"] = (line, str(path.relative_to(root)))
+            out[f"{change}-{m[1].replace('.', '-')}"] = (line, rel)
     return out
 
 
@@ -372,11 +406,11 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
         if key not in unchanged and key not in claimed and f"openhands/{key}" not in in_pr:
             number = line.split()[3]
             # Une seule tâche par passe : contexte court, une PR par tâche.
-            yield f"TASK_{key}", f"grep -nF -- {shlex.quote(f'- [ ] {number} [hors-ligne]')} {shlex.quote(path)}"
+            yield f"TASK_{key}", f"{reader(root, path)} | grep -nF -- {shlex.quote(f'- [ ] {number} [hors-ligne]')}"
             if OFFLINE_PASS:
                 return
             break
-    roadmap = root / PROJECTS[repo]["roadmaps"][0]
+    roadmap = reader(root, PROJECTS[repo]["roadmaps"][0])
     rows = roadmap_rows(root, repo)
     if rows is None:
         yield "SOURCE_MISSING", "git status --short"
@@ -385,12 +419,16 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
     for item in fresh:
         # Les cellules vont du plus récent au plus ancien et pèsent 4 à 10 ko (23/12) : la tête
         # suffit pour reprendre l'item ; la ligne entière se relit seulement si besoin.
-        yield f"ROADMAP_{item}", (f"grep -nF {shlex.quote('| '+item+' |')} {shlex.quote(str(roadmap))}"
+        yield f"ROADMAP_{item}", (f"{roadmap} | grep -nF {shlex.quote('| '+item+' |')}"
                                   f" | cut -c1-{ROW_CHARS}")
+    if rows and not fresh and MAINTENANCE not in unchanged:
+        yield MAINTENANCE, (f"echo {shlex.quote('focus : ' + MAINTENANCE_FOCUS + ' ; fichiers les plus modifiés sur master en 7 jours :')}"
+                            " && git log origin/master --since=7.days --name-only --format= -- scripts tests"
+                            " | sort | uniq -c | sort -rn | head -5")
     if rows and not fresh:
         yield "ROADMAP_UNCHANGED", "echo " + shlex.quote("déjà proposées, inchangées récemment ; part faisable sans propriétaire à nommer : " + ", ".join(rows))
     elif not rows:
-        yield "ROADMAP_REVIEW", f"sed -n '1,60p' {shlex.quote(str(roadmap))}"
+        yield "ROADMAP_REVIEW", f"{roadmap} | sed -n '1,60p'"
 
 
 def select(root: Path, state: Path, repo: str, branch: str, gate: dict, prs: list[dict] | None,
@@ -550,10 +588,13 @@ def main(argv: list[str] | None = None) -> int:
         # Hors du dossier par SHA : l'historique des propositions survit aux commits.
         seen_path = state.parent / "roadmap-seen.json"
         seen, now = read(seen_path), time.time()
-        rows = {k: hashlib.sha256(v.encode()).hexdigest() for k, v in (roadmap_rows(root, repo) or {}).items()}
+        access = f"\nruntime={runtime_access(root)}"
+        rows = {k: hashlib.sha256((v + access).encode()).hexdigest() for k, v in (roadmap_rows(root, repo) or {}).items()}
         tasks = {k: hashlib.sha256(v[0].encode()).hexdigest() for k, v in offline_tasks(root).items()}
-        hours = {**{k: UNCHANGED_HOURS * ROW_HOURS_FACTOR for k in rows}, **{k: UNCHANGED_HOURS for k in tasks}}
+        hours = {**{k: UNCHANGED_HOURS * ROW_HOURS_FACTOR for k in rows}, **{k: UNCHANGED_HOURS for k in tasks},
+                 MAINTENANCE: UNCHANGED_HOURS}
         rows.update(tasks)
+        rows[MAINTENANCE] = MAINTENANCE
         # `check` relit les éléments de la passe en cours : seul `start` les saute.
         unchanged = frozenset(k for k, h in rows.items() if a.action == "start" and isinstance(seen.get(k), dict)
                               and seen[k].get("row") == h and now - float(seen[k].get("at", 0)) < hours[k] * 3600)

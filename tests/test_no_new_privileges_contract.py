@@ -9,6 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import yaml
+from tests.compose_files import tracked_compose_files
 
 ROOT = Path(__file__).resolve().parents[1]
 # May only shrink. Remove a service once its pinned image is proven, never add one
@@ -48,7 +49,7 @@ UNPROVEN: dict[str, set[str]] = {
 
 def unprotected() -> dict[str, set[str]]:
     found: dict[str, set[str]] = {}
-    for path in sorted((ROOT / "apps").glob("*/compose.yml")):
+    for path in tracked_compose_files():
         document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
         for name, service in (document.get("services") or {}).items():
             options = {str(option).replace("=", ":") for option in service.get("security_opt") or []}

@@ -32,8 +32,15 @@ python3 scripts/agent-pass-triage.py report --repo-root "$PWD" --run-id "$PASS_R
 - `TASK_<changement>-<n>` : tâche OpenSpec marquée `[hors-ligne]`, à livrer en PR
   Draft sans runtime (`DEPLOYED`/`ACCEPTED` `NOT_RUN`). Ne marquer ainsi qu'une
   tâche codable et testable sans TrueNAS, SSH, coffre ni propriétaire.
-- `ROADMAP_UNCHANGED` : lignes déjà proposées et inchangées depuis moins de 24 h,
-  pas « tout attend le propriétaire ».
+- `MAINTENANCE` (une fois par jour, quand toutes les lignes sont parquées) :
+  section « Refactorer, accélérer, stabiliser » du skill canonique, sur les
+  fichiers chauds que liste la commande ; un changement petit, testé et mesuré
+  (gain ≥ 10 % pour une optimisation), sinon la raison observée en une ligne.
+- `ROADMAP_UNCHANGED` seul (`ACTIONABLE : non`) : rien de faisable ; répondre en
+  une ligne, sans relire la roadmap. Une ligne parquée revient quand son texte
+  change ou quand la connexion maître TrueNAS s'ouvre (`ssht`).
+- Le triage lit la roadmap et OpenSpec sur `origin/master` tant que la branche
+  ne les a pas modifiés : une branche fusionnée ne fausse plus la passe.
 
 ## Porte L3 et sorties
 

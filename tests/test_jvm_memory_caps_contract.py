@@ -12,6 +12,7 @@ import re
 from pathlib import Path
 
 import yaml
+from tests.compose_files import tracked_compose_files
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -30,7 +31,7 @@ def _bytes(value: str) -> int:
 
 def _jvm_services() -> list[tuple[str, str, dict]]:
     found = []
-    for compose in sorted(ROOT.glob("apps/*/compose.yml")):
+    for compose in tracked_compose_files():
         data = yaml.safe_load(compose.read_text(encoding="utf-8")) or {}
         for name, service in (data.get("services") or {}).items():
             image = str((service or {}).get("image", ""))

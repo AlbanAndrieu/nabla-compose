@@ -1,3 +1,10 @@
+# [0.255.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.254.0...0.255.0) (2026-12-24)
+
+
+### Features
+
+* **agent-pass:** maintenance quotidienne, accès runtime et roadmap lue sur master ([#779](https://github.com/AlbanAndrieu/nabla-compose/issues/779)) ([5f90c43](https://github.com/AlbanAndrieu/nabla-compose/commit/5f90c43eb8b82627dd07c95741e96d06902aeaf9))
+
 # [0.254.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.253.0...0.254.0) (2026-12-24)
 
 
