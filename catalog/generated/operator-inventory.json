@@ -4087,7 +4087,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:c2238a7e964a3031c7e4822c3e7fa0ce5102389cdbcd0e962dd8546b65f3746b",
+  "operatorRevision": "sha256:275c017208c0728afe65642cc5d7097c69e345c04cceb408a553196af8557556",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -6259,6 +6259,16 @@
       "strength": "optional",
       "target": "prometheus",
       "type": "observedBy"
+    },
+    {
+      "description": "LAN probes and Prometheus scrapes reach Alloy through the allowlist.",
+      "evidence": [
+        "apps/grafana/config/observability-gateway.conf:listen 12345"
+      ],
+      "source": "observabilitygateway",
+      "strength": "optional",
+      "target": "alloy",
+      "type": "routesTo"
     },
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",

@@ -44,6 +44,8 @@ synthetic OTLP and RFC5424 end-to-end smoke tests.
 Injects one synthetic OTLP log, metric and trace through Alloy HTTP/OTLP and
 requires them to become queryable in Loki, Mimir and Tempo respectively.
 
+Run it on TrueNAS: OTLP is published on its loopback only.
+
 It creates short-lived synthetic telemetry only; it does not create a
 persistent service.
 
