@@ -1,3 +1,10 @@
+# [0.246.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.245.0...0.246.0) (2026-12-24)
+
+
+### Features
+
+* **observability:** signaler une alerte privée de sa source (H05) ([#769](https://github.com/AlbanAndrieu/nabla-compose/issues/769)) ([f7487a2](https://github.com/AlbanAndrieu/nabla-compose/commit/f7487a2da35f4f36395d3c1d98e0451b60711ec4))
+
 # [0.245.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.244.0...0.245.0) (2026-12-24)
 
 
