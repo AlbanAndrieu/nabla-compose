@@ -53,7 +53,11 @@ Mesuré le 23/12/2026 hors du homelab, avec Docling Serve 1.43.0, sans OCR,
 
 L'ancienne limite de 2 Gio ne couvre donc pas un PDF de 110 pages. Réglage :
 `mem_limit: 4g` et un seul worker, au lieu de deux par défaut ; les demandes
-suivantes attendent. L'OCR n'est pas mesuré : commencer par un scan court.
+suivantes attendent. OCR, mesuré le 24/12/2026 : 2,45 Gio de pic pour un scan de
+5 pages (conteneur, 2 cœurs) ; un scan plus long n'est pas mesuré.
+
+Un pilote hors de TrueNAS est prêt, non déployé :
+[recette](../../docs/recettes/h12-docling-talos.md).
 
 TrueNAS n'a pas de swap. Avant d'appliquer, vérifier au moins 4 Gio dans
 `MemAvailable`, hors fenêtre de nuit, et remettre `2g` si la pression monte :
