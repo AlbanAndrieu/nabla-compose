@@ -1,3 +1,10 @@
+# [0.254.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.253.0...0.254.0) (2026-12-24)
+
+
+### Features
+
+* **security:** activer no-new-privileges sur 62 services (H04) ([#778](https://github.com/AlbanAndrieu/nabla-compose/issues/778)) ([1b14d6e](https://github.com/AlbanAndrieu/nabla-compose/commit/1b14d6eeac549bb57afcb41d4f16929134125b26))
+
 # [0.253.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.252.0...0.253.0) (2026-12-24)
 
 
