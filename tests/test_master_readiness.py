@@ -44,6 +44,15 @@ def test_committed_report_is_current() -> None:
     assert (ROOT / "docs" / "master-readiness.md").read_text(encoding="utf-8") == text
 
 
+def test_public_postgres_ca_does_not_make_an_app_own_the_secrets_dataset() -> None:
+    module = load()
+    rows = {row["app"]: row for row in module.rows()}
+    for app in ("defectdojo", "keycloak", "netbox"):
+        assert "cpool/secrets" not in rows[app]["datasets"], app
+    # Any other mount of the protected tree still counts.
+    assert "cpool/secrets" in rows["litellm"]["datasets"]
+
+
 def test_media_stack_is_ready_for_deployment() -> None:
     rows = {row["app"]: row for row in load().rows()}
     for app in MEDIA_APPS:

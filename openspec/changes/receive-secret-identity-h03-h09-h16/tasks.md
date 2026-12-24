@@ -9,6 +9,14 @@
 
 Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu'après preuve de la tâche, conserver les limites et NOT_RUN. Aucun changement de priorité.
 
+### H09 — identité du serveur PostgreSQL vérifiée par les clients
+
+- [x] 1.5 Défaut sûr choisi sans attendre le propriétaire : DefectDojo, Joplin, NetBox, Scanopy, Sentry et SonarQube exigent l'AC locale et le bon nom ; postgres-exporter exige l'AC. **24/12, CODED/TESTED** avec les images épinglées contre trois serveurs TLS 1.3 : le bon est accepté, une autre AC et un autre nom sont refusés.
+- [ ] 1.6 **Avant tout redéploiement** (`NOT_RUN`, attend SSH) : `sudo bash scripts/truenas/enable-postgres-tls.sh --check` passe en entier. Sinon s'arrêter, car ces clients refuseraient de démarrer. Noter les SHA déployés pour le retour arrière.
+- [ ] 1.7 Redéployer une App à la fois : postgres-exporter, Scanopy, NetBox, SonarQube, Joplin, DefectDojo, puis Sentry. Attendu pour chacune : App `RUNNING`, sonde Gatus verte, session `TLSv1.3` dans `pg_stat_ssl`. En cas d'échec TLS, revenir au SHA précédent ; aucune donnée n'est touchée.
+- [ ] 1.8 Vérifier, sans afficher de valeur, que `SONAR_JDBC_URL` n'est pas redéfini dans l'environnement de l'App et que les DSN de DefectDojo et de Scanopy ne contiennent pas `sslmode` : ces réglages l'emporteraient sur Compose.
+- [ ] 1.9 Clients dont le DSN est dans le coffre, à changer par le propriétaire lors d'une rotation : LiteLLM et Langfuse (Prisma), Home Assistant, et `sslmode=verify-full` pour postgres-exporter.
+
 ## 2. H16 — incident AADSTS50020
 
 - [x] 2.1 Identifier en lecture seule le tenant de l'application, le tenant configuré et le compte propriétaire attendu ; documenter le résultat sans secret.
