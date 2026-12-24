@@ -17,6 +17,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/grafana
     image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    security_opt:
+      - no-new-privileges:true
     container_name: grafana-stack
     restart: unless-stopped
     mem_limit: 512m

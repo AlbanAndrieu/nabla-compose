@@ -109,6 +109,8 @@ services:
   bitwarden-api:
     logging: *nabla-logging
     image: ghcr.io/kimdre/bitwarden-rest-api-server:2026.11.2@sha256:5241e3d40a117e49118f2dca8ddde6cd7a28f04a6cc527d5b3d91812bff5fd98
+    security_opt:
+      - no-new-privileges:true
     container_name: bitwarden-api
     labels:
       com.albandrieu.nabla.entity-ref: component:default/vaultwarden-rest-api

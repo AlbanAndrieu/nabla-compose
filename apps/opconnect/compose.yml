@@ -12,6 +12,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/op-connect-api
     image: 1password/connect-api:1.8.5@sha256:9b653c5e6dc66e7cf61f247a27044b8bb2abecc7a55911eb32916d4fbfb3be12
+    security_opt:
+      - no-new-privileges:true
     x-nabla:
       id: op-connect-api
       name: 1Password Connect API
@@ -44,6 +46,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/op-connect-sync
     image: 1password/connect-sync:1.8.5@sha256:3e4210b2fd11871782d4aaf9c46c132787c97456f2c857986b38dd0465527020
+    security_opt:
+      - no-new-privileges:true
     x-nabla:
       id: op-connect-sync
       name: 1Password Connect Sync

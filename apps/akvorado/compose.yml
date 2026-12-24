@@ -16,6 +16,8 @@ x-logging: &nabla-logging
 
 services:
   akvorado-orchestrator:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *akvorado-service
     mem_limit: 128m
@@ -39,6 +41,8 @@ services:
       - /mnt/cpool/akvorado/.env.secrets
     command: ["orchestrator", "/etc/akvorado/akvorado.yaml"]
   akvorado-inlet:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *akvorado-service
     mem_limit: 192m
@@ -71,6 +75,8 @@ services:
       akvorado-orchestrator:
         condition: service_healthy
   akvorado-outlet:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *akvorado-service
     mem_limit: 192m
@@ -108,6 +114,8 @@ services:
       AKVORADO_CFG_OUTLET_METADATA_CACHEPERSISTFILE: /run/akvorado/metadata.cache
       AKVORADO_CFG_OUTLET_FLOW_STATEPERSISTFILE: /run/akvorado/flow.state
   akvorado-console:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *akvorado-service
     mem_limit: 128m
