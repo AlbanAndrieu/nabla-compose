@@ -87,3 +87,14 @@ Signal infra reçu le 24/12 du référent : LiteLLMRouteBudgetExhausted firing
 depuis le 21/12, estimation glissante distincte du compteur périodique ;
 bascule non testée, aucune hausse de budget ni modification runtime.
 Suivi par le référent infra et le propriétaire, hors correctif H19.
+
+## Item suivant : H18 — 24 décembre
+
+Quatre incohérences d'identité exportées avant correction, désormais refusées
+avant écriture. Suite HAOS : 21 tests PASS. Réutilisation du contrat privé
+existant sans second inventaire ni dépendance ; faits NetBox historiques
+conservés et non rejoués. Recevoir H19 avant l'inventaire natif H18.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| 8 | RUNTIME | Capture HAOS et rapprochement natif NOT_RUN : données privées absentes en devbox | docs/recettes/h18-haos-inventory.md |
