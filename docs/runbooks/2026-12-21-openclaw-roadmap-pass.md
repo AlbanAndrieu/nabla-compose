@@ -118,3 +118,13 @@ sans preuve de résolution effective. Pas de hausse de plafond ni d'inférence.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | Maintenance sans repriorisation | RUNTIME | Nuit RSS et compteur/repli LiteLLM NOT_RUN : accès privé absent | docs/recettes/h11-h21-maintenance.md |
+
+## Suspendus/différés — 24 décembre
+
+Aucun chantier IPv6/média/VPN repris : décision opérateur du 13/12 conservée.
+Garde IPv6 existante : 2 tests statiques PASS, pas de recette réseau ni
+d'autorisation WAN. Aucun changement de priorité ni activation.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| Suspendus/différés | DÉCISION (WAN) | Nouvelle exposition IPv6/VPN réservée au propriétaire, différée selon docs/roadmap.md:25 | Question de reprise après recettes principales ; aucune exposition par défaut |
