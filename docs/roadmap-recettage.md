@@ -11,3 +11,4 @@ Cet index ne vaut ni autorisation d'appliquer ni preuve de réception.
 | H04 / 6 — DECEPTION | [Inventaire préalable](recettes/h04-deception-inventory.md) | 23 tests / 45 sous-tests PASS, 5 NOT_RUN (root) ; runtime NOT_RUN, BLOCKED | Propriétaire / Workstation, inventaire autorisé |
 | H19 / 7 — HAOS | [Recette finale](recettes/h19-haos-final.md) | CODED/TESTED hors ligne ; réception NOT_RUN | Propriétaire / Workstation, après fusion revue et accès VM autorisé |
 | H18 / 8 — inventaire | [Identités HAOS](recettes/h18-haos-inventory.md) | CODED/TESTED hors ligne ; réception NOT_RUN | Propriétaire / Workstation, après H19 et accès privé autorisé |
+| Prérequis H03/H09 | [TLS clients](recettes/h03-h09-tls-clients.md) | 18 tests PASS, 2 skips ; runtime NOT_RUN | Propriétaire / Workstation, après revue et autorisation privée |

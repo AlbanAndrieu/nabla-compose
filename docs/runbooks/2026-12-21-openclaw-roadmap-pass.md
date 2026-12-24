@@ -98,3 +98,13 @@ conservés et non rejoués. Recevoir H19 avant l'inventaire natif H18.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | 8 | RUNTIME | Capture HAOS et rapprochement natif NOT_RUN : données privées absentes en devbox | docs/recettes/h18-haos-inventory.md |
+
+## Prérequis conditionnels H03/H09 — 24 décembre
+
+Préparation verify-full déjà présente dans la Draft reprise : ne pas la
+réimplémenter ni attribuer ses essais connectés à la devbox. Contrats locaux :
+18 PASS, 2 skips ; réception des DSN privés réservée au propriétaire.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| Prérequis conditionnels | RUNTIME | Clients déployés/DSN privés NOT_RUN : pas d'accès Workstation ni rotation autorisée | docs/recettes/h03-h09-tls-clients.md |
