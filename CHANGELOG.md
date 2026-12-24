@@ -1,3 +1,10 @@
+# [0.249.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.248.0...0.249.0) (2026-12-24)
+
+
+### Features
+
+* **security:** lier les ports publiés à l'adresse LAN (H04) ([#771](https://github.com/AlbanAndrieu/nabla-compose/issues/771)) ([83e04df](https://github.com/AlbanAndrieu/nabla-compose/commit/83e04dfd7a5f4915f2c442f0bbe081d28669d627))
+
 # [0.248.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.247.0...0.248.0) (2026-12-24)
 
 
