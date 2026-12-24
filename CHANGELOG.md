@@ -1,3 +1,10 @@
+# [0.245.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.244.0...0.245.0) (2026-12-24)
+
+
+### Features
+
+* **ops:** raccorder les derniers scripts de démarrage à la garde des profils (H10) ([#768](https://github.com/AlbanAndrieu/nabla-compose/issues/768)) ([fd0bc4b](https://github.com/AlbanAndrieu/nabla-compose/commit/fd0bc4b42ed7c4faaa3c3ac20734f7ed5240c59c))
+
 # [0.244.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.243.1...0.244.0) (2026-12-24)
 
 
