@@ -1,3 +1,10 @@
+# [0.244.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.243.1...0.244.0) (2026-12-24)
+
+
+### Features
+
+* **security:** contrat et import des preuves du Deception Lab (H04) ([#766](https://github.com/AlbanAndrieu/nabla-compose/issues/766)) ([ece3d4a](https://github.com/AlbanAndrieu/nabla-compose/commit/ece3d4a9faa0d3a1b39984fe6c7cc67969c3b084))
+
 ## [0.243.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.243.0...0.243.1) (2026-12-24)
 
 
