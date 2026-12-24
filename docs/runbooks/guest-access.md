@@ -28,6 +28,8 @@ Prérequis : l'application visée a `ready: true` et les décisions 2.1 à 2.3 s
 
 ## Retirer une personne
 
+Le cron horaire TrueNAS signale chaque jour à 08:00 un accès échu encore déclaré (`Accès invités échus à retirer`) ; il ne ferme rien lui-même.
+
 À l'échéance ou avant, retirer l'entrée, puis relancer les étapes 3 et 5. Pour une urgence, révoquer d'abord la session dans Cloudflare Zero Trust. Tant que l'étape 3 n'a pas été relancée, ne plus approuver ses sessions.
 
 ## Recette avant `ready: true`

@@ -24,5 +24,7 @@
 ## 4. Exploitation
 
 - [ ] 4.1 Ranger adresses et approbateurs dans Vaultwarden et matérialiser le fichier privé `0600`.
-- [ ] 4.2 Planifier chaque jour `guest_access.py --check --fail-expired` et le retrait des accès échus, avec alerte.
+- [x] 4.2 Contrôler chaque jour les accès échus, avec alerte. **24/12, CODED/TESTED :** le cron horaire TrueNAS lance `guest_access.py --check --fail-expired` à 08:00 ; un accès échu ou un registre invalide part dans le mail d'erreur du cron, chaque jour jusqu'au retrait. Exécution réelle : 4.4.
 - [ ] 4.3 Recette de bout en bout : ouverture, échéance, retrait anticipé, dépassement de budget.
+- [ ] 4.4 TrueNAS, après fusion (`NOT_RUN`, attend l'accès SSH) : le lendemain à 08:00, lire `✅ Accès invités` dans le journal du cron. Puis, sur une copie du dépôt hors du checkout de déploiement, ajouter un invité échu et vérifier la sortie 3 de `guest_access.py`.
+- [ ] 4.5 Avant le premier `ready: true` : retirer automatiquement les comptes OpenWebUI échus. Il faut un accès administrateur OpenWebUI lisible par le cron, donc un secret de plus sur TrueNAS ; inutile tant qu'aucune application n'est ouverte.

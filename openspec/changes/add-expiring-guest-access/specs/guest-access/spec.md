@@ -12,6 +12,10 @@ Tout accès externe SHALL provenir d'une entrée revue du registre Git, avec une
 - **WHEN** la date de fin est passée et que les outils sont relancés
 - **THEN** l'invité SHALL être absent de la politique Access et du groupe OpenWebUI, et son compte SHALL être fermé
 
+#### Scenario: Accès échu encore déclaré
+- **WHEN** le contrôle quotidien trouve un invité échu dans le registre
+- **THEN** il SHALL le signaler chaque jour par son identifiant neutre, sans rien modifier
+
 ### Requirement: Application fermée par défaut
 
 Une application SHALL rester fermée aux invités tant que son blocage n'est pas levé par une revue.
