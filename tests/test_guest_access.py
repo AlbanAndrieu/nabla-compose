@@ -5,7 +5,9 @@ from datetime import date
 import importlib.util
 import io
 import json
+import os
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -222,6 +224,53 @@ class OpenWebuiTests(unittest.TestCase):
             openwebui.reconcile(api, {GUEST["id"]: ADDRESS}, "gpt-4.1", True)
         self.assertNotIn(ADDRESS, str(raised.exception))
         self.assertEqual(api.writes, [])
+
+
+class DailyCronTests(unittest.TestCase):
+    """The check rides the hourly TrueNAS cron: run its real function against stubs."""
+
+    source = (ROOT / "scripts/cron.sh").read_text(encoding="utf-8")
+
+    def cron(self, code: int, output: str, hour: str = "08", enabled: str = "true") -> tuple[int, str, str]:
+        name = "run_daily_guest_access_check() {"
+        function = name + self.source.split(name, 1)[1].split("\n}\n", 1)[0] + "\n}\n"
+        stubs = """set -euo pipefail
+log_info() { echo "INFO $*"; }
+log_error() { echo "ERROR $*" >&2; }
+date() { echo "${HOUR}"; }
+timeout() { shift; "$@"; }
+python3() { echo "ARGS ${*:2}" >&3; printf '%s\\n' "${OUTPUT}"; return "${CODE}"; }
+SCRIPT_DIR=/nowhere
+"""
+        with TemporaryDirectory() as directory:
+            calls = Path(directory) / "calls"
+            result = subprocess.run(
+                ["bash", "-c", stubs + function + 'run_daily_guest_access_check 3>"$1"', "cron", str(calls)],
+                env={"PATH": os.environ["PATH"], "HOUR": hour, "CODE": str(code), "OUTPUT": output,
+                     "GUEST_ACCESS_CHECK_ENABLED": enabled},
+                capture_output=True, text=True, check=False, timeout=30)
+            return result.returncode, result.stdout + result.stderr, calls.read_text(encoding="utf-8")
+
+    def test_an_expired_guest_reaches_the_cron_mail(self):
+        listing = "guest-lawyer-01=EXPIRED; expires=2027-03-01\nguest-expert-02=ACTIVE; expires=2027-04-01\n" \
+                  "guest-other-03=EXPIRED; expires=2027-03-02\nguest_access=CODED; guests=3"
+        code, logged, calls = self.cron(3, listing)
+        self.assertEqual((code, calls), (3, "ARGS --check --fail-expired\n"))
+        self.assertIn("ERROR ⚠️ Accès invités échus à retirer : guest-lawyer-01 guest-other-03 ;", logged)
+        self.assertNotIn("guest-expert-02", logged)
+
+    def test_a_valid_registry_is_no_error_and_a_broken_one_is(self):
+        self.assertEqual(self.cron(0, "guest_access=CODED; guests=0")[:2],
+                         (0, "INFO ✅ Accès invités : guest_access=CODED; guests=0\n"))
+        code, logged, _ = self.cron(2, "guest_access=INVALID; ValueError")
+        self.assertEqual(code, 2)
+        self.assertIn("ERROR ❌ Accès invités : contrôle impossible (exit 2)", logged)
+
+    def test_it_runs_once_a_day_after_the_sync_and_can_be_disabled(self):
+        self.assertEqual(self.cron(3, "", hour="09"), (0, "", ""))
+        self.assertEqual(self.cron(3, "", enabled="false"), (0, "", ""))
+        synced = self.source.index('if [[ "${synced}" == true ]]; then')
+        self.assertGreater(self.source.index("run_daily_guest_access_check || status=1"), synced)
 
 
 class AdminLoginTests(unittest.TestCase):

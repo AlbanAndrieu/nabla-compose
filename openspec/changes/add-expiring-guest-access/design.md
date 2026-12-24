@@ -26,7 +26,7 @@ Le plan BB-07 interdisait l'envoi d'une pièce à un modèle externe. Le propri�
 - OpenWebUI appelle LiteLLM avec sa clé commune. Le plafond **par personne** s'applique (en-tête d'identité transmis), mais le plafond **d'équipe** ne couvre OpenWebUI qu'après la tâche 3.2.
 - Les services gardent leur propre connexion après Access : l'invité a aussi un mot de passe OpenWebUI.
 - Une pièce déjà téléchargée ne peut pas être reprise.
-- Sans exécution planifiée (tâche 4.2), le retrait des comptes dépend d'un lancement manuel.
+- Le contrôle quotidien signale un accès échu, il ne ferme rien : le retrait des comptes dépend d'un lancement manuel jusqu'à la tâche 4.5. D'ici là, chaque session exige l'approbation du propriétaire.
 
 ## Retour arrière
 
