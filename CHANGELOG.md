@@ -1,3 +1,10 @@
+# [0.262.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.261.0...0.262.0) (2026-12-24)
+
+
+### Features
+
+* **freshrss:** import a single approved feed into securitypublic ([#787](https://github.com/AlbanAndrieu/nabla-compose/issues/787)) ([6ced8dd](https://github.com/AlbanAndrieu/nabla-compose/commit/6ced8ddde15d3a1a1e0114deff3e19a16ff6407d)), closes [nabla-site-alban#422](https://github.com/nabla-site-alban/issues/422)
+
 # [0.261.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.260.0...0.261.0) (2026-12-24)
 
 
