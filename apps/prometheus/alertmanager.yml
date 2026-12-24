@@ -4,12 +4,23 @@
 # secrets in /mnt/cpool/secrets/runtime/apprise/.env.secrets (0600).
 route:
   receiver: apprise
+  # One message per rule, severity and asset. Loki rules have no `instance`: they set `asset`.
   group_by:
     - alertname
+    - severity
+    - asset
     - instance
+    - host
   group_wait: 30s
   group_interval: 5m
   repeat_interval: 4h
+  routes:
+    # New security rules are observed for 14 days before they may notify (define-intrusion-alerting
+    # 5.1): visible in Alertmanager, silent on Slack. Promote a rule by removing its label.
+    # The heartbeat is read by the workstation observer (observe-alert-chain.py), never sent.
+    - receiver: observation
+      matchers:
+        - notify =~ "observation|heartbeat"
 
 receivers:
   - name: apprise
@@ -20,6 +31,12 @@ receivers:
         # string. Its webhook encoder escapes values when serializing to JSON.
         # Never pass free-form annotations or sensitive labels.
         payload:
-          title: "{{ .CommonLabels.alertname }}"
-          body: '{{ printf "[%s] %d alert(s) on %s" .Status (len .Alerts) .CommonLabels.instance }}'
-          type: '{{ if eq .Status "firing" }}failure{{ else }}success{{ end }}'
+          # Alertmanager 0.35 parses each rendered value as YAML: an unquoted "[firing] ..." reached
+          # Apprise as the list ["firing"], without the count or the asset. Keep every value in %q.
+          title: '{{ if eq .Status "firing" }}{{ printf "%s: %s" (or .CommonLabels.severity "unclassified" | toUpper) .CommonLabels.alertname | printf "%q" }}{{ else }}{{ printf "RESOLVED: %s" .CommonLabels.alertname | printf "%q" }}{{ end }}'
+          # Security rules carry `state`: add it, the start time and the response sheet, whose anchor is the rule name.
+          body: '{{ $sheet := "" }}{{ if .CommonLabels.state }}{{ $sheet = printf " %s since %s https://github.com/AlbanAndrieu/nabla-compose/blob/master/docs/runbooks/intrusion-alerts.md#%s" .CommonLabels.state ((index .Alerts 0).StartsAt.UTC.Format "2006-01-02T15:04Z") (.CommonLabels.alertname | toLower) }}{{ end }}{{ printf "[%s] severity=%s, %d alert(s) on %s%s" .Status (or .CommonLabels.severity "unclassified") (len .Alerts) (or .CommonLabels.asset .CommonLabels.host .CommonLabels.instance "unidentified asset") $sheet | printf "%q" }}'
+          type: '{{ if eq .Status "firing" }}{{ if eq .CommonLabels.severity "critical" }}failure{{ else }}warning{{ end }}{{ else }}success{{ end }}'
+
+  # No transport on purpose: see the notify route above.
+  - name: observation

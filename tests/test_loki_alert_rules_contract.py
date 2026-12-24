@@ -33,6 +33,12 @@ def regexp(expr: str) -> re.Pattern[str]:
     return re.compile(pattern)  # LogQL RE2 named groups are Python-compatible here
 
 
+ADMIN = (
+    '2026-12-07 20:44:59,620 INFO  [org.keycloak.events] (executor-thread-4) operationType="CREATE", realmId="m", '
+    'realmName="master", clientId="c", userId="u", ipAddress="10.0.0.1", resourceType="USER", resourcePath="users/1"'
+)
+
+
 def matches(expr: str, line: str) -> dict[str, str] | None:
     if not all(f in line for f in line_filters(expr)):
         return None
@@ -42,7 +48,14 @@ def matches(expr: str, line: str) -> dict[str, str] | None:
 
 def test_keycloak_rules_extract_realm_ip_and_user_from_login_errors_only() -> None:
     rules = keycloak_rules()
-    assert set(rules) == {"KeycloakLoginErrorBurstByIp", "KeycloakLoginErrorBurstByUser", "KeycloakLogsAbsent"}
+    assert set(rules) == {
+        "KeycloakLoginErrorBurstByIp",
+        "KeycloakLoginErrorBurstByUser",
+        "KeycloakLoginAfterFailureBurstByIp",
+        "KeycloakLoginAfterFailureBurstByUser",
+        "KeycloakAdminAction",
+        "KeycloakLogsAbsent",
+    }
     by_ip, by_user = rules["KeycloakLoginErrorBurstByIp"]["expr"], rules["KeycloakLoginErrorBurstByUser"]["expr"]
     assert matches(by_ip, LOGIN_ERROR) == {"realm": "nabla", "ip": "203.0.113.7"}
     assert matches(by_user, LOGIN_ERROR) == {"realm": "nabla", "user": "alice"}
@@ -53,10 +66,33 @@ def test_keycloak_rules_extract_realm_ip_and_user_from_login_errors_only() -> No
         assert rule["labels"]["severity"] in {"warning", "critical"}
 
 
+def test_keycloak_success_after_burst_joins_the_same_source() -> None:
+    rules = keycloak_rules()
+    for name, key, value, threshold in (
+        ("KeycloakLoginAfterFailureBurstByIp", "ip", "203.0.113.7", 10),
+        ("KeycloakLoginAfterFailureBurstByUser", "user", "alice", 5),
+    ):
+        expr = rules[name]["expr"]
+        success, failures = expr.split(f"and on (realm, {key})")
+        assert matches(success, LOGIN_OK) == matches(failures, LOGIN_ERROR) == {"realm": "nabla", key: value}
+        assert matches(success, LOGIN_ERROR) is None and matches(failures, LOGIN_OK) is None
+        assert expr.rstrip().endswith(f"> {threshold}")
+        # Keycloak escapes the quotes of a hostile username: it cannot forge a success or another source.
+        hostile = LOGIN_ERROR.replace("alice", r"x\" type=\"LOGIN\", ipAddress=\"192.0.2.9\"")
+        assert matches(success, hostile) is None
+        assert rules[name]["labels"]["state"] == "INTRUSION_PROBABLE"
+
+
+def test_keycloak_admin_rule_reads_admin_events_only() -> None:
+    expr = keycloak_rules()["KeycloakAdminAction"]["expr"]
+    assert matches(expr, ADMIN) == {"operation": "CREATE", "realm": "master", "resource": "USER"}
+    assert matches(expr, LOGIN_OK) is None and matches(expr, LOGIN_ERROR) is None
+
+
 def test_workstation_rules_watch_the_alloy_journal() -> None:
     [group] = yaml.safe_load((ROOT / "apps/grafana/config/loki-rules/workstation.yml").read_text())["groups"]
     rules = {r["alert"]: r for r in group["rules"]}
-    assert set(rules) == {"WorkstationAuthFailureBurst", "WorkstationJournalAbsent"}
+    assert {"WorkstationAuthFailureBurst", "WorkstationJournalAbsent"} < set(rules)
     burst = rules["WorkstationAuthFailureBurst"]["expr"]
     assert '{job="workstation-journal"}' in burst
     pam = "pam_unix(sudo:auth): authentication failure; logname=alice uid=1000 euid=0 tty=/dev/pts/1"

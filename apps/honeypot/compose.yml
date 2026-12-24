@@ -118,6 +118,7 @@ services:
       - name: web
         target: 8080
         published: "31090"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
     networks:

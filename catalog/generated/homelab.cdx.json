@@ -460,6 +460,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "component:default/observabilitygateway"
+    },
+    {
+      "dependsOn": [],
       "ref": "component:default/obsidian"
     },
     {
@@ -891,11 +895,15 @@
       "ref": "component:default/tracearr"
     },
     {
-      "dependsOn": [],
+      "dependsOn": [
+        "component:default/docker-socket-proxy"
+      ],
       "ref": "component:default/traefik"
     },
     {
-      "dependsOn": [],
+      "dependsOn": [
+        "component:default/docker-socket-proxy"
+      ],
       "ref": "component:default/traefik-dnsupdater"
     },
     {
@@ -998,6 +1006,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/link-somfy"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/loki"
     },
     {
@@ -1056,6 +1068,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/roborock"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/sonoff-zigbee"
     },
     {
@@ -1088,6 +1104,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "resource:default/tizen"
+    },
+    {
+      "dependsOn": [],
       "ref": "resource:default/traefik-k8s"
     },
     {
@@ -1107,7 +1127,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:943e5f620eb1f7581daf80b01d53ae369e6dce86471ca1f837be304f56f48b37"
+        "value": "sha256:514761bd7738f3f59ce5e05c828dc9fd13f9b7bd8c29c3e61f892f8be22257b5"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1115,7 +1135,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:943e5f62-0eb1-f758-1daf-80b01d53ae36",
+  "serialNumber": "urn:uuid:514761bd-7738-f3f5-9ce5-e05c828dc9fd",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -2716,7 +2736,7 @@
         },
         {
           "name": "nabla:backstage:type",
-          "value": "controller"
+          "value": "job"
         },
         {
           "name": "nabla:backstage:lifecycle",
@@ -3710,6 +3730,32 @@
         {
           "name": "nabla:backstage:type",
           "value": "metrics-exporter"
+        },
+        {
+          "name": "nabla:backstage:lifecycle",
+          "value": "production"
+        }
+      ]
+    },
+    {
+      "bom-ref": "component:default/observabilitygateway",
+      "name": "Observability Gateway",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Component"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "component:default/observabilitygateway"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "apps/grafana/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "reverse-proxy"
         },
         {
           "name": "nabla:backstage:lifecycle",
@@ -6758,6 +6804,29 @@
       ]
     },
     {
+      "bom-ref": "resource:default/link-somfy",
+      "description": "Somfy home automation bridge seen on the LAN by Scanopy; DHCP lease from the R7000.",
+      "name": "Somfy link",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/link-somfy"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "iot-gateway"
+        }
+      ]
+    },
+    {
       "bom-ref": "resource:default/loki",
       "name": "Loki",
       "properties": [
@@ -7052,6 +7121,29 @@
       ]
     },
     {
+      "bom-ref": "resource:default/roborock",
+      "description": "Roborock robot vacuum seen on the LAN by Scanopy; DHCP lease from the R7000.",
+      "name": "Roborock vacuum",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/roborock"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "iot-device"
+        }
+      ]
+    },
+    {
       "bom-ref": "resource:default/sonoff-zigbee",
       "description": "Zigbee 3.0 Dongle Plus V2 recorded with ZHA on 22 November 2026; HAOS USB assignment pending.",
       "name": "Sonoff Zigbee dongle",
@@ -7231,6 +7323,29 @@
         {
           "name": "nabla:backstage:type",
           "value": "trace-store"
+        }
+      ]
+    },
+    {
+      "bom-ref": "resource:default/tizen",
+      "description": "Samsung Tizen device (hostname TIZEN) seen on the LAN by Scanopy; DHCP lease from the R7000.",
+      "name": "Samsung Tizen TV",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Resource"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "resource:default/tizen"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "iot-device"
         }
       ]
     },

@@ -16,9 +16,13 @@ services:
   vaultwarden:
     logging: *nabla-logging
     image: vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f
+    security_opt:
+      - no-new-privileges:true
     container_name: vaultwarden
     labels:
       com.albandrieu.nabla.entity-ref: component:default/vaultwarden
+      # Alloy ships only the allowlisted lines of this role (apps/grafana/config/alloy.alloy).
+      com.albandrieu.nabla.logs: security
     x-nabla:
       id: vaultwarden
       name: Vaultwarden
@@ -72,15 +76,19 @@ services:
       SMTP_PASSWORD: "${VAULTWARDEN_SMTP_PASSWORD}"
 
       HELO_NAME: "vaultwarden.albandrieu.com"
-      IP_HEADER: "X-Forwarded-For"
+      # Set by Cloudflare on every tunnel request. Vaultwarden rate-limits and logs this address.
+      IP_HEADER: "CF-Connecting-IP"
     volumes:
       - /mnt/cpool/vaultwarden/vw-data/:/data/
     ports:
       - name: web
         target: 80
         published: "30032"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
+      # Host tools and SSH tunnels only: TrueNAS itself.
+      - "127.0.0.1:30032:80"
     # labels:
     #  - "traefik.enable=true"
     #  - "traefik.http.routers.vaultwarden.rule=Host(`vaultwarden.albandrieu.com`)"
@@ -103,6 +111,8 @@ services:
   bitwarden-api:
     logging: *nabla-logging
     image: ghcr.io/kimdre/bitwarden-rest-api-server:2026.11.2@sha256:5241e3d40a117e49118f2dca8ddde6cd7a28f04a6cc527d5b3d91812bff5fd98
+    security_opt:
+      - no-new-privileges:true
     container_name: bitwarden-api
     labels:
       com.albandrieu.nabla.entity-ref: component:default/vaultwarden-rest-api

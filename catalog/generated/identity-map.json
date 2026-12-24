@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:943e5f620eb1f7581daf80b01d53ae369e6dce86471ca1f837be304f56f48b37",
+  "catalogRevision": "sha256:514761bd7738f3f59ce5e05c828dc9fd13f9b7bd8c29c3e61f892f8be22257b5",
   "mappings": [
     {
       "entityRef": "component:default/2fauth",
@@ -257,6 +257,12 @@
       "entityRef": "resource:default/mimir",
       "evidence": "apps/grafana/compose.yml:services.mimir.labels.com.albandrieu.nabla.entity-ref",
       "sourceId": "apps/grafana/compose.yml#services/mimir",
+      "sourceType": "compose"
+    },
+    {
+      "entityRef": "component:default/observabilitygateway",
+      "evidence": "apps/grafana/compose.yml:services.observability-gateway.labels.com.albandrieu.nabla.entity-ref",
+      "sourceId": "apps/grafana/compose.yml#services/observability-gateway",
       "sourceType": "compose"
     },
     {
@@ -1352,12 +1358,6 @@
       "sourceType": "gatus"
     },
     {
-      "entityRef": "component:default/plumber-albandrieu",
-      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
-      "sourceId": "plumber-albandrieu",
-      "sourceType": "gatus"
-    },
-    {
       "entityRef": "component:default/plumber-api",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "plumber-api",
@@ -1415,12 +1415,6 @@
       "entityRef": "resource:default/r7000",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "r7000-dns",
-      "sourceType": "gatus"
-    },
-    {
-      "entityRef": "component:default/reactive-albandrieu",
-      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
-      "sourceId": "reactive-albandrieu",
       "sourceType": "gatus"
     },
     {

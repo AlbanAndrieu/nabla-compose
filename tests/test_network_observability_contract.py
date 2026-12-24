@@ -68,6 +68,20 @@ def test_loki_ruler_sends_suricata_alerts_to_alertmanager() -> None:
         assert rule["labels"]["severity"] in {"warning", "critical"}
 
 
+def test_loki_alert_history_goes_to_mimir() -> None:
+    ruler = yaml.safe_load(read("apps/grafana/config/loki.yml"))["ruler"]
+    services = yaml.safe_load(read("apps/grafana/compose.yml"))["services"]
+    # The default WAL directory is relative: outside the volume, and lost with the container.
+    assert ruler["wal"]["dir"].startswith("/loki/")
+    assert "/mnt/cpool/loki:/loki" in services["loki"]["volumes"]
+    assert ruler["remote_write"]["enabled"] is True
+    [client] = ruler["remote_write"]["clients"].values()
+    port = yaml.safe_load(read("apps/grafana/config/mimir.yml"))["server"]["http_listen_port"]
+    assert client["url"] == f"http://{services['mimir']['container_name']}:{port}/api/v1/push"
+    # Only the alert state leaves Loki, and every rule label survives for the summary.
+    assert client["write_relabel_configs"] == [{"source_labels": ["__name__"], "regex": "ALERTS", "action": "keep"}]
+
+
 def test_ntopng_exporter_uses_an_unprivileged_token_and_is_scraped() -> None:
     exporter = yaml.safe_load(read("apps/ntopng-exporter/compose.yml"))["services"]["ntopng-exporter"]
     assert re.fullmatch(r"aauren/ntopng-exporter:v[\d.]+@sha256:[0-9a-f]{64}", exporter["image"])

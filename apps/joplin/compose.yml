@@ -11,6 +11,8 @@ services:
   joplin:
     logging: *nabla-logging
     image: joplin/server:3.7.3@sha256:d951ce50b6d3d542393ebc4d08bd62d9a4fb0a6f6827abb861726c83560ecf97
+    security_opt:
+      - no-new-privileges:true
     container_name: joplin
     restart: unless-stopped
     x-nabla:
@@ -59,18 +61,24 @@ services:
           description: Traefik also serves Joplin on the private joplin.int.albandrieu.com hostname.
           evidence:
             - apps/joplin/compose.yml:traefik.http.routers.joplin
+    volumes:
+      - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
+    extra_hosts:
+      # node-postgres checks an IP host as "localhost": use a DNS name of the certificate.
+      - "postgres.int.albandrieu.com:172.17.0.24"
     env_file:
       - /mnt/cpool/secrets/runtime/joplin/.env.secrets
     environment:
       APP_PORT: "22300"
       APP_BASE_URL: https://joplin.albandrieu.com
       DB_CLIENT: pg
-      POSTGRES_HOST: 172.17.0.24
+      POSTGRES_HOST: postgres.int.albandrieu.com
       POSTGRES_PORT: "5432"
       POSTGRES_DATABASE: joplin
       POSTGRES_USER: joplin
-      # node-postgres skips TLS by default and pg_hba is hostssl; no-verify = libpq require.
-      PGSSLMODE: no-verify
+      # node-postgres reads no PGSSLROOTCERT: the CA is added to the Node trust store.
+      PGSSLMODE: verify-full
+      NODE_EXTRA_CA_CERTS: /etc/nabla/pki/postgres-ca.crt
     ports:
       - name: web
         target: 22300

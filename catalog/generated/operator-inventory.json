@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:943e5f620eb1f7581daf80b01d53ae369e6dce86471ca1f837be304f56f48b37",
+  "catalogRevision": "sha256:514761bd7738f3f59ce5e05c828dc9fd13f9b7bd8c29c3e61f892f8be22257b5",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -83,6 +83,7 @@
     "npmplus": "component:default/npmplus",
     "ntopng": "component:default/ntopng",
     "ntopng-exporter": "component:default/ntopng-exporter",
+    "observabilitygateway": "component:default/observabilitygateway",
     "obsidian": "component:default/obsidian",
     "ollama": "component:default/ollama",
     "op-connect-api": "component:default/op-connect-api",
@@ -178,7 +179,8 @@
         "containerService": "adguard",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -2038,8 +2040,7 @@
       "securityFunctions": [
         "identify"
       ],
-      "sourcePath": "apps/mcpentra/compose.yml",
-      "status": "planned"
+      "sourcePath": "apps/mcpentra/compose.yml"
     },
     {
       "category": "observability",
@@ -2290,6 +2291,25 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/ntopng-exporter/compose.yml"
+    },
+    {
+      "category": "observability",
+      "criticality": "high",
+      "id": "observabilitygateway",
+      "kind": "reverse-proxy",
+      "monitoring": {
+        "host": "172.17.0.24",
+        "port": 3100,
+        "type": "port"
+      },
+      "name": "Observability Gateway",
+      "presentationRole": "support",
+      "runtime": {
+        "appId": "grafana",
+        "containerService": "observability-gateway",
+        "provider": "truenas-app"
+      },
+      "sourcePath": "apps/grafana/compose.yml"
     },
     {
       "category": "productivity",
@@ -3796,6 +3816,7 @@
         "appId": "traefik",
         "containerService": "traefik",
         "networks": [
+          "docker-proxy",
           "ix-cloudflared_default",
           "traefik_network"
         ],
@@ -4068,7 +4089,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:630c83e64c48a4bd84e7d7c6a957a2e028f62848b640330124046cae6a5fa5af",
+  "operatorRevision": "sha256:986128e94411e34ddf6e80cb5c90ffca10410683423e99eb620c1d537f517119",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -4468,17 +4489,6 @@
       "strength": "required",
       "target": "docker",
       "type": "hostedBy"
-    },
-    {
-      "description": "CrowdSec consumes the canonical pfSense RFC5424 stream already centralized by Alloy into Loki.",
-      "evidence": [
-        "apps/crowdsec/acquis.d/security.yaml",
-        "apps/grafana/config/alloy.alloy:loki.source.syslog"
-      ],
-      "source": "crowdsec",
-      "strength": "required",
-      "target": "loki",
-      "type": "dependsOn"
     },
     {
       "description": "Prometheus scrapes CrowdSec metrics.",
@@ -5855,6 +5865,16 @@
       "type": "hostedBy"
     },
     {
+      "description": "The Loki ruler remote-writes the state of its alerts to Mimir.",
+      "evidence": [
+        "apps/grafana/config/loki.yml:ruler.remote_write"
+      ],
+      "source": "loki",
+      "strength": "optional",
+      "target": "mimir",
+      "type": "storesIn"
+    },
+    {
       "description": "Cyberbro MCP submits observables to the Cyberbro HTTP API and retrieves analysis results.",
       "evidence": [
         "apps/cyberbro/compose.yml:CYBERBRO_URL"
@@ -6241,6 +6261,56 @@
       "strength": "optional",
       "target": "prometheus",
       "type": "observedBy"
+    },
+    {
+      "description": "LAN probes and Prometheus scrapes reach Alloy through the allowlist.",
+      "evidence": [
+        "apps/grafana/config/observability-gateway.conf:listen 12345"
+      ],
+      "source": "observabilitygateway",
+      "strength": "optional",
+      "target": "alloy",
+      "type": "routesTo"
+    },
+    {
+      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
+      "evidence": [
+        "apps/grafana/compose.yml:observability-gateway.x-nabla.runtime.containerService"
+      ],
+      "source": "observabilitygateway",
+      "strength": "required",
+      "target": "docker",
+      "type": "hostedBy"
+    },
+    {
+      "description": "LAN log shipping and queries reach Loki through the allowlist.",
+      "evidence": [
+        "apps/grafana/config/observability-gateway.conf:listen 3100"
+      ],
+      "source": "observabilitygateway",
+      "strength": "required",
+      "target": "loki",
+      "type": "routesTo"
+    },
+    {
+      "description": "Prometheus remote-write reaches Mimir through the allowlist.",
+      "evidence": [
+        "apps/grafana/config/observability-gateway.conf:listen 9009"
+      ],
+      "source": "observabilitygateway",
+      "strength": "required",
+      "target": "mimir",
+      "type": "routesTo"
+    },
+    {
+      "description": "LAN trace checks reach Tempo through the allowlist.",
+      "evidence": [
+        "apps/grafana/config/observability-gateway.conf:listen 3200"
+      ],
+      "source": "observabilitygateway",
+      "strength": "optional",
+      "target": "tempo",
+      "type": "routesTo"
     },
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -7720,6 +7790,15 @@
       "strength": "required",
       "target": "docker",
       "type": "hostedBy"
+    },
+    {
+      "evidence": [
+        "apps/traefik/catalog-info.yaml:spec.dependsOn"
+      ],
+      "source": "traefik",
+      "strength": "required",
+      "target": "docker-socket-proxy",
+      "type": "dependsOn"
     },
     {
       "description": "The in-cluster Traefik ingress controller runs as a workload on the Talos Kubernetes cluster.",
@@ -9600,8 +9679,7 @@
       "securityFunctions": [
         "identify"
       ],
-      "sourcePath": "apps/mcpentra/compose.yml",
-      "status": "planned"
+      "sourcePath": "apps/mcpentra/compose.yml"
     },
     {
       "category": "observability",
@@ -9864,6 +9942,26 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/ntopng-exporter/compose.yml"
+    },
+    {
+      "category": "observability",
+      "composeService": "observability-gateway",
+      "criticality": "high",
+      "id": "observabilitygateway",
+      "kind": "reverse-proxy",
+      "monitoring": {
+        "host": "172.17.0.24",
+        "port": 3100,
+        "type": "port"
+      },
+      "name": "Observability Gateway",
+      "presentationRole": "support",
+      "runtime": {
+        "appId": "grafana",
+        "containerService": "observability-gateway",
+        "provider": "truenas-app"
+      },
+      "sourcePath": "apps/grafana/compose.yml"
     },
     {
       "category": "productivity",
@@ -11041,6 +11139,7 @@
         "appId": "traefik",
         "containerService": "traefik",
         "networks": [
+          "docker-proxy",
           "ix-cloudflared_default",
           "traefik_network"
         ],

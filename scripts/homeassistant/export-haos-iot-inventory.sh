@@ -88,6 +88,12 @@ if ! manifest="$(jq -ce -n --arg scope "${scope}" --argjson approved_domains "${
       unique_ids([$d[].id]) and unique_ids([$e[].entry_id])) | not
   then error("unsupported storage schema") else . end |
   ($e | map({key: .entry_id, value: .domain}) | from_entries) as $domains |
+  ([$d[].id]) as $device_ids |
+  if all($d[]; . as $device |
+      all(.config_entries[]; length > 0 and $domains[.] != null) and
+      (.via_device_id == null or
+        (.via_device_id != .id and (.via_device_id as $parent | $device_ids | index($parent) != null)))) | not
+  then error("inconsistent registry identity") else . end |
   {
     schema_version: 1,
     source: "homeassistant-device-registry",

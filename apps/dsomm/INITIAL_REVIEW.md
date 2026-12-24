@@ -50,7 +50,7 @@ partial because the PT1H RTO was breached and PT1H RPO was not exercised.
 - [ ] **Versioning/release process** — `CHANGELOG.md`,
   `.releaserc.yaml`, and `.github/workflows/release.yml`.
 - [ ] **Production/runtime security checks** —
-  `.github/workflows/production-security.yml` and
+  `.github/workflows/master-security.yml` and
   `.github/workflows/runtime-baseline.yml`.
 - [ ] **Infrastructure-as-code validation** —
   `.github/workflows/terragrunt-ci.yaml`.

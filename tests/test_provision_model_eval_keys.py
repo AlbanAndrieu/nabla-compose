@@ -192,7 +192,7 @@ def test_ide_policy_reuses_the_layout_with_its_own_vault_item() -> None:
     keys = module.free_keys(ide, paid=True)
     assert set(keys) == {"LITELLM_OPENCODE_API_KEY"} and module.free_keys(ide) == {}
     proposal = keys["LITELLM_OPENCODE_API_KEY"]
-    # coder (Claude) falls back to gpt-4.1, then coder-small, then bonsai: the key holds the chain.
-    assert proposal["key_alias"] == "opencode-nabla"
-    assert proposal["models"] == ["coder", "coder-small", "gpt-6-astra", "gpt-4.1", "bonsai"]
+    # coder falls back to Astra, gpt-4.1-code, then coder-small, never bonsai (23/12): the key holds the chain.
+    assert proposal["key_alias"] == "ide"
+    assert proposal["models"] == ["coder", "coder-small", "gpt-6-astra", "gpt-4.1", "gpt-4.1-code"]
     assert 0 < proposal["max_budget"] <= 20 and proposal["budget_duration"] == "7d"

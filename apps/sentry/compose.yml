@@ -10,6 +10,8 @@ x-sentry-env: &sentry-env
   SENTRY_POSTGRES_PORT: "5432"
   SENTRY_DB_USER: sentry
   SENTRY_DB_NAME: sentry
+  PGSSLMODE: verify-full
+  PGSSLROOTCERT: /etc/nabla/pki/postgres-ca.crt
   SENTRY_REDIS_HOST: redis
   SENTRY_REDIS_PORT: "6379"
   SENTRY_REDIS_DB: "3"
@@ -18,7 +20,24 @@ x-sentry-env: &sentry-env
   SNUBA: http://snuba-api:1218
   SENTRY_KAFKA_MAX_POLL_INTERVAL_MS: "300000"
 
+# Every service loads the same .env.secrets; an empty value here withholds the
+# secrets a service does not read. The front door (Relay) and Snuba never see
+# the Sentry signing key or the PostgreSQL password.
+x-without-sentry-secrets: &without-sentry-secrets
+  SENTRY_SECRET_KEY: ""
+  SENTRY_SYSTEM_SECRET_KEY: ""
+  SENTRY_DB_PASSWORD: ""
+x-without-clickhouse-secrets: &without-clickhouse-secrets
+  CLICKHOUSE_PASSWORD: ""
+  CLICKHOUSE_READONLY_PASSWORD: ""
+  CLICKHOUSE_TRACE_PASSWORD: ""
+  SENTRY_CLICKHOUSE_PASSWORD: ""
+x-without-relay-secrets: &without-relay-secrets
+  RELAY_SECRET_KEY: ""
+  RELAY_REDIS_URL: ""
+
 x-snuba-env: &snuba-env
+  <<: [*without-sentry-secrets, *without-relay-secrets]
   SNUBA_SETTINGS: self_hosted
   # ClickHouse partagé depuis le 19/12/2026 (décision propriétaire H05, départ à vide).
   CLICKHOUSE_HOST: clickhouse
@@ -41,11 +60,12 @@ x-sentry-service: &sentry-service
   env_file:
     - /mnt/cpool/secrets/runtime/sentry/.env.secrets
   environment:
-    <<: *sentry-env
+    <<: [*sentry-env, *without-clickhouse-secrets, *without-relay-secrets]
   volumes:
     - /mnt/cpool/sentry/data:/data
     - ./config/sentry.conf.py:/etc/sentry/sentry.conf.py:ro
     - ./config/config.yml:/etc/sentry/config.yml:ro
+    - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
   networks:
     - sentry
     - intranet
@@ -94,6 +114,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-memcached
     image: memcached:1.6.46-alpine@sha256:9924dbe5afe16c70bec5e61ff080891a2d7717c4b8ff0326982d0c3639dfd673
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     mem_limit: 128m
     command: ["-I", "1M"]
@@ -107,6 +129,8 @@ services:
       - sentry
 
   snuba-migrate:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-migrate
@@ -123,6 +147,8 @@ services:
     command: ["bootstrap", "--force"]
 
   snuba-api:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *snuba-service
     mem_limit: 1g
@@ -158,6 +184,8 @@ services:
       start_period: 20s
 
   snuba-errors-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-errors-consumer
@@ -187,6 +215,8 @@ services:
     healthcheck: *consumer-health
 
   snuba-outcomes-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-outcomes-consumer
@@ -216,6 +246,8 @@ services:
     healthcheck: *consumer-health
 
   snuba-outcomes-billing-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-outcomes-billing-consumer
@@ -247,6 +279,8 @@ services:
     healthcheck: *consumer-health
 
   snuba-group-attributes-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-group-attributes-consumer
@@ -276,6 +310,8 @@ services:
     healthcheck: *consumer-health
 
   snuba-replacer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-replacer
@@ -301,6 +337,8 @@ services:
     healthcheck: *consumer-health
 
   snuba-subscription-consumer-events:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-subscription-consumer-events
@@ -330,6 +368,8 @@ services:
     healthcheck: *consumer-health
 
   sentry-migrate:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-sentry-migrate
@@ -343,6 +383,8 @@ services:
         condition: service_healthy
 
   sentry-web:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *sentry-service
     mem_limit: 2304m
@@ -394,6 +436,8 @@ services:
       start_period: 120s
 
   sentry-events-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-sentry-events-consumer
@@ -417,6 +461,8 @@ services:
     healthcheck: *consumer-health
 
   sentry-attachments-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-sentry-attachments-consumer
@@ -440,6 +486,8 @@ services:
     healthcheck: *consumer-health
 
   sentry-post-process-forwarder-errors:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-sentry-post-process-forwarder-errors
@@ -467,6 +515,8 @@ services:
   taskbroker:
     logging: *nabla-logging
     image: ghcr.io/getsentry/taskbroker:26.11.0@sha256:451c37d9f36f8840225207cc5887a1900fc51dd3b5dd87ba508b91039e443f2f
+    security_opt:
+      - no-new-privileges:true
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-taskbroker
     x-nabla:
@@ -494,6 +544,8 @@ services:
       - intranet
 
   sentry-taskscheduler:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-sentry-taskscheduler
@@ -507,6 +559,8 @@ services:
         condition: service_started
 
   sentry-taskworker:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *sentry-service
     mem_limit: 1664m
@@ -547,6 +601,8 @@ services:
   relay:
     logging: *nabla-logging
     image: ghcr.io/getsentry/relay:26.11.0@sha256:730b1adebcb8b2ee560c35a7804e905dc60a9d82959640a80d69db32c706285c
+    security_opt:
+      - no-new-privileges:true
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-relay
     x-nabla:
@@ -572,6 +628,7 @@ services:
     env_file:
       - /mnt/cpool/secrets/runtime/sentry/.env.secrets
     environment:
+      <<: [*without-sentry-secrets, *without-clickhouse-secrets]
       RELAY_UPSTREAM_URL: http://sentry-web:9000/
       RELAY_HOST: 0.0.0.0
       RELAY_PORT: "3000"
@@ -588,6 +645,8 @@ services:
   nginx:
     logging: *nabla-logging
     image: nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+    security_opt:
+      - no-new-privileges:true
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-edge
       # LAN HTTPS name; pihole-dns-sync publishes it in the private *.int zone.

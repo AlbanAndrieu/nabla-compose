@@ -53,45 +53,18 @@ class AgentDiagnosticModes(unittest.TestCase):
         self.assertEqual(json.loads(output.getvalue())["status"], "BLOCKED_MODE")
 
     def test_workstation_runtime_is_explicit_not_automatic(self):
-        base = MOD.planned("openclaw", "workstation", False)
+        base = MOD.planned("services", "workstation", False)
         self.assertTrue(all(x["type"] == "offline" for x in base))
-        extended = MOD.planned("openclaw", "workstation", True)
-        self.assertEqual(len(extended), 2)
+        extended = MOD.planned("services", "workstation", True)
         self.assertEqual(extended[-1]["type"], "runtime_readonly")
-        self.assertEqual(extended[-1]["argv"],
-                         ["just", "openclaw-migration-evidence-check"])
 
-    def test_runtime_requires_verified_local_user_gateway(self):
-        with tempfile.TemporaryDirectory() as directory:
-            root = Path(directory)
-            (root / "AGENTS.md").touch()
-            with patch.object(MOD, "workstation_runtime_ready", return_value=False), \
-                 patch.object(MOD.subprocess, "run") as run, \
-                 contextlib.redirect_stdout(io.StringIO()) as output:
-                code = MOD.main([
-                    "--mode", "workstation", "--scope", "openclaw",
-                    "--runtime-readonly", "--execute", "--root", directory,
-                ])
-        self.assertEqual(code, 2)
-        run.assert_not_called()
-        report = json.loads(output.getvalue())
-        self.assertEqual(report["status"], "HOST_UNVERIFIED")
-        self.assertFalse(report["executed"])
-
-    def test_runtime_preflight_uses_systemd_and_is_fail_closed(self):
-        with patch.object(MOD.sys, "platform", "linux"), \
-             patch.dict(MOD.os.environ, {"CI": ""}), \
-             patch.object(MOD.subprocess, "run",
-                          return_value=SimpleNamespace(
-                              returncode=0, stdout=b"loaded\n")) as run:
-            self.assertTrue(MOD.workstation_runtime_ready())
-        self.assertEqual(run.call_args.args[0][0:3],
-                         ["systemctl", "--user", "show"])
-        with patch.object(MOD.sys, "platform", "linux"), \
-             patch.dict(MOD.os.environ, {"CI": "true"}), \
-             patch.object(MOD.subprocess, "run") as run:
-            self.assertFalse(MOD.workstation_runtime_ready())
-            run.assert_not_called()
+    def test_openclaw_has_no_workstation_host_probe(self):
+        # Gateway on TrueNAS since 03/11; the old probe called a removed just recipe.
+        base = MOD.planned("openclaw", "workstation", False)
+        self.assertEqual([x["id"] for x in base], ["openclaw-tests"])
+        self.assertTrue((SCRIPT.parents[2] / "tests" / MOD.REQUIRED_TEST["openclaw-tests"]).is_file())
+        with self.assertRaises(ValueError):
+            MOD.planned("openclaw", "workstation", True)
 
     def test_remote_executes_only_offline_tests_when_checkout_exists(self):
         with tempfile.TemporaryDirectory() as directory:

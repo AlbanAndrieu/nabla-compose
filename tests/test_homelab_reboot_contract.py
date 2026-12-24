@@ -212,9 +212,10 @@ class HomelabRebootContractTests(unittest.TestCase):
         # only the DefectDojo MCP, which requires DefectDojo, starts after them.
         self.assertEqual(set(waves[-2]), {"defectdojo", "dsomm", "homarr", "nexus", "sample"})
         self.assertEqual(waves[-1], ["mcp-defectdojo"])
-        # pfSense uses the CrowdSec LAPI: it starts with Wazuh, after Loki (grafana App).
-        self.assertEqual(wave_of["crowdsec"], wave_of["wazuh"])
-        self.assertLess(wave_of["grafana"], wave_of["crowdsec"])
+        # CrowdSec reads Traefik and Suricata files; it no longer needs Loki since pfSense is retired.
+        self.assertLess(wave_of["traefik"], wave_of["crowdsec"])
+        self.assertLess(wave_of["crowdsec"], wave_of["suricata"])
+        self.assertLess(wave_of["grafana"], wave_of["wazuh"])
         self.assertLess(wave_of["litellm"], wave_of["n8n"])
 
     def test_shell_helpers_pass_bash_syntax(self) -> None:

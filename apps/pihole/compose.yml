@@ -55,12 +55,14 @@ services:
       # Never forward the private zone upstream: it would come back here and loop until timeout.
       FTLCONF_misc_dnsmasq_lines: "local=/int.albandrieu.com/"
       # Never 172.17.0.1: since pfSense left (2026-11-18) it is the R7000, which relays
-      # the LAN to this Pi-hole, so forwarding there loops. AdGuard Home (:553, DoH) first.
+      # the LAN to this Pi-hole, so forwarding there loops.
       # Same for conditional forwarding: dns.revServers stays [] (cleared 2026-11-20 in
       # pihole.toml); FTLCONF has no documented empty-array form, so it is not pinned here.
-      # Quad9 stopped serving France on 2026-11-24 (9.9.9.9 times out, its DoH answers 403):
-      # Cloudflare is the fallback, and AdGuard's own upstream must not be Quad9 either.
-      FTLCONF_dns_upstreams: "172.17.0.24#553;1.1.1.1"
+      # Never Quad9: it stopped serving France on 2026-11-24 (9.9.9.9 times out).
+      # AdGuard Home (:553, DoH) left this list when the owner stopped it (2026-12-24).
+      # IP addresses only: FTL v6.9 accepts a tls:// or https:// value without a warning
+      # and writes it unchanged as a dnsmasq server, which cannot speak DoT or DoH.
+      FTLCONF_dns_upstreams: "1.1.1.1;1.0.0.1"
       # The whole LAN arrives from one client (the R7000 relay): the 1000/60 s default throttles it.
       FTLCONF_dns_rateLimit_count: "6000"
     ports:
@@ -69,9 +71,10 @@ services:
       - name: web
         target: 80
         published: "20720"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
-      - "30132:443/tcp"
+      - "172.17.0.24:30132:443/tcp"
     volumes:
       - /mnt/cpool/pihole/config:/etc/pihole
       # Keep during migration when legacy/custom dnsmasq snippets exist.
@@ -88,6 +91,8 @@ services:
   pihole-dns-sync:
     logging: *nabla-logging
     image: ghcr.io/cajuclc/traefik-pihole-sync:v0.0.1@sha256:43981752fd74231cfad3863cf97055e8afcd84594fa0d71754d2050c119031af
+    security_opt:
+      - no-new-privileges:true
     container_name: pihole-dns-sync
     labels:
       com.albandrieu.nabla.entity-ref: component:default/pihole-dns-sync
@@ -120,6 +125,12 @@ services:
       # Consolidate it into /mnt/cpool/secrets/runtime/pihole/.env.secrets after validation.
       - /mnt/cpool/traefik/.env.secrets
     environment:
+      # Only PIHOLE_PASSWORD is read: withhold the Cloudflare and dashboard secrets.
+      CF_API_KEY: ""
+      CF_DNS_API_TOKEN: ""
+      CF_TOKEN: ""
+      CLOUDFLARE_API_TOKEN: ""
+      TRAEFIK_DASHBOARD_BASIC_AUTH: ""
       # docker-socket-proxy is reached on the dedicated docker-proxy network
       # (apps/docker-socket-proxy). A missing proxy network caused the
       # 2026-09-07 and 2026-11-01 restart loops and exhausted Pi-hole API seats.
@@ -132,6 +143,11 @@ services:
       OUTPUT_FILE: /etc/traefik/routes.yml
     volumes:
       - /mnt/cpool/traefik:/etc/traefik
+      # The directory also holds the Traefik secrets and certificate keys: hide them.
+      - /dev/null:/etc/traefik/.env:ro
+      - /dev/null:/etc/traefik/.env.secrets:ro
+    tmpfs:
+      - /etc/traefik/certs
     networks:
       - docker-proxy
       - intranet
@@ -139,6 +155,8 @@ services:
   pihole-exporter:
     logging: *nabla-logging
     image: docker.io/ekofr/pihole-exporter:v1.4.0@sha256:bd849cd5e0f7f89bf38943d7988c5facfd603d9813c4c089fcff8ed121f718bb
+    security_opt:
+      - no-new-privileges:true
     container_name: pihole-exporter
     labels:
       com.albandrieu.nabla.entity-ref: component:default/pihole-exporter
@@ -173,7 +191,7 @@ services:
       PIHOLE_HOSTNAME: pihole
       PIHOLE_PORT: "80"
     ports:
-      - "9617:9617"
+      - "172.17.0.24:9617:9617"
     networks:
       - intranet
 

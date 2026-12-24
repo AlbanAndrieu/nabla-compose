@@ -45,6 +45,7 @@ services:
       - name: web
         target: 8080
         published: "8085"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
     volumes:

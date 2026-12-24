@@ -45,6 +45,29 @@ host="www.albanandrieu.com" port="443" ssl="true"><alerts/>
 
 
 class NativeZapPipelineTests(unittest.TestCase):
+    def test_capture_never_follows_container_links_to_host_files(self):
+        # c08 : un lien planté par le conteneur ne doit pas faire changer
+        # propriétaire ni droits d'un fichier de l'hôte par root.
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as tmp:
+            run_dir = Path(tmp) / "run"
+            run_dir.mkdir()
+            victim = Path(tmp) / "host-secret"
+            victim.write_text("host")
+            victim.chmod(0o644)
+            name = runner.EXPECTED_REPORTS[0]
+            (run_dir / name).symlink_to(victim)
+            os.link(victim, run_dir / "console.log")
+            (run_dir / "rules.tsv").write_text("ok")
+            owned = []
+            with mock.patch.object(runner.os, "fchown", lambda fd, u, g: owned.append(fd)), \
+                    mock.patch.object(runner.os, "chown", lambda *a: None):
+                outputs = runner.capture_outputs(run_dir)
+            self.assertEqual(outputs, {})
+            self.assertEqual(victim.stat().st_mode & 0o777, 0o644)
+            self.assertEqual(len(owned), 1)  # seul rules.tsv, fichier ordinaire
+            self.assertEqual((run_dir / "rules.tsv").stat().st_mode & 0o777, 0o600)
+
     def test_offline_check_never_scans_or_imports(self):
         completed = subprocess.run(
             [sys.executable, str(RUNNER_PATH)],

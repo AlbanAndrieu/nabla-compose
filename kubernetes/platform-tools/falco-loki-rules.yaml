@@ -1,0 +1,51 @@
+---
+# LogQL alerts on Falco events, evaluated by the Kubara Loki of nabla-talos like
+# kubernetes/keycloak/loki-rules.yaml (sidecar label loki_rule) -> Alertmanager -> Apprise.
+# falco-values.yaml makes Falco write JSON and a metrics snapshot every 15 min: the snapshot is the
+# heartbeat, because a healthy Falco may otherwise log nothing for hours.
+# Apply: kubectl apply -f kubernetes/platform-tools/falco-loki-rules.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: falco-loki-rules
+  namespace: loki
+  labels:
+    loki_rule: "1"
+data:
+  falco.yaml: |
+    groups:
+      - name: Falco
+        interval: 1m
+        rules:
+          # "Terminal shell in container" is only Notice in the default ruleset.
+          - alert: FalcoRuntimeAlert
+            expr: |
+              sum by (rule, host) (count_over_time(
+                {namespace="falco"} |= `"priority":"`
+                | json rule="rule", priority="priority", host="hostname"
+                | __error__=""
+                | priority=~"Emergency|Alert|Critical|Error|Warning" or rule="Terminal shell in container" [5m])) > 0
+            labels:
+              state: INTRUSION_PROBABLE
+              notify: observation
+              asset: '{{ if $labels.host }}{{ $labels.host }}{{ else }}talos{{ end }}'
+              severity: critical
+              scope: security
+              impact: container_compromise
+            annotations:
+              summary: "Falco: {{ $labels.rule }}"
+              description: "{{ $value }} Falco event(s) in 5 min on node {{ $labels.host }}. Details stay in Loki."
+          - alert: FalcoHeartbeatAbsent
+            expr: |
+              absent_over_time({namespace="falco"} |= `Falco internal: metrics snapshot` [45m])
+            for: 5m
+            labels:
+              state: VISIBILITE_PERDUE
+              notify: observation
+              asset: talos
+              severity: warning
+              scope: observability
+              impact: detection_blind
+            annotations:
+              summary: "No Falco heartbeat in Loki for 45 minutes"
+              description: "No Falco metrics snapshot from any node: Falco, the log collection or Loki is down."

@@ -7,6 +7,7 @@ Never deletes a scan because the import fails or the scanner reports findings.
 from __future__ import annotations
 
 import argparse
+import errno
 from collections import Counter
 from datetime import datetime, timezone
 import fcntl
@@ -16,6 +17,7 @@ import os
 from pathlib import Path
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import tempfile
@@ -200,19 +202,42 @@ def stage_xml(source: Path, run_id: str) -> Path:
     return target
 
 
+def lock_down(path: Path) -> dict | None:
+    """Reprend en root un fichier écrit par le conteneur, sans suivre de lien.
+
+    Le conteneur (uid 1000) contrôle le contenu de run_dir : un lien symbolique
+    ou un lien dur vers un fichier de l'hôte ferait sinon changer son
+    propriétaire et ses droits par root. Tout ce qui n'est pas un fichier
+    ordinaire à lien unique est ignoré.
+    """
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    except FileNotFoundError:
+        return None
+    except OSError as exc:
+        if exc.errno == errno.ELOOP:
+            return None
+        raise
+    with os.fdopen(fd, "rb") as handle:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            return None
+        os.fchown(fd, 0, 0)
+        os.fchmod(fd, 0o600)
+        sha = hashlib.sha256()
+        for block in iter(lambda: handle.read(1024 * 1024), b""):
+            sha.update(block)
+        return {"bytes": info.st_size, "sha256": sha.hexdigest()}
+
+
 def capture_outputs(run_dir: Path) -> dict:
     outputs = {}
     for name in (*EXPECTED_REPORTS, "console.log"):
-        path = run_dir / name
-        if path.is_file():
-            os.chown(path, 0, 0)
-            path.chmod(0o600)
-            outputs[name] = {"bytes": path.stat().st_size, "sha256": digest(path)}
+        captured = lock_down(run_dir / name)
+        if captured is not None:
+            outputs[name] = captured
     for name in ("rules.tsv", "rate-limit-hook.py"):
-        path = run_dir / name
-        if path.is_file():
-            os.chown(path, 0, 0)
-            path.chmod(0o600)
+        lock_down(run_dir / name)
     os.chown(run_dir, 0, 0)
     run_dir.chmod(0o700)
     return outputs

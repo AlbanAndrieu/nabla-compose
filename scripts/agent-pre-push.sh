@@ -34,6 +34,16 @@ if [[ -n "${status_before}" ]]; then
   exit 1
 fi
 
+# Un SHA déjà validé par cette porte (lancée à la main puis par le hook pre-push)
+# n'est pas revalidé : même commit, arbre propre, donc même résultat. Le verdict
+# reste local à .git ; AGENT_PRE_PUSH_NO_CACHE=1 force une nouvelle exécution.
+head_sha="$(git rev-parse HEAD)"
+pass_marker="$(git rev-parse --git-path agent-pre-push)/${head_sha}.pass"
+if [[ "${AGENT_PRE_PUSH_NO_CACHE:-}" != 1 && -f "${pass_marker}" ]]; then
+  printf '✅ Pre-push gate already passed for %s (clean tree); cached verdict reused.\n' "${head_sha}"
+  exit 0
+fi
+
 # Converge deterministic edits and branch-wide targeted contracts first. The
 # complete suite runs once below in publication mode.
 bash scripts/agent-quality-gate.sh --fix
@@ -47,4 +57,6 @@ if [[ -n "${status_after_fix}" ]]; then
 fi
 
 bash scripts/agent-quality-gate.sh --publish
+mkdir -p "$(dirname -- "${pass_marker}")"
+date -u +%Y-%m-%dT%H:%M:%SZ >"${pass_marker}"
 printf '✅ Local pre-push preparation gate passed: autofixers converged, full tests passed once, and the superproject is clean. Local unstaged submodule checkout drift is ignored.\n'

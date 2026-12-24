@@ -39,6 +39,12 @@ capture_startup() {
     fail "refusing standalone capture because container ${WEB_CONTAINER} already exists"
   fi
 
+  local guard_dir
+  guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+  # shellcheck source=operational-profile-guard.sh
+  source "${guard_dir}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${guard_dir}" || fail "profile guard refused standalone Scrutiny capture"
+
   printf '==> Starting standalone Scrutiny web only for diagnostic capture\n'
   printf '    This bypasses TrueNAS lifecycle cleanup and does not start the SMART collector.\n'
   docker compose     -f apps/scrutiny/compose.yml     up -d --no-deps scrutiny

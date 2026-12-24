@@ -176,7 +176,7 @@ sudo docker inspect prometheus --format \
   'state={{.State.Status}} restarting={{.State.Restarting}} restarts={{.RestartCount}} exit={{.State.ExitCode}}'
 sudo ss -lnt '( sport = :9090 )'
 curl --noproxy '*' -sS --connect-timeout 2 --max-time 5 \
-  http://127.0.0.1:9090/-/ready
+  http://172.17.0.24:9090/-/ready
 sudo bash scripts/truenas/diagnose-prometheus-targets.sh --check
 ```
 

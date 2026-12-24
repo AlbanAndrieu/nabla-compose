@@ -345,9 +345,9 @@ endpoints:
     nabla_monitor_id: minio
     nabla_service_id: minio
     nabla_entity_ref: resource:default/minio
-  url: tcp://172.17.0.24:9002
+  url: http://172.17.0.24:9002/minio/health/cluster
   conditions:
-  - '[CONNECTED] == true'
+  - '[STATUS] == 200'
 - name: n8n
   group: operations
   interval: 60s
@@ -489,16 +489,6 @@ endpoints:
   url: tcp://172.17.0.24:31070
   conditions:
   - '[CONNECTED] == true'
-- name: Plumber (workstation)
-  group: development
-  interval: 120s
-  extra-labels:
-    nabla_monitor_id: plumber-albandrieu
-    nabla_service_id: plumber-albandrieu
-    nabla_entity_ref: component:default/plumber-albandrieu
-  url: tcp://172.17.0.57:3001
-  conditions:
-  - '[CONNECTED] == true'
 - name: Plumber API
   group: development
   interval: 60s
@@ -599,16 +589,6 @@ endpoints:
     nabla_service_id: r7000
     nabla_entity_ref: resource:default/r7000
   url: tcp://172.17.0.1:53
-  conditions:
-  - '[CONNECTED] == true'
-- name: Reactive (workstation)
-  group: development
-  interval: 120s
-  extra-labels:
-    nabla_monitor_id: reactive-albandrieu
-    nabla_service_id: reactive-albandrieu
-    nabla_entity_ref: component:default/reactive-albandrieu
-  url: tcp://172.17.0.57:3008
   conditions:
   - '[CONNECTED] == true'
 - name: Redis
@@ -778,9 +758,9 @@ endpoints:
     nabla_monitor_id: vaultwarden
     nabla_service_id: vaultwarden
     nabla_entity_ref: component:default/vaultwarden
-  url: tcp://172.17.0.24:30032
+  url: http://172.17.0.24:30032/api/version
   conditions:
-  - '[CONNECTED] == true'
+  - '[STATUS] == 200'
 - name: Wazuh Manager
   group: security
   interval: 60s

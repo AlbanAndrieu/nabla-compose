@@ -99,3 +99,21 @@ spec:
   type: trace-store
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: observabilitygateway
+  title: Observability Gateway
+  labels:
+    albandrieu.com/operational-state: active
+    albandrieu.com/operational-criticality: high
+    albandrieu.com/bia-scope: inherited
+  tags:
+    - observability
+spec:
+  type: reverse-proxy
+  lifecycle: production
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+  subcomponentOf: component:default/grafana

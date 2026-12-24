@@ -23,13 +23,13 @@ def test_mise_lock_has_verified_new_platform_assets():
     locked = tomllib.loads((ROOT / "mise.lock").read_text(encoding="utf-8"))
     talos = locked["tools"]["aqua:siderolabs/talos"][0]
     python = locked["tools"]["python"][0]
-    # talosctl 1.14.7 (#610, sommes vérifiées sur sha256sum.txt de la release) ;
+    # talosctl 1.14.8 (patch d'avance sur le cluster ; #610, sommes vérifiées sur sha256sum.txt de la release) ;
     # le cluster reste à config/talos/VERSION, voir le test suivant.
-    assert mise["tools"]["aqua:siderolabs/talos"] == "1.14.7"
-    assert talos["version"] == "1.14.7"
-    assert talos["specifiers"] == ["1.14.7"]
-    assert python["version"] == "3.14.9"
-    assert python["specifiers"] == ["3.14.9"]
+    assert mise["tools"]["aqua:siderolabs/talos"] == "1.14.8"
+    assert talos["version"] == "1.14.8"
+    assert talos["specifiers"] == ["1.14.8"]
+    assert python["version"] == "3.15.3"
+    assert python["specifiers"] == ["3.15.3"]
     for platform in ("linux-arm64", "linux-arm64-musl", "linux-x64",
                      "linux-x64-musl", "macos-arm64", "macos-x64", "windows-x64"):
         t = talos[f"platforms.{platform}"]
@@ -37,8 +37,8 @@ def test_mise_lock_has_verified_new_platform_assets():
         checksum = r"(?:sha256|blake3):[a-f0-9]{64}"
         assert re.fullmatch(checksum, t["checksum"])
         assert re.fullmatch(checksum, p["checksum"])
-        assert "/v1.14.7/" in t["url"]
-        assert "/20261021/cpython-3.14.9+20261021-" in p["url"]
+        assert "/v1.14.8/" in t["url"]
+        assert "/20261215/cpython-3.15.3+20261215-" in p["url"]
     assert not any(old in str(x) for old in ("v1.13.9", "v1.14.4") for x in (value for key, value in talos.items() if key.startswith("platforms.")))
     assert not any("3.14.8" in str(x) for x in (value for key, value in python.items() if key.startswith("platforms.")))
 
@@ -56,7 +56,7 @@ def test_platform_versions_match_mise_and_talos_pins():
     # talosctl peut avoir des patchs d'avance sur le cluster, jamais une mineure ni un retard.
     assert client.split(".")[:2] == cluster.split(".")[:2]
     assert tuple(map(int, client.split("."))) >= tuple(map(int, cluster.split(".")))
-    assert 'python = "3.14.9"' in mise
+    assert 'python = "3.15.3"' in mise
 
 
 @pytest.mark.parametrize("image,expected", [

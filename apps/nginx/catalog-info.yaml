@@ -13,6 +13,7 @@ metadata:
   tags:
     - development
   annotations:
+    albandrieu.com/status-source: gatus:hello-nginx
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-rpo: P7D

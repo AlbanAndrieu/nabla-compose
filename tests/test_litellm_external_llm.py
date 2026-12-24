@@ -6,6 +6,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -124,3 +125,19 @@ def test_switch_rejects_anything_but_check_off_on():
     for args in ([], ["stop"], ["off", "on"]):
         result = subprocess.run(["bash", str(script), *args], capture_output=True, text=True, check=False)
         assert result.returncode == 2 and "check|off|on" in result.stderr, args
+
+
+def test_budget_rules_follow_litellm_config():
+    # Un plafond changé dans config.yaml suffit : le générateur (hook pre-commit) recopie la valeur.
+    spec = importlib.util.spec_from_file_location("sync_budget", ROOT / "scripts/quality/sync-litellm-budget-rules.py")
+    sync = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(sync)
+    rules_text = sync.RULES.read_text(encoding="utf-8")
+    assert sync.render(rules_text, CONFIG_PATH.read_text(encoding="utf-8")) == rules_text
+    changed = copy.deepcopy(CONFIG)
+    route = next(r for r in changed["model_list"] if r["model_name"] == "coder")
+    route["litellm_params"]["max_budget"] = 31
+    assert "expr: vector(31)\n        labels:\n          requested_model: coder\n" in sync.render(rules_text, yaml.safe_dump(changed))
+    route["litellm_params"]["budget_duration"] = "30d"
+    with pytest.raises(SystemExit):
+        sync.render(rules_text, yaml.safe_dump(changed))

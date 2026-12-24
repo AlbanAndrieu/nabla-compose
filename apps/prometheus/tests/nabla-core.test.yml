@@ -1,0 +1,94 @@
+---
+# promtool test rules: an alert source that fails must not leave its alerts silent.
+rule_files:
+  - ../rules/nabla-core.rules.yml
+evaluation_interval: 1m
+tests:
+  - name: a redeploy is ignored, a lasting loss is reported
+    interval: 1m
+    input_series:
+      - series: up{job="litellm_budgets"}
+        values: 1x5 0x30
+      - series: up{job="gatus"}
+        values: 1x5 0x8 1x25
+      - series: up{job="n8n"}
+        values: 0x40
+    alert_rule_test:
+      - eval_time: 15m
+        alertname: NablaAlertSourceDown
+        exp_alerts: []
+      - eval_time: 25m
+        alertname: NablaAlertSourceDown
+        exp_alerts:
+          - exp_labels:
+              job: litellm_budgets
+              severity: warning
+              scope: observability
+              impact: blind_spot
+            exp_annotations:
+              summary: The source of other alerts is unavailable
+              description: >-
+                Prometheus cannot scrape litellm_budgets: the alerts built on it stay silent whatever happens. For LiteLLM jobs with a healthy service, check the metrics key first.
+
+  - name: a failed collector is reported although the target is up
+    interval: 1m
+    input_series:
+      - series: up{job="truenas_node"}
+        values: 1x40
+      - series: node_scrape_collector_success{job="truenas_node",collector="zfs"}
+        values: 0x40
+      - series: node_scrape_collector_success{job="truenas_node",collector="meminfo"}
+        values: 1x40
+      - series: node_scrape_collector_success{job="truenas_node",collector="bonding"}
+        values: 0x40
+      - series: node_textfile_scrape_error{job="workstation_node"}
+        values: 1x40
+    alert_rule_test:
+      - eval_time: 20m
+        alertname: NablaExporterTargetDown
+        exp_alerts: []
+      - eval_time: 20m
+        alertname: NablaCollectorFailed
+        exp_alerts:
+          - exp_labels:
+              job: truenas_node
+              collector: zfs
+              severity: warning
+              scope: observability
+              impact: blind_spot
+            exp_annotations:
+              summary: Node exporter answers but a collector fails
+              description: >-
+                truenas_node is up, yet collector zfs cannot be read: the related disk, memory, backup or container alerts are silent.
+          - exp_labels:
+              job: workstation_node
+              severity: warning
+              scope: observability
+              impact: blind_spot
+            exp_annotations:
+              summary: Node exporter answers but a collector fails
+              description: >-
+                workstation_node is up, yet a textfile cannot be read: the related disk, memory, backup or container alerts are silent.
+
+  - name: the dashboard counts zero only while Prometheus reports
+    interval: 1m
+    input_series:
+      - series: up{job="prometheus"}
+        values: 1x5
+      - series: ALERTS{alertstate="firing",severity="critical",alertname="A"}
+        values: _x2 1x3
+    promql_expr_test:
+      - &critical
+        expr: sum(ALERTS{alertstate="firing",severity="critical"}) or 0 * max(up{job="prometheus"})
+        eval_time: 1m
+        exp_samples:
+          - labels: "{}"
+            value: 0
+      - <<: *critical
+        eval_time: 4m
+        exp_samples:
+          - labels: "{}"
+            value: 1
+      - <<: *critical
+        eval_time: 30m
+        exp_samples: []

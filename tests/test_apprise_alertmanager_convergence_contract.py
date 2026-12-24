@@ -27,10 +27,27 @@ class AppriseConvergenceContract(unittest.TestCase):
         self.assertIsInstance(payload, dict)
         self.assertEqual(set(payload), {"title", "body", "type"})
         self.assertIn(".CommonLabels.alertname", payload["title"])
-        self.assertIn(".CommonLabels.instance", payload["body"])
+        for label in ("severity", "asset", "host", "instance"):
+            self.assertIn(f".CommonLabels.{label}", payload["body"])
+            self.assertIn(label, data["route"]["group_by"])
+        # 23/12, real 0.35.0 binary: rendered values are parsed as YAML, so "[firing] ..." became
+        # the list ["firing"]. Free text must stay a quoted scalar.
+        for field in ("title", "body"):
+            self.assertIn('printf "%q"', payload[field])
+        for private in (".user", ".src_ip", ".signature"):
+            self.assertNotIn(private, str(payload))
         self.assertIn('eq .Status "firing"', payload["type"])
         self.assertNotIn("toJson", str(payload))
         self.assertNotIn(".CommonAnnotations", str(payload))
+
+    def test_every_loki_security_rule_names_its_severity_and_asset(self):
+        files = [yaml.safe_load(source(f"apps/grafana/config/loki-rules/{n}.yml")) for n in ("suricata", "workstation", "ntopng")]
+        files.append(yaml.safe_load(yaml.safe_load(source("kubernetes/keycloak/loki-rules.yaml"))["data"]["keycloak.yaml"]))
+        rules = [r for f in files for g in f["groups"] for r in g["rules"] if "alert" in r]
+        self.assertGreaterEqual(len(rules), 9)
+        for rule in rules:
+            self.assertTrue(rule["labels"].get("severity") and rule["labels"].get("asset"), rule["alert"])
+            self.assertNotIn("$labels.user", rule["labels"]["asset"])
 
     def test_no_direct_slack_secret_remains_in_alertmanager(self):
         config = source("apps/prometheus/compose.yml")

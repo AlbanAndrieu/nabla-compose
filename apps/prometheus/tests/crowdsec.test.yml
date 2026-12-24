@@ -1,0 +1,43 @@
+---
+# promtool test rules: positive and negative cases of rules/crowdsec.rules.yml.
+rule_files:
+  - ../rules/crowdsec.rules.yml
+
+evaluation_interval: 1m
+
+tests:
+  - name: a local decision fires, the community blocklist and manual bans do not
+    interval: 1m
+    input_series:
+      - series: up{job="crowdsec", instance="172.17.0.24:6060"}
+        values: "1x10"
+      - series: cs_active_decisions{job="crowdsec", origin="crowdsec", reason="crowdsecurity/http-probing", action="ban"}
+        values: "0x2 2x3 0x5"
+      - series: cs_active_decisions{job="crowdsec", origin="CAPI", reason="ssh:bruteforce", action="ban"}
+        values: "15000x10"
+      - series: cs_active_decisions{job="crowdsec", origin="cscli", reason="manual test", action="ban"}
+        values: "1x10"
+    alert_rule_test:
+      - eval_time: 1m
+        alertname: CrowdSecLocalDecision
+        exp_alerts: []
+      - eval_time: 5m
+        alertname: CrowdSecLocalDecision
+        exp_alerts:
+          - exp_labels:
+              reason: crowdsecurity/http-probing
+              state: TENTATIVE
+              notify: observation
+              asset: crowdsec
+              severity: warning
+              scope: security
+              impact: attack_blocked
+            exp_annotations:
+              summary: "CrowdSec: active decision for crowdsecurity/http-probing"
+              description: "2 active decision(s) taken by the local scenario crowdsecurity/http-probing."
+      - eval_time: 8m
+        alertname: CrowdSecLocalDecision
+        exp_alerts: []
+      - eval_time: 10m
+        alertname: CrowdSecMetricsTargetAbsent
+        exp_alerts: []

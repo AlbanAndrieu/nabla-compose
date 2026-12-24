@@ -993,6 +993,17 @@
       "syncEligible": false
     },
     {
+      "id": "observabilitygateway",
+      "entityRef": "component:default/observabilitygateway",
+      "name": "Observability Gateway",
+      "group": "observability",
+      "sourcePath": "apps/grafana/compose.yml",
+      "composeService": "observability-gateway",
+      "dockerManaged": true,
+      "href": null,
+      "syncEligible": false
+    },
+    {
       "id": "obsidian",
       "entityRef": "component:default/obsidian",
       "name": "Obsidian",

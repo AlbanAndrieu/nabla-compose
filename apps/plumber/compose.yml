@@ -11,6 +11,8 @@ services:
   plumber:
     logging: *nabla-logging
     image: ${PLUMBER_FRONTEND_IMAGE:-docker.io/getplumber/frontend:v2.37.3@sha256:a55dc86d7803fc271ccd9172578a2177b4b325870dcac699105d23f68e860dd4}
+    security_opt:
+      - no-new-privileges:true
     container_name: plumber
     restart: unless-stopped
     mem_limit: 128m
@@ -19,6 +21,9 @@ services:
     env_file:
       - /mnt/cpool/secrets/runtime/plumber/.env.secrets
     environment:
+      # The web front end never opens the database or Redis.
+      JOBS_DB_PASSWORD: ""
+      JOBS_REDIS_PASSWORD: ""
       FRONTEND_DOMAIN: ${PLUMBER_FRONTEND_DOMAIN:-172.17.0.24:31070}
       API_DOMAIN: ${PLUMBER_API_DOMAIN:-http://172.17.0.24:31071}
       API_PATH: /api
@@ -54,6 +59,8 @@ services:
   plumber-api:
     logging: *nabla-logging
     image: ${PLUMBER_BACKEND_IMAGE:-docker.io/getplumber/backend:v2.44.1@sha256:76a83cafdb5aa218852e94700334e48072dd10f94700ea938f67e7aa25ec9fae}
+    security_opt:
+      - no-new-privileges:true
     container_name: plumber-api
     restart: unless-stopped
     mem_limit: 128m
@@ -129,6 +136,8 @@ services:
   plumber-worker:
     logging: *nabla-logging
     image: ${PLUMBER_BACKEND_IMAGE:-docker.io/getplumber/backend:v2.44.1@sha256:76a83cafdb5aa218852e94700334e48072dd10f94700ea938f67e7aa25ec9fae}
+    security_opt:
+      - no-new-privileges:true
     container_name: plumber-worker
     restart: unless-stopped
     mem_limit: 128m

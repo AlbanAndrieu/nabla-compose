@@ -179,6 +179,15 @@ def business_criticality(
         annotation_keys["reviewedAt"],
     }
     impact_prefix = annotation_keys["impactPrefix"]
+    # Une entité retirée n'a plus d'impact métier : son profil BIA historique est ignoré.
+    coverage = policy.get("coverage")
+    ignored_states = (
+        coverage.get("ignoredOperationalStates", [])
+        if isinstance(coverage, Mapping)
+        else []
+    )
+    if labels.get(label_keys["operationalState"]) in ignored_states:
+        return None
     has_profile = any(key in annotations for key in profile_keys) or any(
         key.startswith(impact_prefix) for key in annotations
     )

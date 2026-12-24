@@ -12,6 +12,8 @@ services:
   postgres_exporter:
     logging: *nabla-logging
     image: prometheuscommunity/postgres-exporter:v0.20.1@sha256:ac5ec343104fae0e2d84a27bb8d69b38430a11910c5382cad85d478d2bab713e
+    security_opt:
+      - no-new-privileges:true
     container_name: postgres_exporter
     labels:
       com.albandrieu.nabla.entity-ref: component:default/postgres-exporter
@@ -40,6 +42,11 @@ services:
       # reads literally; format: raw would keep the quotes inside the value.
       - path: /mnt/cpool/secrets/runtime/postgres-exporter/.env.secrets
         required: true
+    environment:
+      # With sslmode=require in the DSN, this makes lib/pq check the CA (not the host name).
+      PGSSLROOTCERT: /etc/nabla/pki/postgres-ca.crt
+    volumes:
+      - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
     ports:
       - name: metrics
         target: 9187

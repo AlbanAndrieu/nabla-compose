@@ -12,7 +12,9 @@ import fcntl
 import hashlib
 import json
 import os
+import re
 import shlex
+from datetime import datetime
 from pathlib import Path
 import subprocess
 import sys
@@ -45,13 +47,42 @@ SOURCES = {
     "docs/agent-pass-job.message.md": "gpt-4.1 / codex / Claude; scheduler installation conditional",
 }
 RED = {"failure", "timed_out", "startup_failure", "cancelled", "action_required"}
-WAIT = min(110.0, max(0.0, float(os.getenv("AGENT_PASS_WAIT", "110"))))
+# 110 s par défaut (yieldMs 120000) ; un appel en arrière-plan peut attendre toute la porte.
+MAX_WAIT = 1800.0
+WAIT = min(MAX_WAIT, max(0.0, float(os.getenv("AGENT_PASS_WAIT", "110"))))
 TIMEOUT = max(1.0, float(os.getenv("AGENT_PASS_GATE_TIMEOUT", "900")))
 # Éléments traités par passe (16/12, propriétaire : 5 pour commencer) ; borné pour garder une passe revue.
 MAX_ITEMS = max(1, min(10, int(os.getenv("AGENT_PASS_MAX_ITEMS", "5") or 5)))
 # Une ligne de roadmap déjà proposée et inchangée n'a pas avancé : elle attend le propriétaire.
 # `start` la saute pendant ce délai (17/12, passes à vide répétées), puis la repropose.
 UNCHANGED_HOURS = max(0.0, float(os.getenv("AGENT_PASS_UNCHANGED_HOURS", "24") or 24))
+# Réservations partagées entre sessions (23/12, travail en double sur #723) : une branche de PR
+# ou une ligne de roadmap réservée par un autre agent est sautée tant que la réservation vit.
+# Format commun avec le moteur pass-triage (nabla-openclaw) : PR réservée par le label GitHub
+# `claim:<propriétaire>` (visible des devbox), ligne de roadmap par un fichier du dossier partagé.
+CLAIMS = Path(os.getenv("AGENT_PASS_CLAIMS_DIR")
+              or Path(os.getenv("PASS_TRIAGE_STATE") or Path.home() / ".pass-triage") / "claims")
+CLAIM_HOURS = max(0.0, float(os.getenv("AGENT_PASS_CLAIM_HOURS") or os.getenv("PASS_TRIAGE_CLAIM_HOURS") or 6))
+CLAIM_PREFIX = "claim:"
+# Défaut : identifiant de la session Claude Code (stable entre les appels Bash d'une session).
+OWNER = re.sub(r"[^A-Za-z0-9_.-]", "-", os.getenv("PASS_TRIAGE_OWNER") or os.getenv("AGENT_PASS_OWNER")
+               or os.getenv("CLAUDE_CODE_HOST_SESSION_ID") or "")[:40]
+# Seuls ces éléments demandent du travail au modèle ; le reste se rapporte sans lui.
+IDLE_ITEMS = {"ROADMAP_UNCHANGED"}
+# Passe sans runtime (posé par agent-pass-gate.sh) : une réparation au plus et une tâche, rien d'autre.
+OFFLINE_PASS = os.getenv("AGENT_PASS_OFFLINE") == "1"
+# Une ligne de roadmap attend surtout du runtime : reproposée 7 fois moins souvent qu'une tâche.
+ROW_HOURS_FACTOR = 7
+# Tâche codable sans TrueNAS, SSH, coffre ni propriétaire : marquée à la main dans tasks.md (23/12).
+OFFLINE_TASK = re.compile(r"^- \[ \] (\d+(?:\.\d+)*) \[hors-ligne\] ", re.M)
+ROW_CHARS = max(200, int(os.getenv("AGENT_PASS_ROW_CHARS", "1500") or 1500))
+# Accès runtime (24/12, passes 27 à 34 vides) : une ligne parquée faute de SSH redevient faisable
+# dès que la connexion maître TrueNAS s'ouvre ; son état entre dans l'empreinte de la ligne.
+RUNTIME_PROBE = shlex.split(os.getenv("AGENT_PASS_RUNTIME_PROBE", "ssh -O check truenas"))
+# Maintenance (24/12, porté du mode AMÉLIORATION du moteur commun) : quand toutes les lignes sont
+# parquées, une passe par jour au plus refactorise, accélère ou stabilise le code chaud de master.
+MAINTENANCE = "MAINTENANCE"
+MAINTENANCE_FOCUS = "refactoring, déduplication, robustesse, performance (gain mesuré ≥ 10 %)"
 
 
 def command(argv: list[str], cwd: Path, timeout: float = 25) -> tuple[int, str]:
@@ -175,6 +206,18 @@ def gate_worker(root: Path, state: Path, repo: str, sha: str) -> None:
     atomic(state / "result.json", result)
 
 
+def alive(pid: object) -> bool:
+    if not isinstance(pid, int) or pid <= 0:
+        return False
+    try:
+        os.kill(pid, 0)
+        status = Path(f"/proc/{pid}/stat")
+        return not (status.is_file() and status.read_text().split()[2] == "Z")
+    except OSError:
+        # Process is gone or inaccessible; treat as not live and allow restart.
+        return False
+
+
 def resume(root: Path, state: Path, repo: str, sha: str) -> dict | None:
     state.mkdir(parents=True, mode=0o700, exist_ok=True)
     lockfile = state / "lock"
@@ -183,29 +226,23 @@ def resume(root: Path, state: Path, repo: str, sha: str) -> dict | None:
         result = read(state / "result.json")
         if result.get("sha") == sha:
             return result
-        info = read(state / "worker.json")
-        pid = info.get("pid", 0)
-        live = False
-        if isinstance(pid, int) and pid > 0:
-            try:
-                os.kill(pid, 0)
-                status = Path(f"/proc/{pid}/stat")
-                live = not (status.is_file() and status.read_text().split()[2] == "Z")
-            except OSError:
-                # Process is gone or inaccessible; treat as not live and allow restart.
-                live = False
-        if not live:
+        pid = read(state / "worker.json").get("pid", 0)
+        if not alive(pid):
             proc = subprocess.Popen([sys.executable, str(Path(__file__).resolve()),
                                      "_worker", "--repo-root", str(root), "--sha", sha],
                                     cwd=root, stdin=subprocess.DEVNULL,
                                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
                                     start_new_session=True)
-            atomic(state / "worker.json", {"pid": proc.pid, "sha": sha})
+            pid = proc.pid
+            atomic(state / "worker.json", {"pid": pid, "sha": sha})
     until = time.monotonic() + WAIT
     while time.monotonic() < until:
+        running = alive(pid)  # avant la lecture : un résultat écrit juste avant la fin est vu
         result = read(state / "result.json")
         if result.get("sha") == sha:
             return result
+        if not running:
+            return None  # worker tué sans résultat : ne pas attendre tout le délai
         time.sleep(min(0.15, max(0.0, until - time.monotonic())))
     return None
 
@@ -230,7 +267,7 @@ def pr_status(p: dict) -> str:
 
 def observe(root: Path) -> tuple[list[dict] | None, list[dict] | None]:
     prs = gh(root, "pr", "list", "--state", "open", "--limit", "50", "--json",
-             "number,title,headRefName,baseRefName,mergeable,mergeStateStatus,statusCheckRollup,isDraft,url")
+             "number,title,headRefName,baseRefName,mergeable,mergeStateStatus,statusCheckRollup,isDraft,url,labels,updatedAt")
     runs = gh(root, "run", "list", "--branch", "master", "--limit", "30",
               "--json", "workflowName,conclusion,databaseId,headSha,event")
     # Les runs « dynamic » (Dependabot Updates, CodeQL par défaut) sont gérés par
@@ -240,12 +277,39 @@ def observe(root: Path) -> tuple[list[dict] | None, list[dict] | None]:
     return prs, runs
 
 
+def source_text(root: Path, rel: str) -> str | None:
+    """Texte d'une source de triage : origin/master, sauf si la branche l'a modifiée.
+
+    24/12 : deux passes ont lu la roadmap d'une branche déjà fusionnée, en retard de 22 commits.
+    """
+    if from_master(root, rel):
+        return command(["git", "show", f"origin/master:{rel}"], root)[1]
+    path = root / rel
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else None
+
+
+def from_master(root: Path, rel: str) -> bool:
+    rc, base = command(["git", "merge-base", "origin/master", "HEAD"], root)
+    return (rc == 0 and command(["git", "diff", "--quiet", base.strip(), "--", rel], root)[0] == 0
+            and command(["git", "cat-file", "-e", f"origin/master:{rel}"], root)[0] == 0)
+
+
+def reader(root: Path, rel: str) -> str:
+    """Commande qui affiche la même version que `source_text`."""
+    return (f"git show {shlex.quote('origin/master:' + rel)}" if from_master(root, rel)
+            else f"cat {shlex.quote(str(root / rel))}")
+
+
+def runtime_access(root: Path) -> bool:
+    return bool(RUNTIME_PROBE) and command(RUNTIME_PROBE, root, timeout=5)[0] == 0
+
+
 def roadmap_rows(root: Path, repo: str) -> dict[str, str] | None:
     """Open (non-ACCEPTED) canonical rows by priority item; None if the source is missing."""
-    roadmap = root / PROJECTS[repo]["roadmaps"][0]
-    if not roadmap.is_file():
+    text = source_text(root, PROJECTS[repo]["roadmaps"][0])
+    if text is None:
         return None
-    lines = roadmap.read_text(encoding="utf-8", errors="replace").splitlines()
+    lines = text.splitlines()
     rows = {}
     for item in PROJECTS[repo]["priorities"]:
         matches = [line for line in lines if line.startswith(f"| {item} |")]  # canonical table
@@ -254,8 +318,52 @@ def roadmap_rows(root: Path, repo: str) -> dict[str, str] | None:
     return rows
 
 
+def offline_tasks(root: Path) -> dict[str, tuple[str, str]]:
+    """Open `[hors-ligne]` OpenSpec tasks, in openspec/README.md order: key -> (task line, tasks path)."""
+    index = source_text(root, "openspec/README.md")
+    if index is None:
+        return {}
+    out = {}
+    for change in dict.fromkeys(re.findall(r"\(changes/([a-z0-9-]+)/tasks\.md\)", index)):
+        rel = f"openspec/changes/{change}/tasks.md"
+        text = source_text(root, rel)
+        if text is None:
+            continue
+        for m in OFFLINE_TASK.finditer(text):
+            line = text[m.start():].split("\n", 1)[0]
+            out[f"{change}-{m[1].replace('.', '-')}"] = (line, rel)
+    return out
+
+
+def claim_file(repo: str, key: str) -> Path:
+    return CLAIMS / f"{repo}--{safe_id(key.replace('/', '-'))}.json"
+
+
+def label_owner(p: dict, now: float) -> str:
+    """Propriétaire d'un label claim: récent posé par quelqu'un d'autre, sinon ''."""
+    other = next((n for n in (lb.get("name", "") for lb in p.get("labels") or [])
+                  if n.startswith(CLAIM_PREFIX) and not (OWNER and n == CLAIM_PREFIX + OWNER)), "")
+    try:
+        age = now - datetime.fromisoformat(str(p.get("updatedAt")).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        age = 0
+    return other.removeprefix(CLAIM_PREFIX) if other and age < CLAIM_HOURS * 3600 else ""
+
+
+def taken(repo: str, now: float) -> dict[str, str]:
+    """Live claims by other owners: key (branch or roadmap item) -> owner."""
+    out = {}
+    for f in CLAIMS.glob(f"{repo}--*.json") if CLAIMS.is_dir() else ():
+        c = read(f)
+        key, owner = str(c.get("key", "")), str(c.get("owner", "")) or "?"
+        if key and now - float(c.get("at", 0) or 0) < CLAIM_HOURS * 3600 and not (OWNER and owner == OWNER):
+            out[key] = owner
+    return out
+
+
 def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs: list[dict] | None,
-               runs: list[dict] | None, unchanged: frozenset[str] = frozenset()):
+               runs: list[dict] | None, unchanged: frozenset[str] = frozenset(),
+               claimed: frozenset[str] = frozenset()):
     """Actions in priority order: fail-closed gate, open PRs, red master, reuse, roadmap.
 
     A blocking item (gate, observation, source) is yielded alone: nothing else is trustworthy.
@@ -267,9 +375,11 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
     if prs is None or runs is None:
         yield "OBSERVATION_INCOMPLETE", "gh auth status"
         return
+    prs = [p for p in prs if p.get("headRefName") not in claimed]
     ours = [p for p in prs if p.get("headRefName") == branch]
     ordered = ours + [p for p in prs if p not in ours]
-    for s in ("CONFLICT", "RED", "BEHIND"):
+    # Un simple retard sur master ne vaut pas un appel au modèle dans une passe hors ligne.
+    for s in ("CONFLICT", "RED") if OFFLINE_PASS else ("CONFLICT", "RED", "BEHIND"):
         for p in ordered:
             if pr_status(p) == s:
                 n = p.get("number")
@@ -284,35 +394,56 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
     reuse = [p for p in prs if p.get("headRefName") != branch and
              any(token in str(p.get("title", "")).lower() for token in
                  ("roadmap", "agent pass", "agent instruction"))]
-    if reuse:
+    # Hors ligne, une branche par tâche ; et cette commande changerait la branche du clone de la porte.
+    if reuse and not OFFLINE_PASS:
         p = reuse[0]
         name = p.get("headRefName", "")
         if name.startswith(("openclaw/", "feat/", "fix/", "docs/")):
             yield f"REUSE_PR_#{p.get('number')}", f"git fetch origin {shlex.quote(name)} && git switch {shlex.quote(name)}"
-    roadmap = root / PROJECTS[repo]["roadmaps"][0]
+    # Une tâche déjà portée par une PR ouverte (branche openhands/<tâche>) attend sa revue : passer à la suivante.
+    in_pr = {str(p.get("headRefName")) for p in prs}
+    for key, (line, path) in offline_tasks(root).items():
+        if key not in unchanged and key not in claimed and f"openhands/{key}" not in in_pr:
+            number = line.split()[3]
+            # Une seule tâche par passe : contexte court, une PR par tâche.
+            yield f"TASK_{key}", f"{reader(root, path)} | grep -nF -- {shlex.quote(f'- [ ] {number} [hors-ligne]')}"
+            if OFFLINE_PASS:
+                return
+            break
+    roadmap = reader(root, PROJECTS[repo]["roadmaps"][0])
     rows = roadmap_rows(root, repo)
     if rows is None:
         yield "SOURCE_MISSING", "git status --short"
         return
-    fresh = [item for item in rows if item not in unchanged]
+    fresh = [item for item in rows if item not in unchanged and item not in claimed]
     for item in fresh:
-        yield f"ROADMAP_{item}", f"grep -nF {shlex.quote('| '+item+' |')} {shlex.quote(str(roadmap))}"
+        # Les cellules vont du plus récent au plus ancien et pèsent 4 à 10 ko (23/12) : la tête
+        # suffit pour reprendre l'item ; la ligne entière se relit seulement si besoin.
+        yield f"ROADMAP_{item}", (f"{roadmap} | grep -nF {shlex.quote('| '+item+' |')}"
+                                  f" | cut -c1-{ROW_CHARS}")
+    if rows and not fresh and MAINTENANCE not in unchanged:
+        yield MAINTENANCE, (f"echo {shlex.quote('focus : ' + MAINTENANCE_FOCUS + ' ; fichiers les plus modifiés sur master en 7 jours :')}"
+                            " && git log origin/master --since=7.days --name-only --format= -- scripts tests"
+                            " | sort | uniq -c | sort -rn | head -5")
     if rows and not fresh:
-        yield "ROADMAP_UNCHANGED", "echo " + shlex.quote("attente propriétaire : " + ", ".join(rows))
+        yield "ROADMAP_UNCHANGED", "echo " + shlex.quote("déjà proposées, inchangées récemment ; part faisable sans propriétaire à nommer : " + ", ".join(rows))
     elif not rows:
-        yield "ROADMAP_REVIEW", f"sed -n '1,60p' {shlex.quote(str(roadmap))}"
+        yield "ROADMAP_REVIEW", f"{roadmap} | sed -n '1,60p'"
 
 
 def select(root: Path, state: Path, repo: str, branch: str, gate: dict, prs: list[dict] | None,
            runs: list[dict] | None, limit: int = 1,
-           unchanged: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
+           unchanged: frozenset[str] = frozenset(),
+           claimed: frozenset[str] = frozenset()) -> list[tuple[str, str]]:
     """The first `limit` distinct actions; a blocking item always stands alone."""
-    chosen: list[tuple[str, str]] = []
-    for item, action in candidates(root, state, repo, branch, gate, prs, runs, unchanged):
-        if item not in {i for i, _ in chosen}:
-            chosen.append((item, action))
-        if len(chosen) >= limit:
-            break
+    found: dict[str, str] = {}
+    for item, action in candidates(root, state, repo, branch, gate, prs, runs, unchanged, claimed):
+        found.setdefault(item, action)
+    chosen = list(found.items())[:limit]
+    # Des PR en conflit ou en retard ne doivent pas occuper toutes les places : garder une livraison.
+    task = next(((i, a) for i, a in found.items() if i.startswith("TASK_")), None)
+    if task and limit > 1 and task not in chosen:
+        chosen[-1] = task
     return chosen
 
 
@@ -386,16 +517,50 @@ def inventory(root: Path) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("start", "check", "report", "inventory", "_worker"))
+    parser.add_argument("action", choices=("start", "check", "report", "inventory", "claim", "release", "_worker"))
     parser.add_argument("--repo-root", type=Path, required=True)
     parser.add_argument("--sha", default="")
     parser.add_argument("--run-id", default="")
+    parser.add_argument("--key", default="", help="claim/release : branche ou ligne (H05) ; défaut : branche courante")
     a = parser.parse_args(argv)
     root = a.repo_root.resolve()
     try:
         repo, branch, state, sha = metadata(root)
         if a.action == "inventory":
             print(inventory(root))
+            return 0
+        if a.action in ("claim", "release") and a.key.isdigit():
+            label = CLAIM_PREFIX + (OWNER or "agent")
+            if a.action == "claim":
+                rc, out = command(["gh", "pr", "view", a.key, "--json", "labels,updatedAt"], root)
+                try:
+                    pr = json.loads(out) if rc == 0 else None
+                except ValueError:
+                    pr = None
+                if pr is None or (o := label_owner(pr, time.time())):
+                    print(f"RÉSERVÉ : #{a.key} par {o}" if pr is not None else f"RÉSERVATION : NOT_RUN ; PR #{a.key} illisible")
+                    return 3 if pr is not None else 2
+                command(["gh", "label", "create", label, "--color", "BFD4F2", "--force",
+                         "--description", "PR réservée par une session agent"], root)
+            rc, out = command(["gh", "pr", "edit", a.key, "--add-label" if a.action == "claim" else "--remove-label", label], root)
+            print(f"{'RÉSERVATION' if a.action == 'claim' else 'LIBÉRÉ'} : #{a.key} ({label})" if rc == 0
+                  else f"RÉSERVATION : NOT_RUN ; {out.strip()[-200:]}")
+            return 0 if rc == 0 else 2
+        if a.action in ("claim", "release"):
+            key = a.key or branch
+            path, owner = claim_file(repo, key), OWNER or f"pid:{os.getppid()}"
+            current = read(path)
+            if current and current.get("owner") not in (owner, None) and time.time() - float(
+                    current.get("at", 0) or 0) < CLAIM_HOURS * 3600:
+                print(f"RÉSERVÉ : {key} par {current.get('owner')}")
+                return 3
+            if a.action == "claim":
+                CLAIMS.mkdir(parents=True, mode=0o700, exist_ok=True)
+                atomic(path, {"key": key, "owner": owner, "at": time.time()})
+                print(f"RÉSERVATION : {key} ({owner}, {CLAIM_HOURS:g} h)")
+            else:
+                path.unlink(missing_ok=True)
+                print(f"LIBÉRÉ : {key}")
             return 0
         if a.action == "_worker":
             if a.sha != sha:
@@ -423,13 +588,21 @@ def main(argv: list[str] | None = None) -> int:
         # Hors du dossier par SHA : l'historique des propositions survit aux commits.
         seen_path = state.parent / "roadmap-seen.json"
         seen, now = read(seen_path), time.time()
-        rows = {k: hashlib.sha256(v.encode()).hexdigest() for k, v in (roadmap_rows(root, repo) or {}).items()}
+        access = f"\nruntime={runtime_access(root)}"
+        rows = {k: hashlib.sha256((v + access).encode()).hexdigest() for k, v in (roadmap_rows(root, repo) or {}).items()}
+        tasks = {k: hashlib.sha256(v[0].encode()).hexdigest() for k, v in offline_tasks(root).items()}
+        hours = {**{k: UNCHANGED_HOURS * ROW_HOURS_FACTOR for k in rows}, **{k: UNCHANGED_HOURS for k in tasks},
+                 MAINTENANCE: UNCHANGED_HOURS}
+        rows.update(tasks)
+        rows[MAINTENANCE] = MAINTENANCE
         # `check` relit les éléments de la passe en cours : seul `start` les saute.
         unchanged = frozenset(k for k, h in rows.items() if a.action == "start" and isinstance(seen.get(k), dict)
-                              and seen[k].get("row") == h and now - float(seen[k].get("at", 0)) < UNCHANGED_HOURS * 3600)
-        chosen = select(root, state, repo, branch, gate, prs, runs, MAX_ITEMS, unchanged)
+                              and seen[k].get("row") == h and now - float(seen[k].get("at", 0)) < hours[k] * 3600)
+        others = taken(repo, now)
+        others.update({str(p.get("headRefName")): o for p in prs or [] if (o := label_owner(p, now))})
+        chosen = select(root, state, repo, branch, gate, prs, runs, MAX_ITEMS, unchanged, frozenset(others))
         if a.action == "start":
-            proposed = {i.removeprefix("ROADMAP_") for i, _ in chosen} & rows.keys()
+            proposed = {i.removeprefix("ROADMAP_").removeprefix("TASK_") for i, _ in chosen} & rows.keys()
             atomic(seen_path, {**{k: v for k, v in seen.items() if k in rows},
                                **{k: {"row": rows[k], "at": now} for k in proposed}})
         item, action = chosen[0]
@@ -440,7 +613,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"SHA : {sha}\nBranche : {branch}\nPorte : {gate['status']}\n"
               f"ITEM : {item}\nCOMMAND : cd {shlex.quote(str(root))} && {action}\n"
               f"ITEMS ({len(chosen)}/{MAX_ITEMS}) :\n{queue}"
-              f"FOLLOW_UP : {cmd}\n"
+              f"ACTIONABLE : {'non' if {i for i, _ in chosen} <= IDLE_ITEMS else 'oui'}\n"
+              + (f"RÉSERVÉS : {', '.join(f'{k} ({o})' for k, o in sorted(others.items()))}\n" if others else "")
+              + f"FOLLOW_UP : {cmd}\n"
               f"SOURCES : {', '.join(PROJECTS[repo]['roadmaps'])}")
         return 0
     except RuntimeError as exc:

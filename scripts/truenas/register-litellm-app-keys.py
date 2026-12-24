@@ -8,7 +8,8 @@ LiteLLM answers 404 for and never regenerates one. --apply also widens the scope
 an existing key to the declared models when it lacks some (a renamed route,
 05/12 qwen -> bonsai). It never removes a model: undeclared live models are kept
 and reported as `_model_scope_extra`, unless --prune (with --apply) narrows the key
-to exactly the declared models. Never prints credentials.
+to exactly the declared models. --reset-spend --alias NAME zeroes the spend of that one
+existing key and changes nothing else. Never prints credentials.
 """
 import argparse
 import hashlib
@@ -88,13 +89,36 @@ def register(spec, master, apply, prune=False):
     return 0 if code in (200, 201) else 2
 
 
+def reset_spend(spec, master):
+    """Explicit owner decision: zero the spend of one existing key; cap and scope stay as they are."""
+    label = spec["alias"].replace("-", "_")
+    value = runtime_value(spec["runtimeFile"], spec["variable"])
+    if not value or value == master:
+        print(label + "_spend_reset=blocked_missing_or_master_key")
+        return 2
+    key_id = hashlib.sha256(value.encode("utf-8")).hexdigest()
+    status, payload = lib.request("/key/info?key=" + key_id, master)
+    info = payload.get("info") if isinstance(payload, dict) else None
+    if status != 200 or not isinstance(info, dict):
+        print(label + "_spend_reset=blocked_unverified_key")
+        return 2
+    print(f"{label}_spend_before={info.get('spend')} max_budget={info.get('max_budget')}")
+    code, _ = lib.request("/key/update", master, {"key": key_id, "spend": 0.0})
+    print(label + "_spend_reset_http=" + str(code or "unavailable"))
+    return 0 if code == 200 else 2
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--alias", help="only this alias")
     parser.add_argument("--prune", action="store_true",
                         help="with --apply, also drop undeclared models (owner decision, e.g. retired routes)")
+    parser.add_argument("--reset-spend", action="store_true",
+                        help="owner decision: zero the spend of the key named by --alias")
     args = parser.parse_args(argv)
+    if args.reset_spend and (not args.alias or args.apply or args.prune):
+        parser.error("--reset-spend requires --alias and excludes --apply/--prune")
     specs = [spec for spec in json.loads(CONFIG.read_text(encoding="utf-8"))["keys"]
              if args.alias in (None, spec["alias"])]
     if not specs:
@@ -104,6 +128,8 @@ def main(argv=None):
     if not master:
         print("litellm_master_key=unavailable")
         return 2
+    if args.reset_spend:
+        return reset_spend(specs[0], master)
     return max(register(spec, master, args.apply, args.prune) for spec in specs)
 
 

@@ -29,25 +29,30 @@ groups:
           summary: "LiteLLM key {{ $labels.api_key_alias }}: budget exhausted, requests rejected"
           description: Every request on this key gets HTTP 422 until the budget resets; OpenClaw disables a cron job after 10 failed runs.
       # Plafonds hebdomadaires des routes payantes (max_budget + budget_duration 7d dans
-      # apps/litellm/config.yaml, tenus en phase par tests/test_litellm_external_llm.py).
+      # apps/litellm/config.yaml), recopiés par le hook pre-commit litellm-budget-rules-sync.
       # Au-delà, le routeur saute la route et passe au fallback suivant, sans erreur visible.
-      - record: litellm:route_max_budget_usd:7d
-        expr: vector(50)
-        labels:
-          requested_model: claude-sonnet-5-5
+      # BEGIN généré par scripts/quality/sync-litellm-budget-rules.py depuis apps/litellm/config.yaml : ne pas éditer
       - record: litellm:route_max_budget_usd:7d
         expr: vector(30)
         labels:
           requested_model: coder
       - record: litellm:route_max_budget_usd:7d
+        expr: vector(90)
+        labels:
+          requested_model: gpt-6-astra
+      - record: litellm:route_max_budget_usd:7d
+        expr: vector(50)
+        labels:
+          requested_model: codex-chatgpt
+      - record: litellm:route_max_budget_usd:7d
         expr: vector(20)
         labels:
           requested_model: gpt-5.3-codex-plus
-      # GPT-6 Astra : 100 USD / 7 j depuis le 20/12 (25 le 19/12), sous la clé « ide » (150 USD / 7 j).
       - record: litellm:route_max_budget_usd:7d
-        expr: vector(100)
+        expr: vector(50)
         labels:
-          requested_model: gpt-6-astra
+          requested_model: claude-sonnet-5-5
+      # END généré
       # requested_model = groupe de la route qui a servi (fallback compris). Fenêtre glissante,
       # alors que LiteLLM remet son compteur à zéro par tranche de 7 jours : estimation.
       - record: litellm:route_spend_usd:7d

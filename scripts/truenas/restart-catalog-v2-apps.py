@@ -378,7 +378,8 @@ def main() -> int:
         parser.error("--apply requires exact acknowledgement and --expected-plan-hash")
     wave = "gatus" if args.include_gatus else "deferred" if args.include_deferred else "core"
     if args.apply:
-        with mutation_lock():
+        from operational_profile_state import legacy_mutation
+        with legacy_mutation(), mutation_lock():
             return execute_selected_wave(args, wave)
     return execute_selected_wave(args, wave)
 

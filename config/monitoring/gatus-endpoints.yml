@@ -413,9 +413,10 @@ endpoints:
     extra-labels:
       nabla_monitor_id: minio
       nabla_service_id: minio
-    url: tcp://172.17.0.24:9002
+    # A lost disk leaves the port open: this route then answers 503.
+    url: http://172.17.0.24:9002/minio/health/cluster
     conditions:
-      - "[CONNECTED] == true"
+      - "[STATUS] == 200"
   - name: MongoDB
     group: data
     interval: 60s
@@ -787,9 +788,10 @@ endpoints:
     extra-labels:
       nabla_monitor_id: vaultwarden
       nabla_service_id: vaultwarden
-    url: tcp://172.17.0.24:30032
+    # Also the heartbeat of VaultwardenLogsAbsent: /alive leaves no log line, /api/version does.
+    url: http://172.17.0.24:30032/api/version
     conditions:
-      - "[CONNECTED] == true"
+      - "[STATUS] == 200"
   - name: Wazuh Manager
     group: security
     interval: 60s
@@ -928,24 +930,6 @@ endpoints:
     url: http://172.17.0.57:11434/api/version
     conditions:
       - "[STATUS] == 200"
-  - name: Plumber (workstation)
-    group: development
-    interval: 120s
-    extra-labels:
-      nabla_monitor_id: plumber-albandrieu
-      nabla_service_id: plumber-albandrieu
-    url: tcp://172.17.0.57:3001
-    conditions:
-      - "[CONNECTED] == true"
-  - name: Reactive (workstation)
-    group: development
-    interval: 120s
-    extra-labels:
-      nabla_monitor_id: reactive-albandrieu
-      nabla_service_id: reactive-albandrieu
-    url: tcp://172.17.0.57:3008
-    conditions:
-      - "[CONNECTED] == true"
 # Push-based results: gatus-mcp submit_external_result (App mcp-gatus) posts here with
 # GATUS_TOKEN. The token is an environment reference, never a literal: Vaultwarden
 # nabla/prod/gatus renders it into the gatus and mcp-gatus runtime files.

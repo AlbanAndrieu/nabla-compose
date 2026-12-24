@@ -52,7 +52,7 @@ metadata:
     - operations
     - automation
 spec:
-  type: controller
+  type: job
   lifecycle: production
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab

@@ -35,13 +35,12 @@ CONTAINERS = {
     "sample": ("fastapi-sample",),
 }
 HTTP = {
-    "gatus": ("http://127.0.0.1:8085/api/v1/endpoints/statuses", "gatus"),
-    # LiteLLM publishes on the LAN address only (host_ip), not on loopback.
+    "gatus": ("http://172.17.0.24:8085/api/v1/endpoints/statuses", "gatus"),
     "litellm": ("http://172.17.0.24:4000/health/readiness", "litellm"),
-    "openrag": ("http://127.0.0.1:31060/health/collective_health", "openrag"),
+    "openrag": ("http://172.17.0.24:31060/health/collective_health", "openrag"),
     "scrutiny": ("http://172.17.0.24:31054/api/health", "scrutiny"),
     "influxdb": ("http://127.0.0.1:31055/health", "influxdb"),
-    "prometheus": ("http://127.0.0.1:9090/-/ready", "prometheus"),
+    "prometheus": ("http://172.17.0.24:9090/-/ready", "prometheus"),
     "sentry": ("http://172.17.0.24:9005/_health/", "sentry"),
     "sample": ("http://127.0.0.1:8091/health", "sample"),
 }
@@ -165,7 +164,7 @@ def prometheus_config_access() -> str | None:
 def prometheus_query_check(opener, timeout: int) -> dict:
     """Prove PromQL API and TSDB query work, not merely the ready HTTP handler."""
     request = urllib.request.Request(
-        "http://127.0.0.1:9090/api/v1/query?query=count%28up%29",
+        "http://172.17.0.24:9090/api/v1/query?query=count%28up%29",
         headers={"Accept": "application/json"}
     )
     try:

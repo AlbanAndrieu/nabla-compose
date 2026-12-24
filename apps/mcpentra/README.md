@@ -6,11 +6,11 @@ LAN-only on `172.17.0.24:8018`, never routed by Traefik or Cloudflare.
 
 ## Server choice (checked 04/12/2026)
 
-| Option | Verdict |
-|---|---|
-| Microsoft MCP Server for Enterprise (`https://mcp.svc.cloud.microsoft/enterprise`) | **Deprecated**: renamed *Microsoft MCP Server for IT Admins* (`https://mcp.svc.cloud.microsoft/admin`, Microsoft Learn updated 25/11/2026). Hosted by Microsoft and **delegated permissions only**: it needs a signed-in user, so it cannot serve an unattended agent. |
-| Azure MCP Server (`@azure/mcp`) | Azure Resource Manager resources, not the Graph directory; 4.x still beta. |
-| **Lokka** (`@merill/lokka`) | **Chosen**: app-only Graph access (certificate), stdio, self-hostable. |
+| Option                                                                             | Verdict                                                                                                                                                                                                                                                                |
+| ---------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Microsoft MCP Server for Enterprise (`https://mcp.svc.cloud.microsoft/enterprise`) | **Deprecated**: renamed _Microsoft MCP Server for IT Admins_ (`https://mcp.svc.cloud.microsoft/admin`, Microsoft Learn updated 25/11/2026). Hosted by Microsoft and **delegated permissions only**: it needs a signed-in user, so it cannot serve an unattended agent. |
+| Azure MCP Server (`@azure/mcp`)                                                    | Azure Resource Manager resources, not the Graph directory; 4.x still beta.                                                                                                                                                                                             |
+| **Lokka** (`@merill/lokka`)                                                        | **Chosen**: app-only Graph access (certificate), stdio, self-hostable.                                                                                                                                                                                                 |
 
 ### Single-maintainer risk
 
@@ -30,10 +30,10 @@ Residual: Lokka's transitive npm dependencies follow its semver ranges at build 
 
 Application permissions, admin consent, nothing else:
 
-| Permission | Why |
-|---|---|
-| `User.Read.All` | list and read users (UPN, account state) |
-| `Group.Read.All` | groups and memberships |
+| Permission             | Why                                                                                       |
+| ---------------------- | ----------------------------------------------------------------------------------------- |
+| `User.Read.All`        | list and read users (UPN, account state)                                                  |
+| `Group.Read.All`       | groups and memberships                                                                    |
 | `Application.Read.All` | app registrations and service principals (credential expiry, owners, granted permissions) |
 
 `Directory.Read.All` was dropped: no consumer in this repository or in nabla-openclaw documents
@@ -54,9 +54,9 @@ key is visible to `docker inspect` on TrueNAS (root only).
 
 On the operator workstation, outside any repository, with Vaultwarden unlocked:
 
-1. In a private temporary directory (`mktemp -d`, mode 700), create a self-signed RSA 3072
+1. In a private temporary directory (`mktemp -d`, mode 700), create a self-signed RSA 4096
    certificate valid 90 days, CN `nabla-mcpentra`, unencrypted key
-   (`openssl req -x509 -newkey rsa:3072 -sha256 -nodes -days 90`).
+   (`openssl req -x509 -newkey rsa:4096 -sha256 -nodes -days 90`).
 2. Upload **only the public certificate** to the app registration, keeping the previous one
    (`az ad app credential reset` with `--cert` and `--append`).
 3. Export `MCP_ENTRA_CERTIFICATE_PEM_B64` as the base64 of the certificate followed by the key,

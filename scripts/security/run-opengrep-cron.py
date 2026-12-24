@@ -190,6 +190,7 @@ def process(repo: str, target: dict, scanner: Path, pins: dict, approved: bool,
     if staged.with_suffix(".import-response.json").exists():
         return f"ALREADY_IMPORTED: {staged.name}"
     inbox.mkdir(mode=0o700, parents=True, exist_ok=True)
+    inbox.chmod(0o700)  # ACL NFSv4 héritées du dataset defectdojo : mkdir donne 770
     staged.write_bytes(payload)
     staged.chmod(0o600)
     if target["engagementId"] is None:

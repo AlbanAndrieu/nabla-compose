@@ -12,6 +12,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/2fauth
     image: docker.io/2fauth/2fauth:8.0.3@sha256:abf35f1eef5963638737ad5daeea4918280541f7b6ab97a21fae3632cb7efecd
+    security_opt:
+      - no-new-privileges:true
     container_name: 2fauth
     restart: unless-stopped
     user: "${TWOFAUTH_UID:-568}:${TWOFAUTH_GID:-568}"
@@ -53,6 +55,7 @@ services:
       - name: web
         target: 8000
         published: "${TWOFAUTH_PORT:-30081}"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
     volumes:

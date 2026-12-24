@@ -734,6 +734,38 @@ Décision du 15/12 : ses hypothèses vont dans DefectDojo **comme non vérifiée
   `reimport-scan` crée le Test sans `auto_create_context`.
 - `--check` contrôle la même chaîne sans réseau ni écriture dans l'inbox.
 
+### Import depuis la workstation, tous dépôts (22/12/2026)
+
+`scripts/security/import-defectdojo-workstation.py` est l'importeur unique côté
+workstation pour fastapi-sample, nabla-compose, nabla-site-alban et
+nabla-site-bababou. Il applique le même contrat que `import-scan-defectdojo.sh` :
+`validate-defectdojo-report.py`, `reimport-scan`, `auto_create_context=false`,
+`close_old_findings=false`, `verified=false`, même `test_title`, donc même Test.
+
+- Le jeton `nabla/prod/defectdojo-import` (champ `DEFECTDOJO_IMPORT_TOKEN`) arrive
+  sur stdin. Il n'est jamais passé en argv, en variable ni dans un fichier.
+- HTTPS vérifié vers `defectdojo.int.albandrieu.com`, épinglé sur `172.17.0.24`.
+  L'import est refusé si la route sortante ne part pas de `172.17.0.0/24`.
+- Le reçu `<rapport>.import-response.json` (0600) bloque un second envoi. Un
+  échec HTTP ne laisse pas de reçu.
+- Le rapport et le `findings.json` doivent être privés (0600), hors Git.
+
+Un run du skill security-audit s'importe dans l'engagement de
+`config/security/security-audit-engagements.json` :
+
+```bash
+python3 scripts/security/import-defectdojo-workstation.py --check \
+  --security-audit-run ~/w/nabla-ops/security-audit/nabla-site-alban/run-1 --repo nabla-site-alban
+~/bin/bw-session run -- bw get item nabla/prod/defectdojo-import \
+  | jq -r '.fields[] | select(.name == "DEFECTDOJO_IMPORT_TOKEN").value' \
+  | python3 scripts/security/import-defectdojo-workstation.py --apply \
+      --security-audit-run ~/w/nabla-ops/security-audit/nabla-site-alban/run-1 --repo nabla-site-alban
+```
+
+Un autre rapport déjà exporté passe par `--report`, `--service`, `--scan-type`,
+`--engagement-id`, `--product-name` et `--engagement-name`. Les crons TrueNAS
+gardent `import-scan-defectdojo.sh` : jeton root-only et inbox `/mnt/cpool`.
+
 ### Cron OpenGrep SAST quotidien (20/12/2026)
 
 `nabla-opengrep-sast` (root, 01:30, via `cron-notify.sh` et le garde de profil

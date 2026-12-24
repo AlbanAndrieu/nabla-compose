@@ -26,6 +26,10 @@ while IFS= read -r secret; do
   secret_mounts+=(--volume "${secrets_dir}/${secret##*/}:${secret}:ro")
 done < <(grep -ohE '/run/secrets/[A-Za-z0-9._-]+' "${CONFIG}" | sort -u)
 
+# Lisible par l'uid 568 du conteneur malgré un umask local restrictif (007) : les règles
+# réécrites par un générateur ou un rebase seraient sinon refusées (permission denied).
+chmod -R o+rX "${PROMETHEUS_DIR}"
+
 # Validate exactly as the TrueNAS App identity, not as Docker root.
 docker run --rm \
   --user 568:568 \
@@ -34,3 +38,11 @@ docker run --rm \
   --entrypoint promtool \
   "${IMAGE}" \
   check config /etc/prometheus/prometheus.yml
+
+# Positive and negative cases of the rules that have a unit test.
+docker run --rm \
+  --user 568:568 \
+  --volume "${PROMETHEUS_DIR}:/etc/prometheus:ro" \
+  --entrypoint sh \
+  "${IMAGE}" \
+  -c 'promtool test rules /etc/prometheus/tests/*.test.yml'

@@ -1,0 +1,29 @@
+# Docling Serve n'a pas de clé d'API : seul TrueNAS (OpenRAG, Prometheus, Gatus) entre.
+# Aucune sortie, même DNS : les modèles sont dans l'image et la conversion d'une URL
+# distante doit échouer.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: docling
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: docling-ingress
+  namespace: docling
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: docling
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - ipBlock:
+            cidr: 172.17.0.24/32
+      ports:
+        - protocol: TCP
+          port: 5001

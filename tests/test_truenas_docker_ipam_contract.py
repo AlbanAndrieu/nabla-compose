@@ -93,15 +93,18 @@ class TrueNASDockerIPAMContractTests(unittest.TestCase):
         self.assertNotIn("docker network prune", script)
         self.assertNotIn("docker network rm", script)
 
-    def _wait_with_status(self, statuses: list[str], running: int, recover: str = "true") -> subprocess.CompletedProcess:
+    def _wait_with_status(self, statuses: list[str], running: int, recover: str = "true", guard: int = 0) -> subprocess.CompletedProcess:
         script = (ROOT / "scripts/truenas/migrate-docker-address-pool.sh").read_text()
         start = script.index("runtime_snapshot() {")
         end = script.index("\n}\n", script.index("wait_runtime_ready() {")) + 3
         with tempfile.TemporaryDirectory() as temp:
             state = Path(temp) / "statuses"
             state.write_text("\n".join(statuses) + "\n")
+            (Path(temp) / "operational-profile-guard.sh").write_text(
+                f"nabla_profile_guard_legacy_mutation() {{ return {guard}; }}\n")
             harness = f"""
 set -euo pipefail
+SCRIPT_DIR={temp}
 POST_BOOT_HEARTBEAT_SECONDS=60 DOCKER_CLI_TIMEOUT=5 POST_BOOT_RECOVER_FAILED={recover}
 fail() {{ echo "FAIL: $*"; exit 1; }}
 sleep() {{ :; }}
@@ -120,6 +123,11 @@ wait_runtime_ready 30 true
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("one middleware RESTART docker", result.stdout)
         self.assertIn("convergence completed", result.stdout)
+
+    def test_post_boot_restart_refused_by_managed_profile(self) -> None:
+        result = self._wait_with_status(["FAILED", "RUNNING"], running=0, guard=2)
+        self.assertEqual(result.returncode, 1)
+        self.assertNotIn("RESTART", result.stdout)
 
     def test_post_boot_failed_status_is_terminal_when_containers_run_or_disabled(self) -> None:
         for running, recover in ((2, "true"), (0, "false")):

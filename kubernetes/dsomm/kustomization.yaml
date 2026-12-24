@@ -1,0 +1,20 @@
+# DSOMM sur le worker Talos de la workstation. NON APPLIQUÉ.
+# L'App TrueNAS apps/dsomm reste le service utilisé jusqu'à la bascule.
+#
+#   kubectl kustomize kubernetes/dsomm    # rendu, sans accès au cluster
+#   Déploiement : docs/recettes/h12-dsomm-talos.md (le Secret dsomm-state d'abord)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: dsomm
+
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: dsomm
+      app.kubernetes.io/managed-by: nabla-compose
+    includeSelectors: false

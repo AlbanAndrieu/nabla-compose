@@ -12,6 +12,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/opensearch-exporter
     image: quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0@sha256:a056739b095df4baaa076f0b31321394233da9a240eeada2623d1b028b7ee7a6
+    security_opt:
+      - no-new-privileges:true
     container_name: opensearch-exporter
     restart: unless-stopped
     x-nabla:
@@ -48,16 +50,16 @@ services:
       - --es.all
       - --es.indices
     ports:
-      - "${OPENSEARCH_EXPORTER_PORT:-9114}:9114"
+      - "172.17.0.24:${OPENSEARCH_EXPORTER_PORT:-9114}:9114"
 
   opensearch-security-exporter:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/opensearch-security-exporter
     image: quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0@sha256:a056739b095df4baaa076f0b31321394233da9a240eeada2623d1b028b7ee7a6
+    security_opt:
+      - no-new-privileges:true
     container_name: opensearch-security-exporter
-    # Starts with its target: opensearch-security is behind the same Compose profile.
-    profiles: ["security"]
     restart: unless-stopped
     x-nabla:
       id: opensearch-security-exporter
@@ -79,7 +81,7 @@ services:
       - --es.all
       - --es.indices
     ports:
-      - "${OPENSEARCH_SECURITY_EXPORTER_PORT:-9115}:9114"
+      - "172.17.0.24:${OPENSEARCH_SECURITY_EXPORTER_PORT:-9115}:9114"
     networks:
       - security
 

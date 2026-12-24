@@ -29,6 +29,13 @@ senders:
     path: apps/sample/compose.yml
     role: alerting
     via: apprise
+  - id: alert-chain-observer
+    path: scripts/workstation/observe-alert-chain.py
+    role: alerting
+    via: slack-direct
+    exception: >-
+      Annonce la perte d'Alertmanager et d'Apprise eux-mêmes : il ne peut pas
+      dépendre de TrueNAS. N'envoie que des codes fermés, jamais une alerte.
   - id: cron-notify
     path: scripts/truenas/cron-notify.sh
     role: report

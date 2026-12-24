@@ -38,7 +38,7 @@ La PR reste Draft ; jamais de merge, de contournement de gate ni de push sur
 Contrat modèle : codex utilise `reasoning: true`, `--thinking medium` à
 l'invocation OpenClaw ; les autres modèles sont couverts par `drop_params`
 côté LiteLLM. Chaîne `gpt-5.3-codex` → `gpt-5.3-codex-plus` →
-`claude-sonnet-5-5` → `gpt-4.1` ; budgets à vérifier sur la passerelle,
+`gpt-6-astra` → `gpt-4.1-code`, jamais de modèle Claude ; budgets à vérifier sur la passerelle,
 jamais supposer qu'un quota déclaré est appliqué en production.
 
 **Déploiement :** ce fichier est une source versionnée *proposée*, pas la

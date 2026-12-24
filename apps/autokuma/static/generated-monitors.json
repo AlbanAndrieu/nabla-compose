@@ -345,14 +345,13 @@
   },
   {
     "id": "minio",
-    "type": "port",
+    "type": "http",
     "name": "MinIO",
     "description": "Nabla generated monitor: minio",
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
-    "hostname": "172.17.0.24",
-    "port": 9002
+    "url": "http://172.17.0.24:9002/minio/health/cluster"
   },
   {
     "id": "n8n",
@@ -507,17 +506,6 @@
     "port": 31070
   },
   {
-    "id": "plumber-albandrieu",
-    "type": "port",
-    "name": "Plumber (workstation)",
-    "description": "Plumber web UI instance running on the workstation.",
-    "interval": 120,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "hostname": "172.17.0.57",
-    "port": 3001
-  },
-  {
     "id": "plumber-api",
     "type": "port",
     "name": "Plumber API",
@@ -621,17 +609,6 @@
     "retry_interval": 60,
     "hostname": "172.17.0.1",
     "port": 53
-  },
-  {
-    "id": "reactive-albandrieu",
-    "type": "port",
-    "name": "Reactive (workstation)",
-    "description": "Reactive Resume instance running on the workstation.",
-    "interval": 120,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "hostname": "172.17.0.57",
-    "port": 3008
   },
   {
     "id": "redis",
@@ -807,14 +784,13 @@
   },
   {
     "id": "vaultwarden",
-    "type": "port",
+    "type": "http",
     "name": "Vaultwarden",
     "description": "Self-hosted Bitwarden-compatible password and secret vault.",
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
-    "hostname": "172.17.0.24",
-    "port": 30032
+    "url": "http://172.17.0.24:30032/api/version"
   },
   {
     "id": "wazuh-manager",

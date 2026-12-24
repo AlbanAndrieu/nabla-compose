@@ -24,11 +24,16 @@ ZAP_PRIVATE_ENGAGEMENT="${NABLA_CRON_ZAP_PRIVATE_ENGAGEMENT_ID:-}"
 OPENTOFU_DRIFT_ENABLED="${NABLA_CRON_OPENTOFU_DRIFT_ENABLED:-true}"
 SECURITY_AUDIT_IMPORT_ENABLED="${NABLA_CRON_SECURITY_AUDIT_IMPORT_ENABLED:-true}"
 CONVERGE_ENABLED="${NABLA_CRON_CONVERGE_ENABLED:-true}"
+GUEST_ACCESS_CHECK_ENABLED="${NABLA_CRON_GUEST_ACCESS_CHECK_ENABLED:-true}"
 OPENTOFU_DRIFT_ALERTMANAGER_URL="${NABLA_CRON_OPENTOFU_DRIFT_ALERTMANAGER_URL:-http://172.17.0.24:9093}"
 FASTAPI_CLOUD_URL="${NABLA_CRON_FASTAPI_CLOUD_URL:-https://fastapi-sample.fastapicloud.dev}"
 FASTAPI_REMOTE="${NABLA_CRON_FASTAPI_REMOTE:-https://github.com/AlbanAndrieu/fastapi-sample.git}"
 FASTAPI_SUBMODULE="${FASTAPI_SAMPLE_SUBMODULE:-apps/fastapi-sample}"
 FASTAPI_TIMEOUT="${NABLA_CRON_FASTAPI_TIMEOUT:-50m}"
+# Chaîne de nuit du coder (nabla-openclaw : audit 21:30 jusqu'à l'amélioration de 22:50) : un build de
+# FastAPI Sample à 21:00 a saturé TrueNAS les 20 et 22/12 (charge 259 et 784, OOM) et fait échouer
+# l'audit en timeout. Heures de Paris, bornes comprises ; vide = jamais reporté.
+FASTAPI_QUIET_HOURS="${NABLA_CRON_FASTAPI_QUIET_HOURS-21-23}"
 OPS_LOG_DIR="${NABLA_CRON_LOG_DIR:-/mnt/cpool/var/nabla/ops-logs}"
 REBOOT_STATE_ROOT="${NABLA_REBOOT_STATE_ROOT:-/mnt/cpool/var/nabla/reboot}"
 # Fully healthy = top-level status and every component healthy, as update-fastapi-sample.sh requires locally.
@@ -273,6 +278,13 @@ update_fastapi_sample() {
     return 0
   fi
 
+  local hour
+  hour=$((10#$(TZ=Europe/Paris date +%H)))
+  if [[ ${FASTAPI_QUIET_HOURS} =~ ^([0-9]+)-([0-9]+)$ ]] && ((hour >= BASH_REMATCH[1] && hour <= BASH_REMATCH[2])); then
+    log_info "FastAPI Sample: ${current:0:12} -> ${target:0:12} available, deferred during the coder night chain (${FASTAPI_QUIET_HOURS} h Europe/Paris)."
+    return 0
+  fi
+
   reason="$(fastapi_cloud_unhealthy_reason)"
   if [[ -n "${reason}" ]]; then
     log_info "FastAPI Sample: ${current:0:12} -> ${target:0:12} available, but FastAPI Cloud is not fully healthy (${reason}); update skipped."
@@ -392,10 +404,27 @@ run_daily_security_audit_import() {
   if [[ "${SECURITY_AUDIT_IMPORT_ENABLED}" != true || "$(date +%H)" != 08 ]]; then
     return 0
   fi
-  sudo -n python3 "${SCRIPT_DIR}/security/import-devbox-security-audit.py" --run || rc=$?
+  # Borné : un import bloqué garderait le verrou du cron horaire indéfiniment.
+  timeout 900 sudo -n python3 "${SCRIPT_DIR}/security/import-devbox-security-audit.py" --run || rc=$?
   if ((rc != 0)); then
     log_error "Security audit import: incomplete (exit ${rc}); runs without receipt are retried tomorrow"
   fi
+  return "${rc}"
+}
+
+# Daily 08:00: an expired guest still listed keeps an open account until someone removes
+# the entry and runs the reconcilers. Offline, no secret; the cron mail repeats daily.
+run_daily_guest_access_check() {
+  local output rc=0
+  if [[ "${GUEST_ACCESS_CHECK_ENABLED}" != true || "$(date +%H)" != 08 ]]; then
+    return 0
+  fi
+  output="$(timeout 60 python3 "${SCRIPT_DIR}/access/guest_access.py" --check --fail-expired 2>&1)" || rc=$?
+  case "${rc}" in
+    0) log_info "✅ Accès invités : $(tail -n 1 <<<"${output}")" ;;
+    3) log_error "⚠️ Accès invités échus à retirer : $(grep -oE '^guest-[a-z]+-[0-9]{2}=EXPIRED' <<<"${output}" | cut -d= -f1 | paste -sd ' ') ; voir docs/runbooks/guest-access.md." ;;
+    *) log_error "❌ Accès invités : contrôle impossible (exit ${rc}) ; $(tail -n 1 <<<"${output}")" ;;
+  esac
   return "${rc}"
 }
 
@@ -466,6 +495,7 @@ if [[ "${synced}" == true ]]; then
   run_weekly_ctem_mail || status=1
   run_weekly_private_zap || status=1
   run_daily_security_audit_import || status=1
+  run_daily_guest_access_check || status=1
   run_daily_opentofu_drift || status=1
   update_fastapi_sample || status=1
 fi

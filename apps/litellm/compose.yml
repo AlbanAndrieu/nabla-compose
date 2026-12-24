@@ -15,6 +15,8 @@ services:
     # v1.114.2 (index OCI) : digest relevé le 20/12 sur ghcr.io, celui que la Workstation sert depuis le 19/12
     # (stream_ttft_timeout, #55735). Moins de 7 jours : montée demandée par le propriétaire le 20/12.
     image: ghcr.io/berriai/litellm:v1.114.2@sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3
+    security_opt:
+      - no-new-privileges:true
     container_name: litellm
     # 17 zombies under scanopy, litellm and ntopng on 16/11: tini reaps them.
     init: true
@@ -101,6 +103,9 @@ services:
       - ./external-llm-filter.py:/app/nabla/external-llm-filter.py:ro
       # État non secret de l'interrupteur (on|off), écrit par scripts/truenas/litellm-external-llm.sh.
       - /mnt/cpool/litellm/switch:/app/nabla/switch:ro
+      # Jeton OAuth du forfait ChatGPT Plus (route codex-chatgpt, 23/12) : LiteLLM le rafraîchit,
+      # donc en écriture. Hors Git, dossier 0700 (docs/recettes/litellm-codex-chatgpt.md).
+      - /mnt/cpool/secrets/runtime/litellm/chatgpt:/app/chatgpt
     # LiteLLM charge la copie écrite par le filtre : sans les routes externes si l'interrupteur
     # est sur off, sinon config.yaml tel quel.
     entrypoint:
@@ -122,6 +127,8 @@ services:
         host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
+      # Host tools and SSH tunnels only: TrueNAS itself.
+      - "127.0.0.1:4000:4000"
     # All proxy credentials and upstream keys come from the canonical runtime
     # materialization. Missing secrets must fail deployment, never fall back to
     # a developer checkout's .env or the LiteLLM master key.

@@ -34,6 +34,10 @@ def test_docling_is_private_versioned_and_openrag_addressable() -> None:
     assert metadata["url"] == "https://docling.int.albandrieu.com"
     assert metadata["monitoring"]["target"].endswith(":5001/ready")
 
+    # Une limite de 2 Gio ne couvre pas un PDF de 110 pages (apps/docling/README.md).
+    assert service["mem_limit"] == "4g"
+    assert service["environment"]["DOCLING_SERVE_ENG_LOC_NUM_WORKERS"] == "1"
+
     relation = compose["x-nabla"]["relations"][0]
     assert relation == {
         "source": "openrag-backend",
@@ -51,7 +55,9 @@ def test_joplin_uses_shared_postgres_and_private_ingress() -> None:
     metadata = service["x-nabla"]
 
     assert service["image"].startswith("joplin/server:3.7.3@sha256:")
-    assert service["environment"]["POSTGRES_HOST"] == "172.17.0.24"
+    # A name of the server certificate, mapped to the shared PostgreSQL address.
+    assert service["environment"]["POSTGRES_HOST"] == "postgres.int.albandrieu.com"
+    assert "postgres.int.albandrieu.com:172.17.0.24" in service["extra_hosts"]
     assert service["environment"]["POSTGRES_PORT"] == "5432"
     assert service["environment"]["POSTGRES_DATABASE"] == "joplin"
     assert service["environment"]["POSTGRES_USER"] == "joplin"

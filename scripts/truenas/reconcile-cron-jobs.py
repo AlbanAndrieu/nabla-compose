@@ -76,10 +76,11 @@ OWNED = [
     # Cloud expires a published RSS batch after 24 h, so publish once a day. FreshRSS now runs
     # 24/7 (catalog label operational-schedule=night removed to validate the full RSS chain), so
     # 01:00-06:00 is just the chosen off-peak window, off the :00 sync; any non-zero exit is a
-    # real failure, since FreshRSS is no longer scheduled off.
+    # real failure, since FreshRSS is no longer scheduled off. Every day, Sunday included: without
+    # it the feed expires on Sunday morning and stays empty until Monday (owner decision, 24/12/2026).
     job("fastapi-rss-publish", f"docker exec {RSS_PUBLISH_APPROVALS} fastapi-sample "
         "/code/.venv/bin/python -m nabla.integrations.rss_relevance_live --publish",
-        {"minute": "17", "hour": "1-6", "dow": "1-6"}),
+        {"minute": "17", "hour": "1-6"}),
     # SAST quotidien des quatre dépôts publics (décision du 20/12/2026) ; import DefectDojo
     # seulement si DEFECTDOJO_IMPORT_APPROVED=YES et l'engagement existe.
     job("nabla-opengrep-sast", f"python3 {SCRIPTS}/security/run-opengrep-cron.py --run",

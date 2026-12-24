@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "maxAccessDays": 90,
+  "litellm": {
+    "teamAlias": "external-guests",
+    "models": ["gpt-4.1"],
+    "teamBudgetUsd": 20,
+    "guestBudgetUsd": 5,
+    "budgetDuration": "30d"
+  },
+  "apps": {
+    "openwebui": {
+      "ready": false,
+      "blocker": "Recette avec un compte de test non réalisée (tâche 3.1)"
+    },
+    "openrag": {
+      "ready": false,
+      "blocker": "Sans OAuth, OpenRAG ne sépare pas les utilisateurs : un invité verrait tout le corpus"
+    },
+    "openhands": {
+      "ready": false,
+      "blocker": "Instance unique qui exécute du code avec des accès GitHub, LAN seul : instance dédiée requise"
+    },
+    "bababou-documents": {
+      "ready": false,
+      "blocker": "Passerelle JWT et droits par pièce non déployée (BB-07)"
+    }
+  },
+  "guests": []
+}

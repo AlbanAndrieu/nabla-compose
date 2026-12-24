@@ -63,6 +63,10 @@ recover_failed_after_boot() {
   [[ "$(systemctl is-active docker 2>/dev/null || true)" == "active" ]] || return 1
   running="$(timeout "${DOCKER_CLI_TIMEOUT}" docker ps -q | wc -l)" || return 1
   ((running == 0)) || return 1
+  # Un état géré après reboot ne doit pas être réactivé par la relance de Docker.
+  # shellcheck source=operational-profile-guard.sh
+  source "${SCRIPT_DIR}/operational-profile-guard.sh" || return 1
+  nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || return 1
   printf 'RECOVER: docker.status FAILED while docker.service is active and no container runs; one middleware RESTART docker\n'
   midclt call -j service.control RESTART docker '{}' >/dev/null
 }
@@ -289,6 +293,9 @@ fi
 if [[ "${current_target}" == "true" ]]; then
   printf 'OK: no address-pool mutation required; already on target\n'
 else
+  # shellcheck source=operational-profile-guard.sh
+  source "${SCRIPT_DIR}/operational-profile-guard.sh"
+  nabla_profile_guard_legacy_mutation "${SCRIPT_DIR}" || fail "profile guard refused Docker address-pool change"
   printf 'APPLY: changing default Docker address pool through TrueNAS middleware\n'
   midclt call -j docker.update "${payload}"
 fi

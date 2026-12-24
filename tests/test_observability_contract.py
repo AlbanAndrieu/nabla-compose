@@ -111,8 +111,9 @@ class ObservabilityContractTests(unittest.TestCase):
             (prometheus / "compose.yml").read_text(encoding="utf-8")
         )
         self.assertEqual(config["route"]["receiver"], "apprise")
-        self.assertEqual(len(config["receivers"]), 1)
-        receiver = config["receivers"][0]
+        # "observation" has no transport: Apprise stays the only sender.
+        receiver, silent = config["receivers"]
+        self.assertEqual(silent, {"name": "observation"})
         self.assertEqual(receiver["name"], "apprise")
         webhook = receiver["webhook_configs"][0]
         self.assertEqual(webhook["url"], "http://apprise:8000/notify")
@@ -252,6 +253,12 @@ class ObservabilityContractTests(unittest.TestCase):
         ).read_text(encoding="utf-8")
         self.assertIn("- job_name: keycloak", keycloak_scrape)
         self.assertIn("172.17.0.24:30239", keycloak_scrape)
+        # Un job « planned » scruté en dur dans prometheus.yml remonte up==0 en
+        # permanence : il doit vivre sous scrape/, basculé par la pertinence.
+        self.assertNotIn("operational_state: planned", prometheus)
+        for job in ("exportarr_sonarr", "qbittorrent", "jellyfin"):
+            self.assertNotIn(f"- job_name: {job}", prometheus)
+            self.assertTrue((ROOT / "apps" / "prometheus" / "scrape" / f"{job}.scrape.disabled.yml").exists())
         self.assertIn("- job_name: crowdsec", prometheus)
         self.assertIn("172.17.0.24:6060", prometheus)
         self.assertIn("- job_name: truenas_node", prometheus)

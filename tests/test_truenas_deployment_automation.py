@@ -2,7 +2,9 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import shutil
 import subprocess
+import sys
 
 import pytest
 import yaml
@@ -151,25 +153,25 @@ def test_truenas_dev_tooling_is_user_space_only() -> None:
 
     assert "https://mise.run" in script
     assert '${HOME}/.local/bin/mise' in script
-    assert 'PRE_COMMIT_VERSION="${NABLA_PRE_COMMIT_VERSION:-4.6.2}"' in script
+    assert 'PRE_COMMIT_VERSION="${NABLA_PRE_COMMIT_VERSION:-4.7.0}"' in script
     assert 'SHELLCHECK_VERSION="${NABLA_SHELLCHECK_VERSION:-0.11.0}"' in script
     # Every bootstrap tool is pinned; uv and PyYAML follow mise.toml/pyproject.
     assert "uv@latest" not in script
-    assert 'UV_VERSION="${NABLA_UV_VERSION:-0.13.0}"' in script
-    assert 'uv = "0.13.0"' in (ROOT / "mise.toml").read_text(encoding="utf-8")
+    assert 'UV_VERSION="${NABLA_UV_VERSION:-0.14.0}"' in script
+    assert 'uv = "0.14.0"' in (ROOT / "mise.toml").read_text(encoding="utf-8")
     assert '"uv@${UV_VERSION}"' in script
-    assert 'PYYAML_VERSION="${NABLA_PYYAML_VERSION:-6.0.3}"' in script
-    assert '"PyYAML==6.0.3"' in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+    assert 'PYYAML_VERSION="${NABLA_PYYAML_VERSION:-6.0.5}"' in script
+    assert '"PyYAML==6.0.5"' in (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert '"PyYAML==${PYYAML_VERSION}"' in script
     assert '"shellcheck@${SHELLCHECK_VERSION}"' in script
     assert "--no-config" in script
     assert "export MISE_LOCKFILE=false" in script
     assert 'trust "${ROOT}/mise.toml"' not in script
-    assert 'PYTEST_VERSION="${NABLA_PYTEST_VERSION:-9.1.1}"' in script
-    assert 'JUST_VERSION="${NABLA_JUST_VERSION:-1.58.0}"' in script
+    assert 'PYTEST_VERSION="${NABLA_PYTEST_VERSION:-9.2.0}"' in script
+    assert 'JUST_VERSION="${NABLA_JUST_VERSION:-1.60.0}"' in script
     assert '"just@${JUST_VERSION}"' in script
     assert 'PYTHON_DOTENV_VERSION="${NABLA_PYTHON_DOTENV_VERSION:-1.2.4}"' in script
-    assert 'JSONSCHEMA_VERSION="${NABLA_JSONSCHEMA_VERSION:-4.22.0}"' in script
+    assert 'JSONSCHEMA_VERSION="${NABLA_JSONSCHEMA_VERSION:-4.26.0}"' in script
     assert '"pre-commit==${PRE_COMMIT_VERSION}" "pytest==${PYTEST_VERSION}"' in script
     assert '"python-dotenv==${PYTHON_DOTENV_VERSION}" "jsonschema==${JSONSCHEMA_VERSION}"' in script
     assert '"jsonschema==${JSONSCHEMA_VERSION}" PyYAML' not in script
@@ -285,6 +287,28 @@ def test_docker_prune_cron_uses_single_line_without_escaped_spaces() -> None:
     assert "docker system prune" not in script
 
 
+# TrueNAS runs bash 5, util-linux flock and Python 3.11+; macOS /usr/bin:/bin has
+# bash 3.2 (no mapfile), no flock and Python 3.9. Use the caller's interpreters.
+BASH = shutil.which("bash") or "bash"
+
+
+def _portable_tools(bin_dir: Path) -> None:
+    (bin_dir / "bash").symlink_to(BASH)
+    # A wrapper, not a symlink: a symlinked venv interpreter loses the venv packages.
+    _stub(bin_dir, "python3", f'exec "{sys.executable}" "$@"')
+    if not shutil.which("flock", path="/usr/bin:/bin"):
+        _stub(bin_dir, "flock", "exit 0")
+    if subprocess.run(["date", "-d", "@0"], capture_output=True, check=False).returncode:
+        # BSD date: emulate only `date -d <ISO-8601> +FORMAT`, as cron.sh uses it.
+        _stub(bin_dir, "date", f'''[ "$1" = -d ] || exec /bin/date "$@"
+exec "{sys.executable}" -c '
+import datetime, re, sys
+value = re.sub(r"\\.[0-9]+", "", sys.argv[1]).replace("Z", "+00:00")
+when = datetime.datetime.fromisoformat(value)
+print(int(when.timestamp()) if sys.argv[2] == "+%s" else when.astimezone().strftime(sys.argv[2][1:]))
+' "$2" "$3"''')
+
+
 def _stub(bin_dir: Path, name: str, body: str) -> None:
     path = bin_dir / name
     path.write_text("#!/usr/bin/env bash\n" + body + "\n", encoding="utf-8")
@@ -326,6 +350,11 @@ def _git(cwd: Path, *args: str) -> str:
             "FastAPI Cloud is not fully healthy (status=degraded, failing: sensor)",
             id="degraded-cloud-skips",
         ),
+        pytest.param(
+            '{"status":"healthy","components":{"api":{"status":"healthy"}}}',
+            "deferred during the coder night chain (0-23 h Europe/Paris)",
+            id="quiet-hours-defers",
+        ),
     ],
 )
 def test_cron_reports_runtime_and_gates_fastapi_on_cloud_health(tmp_path: Path, health: str, expected: str) -> None:
@@ -361,6 +390,7 @@ def test_cron_reports_runtime_and_gates_fastapi_on_cloud_health(tmp_path: Path, 
 
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
+    _portable_tools(bin_dir)
     _stub(bin_dir, "logger", "exit 0")
     _stub(
         bin_dir,
@@ -410,6 +440,8 @@ esac""",
         "NABLA_CRON_SECURITY_AUDIT_IMPORT_ENABLED": "false",
         "NABLA_CRON_CONVERGE_ENABLED": "false",
         "NABLA_REBOOT_STATE_ROOT": str(tmp_path / "reboot"),
+        # Plage de report de 0 à 23 h = toujours reportée ; vide = indépendant de l'horloge.
+        "NABLA_CRON_FASTAPI_QUIET_HOURS": "0-23" if "deferred" in expected else "",
     }
     if "Reboot transaction active" in expected:
         state = tmp_path / "reboot" / "tx"
@@ -417,7 +449,7 @@ esac""",
         (state / "phase").write_text("PREPARED\n", encoding="utf-8")
         (tmp_path / "reboot" / "latest").write_text(f"{state}\n", encoding="utf-8")
     result = subprocess.run(
-        ["bash", str(CRON), str(checkout)],
+        [BASH, str(CRON), str(checkout)],
         capture_output=True,
         text=True,
         env=env,
@@ -470,7 +502,7 @@ def test_cron_moves_changed_submodules_but_not_fastapi(tmp_path: Path) -> None:
         _git(parent / f"apps/{name}", "checkout", "-q", "HEAD~1")
 
     run = subprocess.run(
-        ["bash", "-c", f'log_info() {{ echo "INFO $*"; }}; log_error() {{ echo "ERROR $*"; }}\n'
+        [BASH, "-c", f'log_info() {{ echo "INFO $*"; }}; log_error() {{ echo "ERROR $*"; }}\n'
          f'FASTAPI_SUBMODULE=apps/fastapi\n{function}\nsync_submodules {old}'],
         cwd=parent, capture_output=True, text=True, check=False,
         env={"PATH": "/usr/bin:/bin", "HOME": str(tmp_path), "GIT_CONFIG_COUNT": "1",

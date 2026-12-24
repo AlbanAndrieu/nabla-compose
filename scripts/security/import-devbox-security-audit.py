@@ -23,6 +23,7 @@ import os
 from pathlib import Path
 import re
 import runpy
+import stat
 import subprocess
 import sys
 import tempfile
@@ -58,10 +59,21 @@ def pending(runs_root: Path, inbox: Path, repos: dict):
                 yield repo, target, run, staged
 
 
+def read_regular(path: Path, limit: int = MAX_FINDINGS_BYTES) -> bytes:
+    """Lit un fichier ordinaire du run : la devbox ne doit pas pouvoir bloquer
+    l'import root avec une FIFO ni le rediriger avec un lien symbolique."""
+    fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+    with os.fdopen(fd, "rb") as handle:
+        info = os.fstat(handle.fileno())
+        if not stat.S_ISREG(info.st_mode) or info.st_size > limit:
+            raise ValueError(f"{path.name} must be a regular file under {limit} bytes")
+        return handle.read(limit + 1)
+
+
 def needs_validation(run: Path) -> list:
     """findings.json du run, identique à son manifeste de scellement."""
-    data = (run / "findings.json").read_bytes()
-    manifest = json.loads((run / "manifest.json").read_text(encoding="utf-8"))
+    data = read_regular(run / "findings.json")
+    manifest = json.loads(read_regular(run / "manifest.json"))
     if len(data) > MAX_FINDINGS_BYTES or hashlib.sha256(data).hexdigest() != manifest.get("findings.json"):
         raise ValueError("findings.json differs from the sealed manifest")
     records = json.loads(data)

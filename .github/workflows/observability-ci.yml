@@ -9,19 +9,6 @@ on:
   pull_request:
     branches: ["master"]
     types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - apps/grafana/**
-      - apps/prometheus/**
-      - apps/gatus/**
-      - apps/autokuma/static/generated-monitors.json
-      - scripts/observability/**
-      - tests/test_observability_contract.py
-      - tests/test_observability_wave2_versions.py
-      - scripts/prometheus/check-config.sh
-      - .mcp.json
-      - .cursor/mcp.json
-      - config/secrets/manifest.json
-      - .github/workflows/observability-ci.yml
   workflow_dispatch:
 
 concurrency:
@@ -30,7 +17,8 @@ concurrency:
 
 jobs:
   validate:
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    # Runs on every PR, Draft included, so it can be a required check: a path
+    # filter would leave it pending forever, a skipped job would count as passed.
     name: Alloy / Loki / Prometheus contract
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -53,6 +41,21 @@ jobs:
         run: |
           python -m pip install --disable-pip-version-check bashate==2.1.1
           bashate -i E003,E006 scripts/observability/*.sh
+
+      - name: Pull the pinned images
+        shell: bash
+        run: |
+          # Docker Hub sometimes refuses its token: retry the download, never a failed check.
+          grep -Eo '(prom|grafana)/[a-z]+:[A-Za-z0-9.]+@sha256:[0-9a-f]{64}' .github/workflows/observability-ci.yml |
+            sort -u |
+            while IFS= read -r image; do
+              for delay in 5 15 0; do
+                docker pull --quiet "$image" && continue 2
+                sleep "$delay"
+              done
+              echo "::error::Docker Hub refused ${image} three times"
+              exit 1
+            done
 
       - name: Validate Prometheus configuration
         shell: bash
@@ -82,6 +85,19 @@ jobs:
             prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c \
             check config /etc/prometheus/prometheus.yml
 
+      - name: Test Prometheus rules
+        shell: bash
+        run: |
+          docker run --rm \
+            --read-only \
+            --tmpfs /tmp \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            --entrypoint /bin/sh \
+            -v "${PWD}/apps/prometheus:/etc/prometheus:ro" \
+            prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c \
+            -c 'promtool test rules /etc/prometheus/tests/*.test.yml'
+
       - name: Validate Alloy configuration
         shell: bash
         run: |
@@ -102,6 +118,6 @@ jobs:
             --cap-drop ALL \
             --security-opt no-new-privileges \
             -v "${PWD}/apps/grafana/config:/config:ro" \
-            grafana/loki:3.7.11 \
+            grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e \
             -config.file=/config/loki.yml \
             -verify-config=true

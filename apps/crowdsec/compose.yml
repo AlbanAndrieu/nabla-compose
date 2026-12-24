@@ -29,6 +29,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/crowdsec
     image: crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42
+    security_opt:
+      - no-new-privileges:true
     container_name: crowdsec
     restart: unless-stopped
     mem_limit: 384m
@@ -44,20 +46,13 @@ services:
         provider: truenas-app
         appId: crowdsec
         containerService: crowdsec
-      # pfSense uses the LAPI: start right after Loki, next to Wazuh.
+      # After Traefik, before Suricata, whose files it reads.
       lifecycle:
         phase: platform-services
         priority: 30
         # No App requires CrowdSec: its failure must not keep later waves down.
         blocksLaterWaves: false
       relations:
-        - target: loki
-          type: dependsOn
-          strength: required
-          description: CrowdSec consumes the canonical pfSense RFC5424 stream already centralized by Alloy into Loki.
-          evidence:
-            - apps/crowdsec/acquis.d/security.yaml
-            - apps/grafana/config/alloy.alloy:loki.source.syslog
         - target: suricata
           type: dependsOn
           strength: optional
@@ -98,10 +93,13 @@ services:
       - path: /mnt/cpool/secrets/runtime/crowdsec/.env.secrets
         required: false
     environment:
-      COLLECTIONS: crowdsecurity/pfsense crowdsecurity/suricata crowdsecurity/traefik crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
+      # Read by cloudflare-worker-bouncer only.
+      CLOUDFLARE_CROWDSEC_BOUNCER_TOKEN: ""
+      COLLECTIONS: crowdsecurity/suricata crowdsecurity/traefik crowdsecurity/appsec-virtual-patching crowdsecurity/appsec-generic-rules
       # pfSense evidence on 2026-10-10 showed an internal leaky-bucket spin:
       # 19,899,999 failed sends / 19,900,000 attempts with sigclosed=0.
-      # Keep the rest of the pfSense collection while removing only this scenario.
+      # The collection is no longer requested (pfSense retired 18/11), but the persistent
+      # crowdsec_config volume may still hold it: keep the scenario disabled.
       DISABLE_SCENARIOS: firewallservices/pf-scan-multi_ports
       TZ: ${TZ:-Europe/Paris}
     ports:
@@ -153,6 +151,8 @@ services:
     env_file:
       - path: /mnt/cpool/secrets/runtime/crowdsec/.env.secrets
         required: false
+    environment:
+      BOUNCER_KEY_PFSENSE_FIREWALL: ""
     healthcheck:
       test:
         [

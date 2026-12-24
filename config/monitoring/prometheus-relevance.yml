@@ -32,3 +32,24 @@ services:
   keycloak:
     scrapes:
       - keycloak # relevance derived from custom-apps.yml state (stopped/planned)
+  prowlarr:
+    scrapes:
+      - exportarr_prowlarr # pile média, planned au catalogue
+  radarr:
+    scrapes:
+      - exportarr_radarr # pile média, planned au catalogue
+  sonarr:
+    scrapes:
+      - exportarr_sonarr # pile média, planned au catalogue
+  lidarr:
+    scrapes:
+      - exportarr_lidarr # pile média, planned au catalogue
+  bazarr:
+    scrapes:
+      - exportarr_bazarr # pile média, planned au catalogue
+  qbittorrent:
+    scrapes:
+      - qbittorrent # pile média, planned au catalogue
+  jellyfin:
+    scrapes:
+      - jellyfin # pile média, planned au catalogue

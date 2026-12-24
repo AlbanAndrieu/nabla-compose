@@ -10,7 +10,7 @@ ROUTES = {d["model_name"]: d for d in CONFIG["model_list"]}
 
 
 def test_paid_code_routes_have_weekly_caps():
-    for name, cap in (("claude-sonnet-5-5", 50), ("gpt-5.3-codex-plus", 20), ("gpt-6-astra", 120)):
+    for name, cap in (("claude-sonnet-5-5", 50), ("gpt-5.3-codex-plus", 20), ("gpt-6-astra", 90), ("coder", 30), ("codex-chatgpt", 50)):
         params = ROUTES[name]["litellm_params"]
         assert (params.get("max_budget"), params.get("budget_duration")) == (cap, "7d"), name
 
@@ -19,12 +19,14 @@ def test_capped_routes_fall_back_to_a_cheaper_route():
     # Over budget, the router drops the deployment: the next group in the chain must exist.
     chains = {k: v for item in CONFIG["litellm_settings"]["fallbacks"] for k, v in item.items()}
     assert chains["gpt-5.3-codex-plus"][0] == "gpt-6-astra"
-    assert chains["claude-sonnet-5-5"] == ["gpt-6-astra", "gpt-4.1"]
-    assert chains["gpt-6-astra"] == ["gpt-4.1"]
+    assert chains["claude-sonnet-5-5"] == ["gpt-6-astra", "gpt-4.1-code"]
+    assert chains["gpt-6-astra"] == ["gpt-4.1-code"]
 
 
 def test_budget_counters_survive_restarts():
     assert CONFIG["router_settings"]["redis_url"] == "os.environ/REDIS_URL"
+    # Suite d'un raisonnement chiffré sur le déploiement émetteur (passe OpenHands du 23/12).
+    assert "encrypted_content_affinity" in CONFIG["router_settings"]["optional_pre_call_checks"]
 
 
 def test_claude_marks_its_prompt_cache_points():

@@ -288,8 +288,8 @@ class AgentQualityGateContractTests(unittest.TestCase):
             encoding="utf-8"
         )
         mise = (ROOT / "mise.toml").read_text(encoding="utf-8")
-        self.assertIn('node = "24.22.1"', mise)
-        self.assertIn('NODE_VERSION="${NABLA_NODE_VERSION:-24.22.1}"', script)
+        self.assertIn('node = "26.15.1"', mise)
+        self.assertIn('NODE_VERSION="${NABLA_NODE_VERSION:-26.15.1}"', script)
         self.assertIn('"node@${NODE_VERSION}"', script)
         # The Biome hook runs with language_version: system and needs npm too.
         self.assertIn("for node_tool in node npm npx; do", script)
@@ -327,7 +327,7 @@ class AgentQualityGateContractTests(unittest.TestCase):
         self.assertIn("nabla-compose operator path", bootstrap)
         self.assertIn("$HOME/.local/bin", bootstrap)
         self.assertIn("$NABLA_TRUENAS_DEV_VENV/bin", bootstrap)
-        self.assertIn('PYTEST_VERSION="${NABLA_PYTEST_VERSION:-9.1.1}"', bootstrap)
+        self.assertIn('PYTEST_VERSION="${NABLA_PYTEST_VERSION:-9.2.0}"', bootstrap)
         self.assertIn('"pytest==${PYTEST_VERSION}"', bootstrap)
 
     def test_precommit_config_parses_and_local_hook_ids_are_unique(self) -> None:
@@ -435,6 +435,11 @@ class AgentQualityGateContractTests(unittest.TestCase):
         self.assertIn("complete suite runs once below", text)
         self.assertIn("full tests passed once", text)
         self.assertEqual(text.count("agent-quality-gate.sh --publish"), 1)
+        # Verdict en cache par SHA : lu après le contrôle d'arbre propre, écrit
+        # seulement après la porte de publication réussie (set -e).
+        self.assertLess(text.index("QG_PRE_PUSH_DIRTY"), text.index('-f "${pass_marker}"'))
+        self.assertLess(text.index("agent-quality-gate.sh --publish"), text.rindex('>"${pass_marker}"'))
+        self.assertIn("AGENT_PRE_PUSH_NO_CACHE", text)
 
     def test_test_package_removes_hook_git_repository_redirection(self) -> None:
         hostile = os.environ | {
@@ -478,7 +483,7 @@ class AgentQualityGateContractTests(unittest.TestCase):
             config,
         )
         self.assertIn("tests/test_catalog_v2_exports.py", config)
-        self.assertGreaterEqual(config.count('"pytest==9.1.1"'), 4)
+        self.assertGreaterEqual(config.count('"pytest==9.2.0"'), 4)
         self.assertIn("docker-compose(?:-truenas)?[.]yml", config)
         self.assertIn("truenas-deployment-automation-contract", config)
         self.assertGreaterEqual(config.count("(?:[.-][^./]+)?"), 3)
@@ -604,7 +609,7 @@ class AgentQualityGateContractTests(unittest.TestCase):
             "entry: python -m pytest -q tests/test_agent_quality_gate_contract.py",
             config,
         )
-        self.assertIn('"pytest==9.1.1"', config)
+        self.assertIn('"pytest==9.2.0"', config)
         self.assertNotIn(
             "entry: python -m unittest tests.test_agent_quality_gate_contract -v",
             config,
@@ -734,13 +739,10 @@ class AgentQualityGateContractTests(unittest.TestCase):
         self.assertNotIn("contents: write", workflow)
 
     def test_heavy_specialized_jobs_skip_drafts_and_resume_when_ready(self) -> None:
-        for path in (
-            ".github/workflows/observability-ci.yml",
-            ".github/workflows/terragrunt-ci.yaml",
-        ):
-            workflow = (ROOT / path).read_text(encoding="utf-8")
-            self.assertIn("github.event.pull_request.draft == false", workflow, path)
-            self.assertIn("ready_for_review", workflow, path)
+        path = ".github/workflows/terragrunt-ci.yaml"
+        workflow = (ROOT / path).read_text(encoding="utf-8")
+        self.assertIn("github.event.pull_request.draft == false", workflow, path)
+        self.assertIn("ready_for_review", workflow, path)
 
     def test_runtime_baseline_workflow_is_bounded_and_targetable(self) -> None:
         workflow = (
@@ -767,10 +769,13 @@ class AgentQualityGateContractTests(unittest.TestCase):
         self.assertIn("bash scripts/agent-quality-gate.sh --ci", raw)
         self.assertLess(
             raw.index("bash scripts/agent-quality-gate.sh --preflight"),
-            raw.index("name: Setup Python"),
+            raw.index("name: Set up mise tools"),
         )
-        self.assertIn("pre-commit==4.6.2", raw)
-        self.assertIn("pytest==9.1.1", raw)
+        # Les versions viennent de pyproject.toml/uv.lock, comme sur le poste.
+        self.assertIn("uv sync --frozen", raw)
+        pyproject = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
+        self.assertIn('"pre-commit==4.7.0"', pyproject)
+        self.assertIn('"pytest==9.2.0"', pyproject)
         self.assertIn("restore-keys:", raw)
         self.assertIn("Detect MegaLinter security/IaC scope", raw)
         self.assertNotIn("[.](ya?ml|json5?|sh)$", raw)

@@ -12,6 +12,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: resource:default/opensearch
     image: docker.io/langflowai/openrag-opensearch:${OPENRAG_VERSION:-0.8.2}
+    security_opt:
+      - no-new-privileges:true
     build:
       context: .
       dockerfile: Dockerfile
@@ -49,9 +51,11 @@ services:
       - name: web
         target: 9200
         published: "${OPENSEARCH_PORT:-9200}"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: https
-      - "${OPENSEARCH_PERF_PORT:-9600}:9600"
+      # Host tools and SSH tunnels only: TrueNAS itself.
+      - "127.0.0.1:${OPENSEARCH_PORT:-9200}:9200"
     volumes:
       - /mnt/cpool/opensearch/data:/usr/share/opensearch/data
     stop_grace_period: 2m
@@ -78,11 +82,12 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/opensearch-security
     image: docker.io/opensearchproject/opensearch:2.19.9@sha256:a18d1ba5245830372a50c159074e35caefbd9bf8300a3183815a5b6bae181b43
+    security_opt:
+      - no-new-privileges:true
     container_name: opensearch-security
     hostname: opensearch-security
-    # Its consumers (graylog, wazuh-forwarder) do not run: kept out of the default start (21/11,
-    # performance plan item 7, about 1.6 GiB). `--profile security` brings it back.
-    profiles: ["security"]
+    # Back in the default start on owner decision (22/12): its exporter (:9115) feeds Prometheus.
+    # Out of the default start from 21/11 to 22/12 (performance plan item 7, about 1.6 GiB).
     restart: unless-stopped
     # JVM memory cap (2026-11-06): 1g heap (OPENSEARCH_JAVA_OPTS) plus Lucene off-heap; an OOM stays in this cgroup.
     mem_limit: 2g
@@ -128,6 +133,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/opensearch-dashboards
     image: docker.io/opensearchproject/opensearch-dashboards:3.6.0@sha256:1ddd64e3a07fd98bc20ccf5174760b51795630a602b81102b37d1e9ee82cb7a9
+    security_opt:
+      - no-new-privileges:true
     mem_limit: 448m
     container_name: ${COMPOSE_PROJECT_NAME:-openrag}-dashboards
     x-nabla:
@@ -156,7 +163,7 @@ services:
       OPENSEARCH_USERNAME: "${OPENSEARCH_USERNAME:-admin}"
       OPENSEARCH_PASSWORD: ${OPENSEARCH_PASSWORD}
     ports:
-      - "${OPENSEARCH_DASHBOARDS_PORT:-5601}:5601"
+      - "172.17.0.24:${OPENSEARCH_DASHBOARDS_PORT:-5601}:5601"
     networks:
       - intranet
 

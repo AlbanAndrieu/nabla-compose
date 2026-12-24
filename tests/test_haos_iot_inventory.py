@@ -163,3 +163,26 @@ def test_other_home_devices_and_explicit_scale_domain(registry: Path) -> None:
         assert record["protocol_hint"] == "unknown"
     assert "PRIVATE-" not in explicit.read_text(encoding="utf-8")
     assert run_export(registry, "--domain", "bad/domain", "--check").returncode == 2
+
+
+@pytest.mark.parametrize("kind", ["missing-entry", "empty-entry", "missing-parent", "self-parent"])
+def test_inconsistent_identity_is_not_exported(registry: Path, kind: str) -> None:
+    """Une identité incohérente exige une revue, jamais un export silencieux."""
+    path = registry / ".storage/core.device_registry"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    device = data["data"]["devices"][0]
+    if kind == "missing-entry":
+        device["config_entries"].append("PRIVATE-MISSING")
+    elif kind == "empty-entry":
+        device["config_entries"].append("")
+    elif kind == "missing-parent":
+        device["via_device_id"] = "0" * 32
+    else:
+        device["via_device_id"] = device["id"]
+    path.write_text(json.dumps(data), encoding="utf-8")
+    output = registry / "inventory.json"
+    result = run_export(registry, "--output", str(output))
+    assert result.returncode == 1
+    assert "NOT_VERIFIED" in result.stderr
+    assert "PRIVATE-MISSING" not in result.stdout + result.stderr
+    assert not output.exists()

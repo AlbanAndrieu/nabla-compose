@@ -23,7 +23,7 @@ TASK_CONTEXT = ROOT / "scripts" / "agent-task-context.py"
 DAGGER_STABLE = "0.21.12"
 DAGGER_BETA = "v1.0.0-beta.15"
 HYPERFINE = "2.0.0"
-BIOME_VERSION = "2.4.12"
+BIOME_VERSION = "2.6.11"
 BIOME_BASE_IMAGE = (
     "node:25-alpine@sha256:"
     "f4769ca6eeb6ebbd15eb9c8233afed856e437b75f486f7fccaa81d7c8ad56007"
@@ -112,7 +112,7 @@ def test_biome_dependency_matches_native_and_dagger_paths() -> None:
         for key in lock["packages"]
         if key.startswith("node_modules/@biomejs/cli-")
     ]
-    assert len(platform_entries) == 8
+    assert len(platform_entries) == 10
     assert all(lock["packages"][key]["version"] == BIOME_VERSION for key in platform_entries)
 
 

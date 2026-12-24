@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:943e5f620eb1f7581daf80b01d53ae369e6dce86471ca1f837be304f56f48b37",
+  "catalogRevision": "sha256:514761bd7738f3f59ce5e05c828dc9fd13f9b7bd8c29c3e61f892f8be22257b5",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -88,7 +88,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "adguardhome",
         "tags": [
@@ -2350,6 +2350,9 @@
       "entityRef": "component:default/dsomm-baseline",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/status-source": "job"
+        },
         "description": "Evidence scanner producing supporting DSOMM baseline reports for human review.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -3266,6 +3269,7 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:hello-nginx",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/nginx/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -3471,7 +3475,7 @@
         "owner": "group:default/nabla-platform",
         "subcomponentOf": "component:default/homarr",
         "system": "system:default/nabla-homelab",
-        "type": "controller"
+        "type": "job"
       },
       "x-nabla": {
         "releasePolicy": {
@@ -3577,6 +3581,7 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:honeypot",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/honeypot/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -4885,14 +4890,21 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "directory-reads-through-az-cli-or-entra-portal",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-22",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/mcpentra/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
         "description": "Read-only Microsoft Entra ID / Graph MCP (Lokka), LAN-only behind a bearer.",
         "labels": {
-          "albandrieu.com/bia-scope": "inherited",
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "mcpentra",
         "tags": [
@@ -5602,6 +5614,43 @@
           "image": "aauren/ntopng-exporter:v1.8.0@sha256:899c0465856a81caeddc76ea1f62f37cfb7c0a8c7b41917cf7cf84faeeb8418a",
           "provider": "truenas-app",
           "source": "apps/ntopng-exporter/compose.yml#services/ntopng-exporter"
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "component:default/observabilitygateway",
+      "kind": "Component",
+      "metadata": {
+        "labels": {
+          "albandrieu.com/bia-scope": "inherited",
+          "albandrieu.com/operational-criticality": "high",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "observabilitygateway",
+        "tags": [
+          "observability"
+        ],
+        "title": "Observability Gateway"
+      },
+      "sourcePath": "apps/grafana/catalog-info.yaml",
+      "spec": {
+        "lifecycle": "production",
+        "owner": "group:default/nabla-platform",
+        "subcomponentOf": "component:default/grafana",
+        "system": "system:default/nabla-homelab",
+        "type": "reverse-proxy"
+      },
+      "x-nabla": {
+        "releasePolicy": {
+          "ltsProduct": "nginx"
+        },
+        "runtime": {
+          "appId": "grafana",
+          "containerService": "observability-gateway",
+          "image": "nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8",
+          "provider": "truenas-app",
+          "source": "apps/grafana/compose.yml#services/observability-gateway"
         }
       }
     },
@@ -6473,9 +6522,6 @@
         },
         "runtime": {
           "appId": "opensearch",
-          "composeProfiles": [
-            "security"
-          ],
           "containerService": "opensearch-security",
           "image": "docker.io/opensearchproject/opensearch:2.19.9@sha256:a18d1ba5245830372a50c159074e35caefbd9bf8300a3183815a5b6bae181b43",
           "provider": "truenas-app",
@@ -6488,6 +6534,9 @@
       "entityRef": "component:default/opensearch-security-exporter",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/status-source": "gatus:opensearch-security-exporter"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -6512,9 +6561,6 @@
       },
       "x-nabla": {
         "runtime": {
-          "composeProfiles": [
-            "security"
-          ],
           "containerService": "opensearch-security-exporter",
           "image": "quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0@sha256:a056739b095df4baaa076f0b31321394233da9a240eeada2623d1b028b7ee7a6",
           "provider": "truenas-app",
@@ -7026,7 +7072,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "plumber-albandrieu",
         "tags": [
@@ -7946,7 +7992,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "retired"
         },
         "name": "reactive-albandrieu",
         "tags": [
@@ -9188,7 +9234,8 @@
           "albandrieu.com/bia-mtpd": "P1D",
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "PT4H",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:site-alban"
         },
         "description": "Public Next.js site www.albanandrieu.com hosted on Vercel; declared here because it is not a Compose App.",
         "labels": {
@@ -9262,7 +9309,8 @@
           "albandrieu.com/bia-mtpd": "P3D",
           "albandrieu.com/bia-reviewed-at": "2026-12-21",
           "albandrieu.com/bia-rto": "P1D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:site-bababou"
         },
         "description": "Public Next.js site www.bababou.com hosted on Vercel (repository nabla-site-bababou); declared here because it is not a Compose App.",
         "labels": {
@@ -9958,6 +10006,9 @@
       },
       "sourcePath": "apps/traefik/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "component:default/docker-socket-proxy"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
@@ -10013,6 +10064,9 @@
       },
       "sourcePath": "apps/traefik/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "component:default/docker-socket-proxy"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "subcomponentOf": "component:default/traefik",
@@ -10880,7 +10934,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-20",
           "albandrieu.com/bia-rto": "PT1H",
           "albandrieu.com/bia-status": "validated",
-          "albandrieu.com/lan-address": "192.168.1.254"
+          "albandrieu.com/lan-address": "192.168.1.254",
+          "albandrieu.com/status-source": "gatus:freebox"
         },
         "description": "Primary router and WAN edge since pfSense left (18 November 2026), upstream of the Netgear R7000; secondary DNS for the R7000 relay (DNS ingress ownership). Freebox v8 (r1), LAN 192.168.1.254 on the R7000 WAN side.",
         "labels": {
@@ -10907,6 +10962,9 @@
       "entityRef": "resource:default/gpu-openai-compatible-inference",
       "kind": "Resource",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/status-source": "gatus:gpu-openai-compatible-inference"
+        },
         "description": "Logical GPU inference capability consumed by AI gateways and RAG services; currently backed by the workstation and intended to gain a cloud fallback.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -10977,7 +11035,8 @@
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/lan-address": "172.17.0.19",
-          "albandrieu.com/network": "br0"
+          "albandrieu.com/network": "br0",
+          "albandrieu.com/status-source": "gatus:haos"
         },
         "description": "Fresh Home Assistant OS VM on TrueNAS; Core HTTP on :8123.",
         "labels": {
@@ -11179,7 +11238,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-09-21",
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:talos"
         },
         "description": "Talos-backed Kubernetes cluster hosted on TrueNAS.",
         "labels": {
@@ -11220,6 +11280,39 @@
           "kind": "orchestrator",
           "presentationRole": "core"
         }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/link-somfy",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "manual-restore-can-wait-for-the-operator",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-22",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/lan-address": "172.17.0.63"
+        },
+        "description": "Somfy home automation bridge seen on the LAN by Scanopy; DHCP lease from the R7000.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "link-somfy",
+        "tags": [
+          "iot"
+        ],
+        "title": "Somfy link"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "iot-gateway"
       }
     },
     {
@@ -11841,7 +11934,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-20",
           "albandrieu.com/bia-rto": "PT1H",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/lan-address": "172.17.0.1"
+          "albandrieu.com/lan-address": "172.17.0.1",
+          "albandrieu.com/status-source": "gatus:r7000"
         },
         "description": "LAN router behind the Freebox since pfSense removal; DHCP and DNS relay for the LAN, documented in DNS ingress ownership. NetBox identity pending.",
         "labels": {
@@ -11928,6 +12022,39 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/roborock",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "manual-restore-can-wait-for-the-operator",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-22",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/lan-address": "172.17.0.45"
+        },
+        "description": "Roborock robot vacuum seen on the LAN by Scanopy; DHCP lease from the R7000.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "roborock",
+        "tags": [
+          "iot"
+        ],
+        "title": "Roborock vacuum"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "iot-device"
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "resource:default/sonoff-zigbee",
       "kind": "Resource",
       "metadata": {
@@ -11963,7 +12090,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:supabase"
         },
         "description": "Managed cloud PostgreSQL (eu-west-1) outside the homelab: FastAPI Sample production and the Site Alban Stripe webhook ledger.",
         "labels": {
@@ -12014,7 +12142,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-09-21",
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:talos"
         },
         "description": "Immutable operating system for the homelab Kubernetes nodes.",
         "labels": {
@@ -12084,7 +12213,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/lan-address": "172.17.0.53"
+          "albandrieu.com/lan-address": "172.17.0.53",
+          "albandrieu.com/status-source": "gatus:talos-worker-ws"
         },
         "description": "Talos worker VM taloswkws (172.17.0.53, libvirt macvtap on eno1) on the GPU workstation (172.17.0.57): 8 GiB, 4 vCPU of schedulable capacity as a regular worker (test taint removed 07/12), isolated from the GPU inference stack. LAN-only, no WAN exposure.",
         "labels": {
@@ -12167,7 +12297,8 @@
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/lan-address": "172.17.0.50",
-          "albandrieu.com/network": "br0"
+          "albandrieu.com/network": "br0",
+          "albandrieu.com/status-source": "gatus:taloscp01"
         },
         "description": "Talos Linux control-plane VM (single-node scheduling) on TrueNAS.",
         "labels": {
@@ -12242,7 +12373,8 @@
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/lan-address": "172.17.0.51",
-          "albandrieu.com/network": "br0"
+          "albandrieu.com/network": "br0",
+          "albandrieu.com/status-source": "gatus:taloswk01"
         },
         "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
         "labels": {
@@ -12317,7 +12449,8 @@
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/lan-address": "172.17.0.52",
-          "albandrieu.com/network": "br0"
+          "albandrieu.com/network": "br0",
+          "albandrieu.com/status-source": "gatus:taloswk02"
         },
         "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
         "labels": {
@@ -12401,6 +12534,39 @@
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/tempo"
         }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "resource:default/tizen",
+      "kind": "Resource",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "low",
+          "albandrieu.com/bia-mbco": "manual-restore-can-wait-for-the-operator",
+          "albandrieu.com/bia-mtpd": "P7D",
+          "albandrieu.com/bia-reviewed-at": "2026-12-22",
+          "albandrieu.com/bia-rto": "P3D",
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/lan-address": "172.17.0.81"
+        },
+        "description": "Samsung Tizen device (hostname TIZEN) seen on the LAN by Scanopy; DHCP lease from the R7000.",
+        "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "low",
+          "albandrieu.com/operational-state": "active"
+        },
+        "name": "tizen",
+        "tags": [
+          "iot"
+        ],
+        "title": "Samsung Tizen TV"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "iot-device"
       }
     },
     {

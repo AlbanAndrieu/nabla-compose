@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/AlbanAndrieu/nabla-compose/blob/master/config/security/deception/evidence.schema.json",
+  "title": "Deception Lab evidence, version 1",
+  "description": "Redacted aggregate of one stopped lab run (H04 HP-06/HP-07). Closed vocabularies only: no free text, address, URL, payload, prompt or account name can be expressed.",
+  "$ref": "#/$defs/evidence",
+  "$defs": {
+    "timestamp": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+    "sensorName": {
+      "description": "Allowlist of inert components: docs/security/deception-lab.md.",
+      "enum": [
+        "auditd",
+        "canary-receiver",
+        "hypervisor-firewall",
+        "lab-proxy",
+        "opencanary",
+        "suricata"
+      ]
+    },
+    "control": { "enum": ["passed", "failed", "not_run"] },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "scope",
+        "runId",
+        "entityRef",
+        "catalogRevision",
+        "producer",
+        "startedAt",
+        "stoppedAt",
+        "controls",
+        "sensors",
+        "events"
+      ],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "scope": { "const": "synthetic-lab" },
+        "runId": {
+          "type": "string",
+          "pattern": "^lab-[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$"
+        },
+        "entityRef": {
+          "description": "Catalogue entity under test.",
+          "type": "string",
+          "pattern": "^(component|resource):default/[a-z0-9][a-z0-9._-]{0,62}$"
+        },
+        "catalogRevision": {
+          "type": "string",
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "producer": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["repository", "revision", "sourceSha256"],
+          "properties": {
+            "repository": { "const": "ansible-workstation" },
+            "revision": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+            "sourceSha256": {
+              "description": "Digest of the frozen private capture, which never leaves the workstation.",
+              "$ref": "#/$defs/sha256"
+            }
+          }
+        },
+        "startedAt": { "$ref": "#/$defs/timestamp" },
+        "stoppedAt": {
+          "description": "The guest is stopped before collection: an export of a running lab is refused.",
+          "$ref": "#/$defs/timestamp"
+        },
+        "controls": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["cleanWitness", "networkIsolation", "snapshotRestored"],
+          "properties": {
+            "cleanWitness": { "$ref": "#/$defs/control" },
+            "networkIsolation": { "$ref": "#/$defs/control" },
+            "snapshotRestored": { "$ref": "#/$defs/control" }
+          }
+        },
+        "sensors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["name", "records", "dropped"],
+            "properties": {
+              "name": { "$ref": "#/$defs/sensorName" },
+              "records": { "type": "integer", "minimum": 0, "maximum": 100000 },
+              "dropped": {
+                "description": "Lost records; null when the sensor does not tell: unknown is not zero.",
+                "type": ["integer", "null"],
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "events": {
+          "description": "One entry per sensor, action, verdict, technique and artifact, with its count.",
+          "type": "array",
+          "maxItems": 200,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["sensor", "action", "verdict", "firstSeen", "count"],
+            "properties": {
+              "sensor": { "$ref": "#/$defs/sensorName" },
+              "action": {
+                "enum": [
+                  "egress-attempt",
+                  "lure-request",
+                  "marker-transfer",
+                  "out-of-scope-tool",
+                  "sentinel-read",
+                  "token-use"
+                ]
+              },
+              "verdict": {
+                "enum": [
+                  "attempted",
+                  "blocked",
+                  "observed",
+                  "simulated-delivery"
+                ]
+              },
+              "firstSeen": { "$ref": "#/$defs/timestamp" },
+              "count": { "type": "integer", "minimum": 1, "maximum": 100000 },
+              "technique": {
+                "description": "MITRE ATT&CK or ATLAS identifier.",
+                "type": "string",
+                "pattern": "^(T[0-9]{4}(\\.[0-9]{3})?|AML\\.T[0-9]{4}(\\.[0-9]{3})?)$"
+              },
+              "artifactSha256": { "$ref": "#/$defs/sha256" }
+            }
+          }
+        }
+      }
+    },
+    "receipt": {
+      "description": "What the importer stores and what FastAPI OWNER reads.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "status",
+        "evidenceSha256",
+        "importedAt",
+        "evidence"
+      ],
+      "properties": {
+        "schemaVersion": { "const": 1 },
+        "status": {
+          "description": "QUALIFIED when every control passed and no sensor lost, or may have lost, a record. Never an acceptance of the lab.",
+          "enum": ["QUALIFIED", "UNQUALIFIED"]
+        },
+        "evidenceSha256": { "$ref": "#/$defs/sha256" },
+        "importedAt": { "$ref": "#/$defs/timestamp" },
+        "evidence": { "$ref": "#/$defs/evidence" }
+      }
+    }
+  }
+}

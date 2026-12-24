@@ -21,15 +21,16 @@ def load(path: str, name: str):
     return module
 
 
-def test_coder_group_is_codex_then_astra_then_gpt41_then_small_model() -> None:
+def test_coder_group_is_astra_then_astra_then_gpt41_then_small_model() -> None:
     coder, small = ROUTES["coder"], ROUTES["coder-small"]
-    # Plus de crédit Anthropic (20/12) : le groupe IDE sert gpt-5.3-codex, comme le groupe du même nom.
+    # 23/12 (propriétaire) : ni NABLA_FREE ni Codex pour les passes ; le groupe sert Astra par son relais.
     for key in ("model", "api_base", "api_key"):
-        assert coder["litellm_params"][key] == ROUTES["gpt-5.3-codex"]["litellm_params"][key], key
+        assert coder["litellm_params"][key] == ROUTES["gpt-6-astra"]["litellm_params"][key], key
+    assert coder["litellm_params"]["max_budget"] + ROUTES["gpt-6-astra"]["litellm_params"]["max_budget"] == 120
     assert small["litellm_params"]["model"] == ROUTES["gpt-4.1-mini"]["litellm_params"]["model"]
     assert 0 < coder["litellm_params"]["max_budget"] <= 30 and coder["litellm_params"]["budget_duration"] == "7d"
     assert coder["model_info"].get("input_cost_per_token", 1) > 0  # jamais un prix nul : la dépense est comptée
-    assert FALLBACKS["coder"] == ["gpt-6-astra", "gpt-4.1", "coder-small"] and FALLBACKS["coder-small"] == ["bonsai"]
+    assert FALLBACKS["coder"] == ["gpt-6-astra", "gpt-4.1-code", "coder-small"] and FALLBACKS["coder-small"] == []
     assert {"code"} <= set(coder["model_info"]["access_groups"]) & set(small["model_info"]["access_groups"])
 
 
@@ -97,8 +98,29 @@ def test_astra_precedes_gpt41_in_every_code_chain() -> None:
     """Décision du 19/12 : codex, codex-plus, Claude et coder épuisés passent par Astra avant gpt-4.1."""
     for group in ("gpt-5.3-codex", "gpt-5.3-codex-plus", "claude-sonnet-5-5", "coder"):
         chain = FALLBACKS[group]
-        assert chain.index("gpt-6-astra") < chain.index("gpt-4.1"), group
-    assert FALLBACKS["gpt-6-astra"] == ["gpt-4.1"]
+        assert chain.index("gpt-6-astra") < chain.index("gpt-4.1-code"), group
+    assert FALLBACKS["gpt-6-astra"] == ["gpt-4.1-code"]
+
+
+def test_no_code_chain_ends_on_a_local_model() -> None:
+    """23/12 (propriétaire) : le 22/12, Astra plafonnée sur la Workstation, 157 requêtes des passes
+    OpenClaw sont tombées par gpt-4.1 et gpt-4.1-mini sur bonsai-2:9b local. Chaque palier d'une
+    chaîne de code est un relais sans repli Workstation, et la chaîne s'arrête sans modèle local."""
+    local = {"bonsai", "bonsai-think", "bonsai-uncensored", "qwen", "workstation-qwen", "qwen-abliterated"}
+    for group in ("gpt-5.3-codex", "gpt-5.3-codex-plus", "claude-sonnet-5-5", "coder", "gpt-6-astra"):
+        seen, todo = set(), [group]
+        while todo:  # fermeture transitive : un palier peut avoir ses propres replis
+            g = todo.pop()
+            if g not in seen:
+                seen.add(g)
+                todo += FALLBACKS.get(g, CONFIG["litellm_settings"]["default_fallbacks"])
+        assert not seen & local, (group, seen & local)
+        for g in seen:
+            params = ROUTES[g]["litellm_params"]
+            if params.get("api_base") == "os.environ/LITELLM_WORKSTATION_API_BASE":
+                assert params.get("extra_body") == {"disable_fallbacks": True}, g
+    assert ROUTES["gpt-4.1-code"]["litellm_params"]["model"] == ROUTES["gpt-4.1"]["litellm_params"]["model"]
+    assert ROUTES["gpt-4.1-code"]["model_info"]["access_groups"] == ["code"]
 
 
 def test_astra_is_capped_below_the_shared_workstation_key() -> None:
@@ -117,3 +139,34 @@ def test_no_code_chain_relays_to_claude_without_credit() -> None:
     for group in ("gpt-5.3-codex", "gpt-5.3-codex-plus", "coder"):
         assert "claude-sonnet-5-5" not in FALLBACKS[group], group
     assert not ROUTES["coder"]["litellm_params"]["model"].startswith("anthropic/")
+
+
+def test_codex_route_is_free_key_then_chatgpt_plan_and_never_for_passes() -> None:
+    """23/12 (propriétaire) : route `codex` = NABLA_FREE puis forfait ChatGPT Plus, hors des passes."""
+    codex, plan = ROUTES["codex"], ROUTES["codex-chatgpt"]
+    assert codex["litellm_params"]["api_key"] == "os.environ/NABLA_FREE_OPENAI_API_KEY"
+    assert plan["litellm_params"]["model"].startswith("chatgpt/") and "api_key" not in plan["litellm_params"]
+    assert FALLBACKS["codex"] == ["codex-chatgpt"] and FALLBACKS["codex-chatgpt"] == []
+    # Un coût même pour le forfait : l'usage est mesuré et plafonné.
+    assert all(r["model_info"]["input_cost_per_token"] > 0 for r in (codex, plan))
+    free = [r["model_name"] for r in CONFIG["model_list"]
+            if r["litellm_params"].get("api_key") == "os.environ/NABLA_FREE_OPENAI_API_KEY"
+            or r["litellm_params"]["model"].startswith("chatgpt/")]
+    for name in free:
+        assert ROUTES[name]["model_info"]["access_groups"] == ["codex"], name
+    passes = json.loads((ROOT / "config/litellm/app-keys.json").read_text(encoding="utf-8"))
+    for key in passes["keys"]:
+        if key["alias"].startswith("openhands"):
+            assert not set(key["models"]) & set(free), key["alias"]
+    for group in ("coder", *FALLBACKS["coder"]):
+        assert group not in free, group
+
+
+def test_gpu_routes_cost_nothing_and_paid_custom_prices_count_the_cache() -> None:
+    """23/12 (propriétaire) : coût nul sur le GPU de la Workstation ; ailleurs, le cache au prix réel."""
+    for route in CONFIG["model_list"]:
+        info, model = route.get("model_info") or {}, route["litellm_params"]["model"]
+        if info.get("nabla_local") and not model.startswith("auto_router/"):
+            assert (info.get("input_cost_per_token"), info.get("output_cost_per_token")) == (0, 0), route["model_name"]
+        elif info.get("input_cost_per_token") and model.startswith(("openai/", "chatgpt/")):
+            assert info.get("cache_read_input_token_cost") or "pro" in model, route["model_name"]

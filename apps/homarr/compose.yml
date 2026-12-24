@@ -151,6 +151,8 @@ services:
     env_file:
       - /mnt/cpool/secrets/runtime/homarr/.env.secrets
     environment:
+      # The reconciler uses the API only, not the key that encrypts stored credentials.
+      SECRET_ENCRYPTION_KEY: ""
       HOMARR_BASE_URL: http://homarr:7575
       HOMARR_MANIFEST: /config/nabla/apps.json
       HOMARR_BOARDS_CONFIG: /config/boards.json

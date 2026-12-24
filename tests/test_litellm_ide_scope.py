@@ -13,7 +13,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 CONFIG = yaml.safe_load((ROOT / "apps/litellm/config.yaml").read_text(encoding="utf-8"))
 FALLBACKS = {k: v for entry in CONFIG["litellm_settings"]["fallbacks"] for k, v in entry.items()}
-IDE_SCOPE = ["coder", "coder-small", "gpt-6-astra", "gpt-4.1", "bonsai"]
+IDE_SCOPE = ["coder", "coder-small", "gpt-6-astra", "gpt-4.1", "gpt-4.1-code"]
 
 
 def ide_keys() -> dict[str, list[str]]:
@@ -29,10 +29,10 @@ def ide_keys() -> dict[str, list[str]]:
 
 
 def test_every_ide_key_declares_the_same_scope() -> None:
-    assert ide_keys() == {alias: IDE_SCOPE for alias in ("opencode-nabla", "openhands", "bababou-bb10")}
+    assert ide_keys() == {alias: IDE_SCOPE for alias in ("ide", "openhands", "bench_model")}
 
 
 def test_the_scope_covers_the_whole_coder_chain_with_astra_first() -> None:
-    # Codex NABLA_FREE épuisé : Astra d'abord, puis gpt-4.1, puis le petit modèle local.
+    # Codex NABLA_FREE épuisé : Astra d'abord, puis gpt-4.1-code, puis le petit modèle, jamais bonsai (23/12).
     assert FALLBACKS["coder"][0] == "gpt-6-astra"
     assert set(FALLBACKS["coder"]) | set(FALLBACKS["coder-small"]) | {"coder"} <= set(IDE_SCOPE)

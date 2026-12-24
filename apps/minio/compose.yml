@@ -12,6 +12,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: resource:default/minio
     image: cgr.dev/chainguard/minio:latest@sha256:2ef0154c31a4a98c80a338a39776e8797c13068bcfd9313fa77b8de95584fae5
+    security_opt:
+      - no-new-privileges:true
     container_name: minio
     x-nabla:
       id: minio
@@ -48,11 +50,12 @@ services:
       HOME: /tmp
     ports:
       # S3 API, pour Langfuse
-      - "9002:9000"
+      - "172.17.0.24:9002:9000"
       # Console admin
       - name: web
         target: 9001
         published: "9091"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
     volumes:

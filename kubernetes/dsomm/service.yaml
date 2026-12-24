@@ -1,0 +1,19 @@
+# Joint sur http://172.17.0.50:30588. `Cluster` est voulu : la workstation ne joint pas
+# sa propre VM taloswkws (macvtap), un autre nœud doit relayer. En échange, l'IP source
+# est remplacée et la NetworkPolicy ne distingue pas les appelants du LAN. L'exposition
+# est celle de l'App TrueNAS : LAN, lecture seule, sans authentification, jamais Internet.
+apiVersion: v1
+kind: Service
+metadata:
+  name: dsomm
+  namespace: dsomm
+spec:
+  type: NodePort
+  externalTrafficPolicy: Cluster
+  selector:
+    app.kubernetes.io/name: dsomm
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+      nodePort: 30588

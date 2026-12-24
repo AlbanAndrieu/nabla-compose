@@ -38,7 +38,7 @@ python3 scripts/truenas/reconcile-gatus-catalog.py \
 
 # Snapshot privé sans affichage du corps HTTP ni des secrets :
 umask 077
-curl -fsS --max-time 10 http://127.0.0.1:8085/api/v1/endpoints/statuses \
+curl -fsS --max-time 10 http://172.17.0.24:8085/api/v1/endpoints/statuses \
   -o /tmp/gatus-statuses-private.json
 python3 scripts/truenas/reconcile-gatus-catalog.py \
   --statuses /tmp/gatus-statuses-private.json \

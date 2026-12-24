@@ -112,6 +112,8 @@ model_list:
       request_timeout: 300
     model_info:
       nabla_local: true
+      input_cost_per_token: 0
+      output_cost_per_token: 0
       mode: embedding
 
   # Compatibility alias: same nomic model on the workstation, no TrueNAS runtime.
@@ -122,6 +124,8 @@ model_list:
       api_base: "http://172.17.0.57:11434"
     model_info:
       nabla_local: true
+      input_cost_per_token: 0
+      output_cost_per_token: 0
       mode: embedding
 
   # OpenClaw embedding governance: model-specific aliases. Do NOT configure
@@ -247,6 +251,23 @@ model_list:
       supports_function_calling: true
       access_groups: [chat]
 
+  # Code profile relay of gpt-4.1 (propriétaire, 23/12) : même déploiement que gpt-4.1, mais la
+  # Workstation ne se replie pas (disable_fallbacks). Le 22/12, Astra plafonnée sur la Workstation,
+  # les passes OpenClaw sont tombées par gpt-4.1 et gpt-4.1-mini sur bonsai-2:9b local : 157 requêtes
+  # « aucun changement ». Une chaîne de code échoue désormais franchement plutôt que de servir un modèle local.
+  - model_name: gpt-4.1-code
+    litellm_params:
+      model: openai/gpt-4.1
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 180
+      stream_ttft_timeout: 60
+      extra_body: { disable_fallbacks: true }
+    model_info:
+      mode: chat
+      supports_function_calling: true
+      access_groups: [code]
+
   # Legal documents (owner decision 05/12): gpt-4.1 answered 6/6 cited BGB/ECHR/Hague
   # questions in the fastapi-sample use-case suite; qwen3.5:4b, 6/6 locally, is its only
   # fallback (bonsai missed the false-premise cases). A separate group, so the fallback does
@@ -280,21 +301,27 @@ model_list:
 
   # One group for every IDE and coding agent (owner decision 05/12): OpenCode, the OpenClaw
   # devbox, code-server on TrueNAS, Warp. Each tool gets its own key on [coder, coder-small] plus
-  # the fallbacks. Plus de crédit Anthropic (propriétaire, 20/12) : gpt-5.3-codex (clé NABLA_FREE)
-  # remplace Claude Sonnet 5.5, meilleure efficacité mesurée des passes OpenClaw après Claude
-  # (scorecard du 20/12). Le plafond de 30 USD / 7 j du groupe reste distinct de ceux des autres.
+  # the fallbacks. 23/12 (propriétaire) : plus de NABLA_FREE ni de Codex pour les passes, qui
+  # passent par ce groupe ; ils vont à la route `codex`. Le groupe sert Astra par le même relais
+  # que gpt-6-astra, avec sa propre tranche : 30 + 90 USD / 7 j = les 120 USD d'Astra décidés le 21/12.
   - model_name: coder
     litellm_params:
-      model: openai/gpt-5.3-codex
-      api_base: https://api.openai.com/v1
-      api_key: os.environ/NABLA_FREE_OPENAI_API_KEY
-      request_timeout: 180
+      model: openai/gpt-6-astra
+      api_base: os.environ/LITELLM_WORKSTATION_API_BASE
+      api_key: os.environ/LITELLM_IDE_API_KEY
+      request_timeout: 300
       stream_ttft_timeout: 60
+      extra_body: { disable_fallbacks: true }
       max_budget: 30
       budget_duration: 7d
     model_info:
       mode: chat
+      # Prix Azure de LiteLLM (azure/gpt-6-astra) : le cache compte à 10 %, comme sur la facture.
+      input_cost_per_token: 1.0e-05
+      cache_read_input_token_cost: 1.0e-06
+      output_cost_per_token: 5.0e-05
       supports_function_calling: true
+      supports_reasoning: true
       access_groups: [code]
 
   # Small/fast model of the IDEs (titles, summaries, quick edits): 0.85 s p50 in the scope suite.
@@ -305,6 +332,7 @@ model_list:
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 180
       stream_ttft_timeout: 60
+      extra_body: { disable_fallbacks: true }
     model_info:
       mode: chat
       supports_function_calling: true
@@ -323,11 +351,14 @@ model_list:
       api_key: os.environ/LITELLM_IDE_API_KEY
       request_timeout: 300
       stream_ttft_timeout: 60
-      max_budget: 120
+      extra_body: { disable_fallbacks: true }
+      # 90 ici + 30 pour le groupe coder (23/12) : Astra reste à 120 USD / 7 j au total.
+      max_budget: 90
       budget_duration: 7d
     model_info:
       mode: chat
       input_cost_per_token: 1.0e-05
+      cache_read_input_token_cost: 1.0e-06
       output_cost_per_token: 5.0e-05
       supports_function_calling: true
       supports_reasoning: true
@@ -346,6 +377,7 @@ model_list:
     model_info:
       mode: chat
       input_cost_per_token: 7.5e-07
+      cache_read_input_token_cost: 7.5e-08
       output_cost_per_token: 4.5e-06
       supports_function_calling: true
 
@@ -359,6 +391,7 @@ model_list:
     model_info:
       mode: chat
       input_cost_per_token: 2.5e-06
+      cache_read_input_token_cost: 2.5e-07
       output_cost_per_token: 1.5e-05
       supports_function_calling: true
 
@@ -375,12 +408,49 @@ model_list:
       output_cost_per_token: 1.8e-04
       supports_function_calling: true
 
-  # Coding models for the OpenClaw devbox (owner, 04/12/2026), without the Workstation:
-  # gpt-5.3-codex on NABLA_FREE, then NABLA_PLUS, then Astra, then the gpt-4.1 relay
-  # (fallbacks below). Two groups, not `order` in one: on a 429 the router skipped order 2
-  # and went straight to the next fallback (Workstation LiteLLM test, 04/12/2026). api_base
-  # is pinned because the runtime OPENAI_BASE_URL points to an Azure gateway. gpt-5.3-codex
-  # only speaks the Responses API: LiteLLM bridges chat completions, tool calls included.
+  # Route Codex (propriétaire, 23/12/2026), hors passes : groupe d'accès `codex`, absent des clés
+  # des passes (groupe `code`). gpt-5.3-codex sur NABLA_FREE, puis le forfait ChatGPT Plus du
+  # propriétaire (fournisseur chatgpt/ de LiteLLM, sans clé API). Deux groupes, pas `order` : sur
+  # un 429 le routeur sautait l'ordre 2 (04/12). api_base épinglé : OPENAI_BASE_URL du runtime
+  # pointe vers une passerelle Azure. Prix catalogue LiteLLM, cache compris.
+  - model_name: codex
+    litellm_params:
+      model: openai/gpt-5.3-codex
+      api_base: https://api.openai.com/v1
+      api_key: os.environ/NABLA_FREE_OPENAI_API_KEY
+      request_timeout: 180
+      stream_ttft_timeout: 60
+    model_info:
+      mode: chat
+      input_cost_per_token: 1.75e-06
+      cache_read_input_token_cost: 1.75e-07
+      output_cost_per_token: 1.4e-05
+      supports_function_calling: true
+      access_groups: [codex]
+
+  # Forfait ChatGPT Plus (abonnement, pas de facture au jeton) : le prix API équivalent de
+  # gpt-5.6-sol mesure l'usage et garde un plafond, même si rien n'est facturé en plus.
+  # Jeton OAuth : connexion par code d'appareil faite une fois par le propriétaire, fichier sur le
+  # volume /app/chatgpt (docs/recettes/litellm-codex-chatgpt.md) ; LiteLLM le rafraîchit seul.
+  - model_name: codex-chatgpt
+    litellm_params:
+      model: chatgpt/gpt-5.6-sol
+      chatgpt_auth_file: /app/chatgpt/auth.json
+      request_timeout: 300
+      stream_ttft_timeout: 60
+      max_budget: 50
+      budget_duration: 7d
+    model_info:
+      mode: responses
+      input_cost_per_token: 5.0e-06
+      cache_read_input_token_cost: 5.0e-07
+      output_cost_per_token: 3.0e-05
+      supports_function_calling: true
+      access_groups: [codex]
+
+  # Banc d'essai seulement (clé model-eval-gpt-5.3-codex) : même clé NABLA_FREE que `codex`,
+  # donc hors du groupe `code` des passes. gpt-5.3-codex only speaks the Responses API:
+  # LiteLLM bridges chat completions, tool calls included.
   - model_name: gpt-5.3-codex
     litellm_params:
       model: openai/gpt-5.3-codex
@@ -389,8 +459,11 @@ model_list:
       request_timeout: 180
       stream_ttft_timeout: 60
     model_info:
+      input_cost_per_token: 1.75e-06
+      cache_read_input_token_cost: 1.75e-07
+      output_cost_per_token: 1.4e-05
       supports_function_calling: true
-      access_groups: [code]
+      access_groups: [codex]
 
   - model_name: gpt-5.3-codex-plus
     litellm_params:
@@ -442,6 +515,8 @@ model_list:
       request_timeout: 900
     model_info:
       nabla_local: true
+      input_cost_per_token: 0
+      output_cost_per_token: 0
       mode: chat
       supports_function_calling: true
 
@@ -457,10 +532,9 @@ model_list:
       nabla_local: true
       mode: chat
       supports_function_calling: true
-      # Internal metering quota for on-prem Qwen, NOT a provider invoice.
-      # Verify effective spend counters before treating virtual budget as enforced.
-      input_cost_per_token: 0.000001
-      output_cost_per_token: 0.000002
+      # GPU de la Workstation : coût nul (propriétaire, 23/12), comme toute route nabla_local.
+      input_cost_per_token: 0
+      output_cost_per_token: 0
 
   # Reactive Resume: same model and num_ctx as "bonsai", so both routes share one GPU instance.
   # Its chat sends the whole resume JSON and a patch_resume tool (3/3 edits vs 2/3 for qwen2.5:3b).
@@ -473,6 +547,8 @@ model_list:
       think: false
     model_info:
       nabla_local: true
+      input_cost_per_token: 0
+      output_cost_per_token: 0
 
   # Task-based routing with LiteLLM's local complexity scorer (no external call, <1 ms):
   # short questions stay on the free local bonsai; code and multi-step reasoning go to
@@ -578,13 +654,19 @@ litellm_settings:
     - { "legal-local": [] }
     # Keys calling these groups need the next ones in their scope (enforce_fallback_model_access).
     # Plus de crédit Anthropic (20/12) : Claude n'est plus un relais des chaînes de code.
-    - { "gpt-5.3-codex": ["gpt-5.3-codex-plus", "gpt-6-astra", "gpt-4.1"] }
-    - { "gpt-5.3-codex-plus": ["gpt-6-astra", "gpt-4.1"] }
-    - { "claude-sonnet-5-5": ["gpt-6-astra", "gpt-4.1"] }
-    - { "gpt-6-astra": ["gpt-4.1"] }
-    # Groupe IDE : gpt-5.3-codex, Astra (plafonné), gpt-4.1, puis le petit modèle ; les clés doivent tous les couvrir (et bonsai).
-    - { "coder": ["gpt-6-astra", "gpt-4.1", "coder-small"] }
-    - { "coder-small": ["bonsai"] }
+    # Chaînes de code sans modèle local (propriétaire, 23/12) : gpt-4.1-code et les relais du profil
+    # code coupent aussi les replis de la Workstation ; au bout de la chaîne, une erreur franche.
+    - { "gpt-5.3-codex": ["gpt-5.3-codex-plus", "gpt-6-astra", "gpt-4.1-code"] }
+    # Route Codex : NABLA_FREE puis le forfait ChatGPT Plus, sans relais payant ni modèle local.
+    - { "codex": ["codex-chatgpt"] }
+    - { "codex-chatgpt": [] }
+    - { "gpt-5.3-codex-plus": ["gpt-6-astra", "gpt-4.1-code"] }
+    - { "claude-sonnet-5-5": ["gpt-6-astra", "gpt-4.1-code"] }
+    - { "gpt-6-astra": ["gpt-4.1-code"] }
+    - { "gpt-4.1-code": [] }
+    # Groupe IDE : Astra (tranche coder), Astra (tranche principale), gpt-4.1-code, puis le petit modèle ; les clés doivent tous les couvrir.
+    - { "coder": ["gpt-6-astra", "gpt-4.1-code", "coder-small"] }
+    - { "coder-small": [] }
     # Explicitly no alternate paid/local model for this budget-scoped service.
     - { "fastapi-qwen": [] }
     # Strict paid-model order for Hermes (no local/random model substitution).
@@ -638,6 +720,10 @@ router_settings:
   cooldown_time: 30
   timeout: 120
   enable_pre_call_checks: true
+  # Raisonnement chiffré (Responses API, enable_encrypted_reasoning d'OpenHands) lié à l'organisation qui l'a
+  # émis : renvoyer la suite au même déploiement. 23/12 : passe S1 du site arrêtée en invalid_encrypted_content.
+  optional_pre_call_checks:
+    - encrypted_content_affinity
   # Do not copy the Workstation's five retries: repeated requests amplify 429s.
   num_retries: 1
   # Former names of the Bonsai routes (renamed 05/12), hidden from /models.

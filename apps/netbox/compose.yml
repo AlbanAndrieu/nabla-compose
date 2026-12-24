@@ -11,6 +11,8 @@ services:
   netbox:
     logging: *nabla-logging
     image: ${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.7-5.1.2@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43}
+    security_opt:
+      - no-new-privileges:true
     container_name: netbox
     restart: unless-stopped
     mem_limit: 1792m
@@ -23,6 +25,8 @@ services:
       DB_PORT: ${NETBOX_DB_PORT:-5432}
       DB_NAME: ${NETBOX_DB_NAME:-netbox}
       DB_USER: ${NETBOX_DB_USER:-netbox}
+      DB_SSLMODE: verify-full
+      PGSSLROOTCERT: /etc/nabla/pki/postgres-ca.crt
       REDIS_HOST: ${NETBOX_REDIS_HOST:-redis}
       REDIS_PORT: ${NETBOX_REDIS_PORT:-6379}
       REDIS_DATABASE: ${NETBOX_REDIS_DATABASE:-5}
@@ -49,6 +53,7 @@ services:
       - /mnt/cpool/netbox/media:/opt/netbox/netbox/media
       - /mnt/cpool/netbox/reports:/opt/netbox/netbox/reports
       - /mnt/cpool/netbox/scripts:/opt/netbox/netbox/scripts
+      - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
     networks:
       - intranet
     labels:
@@ -89,6 +94,8 @@ services:
   netbox-worker:
     logging: *nabla-logging
     image: ${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.7-5.1.2@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43}
+    security_opt:
+      - no-new-privileges:true
     container_name: netbox-worker
     restart: unless-stopped
     mem_limit: 448m
@@ -110,6 +117,7 @@ services:
       - /mnt/cpool/netbox/media:/opt/netbox/netbox/media
       - /mnt/cpool/netbox/reports:/opt/netbox/netbox/reports
       - /mnt/cpool/netbox/scripts:/opt/netbox/netbox/scripts
+      - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
     networks:
       - intranet
     labels:

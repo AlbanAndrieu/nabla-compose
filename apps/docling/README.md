@@ -4,7 +4,7 @@ This directory owns the repository-managed Docling Serve instance used by OpenRA
 
 ## Runtime contract
 
-- image: `quay.io/docling-project/docling-serve-cpu:v1.32.0` by default;
+- image: `quay.io/docling-project/docling-serve-cpu:v1.43.0` by default, pinned by digest;
 - TrueNAS host/API port: `172.17.0.24:5001`;
 - private Traefik URL: `https://docling.int.albandrieu.com`;
 - Docker DNS identity on `intranet`: `docling:5001`;
@@ -24,7 +24,8 @@ The latest operator snapshot reports `app=RUNNING`,
 and `/ready` reachable both from TrueNAS and `openrag-backend`.
 The classifier is **`READY_ONLY`**, not proof of PDF conversion or
 OpenRAG ingestion. Re-run the read-only probe for fresh runtime evidence.
-**Docling is already installed. Do not repeat deploy `--apply`.**
+**Docling is already installed. Do not repeat deploy `--apply`** outside a reviewed
+Compose change. This snapshot predates image `v1.43.0`: it proves nothing about it.
 
 Read-only inspection:
 
@@ -37,6 +38,39 @@ sudo docker inspect --type container docling \
 `INITIALIZING` means the container is running while TrueNAS still
 reports DEPLOYING; it does **not** prove the readiness route works.
 Keep the personal PDF out of logs, remote conversion or test uploads.
+
+## Mémoire
+
+Mesuré le 23/12/2026 hors du homelab, avec Docling Serve 1.43.0, sans OCR,
+4 cœurs (pic de mémoire anonyme du processus, conteneur non mesuré) :
+
+| Cas | Workers | Pic |
+| --- | ---: | ---: |
+| Au repos | 1 ou 2 | 0,86 Gio |
+| PDF de 110 pages | 1 | 2,37 Gio |
+| PDF de 819 pages, 15 min | 1 | 2,64 Gio |
+| Lot de 29 fichiers puis début du PDF de 819 pages | 2 | 3,9 Gio au moins |
+
+L'ancienne limite de 2 Gio ne couvre donc pas un PDF de 110 pages. Réglage :
+`mem_limit: 4g` et un seul worker, au lieu de deux par défaut ; les demandes
+suivantes attendent. OCR, mesuré le 24/12/2026 : 2,45 Gio de pic pour un scan de
+5 pages (conteneur, 2 cœurs) ; un scan plus long n'est pas mesuré.
+
+Un pilote hors de TrueNAS est prêt, non déployé :
+[recette](../../docs/recettes/h12-docling-talos.md).
+
+TrueNAS n'a pas de swap. Avant d'appliquer, vérifier au moins 4 Gio dans
+`MemAvailable`, hors fenêtre de nuit, et remettre `2g` si la pression monte :
+
+```bash
+awk '/MemAvailable/{printf "%.1f Gio\n",$2/1048576}' /proc/meminfo; cat /proc/pressure/memory
+sudo bash scripts/truenas/deploy-docling.sh --check
+sudo bash scripts/truenas/deploy-docling.sh --apply
+sudo docker inspect docling --format 'limite={{.HostConfig.Memory}} oom={{.State.OOMKilled}} health={{.State.Health.Status}}'
+```
+
+Attendu : `limite=4294967296`, `oom=false`, `healthy`. Un long PDF passe par
+`/v1/convert/file/async` : l'appel synchrone s'arrête à 120 s.
 
 ## Deploy on TrueNAS
 

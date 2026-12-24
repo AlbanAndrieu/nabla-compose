@@ -370,11 +370,14 @@ def main() -> None:
     if inbox.is_symlink():
         fail("inbox must not be a symlink")
     inbox.mkdir(parents=True, exist_ok=True, mode=0o700)
+    inbox.chmod(0o700)  # ACL NFSv4 héritées (dataset defectdojo) : mkdir donne 770, chmod explicite
     if inbox.stat().st_uid != 0 or inbox.stat().st_mode & 0o077:
         fail("inbox ownership/permissions must be root-only")
     suffix = "xml" if args.kind == "zap" else "json"
     out = inbox / f"site-{args.source}-{args.run_id}-{args.kind}.{suffix}"
     descriptor = os.open(out, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600)
+    # L'ACL ZFS héritée de l'inbox ignore le mode d'os.open (fichier créé en 0770) : l'import le rejetterait.
+    os.fchmod(descriptor, 0o600)
     with os.fdopen(descriptor, "wb") as stream:
         stream.write(filtered)
     print(f"READY: restricted report {out}; manually approve import as {scan_type}")

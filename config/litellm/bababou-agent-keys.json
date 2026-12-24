@@ -9,8 +9,14 @@
       "env": "LITELLM_BABABOU_BB10_API_KEY",
       "paid": true,
       "proposal": {
-        "key_alias": "bababou-bb10",
-        "models": ["coder", "coder-small", "gpt-6-astra", "gpt-4.1", "bonsai"],
+        "key_alias": "bench_model",
+        "models": [
+          "coder",
+          "coder-small",
+          "gpt-6-astra",
+          "gpt-4.1",
+          "gpt-4.1-code"
+        ],
         "rpm_limit": 30,
         "tpm_limit": 200000,
         "max_parallel_requests": 2,

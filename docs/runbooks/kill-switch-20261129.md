@@ -39,6 +39,11 @@ DISARM (after a valid YubiKey touch): delete the firewall table → restart what
 stopped **critical-first** → you unlock Vaultwarden by hand (master password is
 never automated).
 
+DISARM first asks TrueNAS for the operational profile guard, then takes it for each
+TrueNAS restart. While a managed profile is active, or if the check itself fails, it
+refuses before the first change and the kill switch stays armed: SSH 9922 still works.
+Lift the profile first (`truenas-operational-profiles.md`). ARM never waits for the guard.
+
 ## Daily use
 
 ```bash

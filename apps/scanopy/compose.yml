@@ -62,6 +62,8 @@ services:
   scanopy:
     logging: *nabla-logging
     image: ghcr.io/scanopy/scanopy/server:v0.19.5@sha256:ec6a9b23af5094c009cb61d3078b4ba25c01471c9c3a126566b735b5df9cee3f
+    security_opt:
+      - no-new-privileges:true
     container_name: scanopy
     # 17 zombies under scanopy, litellm and ntopng on 16/11: tini reaps them.
     init: true
@@ -121,6 +123,9 @@ services:
     environment:
       SCANOPY_LOG_LEVEL: ${SCANOPY_LOG_LEVEL:-info}
       SCANOPY_WEB_EXTERNAL_PATH: /app/static
+      # sqlx defaults: an sslmode set in SCANOPY_DATABASE_URL would win.
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /etc/nabla/pki/postgres-ca.crt
       SCANOPY_PUBLIC_URL: ${SCANOPY_PUBLIC_URL:-http://172.17.0.24:60072}
       SCANOPY_INTEGRATED_DAEMON_URL: http://host.docker.internal:60073
       # Every sign-up creates its own org and the first one claims the integrated daemon:
@@ -141,6 +146,7 @@ services:
         condition: service_healthy
     volumes:
       - /mnt/cpool/scanopy/data:/data
+      - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
     networks:
       - intranet
       - traefik_network

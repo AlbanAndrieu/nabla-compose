@@ -1,3 +1,396 @@
+# [0.261.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.260.0...0.261.0) (2026-12-24)
+
+
+### Features
+
+* **litellm:** plafond openhands-pass à 20 USD et remise à zéro d'une route ([#785](https://github.com/AlbanAndrieu/nabla-compose/issues/785)) ([b81def5](https://github.com/AlbanAndrieu/nabla-compose/commit/b81def5e78e95dbe9edd05dc1b945eb14ad109dc))
+
+# [0.260.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.259.1...0.260.0) (2026-12-24)
+
+
+### Features
+
+* **security:** activer no-new-privileges sur 36 services de plus (H04) ([#786](https://github.com/AlbanAndrieu/nabla-compose/issues/786)) ([d904fe8](https://github.com/AlbanAndrieu/nabla-compose/commit/d904fe82850e14aeeefc976ff855180bce83a83c))
+
+## [0.259.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.259.0...0.259.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **dns:** stop forwarding Pi-hole to the stopped AdGuard Home ([#784](https://github.com/AlbanAndrieu/nabla-compose/issues/784)) ([f2e4619](https://github.com/AlbanAndrieu/nabla-compose/commit/f2e461999f4d6597a6a36c5276a48d2c58040229))
+
+# [0.259.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.258.0...0.259.0) (2026-12-24)
+
+
+### Features
+
+* **talos:** prepare DSOMM on the workstation worker, disable AdGuard ([#783](https://github.com/AlbanAndrieu/nabla-compose/issues/783)) ([8e63afd](https://github.com/AlbanAndrieu/nabla-compose/commit/8e63afd1c5e7c85efc59cf326787bcf435cd57ea))
+
+# [0.258.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.257.0...0.258.0) (2026-12-24)
+
+
+### Features
+
+* **agent-pass:** extension pass-triage des faits de roadmap Compose (PT-01, OpenSpec 1.3) ([#782](https://github.com/AlbanAndrieu/nabla-compose/issues/782)) ([260c619](https://github.com/AlbanAndrieu/nabla-compose/commit/260c619e9218efadbb62434af0c5a9e35734a9be))
+
+# [0.257.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.256.0...0.257.0) (2026-12-24)
+
+
+### Features
+
+* publish RSS on Sunday and read Gatus for unprobed services ([#781](https://github.com/AlbanAndrieu/nabla-compose/issues/781)) ([4081b21](https://github.com/AlbanAndrieu/nabla-compose/commit/4081b2141df189c6f63b37893bd0058ceb3fcea0))
+
+# [0.256.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.255.0...0.256.0) (2026-12-24)
+
+
+### Features
+
+* **talos:** préparer le pilote Docling sur taloswkws (H12) ([#780](https://github.com/AlbanAndrieu/nabla-compose/issues/780)) ([cb0531e](https://github.com/AlbanAndrieu/nabla-compose/commit/cb0531e99d8829b47e06a28d4327491dfc4b44f2))
+
+# [0.255.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.254.0...0.255.0) (2026-12-24)
+
+
+### Features
+
+* **agent-pass:** maintenance quotidienne, accès runtime et roadmap lue sur master ([#779](https://github.com/AlbanAndrieu/nabla-compose/issues/779)) ([5f90c43](https://github.com/AlbanAndrieu/nabla-compose/commit/5f90c43eb8b82627dd07c95741e96d06902aeaf9))
+
+# [0.254.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.253.0...0.254.0) (2026-12-24)
+
+
+### Features
+
+* **security:** activer no-new-privileges sur 62 services (H04) ([#778](https://github.com/AlbanAndrieu/nabla-compose/issues/778)) ([1b14d6e](https://github.com/AlbanAndrieu/nabla-compose/commit/1b14d6eeac549bb57afcb41d4f16929134125b26))
+
+# [0.253.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.252.0...0.253.0) (2026-12-24)
+
+
+### Features
+
+* **security:** retirer le socket Docker de Traefik et dnsupdater (H04) ([#777](https://github.com/AlbanAndrieu/nabla-compose/issues/777)) ([435b754](https://github.com/AlbanAndrieu/nabla-compose/commit/435b7549ac4afae0e6ac074a944489d14c592d89))
+
+# [0.252.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.251.0...0.252.0) (2026-12-24)
+
+
+### Features
+
+* **security:** lier les derniers ports et alerter sur les sondes Gatus (H04, H05) ([#776](https://github.com/AlbanAndrieu/nabla-compose/issues/776)) ([a0dc1d0](https://github.com/AlbanAndrieu/nabla-compose/commit/a0dc1d0dec8fd0539aeedf1edd30dde90696b835))
+
+# [0.251.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.250.1...0.251.0) (2026-12-24)
+
+
+### Features
+
+* **security:** lier les ports restants de sept Apps à l'adresse LAN (H04) ([#775](https://github.com/AlbanAndrieu/nabla-compose/issues/775)) ([d4a8bba](https://github.com/AlbanAndrieu/nabla-compose/commit/d4a8bba1b515dfa029be4d65eeefc6947f9f22c5))
+
+## [0.250.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.250.0...0.250.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **haos:** refuser les registres ambigus et les identités incohérentes (H19, H18) ([#773](https://github.com/AlbanAndrieu/nabla-compose/issues/773)) ([4f266f1](https://github.com/AlbanAndrieu/nabla-compose/commit/4f266f1dae513e3c8242815eee169c95d6349dee))
+
+# [0.250.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.249.0...0.250.0) (2026-12-24)
+
+
+### Features
+
+* **security:** retirer aux conteneurs les secrets qu'ils ne lisent pas (H03) ([#772](https://github.com/AlbanAndrieu/nabla-compose/issues/772)) ([ee1141e](https://github.com/AlbanAndrieu/nabla-compose/commit/ee1141ed94b2d9799e716c19983d61ae0eefa853))
+
+# [0.249.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.248.0...0.249.0) (2026-12-24)
+
+
+### Features
+
+* **security:** lier les ports publiés à l'adresse LAN (H04) ([#771](https://github.com/AlbanAndrieu/nabla-compose/issues/771)) ([83e04df](https://github.com/AlbanAndrieu/nabla-compose/commit/83e04dfd7a5f4915f2c442f0bbe081d28669d627))
+
+# [0.248.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.247.0...0.248.0) (2026-12-24)
+
+
+### Features
+
+* **security:** vérifier l'identité du serveur PostgreSQL (H09) ([#770](https://github.com/AlbanAndrieu/nabla-compose/issues/770)) ([657449f](https://github.com/AlbanAndrieu/nabla-compose/commit/657449f19a70f6c2302a39a5aa6d88cf0c68c9db))
+
+# [0.247.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.246.1...0.247.0) (2026-12-24)
+
+
+### Features
+
+* **access:** signaler chaque jour un accès invité échu (BB-07) ([#767](https://github.com/AlbanAndrieu/nabla-compose/issues/767)) ([3371318](https://github.com/AlbanAndrieu/nabla-compose/commit/3371318e475b33f4f46d6cb39c831475694b457c))
+
+## [0.246.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.246.0...0.246.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **docling:** porter la mémoire à 4 Gio et limiter à une conversion à la fois ([#765](https://github.com/AlbanAndrieu/nabla-compose/issues/765)) ([aa09226](https://github.com/AlbanAndrieu/nabla-compose/commit/aa0922678448710bff686ed4620936b01ddffc23))
+
+# [0.246.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.245.0...0.246.0) (2026-12-24)
+
+
+### Features
+
+* **observability:** signaler une alerte privée de sa source (H05) ([#769](https://github.com/AlbanAndrieu/nabla-compose/issues/769)) ([f7487a2](https://github.com/AlbanAndrieu/nabla-compose/commit/f7487a2da35f4f36395d3c1d98e0451b60711ec4))
+
+# [0.245.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.244.0...0.245.0) (2026-12-24)
+
+
+### Features
+
+* **ops:** raccorder les derniers scripts de démarrage à la garde des profils (H10) ([#768](https://github.com/AlbanAndrieu/nabla-compose/issues/768)) ([fd0bc4b](https://github.com/AlbanAndrieu/nabla-compose/commit/fd0bc4b42ed7c4faaa3c3ac20734f7ed5240c59c))
+
+# [0.244.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.243.1...0.244.0) (2026-12-24)
+
+
+### Features
+
+* **security:** contrat et import des preuves du Deception Lab (H04) ([#766](https://github.com/AlbanAndrieu/nabla-compose/issues/766)) ([ece3d4a](https://github.com/AlbanAndrieu/nabla-compose/commit/ece3d4a9faa0d3a1b39984fe6c7cc67969c3b084))
+
+## [0.243.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.243.0...0.243.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **security:** fermer au LAN l'interface d'Alloy et la réception OTLP ([#763](https://github.com/AlbanAndrieu/nabla-compose/issues/763)) ([ead0996](https://github.com/AlbanAndrieu/nabla-compose/commit/ead09966871e2c8416b9fb7796557699121af2f3))
+
+# [0.243.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.242.1...0.243.0) (2026-12-24)
+
+
+### Features
+
+* **security:** signaler un silence Alertmanager non déclaré ([#762](https://github.com/AlbanAndrieu/nabla-compose/issues/762)) ([fd73828](https://github.com/AlbanAndrieu/nabla-compose/commit/fd73828e9e9ceb8b02d84a826c068ba44c43c5ef))
+
+## [0.242.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.242.0...0.242.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **security:** fermer au LAN les routes d'administration de Loki, Mimir et Tempo ([#761](https://github.com/AlbanAndrieu/nabla-compose/issues/761)) ([cbd7b4e](https://github.com/AlbanAndrieu/nabla-compose/commit/cbd7b4e8107959f33c531ea8a481f7bd8d0b385e))
+
+# [0.242.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.241.0...0.242.0) (2026-12-23)
+
+
+### Features
+
+* **security:** alertes d'intrusion de la workstation (OpenSpec 3.2) ([#759](https://github.com/AlbanAndrieu/nabla-compose/issues/759)) ([20fce07](https://github.com/AlbanAndrieu/nabla-compose/commit/20fce0758b5e695ff31de5694264fd535c2efecd))
+
+# [0.241.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.240.0...0.241.0) (2026-12-23)
+
+
+### Features
+
+* **observability:** conserver l'état des alertes Loki dans Mimir (OpenSpec 2.8) ([#757](https://github.com/AlbanAndrieu/nabla-compose/issues/757)) ([2f7bad8](https://github.com/AlbanAndrieu/nabla-compose/commit/2f7bad81f48a5171aed0d54cfa38ceddf877e158))
+
+# [0.240.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.239.1...0.240.0) (2026-12-23)
+
+
+### Features
+
+* **litellm:** route codex, coder sur Astra et coûts au plus juste ([#756](https://github.com/AlbanAndrieu/nabla-compose/issues/756)) ([8d78d0f](https://github.com/AlbanAndrieu/nabla-compose/commit/8d78d0f111050ed81d158d15aead1f68525e807b))
+
+## [0.239.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.239.0...0.239.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **cron:** respecter une plage de report vide et partager la connexion OpenWebUI ([#755](https://github.com/AlbanAndrieu/nabla-compose/issues/755)) ([6f5916a](https://github.com/AlbanAndrieu/nabla-compose/commit/6f5916a5f0c116f76e9f2f9c1a9df9cff25b57f4))
+
+# [0.239.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.238.1...0.239.0) (2026-12-23)
+
+
+### Features
+
+* **access:** préparer des accès invités nominatifs à échéance ([#753](https://github.com/AlbanAndrieu/nabla-compose/issues/753)) ([371b653](https://github.com/AlbanAndrieu/nabla-compose/commit/371b6537cbd7e6d17aabd412f731d8276a971f45))
+
+## [0.238.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.238.0...0.238.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **openhands:** résolution DNS **.cluster.local pour uv (musl) sous Cilium ([#752](https://github.com/AlbanAndrieu/nabla-compose/issues/752)) ([8e2f665](https://github.com/AlbanAndrieu/nabla-compose/commit/8e2f6651c1080cf99ba1d3cab2735baffc0384d7))
+
+# [0.238.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.237.1...0.238.0) (2026-12-23)
+
+
+### Features
+
+* **security:** étude de couverture des intrusions et alertes Vaultwarden (OpenSpec 1.1 à 1.4, 2.9) ([#751](https://github.com/AlbanAndrieu/nabla-compose/issues/751)) ([958781d](https://github.com/AlbanAndrieu/nabla-compose/commit/958781d52da7b31fa54d29ce30923334286df518))
+
+## [0.237.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.237.0...0.237.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **litellm:** affinité du raisonnement chiffré, jetons et erreurs des passes OpenHands ([#749](https://github.com/AlbanAndrieu/nabla-compose/issues/749)) ([27dec4e](https://github.com/AlbanAndrieu/nabla-compose/commit/27dec4e79b9e1eb3375a53c43e84f1461cbe6f2c))
+
+# [0.237.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.236.1...0.237.0) (2026-12-23)
+
+
+### Features
+
+* **openhands:** liste blanche réseau de la devbox, worker des passes x2, secret des passes ([#747](https://github.com/AlbanAndrieu/nabla-compose/issues/747)) ([c8a2f2d](https://github.com/AlbanAndrieu/nabla-compose/commit/c8a2f2d76e07de6e48973dec8feb2b8da9fba413))
+
+## [0.236.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.236.0...0.236.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **ci:** donner un /tmp en mémoire aux tests de règles Prometheus ([#748](https://github.com/AlbanAndrieu/nabla-compose/issues/748)) ([be09050](https://github.com/AlbanAndrieu/nabla-compose/commit/be090501d05a0310004ceb734431cdf272c4f707))
+
+# [0.236.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.235.0...0.236.0) (2026-12-23)
+
+
+### Features
+
+* **security:** libellés obligatoires des alertes d'intrusion (OpenSpec 2.1), réception H05 ([#746](https://github.com/AlbanAndrieu/nabla-compose/issues/746)) ([fd41626](https://github.com/AlbanAndrieu/nabla-compose/commit/fd41626df5d9422f2639b967f8d8114facb90272))
+
+# [0.235.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.234.1...0.235.0) (2026-12-23)
+
+
+### Features
+
+* **security:** contrat, règles et signal de vie des alertes d'intrusion ([#745](https://github.com/AlbanAndrieu/nabla-compose/issues/745)) ([3f6b3e8](https://github.com/AlbanAndrieu/nabla-compose/commit/3f6b3e8c3f51e809d51e5313e42dd2adc0ee84ea))
+
+## [0.234.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.234.0...0.234.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **diagnostics:** drop the dead OpenClaw Workstation probe ([#744](https://github.com/AlbanAndrieu/nabla-compose/issues/744)) ([8d7d115](https://github.com/AlbanAndrieu/nabla-compose/commit/8d7d11589df3d5f32a0304b52c9dddea34150917))
+
+# [0.234.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.233.0...0.234.0) (2026-12-23)
+
+
+### Features
+
+* **agent-pass:** moteur Codex par défaut, items de roadmap de tout dépôt en code ([#741](https://github.com/AlbanAndrieu/nabla-compose/issues/741)) ([83de4ae](https://github.com/AlbanAndrieu/nabla-compose/commit/83de4ae42c9fa4e8097545aabd9960891467c732))
+* **agent-pass:** passes sans Claude qui livrent hors ligne, alertes Alertmanager complètes ([#742](https://github.com/AlbanAndrieu/nabla-compose/issues/742)) ([f015926](https://github.com/AlbanAndrieu/nabla-compose/commit/f0159269f3331c5da6e83a94f0055ac2d2835c47))
+
+# [0.233.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.232.1...0.233.0) (2026-12-23)
+
+
+### Features
+
+* **agent-pass:** passes roadmap confiées à OpenHands sur Talos, sans jeton Claude ([#740](https://github.com/AlbanAndrieu/nabla-compose/issues/740)) ([8eb7fbf](https://github.com/AlbanAndrieu/nabla-compose/commit/8eb7fbfae78a5b2521ce5a1669344adf2dd4cefd))
+
+## [0.232.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.232.0...0.232.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* **truenas:** garde de profil, arrêt par vagues sans course et étude des alertes d'intrusion ([#739](https://github.com/AlbanAndrieu/nabla-compose/issues/739)) ([13a9369](https://github.com/AlbanAndrieu/nabla-compose/commit/13a9369f8edb1b69f7de389de1b2db0df0838ef6))
+
+# [0.232.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.5...0.232.0) (2026-12-23)
+
+
+### Features
+
+* **truenas:** garde de profil sur tous les déployeurs et writer transactionnel (TP-03) ([#738](https://github.com/AlbanAndrieu/nabla-compose/issues/738)) ([ad5c702](https://github.com/AlbanAndrieu/nabla-compose/commit/ad5c7026f0b77ebe75f1b1b2251e6356478f61b3))
+
+## [0.231.5](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.4...0.231.5) (2026-12-23)
+
+
+### Bug Fixes
+
+* **cron:** reporter le build de FastAPI Sample pendant la chaîne de nuit du coder ([#737](https://github.com/AlbanAndrieu/nabla-compose/issues/737)) ([2dc966a](https://github.com/AlbanAndrieu/nabla-compose/commit/2dc966adf2e4600defe44f7fd9b0e411de82afaf))
+
+## [0.231.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.3...0.231.4) (2026-12-23)
+
+
+### Bug Fixes
+
+* **security:** runner ZAP sans suivi de liens, passes sans tour à vide ([#735](https://github.com/AlbanAndrieu/nabla-compose/issues/735)) ([58c3eff](https://github.com/AlbanAndrieu/nabla-compose/commit/58c3eff252e23bc93df843a0a59350c110840eb2))
+
+## [0.231.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.2...0.231.3) (2026-12-23)
+
+
+### Performance Improvements
+
+* **agents:** attente de porte sans relance et contexte racine réduit ([#734](https://github.com/AlbanAndrieu/nabla-compose/issues/734)) ([51e3fe5](https://github.com/AlbanAndrieu/nabla-compose/commit/51e3fe5803767198f29bd2c551fa7c14dda38822))
+
+## [0.231.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.1...0.231.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **agent-pass:** branche de passe, jeton du cron, lignes bornées, état vu rendu en échec ([#733](https://github.com/AlbanAndrieu/nabla-compose/issues/733)) ([f85e21b](https://github.com/AlbanAndrieu/nabla-compose/commit/f85e21b6f330de302bc3f26d3aca87d0dcee941f))
+
+## [0.231.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.231.0...0.231.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **litellm:** chaînes de code sans repli vers un modèle local ([#732](https://github.com/AlbanAndrieu/nabla-compose/issues/732)) ([4d26dde](https://github.com/AlbanAndrieu/nabla-compose/commit/4d26dde5d603156179ad37046676354d8f4c5897))
+
+# [0.231.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.230.0...0.231.0) (2026-12-22)
+
+
+### Features
+
+* **agent-pass:** porte shell avant passe, réservations entre sessions ([#731](https://github.com/AlbanAndrieu/nabla-compose/issues/731)) ([3d4fd9b](https://github.com/AlbanAndrieu/nabla-compose/commit/3d4fd9b84bcf83d7b073e1590c77a34e22bbe5dd)), closes [nabla-openclaw#118](https://github.com/nabla-openclaw/issues/118)
+
+# [0.230.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.229.0...0.230.0) (2026-12-22)
+
+
+### Features
+
+* **agent:** scripted rebase and PR publication, promtool umask fix ([#730](https://github.com/AlbanAndrieu/nabla-compose/issues/730)) ([4243f75](https://github.com/AlbanAndrieu/nabla-compose/commit/4243f751700769d4f2e2acc49b52b53b1631c463))
+
+# [0.229.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.228.0...0.229.0) (2026-12-22)
+
+
+### Features
+
+* **defectdojo:** importeur workstation tous dépôts + porte pre-push en cache ([#729](https://github.com/AlbanAndrieu/nabla-compose/issues/729)) ([801badd](https://github.com/AlbanAndrieu/nabla-compose/commit/801baddc0bd0990ac9825b1be12d85a831dd0ae9))
+
+# [0.228.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.227.1...0.228.0) (2026-12-22)
+
+
+### Features
+
+* passes roadmap 22/12 (NetBox IoT, CI sur mise, flux RSS [#422](https://github.com/AlbanAndrieu/nabla-compose/issues/422)) ([#723](https://github.com/AlbanAndrieu/nabla-compose/issues/723)) ([d6e8048](https://github.com/AlbanAndrieu/nabla-compose/commit/d6e8048d3ed389fd1a3ee792310ab95e23c04a1a)), closes [#721](https://github.com/AlbanAndrieu/nabla-compose/issues/721) [#718](https://github.com/AlbanAndrieu/nabla-compose/issues/718) [#719](https://github.com/AlbanAndrieu/nabla-compose/issues/719) [#690](https://github.com/AlbanAndrieu/nabla-compose/issues/690) [#725](https://github.com/AlbanAndrieu/nabla-compose/issues/725) [#690](https://github.com/AlbanAndrieu/nabla-compose/issues/690) [#725](https://github.com/AlbanAndrieu/nabla-compose/issues/725)
+
+## [0.227.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.227.0...0.227.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **defectdojo:** inbox et staging privés sous ACL NFSv4, route ZAP FastAPI ([#726](https://github.com/AlbanAndrieu/nabla-compose/issues/726)) ([85f6082](https://github.com/AlbanAndrieu/nabla-compose/commit/85f6082989c6965013e915b3fb7134669f0db99c)), closes [#689](https://github.com/AlbanAndrieu/nabla-compose/issues/689) [fastapi-sample#590](https://github.com/fastapi-sample/issues/590)
+
+# [0.227.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.3...0.227.0) (2026-12-22)
+
+
+### Features
+
+* **vercel,catalog:** exempt homelab egress IP from the Vercel challenge, retire reactive-albandrieu ([#728](https://github.com/AlbanAndrieu/nabla-compose/issues/728)) ([fd82373](https://github.com/AlbanAndrieu/nabla-compose/commit/fd8237379caa989de6c08da4103e1b3722e3ca57))
+
+## [0.226.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.2...0.226.3) (2026-12-22)
+
+
+### Bug Fixes
+
+* **catalog:** ignore the BIA profile of retired entities ([#727](https://github.com/AlbanAndrieu/nabla-compose/issues/727)) ([13166c1](https://github.com/AlbanAndrieu/nabla-compose/commit/13166c1c05e5584b0e8dd45149b6d22e8c70d9bb))
+
+## [0.226.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.1...0.226.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **defectdojo:** rapport préparé en 0600 malgré l'ACL ZFS et noms produit/engagement transmis ([#725](https://github.com/AlbanAndrieu/nabla-compose/issues/725)) ([543bbbb](https://github.com/AlbanAndrieu/nabla-compose/commit/543bbbb867d24cd5912bb8dd4149c4b441a56da2))
+
+## [0.226.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.226.0...0.226.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **observabilité:** reprise des passes roadmap du 21/12 (audit H05, fiches de recette) et ripgrep verrouillé par mise ([#724](https://github.com/AlbanAndrieu/nabla-compose/issues/724)) ([8661bf0](https://github.com/AlbanAndrieu/nabla-compose/commit/8661bf009f0fa6c0a580801b6aa43df36239aae7)), closes [#721](https://github.com/AlbanAndrieu/nabla-compose/issues/721) [#718](https://github.com/AlbanAndrieu/nabla-compose/issues/718) [#719](https://github.com/AlbanAndrieu/nabla-compose/issues/719)
+
+# [0.226.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.225.1...0.226.0) (2026-12-22)
+
+
+### Features
+
+* **opensearch:** start opensearch-security by default; mcpentra RSA 4096; astra budget alert ([#722](https://github.com/AlbanAndrieu/nabla-compose/issues/722)) ([bfc76c5](https://github.com/AlbanAndrieu/nabla-compose/commit/bfc76c5e14a2b27735c5ab2938de410eb9a395f3)), closes [#720](https://github.com/AlbanAndrieu/nabla-compose/issues/720) [#721](https://github.com/AlbanAndrieu/nabla-compose/issues/721)
+
 ## [0.225.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.225.0...0.225.1) (2026-12-22)
 
 

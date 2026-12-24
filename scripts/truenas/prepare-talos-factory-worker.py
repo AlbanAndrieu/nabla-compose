@@ -9,7 +9,8 @@ ballooning taloscp01 to its floor starved kube-apiserver.
 Changes to taloswk01 are refused while it runs. Start the VMs afterwards with
 resume-stopped-talos-vms.py. Rollback: stop the VM, delete the vm.device,
 memory 2048 / min_memory 1024; the zvol is kept (data), destroy it by hand.
-Run on TrueNAS as root: sudo python3 - --check|--apply < this file.
+Run on TrueNAS as root from the canonical checkout: --apply needs the operational
+profile guard next to this file. --check also works over stdin.
 """
 from __future__ import annotations
 
@@ -74,6 +75,18 @@ def main(argv: list[str] | None = None) -> int:
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--apply", action="store_true")
     args = parser.parse_args(argv)
+    if not args.apply:
+        return run(args)
+    try:
+        from operational_profile_state import legacy_mutation
+        with legacy_mutation():
+            return run(args)
+    except (ImportError, OSError, RuntimeError, subprocess.SubprocessError) as exc:
+        print(f"REFUSED: VM preparation failed ({type(exc).__name__})", file=sys.stderr)
+        return 2
+
+
+def run(args: argparse.Namespace) -> int:
     vms = midclt("vm.query")
     devices = midclt("vm.device.query")
     zvol_exists = bool(midclt("pool.dataset.query", json.dumps([["id", "=", ZVOL]])))

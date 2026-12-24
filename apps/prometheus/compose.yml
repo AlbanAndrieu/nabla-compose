@@ -17,6 +17,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/prometheus
     image: prom/prometheus:${PROMETHEUS_IMG:-v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c}
+    security_opt:
+      - no-new-privileges:true
     container_name: prometheus
     restart: unless-stopped
     mem_limit: 896m
@@ -67,6 +69,7 @@ services:
       - name: web # 30104
         target: 9090
         published: "${PROMETHEUS_PORT:-9090}"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
     volumes:
@@ -112,6 +115,8 @@ services:
       com.albandrieu.nabla.entity-ref: component:default/prometheus-node-exporter
     network_mode: bridge
     image: quay.io/prometheus/node-exporter:v1.13.1@sha256:011e2d12c5bff759b90804bda642664775d7b4b127bf5148539bb82d3f590bb7
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     mem_limit: 128m
     volumes:
@@ -126,7 +131,7 @@ services:
       - --collector.filesystem.mount-points-exclude
       - "^/(sys|proc|dev|host|etc|rootfs/var/lib/docker/containers|rootfs/var/lib/docker/overlay2|rootfs/run/docker/netns|rootfs/var/lib/docker/aufs)($$|/)"
     ports:
-      - 9100:9100
+      - "172.17.0.24:9100:9100"
     # networks: ["traefik_network"]
 
   alertmanager:
@@ -136,6 +141,8 @@ services:
     # Shared private DNS is required for apprise:8000; no additional public port.
     networks: [intranet]
     image: prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     mem_limit: 128m
     x-nabla:

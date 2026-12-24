@@ -15,6 +15,8 @@ services:
   n8n:
     logging: *nabla-logging
     image: n8nio/n8n:3.7.2@sha256:9bd2aadf64510fd05afe9615014cea1590e813a386b87e1371723e162c03b24d
+    security_opt:
+      - no-new-privileges:true
     container_name: n8n
     x-nabla:
       id: n8n
@@ -99,6 +101,7 @@ services:
       - name: web
         target: 5678
         published: "30109"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
     # PostgreSQL/credentials are durable; do not rely on the image's SQLite.

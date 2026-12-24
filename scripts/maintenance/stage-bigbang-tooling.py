@@ -22,22 +22,22 @@ ROOT = Path(__file__).resolve().parents[2]
 # before publication; this command only stages toolchain configuration.
 MAPPINGS: dict[str, dict[str, str]] = {
     "mise.toml": {
-        'uv = "0.13.0"': 'uv = "0.13.13"',
-        'just = "1.58.0"': 'just = "1.59.0"',
+        'uv = "0.13.0"': 'uv = "0.14.0"',
+        'just = "1.58.0"': 'just = "1.60.0"',
         'dagger = "0.21.10"': 'dagger = "0.21.12"',
         'terragrunt = "0.97.0"': 'terragrunt = "1.2.4"',
     },
     ".pre-commit-config.yaml": {
-        'rev: "v2.6.4"': 'rev: "v2.6.10"',
+        'rev: "v2.6.4"': 'rev: "v2.6.11"',
         'additional_dependencies: ["@biomejs/biome@2.4.12"]':
-            'additional_dependencies: ["@biomejs/biome@2.6.10"]',
+            'additional_dependencies: ["@biomejs/biome@2.6.11"]',
     },
     "tests/test_dagger_agent_contract.py": {
         'DAGGER_STABLE = "0.21.10"': 'DAGGER_STABLE = "0.21.12"',
-        'BIOME_VERSION = "2.4.12"': 'BIOME_VERSION = "2.6.10"',
+        'BIOME_VERSION = "2.4.12"': 'BIOME_VERSION = "2.6.11"',
     },
 }
-BIOME_VERSION = "2.6.10"
+BIOME_VERSION = "2.6.11"
 BACKUP_FILES = (
     "mise.toml", "mise.lock", ".pre-commit-config.yaml",
     "tests/test_dagger_agent_contract.py", "package.json", "package-lock.json",

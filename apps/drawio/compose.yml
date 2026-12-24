@@ -12,6 +12,8 @@ services:
   drawio:
     logging: *nabla-logging
     image: jgraph/drawio:32.8.8@sha256:2501a8a47aa0e4900dffb47803baccc2695d10d62d6ebc1180a6f8c18c0d3eb8
+    security_opt:
+      - no-new-privileges:true
     container_name: drawio
     x-nabla:
       id: drawio
@@ -44,6 +46,7 @@ services:
       - name: web
         target: 8080
         published: "9080"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
       # - 30425:8443 # NOK with cloudflared

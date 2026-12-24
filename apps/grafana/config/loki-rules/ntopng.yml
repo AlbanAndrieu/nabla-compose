@@ -10,6 +10,8 @@ groups:
         expr: |
           sum by (host) (count_over_time({job="syslog", app="ntopng"} [5m])) > 0
         labels:
+          state: TENTATIVE
+          asset: ntopng
           severity: warning
           scope: network
           impact: network_anomaly

@@ -373,6 +373,12 @@ class GitHubArtifactsTests(TestCase):
         ):
             self.assertEqual(poll.stage("zap", 88, source="alban"), "ARTIFACT_EXPIRED")
 
+    def test_staged_report_is_forced_private_despite_inherited_acl(self):
+        # Sur TrueNAS l'ACL héritée a créé les rapports en 0770 : l'import les rejetait.
+        src = (SECURITY / "pull-site-alban-security-report.py").read_text(encoding="utf-8")
+        write = src.index('os.fdopen(descriptor, "wb")')
+        self.assertIn("os.fchmod(descriptor, 0o600)", src[src.index("descriptor = os.open"):write])
+
     def test_one_rejected_scan_never_stops_the_other_sources(self):
         def stage(kind, run_id, source="alban", token=""):
             if source == "alban":
@@ -497,6 +503,15 @@ class GitHubArtifactsTests(TestCase):
                 mock.patch.object(poll.subprocess, "run", return_value=mock.Mock(returncode=0)) as run:
             poll.import_report("nuclei", 9, source="bababou")
         self.assertEqual(run.call_args.kwargs["env"]["DEFECTDOJO_ENGAGEMENT_ID"], iac)
+        # Sans noms, DefectDojo répond 400 « product_name parameter missing » : noms IaC transmis.
+        sent = run.call_args.kwargs["env"]
+        self.assertEqual(sent["DEFECTDOJO_PRODUCT_NAME"], declared["products"][0]["name"])
+        self.assertEqual(sent["DEFECTDOJO_ENGAGEMENT_NAME"], declared["products"][0]["engagements"][0]["name"])
+        with mock.patch.dict(poll.os.environ, {"DEFECTDOJO_SITE_BABABOU_PRODUCT_NAME": "p",
+                                               "DEFECTDOJO_SITE_BABABOU_ENGAGEMENT_NAME": "e"}, clear=True):
+            self.assertEqual(poll.engagement_names("SITE_BABABOU"), ("p", "e"))  # la variable prime
+        with mock.patch.dict(poll.os.environ, {}, clear=True):
+            self.assertEqual(poll.engagement_names("SITE_ALBAN"), ("", ""))  # hors IaC : rien de deviné
         with mock.patch.dict(poll.os.environ, {}, clear=True), \
                 mock.patch.object(poll.subprocess, "run", side_effect=AssertionError("import")):
             with self.assertRaises(SystemExit):
@@ -601,6 +616,14 @@ class GitHubArtifactsTests(TestCase):
             "repos/AlbanAndrieu/nabla-site-bababou/actions/"
             "workflows/prod-rce.yml/runs?branch=master&per_page=10"
         ))
+
+    def test_every_polled_workflow_route_is_allowlisted(self):
+        # Une source sans sa route faisait échouer la collecte (GITHUB_ROUTE_NOT_ALLOWED, fastapi ZAP).
+        for name, source in poll.SOURCES.items():
+            for workflow in source["workflow_files"].values():
+                route = (f"repos/{source['repository']}/actions/workflows/"
+                         f"{workflow}/runs?branch=master&per_page=10")
+                self.assertIsNotNone(github._RUNS.fullmatch(route), (name, workflow))
 
     def test_poll_default_is_offline_without_token_or_network(self):
         with (

@@ -162,10 +162,12 @@ def test_deploy_script_refuses_native_apps_and_never_pulls() -> None:
 def test_every_media_container_ships_logs_and_exposes_metrics() -> None:
     for name, (_, service) in services().items():
         assert service["labels"]["com.albandrieu.nabla.logs"] == "media", name
-    prometheus = yaml.safe_load((ROOT / "apps/prometheus/prometheus.yml").read_text(encoding="utf-8"))
+    # Jobs en dur et jobs basculés par le catalogue sous scrape/ (actifs ou .disabled).
+    docs = [ROOT / "apps/prometheus/prometheus.yml", *sorted((ROOT / "apps/prometheus/scrape").glob("*.yml"))]
     targets = {
         job["job_name"]: job["static_configs"][0]["targets"]
-        for job in prometheus["scrape_configs"] if job.get("static_configs")
+        for doc in docs
+        for job in yaml.safe_load(doc.read_text(encoding="utf-8"))["scrape_configs"] if job.get("static_configs")
     }
     for app in EXPORTARR:
         exporter = compose(app)["services"][f"{app}-exporter"]
