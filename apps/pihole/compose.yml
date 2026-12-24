@@ -69,9 +69,10 @@ services:
       - name: web
         target: 80
         published: "20720"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
-      - "30132:443/tcp"
+      - "172.17.0.24:30132:443/tcp"
     volumes:
       - /mnt/cpool/pihole/config:/etc/pihole
       # Keep during migration when legacy/custom dnsmasq snippets exist.
@@ -173,7 +174,7 @@ services:
       PIHOLE_HOSTNAME: pihole
       PIHOLE_PORT: "80"
     ports:
-      - "9617:9617"
+      - "172.17.0.24:9617:9617"
     networks:
       - intranet
 

@@ -53,6 +53,7 @@ services:
       - name: web
         target: 8000
         published: "${TWOFAUTH_PORT:-30081}"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
     volumes:

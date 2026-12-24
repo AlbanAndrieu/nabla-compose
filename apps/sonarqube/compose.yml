@@ -39,7 +39,7 @@ services:
       SONAR_JDBC_URL: ${SONAR_JDBC_URL:-jdbc:postgresql://172.17.0.24:5432/sonarqube}
       SONAR_JDBC_USERNAME: ${SONAR_JDBC_USERNAME:-sonarqube}
     ports:
-      - "${SONARQUBE_PORT:-9001}:9000"
+      - "172.17.0.24:${SONARQUBE_PORT:-9001}:9000"
     ulimits:
       nofile:
         soft: 65536

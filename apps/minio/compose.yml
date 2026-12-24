@@ -48,11 +48,12 @@ services:
       HOME: /tmp
     ports:
       # S3 API, pour Langfuse
-      - "9002:9000"
+      - "172.17.0.24:9002:9000"
       # Console admin
       - name: web
         target: 9001
         published: "9091"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
     volumes:
