@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # FreshRSS existing TrueNAS App: read-only preflight or explicit, isolated account bootstrap.
 # Modes: --check (read-only), --trusted-proxy (Cloudflare tunnel CSRF), --enable-api,
-# --apply (create securitypublic/securityagent and import the pinned OPML), --import-opml.
+# --apply (create securitypublic/securityagent and import the pinned OPML), --import-opml,
+# --import-feed (one approved feed of the pinned OPML into securitypublic only).
 set -euo pipefail
 set +x
 
@@ -20,8 +21,8 @@ SUBMODULE="apps/nabla-site-alban"
 # shellcheck source=../lib/common.sh
 source "$(dirname -- "${BASH_SOURCE[0]}")/../lib/common.sh"
 case "${MODE}" in
-  --check|--apply|--import-opml|--enable-api|--trusted-proxy) ;;
-  *) fail "usage: bash scripts/truenas/freshrss-ops.sh [--check|--apply|--import-opml|--enable-api|--trusted-proxy]" ;;
+  --check|--apply|--import-opml|--import-feed|--enable-api|--trusted-proxy) ;;
+  *) fail "usage: bash scripts/truenas/freshrss-ops.sh [--check|--apply|--import-opml|--import-feed|--enable-api|--trusted-proxy]" ;;
 esac
 if [[ "${MODE}" != --check ]]; then
   guard_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
@@ -134,10 +135,10 @@ secret_value() {
 }
 
 import_one() {
-  local user="$1"
+  local user="$1" source="${2:-${OPML}}"
   local target="/tmp/nabla-security-${user}-$$.opml"
   # Import only explicit opt-in or once on a newly created account.
-  docker cp "${OPML}" "${CONTAINER}:${target}" >/dev/null
+  docker cp "${source}" "${CONTAINER}:${target}" >/dev/null
   if ! docker exec --user "${CLI_USER}" "${CONTAINER}" cli/import-for-user.php \
     --user "${user}" --filename "${target}" >/dev/null; then
     docker exec "${CONTAINER}" rm -f "${target}" >/dev/null 2>&1 || true
@@ -147,6 +148,31 @@ import_one() {
     fail "temporary OPML cleanup failed for ${user}"
   info "import submitted for ${user}; verify subscriptions via GReader before publication"
 }
+if [[ "${MODE}" == --import-feed ]]; then
+  # Additive subscription of a single feed: it must already be approved in the
+  # pinned site OPML, so the public allowlist and FreshRSS keep one authority.
+  [[ "${FRESHRSS_IMPORT_APPROVED:-}" == YES ]] || fail "FRESHRSS_IMPORT_APPROVED=YES required"
+  feed_url="${FRESHRSS_IMPORT_FEED_URL:-}"
+  [[ -n "${feed_url}" ]] || fail "FRESHRSS_IMPORT_FEED_URL required"
+  docker exec --user "${CLI_USER}" "${CONTAINER}" cli/list-users.php |
+    grep -Fxq securitypublic || fail "account does not exist: securitypublic"
+  single_opml="$(mktemp)"
+  trap 'rm -f "${single_opml}"' EXIT
+  python3 - "${OPML}" "${feed_url}" "${single_opml}" <<'PY'
+import sys
+from xml.etree import ElementTree
+source, url, output = sys.argv[1:4]
+matches = [n for n in ElementTree.parse(source).getroot().iter("outline") if n.get("xmlUrl") == url]
+if len(matches) != 1: raise SystemExit("feed URL is not approved in the pinned OPML")
+opml = ElementTree.Element("opml", version="2.0")
+ElementTree.SubElement(ElementTree.SubElement(opml, "head"), "title").text = "Nabla single approved feed"
+ElementTree.SubElement(ElementTree.SubElement(opml, "body"), "outline", dict(matches[0].attrib))
+ElementTree.ElementTree(opml).write(output, encoding="UTF-8", xml_declaration=True)
+print("OK: one approved feed selected from the pinned OPML")
+PY
+  import_one securitypublic "${single_opml}"
+  exit 0
+fi
 if [[ "${MODE}" == --import-opml ]]; then
   [[ "${FRESHRSS_IMPORT_APPROVED:-}" == YES ]] || fail "FRESHRSS_IMPORT_APPROVED=YES required"
   for user in securitypublic securityagent; do
