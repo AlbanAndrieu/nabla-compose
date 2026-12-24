@@ -413,9 +413,10 @@ endpoints:
     extra-labels:
       nabla_monitor_id: minio
       nabla_service_id: minio
-    url: tcp://172.17.0.24:9002
+    # A lost disk leaves the port open: this route then answers 503.
+    url: http://172.17.0.24:9002/minio/health/cluster
     conditions:
-      - "[CONNECTED] == true"
+      - "[STATUS] == 200"
   - name: MongoDB
     group: data
     interval: 60s

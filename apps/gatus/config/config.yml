@@ -345,9 +345,9 @@ endpoints:
     nabla_monitor_id: minio
     nabla_service_id: minio
     nabla_entity_ref: resource:default/minio
-  url: tcp://172.17.0.24:9002
+  url: http://172.17.0.24:9002/minio/health/cluster
   conditions:
-  - '[CONNECTED] == true'
+  - '[STATUS] == 200'
 - name: n8n
   group: operations
   interval: 60s

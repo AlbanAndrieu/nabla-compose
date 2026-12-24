@@ -49,8 +49,11 @@ services:
       - name: web
         target: 9200
         published: "${OPENSEARCH_PORT:-9200}"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: https
+      # Host tools and SSH tunnels only: TrueNAS itself.
+      - "127.0.0.1:${OPENSEARCH_PORT:-9200}:9200"
     volumes:
       - /mnt/cpool/opensearch/data:/usr/share/opensearch/data
     stop_grace_period: 2m

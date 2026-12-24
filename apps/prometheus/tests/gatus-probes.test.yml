@@ -1,0 +1,92 @@
+---
+# promtool test rules: who is told about a red Gatus probe, and when.
+rule_files:
+  - ../rules/gatus-probes.rules.yml
+evaluation_interval: 30s
+tests:
+  # A lasting failure alerts. A redeploy, one missed check of a public site, and a service
+  # already covered by its own rule do not.
+  - interval: 1m
+    input_series:
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="vaultwarden", name="Vaultwarden", type="HTTP"}'
+        values: "1 0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="litellm", name="LiteLLM", type="TCP"}'
+        values: "1 0x6 1x14"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="site-alban", name="Site Alban", type="HTTP"}'
+        values: "1 0x5 1x15"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="n8n", name="n8n", type="HTTP"}'
+        values: "1 0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="loki", name="Loki", type="HTTP"}'
+        values: "1 0x20"
+    alert_rule_test:
+      - eval_time: 9m
+        alertname: NablaCoreServiceDown
+        exp_alerts: []
+      - eval_time: 12m
+        alertname: NablaCoreServiceDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              scope: service
+              asset: vaultwarden
+              job: gatus
+              nabla_service_id: vaultwarden
+              name: Vaultwarden
+              type: HTTP
+            exp_annotations:
+              summary: A core service fails its Gatus probe
+              description: "Vaultwarden has failed its Gatus probe for at least ten minutes."
+      - eval_time: 12m
+        alertname: NablaServiceProbeFailing
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              scope: service
+              notify: observation
+              asset: n8n
+              job: gatus
+              nabla_service_id: n8n
+              name: n8n
+              type: HTTP
+            exp_annotations:
+              summary: A service fails its Gatus probe
+              description: "n8n has failed its Gatus probe for at least ten minutes."
+      - eval_time: 12m
+        alertname: NablaManyProbesFailing
+        exp_alerts: []
+  # Eleven red probes: one message for the shared cause.
+  - interval: 1m
+    input_series:
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="service-1", name="service-1", type="TCP"}'
+        values: "0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="service-2", name="service-2", type="TCP"}'
+        values: "0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="service-3", name="service-3", type="TCP"}'
+        values: "0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="service-4", name="service-4", type="TCP"}'
+        values: "0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="service-5", name="service-5", type="TCP"}'
+        values: "0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="service-6", name="service-6", type="TCP"}'
+        values: "0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="service-7", name="service-7", type="TCP"}'
+        values: "0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="service-8", name="service-8", type="TCP"}'
+        values: "0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="service-9", name="service-9", type="TCP"}'
+        values: "0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="service-10", name="service-10", type="TCP"}'
+        values: "0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="service-11", name="service-11", type="TCP"}'
+        values: "0x20"
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: NablaManyProbesFailing
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              scope: service
+              asset: homelab
+            exp_annotations:
+              summary: Many services fail their Gatus probe
+              description: "11 Gatus probes fail at once: look for a shared cause (Docker, network, storage)."

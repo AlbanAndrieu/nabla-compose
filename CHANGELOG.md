@@ -1,3 +1,10 @@
+# [0.252.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.251.0...0.252.0) (2026-12-24)
+
+
+### Features
+
+* **security:** lier les derniers ports et alerter sur les sondes Gatus (H04, H05) ([#776](https://github.com/AlbanAndrieu/nabla-compose/issues/776)) ([a0dc1d0](https://github.com/AlbanAndrieu/nabla-compose/commit/a0dc1d0dec8fd0539aeedf1edd30dde90696b835))
+
 # [0.251.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.250.1...0.251.0) (2026-12-24)
 
 

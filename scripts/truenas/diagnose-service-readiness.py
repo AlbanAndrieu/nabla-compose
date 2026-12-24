@@ -36,7 +36,6 @@ CONTAINERS = {
 }
 HTTP = {
     "gatus": ("http://172.17.0.24:8085/api/v1/endpoints/statuses", "gatus"),
-    # LiteLLM publishes on the LAN address only (host_ip), not on loopback.
     "litellm": ("http://172.17.0.24:4000/health/readiness", "litellm"),
     "openrag": ("http://172.17.0.24:31060/health/collective_health", "openrag"),
     "scrutiny": ("http://172.17.0.24:31054/api/health", "scrutiny"),

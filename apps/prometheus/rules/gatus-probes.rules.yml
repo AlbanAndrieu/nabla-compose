@@ -1,0 +1,46 @@
+---
+# A red Gatus probe must reach someone. 10 min: longer than a redeploy and than one missed
+# check of the public sites (every 5 min). `instance` is Gatus itself, so `asset` names the service.
+groups:
+  - name: NablaServiceProbes
+    interval: 30s
+    rules:
+      # Services the catalogue declares critical or high (tests/test_gatus_probe_alerts_contract.py).
+      - alert: NablaCoreServiceDown
+        expr: >-
+          gatus_results_endpoint_success{job="gatus",nabla_service_id=~"docker|freebox|garage|litellm|r7000|site-alban|talos|taloscp01|truenas|vaultwarden"} == 0
+        for: 10m
+        labels:
+          severity: critical
+          scope: service
+          asset: "{{ $labels.nabla_service_id }}"
+        annotations:
+          summary: A core service fails its Gatus probe
+          description: "{{ $labels.name }} has failed its Gatus probe for at least ten minutes."
+
+      # Every other service, except those whose own rule already reports the same failure.
+      # Muted for 14 days: receive-observability-h05-h14, task 3.6.
+      - alert: NablaServiceProbeFailing
+        expr: >-
+          gatus_results_endpoint_success{job="gatus",nabla_service_id!="",nabla_service_id!~"docker|freebox|garage|litellm|r7000|site-alban|talos|taloscp01|truenas|vaultwarden|alloy|crowdsec|dependency-track-api|gatus|grafana|loki|mimir|minio|netbox|opensearch-exporter|opensearch-security-exporter|pihole|pihole-exporter|postgres-exporter|postgresql|prometheus|prometheus-alertmanager|prometheus-node-exporter|redis|redis-redis-exporter|tempo|traefik"} == 0
+        for: 10m
+        labels:
+          severity: warning
+          scope: service
+          notify: observation
+          asset: "{{ $labels.nabla_service_id }}"
+        annotations:
+          summary: A service fails its Gatus probe
+          description: "{{ $labels.name }} has failed its Gatus probe for at least ten minutes."
+
+      # One message for a wide outage, even while the rule above is muted.
+      - alert: NablaManyProbesFailing
+        expr: count(gatus_results_endpoint_success{job="gatus"} == 0) > 10
+        for: 10m
+        labels:
+          severity: critical
+          scope: service
+          asset: homelab
+        annotations:
+          summary: Many services fail their Gatus probe
+          description: "{{ $value }} Gatus probes fail at once: look for a shared cause (Docker, network, storage)."
