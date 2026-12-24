@@ -11,6 +11,8 @@ services:
   ollama:
     logging: *nabla-logging
     image: docker.io/ollama/ollama:0.40.23@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8
+    security_opt:
+      - no-new-privileges:true
     container_name: ollama
     # qwen3.5:4b (~3.4 GB) + nomic-embed-text (~0.3 GB) + 8k KV cache: about 4.5 GB.
     # TrueNAS had 5.5 GiB available on 17/11: raise only after freeing RAM (roadmap).

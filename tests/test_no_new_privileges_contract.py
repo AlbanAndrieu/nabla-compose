@@ -15,35 +15,22 @@ ROOT = Path(__file__).resolve().parents[1]
 # May only shrink. Remove a service once its pinned image is proven, never add one
 # without the setuid binary or file capability that it needs.
 UNPROVEN: dict[str, set[str]] = {
-    "cartography": {"cartography"},
-    "clickhouse": {"clickhouse"},
+    # sudo in the workspace terminal
     "code": {"code-server"},
-    "defectdojo": {"defectdojo-celerybeat", "defectdojo-celeryworker", "defectdojo-initializer", "defectdojo-uwsgi"},
-    "docling": {"docling"},
-    "drawio": {"drawio"},
+    # java binary with file capabilities
     "graylog": {"graylog"},
-    "joplin": {"joplin"},
-    "kafka": {"kafka"},
-    "langflow": {"langflow"},
-    "litellm": {"litellm"},
-    "mongo": {"mongo"},
-    "neo4j": {"neo4j-security"},
-    "netbox": {"netbox", "netbox-worker"},
-    "nginx-proxy-manager": {"app"},
+    # image ships sudo; desktop session not proven
     "obsidian": {"obsidian"},
-    "ollama": {"ollama"},
-    "openrag": {"openrag-backend"},
-    "opensearch": {"dashboards", "opensearch", "opensearch-security"},
-    "openwebui": {"openwebui"},
+    # sets file capabilities at start
     "pihole": {"pihole"},
+    # ping capability, host inspection
     "portracker": {"portracker"},
-    "sentry": {"sentry-attachments-consumer", "sentry-events-consumer", "sentry-migrate", "sentry-post-process-forwarder-errors", "sentry-taskscheduler", "sentry-taskworker", "sentry-web", "taskbroker"},
-    "sonarqube": {"sonarqube"},
+    # pinger capability
     "squid": {"squid"},
+    # capture capabilities, needs a real interface
     "suricata": {"suricata"},
-    "sybase-exporter": {"sybase-exporter"},
-    "vaultwarden": {"vaultwarden"},
-    "wazuh": {"wazuh-forwarder", "wazuh.dashboard", "wazuh.indexer", "wazuh.manager"},
+    # dashboard: node binary with file capabilities; forwarder: image not built here
+    "wazuh": {"wazuh-forwarder", "wazuh.dashboard"},
 }
 
 

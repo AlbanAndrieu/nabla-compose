@@ -12,6 +12,8 @@ services:
   neo4j-security:
     logging: *nabla-logging
     image: ${NEO4J_IMAGE:-neo4j:5.26.35-community@sha256:11840c0d05d796e092205eea604aec64d447e3f259fb7bde105d0adc14c8dd4f}
+    security_opt:
+      - no-new-privileges:true
     container_name: neo4j-security
     restart: unless-stopped
     # JVM memory cap (2026-11-06): 1G heap plus 1G page cache (NEO4J_server_memory_*) plus off-heap; an OOM stays in this cgroup.
