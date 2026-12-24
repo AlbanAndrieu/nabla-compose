@@ -247,6 +247,7 @@ metadata:
   tags:
     - network
   annotations:
+    albandrieu.com/status-source: gatus:freebox
     # Deuxième saut depuis le LAN (traceroute via le R7000, vérifié le 20/12/2026).
     albandrieu.com/lan-address: 192.168.1.254
     # MTPD PT4H (au lieu de PT1H) : sans WAN, le tunnel Cloudflare et les routes
@@ -286,6 +287,7 @@ metadata:
   tags:
     - network
   annotations:
+    albandrieu.com/status-source: gatus:r7000
     # Passerelle par défaut du LAN (route DHCP, OUI Netgear 10:0c:6b, vérifié le 20/12/2026).
     albandrieu.com/lan-address: 172.17.0.1
     # MTPD PT4H : sans DHCP ni relais DNS ni passerelle 172.17.0.1, le LAN et
@@ -488,6 +490,7 @@ metadata:
   tags:
     - infrastructure
   annotations:
+    albandrieu.com/status-source: gatus:talos
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
     albandrieu.com/bia-rpo: P1D
@@ -536,6 +539,7 @@ metadata:
   tags:
     - infrastructure
   annotations:
+    albandrieu.com/status-source: gatus:talos
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
     albandrieu.com/bia-rpo: P1D
@@ -596,6 +600,7 @@ metadata:
     - infrastructure
     - virtual-machine
   annotations:
+    albandrieu.com/status-source: gatus:taloscp01
     albandrieu.com/lan-address: 172.17.0.50
     # Capacité (vCPU, RAM, disque) : autorité = source déclarative citée en evidence
     # et observation TrueNAS vm.query ; jamais recopiée ici pour éviter la dérive.
@@ -655,6 +660,7 @@ metadata:
     - infrastructure
     - virtual-machine
   annotations:
+    albandrieu.com/status-source: gatus:taloswk01
     albandrieu.com/lan-address: 172.17.0.51
     # Capacité (vCPU, RAM, disque) : autorité = source déclarative citée en evidence
     # et observation TrueNAS vm.query ; jamais recopiée ici pour éviter la dérive.
@@ -714,6 +720,7 @@ metadata:
     - infrastructure
     - virtual-machine
   annotations:
+    albandrieu.com/status-source: gatus:taloswk02
     albandrieu.com/lan-address: 172.17.0.52
     # Capacité (vCPU, RAM, disque) : autorité = source déclarative citée en evidence
     # et observation TrueNAS vm.query ; jamais recopiée ici pour éviter la dérive.
@@ -773,6 +780,7 @@ metadata:
     - infrastructure
     - virtual-machine
   annotations:
+    albandrieu.com/status-source: gatus:haos
     albandrieu.com/lan-address: 172.17.0.19
     # Capacité (vCPU, RAM, disque) : autorité = source déclarative citée en evidence
     # et observation TrueNAS vm.query ; jamais recopiée ici pour éviter la dérive.
@@ -912,6 +920,8 @@ metadata:
   name: gpu-openai-compatible-inference
   title: GPU OpenAI-Compatible Inference
   description: Logical GPU inference capability consumed by AI gateways and RAG services; currently backed by the workstation and intended to gain a cloud fallback.
+  annotations:
+    albandrieu.com/status-source: gatus:gpu-openai-compatible-inference
   labels:
     albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: high
@@ -3026,6 +3036,7 @@ metadata:
   tags:
     - infrastructure
   annotations:
+    albandrieu.com/status-source: gatus:talos-worker-ws
     # Adresse statique de config/talos/nodes/taloswkws.yaml (import NetBox, H18).
     albandrieu.com/lan-address: 172.17.0.53
     albandrieu.com/bia-mtpd: P7D
@@ -3157,6 +3168,7 @@ metadata:
   tags:
     - data
   annotations:
+    albandrieu.com/status-source: gatus:supabase
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
     albandrieu.com/bia-rpo: P1D
@@ -3195,6 +3207,7 @@ metadata:
   tags:
     - development
   annotations:
+    albandrieu.com/status-source: gatus:site-alban
     albandrieu.com/bia-mtpd: P1D
     albandrieu.com/bia-rto: PT4H
     albandrieu.com/bia-mbco: public-portfolio-reachable
@@ -3254,6 +3267,7 @@ metadata:
   tags:
     - development
   annotations:
+    albandrieu.com/status-source: gatus:site-bababou
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
     albandrieu.com/bia-mbco: public-site-reachable

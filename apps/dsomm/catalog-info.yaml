@@ -40,6 +40,8 @@ metadata:
   name: dsomm-baseline
   title: DSOMM GitHub Baseline
   description: Evidence scanner producing supporting DSOMM baseline reports for human review.
+  annotations:
+    albandrieu.com/status-source: job
   labels:
     # Owner decision 13/12/2026: to be deployed with the DSOMM App (manual profile runner).
     albandrieu.com/operational-state: active

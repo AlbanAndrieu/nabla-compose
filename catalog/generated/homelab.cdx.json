@@ -1127,7 +1127,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:1c9513a7736bce64a6ef7a296d76b9ab4cb3759829687612ad6a39f1b3f9f3f4"
+        "value": "sha256:7c3592e3b8518e02d71156252cf53a9d641444762e0839a01c64eef546684cd4"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1135,7 +1135,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:1c9513a7-736b-ce64-a6ef-7a296d76b9ab",
+  "serialNumber": "urn:uuid:7c3592e3-b851-8e02-d711-56252cf53a9d",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -2736,7 +2736,7 @@
         },
         {
           "name": "nabla:backstage:type",
-          "value": "controller"
+          "value": "job"
         },
         {
           "name": "nabla:backstage:lifecycle",
