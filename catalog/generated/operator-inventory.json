@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:7c3592e3b8518e02d71156252cf53a9d641444762e0839a01c64eef546684cd4",
+  "catalogRevision": "sha256:514761bd7738f3f59ce5e05c828dc9fd13f9b7bd8c29c3e61f892f8be22257b5",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -179,7 +179,8 @@
         "containerService": "adguard",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -4088,7 +4089,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:410656edb0ddc6dd9b459507ca0ee8ebe294a383e091284f7c22db0b3a7f1e39",
+  "operatorRevision": "sha256:986128e94411e34ddf6e80cb5c90ffca10410683423e99eb620c1d537f517119",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:7c3592e3b8518e02d71156252cf53a9d641444762e0839a01c64eef546684cd4",
+  "catalogRevision": "sha256:514761bd7738f3f59ce5e05c828dc9fd13f9b7bd8c29c3e61f892f8be22257b5",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -88,7 +88,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "adguardhome",
         "tags": [

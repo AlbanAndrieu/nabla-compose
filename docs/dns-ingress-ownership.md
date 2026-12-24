@@ -31,6 +31,7 @@ R7000 DNS relay 172.17.0.1 (Internet Setup > "Use These DNS Servers")
   primary:   Pi-hole 172.17.0.24:53
                |-- int.albandrieu.com --> explicit private A records (Traefik labels)
                `-- public names --------> AdGuard Home :553 (DoH) --> fallback 1.1.1.1
+                   (AdGuard stopped by the owner, 2026-12-24: only 1.1.1.1 answers, unencrypted)
   secondary: Freebox 192.168.1.254 (public names only)
 
 Workstation (ansible-workstation): Cloudflare 1.1.1.1 / 1.0.0.1 over strict DoT,
