@@ -160,6 +160,7 @@ Ce signal est **toujours actif** quand la chaîne fonctionne ; Slack ne le reço
 | `ALERTMANAGER_UNREACHABLE` | TrueNAS, réseau, puis App Prometheus |
 | `HEARTBEAT_ABSENT` | Alloy de la workstation, Loki, puis le chargement des règles |
 | `APPRISE_UNREACHABLE` | App Apprise ; les alertes sont calculées mais ne partent plus |
+| `SILENCE_UNDECLARED` | Un silence Alertmanager que l'observateur ne connaît pas, actif, prévu ou terminé depuis moins de 15 min. Lire ses critères dans `http://172.17.0.24:9093/#/silences` et les alertes qu'il couvrait. S'il vient de vous : `observe-alert-chain.py accept-silence <ID>`. Sinon, le supprimer et traiter comme une tentative de dissimulation : Alertmanager n'authentifie pas le LAN et le nom de l'auteur est un texte libre |
 
 L'observateur est sur la workstation parce que le plan de contrôle Talos est lui-même une VM de TrueNAS.
 
@@ -176,7 +177,7 @@ systemctl --user daemon-reload && systemctl --user enable --now nabla-alert-chai
 
 Déployer d'abord la règle dans Loki, sinon l'observateur annonce `HEARTBEAT_ABSENT`. Pour observer sans session ouverte : `loginctl enable-linger`.
 
-**Maintenance annoncée** : `observe-alert-chain.py maintenance --hours 2` (24 h au plus, `0` pour y mettre fin). La surveillance reprend seule à l'échéance. La commande pose aussi un silence Alertmanager sur les alertes que des travaux déclenchent : clés SSH, persistance, privilèges, capteur arrêté, audit désactivé. Une connexion SSH et `ld.so.preload` alertent toujours. Le silence coupe seulement Slack : Alertmanager l'affiche et Mimir garde l'alerte.
+**Maintenance annoncée** : `observe-alert-chain.py maintenance --hours 2` (24 h au plus, `0` pour y mettre fin). La surveillance reprend seule à l'échéance ; un silence non déclaré est signalé même pendant la maintenance. La commande pose aussi un silence Alertmanager sur les alertes que des travaux déclenchent : clés SSH, persistance, privilèges, capteur arrêté, audit désactivé. Une connexion SSH et `ld.so.preload` alertent toujours. Le silence coupe seulement Slack : Alertmanager l'affiche et Mimir garde l'alerte.
 
 **Réception** : déclarer l'essai, arrêter Apprise moins de 30 min, relever les heures des deux messages (perte, retour).
 
