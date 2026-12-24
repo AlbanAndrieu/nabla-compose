@@ -1,3 +1,10 @@
+# [0.243.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.242.1...0.243.0) (2026-12-24)
+
+
+### Features
+
+* **security:** signaler un silence Alertmanager non déclaré ([#762](https://github.com/AlbanAndrieu/nabla-compose/issues/762)) ([fd73828](https://github.com/AlbanAndrieu/nabla-compose/commit/fd73828e9e9ceb8b02d84a826c068ba44c43c5ef))
+
 ## [0.242.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.242.0...0.242.1) (2026-12-23)
 
 
