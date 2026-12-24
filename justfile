@@ -658,6 +658,7 @@ node22-fast:
 apisix-contract:
     python3 -m unittest discover -s tests -p 'test_apisix_contract.py' -v
 
+# Root required: the start takes the operational profile guard.
 apisix-up:
     bash scripts/truenas/apisix.sh up
 

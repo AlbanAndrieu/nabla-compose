@@ -130,3 +130,31 @@ def test_accepted_deferred_reboot_releases_scheduled_jobs(tmp_path, accepted, re
         env={**os.environ, "NABLA_REBOOT_STATE_ROOT": str(tmp_path), "NABLA_BOOT_ID_FILE": str(boot)},
         capture_output=True, text=True, check=False)
     assert (result.returncode == 0) is active
+
+
+@pytest.mark.parametrize("phase", ["LEGACY", "ACTIVE", "FAILED_SAFE"])
+def test_run_executes_only_under_the_guard(monkeypatch, tmp_path, phase):
+    record = {"phase": "LEGACY"} if phase == "LEGACY" else state.validate_state(fixture(phase))
+    called = tmp_path / "called"
+    script = f'touch "{called}"; exit 7'
+    monkeypatch.setattr(state, "read_state", lambda path: record)
+    monkeypatch.setattr(state, "LOCK", tmp_path / "lock")
+    monkeypatch.setattr(state, "private_regular", lambda info: True)
+    monkeypatch.setattr("sys.argv", ["state", "run", "--", "sh", "-c", script])
+    if phase == "LEGACY":
+        assert state.main() == 7  # the exit status of the command, not of the guard
+        assert called.exists()
+        return
+    with pytest.raises(SystemExit) as refused:
+        state.main()
+    assert refused.value.code == 2 and not called.exists()
+
+
+@pytest.mark.parametrize("argv", [["run"], ["guard", "true"], ["status", "true"],
+                                  ["run", "--state", "/tmp/x", "--", "true"]])
+def test_run_needs_a_command_and_the_canonical_state(monkeypatch, argv):
+    monkeypatch.setattr("sys.argv", ["state", *argv])
+    monkeypatch.setattr(state, "legacy_mutation", lambda: pytest.fail("reached"))
+    with pytest.raises(SystemExit) as refused:
+        state.main()
+    assert refused.value.code == 2

@@ -25,18 +25,13 @@ ACTOR = re.compile(
       | \btruenas_reconcile_custom_(?:app|yaml|config)\s
       | \bapp_deploy_reconcile\s
     )""", re.VERBOSE | re.MULTILINE)
-DIRECT = re.compile(r"nabla_profile_guard_legacy_mutation|with legacy_mutation\(\)")
+# The last form guards remote restarts, one by one: tests/test_kill_switch.py.
+DIRECT = re.compile(r"nabla_profile_guard_legacy_mutation|with legacy_mutation\(\)|\*GUARD, \*command")
 THROUGH_LIB = re.compile(r"truenas_job_compact|truenas_reconcile_custom_|app_deploy_reconcile")
 
-# Reviewed exceptions. OPEN entries still block TP-03 acceptance.
+# Reviewed exceptions. An entry starting with OPEN would block TP-03 acceptance.
 EXEMPT = {
     "scripts/lib/app-deploy.sh": "library: delegates to scripts/lib/truenas.sh",
-    "scripts/truenas/kill-switch.py": "OPEN: ARM must stay available; DISARM needs its own frame",
-    "scripts/truenas/prepare-talos-factory-worker.py":
-        "OPEN: piped over stdin without its checkout; edits VM settings, never starts one",
-    "scripts/truenas/migrate-homeassistant-openwebui-names.sh":
-        "OPEN: standalone Compose, refuses TrueNAS-managed Apps",
-    "scripts/truenas/apisix.sh": "OPEN: isolated lab, manual operator command",
     "scripts/truenas/apply-keycloak-config.sh": "one-shot configuration container",
     "scripts/truenas/reconcile-sentry-system-secret.sh": "one-shot container without network",
 }

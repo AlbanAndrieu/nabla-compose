@@ -2,7 +2,7 @@
 # APISIX isolated operations. Default is non-mutating; no CI or implicit deploy.
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
-file="$root/apps/apisix/compose.yml"
+file="${root}/apps/apisix/compose.yml"
 # Rollback and metadata diagnostics work without a retained gateway key.
 # Compose requires a nonempty interpolation value for *down* as well;
 # the fixed placeholder is not a credential and never starts a service.
@@ -13,7 +13,7 @@ fi
 case "${1}" in
   up|smoke)
     if [[ -z "${APISIX_KEY:-}" || "${#APISIX_KEY}" -lt 24 ||
-          "${#APISIX_KEY}" -gt 256 || "$APISIX_KEY" =~ [[:space:][:cntrl:]] ]]; then
+          "${#APISIX_KEY}" -gt 256 || "${APISIX_KEY}" =~ [[:space:][:cntrl:]] ]]; then
       echo "BLOCKED: APISIX_KEY must contain 24-256 non-whitespace, printable characters" >&2
       exit 2
     fi
@@ -29,11 +29,17 @@ case "${1}" in
 esac
 case "${1:-}" in
   up)
-    docker compose -f "$file" --profile apisix config --quiet
-    docker compose -f "$file" --profile apisix up -d
+    # shellcheck source=operational-profile-guard.sh
+    source "${root}/scripts/truenas/operational-profile-guard.sh"
+    nabla_profile_guard_legacy_mutation "${root}/scripts/truenas" || {
+      echo "BLOCKED: operational profile guard refused the start (root required)" >&2
+      exit 2
+    }
+    docker compose -f "${file}" --profile apisix config --quiet
+    docker compose -f "${file}" --profile apisix up -d
     ;;
   smoke)
-    docker compose -f "$file" --profile apisix exec -T -e APISIX_KEY echo python - <<'PY'
+    docker compose -f "${file}" --profile apisix exec -T -e APISIX_KEY echo python - <<'PY'
 import os
 import time
 from urllib.error import HTTPError, URLError
@@ -70,46 +76,46 @@ PY
     ;;
   check)
     # Metadata only. HTTP authentication and proxy routing require smoke.
-    if ! docker compose -f "$file" --profile apisix config --quiet >/dev/null; then
+    if ! docker compose -f "${file}" --profile apisix config --quiet >/dev/null; then
       printf '%s\n' 'apisix_config=unverified' >&2
       exit 2
     fi
     rc=0
     for service in apisix echo; do
-      if ! container_id="$(docker compose -f "$file" --profile apisix ps -q "$service" 2>/dev/null)"; then
-        printf 'service=%s runtime=unverified http=not_checked\n' "$service"
+      if ! container_id="$(docker compose -f "${file}" --profile apisix ps -q "${service}" 2>/dev/null)"; then
+        printf 'service=%s runtime=unverified http=not_checked\n' "${service}"
         if ((rc == 0)); then rc=2; fi
         continue
       fi
-      if [[ ! "$container_id" =~ ^[0-9a-f]{12,64}$ ]]; then
-        printf 'service=%s runtime=not_deployed_or_ambiguous http=not_checked\n' "$service"
+      if [[ ! "${container_id}" =~ ^[0-9a-f]{12,64}$ ]]; then
+        printf 'service=%s runtime=not_deployed_or_ambiguous http=not_checked\n' "${service}"
         if ((rc == 0)); then rc=2; fi
         continue
       fi
-      if ! metadata="$(docker inspect --format '{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "$container_id" 2>/dev/null)"; then
-        printf 'service=%s runtime=unverified http=not_checked\n' "$service"
+      if ! metadata="$(docker inspect --format '{{.State.Status}}|{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}' "${container_id}" 2>/dev/null)"; then
+        printf 'service=%s runtime=unverified http=not_checked\n' "${service}"
         if ((rc == 0)); then rc=2; fi
         continue
       fi
-      IFS='|' read -r runtime health <<<"$metadata"
-      case "$runtime:$health" in
+      IFS='|' read -r runtime health <<<"${metadata}"
+      case "${runtime}:${health}" in
         running:healthy|running:none)
-          printf 'service=%s runtime=running health=%s http=not_checked\n' "$service" "$health"
+          printf 'service=%s runtime=running health=%s http=not_checked\n' "${service}" "${health}"
           ;;
         running:unhealthy|exited:*|dead:*|restarting:*)
-          printf 'service=%s runtime=failed http=not_checked\n' "$service"
+          printf 'service=%s runtime=failed http=not_checked\n' "${service}"
           rc=1
           ;;
         *)
-          printf 'service=%s runtime=unverified http=not_checked\n' "$service"
+          printf 'service=%s runtime=unverified http=not_checked\n' "${service}"
           if ((rc == 0)); then rc=2; fi
           ;;
       esac
     done
-    exit "$rc"
+    exit "${rc}"
     ;;
   down)
-    docker compose -f "$file" --profile apisix down
+    docker compose -f "${file}" --profile apisix down
     ;;
   *)
     echo "Usage: $0 {up|smoke|check|down}" >&2

@@ -170,7 +170,7 @@ Validation locale : 75 tests unittest ciblés Compose (gardes, delta, cron/autos
 **CODED / TESTED hors ligne ; DEPLOYED et ACCEPTED `NOT_RUN` ; DECEPTION BLOCKED.**
 
 - **Couverture :** `truenas_job_compact` prend la garde avant chaque job. Les déployeurs qui passent par `scripts/lib/truenas.sh` sont donc refusés en mode géré, alors qu'ils ne l'étaient pas. Les reprises Sentry, Pyroscope et Docker fantôme, la politique des VM Talos, le redéploiement de masse, le redémarrage par vagues du catalogue V2 (`restart-catalog-v2-apps.py`), la capture Scrutiny, le changement de pool Docker et la relance de Docker après reboot prennent la garde directement. Les modes `--check` sont inchangés.
-- **Inventaire :** `tests/test_operational_profile_actor_inventory.py` échoue si un script de `scripts/truenas` ou `scripts/lib` peut démarrer une charge sans garde ni exception motivée. Exceptions `OPEN` à traiter avant réception : `kill-switch.py` (DISARM), `prepare-talos-factory-worker.py`, `migrate-homeassistant-openwebui-names.sh`, `apisix.sh`. La détection est textuelle : elle ne voit ni les acteurs hors dépôt, ni la version installée.
+- **Inventaire :** `tests/test_operational_profile_actor_inventory.py` échoue si un script de `scripts/truenas` ou `scripts/lib` peut démarrer une charge sans garde ni exception motivée. Les quatre exceptions `OPEN` sont closes depuis le 24/12 : `kill-switch.py` prend la garde pour DISARM et jamais pour ARM ; `prepare-talos-factory-worker.py --apply`, `migrate-homeassistant-openwebui-names.sh --apply` et `apisix.sh up` la prennent avant leur première mutation, donc en root depuis le checkout canonique. La détection est textuelle : elle ne voit ni les acteurs hors dépôt, ni la version installée.
 - **Writer :** [operational_profile_transition.py](../../scripts/truenas/operational_profile_transition.py), bibliothèque sans CLI qui refuse les chemins canoniques. Ordre : verrou exclusif, contrôle du pool, marqueur, `TRANSITION`, travail, `ACTIVE`. Un échec donne `FAILED_SAFE`, sans sortie prévue ici.
 - **Preuves sur fixture :** SIGKILL avant chacune des neuf opérations durables, acteur concurrent, pool non monté, perte de l'état ou du marqueur. Dans chaque cas, un hôte enrôlé reste en refus.
 - **Limites :** perdre à la fois l'état et le marqueur ramène à `LEGACY` (test explicite). La persistance de `/etc` à travers les boot environments, le comportement sur ZFS et le reboot réel restent à recevoir sur le NAS.
@@ -181,6 +181,9 @@ Recette à jouer quand l'accès TrueNAS revient, depuis le checkout canonique au
 sudo python3 scripts/truenas/operational_profile_state.py status   # attendu : phase LEGACY
 sudo flock -x /run/nabla-operational-profile.lock \
   bash -c 'source scripts/lib/truenas.sh; truenas_profile_guard'; echo "rc=$?"   # attendu : 2
+sudo python3 scripts/truenas/operational_profile_state.py run -- true; echo "rc=$?"   # attendu : 0
+sudo flock -x /run/nabla-operational-profile.lock \
+  python3 scripts/truenas/operational_profile_state.py run -- true; echo "rc=$?"   # attendu : 2
 ```
 
 ## Référence historique TP (H10/H11, H04 pour sécurité)

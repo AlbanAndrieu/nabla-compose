@@ -75,6 +75,13 @@ done
 docker compose --project-directory "${root}/apps/openwebui" -f "${file}" \
   -p openwebui config --quiet --no-interpolate --no-env-resolution
 
+# shellcheck source=operational-profile-guard.sh
+source "${here}/operational-profile-guard.sh"
+nabla_profile_guard_legacy_mutation "${here}" || {
+  printf 'FAIL: operational profile guard refused the migration (root required)\n' >&2
+  exit 3
+}
+
 backup="open-webui-rollback-$(date -u +%Y%m%dT%H%M%SZ)"
 docker stop open-webui
 if ! docker rename open-webui "${backup}"; then
@@ -84,7 +91,7 @@ if ! docker rename open-webui "${backup}"; then
 fi
 if ! docker compose --project-directory "${root}/apps/openwebui" -f "${file}" \
   -p openwebui up -d --no-deps openwebui ||
-  ! docker inspect -f '{{ .State.Running }}' openwebui | grep -qx true; then
+  [[ "$(docker inspect -f '{{ .State.Running }}' openwebui)" != true ]]; then
   docker rm -f openwebui >/dev/null 2>&1 || true
   docker rename "${backup}" open-webui
   docker start open-webui
