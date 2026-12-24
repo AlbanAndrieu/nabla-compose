@@ -1,3 +1,10 @@
+# [0.259.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.258.0...0.259.0) (2026-12-24)
+
+
+### Features
+
+* **talos:** prepare DSOMM on the workstation worker, disable AdGuard ([#783](https://github.com/AlbanAndrieu/nabla-compose/issues/783)) ([8e63afd](https://github.com/AlbanAndrieu/nabla-compose/commit/8e63afd1c5e7c85efc59cf326787bcf435cd57ea))
+
 # [0.258.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.257.0...0.258.0) (2026-12-24)
 
 

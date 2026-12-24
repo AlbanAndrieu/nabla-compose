@@ -1,0 +1,25 @@
+# Page statique : seul le port 8080 entre, rien ne sort (même pas DNS).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-all
+  namespace: dsomm
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+# Pas de `from` : en `Cluster`, la source vue est un nœud, pas le client.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: dsomm-ingress
+  namespace: dsomm
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: dsomm
+  policyTypes: [Ingress]
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: 8080
