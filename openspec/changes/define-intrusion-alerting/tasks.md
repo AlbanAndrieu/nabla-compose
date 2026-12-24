@@ -43,7 +43,7 @@
 - [ ] 5.4 **Préalables** : PR nabla-compose #759 et ansible-workstation #74 fusionnées ; `--check` sans dérive inattendue ; SHA déployés notés pour le retour arrière.
 - [ ] 5.5 **Workstation** : installer l'observateur et son minuteur, déclarer une maintenance, simuler puis appliquer `playbooks/security-scans.yml`. Attendu : `auditctl -l` liste les 31 règles du dépôt. Faire ensuite la preuve 3.1 ; si elle échoue, corriger la collecte avant 5.7.
 - [ ] 5.6 **Keycloak et Falco** : appliquer le niveau `info`, puis les valeurs et les règles Falco. Attendu : une connexion réussie et le relevé périodique de Falco sont lisibles dans Loki.
-- [ ] 5.7 **Grafana/Loki/Alertmanager, CrowdSec, puis Vaultwarden, puis Gatus** : Alloy **avant** Vaultwarden, jamais un redéploiement groupé. Attendu : tous les groupes de règles sont chargés sans erreur, `ALERTS` arrive dans Mimir, et `{container="vaultwarden"} |= "token="` ne renvoie rien.
+- [ ] 5.7 **Grafana/Loki/Alertmanager, CrowdSec, puis Vaultwarden, puis Gatus** : Alloy **avant** Vaultwarden, jamais un redéploiement groupé. Attendu : tous les groupes de règles sont chargés sans erreur, `ALERTS` arrive dans Mimir, et `{container="vaultwarden"} |= "token="` ne renvoie rien. Passerelle d'observabilité : depuis le LAN, une route d'administration de Loki, Mimir et Tempo répond 403, et `scripts/observability/verify-stack.sh` passe.
 
 ### 5.B Preuves par alerte
 
@@ -62,7 +62,7 @@ Les règles nouvelles sont muettes sur Slack : lire le résultat dans Alertmanag
   | Ouvrir une session SSH autorisée | `WorkstationSshLogin` |
 
   `WorkstationAuditAbsent` : ne pas couper l'audit 2 h pour l'essai ; vérifier seulement qu'elle est inactive quand 3.1 est prouvée.
-- [ ] 5.9 **Workstation, silence** : aucune alerte pour une mise à jour snap, un `restart` de fail2ban et une extinction. Pendant une maintenance, une unité créée reste visible dans Mimir mais en silence dans Alertmanager ; une connexion SSH n'est pas mise en silence. Le silence expire seul.
+- [ ] 5.9 **Workstation, silence** : aucune alerte pour une mise à jour snap, un `restart` de fail2ban et une extinction. Pendant une maintenance, une unité créée reste visible dans Mimir mais en silence dans Alertmanager ; une connexion SSH n'est pas mise en silence. Le silence expire seul. Un silence d'essai créé à la main dans Alertmanager produit `SILENCE_UNDECLARED` sur Slack en moins de 15 min, puis `accept-silence` y met fin.
 - [ ] 5.10 **Homelab** : succès après une rafale d'échecs sur Keycloak avec un compte de test, action d'administration Keycloak, shell dans un conteneur de test (Falco), échecs volontaires sur Vaultwarden. L'adresse relevée pour Vaultwarden est celle du client, pas celle du proxy.
 - [ ] 5.11 **Décision du propriétaire** : si SSH reste actif sur la workstation, `WorkstationSshLogin` se déclenchera à chaque connexion. Choisir avant 5.1 entre `sshd` arrêté hors recette (défaut) et une règle limitée aux adresses inconnues, à coder et tester. Ne pas désactiver la règle.
 

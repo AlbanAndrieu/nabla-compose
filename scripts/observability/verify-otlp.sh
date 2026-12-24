@@ -8,7 +8,8 @@ source "$(dirname -- "${NABLA_SCRIPT_DIR}")/lib/diagnostic.sh"
 nabla_diagnostic_maybe_wrap "${BASH_SOURCE[0]}" "$@"
 
 OBSERVABILITY_HOST="${OBSERVABILITY_HOST:-172.17.0.24}"
-ALLOY_OTLP_HTTP_URL="${ALLOY_OTLP_HTTP_URL:-http://${OBSERVABILITY_HOST}:4320}"
+# OTLP is published on the TrueNAS loopback only: run this script there.
+ALLOY_OTLP_HTTP_URL="${ALLOY_OTLP_HTTP_URL:-http://127.0.0.1:4320}"
 LOKI_URL="${LOKI_URL:-http://${OBSERVABILITY_HOST}:3100}"
 MIMIR_URL="${MIMIR_URL:-http://${OBSERVABILITY_HOST}:9009}"
 TEMPO_URL="${TEMPO_URL:-http://${OBSERVABILITY_HOST}:3200}"
