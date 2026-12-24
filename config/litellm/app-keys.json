@@ -71,7 +71,7 @@
       "runtimeFile": "/mnt/cpool/secrets/runtime/openhands/.env.secrets",
       "variable": "OPENHANDS_PASS_LITELLM_API_KEY",
       "models": ["coder", "coder-small", "gpt-6-astra", "gpt-4.1-code"],
-      "maxBudgetUsd": 10,
+      "maxBudgetUsd": 20,
       "budgetDuration": "7d"
     }
   ]
