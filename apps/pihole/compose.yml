@@ -89,6 +89,8 @@ services:
   pihole-dns-sync:
     logging: *nabla-logging
     image: ghcr.io/cajuclc/traefik-pihole-sync:v0.0.1@sha256:43981752fd74231cfad3863cf97055e8afcd84594fa0d71754d2050c119031af
+    security_opt:
+      - no-new-privileges:true
     container_name: pihole-dns-sync
     labels:
       com.albandrieu.nabla.entity-ref: component:default/pihole-dns-sync
@@ -151,6 +153,8 @@ services:
   pihole-exporter:
     logging: *nabla-logging
     image: docker.io/ekofr/pihole-exporter:v1.4.0@sha256:bd849cd5e0f7f89bf38943d7988c5facfd603d9813c4c089fcff8ed121f718bb
+    security_opt:
+      - no-new-privileges:true
     container_name: pihole-exporter
     labels:
       com.albandrieu.nabla.entity-ref: component:default/pihole-exporter
