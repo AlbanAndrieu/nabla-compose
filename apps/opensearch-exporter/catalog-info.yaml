@@ -37,6 +37,8 @@ kind: Component
 metadata:
   name: opensearch-security-exporter
   title: OpenSearch Security Exporter
+  annotations:
+    albandrieu.com/status-source: gatus:opensearch-security-exporter
   labels:
     # Same App as opensearch-exporter, so the same state; it starts with the
     # Compose profile security, like its target opensearch-security (owner decision 13/12).
