@@ -26,6 +26,8 @@ def test_haos_configuration_private_registry(tmp_path: Path, enabled: bool) -> N
         json.dumps({"data": {"entities": [
             {"config_entry_id": "PRIVATE-ID", "entity_id": "cover.PRIVATE-NAME", "disabled_by": None if enabled else "user"},
             {"config_entry_id": "DISABLED", "entity_id": "sensor.disabled", "disabled_by": None},
+            {"config_entry_id": None, "entity_id": "sensor.manual", "disabled_by": None},
+            {"entity_id": "sensor.legacy", "disabled_by": None},
         ]}}),
         encoding="utf-8",
     )
@@ -63,7 +65,7 @@ timeout() {
         assert canary not in result.stdout + result.stderr
 
 
-@pytest.mark.parametrize("invalid", ["duplicate_entry", "empty_entry", "duplicate_entity", "multiple_documents", "scalar_entry"])
+@pytest.mark.parametrize("invalid", ["duplicate_entry", "empty_entry", "duplicate_entity", "multiple_documents", "scalar_entry", "orphan_entity", "disabled_orphan_entity"])
 def test_haos_configuration_rejects_ambiguous_registry(tmp_path: Path, invalid: str) -> None:
     """Un registre ambigu ne prouve jamais une intégration reçue."""
     storage = tmp_path / ".storage"
@@ -76,6 +78,8 @@ def test_haos_configuration_rejects_ambiguous_registry(tmp_path: Path, invalid: 
         entries[0]["entry_id"] = entities[0]["config_entry_id"] = ""
     elif invalid == "duplicate_entity":
         entities *= 2
+    elif invalid in ("orphan_entity", "disabled_orphan_entity"):
+        entities.append({"config_entry_id": "ORPHAN-CANARY", "entity_id": "sensor.ORPHAN-CANARY", "disabled_by": "user" if invalid == "disabled_orphan_entity" else None})
     elif invalid == "scalar_entry":
         entries.append("REGISTRY-CANARY")
     document = json.dumps({"data": {"entries": entries}})
@@ -97,5 +101,5 @@ timeout() { printf '{"result":"ok","data":{"version":"18.4","healthy":true,"supp
     assert result.returncode == 1, result.stdout + result.stderr
     assert "integration_registration=NOT_VERIFIED" in result.stdout
     assert "overkiz_registration=PRESENT" not in result.stdout
-    for canary in ("PRIVATE-ID", "PRIVATE-NAME", "REGISTRY-CANARY"):
+    for canary in ("PRIVATE-ID", "PRIVATE-NAME", "REGISTRY-CANARY", "ORPHAN-CANARY"):
         assert canary not in result.stdout + result.stderr

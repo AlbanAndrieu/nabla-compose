@@ -69,3 +69,17 @@ activation, aucun marqueur de profil et aucune nouvelle exposition.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | 6 | RUNTIME | Inventaire exhaustif et isolation réelle NOT_RUN : captures privées absentes ; DECEPTION reste BLOCKED | docs/recettes/h04-deception-inventory.md |
+
+## Item suivant : H19 (24 décembre)
+
+Deux faux succès reproduits avant correction : une entité pointait vers une
+intégration absente, active ou désactivée. Le contrôleur refuse maintenant le
+registre entier sans publier ses identifiants ; les entités manuelles sans
+référence restent acceptées. Réutilisation du contrôle existant, sans
+dépendance ni nouveau collecteur ; pas d'optimisation sans lenteur mesurée.
+Les reçus historiques ne sont pas rejoués. Priorité : restauration isolée
+selon la recette existante, sans déduire ACCEPTED de ces tests hors ligne.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| 7 | RUNTIME | Sauvegarde/restauration et contrôle post-reboot NOT_RUN : devbox sans VM ni reçu privé ; propriétaire / Workstation après fusion revue | docs/recettes/h19-haos-final.md |

@@ -4,7 +4,9 @@
 
 Rang 7, H19 P1 ; tâche OpenSpec `receive-haos-iot-h19-h18` 1.1.
 Le contrôleur refuse désormais les registres ambigus au lieu d'annoncer
-une intégration présente. Il ne prouve pas une sauvegarde restaurable.
+une intégration présente. Il refuse aussi les références à une intégration
+absente, même pour une entité désactivée ; les entités manuelles sans
+référence restent admises. Il ne prouve pas une sauvegarde restaurable.
 
 ## Préconditions
 

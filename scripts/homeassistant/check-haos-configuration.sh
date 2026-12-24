@@ -93,6 +93,10 @@ if [[ -r "${entries}" && -r "${entities}" ]] &&
           (.config_entry_id == null or (.config_entry_id | identifier))) and
         ([$e[].entry_id] | unique_ids) and ([$r[].entity_id] | unique_ids)) | not
     then error("unsupported registry schema") else . end |
+    ([$e[].entry_id]) as $entry_ids |
+    if all($r[]; .config_entry_id == null or
+        (.config_entry_id as $id | $entry_ids | index($id) != null)) | not
+    then error("inconsistent registry identity") else . end |
     ["overkiz", "enocean", "zha", "mqtt"][] as $domain |
     [$e[] | select(.domain == $domain and .disabled_by == null) | .entry_id | select(type == "string")] as $ids |
     [$r[] | select(.disabled_by == null and (.config_entry_id as $id | $ids | index($id) != null))] as $enabled |
