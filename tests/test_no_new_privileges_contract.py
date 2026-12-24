@@ -41,7 +41,6 @@ UNPROVEN: dict[str, set[str]] = {
     "squid": {"squid"},
     "suricata": {"suricata"},
     "sybase-exporter": {"sybase-exporter"},
-    "traefik": {"dnsupdater"},
     "vaultwarden": {"vaultwarden"},
     "wazuh": {"wazuh-forwarder", "wazuh.dashboard", "wazuh.indexer", "wazuh.manager"},
 }
