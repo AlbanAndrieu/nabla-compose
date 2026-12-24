@@ -1,3 +1,10 @@
+# [0.247.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.246.1...0.247.0) (2026-12-24)
+
+
+### Features
+
+* **access:** signaler chaque jour un accès invité échu (BB-07) ([#767](https://github.com/AlbanAndrieu/nabla-compose/issues/767)) ([3371318](https://github.com/AlbanAndrieu/nabla-compose/commit/3371318e475b33f4f46d6cb39c831475694b457c))
+
 ## [0.246.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.246.0...0.246.1) (2026-12-24)
 
 
