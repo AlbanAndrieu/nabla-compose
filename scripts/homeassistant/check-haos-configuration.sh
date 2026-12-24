@@ -81,8 +81,18 @@ entries="${config_dir}/.storage/core.config_entries"
 entities="${config_dir}/.storage/core.entity_registry"
 if [[ -r "${entries}" && -r "${entities}" ]] &&
   counts="$(jq -er -n --slurpfile entries "${entries}" --slurpfile entities "${entities}" '
+    def identifier: type == "string" and length > 0;
+    def unique_ids: length == (unique | length);
+    if ($entries | length) != 1 or ($entities | length) != 1
+    then error("unsupported registry schema") else . end |
     ($entries[0].data.entries | select(type == "array")) as $e |
     ($entities[0].data.entities | select(type == "array")) as $r |
+    if (all($e[]; type == "object" and (.entry_id | identifier) and
+        (.domain | identifier)) and
+        all($r[]; type == "object" and (.entity_id | identifier) and
+          (.config_entry_id == null or (.config_entry_id | identifier))) and
+        ([$e[].entry_id] | unique_ids) and ([$r[].entity_id] | unique_ids)) | not
+    then error("unsupported registry schema") else . end |
     ["overkiz", "enocean", "zha", "mqtt"][] as $domain |
     [$e[] | select(.domain == $domain and .disabled_by == null) | .entry_id | select(type == "string")] as $ids |
     [$r[] | select(.disabled_by == null and (.config_entry_id as $id | $ids | index($id) != null))] as $enabled |

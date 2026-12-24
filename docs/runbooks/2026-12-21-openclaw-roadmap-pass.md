@@ -69,3 +69,62 @@ activation, aucun marqueur de profil et aucune nouvelle exposition.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | 6 | RUNTIME | Inventaire exhaustif et isolation réelle NOT_RUN : captures privées absentes ; DECEPTION reste BLOCKED | docs/recettes/h04-deception-inventory.md |
+
+## Item suivant : H19 — 24 décembre
+
+Contrôleur HAOS : quatre cas ambigus acceptés avant correction ; 17 tests
+HAOS PASS après correction. Registres privés jamais copiés ni imprimés.
+Statuts consolidés dans H19 ; aucune duplication du runbook d'installation
+et aucun rejeu de l'onboarding/reboot reçus historiquement. Priorité :
+sauvegarde restaurable avant H18. Pas d'optimisation : défaut de justesse,
+sans lenteur mesurée ; profilage réservé à une prochaine passe si nécessaire.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| 7 | RUNTIME | Sauvegarde/restauration et état post-reboot NOT_RUN : VM et preuves privées absentes en devbox | docs/recettes/h19-haos-final.md |
+
+Signal infra reçu le 24/12 du référent : LiteLLMRouteBudgetExhausted firing
+depuis le 21/12, estimation glissante distincte du compteur périodique ;
+bascule non testée, aucune hausse de budget ni modification runtime.
+Suivi par le référent infra et le propriétaire, hors correctif H19.
+
+## Item suivant : H18 — 24 décembre
+
+Quatre incohérences d'identité exportées avant correction, désormais refusées
+avant écriture. Suite HAOS : 21 tests PASS. Réutilisation du contrat privé
+existant sans second inventaire ni dépendance ; faits NetBox historiques
+conservés et non rejoués. Recevoir H19 avant l'inventaire natif H18.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| 8 | RUNTIME | Capture HAOS et rapprochement natif NOT_RUN : données privées absentes en devbox | docs/recettes/h18-haos-inventory.md |
+
+## Prérequis conditionnels H03/H09 — 24 décembre
+
+Préparation verify-full déjà présente dans la Draft reprise : ne pas la
+réimplémenter ni attribuer ses essais connectés à la devbox. Contrats locaux :
+18 PASS, 2 skips ; réception des DSN privés réservée au propriétaire.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| Prérequis conditionnels | RUNTIME | Clients déployés/DSN privés NOT_RUN : pas d'accès Workstation ni rotation autorisée | docs/recettes/h03-h09-tls-clients.md |
+
+## Maintenance sans repriorisation — 24 décembre
+
+Contrats budgets/RSS : 17 tests et 6 sous-tests PASS, pas de défaut reproduit.
+#756 MERGED selon lecture GitHub du jour ; le signal reçu du référent reste
+sans preuve de résolution effective. Pas de hausse de plafond ni d'inférence.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| Maintenance sans repriorisation | RUNTIME | Nuit RSS et compteur/repli LiteLLM NOT_RUN : accès privé absent | docs/recettes/h11-h21-maintenance.md |
+
+## Suspendus/différés — 24 décembre
+
+Aucun chantier IPv6/média/VPN repris : décision opérateur du 13/12 conservée.
+Garde IPv6 existante : 2 tests statiques PASS, pas de recette réseau ni
+d'autorisation WAN. Aucun changement de priorité ni activation.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| Suspendus/différés | DÉCISION (WAN) | Nouvelle exposition IPv6/VPN réservée au propriétaire, différée selon docs/roadmap.md:25 | Question de reprise après recettes principales ; aucune exposition par défaut |
