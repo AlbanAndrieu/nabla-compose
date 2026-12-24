@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:bf24bf9e2e13bfe45ebc4d9f56ae8c40f7729ed485a0038963ba4b4ac126b494",
+  "catalogRevision": "sha256:1c9513a7736bce64a6ef7a296d76b9ab4cb3759829687612ad6a39f1b3f9f3f4",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -3815,6 +3815,7 @@
         "appId": "traefik",
         "containerService": "traefik",
         "networks": [
+          "docker-proxy",
           "ix-cloudflared_default",
           "traefik_network"
         ],
@@ -4087,7 +4088,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:275c017208c0728afe65642cc5d7097c69e345c04cceb408a553196af8557556",
+  "operatorRevision": "sha256:410656edb0ddc6dd9b459507ca0ee8ebe294a383e091284f7c22db0b3a7f1e39",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -7790,6 +7791,15 @@
       "type": "hostedBy"
     },
     {
+      "evidence": [
+        "apps/traefik/catalog-info.yaml:spec.dependsOn"
+      ],
+      "source": "traefik",
+      "strength": "required",
+      "target": "docker-socket-proxy",
+      "type": "dependsOn"
+    },
+    {
       "description": "The in-cluster Traefik ingress controller runs as a workload on the Talos Kubernetes cluster.",
       "evidence": [
         "config/kubara/config.candidate.yaml:services.traefik"
@@ -11128,6 +11138,7 @@
         "appId": "traefik",
         "containerService": "traefik",
         "networks": [
+          "docker-proxy",
           "ix-cloudflared_default",
           "traefik_network"
         ],
