@@ -12,3 +12,4 @@ Cet index ne vaut ni autorisation d'appliquer ni preuve de réception.
 | H19 / 7 — HAOS | [Recette finale](recettes/h19-haos-final.md) | CODED/TESTED hors ligne ; réception NOT_RUN | Propriétaire / Workstation, après fusion revue et accès VM autorisé |
 | H18 / 8 — inventaire | [Identités HAOS](recettes/h18-haos-inventory.md) | CODED/TESTED hors ligne ; réception NOT_RUN | Propriétaire / Workstation, après H19 et accès privé autorisé |
 | Prérequis H03/H09 | [TLS clients](recettes/h03-h09-tls-clients.md) | 18 tests PASS, 2 skips ; runtime NOT_RUN | Propriétaire / Workstation, après revue et autorisation privée |
+| Maintenance H11/H21 | [RSS et budgets](recettes/h11-h21-maintenance.md) | 17 tests et 6 sous-tests PASS ; runtime NOT_RUN | Propriétaire / Workstation + référent, accès privé autorisé |

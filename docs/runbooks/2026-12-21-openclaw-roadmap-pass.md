@@ -108,3 +108,13 @@ réimplémenter ni attribuer ses essais connectés à la devbox. Contrats locaux
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | Prérequis conditionnels | RUNTIME | Clients déployés/DSN privés NOT_RUN : pas d'accès Workstation ni rotation autorisée | docs/recettes/h03-h09-tls-clients.md |
+
+## Maintenance sans repriorisation — 24 décembre
+
+Contrats budgets/RSS : 17 tests et 6 sous-tests PASS, pas de défaut reproduit.
+#756 MERGED selon lecture GitHub du jour ; le signal reçu du référent reste
+sans preuve de résolution effective. Pas de hausse de plafond ni d'inférence.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| Maintenance sans repriorisation | RUNTIME | Nuit RSS et compteur/repli LiteLLM NOT_RUN : accès privé absent | docs/recettes/h11-h21-maintenance.md |
