@@ -48,7 +48,7 @@ services:
       - --es.all
       - --es.indices
     ports:
-      - "${OPENSEARCH_EXPORTER_PORT:-9114}:9114"
+      - "172.17.0.24:${OPENSEARCH_EXPORTER_PORT:-9114}:9114"
 
   opensearch-security-exporter:
     logging: *nabla-logging
@@ -77,7 +77,7 @@ services:
       - --es.all
       - --es.indices
     ports:
-      - "${OPENSEARCH_SECURITY_EXPORTER_PORT:-9115}:9114"
+      - "172.17.0.24:${OPENSEARCH_SECURITY_EXPORTER_PORT:-9115}:9114"
     networks:
       - security
 

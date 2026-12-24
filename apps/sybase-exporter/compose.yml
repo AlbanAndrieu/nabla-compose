@@ -51,6 +51,6 @@ services:
       - -queryfile
       - /etc/dbms_exporter/sybase.yaml
     ports:
-      - "${SYBASE_EXPORTER_PORT:-9113}:9113"
+      - "172.17.0.24:${SYBASE_EXPORTER_PORT:-9113}:9113"
     volumes:
       - ./sybase.yaml:/etc/dbms_exporter/sybase.yaml:ro

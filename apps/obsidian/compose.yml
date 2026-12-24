@@ -38,9 +38,10 @@ services:
       - name: web
         target: 3000
         published: "${OBSIDIAN_HTTP_PORT:-3002}"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
-      - "${OBSIDIAN_HTTPS_PORT:-3003}:3001"
+      - "172.17.0.24:${OBSIDIAN_HTTPS_PORT:-3003}:3001"
     shm_size: 1gb
     volumes:
       - /mnt/cpool/obsidian:/config

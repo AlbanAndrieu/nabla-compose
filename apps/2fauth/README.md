@@ -60,7 +60,7 @@ Safe migration sequence:
 6. Copy the **complete contents of the old `/2fauth` volume** into `/mnt/cpool/2fauth`; do not copy only `database.sqlite`.
 7. Set ownership/permissions so UID/GID `568:568` can read and write the target.
 8. Start the Compose service with the preserved `TWOFAUTH_APP_KEY`.
-9. Wait for `http://127.0.0.1:30081/up` (or the host equivalent) to become healthy.
+9. Wait for `http://172.17.0.24:30081/up` (or the host equivalent) to become healthy.
 10. Verify login, existing OTP accounts, icons, WebAuthn credentials and the public URL.
 11. Keep the native app stopped until the Compose deployment has been fully validated.
 

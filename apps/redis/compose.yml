@@ -94,7 +94,7 @@ services:
     environment:
       REDIS_ADDR: "redis:6379"
     ports:
-      - 9121:9121
+      - "172.17.0.24:9121:9121"
     depends_on:
       - redis
     networks:

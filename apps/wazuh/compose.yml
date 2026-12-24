@@ -68,9 +68,10 @@ services:
       - name: agent
         target: 1514
         published: "${WAZUH_AGENT_PORT:-1514}"
+        host_ip: 172.17.0.24
         protocol: tcp
-      - "${WAZUH_ENROLLMENT_PORT:-1515}:1515"
-      - "${WAZUH_SYSLOG_PORT:-514}:514/udp"
+      - "172.17.0.24:${WAZUH_ENROLLMENT_PORT:-1515}:1515"
+      - "172.17.0.24:${WAZUH_SYSLOG_PORT:-514}:514/udp"
       - "127.0.0.1:${WAZUH_API_PORT:-55000}:55000"
     env_file:
       - path: /mnt/cpool/wazuh/.env.secrets

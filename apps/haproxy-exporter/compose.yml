@@ -38,4 +38,4 @@ services:
     command:
       - --haproxy.scrape-uri=${PFSENSE_HAPROXY_SCRAPE_URI}
     ports:
-      - "${HAPROXY_EXPORTER_PORT:-9101}:9101"
+      - "172.17.0.24:${HAPROXY_EXPORTER_PORT:-9101}:9101"
