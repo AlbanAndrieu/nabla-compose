@@ -5,7 +5,7 @@ groups:
       - alert: MinioStorageUnavailable
         expr: gatus_results_endpoint_success{job="gatus", nabla_service_id="minio"} == 0
         for: 5m
-        labels: { severity: critical }
+        labels: { severity: critical, asset: minio }
         annotations:
           summary: MinIO storage unavailable
           description: "MinIO does not answer, or answers that its disk is lost (/minio/health/cluster)."

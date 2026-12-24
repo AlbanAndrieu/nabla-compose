@@ -20,6 +20,7 @@ tests:
         exp_alerts:
           - exp_labels:
               severity: critical
+              asset: minio
               job: gatus
               nabla_service_id: minio
               type: HTTP
