@@ -1,3 +1,10 @@
+# [0.251.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.250.1...0.251.0) (2026-12-24)
+
+
+### Features
+
+* **security:** lier les ports restants de sept Apps à l'adresse LAN (H04) ([#775](https://github.com/AlbanAndrieu/nabla-compose/issues/775)) ([d4a8bba](https://github.com/AlbanAndrieu/nabla-compose/commit/d4a8bba1b515dfa029be4d65eeefc6947f9f22c5))
+
 ## [0.250.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.250.0...0.250.1) (2026-12-24)
 
 
