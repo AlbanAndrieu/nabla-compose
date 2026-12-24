@@ -13,12 +13,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"172.17.0.24", "127.0.0.1"}
 
-# Reviewed exceptions: receive-wan-controls-h04, task 2.4.
-LOOPBACK_CLIENT = "a host script or a documented command uses the loopback address"
+# Reviewed exceptions.
 EXCEPTIONS = {
-    ("opensearch", "9200"): LOOPBACK_CLIENT,
-    ("sample", "8091"): LOOPBACK_CLIENT,
-    ("vaultwarden", "30032"): LOOPBACK_CLIENT,
     ("pihole", "53"): "DNS also answers the host and its containers",
     ("traefik", "80"): "shared ingress",
     ("traefik", "443"): "shared ingress",

@@ -21,7 +21,8 @@ Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu
 
 - [x] 3.1 Signaler une source d'alerte injoignable et un collecteur en échec, ne plus afficher zéro alerte critique quand Prometheus n'envoie rien, et contrôler en CI que chaque job est couvert ou exempté. **24/12, CODED/TESTED** avec `promtool`.
 - [ ] 3.2 Après fusion et rechargement par le cron (`NOT_RUN`, attend l'accès) : dans Prometheus, `node_scrape_collector_success{job="truenas_node"}` liste les cinq collecteurs surveillés à 1, et les deux nouvelles règles sont inactives. Une règle active dès le premier jour est un angle mort réel à corriger, pas à faire taire.
-- [ ] 3.3 MinIO : `MinioClusterDiskOffline` ne peut pas se déclencher, car aucun job ne collecte MinIO. Vérifier si l'App tourne encore, puis ajouter la collecte ou retirer la règle.
+- [x] 3.3 MinIO : règle `MinioClusterDiskOffline`, sans métrique collectée, remplacée par `MinioStorageUnavailable` fondée sur la sonde Gatus, et cette sonde passée de TCP à `/minio/health/cluster`. **24/12, CODED/TESTED** avec l'image épinglée : disque illisible, cette route répond 503 alors que le port reste ouvert et que `/minio/health/live` répond 200. Ni jeton ni collecte à ajouter.
+- [ ] 3.4 Après fusion et rechargement de Gatus (`NOT_RUN`, attend l'accès) : la sonde MinIO est verte et `MinioStorageUnavailable` est inactive. Si l'App est arrêtée volontairement, le déclarer au catalogue plutôt que d'assouplir la sonde.
 
 Préparation 1.1 au 21/12 : collecteur d’audit CODED/TESTED hors ligne
 (fraîcheur Gatus partagée, board périmé/inconnu, absence de séries).
