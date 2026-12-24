@@ -10,6 +10,8 @@ x-sentry-env: &sentry-env
   SENTRY_POSTGRES_PORT: "5432"
   SENTRY_DB_USER: sentry
   SENTRY_DB_NAME: sentry
+  PGSSLMODE: verify-full
+  PGSSLROOTCERT: /etc/nabla/pki/postgres-ca.crt
   SENTRY_REDIS_HOST: redis
   SENTRY_REDIS_PORT: "6379"
   SENTRY_REDIS_DB: "3"
@@ -46,6 +48,7 @@ x-sentry-service: &sentry-service
     - /mnt/cpool/sentry/data:/data
     - ./config/sentry.conf.py:/etc/sentry/sentry.conf.py:ro
     - ./config/config.yml:/etc/sentry/config.yml:ro
+    - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
   networks:
     - sentry
     - intranet

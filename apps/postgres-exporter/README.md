@@ -28,9 +28,10 @@ DATA_SOURCE_NAME=postgresql://postgres_exporter:REDACTED@172.17.0.24:5432/postgr
 ```
 
 The exporter uses `lib/pq`, which rejects `sslmode=prefer`. Since 12/11/2026
-the server runs TLS 1.3, so `require` encrypts the connection. `verify-full`
-needs the CA mounted; that mount lives under `/mnt/cpool/secrets` and counts
-as secret debt until the public CA moves out of it.
+the server runs TLS 1.3, so `require` encrypts the connection. The public CA is
+mounted and `PGSSLROOTCERT` is set, so `require` also rejects a server signed by
+another CA. To check the host name as well, change the DSN to
+`sslmode=verify-full` at the next secret rotation.
 
 ## Exposure
 
