@@ -1,0 +1,18 @@
+# NodePort joint par TrueNAS sur 172.17.0.53:30501. `Local` garde l'IP source, dont
+# dépend docling-ingress : en `Cluster`, kube-proxy la remplace par celle d'un nœud.
+# La workstation ne joint pas sa propre VM (macvtap) : utiliser `kubectl port-forward`.
+apiVersion: v1
+kind: Service
+metadata:
+  name: docling
+  namespace: docling
+spec:
+  type: NodePort
+  externalTrafficPolicy: Local
+  selector:
+    app.kubernetes.io/name: docling
+  ports:
+    - name: http
+      port: 5001
+      targetPort: http
+      nodePort: 30501

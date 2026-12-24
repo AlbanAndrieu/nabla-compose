@@ -33,7 +33,7 @@ Ne pas publier `crons.json`. Supprimer le répertoire après le reçu.
 | 3 | [H17, sonde du catalogue](h17-catalog-probe.md) | lecture seule | `receive-catalog-v2-h17` 1.1 et 1.2 |
 | 4 | [H10, profils](h10-profile-preview.md) | lecture seule (`APPS_SNAPSHOT`) | `receive-operational-profiles-h10` 1.1 |
 | 5 | [H04, inventaire DECEPTION](h04-deception-inventory.md) | lecture seule (`CRON_SNAPSHOT`) | `complete-deception-profile` 1.1 |
-| Sans SSH | [H13, CLI de scans](h13-scan-contract.md), [H16, parcours SSO](h16-eso-keycloak.md), [LiteLLM `codex`](litellm-codex-chatgpt.md) | voir la fiche | — |
+| Sans SSH | [H13, CLI de scans](h13-scan-contract.md), [H16, parcours SSO](h16-eso-keycloak.md), [LiteLLM `codex`](litellm-codex-chatgpt.md), [H12, pilote Docling sur Talos](h12-docling-talos.md) (étapes 1 et 2) | voir la fiche | — |
 
 Après chaque recette : compléter son « Reçu » (date UTC, SHA, résultat), dater
 la ligne de la roadmap et cocher la tâche OpenSpec seulement si elle est

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Bounded synthetic-PDF conversion smoke; never reads private documents.
 
---check validates a PDF fixture offline. --apply POSTs only to LAN Docling.
+--check validates a PDF fixture offline. --apply POSTs only to LAN Docling, or
+with --port-forward to the Talos pilot (kubernetes/docling) on 127.0.0.1:5001.
 Neither mode submits an OpenRAG ingestion or mutates an OpenSearch index.
 """
 from __future__ import annotations
@@ -13,6 +14,7 @@ from urllib.error import HTTPError, URLError
 from urllib.request import ProxyHandler, Request, build_opener
 
 DOCLING_URL = "http://172.17.0.24:5001"
+PORT_FORWARD_URL = "http://127.0.0.1:5001"
 SENTINEL = "NABLA_SYNTHETIC_DOCLING_280_X7Q9"
 MAX_RESPONSE_BYTES = 2 * 1024 * 1024
 MAX_PDF_BYTES = 16 * 1024
@@ -42,7 +44,7 @@ def synthetic_pdf() -> bytes:
     return bytes(pdf)
 
 
-def multipart_request(pdf: bytes) -> Request:
+def multipart_request(pdf: bytes, base_url: str = DOCLING_URL) -> Request:
     if pdf != synthetic_pdf() or len(pdf) > MAX_PDF_BYTES:
         raise ValueError("invalid synthetic fixture")
     boundary = "NablaDocling280SyntheticBoundary"
@@ -54,7 +56,7 @@ def multipart_request(pdf: bytes) -> Request:
     body += (b'Content-Disposition: form-data; name="to_formats"\r\n\r\nmd\r\n'
              + f"--{boundary}--\r\n".encode("ascii"))
     return Request(
-        DOCLING_URL + "/v1/convert/file",
+        base_url + "/v1/convert/file",
         data=body,
         headers={"Content-Type": f"multipart/form-data; boundary={boundary}",
                  "Accept": "application/json"},
@@ -102,14 +104,14 @@ def conversion_accepted(raw: bytes) -> bool:
     return conversion_reason(raw) == "CONVERSION_PASS"
 
 
-def apply_conversion() -> str:
+def apply_conversion(base_url: str = DOCLING_URL) -> str:
     """Upload exactly one synthetic document; return a redacted result label."""
     opener = build_opener(ProxyHandler({}))
     try:
-        with opener.open(DOCLING_URL + "/ready", timeout=8) as response:
+        with opener.open(base_url + "/ready", timeout=8) as response:
             if response.status != 200:
                 return "DOC_LING_NOT_READY"
-        with opener.open(multipart_request(synthetic_pdf()), timeout=180) as response:
+        with opener.open(multipart_request(synthetic_pdf(), base_url), timeout=180) as response:
             if response.status != 200:
                 return "CONVERSION_HTTP_NON_200"
             raw = response.read(MAX_RESPONSE_BYTES + 1)
@@ -125,6 +127,7 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--apply", action="store_true")
+    parser.add_argument("--port-forward", action="store_true", help="target " + PORT_FORWARD_URL)
     args = parser.parse_args(argv)
     fixture = synthetic_pdf()
     if (not fixture.startswith(b"%PDF-1.4\n") or
@@ -136,7 +139,7 @@ def main(argv: list[str] | None = None) -> int:
         print("PASS: synthetic_pdf_fixture_offline")
         print("NOT_TESTED: Docling_conversion_OpenRAG_ingestion_retrieval")
         return 0
-    outcome = apply_conversion()
+    outcome = apply_conversion(PORT_FORWARD_URL if args.port_forward else DOCLING_URL)
     print("PASS: docling_synthetic_conversion" if outcome == "CONVERSION_PASS"
           else "UNVERIFIED: docling_synthetic_conversion=" + outcome)
     print("NOT_TESTED: OpenRAG_ingestion_OpenSearch_indexing_retrieval")

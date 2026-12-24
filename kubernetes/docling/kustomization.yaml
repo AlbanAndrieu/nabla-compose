@@ -1,0 +1,20 @@
+# Pilote Docling sur le worker Talos de la workstation. NON APPLIQUÉ.
+# L'App TrueNAS apps/docling reste le service utilisé jusqu'à la bascule.
+#
+#   kubectl kustomize kubernetes/docling    # rendu, sans accès au cluster
+#   kubectl apply -k kubernetes/docling     # après la revue, voir docs/recettes/h12-docling-talos.md
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: docling
+
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - networkpolicy.yaml
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of: docling
+      app.kubernetes.io/managed-by: nabla-compose
+    includeSelectors: false

@@ -1,0 +1,98 @@
+# Même image et mêmes réglages de conversion que apps/docling/compose.yml.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: docling
+  namespace: docling
+  annotations:
+    checkov.io/skip1: "CKV_K8S_40=UID 1001 est l'utilisateur de l'image amont, propriétaire des modèles ; le changer demande une image reconstruite."
+    checkov.io/skip2: "CKV_K8S_15=IfNotPresent garde le pod redémarrable si quay.io est injoignable ; l'image est épinglée par digest."
+    checkov.io/skip3: "CKV2_K8S_6=default-deny-all et docling-ingress couvrent ce pod ; Checkov ne résout pas kustomize sur un seul fichier."
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  # Deux pods ne tiennent pas ensemble dans la VM.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: docling
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: docling
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # Seul nœud hors de TrueNAS et seul assez grand pour 4 Gio.
+      nodeSelector:
+        kubernetes.io/hostname: taloswkws
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1001
+        runAsGroup: 0
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: docling
+          image: quay.io/docling-project/docling-serve-cpu:v1.43.0@sha256:1e16b2a58b0c54aece1b2fbed1f6fa6c9934d6b35222fd4678dd4f92aaecb731
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 5001
+          env:
+            - name: DOCLING_SERVE_ENABLE_UI
+              value: "false"
+            # Une conversion à la fois : la limite couvre un seul long PDF.
+            - name: DOCLING_SERVE_ENG_LOC_NUM_WORKERS
+              value: "1"
+            # En INFO, le nom des documents part dans Loki, qui n'a pas d'authentification.
+            - name: DOCLING_SERVE_LOG_LEVEL
+              value: WARNING
+            # Aligné sur la limite CPU ; sinon un thread par cœur de la VM.
+            - name: OMP_NUM_THREADS
+              value: "2"
+            # La sortie réseau est fermée : échouer tout de suite plutôt qu'attendre.
+            - name: HF_HUB_OFFLINE
+              value: "1"
+          resources:
+            requests:
+              cpu: 250m
+              memory: 2560Mi
+              ephemeral-storage: 256Mi
+            limits:
+              cpu: "2"
+              memory: 4Gi
+              ephemeral-storage: 2Gi
+          startupProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 10
+            failureThreshold: 30
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: http
+            periodSeconds: 10
+            timeoutSeconds: 5
+          # Large : une longue conversion ralentit les réponses sans bloquer le service.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 30
+            timeoutSeconds: 10
+            failureThreshold: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir:
+            sizeLimit: 1Gi
