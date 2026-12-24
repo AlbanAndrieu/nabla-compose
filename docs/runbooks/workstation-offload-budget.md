@@ -42,7 +42,7 @@ dimensionnement certifié ni une nouvelle déclaration dans le catalogue.
 | --- | --- | ---: | --- |
 | Ollama workstation | 1 — bascule prioritaire | existant ; mesurer la charge réelle | LiteLLM, mêmes modèles et clés ; voir recette ci-dessous |
 | OpenClaw Devbox | 2 — déport validé, implémentation ultérieure | 3072 Mio, 2 CPU (proposition) | VM isolée, pas de socket Docker ni montage home, secrets et proxy dédiés ; garder Gateway TrueNAS |
-| Docling Serve CPU | 3 — convertir les documents à la demande | 2048 Mio, 2 CPU | OpenRAG : `DOCLING_SERVE_URL` ; vérifier aussi les sondes et les flux Langflow qui référencent l'URL locale, mêmes versions, test PDF non sensible ; retour au service TrueNAS |
+| Docling Serve CPU | 3 — convertir les documents à la demande | 2048 Mio, 2 CPU ; insuffisant pour un long PDF, voir la [mesure](../../apps/docling/README.md#mémoire) | OpenRAG : `DOCLING_SERVE_URL` ; vérifier aussi les sondes et les flux Langflow qui référencent l'URL locale, mêmes versions, test PDF non sensible ; retour au service TrueNAS |
 | Immich ML seul | 4 — CPU ou CUDA à créneau réservé, pas le serveur/DB | 4096 Mio, 2 CPU (pilote) | Ajouter l'URL distante avant l'URL ML interne ; conserver repli local ; versions identiques, test indexation et recherche ; tester arrêt workstation |
 | LanguageTool | 5 — CPU, seulement si client tolère l'arrêt du poste | 1536 Mio, 1 CPU | Conserver heap 1 Gio et données n-grams ; ne pas modifier les clients sans vérifier disponibilité/rollback |
 | LocalAI | Différé — runtime IA potentiellement redondant | Non attribué | Auditer consommateurs, modèles et endpoint ; pas de deuxième runtime GPU permanent ; désactiver seulement si inutilisé |
