@@ -12,6 +12,8 @@ services:
   postgres_exporter:
     logging: *nabla-logging
     image: prometheuscommunity/postgres-exporter:v0.20.1@sha256:ac5ec343104fae0e2d84a27bb8d69b38430a11910c5382cad85d478d2bab713e
+    security_opt:
+      - no-new-privileges:true
     container_name: postgres_exporter
     labels:
       com.albandrieu.nabla.entity-ref: component:default/postgres-exporter

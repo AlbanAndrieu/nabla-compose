@@ -12,6 +12,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/haproxy-exporter
     image: quay.io/prometheus/haproxy-exporter:v0.15.0@sha256:04fd28f82058920e00693208194ad5b7d91955a8ae87fa8f142e822e10ae7759
+    security_opt:
+      - no-new-privileges:true
     container_name: haproxy-exporter
     restart: unless-stopped
     x-nabla:

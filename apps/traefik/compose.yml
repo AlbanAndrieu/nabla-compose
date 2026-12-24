@@ -94,7 +94,9 @@ services:
 
       # Docker provider
       - "--providers.docker=true"
-      - "--providers.docker.endpoint=unix:///var/run/docker.sock"
+      # Read-only API proxy: the internet-facing edge never holds the Docker socket.
+      # Known routes survive a proxy outage; only a cold start needs it.
+      - "--providers.docker.endpoint=tcp://docker-socket-proxy:2375"
       - "--providers.docker.exposedbydefault=false"
       - "--providers.docker.network=traefik_network"
 
@@ -154,14 +156,13 @@ services:
         app_protocol: http
 
     volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
       - /etc/localtime:/etc/localtime:ro
       - /mnt/cpool/traefik/:/etc/traefik/
       - /mnt/cpool/traefik/logs:/var/log/traefik
       - ./dynamic:/etc/traefik-dynamic:ro
       # NOK - /mnt/cpool/traefik/routes.yml:/etc/traefik/routes.yml:ro
 
-    networks: ["traefik_network", "cloudflared_tunnel"]
+    networks: ["traefik_network", "cloudflared_tunnel", "docker-proxy"]
     labels:
       - "com.albandrieu.nabla.entity-ref=component:default/traefik"
       # Only the private split-DNS hostname may reach api@internal.
@@ -208,11 +209,14 @@ services:
     container_name: dnsupdater
     restart: unless-stopped
     mem_limit: 192m
-    volumes:
-      - /var/run/docker.sock:/var/run/docker.sock:ro
+    security_opt:
+      - no-new-privileges:true
+    # default keeps the outbound route to the Cloudflare API; docker-proxy is internal.
+    networks: ["default", "docker-proxy"]
     env_file:
       - /mnt/cpool/traefik/.env.secrets
     environment:
+      - DOCKER_HOST=tcp://docker-socket-proxy:2375
       - TARGET_DOMAIN=albandrieu.com
       - DOMAIN1=albandrieu.com
       # - DOMAIN1_ZONE_ID=015XXX
@@ -245,6 +249,10 @@ networks:
     external: true
   ix-dozzle_default:
     external: true
+  # Dedicated Docker API network shared only with docker-socket-proxy.
+  docker-proxy:
+    external: true
+    name: docker-proxy
   # Network of the cloudflared catalog App: the Tunnel canary reaches Traefik directly,
   # so the socket peer is cloudflared itself, not the NAT gateway shared by every container.
   cloudflared_tunnel:

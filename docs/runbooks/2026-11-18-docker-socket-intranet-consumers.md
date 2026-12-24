@@ -19,6 +19,9 @@ runtime `NOT_RUN` : un fichier racine n'est pas forcément déployé.
 - **`dozzle` passe au socket-proxy dans ce même lot** (réseau `docker-proxy`) :
   le tableau montre l'état après ce lot ; à `09d6743b` il montait encore le
   socket.
+- **Mise à jour du 24/12** : `traefik` et `dnsupdater` passent au socket-proxy
+  (tâche 1.3 de `receive-wan-controls-h04`, réception `NOT_RUN`). Parmi les Apps,
+  seul `portracker` monte encore le socket.
 - **Via le socket-proxy (10 clients)** : `autoxpose`, `dozzle`, `gatus`,
   `alloy` (`apps/grafana`), `homarr`, `pihole-dns-sync`, `watchtower` par le
   réseau `docker-proxy` ; `doco-cd` (`docker-compose-truenas.yml`) et
@@ -135,8 +138,8 @@ runtime `NOT_RUN` : un fichier racine n'est pas forcément déployé.
 | `apps/sentry/compose.yml` | `taskbroker` | non | non | oui | `sentry` |
 | `apps/sonarr/compose.yml` | `sonarr-exporter` | non | non | oui | `media` |
 | `apps/squid/compose.yml` | `squid` | non | non | oui | — |
-| `apps/traefik/compose.yml` | `dnsupdater` | oui | non | non | — |
-| `apps/traefik/compose.yml` | `traefik` | oui | non | non | `traefik_network` |
+| `apps/traefik/compose.yml` | `dnsupdater` | non | oui | non | `default`, `docker-proxy` |
+| `apps/traefik/compose.yml` | `traefik` | non | oui | non | `traefik_network`, `ix-cloudflared_default`, `docker-proxy` |
 | `apps/uptimekuma/compose.yml` | `uptimekuma` | non | non | oui | — |
 | `apps/watchtower/compose.yml` | `watchtower` | non | oui | oui | `docker-proxy` |
 | `bootstrap/compose.yaml` | `app` | oui | non | non | — |

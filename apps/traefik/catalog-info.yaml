@@ -34,6 +34,8 @@ spec:
   lifecycle: production
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
+  dependsOn:
+    - component:default/docker-socket-proxy
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component
@@ -54,3 +56,5 @@ spec:
   owner: group:default/nabla-platform
   system: system:default/nabla-homelab
   subcomponentOf: component:default/traefik
+  dependsOn:
+    - component:default/docker-socket-proxy

@@ -98,6 +98,8 @@ services:
   openrag-frontend:
     logging: *nabla-logging
     image: docker.io/langflowai/openrag-frontend:${OPENRAG_VERSION:-0.7.1@sha256:b85c0f3b8c9c3cd4417ae422d36e61814c04e011942cf50596887844a220d740}
+    security_opt:
+      - no-new-privileges:true
     container_name: openrag-frontend
     restart: unless-stopped
     mem_limit: 320m

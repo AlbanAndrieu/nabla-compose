@@ -169,6 +169,8 @@ services:
   defectdojo:
     logging: *nabla-logging
     image: ${DEFECTDOJO_NGINX_IMAGE:-defectdojo/defectdojo-nginx@sha256:dfc78638ba09530ebf85bbf6a89465496f4e71510104a4acf8ee8cd29d6f1ac8}
+    security_opt:
+      - no-new-privileges:true
     container_name: defectdojo
     restart: unless-stopped
     mem_limit: 128m

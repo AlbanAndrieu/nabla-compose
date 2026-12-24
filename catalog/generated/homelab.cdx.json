@@ -895,11 +895,15 @@
       "ref": "component:default/tracearr"
     },
     {
-      "dependsOn": [],
+      "dependsOn": [
+        "component:default/docker-socket-proxy"
+      ],
       "ref": "component:default/traefik"
     },
     {
-      "dependsOn": [],
+      "dependsOn": [
+        "component:default/docker-socket-proxy"
+      ],
       "ref": "component:default/traefik-dnsupdater"
     },
     {
@@ -1123,7 +1127,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:bf24bf9e2e13bfe45ebc4d9f56ae8c40f7729ed485a0038963ba4b4ac126b494"
+        "value": "sha256:1c9513a7736bce64a6ef7a296d76b9ab4cb3759829687612ad6a39f1b3f9f3f4"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1131,7 +1135,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:bf24bf9e-2e13-bfe4-5ebc-4d9f56ae8c40",
+  "serialNumber": "urn:uuid:1c9513a7-736b-ce64-a6ef-7a296d76b9ab",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
