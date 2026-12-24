@@ -13,6 +13,8 @@ nécessaires ; jamais déduites d'une preview. MEDIA/DECEPTION restent bloqués.
 
 ## Commandes
 
+Obtenir `APPS_SNAPSHOT` : [captures communes](README.md#captures-privées-communes).
+
 Sur la Workstation, avec `APPS_SNAPSHOT` désignant la capture privée :
 
 ```sh

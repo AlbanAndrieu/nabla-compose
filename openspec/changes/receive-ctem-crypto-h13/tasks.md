@@ -8,3 +8,5 @@
 - [ ] 1.4 Recetter trajectoire Sentry couplée, Wazuh et pilote forwarding sans retrait de l'indexeur natif ni nouveau scan permanent ; OASM conditionnel après H10.
 
 Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu'après preuve de la tâche, conserver les limites et NOT_RUN. Aucun changement de priorité.
+
+Reprise 1.1 : [réception de la CLI de scans](../../../docs/recettes/h13-scan-contract.md). Réception connectée NOT_RUN.
