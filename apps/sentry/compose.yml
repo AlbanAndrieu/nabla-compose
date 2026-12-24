@@ -20,7 +20,24 @@ x-sentry-env: &sentry-env
   SNUBA: http://snuba-api:1218
   SENTRY_KAFKA_MAX_POLL_INTERVAL_MS: "300000"
 
+# Every service loads the same .env.secrets; an empty value here withholds the
+# secrets a service does not read. The front door (Relay) and Snuba never see
+# the Sentry signing key or the PostgreSQL password.
+x-without-sentry-secrets: &without-sentry-secrets
+  SENTRY_SECRET_KEY: ""
+  SENTRY_SYSTEM_SECRET_KEY: ""
+  SENTRY_DB_PASSWORD: ""
+x-without-clickhouse-secrets: &without-clickhouse-secrets
+  CLICKHOUSE_PASSWORD: ""
+  CLICKHOUSE_READONLY_PASSWORD: ""
+  CLICKHOUSE_TRACE_PASSWORD: ""
+  SENTRY_CLICKHOUSE_PASSWORD: ""
+x-without-relay-secrets: &without-relay-secrets
+  RELAY_SECRET_KEY: ""
+  RELAY_REDIS_URL: ""
+
 x-snuba-env: &snuba-env
+  <<: [*without-sentry-secrets, *without-relay-secrets]
   SNUBA_SETTINGS: self_hosted
   # ClickHouse partagé depuis le 19/12/2026 (décision propriétaire H05, départ à vide).
   CLICKHOUSE_HOST: clickhouse
@@ -43,7 +60,7 @@ x-sentry-service: &sentry-service
   env_file:
     - /mnt/cpool/secrets/runtime/sentry/.env.secrets
   environment:
-    <<: *sentry-env
+    <<: [*sentry-env, *without-clickhouse-secrets, *without-relay-secrets]
   volumes:
     - /mnt/cpool/sentry/data:/data
     - ./config/sentry.conf.py:/etc/sentry/sentry.conf.py:ro
@@ -575,6 +592,7 @@ services:
     env_file:
       - /mnt/cpool/secrets/runtime/sentry/.env.secrets
     environment:
+      <<: [*without-sentry-secrets, *without-clickhouse-secrets]
       RELAY_UPSTREAM_URL: http://sentry-web:9000/
       RELAY_HOST: 0.0.0.0
       RELAY_PORT: "3000"

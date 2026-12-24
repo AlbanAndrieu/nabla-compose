@@ -3,6 +3,9 @@
 ## 1. Résidus H03/H09/H16/H02 résiduel
 
 - [ ] 1.1 H03/H02 : inventorier autres Apps et consommation fichier→conteneur, permissions, refus sans identité ; rotation postgres_exporter uniquement sur décision opérateur et preuve de restauration.
+  - [x] Retirer aux conteneurs les secrets qu'ils ne lisent pas, sans toucher aux fichiers du coffre : `pihole-dns-sync` (Cloudflare, clés de certificats), Relay et Snuba (clé Sentry, PostgreSQL), Sentry, front Plumber, `homarr-sync`, CrowdSec. **24/12, CODED/TESTED** sur les images épinglées ; `REDIS_PASSWORD` reste commun à Sentry.
+  - [ ] Après redéploiement d'une App à la fois (`NOT_RUN`, attend SSH) : `docker exec pihole-dns-sync sh -c 'cat /etc/traefik/.env.secrets | wc -c'` affiche 0 et le DNS se synchronise ; `smoke-sentry-event.sh` passe ; les sondes Gatus restent vertes. Retour arrière : SHA précédent.
+  - [ ] Donner à `pihole-dns-sync` un fichier propre avec le seul `PIHOLE_PASSWORD`, puis limiter son montage à `external-services.yml` et `routes.yml`.
 - [ ] 1.2 H09 : recevoir verify-full des clients restants, CA/SAN et double confiance, rotation canari et restauration.
 - [ ] 1.3 H16 après H10 : revoir ADR source ESO, chart/pin/RBAC/TLS, canari lecture/rotation/restauration ; aucun bw serve exposé ni nouveau coffre.
 - [ ] 1.4 Recevoir OIDC/JWKS/issuer/audience et refus de scope étranger ; Entra/SPIRE/PKI pilote sous consentement, fédération et identité CI séparées ; événements Keycloak expurgés.

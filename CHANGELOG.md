@@ -1,3 +1,10 @@
+# [0.250.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.249.0...0.250.0) (2026-12-24)
+
+
+### Features
+
+* **security:** retirer aux conteneurs les secrets qu'ils ne lisent pas (H03) ([#772](https://github.com/AlbanAndrieu/nabla-compose/issues/772)) ([ee1141e](https://github.com/AlbanAndrieu/nabla-compose/commit/ee1141ed94b2d9799e716c19983d61ae0eefa853))
+
 # [0.249.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.248.0...0.249.0) (2026-12-24)
 
 
