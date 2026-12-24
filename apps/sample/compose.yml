@@ -187,8 +187,11 @@ services:
       - name: web
         target: 8080
         published: "${FASTAPI_SAMPLE_PORT:-8091}"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
+      # Host tools and SSH tunnels only: TrueNAS itself.
+      - "127.0.0.1:${FASTAPI_SAMPLE_PORT:-8091}:8080"
 
     healthcheck:
       test:

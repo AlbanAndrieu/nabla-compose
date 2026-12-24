@@ -1,12 +1,11 @@
-# Minio alert rules (from awesome-prometheus-alerts)
+# MinIO metrics need a token and are not collected: Gatus asks MinIO for its disk state.
 groups:
-- name: Minio
-  rules:
-    - alert: MinioClusterDiskOffline
-      expr: minio_cluster_drive_offline_total > 0
-      for: 0m
-      labels: {severity: critical}
-      annotations:
-        summary: Minio cluster disk offline
-        description: "A Minio cluster disk is offline."
-# ... (add more Minio rules from awesome-prometheus-alerts)
+  - name: Minio
+    rules:
+      - alert: MinioStorageUnavailable
+        expr: gatus_results_endpoint_success{job="gatus", nabla_service_id="minio"} == 0
+        for: 5m
+        labels: { severity: critical, asset: minio }
+        annotations:
+          summary: MinIO storage unavailable
+          description: "MinIO does not answer, or answers that its disk is lost (/minio/health/cluster)."

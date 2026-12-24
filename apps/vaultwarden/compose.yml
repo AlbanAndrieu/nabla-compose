@@ -82,8 +82,11 @@ services:
       - name: web
         target: 80
         published: "30032"
+        host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
+      # Host tools and SSH tunnels only: TrueNAS itself.
+      - "127.0.0.1:30032:80"
     # labels:
     #  - "traefik.enable=true"
     #  - "traefik.http.routers.vaultwarden.rule=Host(`vaultwarden.albandrieu.com`)"

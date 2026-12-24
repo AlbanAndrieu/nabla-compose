@@ -125,6 +125,8 @@ services:
         host_ip: 172.17.0.24
         protocol: tcp
         app_protocol: http
+      # Host tools and SSH tunnels only: TrueNAS itself.
+      - "127.0.0.1:4000:4000"
     # All proxy credentials and upstream keys come from the canonical runtime
     # materialization. Missing secrets must fail deployment, never fall back to
     # a developer checkout's .env or the LiteLLM master key.
