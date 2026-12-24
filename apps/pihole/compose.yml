@@ -121,6 +121,12 @@ services:
       # Consolidate it into /mnt/cpool/secrets/runtime/pihole/.env.secrets after validation.
       - /mnt/cpool/traefik/.env.secrets
     environment:
+      # Only PIHOLE_PASSWORD is read: withhold the Cloudflare and dashboard secrets.
+      CF_API_KEY: ""
+      CF_DNS_API_TOKEN: ""
+      CF_TOKEN: ""
+      CLOUDFLARE_API_TOKEN: ""
+      TRAEFIK_DASHBOARD_BASIC_AUTH: ""
       # docker-socket-proxy is reached on the dedicated docker-proxy network
       # (apps/docker-socket-proxy). A missing proxy network caused the
       # 2026-09-07 and 2026-11-01 restart loops and exhausted Pi-hole API seats.
@@ -133,6 +139,11 @@ services:
       OUTPUT_FILE: /etc/traefik/routes.yml
     volumes:
       - /mnt/cpool/traefik:/etc/traefik
+      # The directory also holds the Traefik secrets and certificate keys: hide them.
+      - /dev/null:/etc/traefik/.env:ro
+      - /dev/null:/etc/traefik/.env.secrets:ro
+    tmpfs:
+      - /etc/traefik/certs
     networks:
       - docker-proxy
       - intranet

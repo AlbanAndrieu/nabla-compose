@@ -19,6 +19,9 @@ services:
     env_file:
       - /mnt/cpool/secrets/runtime/plumber/.env.secrets
     environment:
+      # The web front end never opens the database or Redis.
+      JOBS_DB_PASSWORD: ""
+      JOBS_REDIS_PASSWORD: ""
       FRONTEND_DOMAIN: ${PLUMBER_FRONTEND_DOMAIN:-172.17.0.24:31070}
       API_DOMAIN: ${PLUMBER_API_DOMAIN:-http://172.17.0.24:31071}
       API_PATH: /api
