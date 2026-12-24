@@ -1,3 +1,10 @@
+# [0.256.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.255.0...0.256.0) (2026-12-24)
+
+
+### Features
+
+* **talos:** préparer le pilote Docling sur taloswkws (H12) ([#780](https://github.com/AlbanAndrieu/nabla-compose/issues/780)) ([cb0531e](https://github.com/AlbanAndrieu/nabla-compose/commit/cb0531e99d8829b47e06a28d4327491dfc4b44f2))
+
 # [0.255.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.254.0...0.255.0) (2026-12-24)
 
 
