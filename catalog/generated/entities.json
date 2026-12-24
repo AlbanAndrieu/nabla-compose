@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:1c9513a7736bce64a6ef7a296d76b9ab4cb3759829687612ad6a39f1b3f9f3f4",
+  "catalogRevision": "sha256:7c3592e3b8518e02d71156252cf53a9d641444762e0839a01c64eef546684cd4",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -2350,6 +2350,9 @@
       "entityRef": "component:default/dsomm-baseline",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/status-source": "job"
+        },
         "description": "Evidence scanner producing supporting DSOMM baseline reports for human review.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -3266,6 +3269,7 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:hello-nginx",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/nginx/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -3471,7 +3475,7 @@
         "owner": "group:default/nabla-platform",
         "subcomponentOf": "component:default/homarr",
         "system": "system:default/nabla-homelab",
-        "type": "controller"
+        "type": "job"
       },
       "x-nabla": {
         "releasePolicy": {
@@ -3577,6 +3581,7 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:honeypot",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/honeypot/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -6529,6 +6534,9 @@
       "entityRef": "component:default/opensearch-security-exporter",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/status-source": "gatus:opensearch-security-exporter"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -9226,7 +9234,8 @@
           "albandrieu.com/bia-mtpd": "P1D",
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "PT4H",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:site-alban"
         },
         "description": "Public Next.js site www.albanandrieu.com hosted on Vercel; declared here because it is not a Compose App.",
         "labels": {
@@ -9300,7 +9309,8 @@
           "albandrieu.com/bia-mtpd": "P3D",
           "albandrieu.com/bia-reviewed-at": "2026-12-21",
           "albandrieu.com/bia-rto": "P1D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:site-bababou"
         },
         "description": "Public Next.js site www.bababou.com hosted on Vercel (repository nabla-site-bababou); declared here because it is not a Compose App.",
         "labels": {
@@ -10924,7 +10934,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-20",
           "albandrieu.com/bia-rto": "PT1H",
           "albandrieu.com/bia-status": "validated",
-          "albandrieu.com/lan-address": "192.168.1.254"
+          "albandrieu.com/lan-address": "192.168.1.254",
+          "albandrieu.com/status-source": "gatus:freebox"
         },
         "description": "Primary router and WAN edge since pfSense left (18 November 2026), upstream of the Netgear R7000; secondary DNS for the R7000 relay (DNS ingress ownership). Freebox v8 (r1), LAN 192.168.1.254 on the R7000 WAN side.",
         "labels": {
@@ -10951,6 +10962,9 @@
       "entityRef": "resource:default/gpu-openai-compatible-inference",
       "kind": "Resource",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/status-source": "gatus:gpu-openai-compatible-inference"
+        },
         "description": "Logical GPU inference capability consumed by AI gateways and RAG services; currently backed by the workstation and intended to gain a cloud fallback.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -11021,7 +11035,8 @@
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/lan-address": "172.17.0.19",
-          "albandrieu.com/network": "br0"
+          "albandrieu.com/network": "br0",
+          "albandrieu.com/status-source": "gatus:haos"
         },
         "description": "Fresh Home Assistant OS VM on TrueNAS; Core HTTP on :8123.",
         "labels": {
@@ -11223,7 +11238,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-09-21",
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:talos"
         },
         "description": "Talos-backed Kubernetes cluster hosted on TrueNAS.",
         "labels": {
@@ -11918,7 +11934,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-20",
           "albandrieu.com/bia-rto": "PT1H",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/lan-address": "172.17.0.1"
+          "albandrieu.com/lan-address": "172.17.0.1",
+          "albandrieu.com/status-source": "gatus:r7000"
         },
         "description": "LAN router behind the Freebox since pfSense removal; DHCP and DNS relay for the LAN, documented in DNS ingress ownership. NetBox identity pending.",
         "labels": {
@@ -12073,7 +12090,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:supabase"
         },
         "description": "Managed cloud PostgreSQL (eu-west-1) outside the homelab: FastAPI Sample production and the Site Alban Stripe webhook ledger.",
         "labels": {
@@ -12124,7 +12142,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-09-21",
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/status-source": "gatus:talos"
         },
         "description": "Immutable operating system for the homelab Kubernetes nodes.",
         "labels": {
@@ -12194,7 +12213,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/lan-address": "172.17.0.53"
+          "albandrieu.com/lan-address": "172.17.0.53",
+          "albandrieu.com/status-source": "gatus:talos-worker-ws"
         },
         "description": "Talos worker VM taloswkws (172.17.0.53, libvirt macvtap on eno1) on the GPU workstation (172.17.0.57): 8 GiB, 4 vCPU of schedulable capacity as a regular worker (test taint removed 07/12), isolated from the GPU inference stack. LAN-only, no WAN exposure.",
         "labels": {
@@ -12277,7 +12297,8 @@
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/lan-address": "172.17.0.50",
-          "albandrieu.com/network": "br0"
+          "albandrieu.com/network": "br0",
+          "albandrieu.com/status-source": "gatus:taloscp01"
         },
         "description": "Talos Linux control-plane VM (single-node scheduling) on TrueNAS.",
         "labels": {
@@ -12352,7 +12373,8 @@
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/lan-address": "172.17.0.51",
-          "albandrieu.com/network": "br0"
+          "albandrieu.com/network": "br0",
+          "albandrieu.com/status-source": "gatus:taloswk01"
         },
         "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
         "labels": {
@@ -12427,7 +12449,8 @@
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/lan-address": "172.17.0.52",
-          "albandrieu.com/network": "br0"
+          "albandrieu.com/network": "br0",
+          "albandrieu.com/status-source": "gatus:taloswk02"
         },
         "description": "Talos Linux worker VM on TrueNAS, started on demand to scale out.",
         "labels": {
