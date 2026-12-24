@@ -91,3 +91,34 @@ groups:
           description: >-
             Prometheus has been unable to scrape exporter job {{ $labels.job }}
             for at least two minutes.
+
+      # Without its source an alert is silent, not green. 15 min: a redeploy is not a blind spot.
+      - alert: NablaAlertSourceDown
+        expr: up{job=~"gatus|litellm_budgets|litellm_hermes"} == 0
+        for: 15m
+        labels:
+          severity: warning
+          scope: observability
+          impact: blind_spot
+        annotations:
+          summary: The source of other alerts is unavailable
+          description: >-
+            Prometheus cannot scrape {{ $labels.job }}: the alerts built on it
+            stay silent whatever happens. For LiteLLM jobs with a healthy
+            service, check the metrics key first.
+
+      - alert: NablaCollectorFailed
+        expr: >-
+          node_scrape_collector_success{job="truenas_node",collector=~"zfs|filesystem|meminfo|pressure|vmstat"} == 0
+          or node_textfile_scrape_error{job="workstation_node"} > 0
+        for: 15m
+        labels:
+          severity: warning
+          scope: observability
+          impact: blind_spot
+        annotations:
+          summary: Node exporter answers but a collector fails
+          description: >-
+            {{ $labels.job }} is up, yet {{ if $labels.collector }}collector
+            {{ $labels.collector }}{{ else }}a textfile{{ end }} cannot be read:
+            the related disk, memory, backup or container alerts are silent.
