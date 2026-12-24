@@ -15,7 +15,7 @@ mode="${1:-check}"
   echo "usage: reload-prometheus-rules.sh check|apply" >&2
   exit 2
 }
-url="${PROMETHEUS_URL:-http://127.0.0.1:9090}"
+url="${PROMETHEUS_URL:-http://172.17.0.24:9090}"
 
 container="$(docker ps -q \
   --filter label=com.docker.compose.project=ix-prometheus \

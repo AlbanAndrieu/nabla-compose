@@ -18,7 +18,7 @@ cd "${ROOT}"
 
 CONTAINER="${PROMETHEUS_CONTAINER:-prometheus}"
 CONFIG="${PROMETHEUS_CONFIG:-${ROOT}/apps/prometheus/prometheus.yml}"
-PROMETHEUS_URL="${PROMETHEUS_URL:-http://127.0.0.1:9090}"
+PROMETHEUS_URL="${PROMETHEUS_URL:-http://172.17.0.24:9090}"
 TMP_DIR="$(mktemp -d)"
 trap 'rm -rf "${TMP_DIR}"' EXIT
 
@@ -133,7 +133,7 @@ if [[ "${runtime_status}" != running ]]; then
       while IFS= read -r -d '' rules_file; do
         rule_total=$((rule_total + 1))
         if ! setpriv --reuid 568 --regid 568 --clear-groups \
-            /usr/bin/test -r "$rules_file"; then
+            /usr/bin/test -r "${rules_file}"; then
           rule_denied=$((rule_denied + 1))
         fi
       done < <(find "${expected_source}/rules" -type f \
@@ -141,13 +141,13 @@ if [[ "${runtime_status}" != running ]]; then
       while IFS= read -r -d '' rules_dir; do
         rule_dirs=$((rule_dirs + 1))
         if ! setpriv --reuid 568 --regid 568 --clear-groups \
-            /usr/bin/test -x "$rules_dir"; then
+            /usr/bin/test -x "${rules_dir}"; then
           rule_dirs_denied=$((rule_dirs_denied + 1))
         fi
       done < <(find "${expected_source}/rules" -type d -print0 2>/dev/null || true)
     fi
     printf '  rule_tree_access: files=%d denied=%d dirs=%d untraversable=%d\n' \
-      "$rule_total" "$rule_denied" "$rule_dirs" "$rule_dirs_denied" >&2
+      "${rule_total}" "${rule_denied}" "${rule_dirs}" "${rule_dirs_denied}" >&2
     if ((rule_denied > 0 || rule_dirs_denied > 0)); then
       printf '  evidence=secondary_rules_access_denied_on_host\n' >&2
     fi
@@ -246,7 +246,7 @@ else
     | "\($states | map(select(. == "up")) | length) \($states | map(select(. != "up")) | length)"
   ' "${TARGETS_JSON}")
   printf 'prometheus_runtime=running config_validation=%s target_up=%s target_not_up=%s\n' \
-    "$prom_config_status" "$total_up" "$total_not_up"
+    "${prom_config_status}" "${total_up}" "${total_not_up}"
   if ((total_not_up > 0)); then
     printf 'evidence=collector_targets_degraded_not_prometheus_startup\n'
   fi

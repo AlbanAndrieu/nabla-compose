@@ -38,8 +38,8 @@ from scripts.lib.gatus_observations import interpret_monitor_result, probe_verdi
 
 DEFAULT_OUTPUT = Path("/mnt/cpool/logs/fastapi-audit/fastapi-audit-snapshot.json")
 SAMPLE_URL = os.environ.get("SAMPLE_URL", "http://172.17.0.24:8091")
-GATUS_URL = os.environ.get("GATUS_URL", "http://127.0.0.1:8085")
-PROMETHEUS_URL = os.environ.get("PROMETHEUS_URL", "http://127.0.0.1:9090")
+GATUS_URL = os.environ.get("GATUS_URL", "http://172.17.0.24:8085")
+PROMETHEUS_URL = os.environ.get("PROMETHEUS_URL", "http://172.17.0.24:9090")
 IDENTIFIER = re.compile(r"^[A-Za-z0-9_.:-]{1,64}$")
 SHA = re.compile(r"^[0-9a-f]{40}$")
 MAX_IDS = 40

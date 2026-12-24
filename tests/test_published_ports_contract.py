@@ -16,22 +16,9 @@ ALLOWED = {"172.17.0.24", "127.0.0.1"}
 # Reviewed exceptions: receive-wan-controls-h04, task 2.4.
 LOOPBACK_CLIENT = "a host script or a documented command uses the loopback address"
 EXCEPTIONS = {
-    ("gatus", "8085"): LOOPBACK_CLIENT,
-    ("langflow", "7860"): LOOPBACK_CLIENT,
-    ("n8n", "30109"): LOOPBACK_CLIENT,
-    ("openrag", "31060"): LOOPBACK_CLIENT,
     ("opensearch", "9200"): LOOPBACK_CLIENT,
-    ("openwebui", "31028"): LOOPBACK_CLIENT,
-    ("prometheus", "9090"): LOOPBACK_CLIENT,
     ("sample", "8091"): LOOPBACK_CLIENT,
     ("vaultwarden", "30032"): LOOPBACK_CLIENT,
-    ("grafana", "30037"): "changed by the open observability ingress batch",
-    ("grafana", "3100"): "changed by the open observability ingress batch",
-    ("grafana", "3200"): "changed by the open observability ingress batch",
-    ("grafana", "9009"): "changed by the open observability ingress batch",
-    ("grafana", "4319"): "changed by the open observability ingress batch",
-    ("grafana", "4320"): "changed by the open observability ingress batch",
-    ("grafana", "12345"): "changed by the open observability ingress batch",
     ("pihole", "53"): "DNS also answers the host and its containers",
     ("traefik", "80"): "shared ingress",
     ("traefik", "443"): "shared ingress",
@@ -72,6 +59,7 @@ def test_ports_are_bound_to_the_lan_address_or_reviewed() -> None:
     open_ports = unbound()
 
     assert not open_ports - set(EXCEPTIONS), "bind these ports to 172.17.0.24"
+    assert not set(EXCEPTIONS) - open_ports, "remove these outdated exceptions"
 
 
 def test_opensearch_performance_port_is_not_published() -> None:
