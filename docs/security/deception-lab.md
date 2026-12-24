@@ -6,6 +6,49 @@ Statut : lab PLANNED / NOT_VERIFIED ; protection des profils PARTIAL. Décision 
 
 Conserver Project Honey Pot et son contrat actuel (URL, collecte, healthz, IP de confiance). Le routage Cloudflare/Traefik existant reste inchangé tant que sa recette WAN n'est pas acceptée. Après recette, étudier un second service passif derrière Traefik, sur chemins ou hostname distincts, sans redirection automatique des POST, duplication de corps, ni collecte de credentials. Ne pas chaîner les deux applications en série : indépendance des capteurs, healthchecks et kill switches. ArtexPot original réalise une contre-exploitation dans le client ; ne jamais l'exposer au public ni l'utiliser contre un système tiers. Évaluer sa licence et son code dans un laboratoire autorisé ; le pilote initial utilisera exclusivement des leurres inertes, sans exécution côté client, C2 ou callbacks externes. Le switch de backend initial devient un éventuel mécanisme de rollback, non l'objectif.
 
+### Allowlist de composants inertes
+
+Revue HP-01 du 24/12/2026. Seuls ces composants peuvent signer une preuve : le [contrat d'événements](../../config/security/deception/evidence.schema.json) refuse tout autre nom.
+
+| Capteur | Rôle inerte | Condition |
+| --- | --- | --- |
+| `suricata` | Règles de laboratoire sur capture hors ligne | Jamais en IPS ni dans le jeu de règles de production |
+| `auditd` | Lecture d'un fichier sentinelle dans la VM | Contenu synthétique |
+| `canary-receiver` | Récepteur local de jetons synthétiques | Aucune résolution ni route externe |
+| `lab-proxy` | Observation HTTP(S) des marqueurs synthétiques | Sans upstream, CA limitée au lab |
+| `hypervisor-firewall` | Compteurs de refus, indépendants de l'invité | Seule preuve recevable de l'isolation |
+| `opencanary` | Services simulés | Seulement après une lacune démontrée (tâche 1.2) |
+
+INetSim et dnsmasq répondent aux requêtes du lab mais ne sont pas des capteurs.
+
+### Menaces retenues et réponses
+
+| Menace | Réponse exigée |
+| --- | --- |
+| L'invité falsifie ou gonfle une preuve | Collecte après arrêt, hors de l'invité ; vocabulaire fermé, compteurs bornés, compteurs de l'hyperviseur comme contrôle |
+| Une preuve transporte des données privées | Aucun champ libre dans le contrat ; un champ inconnu fait refuser tout le fichier |
+| Absence de signal prise pour une innocuité | Témoin propre et pertes de capteur obligatoires ; sinon `UNQUALIFIED`, jamais zéro |
+| Le lab devient un point de passage vers le SI | Aucune route depuis l'invité ; dépôt manuel d'un fichier privé par l'opérateur |
+| Riposte contre un tiers | ArtexPot actif et toute contre-exploitation exclus du lot ; l'étude de sa licence et de son code reste séparée et n'est pas planifiée |
+
+### Options reportées
+
+Décision par défaut du 24/12/2026, réversible : ces options ne servent pas à la recette initiale. Aucun échantillon réel avant leur réouverture, qui demande une décision du propriétaire.
+
+| Option | Rouvrir si |
+| --- | --- |
+| CTI avancée, OpenCTI (HP-08) | Des indicateurs qualifiés du lab n'ont pas de place dans DefectDojo ou Loki |
+| Mesure passive de 30 jours (HP-09) | La recette WAN H04 est acceptée et le coût mesuré |
+| CAPE, hôte dédié, Pipelock (HP-12) | Un échantillon réel doit être étudié, avec un hôte physique séparé et un budget |
+
+### Contrat de preuve et import
+
+- La workstation produit un fichier par run, après arrêt : agrégats, provenance (SHA du dépôt, empreinte de la capture privée), révision du catalogue, contrôles et pertes de capteur.
+- `scripts/security/import-deception-evidence.py --check` puis `--import … --store …`, sur un hôte de confiance : aucun réseau, reçu privé `0600`, rejeu sans effet, `runId` réutilisé refusé.
+- Le reçu (`$defs/receipt`) est ce que lit FastAPI OWNER. `QUALIFIED` signifie que les contrôles déclarés sont passés, **pas** que le lab est accepté.
+- Correspondance avec `eve-summary.jq` de la workstation : `uriAlerts` → `lure-request`, `bodyAlerts` → `marker-transfer`, toutes deux `observed`.
+- Limite : les empreintes détectent une altération accidentelle, pas un opérateur malveillant. Une signature demanderait une clé dédiée, à décider avec la recette.
+
 ## Laboratoire privé
 
 - Préférer un hôte dédié pour échantillons réellement malveillants ; pilote synthétique dans des VM KVM/libvirt jetables sur workstation après mesure des ressources et validation de l'isolation. Pas de cohabitation avec Devbox/OpenClaw de confiance, pas de HOME partagé, GPU passthrough, USB/YubiKey, presse-papiers, NFS, Docker socket, tokens cloud, accès NAS ou LAN. Talos de production exclu.
@@ -56,18 +99,18 @@ Les lignes ci-dessous sont le périmètre historique du 04/12, pas un deuxième 
 
 | ID | Priorité | Livrable / gate | État |
 | --- | --- | --- | --- |
-| HP-01 | P0 | Audit licence, dépendances, comportement ArtexPot et threat model ; aucun hack-back public | PLANNED |
+| HP-01 | P0 | Audit licence, dépendances, comportement ArtexPot et threat model ; aucun hack-back public | Threat model et allowlist revus le 24/12 ; ArtexPot écarté, étude de licence non planifiée |
 | HP-02 | P0 | VM et segment isolés ; tests négatifs egress/LAN, snapshots et kill switch | PLANNED |
 | HP-03 | P0 | Leurre passif inerte, OpenCanary et honeytokens locaux ; fixtures synthétiques | PLANNED |
 | HP-04 | P1 | Complément Traefik indépendant, routage explicite et rollback après recette H04 ; aucun apply implicite | PLANNED |
 | HP-05 | P1 | CrowdSec simulation, corrélation sans bans automatiques | PLANNED |
-| HP-06 | P1 | Gatus/Prometheus/Grafana, export minimal et Apprise | PLANNED |
+| HP-06 | P1 | Gatus/Prometheus/Grafana, export minimal et Apprise | Contrat et importeur CODED/TESTED le 24/12 ; supervision PLANNED |
 | HP-07 | P1 | Catalogue V2 / FastAPI OWNER, jointure des reçus privés | PLANNED |
-| HP-08 | P2 | OpenCTI/CTEM et mapping MITRE ATT&CK/ATLAS | PLANNED |
-| HP-09 | P2 | Comparatif 30 jours des capteurs passifs après autorisation, mesure de coût et faux positifs | PLANNED |
+| HP-08 | P2 | OpenCTI/CTEM et mapping MITRE ATT&CK/ATLAS | Reporté le 24/12 |
+| HP-09 | P2 | Comparatif 30 jours des capteurs passifs après autorisation, mesure de coût et faux positifs | Reporté le 24/12 |
 | HP-10 | P0 | INetSim, pare-feu deny-all, Zeek ; proxy Squid ou mitmproxy et DLP sur marqueurs synthétiques | PLANNED |
 | HP-11 | P1 | Auditd/Falco, ModelScan, YARA, tests agents MCP et LiteLLM/Langfuse isolés ; baseline et verdicts | PLANNED |
-| HP-12 | P2 | Étude CAPE/hôte dédié et Pipelock après audit et budget | PLANNED |
+| HP-12 | P2 | Étude CAPE/hôte dédié et Pipelock après audit et budget | Reporté le 24/12 |
 
 ## Arbitrage ressources et mutualisation TrueNAS / workstation (04/12)
 
