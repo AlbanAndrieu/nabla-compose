@@ -36,6 +36,7 @@ class PythonGuardTests(unittest.TestCase):
             ("resume-stopped-talos-vms", ["--stop"], "run", 2),
             ("deploy-homeassistant-os", ["--apply"], "apply", 1),
             ("deploy-homeassistant-os", ["--park"], "park", 1),
+            ("prepare-talos-factory-worker", ["--apply"], "midclt", 2),
             ("reconcile-cron-jobs", ["--apply"], "apply", None),
             ("reconcile-night-window-cron", ["--apply"], "register_jobs", None),
             ("reconcile-fastapi-apprise-alert-cron", ["--apply"], "register_job", None),

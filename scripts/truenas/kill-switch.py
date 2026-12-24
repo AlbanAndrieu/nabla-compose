@@ -32,6 +32,9 @@ ARM_ACK = "I_ARM_THE_HOMELAB_KILL_SWITCH"
 STOP_KINDS = {"stop", "freeze"}
 START_KINDS = {"start", "start+manual-unlock"}
 LOCAL_HOSTS = {"workstation", "local"}
+# Restarts obey the operational profile of the TrueNAS host; stops never wait for it.
+GUARD = ["python3", "/mnt/cpool/compose/nabla-compose/scripts/truenas/operational_profile_state.py",
+         "run", "--"]
 PRINCIPAL = "killswitch"  # principal name in the allowed_signers file
 
 
@@ -285,7 +288,10 @@ def _execute(actions: list[dict], config: dict, services: list[dict], apply: boo
         if a["kind"] == "stop-by-tier":
             continue  # summary row only; never present in an --apply plan
         input_text = render_nftables(fw) if a["kind"] == "nft-apply" else None
-        _run(a["host"], build_command(a, services, fw), apply, input_text=input_text)
+        command = build_command(a, services, fw)
+        if a["kind"] in START_KINDS and a["host"] not in LOCAL_HOSTS:
+            command = [*GUARD, *command]
+        _run(a["host"], command, apply, input_text=input_text)
         if a["kind"] == "freeze" and a["detail"] == "lock-cli":
             _run("workstation", ["bw", "lock"], apply)
         if a["kind"] == "start+manual-unlock":
@@ -357,6 +363,15 @@ def cmd_disarm(config, tiers, services, args) -> int:
     armed = json.loads(state_file.read_text()) if state_file.is_file() else {}
     actions = plan_disarm(config, tiers, armed, include_critical=args.include_critical)
     _print_plan("DISARM (YubiKey accepted)", actions)
+    # Before the first change: a refusal must not leave a half-disarmed homelab.
+    hosts = {a["host"] for a in actions if a["kind"] in START_KINDS} - LOCAL_HOSTS
+    try:
+        for host in sorted(hosts):
+            _run(host, [*GUARD, "true"], apply=True)
+    except subprocess.CalledProcessError:
+        print("refused: operational profile guard; nothing changed, the kill switch stays armed",
+              file=sys.stderr)
+        return 2
     _execute(actions, config, services, apply=True)
     state_file.unlink(missing_ok=True)
     return 0

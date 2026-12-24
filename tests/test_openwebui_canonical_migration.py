@@ -58,6 +58,7 @@ class CanonicalAppMigrationTests(unittest.TestCase):
         self.assertIn('docker rename open-webui "${backup}"', script)
         self.assertIn('docker rename "${backup}" open-webui', script)
         self.assertIn('TrueNAS', script)
+        self.assertLess(script.index("nabla_profile_guard_legacy_mutation"), script.index("docker stop"))
         self.assertNotIn("docker compose down", script)
         self.assertNotIn("docker volume rm", script)
         self.assertNotIn("cloudflared tunnel route dns", script)
