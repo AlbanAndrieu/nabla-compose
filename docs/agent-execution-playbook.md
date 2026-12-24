@@ -83,6 +83,9 @@ offline/pre-push gates as a registered extension if needed. Keep existing checks
 and workflows until parity at the exact SHA is proven; plugin implementation and
 runtime reception are `NOT_RUN` until then.
 
+The facts-only extension is `scripts/agent_plugins/compose_roadmap.py` (index order,
+`tests/test_compose_roadmap_plugin.py`); its engine registration is pending.
+
 ### Waiting for a gate without polling
 
 `start` and `check` return `EN_COURS` after `AGENT_PASS_WAIT` seconds (default
