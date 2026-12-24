@@ -1,3 +1,10 @@
+# [0.257.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.256.0...0.257.0) (2026-12-24)
+
+
+### Features
+
+* publish RSS on Sunday and read Gatus for unprobed services ([#781](https://github.com/AlbanAndrieu/nabla-compose/issues/781)) ([4081b21](https://github.com/AlbanAndrieu/nabla-compose/commit/4081b2141df189c6f63b37893bd0058ceb3fcea0))
+
 # [0.256.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.255.0...0.256.0) (2026-12-24)
 
 
