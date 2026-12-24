@@ -40,6 +40,11 @@ services:
       # reads literally; format: raw would keep the quotes inside the value.
       - path: /mnt/cpool/secrets/runtime/postgres-exporter/.env.secrets
         required: true
+    environment:
+      # With sslmode=require in the DSN, this makes lib/pq check the CA (not the host name).
+      PGSSLROOTCERT: /etc/nabla/pki/postgres-ca.crt
+    volumes:
+      - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
     ports:
       - name: metrics
         target: 9187

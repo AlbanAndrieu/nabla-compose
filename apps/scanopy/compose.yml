@@ -121,6 +121,9 @@ services:
     environment:
       SCANOPY_LOG_LEVEL: ${SCANOPY_LOG_LEVEL:-info}
       SCANOPY_WEB_EXTERNAL_PATH: /app/static
+      # sqlx defaults: an sslmode set in SCANOPY_DATABASE_URL would win.
+      PGSSLMODE: verify-full
+      PGSSLROOTCERT: /etc/nabla/pki/postgres-ca.crt
       SCANOPY_PUBLIC_URL: ${SCANOPY_PUBLIC_URL:-http://172.17.0.24:60072}
       SCANOPY_INTEGRATED_DAEMON_URL: http://host.docker.internal:60073
       # Every sign-up creates its own org and the first one claims the integrated daemon:
@@ -141,6 +144,7 @@ services:
         condition: service_healthy
     volumes:
       - /mnt/cpool/scanopy/data:/data
+      - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
     networks:
       - intranet
       - traefik_network

@@ -23,6 +23,8 @@ services:
       DB_PORT: ${NETBOX_DB_PORT:-5432}
       DB_NAME: ${NETBOX_DB_NAME:-netbox}
       DB_USER: ${NETBOX_DB_USER:-netbox}
+      DB_SSLMODE: verify-full
+      PGSSLROOTCERT: /etc/nabla/pki/postgres-ca.crt
       REDIS_HOST: ${NETBOX_REDIS_HOST:-redis}
       REDIS_PORT: ${NETBOX_REDIS_PORT:-6379}
       REDIS_DATABASE: ${NETBOX_REDIS_DATABASE:-5}
@@ -49,6 +51,7 @@ services:
       - /mnt/cpool/netbox/media:/opt/netbox/netbox/media
       - /mnt/cpool/netbox/reports:/opt/netbox/netbox/reports
       - /mnt/cpool/netbox/scripts:/opt/netbox/netbox/scripts
+      - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
     networks:
       - intranet
     labels:
@@ -110,6 +113,7 @@ services:
       - /mnt/cpool/netbox/media:/opt/netbox/netbox/media
       - /mnt/cpool/netbox/reports:/opt/netbox/netbox/reports
       - /mnt/cpool/netbox/scripts:/opt/netbox/netbox/scripts
+      - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
     networks:
       - intranet
     labels:

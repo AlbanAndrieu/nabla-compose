@@ -51,7 +51,9 @@ def test_joplin_uses_shared_postgres_and_private_ingress() -> None:
     metadata = service["x-nabla"]
 
     assert service["image"].startswith("joplin/server:3.7.3@sha256:")
-    assert service["environment"]["POSTGRES_HOST"] == "172.17.0.24"
+    # A name of the server certificate, mapped to the shared PostgreSQL address.
+    assert service["environment"]["POSTGRES_HOST"] == "postgres.int.albandrieu.com"
+    assert "postgres.int.albandrieu.com:172.17.0.24" in service["extra_hosts"]
     assert service["environment"]["POSTGRES_PORT"] == "5432"
     assert service["environment"]["POSTGRES_DATABASE"] == "joplin"
     assert service["environment"]["POSTGRES_USER"] == "joplin"

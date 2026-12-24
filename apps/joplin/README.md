@@ -9,7 +9,8 @@ This directory deploys a private Joplin Server for note synchronization.
 - private URL: `https://joplin.int.albandrieu.com`;
 - Docker DNS identity: `joplin:22300`;
 - health endpoint: `GET /api/ping`;
-- database: shared PostgreSQL on `172.17.0.24:5432`;
+- database: shared PostgreSQL on `172.17.0.24:5432`, reached as
+  `postgres.int.albandrieu.com` so that its certificate is verified;
 - database/user: `joplin` / `joplin`.
 
 The service is deliberately private and must not gain a public Cloudflare `*.int.albandrieu.com` record.

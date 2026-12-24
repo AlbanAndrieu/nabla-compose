@@ -30,6 +30,8 @@ from nabla_ops.compose_paths import backstage_dependencies, operational_states  
 
 REPORT = ROOT / "docs" / "master-readiness.md"
 MOUNT_RE = re.compile(r"^/mnt/cpool/([A-Za-z0-9._-]+)")
+# Public trust anchor shared by every PostgreSQL client: no App owns its dataset.
+POSTGRES_PUBLIC_CA = "/mnt/cpool/secrets/runtime/postgres/tls/ca.crt"
 DB_KEYS = re.compile(r"(^|_)(POSTGRES_DB|POSTGRES_DATABASE|POSTGRESDB_DATABASE|DB_NAME|DATABASE_NAME)$")
 DB_URL_RE = re.compile(r"postgres(?:ql)?://[^/\s]+/([A-Za-z0-9_]+)")
 DB_SERVERS = {"postgres", "postgresbackup"}
@@ -120,6 +122,8 @@ def row(app: str, ctx: dict, root: Path = ROOT) -> dict:
     for service in services.values():
         for volume in service.get("volumes") or []:
             source = volume.get("source", "") if isinstance(volume, dict) else str(volume).split(":", 1)[0]
+            if source == POSTGRES_PUBLIC_CA:
+                continue
             match = MOUNT_RE.match(source)
             # code-server mounts sibling datasets as workspaces (same rule as
             # bootstrap-repository-storage.sh): only cpool/code is owned.
