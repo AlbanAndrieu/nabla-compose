@@ -21,6 +21,8 @@ services:
   docling:
     logging: *nabla-logging
     image: quay.io/docling-project/docling-serve-cpu:${DOCLING_VERSION:-v1.43.0@sha256:1e16b2a58b0c54aece1b2fbed1f6fa6c9934d6b35222fd4678dd4f92aaecb731}
+    security_opt:
+      - no-new-privileges:true
     container_name: docling
     restart: unless-stopped
     # Mesuré sur la 1.43.0 : voir README, « Mémoire ».

@@ -31,6 +31,8 @@ x-logging: &nabla-logging
 
 services:
   defectdojo-initializer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *defectdojo-django
     container_name: defectdojo-initializer
@@ -59,6 +61,8 @@ services:
         appId: defectdojo
         containerService: defectdojo-initializer
   defectdojo-uwsgi:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *defectdojo-django
     mem_limit: 960m
@@ -94,6 +98,8 @@ services:
         appId: defectdojo
         containerService: defectdojo-uwsgi
   defectdojo-celerybeat:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *defectdojo-django
     mem_limit: 320m
@@ -129,6 +135,8 @@ services:
             - apps/defectdojo/compose.yml:defectdojo-celerybeat
 
   defectdojo-celeryworker:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *defectdojo-django
     mem_limit: 320m

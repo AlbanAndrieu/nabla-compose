@@ -11,6 +11,8 @@ services:
   netbox:
     logging: *nabla-logging
     image: ${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.7-5.1.2@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43}
+    security_opt:
+      - no-new-privileges:true
     container_name: netbox
     restart: unless-stopped
     mem_limit: 1792m
@@ -92,6 +94,8 @@ services:
   netbox-worker:
     logging: *nabla-logging
     image: ${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.7-5.1.2@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43}
+    security_opt:
+      - no-new-privileges:true
     container_name: netbox-worker
     restart: unless-stopped
     mem_limit: 448m

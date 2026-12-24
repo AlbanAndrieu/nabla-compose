@@ -12,6 +12,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: resource:default/opensearch
     image: docker.io/langflowai/openrag-opensearch:${OPENRAG_VERSION:-0.8.2}
+    security_opt:
+      - no-new-privileges:true
     build:
       context: .
       dockerfile: Dockerfile
@@ -80,6 +82,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/opensearch-security
     image: docker.io/opensearchproject/opensearch:2.19.9@sha256:a18d1ba5245830372a50c159074e35caefbd9bf8300a3183815a5b6bae181b43
+    security_opt:
+      - no-new-privileges:true
     container_name: opensearch-security
     hostname: opensearch-security
     # Back in the default start on owner decision (22/12): its exporter (:9115) feeds Prometheus.
@@ -129,6 +133,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/opensearch-dashboards
     image: docker.io/opensearchproject/opensearch-dashboards:3.6.0@sha256:1ddd64e3a07fd98bc20ccf5174760b51795630a602b81102b37d1e9ee82cb7a9
+    security_opt:
+      - no-new-privileges:true
     mem_limit: 448m
     container_name: ${COMPOSE_PROJECT_NAME:-openrag}-dashboards
     x-nabla:

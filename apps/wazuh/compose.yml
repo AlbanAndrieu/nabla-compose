@@ -20,6 +20,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/wazuh-manager
     image: wazuh/wazuh-manager:4.14.11@sha256:5294323d7623bc9e20a80f89332a9c8553e21e99fb31a69a91377fa2dec013d2
+    security_opt:
+      - no-new-privileges:true
     container_name: wazuh-manager
     hostname: wazuh.manager
     restart: unless-stopped
@@ -123,6 +125,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/wazuh-indexer
     image: wazuh/wazuh-indexer:4.14.11@sha256:d7ebaad728e966403060912bc015a2618e152ac0459b66e8cc91db9ef06eeaea
+    security_opt:
+      - no-new-privileges:true
     container_name: wazuh-indexer
     hostname: wazuh.indexer
     restart: unless-stopped

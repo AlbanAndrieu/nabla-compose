@@ -15,6 +15,8 @@ services:
     # v1.114.2 (index OCI) : digest relevé le 20/12 sur ghcr.io, celui que la Workstation sert depuis le 19/12
     # (stream_ttft_timeout, #55735). Moins de 7 jours : montée demandée par le propriétaire le 20/12.
     image: ghcr.io/berriai/litellm:v1.114.2@sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3
+    security_opt:
+      - no-new-privileges:true
     container_name: litellm
     # 17 zombies under scanopy, litellm and ntopng on 16/11: tini reaps them.
     init: true
