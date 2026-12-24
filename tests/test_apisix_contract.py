@@ -1,5 +1,6 @@
 """Offline APISIX contracts; no real Docker requests or secrets."""
 import os
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -127,6 +128,22 @@ class ApisixRollbackContract(unittest.TestCase):
                 )
                 self.assertEqual(result.returncode, 2)
                 self.assertIn("APISIX_KEY", result.stderr)
+
+    def test_up_is_refused_by_the_profile_guard_before_docker(self):
+        with tempfile.TemporaryDirectory() as workdir:
+            root = Path(workdir)
+            scripts = root / "scripts/truenas"
+            scripts.mkdir(parents=True)
+            shutil.copy(ROOT.parents[1] / "scripts/truenas/apisix.sh", scripts)
+            log, mock = root / "calls", root / "mock"
+            mock.write_text('docker() { echo "$*" >>"$MOCK_DOCKER_LOG"; }\n', encoding="utf-8")
+            env = {**os.environ, "APISIX_KEY": "k" * 24, "BASH_ENV": str(mock), "MOCK_DOCKER_LOG": str(log)}
+            for status in (2, 0):
+                (scripts / "operational-profile-guard.sh").write_text(
+                    f"nabla_profile_guard_legacy_mutation() {{ return {status}; }}\n", encoding="utf-8")
+                result = subprocess.run(["bash", str(scripts / "apisix.sh"), "up"], env=env,
+                                        capture_output=True, text=True, check=False)
+                self.assertEqual((result.returncode, log.exists()), (status, status == 0), result.stderr)
 
     def test_smoke_direct_http_and_get_only_method_contract(self):
         script = (ROOT.parents[1] / "scripts/truenas/apisix.sh").read_text()

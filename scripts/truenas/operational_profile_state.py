@@ -1,4 +1,8 @@
-"""Read-only persistent operational-profile guard; no activation or TrueNAS API."""
+"""Persistent operational-profile guard; never writes the state nor activates a profile.
+
+`run -- COMMAND` executes one legacy mutation under the shared lock, for callers
+that reach this host over SSH and cannot hold the lock themselves.
+"""
 from __future__ import annotations
 
 import argparse
@@ -8,6 +12,7 @@ import json
 import os
 import re
 import stat
+import subprocess
 from pathlib import Path
 
 STATE = Path("/mnt/cpool/var/nabla/profiles/state.json")
@@ -130,13 +135,19 @@ def legacy_mutation():
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("command", choices=("status", "guard"))
+    parser.add_argument("command", choices=("status", "guard", "run"))
+    parser.add_argument("argv", nargs="*", metavar="COMMAND", help="only after `run --`")
     parser.add_argument("--state", type=Path, default=STATE,
                         help="offline status fixture; not a runtime guard override")
     args = parser.parse_args()
-    if args.command == "guard" and args.state != STATE:
-        parser.error("guard must use the canonical state path")
+    if args.command != "status" and args.state != STATE:
+        parser.error(f"{args.command} must use the canonical state path")
+    if bool(args.argv) != (args.command == "run"):
+        parser.error("a command is required after `run --`, and only there")
     try:
+        if args.command == "run":
+            with legacy_mutation():
+                return subprocess.run(args.argv, check=False).returncode
         if args.command == "guard":
             require_legacy()
         else:

@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import importlib.util
+import json
 import shutil
 import subprocess
 from pathlib import Path
@@ -162,6 +163,54 @@ def test_disarm_apply_runs_nothing_when_unlock_fails() -> None:
             mock.patch.object(KS, "_execute") as execute:
         assert KS.main(["disarm", "--apply"]) == 2
     execute.assert_not_called()
+
+
+ARMED = {"stopped": [
+    {"target": "grafana", "provider": "midclt", "host": "truenas"},
+    {"target": "localai", "provider": "docker", "host": "workstation"},
+]}
+
+
+def _disarm(tmp_path: Path, guard_status: int) -> tuple[int, list[list[str]], bool]:
+    state_file = tmp_path / "armed.json"
+    state_file.write_text(json.dumps(ARMED))
+    config = {**CONFIG, "unlock": {**CONFIG["unlock"], "state_file": str(state_file)}}
+    calls: list[list[str]] = []
+
+    def run(argv, **_kwargs):
+        calls.append(argv)
+        if argv[-1] == "true" and guard_status:
+            raise subprocess.CalledProcessError(guard_status, argv)
+
+    args = mock.Mock(apply=True, include_critical=False)
+    with mock.patch.object(KS, "check_unlock", return_value=True), \
+            mock.patch.object(KS.subprocess, "run", side_effect=run):
+        code = KS.cmd_disarm(config, TIERS, [], args)
+    return code, calls, state_file.exists()
+
+
+def test_a_managed_profile_refuses_disarm_before_any_change(tmp_path) -> None:
+    code, calls, still_armed = _disarm(tmp_path, guard_status=2)
+    assert code == 2 and still_armed
+    assert [c[-5:] for c in calls] == [[*KS.GUARD, "true"]]
+
+
+def test_disarm_guards_every_truenas_restart(tmp_path) -> None:
+    code, calls, still_armed = _disarm(tmp_path, guard_status=0)
+    assert code == 0 and not still_armed
+    starts = [c for c in calls if "app.start" in c or c[-2] == "start"]
+    remote = [c for c in starts if c[0] == "ssh"]
+    assert len(remote) == 2  # grafana and vaultwarden
+    assert all(c[4:6] + c[6:10] == ["sudo", "-n", *KS.GUARD] for c in remote)
+    assert ["docker", "start", "localai"] in starts  # the workstation has no profile
+
+
+def test_arm_never_waits_for_the_profile_guard() -> None:
+    plan = KS.plan_arm(CONFIG, TIERS, running={"grafana"})
+    with mock.patch.object(KS.subprocess, "run") as run:
+        KS._execute(plan, CONFIG, [], apply=True)
+    assert run.call_count >= len(plan)
+    assert not [c for c in run.call_args_list if KS.GUARD[1] in c.args[0]]
 
 
 def test_enroll_accepts_only_fido_public_keys(tmp_path) -> None:
