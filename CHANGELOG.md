@@ -1,3 +1,10 @@
+## [0.259.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.259.0...0.259.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **dns:** stop forwarding Pi-hole to the stopped AdGuard Home ([#784](https://github.com/AlbanAndrieu/nabla-compose/issues/784)) ([f2e4619](https://github.com/AlbanAndrieu/nabla-compose/commit/f2e461999f4d6597a6a36c5276a48d2c58040229))
+
 # [0.259.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.258.0...0.259.0) (2026-12-24)
 
 
