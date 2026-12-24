@@ -9,11 +9,17 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 PROXY = ROOT / "apps/docker-socket-proxy/compose.yml"
 CONSUMERS = {
+    "apps/traefik/compose.yml": "traefik",
     "apps/pihole/compose.yml": "pihole-dns-sync",
     "apps/autoxpose/compose.yml": "autoxpose",
     "apps/homarr/compose.yml": "homarr",
     "apps/gatus/compose.yml": "gatus",
     "apps/grafana/compose.yml": "alloy",
+}
+# A direct mount gives root on the host, even with :ro. Each exception needs a reason.
+DIRECT_SOCKET_MOUNTS = {
+    ("apps/docker-socket-proxy/compose.yml", "docker-socket-proxy"),  # the proxy itself
+    ("apps/portracker/compose.yml", "portracker"),  # its TrueNAS collector is unproven without it
 }
 WRITE_ENDPOINTS = ("POST", "EXEC", "BUILD", "COMMIT", "SECRETS", "VOLUMES", "SWARM", "NODES", "PLUGINS", "SYSTEM")
 
@@ -50,6 +56,25 @@ def test_every_consumer_joins_docker_proxy() -> None:
         document = load(ROOT / relative)
         assert "docker-proxy" in document["services"][service]["networks"], relative
         assert document["networks"]["docker-proxy"] == {"external": True, "name": "docker-proxy"}, relative
+
+
+def test_no_other_app_mounts_the_docker_socket() -> None:
+    mounts = set()
+    for path in sorted((ROOT / "apps").glob("*/compose*.y*ml")):
+        for name, service in ((load(path) or {}).get("services") or {}).items():
+            if any("docker.sock" in str(volume) for volume in service.get("volumes") or []):
+                mounts.add((path.relative_to(ROOT).as_posix(), name))
+    assert mounts == DIRECT_SOCKET_MOUNTS
+
+
+def test_ingress_reads_docker_through_the_proxy_only() -> None:
+    services = load(ROOT / "apps/traefik/compose.yml")["services"]
+    assert "--providers.docker.endpoint=tcp://docker-socket-proxy:2375" in services["traefik"]["command"]
+    assert "DOCKER_HOST=tcp://docker-socket-proxy:2375" in services["dnsupdater"]["environment"]
+    # docker-proxy is internal: without another network the Cloudflare API is unreachable.
+    assert set(services["dnsupdater"]["networks"]) == {"default", "docker-proxy"}
+    for service in services.values():
+        assert "no-new-privileges:true" in service["security_opt"]
 
 
 def test_workstation_proxy_no_longer_claims_the_truenas_identity() -> None:
