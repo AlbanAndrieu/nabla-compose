@@ -994,7 +994,8 @@ metadata:
   title: AdGuard Home
   description: Network-wide DNS ad blocking, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    # Owner decision 24/12/2026: stopped to save resources. Pi-hole falls back to 1.1.1.1.
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct

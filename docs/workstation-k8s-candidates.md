@@ -114,5 +114,9 @@ permanents.
 Loki, les deux CoreDNS, External Secrets et le contrôleur CSI, tous placés sur
 `taloswkws`. À corriger à part : répartir CoreDNS sur deux nœuds.
 
+**DSOMM, décision du propriétaire (24/12).** Migration vers `taloswkws` : manifestes prêts,
+non appliqués ([recette](recettes/h12-dsomm-talos.md)). L'interface tient dans 128 Mio et ne
+dépend pas du passage à 12 Gio. `dsomm-baseline` attend une image publiée.
+
 **Décision proposée** : recevoir Docling, porter la VM à 12 Gio, passer les tâches
 manuelles en `Job`, puis LanguageTool. Une PR par service.
