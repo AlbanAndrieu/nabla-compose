@@ -114,6 +114,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-memcached
     image: memcached:1.6.46-alpine@sha256:9924dbe5afe16c70bec5e61ff080891a2d7717c4b8ff0326982d0c3639dfd673
+    security_opt:
+      - no-new-privileges:true
     restart: unless-stopped
     mem_limit: 128m
     command: ["-I", "1M"]
@@ -127,6 +129,8 @@ services:
       - sentry
 
   snuba-migrate:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-migrate
@@ -143,6 +147,8 @@ services:
     command: ["bootstrap", "--force"]
 
   snuba-api:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     <<: *snuba-service
     mem_limit: 1g
@@ -178,6 +184,8 @@ services:
       start_period: 20s
 
   snuba-errors-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-errors-consumer
@@ -207,6 +215,8 @@ services:
     healthcheck: *consumer-health
 
   snuba-outcomes-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-outcomes-consumer
@@ -236,6 +246,8 @@ services:
     healthcheck: *consumer-health
 
   snuba-outcomes-billing-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-outcomes-billing-consumer
@@ -267,6 +279,8 @@ services:
     healthcheck: *consumer-health
 
   snuba-group-attributes-consumer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-group-attributes-consumer
@@ -296,6 +310,8 @@ services:
     healthcheck: *consumer-health
 
   snuba-replacer:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-replacer
@@ -321,6 +337,8 @@ services:
     healthcheck: *consumer-health
 
   snuba-subscription-consumer-events:
+    security_opt:
+      - no-new-privileges:true
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-snuba-subscription-consumer-events
@@ -567,6 +585,8 @@ services:
   relay:
     logging: *nabla-logging
     image: ghcr.io/getsentry/relay:26.11.0@sha256:730b1adebcb8b2ee560c35a7804e905dc60a9d82959640a80d69db32c706285c
+    security_opt:
+      - no-new-privileges:true
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-relay
     x-nabla:
@@ -609,6 +629,8 @@ services:
   nginx:
     logging: *nabla-logging
     image: nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+    security_opt:
+      - no-new-privileges:true
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-edge
       # LAN HTTPS name; pihole-dns-sync publishes it in the private *.int zone.

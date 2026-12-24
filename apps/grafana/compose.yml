@@ -17,6 +17,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/grafana
     image: grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2
+    security_opt:
+      - no-new-privileges:true
     container_name: grafana-stack
     restart: unless-stopped
     mem_limit: 512m
@@ -106,6 +108,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: resource:default/loki
     image: grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e
+    security_opt:
+      - no-new-privileges:true
     container_name: loki
     restart: unless-stopped
     mem_limit: 640m
@@ -155,6 +159,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: resource:default/mimir
     image: grafana/mimir:3.2.7@sha256:f040b3af6573f8f84403888ff121b45f0d981369622a5f93740d157367346fa6
+    security_opt:
+      - no-new-privileges:true
     container_name: mimir
     restart: unless-stopped
     mem_limit: 960m
@@ -184,6 +190,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: resource:default/tempo
     image: grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745
+    security_opt:
+      - no-new-privileges:true
     container_name: tempo
     restart: unless-stopped
     mem_limit: 128m
@@ -290,6 +298,8 @@ services:
     labels:
       com.albandrieu.nabla.entity-ref: component:default/alloy
     image: grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74
+    security_opt:
+      - no-new-privileges:true
     container_name: alloy
     restart: unless-stopped
     mem_limit: 320m
