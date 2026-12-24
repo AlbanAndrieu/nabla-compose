@@ -19,7 +19,7 @@
 - [ ] 3.2 OpenWebUI : seconde connexion LiteLLM avec une clé de l'équipe `external-guests`, réservée au groupe, pour que le plafond d'équipe s'applique.
 - [ ] 3.3 OpenRAG : activer OAuth et prouver l'isolement entre deux utilisateurs avant toute ouverture.
 - [ ] 3.4 OpenHands : instance dédiée aux invités, sans accès GitHub ni LAN, avec sa clé LiteLLM à échéance ; sinon conserver le refus.
-- [ ] 3.5 Documents Bababou : passerelle qui vérifie le JWT Access puis `invité → pièce → échéance` ; 401, 403, 410 et non-cache testés avec une pièce synthétique.
+- [x] 3.5 [hors-ligne] Documents Bababou : passerelle qui vérifie le JWT Access puis `invité → pièce → échéance` ; 401, 403, 410 et non-cache testés avec une pièce synthétique. **24/12, CODED/TESTED** : décision dans `scripts/access/bababou_gateway.py` (JWT Access RS256 vérifié par la clé JWKS, émetteur, audience, `exp`/`nbf`, puis invité → pièce → échéance), `tests/test_bababou_gateway.py` : 401 (jeton absent, `none`/HS256, mauvaise clé, claims falsifiés), 403, 410 et `no-store`. Raccordement forwardAuth (Traefik, URL des pièces, JWKS de l'équipe) et recette `NOT_RUN` ; la porte reste fermée.
 
 ## 4. Exploitation
 

@@ -11,6 +11,7 @@ from pathlib import Path
 
 import jsonschema
 import pytest
+from tests.compose_files import tracked_compose_files
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("deception_import", ROOT / "scripts/security/import-deception-evidence.py")
@@ -172,7 +173,7 @@ def test_the_contract_only_names_allowlisted_components() -> None:
     section = lab.split("### Allowlist de composants inertes", 1)[1].split("\n### ", 1)[0]
     documented = set(re.findall(r"^\| `([a-z-]+)` \|", section, re.M))
     assert documented == set(importer.SCHEMA["$defs"]["sensorName"]["enum"])
-    for compose in (ROOT / "apps").glob("*/compose.yml"):
+    for compose in tracked_compose_files():
         assert "artexpot" not in compose.read_text(encoding="utf-8").lower()
 
 

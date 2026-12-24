@@ -10,6 +10,8 @@ from pathlib import Path
 
 import yaml
 
+from tests.compose_files import tracked_compose_files
+
 ROOT = Path(__file__).resolve().parents[1]
 ALLOWED = {"172.17.0.24", "127.0.0.1"}
 
@@ -35,7 +37,7 @@ def bindings(port: object) -> tuple[str, str]:
 
 def unbound() -> set[tuple[str, str]]:
     found = set()
-    for path in sorted((ROOT / "apps").glob("*/compose.yml")):
+    for path in tracked_compose_files():
         services = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("services") or {}
         for service in services.values():
             for port in service.get("ports") or []:
