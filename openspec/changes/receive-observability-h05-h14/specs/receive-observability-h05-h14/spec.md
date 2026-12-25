@@ -27,3 +27,12 @@ Les services d'observabilité sans authentification SHALL ne servir au LAN que l
 #### Scenario: Émetteur OTLP non déclaré
 - **WHEN** un hôte du LAN envoie des signaux OTLP sans être déclaré ni authentifié
 - **THEN** la connexion est refusée.
+
+### Requirement: Surveillance Keycloak sur Talos
+
+Le catalogue et les consommateurs de surveillance SHALL utiliser l'origine applicative Talos active pour TCP et l'interface privée de gestion pour readiness et métriques, sans exposer celle-ci publiquement.
+
+#### Scenario: Migration de l'origine Keycloak
+
+- **WHEN** Keycloak est déclaré actif sur Talos
+- **THEN** le catalogue cible le port applicatif 30238 sur taloscp01, Gatus vérifie le statut UP de /health/ready sur le port privé 30239, et Prometheus collecte /metrics avec le job keycloak sur ce même port privé.

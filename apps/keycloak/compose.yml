@@ -22,14 +22,14 @@ services:
       category: security
       presentationRole: core
       criticality: critical
-      description: Central OIDC/SAML identity provider. Migrating from the (deleted) TrueNAS App to the Talos/Kubernetes cluster (kubernetes/keycloak/); not currently running.
+      description: Central OIDC/SAML identity provider on Talos/Kubernetes (kubernetes/keycloak/); legacy TrueNAS Compose retained for reference.
       runtime:
         provider: kubernetes
         namespace: keycloak
         workload: keycloak
       monitoring:
         type: http
-        target: http://172.17.0.24:30239/health/ready
+        target: http://172.17.0.50:30239/health/ready
       relations:
         - target: postgresql
           type: dependsOn
@@ -50,7 +50,8 @@ services:
           protocol: HTTPS
           visibility: public
           gatewayRef: resource:default/cloudflare-tunnel
-          backendPort: web
+          # Talos NodePort on the pinned taloscp01, not the legacy TrueNAS port.
+          backend: http://172.17.0.50:30238
           probePath: "/realms/nabla/.well-known/openid-configuration"
           access:
             required: true

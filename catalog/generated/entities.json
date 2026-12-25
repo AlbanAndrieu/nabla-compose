@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:514761bd7738f3f59ce5e05c828dc9fd13f9b7bd8c29c3e61f892f8be22257b5",
+  "catalogRevision": "sha256:96e6812bb69cc6316cdf7cb300d6b6a5bd07bbc96e59ee907db6152f56f46f9b",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -4015,12 +4015,12 @@
         "description": "Central OIDC/SAML identity provider backed by the shared PostgreSQL service.",
         "labels": {
           "albandrieu.com/operational-criticality": "critical",
-          "albandrieu.com/operational-state": "planned"
+          "albandrieu.com/operational-state": "active"
         },
         "links": [
           {
             "title": "Application",
-            "url": "http://172.17.0.24:30238"
+            "url": "https://keycloak.albandrieu.com"
           }
         ],
         "name": "keycloak",
@@ -4044,10 +4044,9 @@
             },
             "backend": {
               "appProtocol": "http",
-              "host": "172.17.0.24",
+              "host": "172.17.0.50",
               "port": 30238
             },
-            "backendPort": "web",
             "gatewayRef": "resource:default/cloudflare-tunnel",
             "hostnames": [
               "keycloak.albandrieu.com"

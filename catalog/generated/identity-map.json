@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:514761bd7738f3f59ce5e05c828dc9fd13f9b7bd8c29c3e61f892f8be22257b5",
+  "catalogRevision": "sha256:96e6812bb69cc6316cdf7cb300d6b6a5bd07bbc96e59ee907db6152f56f46f9b",
   "mappings": [
     {
       "entityRef": "component:default/2fauth",
@@ -1193,6 +1193,12 @@
       "entityRef": "component:default/kafka-exporter",
       "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
       "sourceId": "kafka-exporter",
+      "sourceType": "gatus"
+    },
+    {
+      "entityRef": "component:default/keycloak",
+      "evidence": "config/monitoring/gatus-endpoints.yml:extra-labels.nabla_service_id",
+      "sourceId": "keycloak",
       "sourceType": "gatus"
     },
     {

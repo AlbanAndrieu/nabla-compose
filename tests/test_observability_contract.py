@@ -245,14 +245,15 @@ class ObservabilityContractTests(unittest.TestCase):
         self.assertNotIn("172.17.0.24:9113", prometheus)
         self.assertIn("- job_name: clickhouse", prometheus)
         self.assertIn("172.17.0.24:9363", prometheus)
-        # keycloak's scrape moved to a catalogue-toggled include; it is stopped,
-        # so the definition lives disabled under scrape/, not inline.
+        # Keycloak is now active on Talos; the scrape remains a catalogue-toggled include.
         self.assertNotIn("- job_name: keycloak", prometheus)
-        keycloak_scrape = (
-            ROOT / "apps" / "prometheus" / "scrape" / "keycloak.scrape.disabled.yml"
-        ).read_text(encoding="utf-8")
-        self.assertIn("- job_name: keycloak", keycloak_scrape)
-        self.assertIn("172.17.0.24:30239", keycloak_scrape)
+        keycloak_scrape = yaml.safe_load(
+            (ROOT / "apps" / "prometheus" / "scrape" / "keycloak.scrape.yml").read_text(encoding="utf-8")
+        )["scrape_configs"][0]
+        self.assertEqual(keycloak_scrape["job_name"], "keycloak")
+        self.assertEqual(keycloak_scrape["metrics_path"], "/metrics")
+        self.assertEqual(keycloak_scrape["static_configs"][0]["targets"], ["172.17.0.50:30239"])
+        self.assertFalse((ROOT / "apps/prometheus/scrape/keycloak.scrape.disabled.yml").exists())
         # Un job « planned » scruté en dur dans prometheus.yml remonte up==0 en
         # permanence : il doit vivre sous scrape/, basculé par la pertinence.
         self.assertNotIn("operational_state: planned", prometheus)
