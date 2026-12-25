@@ -99,7 +99,7 @@ def test_astra_precedes_gpt41_in_every_code_chain() -> None:
     for group in ("gpt-5.3-codex", "gpt-5.3-codex-plus", "claude-sonnet-5-5", "coder"):
         chain = FALLBACKS[group]
         assert chain.index("gpt-6-astra") < chain.index("gpt-4.1-code"), group
-    assert FALLBACKS["gpt-6-astra"] == ["gpt-4.1-code"]
+    assert FALLBACKS["gpt-6-astra"] == []
 
 
 def test_no_code_chain_ends_on_a_local_model() -> None:

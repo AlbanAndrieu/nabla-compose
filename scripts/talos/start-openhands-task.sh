@@ -9,6 +9,13 @@
 # Usage : start-openhands-task.sh <consigne.txt> [max_iterations]
 set -euo pipefail
 
+# The old Canvas launcher can only attest its global active profile. It must
+# never be used for an explicit route; the canonical worker handles v1.
+if [[ ${AGENT_PASS_ROUTING:-legacy} != legacy || ${OPENHANDS_ROUTING_V1:-0} == 1 ]]; then
+  echo "OPENHANDS_STATUS=route_refused; use canonical pass-routing executor" >&2
+  exit 2
+fi
+
 task=${1:?usage: $0 <consigne.txt> [max_iterations]}
 max_iterations=${2:-60}
 [[ -s ${task} ]] || { echo "consigne absente ou vide : ${task}" >&2; exit 2; }

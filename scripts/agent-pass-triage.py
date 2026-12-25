@@ -517,14 +517,22 @@ def inventory(root: Path) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("action", choices=("start", "check", "report", "inventory", "claim", "release", "_worker"))
+    parser.add_argument("action", choices=("start", "check", "report", "inventory", "claim", "release", "route", "_worker"))
     parser.add_argument("--repo-root", type=Path, required=True)
+    parser.add_argument("--lane", choices=("auto", "maintenance", "delivery"), default="auto")
     parser.add_argument("--sha", default="")
     parser.add_argument("--run-id", default="")
     parser.add_argument("--key", default="", help="claim/release : branche ou ligne (H05) ; défaut : branche courante")
     a = parser.parse_args(argv)
     root = a.repo_root.resolve()
     try:
+        if os.environ.get("AGENT_PASS_ROUTING", "legacy") != "legacy" and a.action in ("start", "claim", "release"):
+            print("PASS_ROUTING=NOT_RUN LEGACY_WRITER_REFUSED", file=sys.stderr)
+            return 2
+        if a.action == "route":
+            return subprocess.call(
+                ["bash", str(root / "scripts/agent-pass-routing.sh"), "plan", str(root), a.lane], cwd=root
+            )
         repo, branch, state, sha = metadata(root)
         if a.action == "inventory":
             print(inventory(root))

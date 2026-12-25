@@ -21,6 +21,7 @@ preflight:
 # Dependency-free syntax-only fallback for disconnected development (L1, not publication).
 offline:
     bash scripts/agent-offline-check.sh
+    python3 -m unittest discover -s tests -p test_agent_pass_routing.py -q
 
 # Fast iterative local-first loop: autofix + changed-file contracts only.
 loop:
