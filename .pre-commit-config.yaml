@@ -338,7 +338,7 @@ repos:
         additional_dependencies: ["pytest==9.2.0", "PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
-          ^(catalog/(?:business-criticality-policy[.]yaml|catalog-info[.]yaml)|docker-compose(?:-truenas)?[.]yml|apps/[^/]+/(?:catalog-info[.]yaml|(?:compose|docker-compose)(?:[.][^.]*)?[.]ya?ml)|scripts/(?:audit-service-catalog-v2-parity[.]py|generate-catalog-v2-artifacts[.]py|nabla_ops/(?:business_criticality|catalog_exports|catalog_v2|compose_paths)[.]py)|tests/(?:test_business_criticality|test_catalog_v2_exports|test_catalog_security_inventory|test_catalog_v2_parity)[.]py|docs/(?:service-catalog-v2-normalization|service-catalog-security-graph|roadmap)[.]md)$
+          ^(catalog/(?:business-criticality-policy[.]yaml|catalog-info[.]yaml)|docker-compose(?:-truenas)?[.]yml|apps/[^/]+/(?:catalog-info[.]yaml|(?:compose|docker-compose)(?:[.][^.]*)?[.]ya?ml)|scripts/(?:audit-service-catalog-v2-parity[.]py|generate-catalog-v2-artifacts[.]py|nabla_ops/(?:business_criticality|catalog_exports|catalog_monitoring|catalog_v2|compose_paths)[.]py)|tests/(?:test_business_criticality|test_catalog_v2_exports|test_catalog_security_inventory|test_catalog_v2_parity)[.]py|docs/(?:service-catalog-v2-normalization|service-catalog-security-graph|roadmap)[.]md)$
 
       - id: catalog-v2-native-identity-contract
         name: "🕸️ catalog · Verify Backstage/native provider identity joins and restart plan"
@@ -346,7 +346,7 @@ repos:
         entry: python -m pytest -q tests/test_catalog_v2_exports.py tests/test_catalog_v2_identity_map.py tests/test_catalog_v2_restart_plan.py
         pass_filenames: false
         files: >-
-          ^(catalog/(?:generated/(?:entities|homelab[.]cdx|identity-map)[.]json|catalog-info[.]yaml)|config/monitoring/gatus-endpoints[.]yml|apps/[^/]+/(?:catalog-info[.]yaml|compose[.]yml)|scripts/(?:generate-catalog-v2-artifacts[.]py|nabla_ops/(?:catalog_exports|compose_paths)[.]py|truenas/plan-catalog-v2-restart[.]py)|tests/test_catalog_v2_(?:exports|identity_map|restart_plan)[.]py)$
+          ^(catalog/(?:generated/(?:entities|homelab[.]cdx|identity-map)[.]json|catalog-info[.]yaml)|config/monitoring/gatus-endpoints[.]yml|apps/[^/]+/(?:catalog-info[.]yaml|compose[.]yml)|scripts/(?:generate-catalog-v2-artifacts[.]py|nabla_ops/(?:catalog_exports|catalog_monitoring|compose_paths)[.]py|truenas/plan-catalog-v2-restart[.]py)|tests/test_catalog_v2_(?:exports|identity_map|restart_plan)[.]py)$
 
       - id: catalog-v2-pilot-contract
         name: "🕸️ catalog · Validate Backstage/Compose v2 pilot"
@@ -572,7 +572,7 @@ repos:
         additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
-          ^(catalog/(?:catalog-info[.]yaml|generated/(?:entities|homelab[.]cdx)[.]json|service-consumers[.]static[.]yml|service-icons[.]json|service-topology(?:[.]static)?[.]json|service-topology[.]schema[.]json|services(?:[.]schema)?[.]json)|scripts/(?:generate-service-(?:consumers|topology)[.]py|generate-catalog-v2-artifacts[.]py|nabla_ops/(?:compose_paths|catalog_exports)[.]py|quality/check-service-consumers[.]sh)|(?:compose|docker-compose)(?:[.-][^./]+)?[.]ya?ml|apps/[^/]+/(?:catalog-info[.]yaml|(?:compose|docker-compose)(?:[.-][^./]+)?[.]ya?ml)|config/monitoring/gatus-endpoints[.]yml|apps/(?:homarr/sync[.]py|homarr/generated/apps[.]json|gatus/config/config[.]yml|autokuma/static/generated-monitors[.]json)|tests/(?:test_homarr_sync|test_autokuma_materialization|test_service_consumers_status_contract|test_service_consumer_monitor_coverage|test_service_consumer_archive_contract|test_reconcile_gatus_catalog|test_service_topology_generator)[.]py)$
+          ^(catalog/(?:catalog-info[.]yaml|generated/(?:entities|homelab[.]cdx)[.]json|service-consumers[.]static[.]yml|service-icons[.]json|service-topology(?:[.]static)?[.]json|service-topology[.]schema[.]json|services(?:[.]schema)?[.]json)|scripts/(?:generate-service-(?:consumers|topology)[.]py|generate-catalog-v2-artifacts[.]py|nabla_ops/(?:compose_paths|catalog_exports|catalog_monitoring)[.]py|quality/check-service-consumers[.]sh)|(?:compose|docker-compose)(?:[.-][^./]+)?[.]ya?ml|apps/[^/]+/(?:catalog-info[.]yaml|(?:compose|docker-compose)(?:[.-][^./]+)?[.]ya?ml)|config/monitoring/gatus-endpoints[.]yml|apps/(?:homarr/sync[.]py|homarr/generated/apps[.]json|gatus/config/config[.]yml|autokuma/static/generated-monitors[.]json)|tests/(?:test_homarr_sync|test_autokuma_materialization|test_service_consumers_status_contract|test_service_consumer_monitor_coverage|test_service_consumer_archive_contract|test_reconcile_gatus_catalog|test_service_topology_generator)[.]py)$
 
       - id: prometheus-config
         name: "📈 prometheus · Validate runtime config with promtool"

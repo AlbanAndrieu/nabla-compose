@@ -14,6 +14,7 @@ scrape_configs:
       - targets:
           - sonarr-exporter:9707
         labels:
+          __tmp_nabla_service_ids: "sonarr-exporter,sonarr"
           platform: truenas
           operational_state: planned
           role: media

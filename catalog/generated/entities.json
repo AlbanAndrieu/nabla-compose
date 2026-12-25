@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:0166112fc31e8a09f737ac553caf70deaceee1b6a3818e476eb3cef7ff400e52",
+  "catalogRevision": "sha256:664731256f9fc04cda77d03a60661e30d5948a802c874c7a5d30d4ef2879da19",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -67,6 +67,12 @@
           "image": "docker.io/2fauth/2fauth:8.0.3@sha256:abf35f1eef5963638737ad5daeea4918280541f7b6ab97a21fae3632cb7efecd",
           "provider": "truenas-app",
           "source": "apps/2fauth/compose.yml#services/2fauth"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "2fauth"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -126,6 +132,10 @@
           "containerService": "adguard",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         },
         "topology": {
           "category": "network",
@@ -190,7 +200,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "public"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -251,6 +265,10 @@
           "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
           "source": "apps/akvorado/compose.yml#services/akvorado-console"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -291,6 +309,10 @@
           "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
           "source": "apps/akvorado/compose.yml#services/akvorado-inlet"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -347,6 +369,10 @@
           "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
           "source": "apps/akvorado/compose.yml#services/akvorado-orchestrator"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -388,6 +414,10 @@
           "image": "ghcr.io/akvorado/akvorado:2026.12.0@sha256:fb25b67ad4945cf92744b9496ad592cd3dd7dd4f73ffb65ae544c3988b64a29e",
           "provider": "truenas-app",
           "source": "apps/akvorado/compose.yml#services/akvorado-outlet"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -422,6 +452,14 @@
           "image": "grafana/alloy:v1.23.0@sha256:b209f37fad4426ba7ce4bc9911a5b4db3d369502543558845c7d3699fd48fb74",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/alloy"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "alloy"
+          ],
+          "prometheusJobs": [
+            "alloy"
+          ]
         }
       }
     },
@@ -475,7 +513,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -530,7 +572,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -573,6 +619,10 @@
           "image": "${APISIX_IMAGE:-apache/apisix:3.21.0-debian@sha256:1741a8e1186e5c39ea10e6b4fb3e682534d1705efb8328195de5b41ad0657380}",
           "provider": "truenas-app",
           "source": "apps/apisix/compose.yml#services/apisix"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -619,6 +669,10 @@
           "image": "caronc/apprise:1.5.4@sha256:c5ea17408c10fd84c8fdb05a421114a1a677b16343c274bf9b1a55701b530829",
           "provider": "truenas-app",
           "source": "apps/apprise/compose.yml#services/apprise"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -673,6 +727,10 @@
           "image": "ghcr.io/bigboot/autokuma:2.0.0@sha256:8acbd3ad3ec8cb6c066aa0ee541154921283ec78159015937128541921c47974",
           "provider": "truenas-app",
           "source": "apps/autokuma/compose.yml#services/autokuma"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -747,6 +805,12 @@
           "image": "mostafawahied/autoxpose:0.6.0@sha256:8b07a7c693c4270bb04adf4e68c16681de1336384ce70e86a507ab02ffeb09cd",
           "provider": "truenas-app",
           "source": "apps/autoxpose/compose.yml#services/autoxpose"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "autoxpose"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -787,6 +851,10 @@
           "image": "ghcr.io/linuxserver/bazarr:1.6.2@sha256:7ef0e58216900dbce30b123e0eb65f5cb30e36f126de9474acdd2022fb069c54",
           "provider": "truenas-app",
           "source": "apps/bazarr/compose.yml#services/bazarr"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -827,6 +895,10 @@
           "image": "ghcr.io/onedr0p/exportarr:v2.3.0@sha256:af535d94061cf97a52e1661945ffba78c03f9443eae7c0da1a80a5a4be56b520",
           "provider": "truenas-app",
           "source": "apps/bazarr/compose.yml#services/bazarr-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -907,6 +979,12 @@
           "image": "rustmailer/bichon:2.4.9@sha256:15a9b1bfbcfb3ac2b4274b90caa287702bfb81cc883e6c4458294182686704a1",
           "provider": "truenas-app",
           "source": "apps/bichon/compose.yml#services/bichon"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "bichon"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -965,6 +1043,10 @@
           "image": "bitcoin/bitcoin:31.3@sha256:26189600bda693129e536fbd4b3ed7a7e4da5430d508b2bcc4259ef4632169ac",
           "provider": "truenas-app",
           "source": "apps/bitcoind/compose.yml#services/bitcoind"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -1025,6 +1107,10 @@
           "image": "${CARTOGRAPHY_IMAGE:-ghcr.io/cartography-cncf/cartography:0.145.0@sha256:6b1e9e90a316542a15dce24ee2ade451b53f65a96941e78ceafc7de736313e63}",
           "provider": "truenas-app",
           "source": "apps/cartography/compose.yml#services/cartography"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -1105,6 +1191,10 @@
           "image": "clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a",
           "provider": "truenas-app",
           "source": "apps/clamav/compose.yml#services/clamav"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -1141,6 +1231,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -1208,6 +1304,10 @@
           "image": "ghcr.io/linuxserver/code-server:4.140.0@sha256:fc6cc21ba06ab0ad02e3695235626bddbef1943f4b8cb874c994cf78619323cd",
           "provider": "truenas-app",
           "source": "apps/code/compose.yml#services/code-server"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -1261,7 +1361,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -1324,6 +1428,14 @@
           "image": "crowdsecurity/crowdsec:v1.8.3@sha256:37c8e8120838a18e1e27e1cd175764018143121972f3934ae801129fcc3c3c42",
           "provider": "truenas-app",
           "source": "apps/crowdsec/compose.yml#services/crowdsec"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "crowdsec"
+          ],
+          "prometheusJobs": [
+            "crowdsec"
+          ]
         }
       }
     },
@@ -1354,6 +1466,12 @@
         "subcomponentOf": "component:default/crowdsec",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -1424,6 +1542,12 @@
           "image": "ghcr.io/stanfrbd/cyberbro:v0.16.1@sha256:3a96b7e8bfdffb787d596a29eb6092b9a30eb2f88aaf7069903a16830a723c22",
           "provider": "truenas-app",
           "source": "apps/cyberbro/compose.yml#services/cyberbro"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "cyberbro"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -1503,6 +1627,10 @@
           "image": "ghcr.io/qdm12/ddns-updater:v2.10.0@sha256:3e2aa558946b5a293def4d73008fa4651c072b2c12932cecd02126fb23979831",
           "provider": "truenas-app",
           "source": "apps/ddns-updater/compose.yml#services/ddns-updater"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -1575,6 +1703,12 @@
           "image": "${DEFECTDOJO_NGINX_IMAGE:-defectdojo/defectdojo-nginx@sha256:dfc78638ba09530ebf85bbf6a89465496f4e71510104a4acf8ee8cd29d6f1ac8}",
           "provider": "truenas-app",
           "source": "apps/defectdojo/compose.yml#services/defectdojo"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "defectdojo"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -1614,6 +1748,10 @@
           "image": "${DEFECTDOJO_DJANGO_IMAGE:-defectdojo/defectdojo-django@sha256:68668ec60f3da0c1da98d7c7245afda12cacf46e302263251620fd823c65c8c9}",
           "provider": "truenas-app",
           "source": "apps/defectdojo/compose.yml#services/defectdojo-uwsgi"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -1648,6 +1786,10 @@
           "image": "${DEFECTDOJO_DJANGO_IMAGE:-defectdojo/defectdojo-django@sha256:68668ec60f3da0c1da98d7c7245afda12cacf46e302263251620fd823c65c8c9}",
           "provider": "truenas-app",
           "source": "apps/defectdojo/compose.yml#services/defectdojo-celerybeat"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -1685,6 +1827,10 @@
           "image": "${DEFECTDOJO_DJANGO_IMAGE:-defectdojo/defectdojo-django@sha256:68668ec60f3da0c1da98d7c7245afda12cacf46e302263251620fd823c65c8c9}",
           "provider": "truenas-app",
           "source": "apps/defectdojo/compose.yml#services/defectdojo-initializer"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -1719,6 +1865,10 @@
           "image": "${DEFECTDOJO_DJANGO_IMAGE:-defectdojo/defectdojo-django@sha256:68668ec60f3da0c1da98d7c7245afda12cacf46e302263251620fd823c65c8c9}",
           "provider": "truenas-app",
           "source": "apps/defectdojo/compose.yml#services/defectdojo-celeryworker"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -1790,6 +1940,12 @@
           "image": "ghcr.io/dependencytrack/frontend:5.2.3@sha256:14520c3742eecb1cb20d76824468264db56c40ead217445ac57a558c68b2d2a3",
           "provider": "truenas-app",
           "source": "apps/dependency-track/compose.yml#services/dependency-track"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "dependency-track"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -1831,6 +1987,14 @@
           "image": "ghcr.io/dependencytrack/apiserver:5.2.3@sha256:d676e488cd25b4d4fc20c0354521ae0a647778da2c8bb81482b8959c32474535",
           "provider": "truenas-app",
           "source": "apps/dependency-track/compose.yml#services/dependency-track-api"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "dependency-track-api"
+          ],
+          "prometheusJobs": [
+            "dependency_track"
+          ]
         }
       }
     },
@@ -1874,6 +2038,10 @@
           "image": "tecnativa/docker-socket-proxy:0.3.0@sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2",
           "provider": "truenas-app",
           "source": "apps/docker-socket-proxy/compose.yml#services/docker-socket-proxy"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -1946,6 +2114,10 @@
           "image": "fnsys/dockhand:v1.0.61@sha256:c6ea8aaa6e07625af5eedc4ccabd69527ae7e76e13c6afe25e38c4819cd96f80",
           "provider": "truenas-app",
           "source": "apps/dockhand/compose.yml#services/dockhand"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -2015,6 +2187,14 @@
           "image": "quay.io/docling-project/docling-serve-cpu:${DOCLING_VERSION:-v1.43.0@sha256:1e16b2a58b0c54aece1b2fbed1f6fa6c9934d6b35222fd4678dd4f92aaecb731}",
           "provider": "truenas-app",
           "source": "apps/docling/compose.yml#services/docling"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "docling"
+          ],
+          "prometheusJobs": [
+            "docling"
+          ]
         }
       }
     },
@@ -2072,6 +2252,10 @@
           "image": "ghcr.io/kimdre/doco-cd:0.85.1@sha256:2f4650dfcd25c17d7c6b274a47b1e205d8408e3ee12a33aa3a2459b4604757ef",
           "provider": "truenas-app",
           "source": "docker-compose-truenas.yml#services/doco-cd"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -2127,6 +2311,10 @@
             "visibility": "lan"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "network",
           "kind": "monitoring",
@@ -2207,6 +2395,10 @@
           "image": "amir20/dozzle:v11.6.3@sha256:c72706ef053551396484a067536a9784a1815e80f061c7e57aecdb366932a712",
           "provider": "truenas-app",
           "source": "apps/dozzle/compose.yml#services/dozzle"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -2275,6 +2467,10 @@
           "image": "jgraph/drawio:32.8.8@sha256:2501a8a47aa0e4900dffb47803baccc2695d10d62d6ebc1180a6f8c18c0d3eb8",
           "provider": "truenas-app",
           "source": "apps/drawio/compose.yml#services/drawio"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -2342,6 +2538,12 @@
           "image": "${DSOMM_IMAGE:-wurstbrot/dsomm:4.7.0@sha256:b5bead93409221858385fac313fe8f023d9a52e5d4ec145e2e34de4e4524fc3a}",
           "provider": "truenas-app",
           "source": "apps/dsomm/compose.yml#services/dsomm"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "dsomm"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -2385,6 +2587,10 @@
           "image": "${DSOMM_BASELINE_IMAGE:-nabla/dsomm-baseline:3255561}",
           "provider": "truenas-app",
           "source": "apps/dsomm/compose.yml#services/dsomm-baseline"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -2426,6 +2632,10 @@
           "appId": "emby",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -2515,6 +2725,14 @@
           "image": "${FASTAPI_SAMPLE_IMAGE:-fastapi-sample:local}",
           "provider": "truenas-app",
           "source": "apps/sample/compose.yml#services/fastapi-sample"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "fastapi-sample"
+          ],
+          "prometheusJobs": [
+            "fastapi_sample"
+          ]
         }
       }
     },
@@ -2572,6 +2790,10 @@
             "visibility": "public"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "productivity",
           "kind": "feed-reader",
@@ -2663,6 +2885,14 @@
           "image": "dxflrs/garage:v2.6.0@sha256:4b5a318fc9fe2fbec5d3af590eeafe05d83492e6411266fa0b9e215c20264013",
           "provider": "truenas-app",
           "source": "apps/garage/compose.yml#services/garage"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "garage"
+          ],
+          "prometheusJobs": [
+            "garage"
+          ]
         }
       }
     },
@@ -2726,6 +2956,10 @@
           "deploymentUnit": "garage",
           "position": 1,
           "rank": 0
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -2793,6 +3027,12 @@
           "image": "khairul169/garage-webui:1.1.0@sha256:17c793551873155065bf9a022dabcde874de808a1f26e648d4b82e168806439c",
           "provider": "truenas-app",
           "source": "apps/garage/compose.yml#services/webui"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "garage-webui"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -2870,6 +3110,14 @@
           "image": "ghcr.io/twin/gatus:v5.38.0@sha256:085ed63da963728965d00a3c78aa6167e3bf135218485b893201758e079e8415",
           "provider": "truenas-app",
           "source": "apps/gatus/compose.yml#services/gatus"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "gatus"
+          ],
+          "prometheusJobs": [
+            "gatus"
+          ]
         }
       }
     },
@@ -2928,6 +3176,10 @@
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
         },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "operations",
           "kind": "host-monitor"
@@ -2969,6 +3221,10 @@
           "image": "ghcr.io/qdm12/gluetun:v3.41.3@sha256:fa19cc76b2af13d57a8d3dc3066f2ada061b1c761b8aecf989b3877c0486e027",
           "provider": "truenas-app",
           "source": "apps/media-acquisition/compose.yml#services/gluetun"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -3053,6 +3309,14 @@
           "image": "grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/grafana"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "grafana"
+          ],
+          "prometheusJobs": [
+            "grafana"
+          ]
         }
       }
     },
@@ -3132,6 +3396,10 @@
           "image": "docker.io/graylog/graylog:6.3.15@sha256:f6764f035c993692ac310f0b0e86714f56cbee18cbf498dc40d9bbf032b29953",
           "provider": "truenas-app",
           "source": "apps/graylog/compose.yml#services/graylog"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -3180,6 +3448,10 @@
           "image": "quay.io/prometheus/haproxy-exporter:v0.15.0@sha256:04fd28f82058920e00693208194ad5b7d91955a8ae87fa8f142e822e10ae7759",
           "provider": "truenas-app",
           "source": "apps/haproxy-exporter/compose.yml#services/haproxy-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -3237,6 +3509,10 @@
             "visibility": "public"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "operations",
           "kind": "dashboard",
@@ -3324,6 +3600,13 @@
           "image": "nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8",
           "provider": "truenas-app",
           "source": "apps/nginx/compose.yml#services/nginx"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "hello-nginx",
+            "hello-nginx-traefik"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -3370,6 +3653,10 @@
           "image": "${HERMES_IMAGE_REF:-nousresearch/hermes-agent:v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b}",
           "provider": "truenas-app",
           "source": "apps/hermes/compose.yml#services/hermes"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -3448,6 +3735,12 @@
           "image": "ghcr.io/homarr-labs/homarr:v2.16.0@sha256:8f697d0d94c04170708d2ea0aa42420ace43ad741639dcb325e232bc1c8bcabc",
           "provider": "truenas-app",
           "source": "apps/homarr/compose.yml#services/homarr"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "homarr"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -3487,6 +3780,10 @@
           "image": "docker.io/library/python:3.14.11-alpine3.25@sha256:f7fe79c2ed17558835aaeeaa1a5236a14834ce5341bd1ef89d93646b9feaa7b3",
           "provider": "truenas-app",
           "source": "apps/homarr/compose.yml#services/homarr-sync"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -3558,6 +3855,10 @@
           "image": "ghcr.io/home-assistant/home-assistant:2026.10.4@sha256:23f4dfbb69ce76315dbc4de7915504f1c2dcecd7ca2648113a493a385972e133",
           "provider": "truenas-vm",
           "source": "apps/homeassistant/compose.yml#services/homeassistant"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -3657,6 +3958,12 @@
           "image": "php:8.4.27-apache@sha256:884f64b47174de2c0e813270fe7b24a18605729fcebe201302d98c38805530d0",
           "provider": "truenas-app",
           "source": "apps/honeypot/compose.yml#services/honeypot"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "honeypot"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -3721,6 +4028,10 @@
           "containerService": "server",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -3784,6 +4095,10 @@
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
         },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "productivity",
           "kind": "web-tool"
@@ -3823,6 +4138,10 @@
           "image": "docker.io/jellyfin/jellyfin:10.11.11@sha256:aefb67e6a7ff1debdd154a78a7bbb780fd0c873d8639210a7f6a2016ad2b35db",
           "provider": "truenas-app",
           "source": "apps/jellyfin/compose.yml#services/jellyfin"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -3900,6 +4219,10 @@
           "image": "joplin/server:3.7.3@sha256:d951ce50b6d3d542393ebc4d08bd62d9a4fb0a6f6827abb861726c83560ecf97",
           "provider": "truenas-app",
           "source": "apps/joplin/compose.yml#services/joplin"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -3940,6 +4263,14 @@
           "image": "danielqsj/kafka-exporter:${KAFKA_EXPORTER_IMG:-v1.12.0@sha256:c3e9a1ee6bdaea3f912e59d6faf2acde71264fa6182823bdd4626dd67fbc3451}",
           "provider": "truenas-app",
           "source": "apps/kafka/compose.yml#services/kafka-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "kafka-exporter"
+          ],
+          "prometheusJobs": [
+            "kafka_exporter"
+          ]
         }
       }
     },
@@ -3997,6 +4328,10 @@
             "visibility": "public"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "productivity",
           "kind": "bookmark-manager",
@@ -4097,6 +4432,14 @@
           "provider": "kubernetes",
           "source": "apps/keycloak/compose.yml#services/keycloak",
           "workload": "keycloak"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "keycloak"
+          ],
+          "prometheusJobs": [
+            "keycloak"
+          ]
         }
       }
     },
@@ -4170,6 +4513,12 @@
           "image": "docker.io/langflowai/openrag-langflow:${OPENRAG_VERSION:-0.7.1@sha256:6824cdc6fa89b9dfecf18c29c333c46695e04fccea1b6012e33a76372908d32a}",
           "provider": "truenas-app",
           "source": "apps/langflow/compose.yml#services/langflow"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "langflow"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -4233,6 +4582,10 @@
           "image": "ghcr.io/langfuse/langfuse:4.30.0@sha256:376b96bdd8725e74171a3d0cdd9115c8265d4209df95cb26c47370cb3b32329a",
           "provider": "truenas-app",
           "source": "apps/langfuse/compose.yml#services/langfuse-web"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -4270,6 +4623,10 @@
           "image": "ghcr.io/langfuse/langfuse-worker:4.30.0@sha256:00bc13c8da68fb77c55bcba0c1c16377f1f360ffb17206dbc708912ce4e3afb5",
           "provider": "truenas-app",
           "source": "apps/langfuse/compose.yml#services/langfuse-worker"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -4345,6 +4702,12 @@
           "image": "erikvl87/languagetool:6.8-dockerupdate-1@sha256:4010609d184061db012accb65526349cddc7c15166c150b8b6bf69e465ffd731",
           "provider": "truenas-app",
           "source": "apps/languagetool/compose.yml#services/languagetool"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "languagetool"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -4401,6 +4764,10 @@
           "image": "ghcr.io/linuxserver/lidarr:3.1.6@sha256:d5707cfe084da21a3864c7ef0edd9c0543b5e26c79c551f84dad5ef8683af8c7",
           "provider": "truenas-app",
           "source": "apps/lidarr/compose.yml#services/lidarr"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -4442,6 +4809,10 @@
           "image": "ghcr.io/onedr0p/exportarr:v2.3.0@sha256:af535d94061cf97a52e1661945ffba78c03f9443eae7c0da1a80a5a4be56b520",
           "provider": "truenas-app",
           "source": "apps/lidarr/compose.yml#services/lidarr-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -4500,6 +4871,15 @@
           "image": "ghcr.io/berriai/litellm:v1.114.2@sha256:bbd6a42197374609fba9da8ca2e4a48d96cae2c60662d94ecd4627fe3481bec3",
           "provider": "truenas-app",
           "source": "apps/litellm/compose.yml#services/litellm"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "litellm"
+          ],
+          "prometheusJobs": [
+            "litellm_budgets",
+            "litellm_hermes"
+          ]
         }
       }
     },
@@ -4566,6 +4946,10 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "ai",
           "kind": "ai-service",
@@ -4634,6 +5018,10 @@
             "visibility": "lan"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "ai",
           "kind": "inference-server",
@@ -4694,7 +5082,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -4730,6 +5122,12 @@
           "image": "ghcr.io/stanfrbd/mcp-cyberbro:v0.0.7@sha256:069b5501376afac490cb566c17058f2f761691cb26175a1f67dcd3a4adb8d1f0",
           "provider": "truenas-app",
           "source": "apps/cyberbro/compose.yml#services/mcp-cyberbro"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "mcp-cyberbro"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -4770,6 +5168,10 @@
           "image": "nabla/mcp-defectdojo:4d34d17f-2",
           "provider": "truenas-app",
           "source": "apps/mcp-defectdojo/compose.yml#services/mcp-defectdojo"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -4810,6 +5212,10 @@
           "image": "nabla/mcp-gatus:4c7ed599-2",
           "provider": "truenas-app",
           "source": "apps/mcp-gatus/compose.yml#services/mcp-gatus"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -4850,6 +5256,10 @@
           "image": "grafana/mcp-grafana:1.2.0-alpine@sha256:5ef5ed658b4b8d2f0754a24eea91e67563a321cfd65b1b7abd1038959f3523f2",
           "provider": "truenas-app",
           "source": "apps/mcp-grafana/compose.yml#services/mcp-grafana"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -4890,6 +5300,10 @@
           "image": "nabla/mcp-sentry:0.39.0-2",
           "provider": "truenas-app",
           "source": "apps/mcp-sentry/compose.yml#services/mcp-sentry"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -4935,6 +5349,10 @@
           "image": "nabla/mcpentra:2.1.2-2",
           "provider": "truenas-app",
           "source": "apps/mcpentra/compose.yml#services/mcpentra"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -4976,6 +5394,10 @@
           "appId": "memos",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -5064,6 +5486,14 @@
           "image": "n8nio/n8n:3.7.2@sha256:9bd2aadf64510fd05afe9615014cea1590e813a386b87e1371723e162c03b24d",
           "provider": "truenas-app",
           "source": "apps/n8n/compose.yml#services/n8n"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "n8n"
+          ],
+          "prometheusJobs": [
+            "n8n"
+          ]
         }
       }
     },
@@ -5118,7 +5548,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -5171,7 +5605,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -5245,6 +5683,14 @@
           "image": "${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.7-5.1.2@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43}",
           "provider": "truenas-app",
           "source": "apps/netbox/compose.yml#services/netbox"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "netbox"
+          ],
+          "prometheusJobs": [
+            "netbox"
+          ]
         }
       }
     },
@@ -5279,6 +5725,10 @@
           "image": "${NETBOX_IMAGE:-docker.io/netboxcommunity/netbox:v4.7.7-5.1.2@sha256:7d19f1abc91d3819b110b387a6610614274d90bfa106ef33c9f30ec46e52bb43}",
           "provider": "truenas-app",
           "source": "apps/netbox/compose.yml#services/netbox-worker"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -5315,6 +5765,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -5393,6 +5849,12 @@
           "image": "sonatype/nexus3:3.99.2-alpine@sha256:a42004464801b1d873efade58fc8b9a974bd2855362b0fd034eed9102a92c94b",
           "provider": "truenas-app",
           "source": "apps/nexus/compose.yml#services/nexus"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "nexus"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -5447,6 +5909,10 @@
           "image": "jc21/nginx-proxy-manager:2.17.1@sha256:d2af7b6fd844a03d20a4db93d0ec78391d66a87d71682ea84865bbb2493ad7de",
           "provider": "truenas-app",
           "source": "apps/nginx-proxy-manager/compose.yml#services/app"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -5500,6 +5966,10 @@
           "image": "docker.io/zoeyvid/npmplus:449@sha256:2d950075a98c3aece33e3f771abc0ecabfba4e428fad6f55db7f75c7c637ed81",
           "provider": "truenas-app",
           "source": "apps/npmplus/compose.yml#services/npmplus"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -5574,6 +6044,14 @@
           "image": "ntop/ntopng:latest@sha256:72433036b248b7aaf5c8b59380dc6162aa292b7bd791f94843cd80a50c8b43d6",
           "provider": "truenas-app",
           "source": "apps/ntopng/compose.yml#services/ntopng"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "ntopng"
+          ],
+          "prometheusJobs": [
+            "ntopng"
+          ]
         }
       }
     },
@@ -5623,6 +6101,12 @@
           "image": "aauren/ntopng-exporter:v1.8.0@sha256:899c0465856a81caeddc76ea1f62f37cfb7c0a8c7b41917cf7cf84faeeb8418a",
           "provider": "truenas-app",
           "source": "apps/ntopng-exporter/compose.yml#services/ntopng-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": [
+            "ntopng"
+          ]
         }
       }
     },
@@ -5660,6 +6144,10 @@
           "image": "nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/observability-gateway"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -5730,6 +6218,12 @@
           "image": "lscr.io/linuxserver/obsidian:1.15.1@sha256:02c1c641a7dfb0e73e619d59d23516a394f255ace8731a6cccedafa73d8439fe",
           "provider": "truenas-app",
           "source": "apps/obsidian/compose.yml#services/obsidian"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "obsidian"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -5800,6 +6294,10 @@
           "image": "docker.io/ollama/ollama:0.40.23@sha256:fd07cd63f1f4bd2243d7d85d1b1b0ab89404ce29f21ad87128bf5e75426c93d8",
           "provider": "truenas-app",
           "source": "apps/ollama/compose.yml#services/ollama"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -5856,7 +6354,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -5894,6 +6396,10 @@
           "image": "1password/connect-api:1.8.5@sha256:9b653c5e6dc66e7cf61f247a27044b8bb2abecc7a55911eb32916d4fbfb3be12",
           "provider": "truenas-app",
           "source": "apps/opconnect/compose.yml#services/op-connect-api"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -5932,6 +6438,10 @@
           "image": "1password/connect-sync:1.8.5@sha256:3e4210b2fd11871782d4aaf9c46c132787c97456f2c857986b38dd0465527020",
           "provider": "truenas-app",
           "source": "apps/opconnect/compose.yml#services/op-connect-sync"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -5986,6 +6496,10 @@
             "visibility": "lan"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "network",
           "kind": "web-tool",
@@ -6047,7 +6561,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -6100,7 +6618,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -6186,6 +6708,10 @@
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
         },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "ai",
           "kind": "ai-agent-gateway"
@@ -6226,6 +6752,10 @@
         "type": "development-environment"
       },
       "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "ai",
           "kind": "development-environment",
@@ -6268,6 +6798,10 @@
           "image": "${OPENCRE_IMAGE:-ghcr.io/owasp/opencre/opencre:3.0.4@sha256:1fa09906baa60c98b534b73bcf295dec2dfabadde4f99206a7d12483678fe6da}",
           "provider": "truenas-app",
           "source": "apps/opencre/compose.yml#services/opencre"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -6314,6 +6848,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "ai-service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -6356,6 +6896,10 @@
           "image": "docker.io/langflowai/openrag-backend:${OPENRAG_VERSION:-0.7.1@sha256:65ab3d49bbe52178e501b0b472d1e14674777af10ab3efb8782ccb89aa14552e}",
           "provider": "truenas-app",
           "source": "apps/openrag/compose.yml#services/openrag-backend"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -6408,6 +6952,12 @@
           "image": "docker.io/langflowai/openrag-frontend:${OPENRAG_VERSION:-0.7.1@sha256:b85c0f3b8c9c3cd4417ae422d36e61814c04e011942cf50596887844a220d740}",
           "provider": "truenas-app",
           "source": "apps/openrag/compose.yml#services/openrag-frontend"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "openrag-frontend"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -6448,6 +6998,12 @@
           "image": "docker.io/opensearchproject/opensearch-dashboards:3.6.0@sha256:1ddd64e3a07fd98bc20ccf5174760b51795630a602b81102b37d1e9ee82cb7a9",
           "provider": "truenas-app",
           "source": "apps/opensearch/compose.yml#services/dashboards"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "opensearch-dashboards"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -6496,6 +7052,14 @@
           "image": "quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0@sha256:a056739b095df4baaa076f0b31321394233da9a240eeada2623d1b028b7ee7a6",
           "provider": "truenas-app",
           "source": "apps/opensearch-exporter/compose.yml#services/opensearch-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "opensearch-exporter"
+          ],
+          "prometheusJobs": [
+            "opensearch"
+          ]
         }
       }
     },
@@ -6535,6 +7099,12 @@
           "image": "docker.io/opensearchproject/opensearch:2.19.9@sha256:a18d1ba5245830372a50c159074e35caefbd9bf8300a3183815a5b6bae181b43",
           "provider": "truenas-app",
           "source": "apps/opensearch/compose.yml#services/opensearch-security"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": [
+            "opensearch-security"
+          ]
         }
       }
     },
@@ -6574,6 +7144,14 @@
           "image": "quay.io/prometheuscommunity/elasticsearch-exporter:v1.11.0@sha256:a056739b095df4baaa076f0b31321394233da9a240eeada2623d1b028b7ee7a6",
           "provider": "truenas-app",
           "source": "apps/opensearch-exporter/compose.yml#services/opensearch-security-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "opensearch-security-exporter"
+          ],
+          "prometheusJobs": [
+            "opensearch-security"
+          ]
         }
       }
     },
@@ -6631,6 +7209,10 @@
           "image": "${SCORECARD_IMAGE:-ghcr.io/ossf/scorecard:v5.7.0@sha256:70b14bcf41b0a1dda48742257a95bf284f81a6dca866e5c96e3f533bb102666f}",
           "provider": "truenas-app",
           "source": "apps/scorecard/compose.yml#services/scorecard"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -6711,6 +7293,12 @@
           "image": "ghcr.io/open-webui/open-webui:v0.14.1@sha256:a26ae0907221c1ad18662a25c4430116c65d53063d43586f9bffbb3e8e528523",
           "provider": "truenas-app",
           "source": "apps/openwebui/compose.yml#services/openwebui"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "openwebui"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -6767,6 +7355,10 @@
             "visibility": "lan"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "ai",
           "kind": "ai-service",
@@ -6829,6 +7421,10 @@
             "visibility": "lan"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "productivity",
           "kind": "document-management",
@@ -6867,6 +7463,12 @@
         "subcomponentOf": "component:default/prometheus",
         "system": "system:default/nabla-homelab",
         "type": "metrics-exporter"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -6919,7 +7521,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -6962,6 +7568,10 @@
           "image": "ghcr.io/cajuclc/traefik-pihole-sync:v0.0.1@sha256:43981752fd74231cfad3863cf97055e8afcd84594fa0d71754d2050c119031af",
           "provider": "truenas-app",
           "source": "apps/pihole/compose.yml#services/pihole-dns-sync"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -7002,6 +7612,14 @@
           "image": "docker.io/ekofr/pihole-exporter:v1.4.0@sha256:bd849cd5e0f7f89bf38943d7988c5facfd603d9813c4c089fcff8ed121f718bb",
           "provider": "truenas-app",
           "source": "apps/pihole/compose.yml#services/pihole-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "pihole-exporter"
+          ],
+          "prometheusJobs": [
+            "pihole_exporter"
+          ]
         }
       }
     },
@@ -7060,6 +7678,12 @@
           "image": "${PLUMBER_FRONTEND_IMAGE:-docker.io/getplumber/frontend:v2.37.3@sha256:a55dc86d7803fc271ccd9172578a2177b4b325870dcac699105d23f68e860dd4}",
           "provider": "truenas-app",
           "source": "apps/plumber/compose.yml#services/plumber"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "plumber"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -7114,7 +7738,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -7175,6 +7803,12 @@
           "image": "${PLUMBER_BACKEND_IMAGE:-docker.io/getplumber/backend:v2.44.1@sha256:76a83cafdb5aa218852e94700334e48072dd10f94700ea938f67e7aa25ec9fae}",
           "provider": "truenas-app",
           "source": "apps/plumber/compose.yml#services/plumber-api"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "plumber-api"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -7210,6 +7844,10 @@
           "image": "${PLUMBER_BACKEND_IMAGE:-docker.io/getplumber/backend:v2.44.1@sha256:76a83cafdb5aa218852e94700334e48072dd10f94700ea938f67e7aa25ec9fae}",
           "provider": "truenas-app",
           "source": "apps/plumber/compose.yml#services/plumber-worker"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -7263,7 +7901,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -7339,6 +7981,12 @@
           "image": "mostafawahied/portracker:1.3.19@sha256:a63a6f0deedbb34edaf9b770f075d4dde589d39a60fac472f4234b4c6cbf7f82",
           "provider": "truenas-app",
           "source": "apps/portracker/compose.yml#services/portracker"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "portracker"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -7378,6 +8026,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "website"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -7432,6 +8086,14 @@
           "image": "prometheuscommunity/postgres-exporter:v0.20.1@sha256:ac5ec343104fae0e2d84a27bb8d69b38430a11910c5382cad85d478d2bab713e",
           "provider": "truenas-app",
           "source": "apps/postgres-exporter/compose.yml#services/postgres_exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "postgres-exporter"
+          ],
+          "prometheusJobs": [
+            "postgres_exporter"
+          ]
         }
       }
     },
@@ -7494,6 +8156,10 @@
           "image": "postgres:18.6-trixie@sha256:edb0c08dc33befd0262ab3b5cf1c4f3f8cfd8b09e88c05b45adee29d6761ddb6",
           "provider": "host",
           "source": "apps/postgresbackup/compose.yml#services/postgresbackup"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -7579,6 +8245,14 @@
           "image": "prom/prometheus:${PROMETHEUS_IMG:-v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c}",
           "provider": "truenas-app",
           "source": "apps/prometheus/compose.yml#services/prometheus"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "prometheus"
+          ],
+          "prometheusJobs": [
+            "prometheus"
+          ]
         }
       }
     },
@@ -7613,6 +8287,14 @@
           "image": "prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c",
           "provider": "truenas-app",
           "source": "apps/prometheus/compose.yml#services/alertmanager"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "prometheus-alertmanager"
+          ],
+          "prometheusJobs": [
+            "alertmanager"
+          ]
         }
       }
     },
@@ -7642,6 +8324,16 @@
         "subcomponentOf": "component:default/prometheus",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [
+            "prometheus-node-exporter"
+          ],
+          "prometheusJobs": [
+            "truenas_node"
+          ]
+        }
       }
     },
     {
@@ -7695,6 +8387,10 @@
           "image": "ghcr.io/linuxserver/prowlarr:2.7.0@sha256:431d7efebcef466e56adaa40a7a2fa2b0e85159a037b8bf465eaadbf0cf5bedf",
           "provider": "truenas-app",
           "source": "apps/prowlarr/compose.yml#services/prowlarr"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -7735,6 +8431,10 @@
           "image": "ghcr.io/onedr0p/exportarr:v2.3.0@sha256:af535d94061cf97a52e1661945ffba78c03f9443eae7c0da1a80a5a4be56b520",
           "provider": "truenas-app",
           "source": "apps/prowlarr/compose.yml#services/prowlarr-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -7809,6 +8509,14 @@
           "image": "grafana/pyroscope:2.5.1@sha256:ffa320ec820b7d0b3c4f043d50c322172a7efad3c66a2eb3e2b3d18b9f58ecbd",
           "provider": "truenas-app",
           "source": "apps/pyroscope/compose.yml#services/pyroscope"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "pyroscope"
+          ],
+          "prometheusJobs": [
+            "pyroscope"
+          ]
         }
       }
     },
@@ -7846,6 +8554,10 @@
           "image": "ghcr.io/linuxserver/qbittorrent:5.3.0@sha256:05c1454f9a32967affc1f34f67f8cc0cc57dd805dca45489fe797095a6286556",
           "provider": "truenas-app",
           "source": "apps/media-acquisition/compose.yml#services/qbittorrent"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -7886,6 +8598,10 @@
           "image": "ghcr.io/martabal/qbittorrent-exporter:v2.0.4@sha256:9289fc5ad5cef7af6af5af5ab5ed7b8d609827490ba374df858905d66da7ec5f",
           "provider": "truenas-app",
           "source": "apps/qbittorrent-exporter/compose.yml#services/qbittorrent-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -7940,6 +8656,10 @@
           "image": "ghcr.io/linuxserver/radarr:6.4.4@sha256:ade5937813c6ae415b29db729386e53fea3ecf067a019849bafbe2d2a6ec02ba",
           "provider": "truenas-app",
           "source": "apps/radarr/compose.yml#services/radarr"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -7980,6 +8700,10 @@
           "image": "ghcr.io/onedr0p/exportarr:v2.3.0@sha256:af535d94061cf97a52e1661945ffba78c03f9443eae7c0da1a80a5a4be56b520",
           "provider": "truenas-app",
           "source": "apps/radarr/compose.yml#services/radarr-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -8034,7 +8758,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -8096,6 +8824,10 @@
             "visibility": "public"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "productivity",
           "kind": "application",
@@ -8143,6 +8875,10 @@
           "image": "ghcr.io/recyclarr/recyclarr:8.8.1@sha256:3e9c41b9ec29bbf65fe846864058730d321a21f7695d8c0d9437b73e34d50ad9",
           "provider": "truenas-app",
           "source": "apps/recyclarr/compose.yml#services/recyclarr"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -8185,6 +8921,16 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [
+            "redis-redis-exporter"
+          ],
+          "prometheusJobs": [
+            "redis_exporter"
+          ]
+        }
       }
     },
     {
@@ -8234,7 +8980,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -8314,6 +9064,12 @@
           "image": "ghcr.io/scanopy/scanopy/server:v0.19.5@sha256:ec6a9b23af5094c009cb61d3078b4ba25c01471c9c3a126566b735b5df9cee3f",
           "provider": "truenas-app",
           "source": "apps/scanopy/compose.yml#services/scanopy"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "scanopy"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -8350,6 +9106,10 @@
           "image": "ghcr.io/scanopy/scanopy/daemon:v0.19.5@sha256:6b1acbde375dd2306aca6eba9388a94b7b28fb66eca46ffe484d4ce487b1d4c6",
           "provider": "truenas-app",
           "source": "apps/scanopy/compose.yml#services/scanopy-daemon"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -8429,6 +9189,12 @@
           "image": "ghcr.io/analogj/scrutiny:v0.11.0-web@sha256:216501d93399a78cf4f02d5df548f337f3b388e478d35e177b7db5496c2ed341",
           "provider": "truenas-app",
           "source": "apps/scrutiny/compose.yml#services/scrutiny"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "scrutiny"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -8465,6 +9231,10 @@
           "image": "ghcr.io/analogj/scrutiny:v0.11.0-collector@sha256:1f7fdf5309fdf29f9c5acc9e93eb6e862f6b7a69052d4fbc871de82f1d6b2f78",
           "provider": "truenas-app",
           "source": "apps/scrutiny/compose.yml#services/scrutiny-collector"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -8504,6 +9274,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "collector"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -8559,7 +9335,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "public"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -8600,6 +9380,10 @@
           "image": "ghcr.io/seerr-team/seerr:v3.5.1@sha256:d8fab675b55ad293ded98fd71efcfd46054cbad9746534ae1cc4794a88c0b3be",
           "provider": "truenas-app",
           "source": "apps/seerr/compose.yml#services/seerr"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -8678,6 +9462,10 @@
           "image": "ghcr.io/getsentry/sentry:26.11.0@sha256:f62e403de4bc0fd68c17f6b9c0e3ff41c9f98350b2ddfa6933dbb3576205d9e1",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/sentry-web"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -8713,6 +9501,10 @@
           "image": "nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/nginx"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -8742,6 +9534,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -8780,6 +9578,10 @@
           "image": "ghcr.io/getsentry/relay:26.11.0@sha256:730b1adebcb8b2ee560c35a7804e905dc60a9d82959640a80d69db32c706285c",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/relay"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -8809,6 +9611,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -8837,6 +9645,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -8865,6 +9679,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -8893,6 +9713,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -8921,6 +9747,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -8961,6 +9793,10 @@
           "image": "ghcr.io/getsentry/snuba:26.11.0@sha256:d87ebd89f454b34ffb87f70963c83f4346d76614b63bcd785536617d28374293",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/snuba-api"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -8990,6 +9826,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -9018,6 +9860,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -9046,6 +9894,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -9074,6 +9928,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -9102,6 +9962,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -9130,6 +9996,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -9158,6 +10030,12 @@
         "subcomponentOf": "component:default/sentry",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -9194,6 +10072,10 @@
           "image": "ghcr.io/getsentry/taskbroker:26.11.0@sha256:451c37d9f36f8840225207cc5887a1900fc51dd3b5dd87ba508b91039e443f2f",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/taskbroker"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -9228,6 +10110,10 @@
           "image": "ghcr.io/getsentry/sentry:26.11.0@sha256:f62e403de4bc0fd68c17f6b9c0e3ff41c9f98350b2ddfa6933dbb3576205d9e1",
           "provider": "truenas-app",
           "source": "apps/sentry/compose.yml#services/sentry-taskworker"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -9288,6 +10174,12 @@
             "type": "consumesApi"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [
+            "site-alban"
+          ],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "development",
           "environments": [
@@ -9342,6 +10234,12 @@
         "type": "website"
       },
       "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [
+            "site-bababou"
+          ],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "development",
           "environments": [
@@ -9414,6 +10312,10 @@
           "image": "sonarqube:26.12.0.136340-community@sha256:823d10b1fb7b1524c9abd339f13caefbe52a5d1e26f5b3d436099b0aa7e941dc",
           "provider": "truenas-app",
           "source": "apps/sonarqube/compose.yml#services/sonarqube"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -9468,6 +10370,10 @@
           "image": "ghcr.io/linuxserver/sonarr:4.0.20@sha256:673dc4609a5672bc8e46069c86ffcea283a86b48d34a6c93d8da8c24a1b87571",
           "provider": "truenas-app",
           "source": "apps/sonarr/compose.yml#services/sonarr"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -9508,6 +10414,10 @@
           "image": "ghcr.io/onedr0p/exportarr:v2.3.0@sha256:af535d94061cf97a52e1661945ffba78c03f9443eae7c0da1a80a5a4be56b520",
           "provider": "truenas-app",
           "source": "apps/sonarr/compose.yml#services/sonarr-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -9567,6 +10477,10 @@
           "appId": "speedtest-tracker",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -9639,6 +10553,12 @@
           "image": "sameersbn/squid:3.5.27-2@sha256:e98299069f0c6e3d9b9188903518e2f44ac36b1fa5007e879af518e1c0a234af",
           "provider": "truenas-app",
           "source": "apps/squid/compose.yml#services/squid"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "squid"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -9697,6 +10617,10 @@
           "appId": "stirling-pdf",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -9752,7 +10676,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -9801,6 +10729,10 @@
           "image": "jasonish/suricata:8.0.9@sha256:95cdabc09d8b52c0c783e421793e9434568b7bafba3b8cf9e192e00593f39cdf",
           "provider": "truenas-app",
           "source": "apps/suricata/compose.yml#services/suricata"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -9849,6 +10781,10 @@
           "image": "ncabatoff/dbms_exporter:latest@sha256:b5030bce9d26cab38e3d8564b6a0360d0952b054b135378ff30c6b494a63a289",
           "provider": "truenas-app",
           "source": "apps/sybase-exporter/compose.yml#services/sybase-exporter"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -9890,6 +10826,10 @@
           "appId": "tailscale",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -9928,6 +10868,10 @@
         "type": "service"
       },
       "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "network",
           "kind": "forward-proxy",
@@ -9975,6 +10919,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -10049,6 +10999,14 @@
           "image": "docker.io/traefik:v3.8.2@sha256:941d9c397e4e3a22376d0c7d188c441375f42ff6314330a67ab9ea5a21c32968",
           "provider": "truenas-app",
           "source": "apps/traefik/compose.yml#services/traefik"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "traefik"
+          ],
+          "prometheusJobs": [
+            "traefik"
+          ]
         }
       }
     },
@@ -10081,6 +11039,12 @@
         "subcomponentOf": "component:default/traefik",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -10130,7 +11094,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -10210,6 +11178,10 @@
           "image": "louislam/uptime-kuma:2.5.13-rootless@sha256:26b0f4875aba3fb320be37e797bf1f510c79354bf14e722d15146cb7fdf4de50",
           "provider": "truenas-app",
           "source": "apps/uptimekuma/compose.yml#services/uptimekuma"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -10291,6 +11263,12 @@
           "image": "vaultwarden/server:1.37.5@sha256:4fe17f415f90087377d37c755e0ea3cf189dcc6794e49cdd2a9adbb4937d9e1f",
           "provider": "truenas-app",
           "source": "apps/vaultwarden/compose.yml#services/vaultwarden"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "vaultwarden"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -10331,6 +11309,10 @@
           "image": "ghcr.io/kimdre/bitwarden-rest-api-server:2026.11.2@sha256:5241e3d40a117e49118f2dca8ddde6cd7a28f04a6cc527d5b3d91812bff5fd98",
           "provider": "truenas-app",
           "source": "apps/vaultwarden/compose.yml#services/bitwarden-api"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -10365,6 +11347,10 @@
           "image": "wazuh/wazuh-dashboard:4.14.11@sha256:af5d20412a212fe26cabce3e25325ed374d878c5a394524870709697d437d3b4",
           "provider": "truenas-app",
           "source": "apps/wazuh/compose.yml#services/wazuh.dashboard"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -10402,6 +11388,10 @@
           "image": "nabla/wazuh-logstash:8.19.20",
           "provider": "truenas-app",
           "source": "apps/wazuh/compose.yml#services/wazuh-forwarder"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -10436,6 +11426,10 @@
           "image": "wazuh/wazuh-indexer:4.14.11@sha256:d7ebaad728e966403060912bc015a2618e152ac0459b66e8cc91db9ef06eeaea",
           "provider": "truenas-app",
           "source": "apps/wazuh/compose.yml#services/wazuh.indexer"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -10483,6 +11477,12 @@
           "image": "wazuh/wazuh-manager:4.14.11@sha256:5294323d7623bc9e20a80f89332a9c8553e21e99fb31a69a91377fa2dec013d2",
           "provider": "truenas-app",
           "source": "apps/wazuh/compose.yml#services/wazuh.manager"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "wazuh-manager"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -10519,6 +11519,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "service"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -10556,6 +11562,10 @@
         "type": "service"
       },
       "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "observability",
           "kind": "monitoring",
@@ -10637,6 +11647,10 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "security",
           "kind": "certificate-manager",
@@ -10699,6 +11713,12 @@
           "image": "docker.io/clickhouse/clickhouse-server:26.8.68.13@sha256:9205f6c71a82f334da021f0cabfd8cfab1bdb0e5c249d36dbfc6d99f3801bceb",
           "provider": "truenas-app",
           "source": "apps/clickhouse/compose.yml#services/clickhouse"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": [
+            "clickhouse"
+          ]
         }
       }
     },
@@ -10745,6 +11765,10 @@
         "type": "network-edge"
       },
       "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "network",
           "kind": "tunnel-connector",
@@ -10792,6 +11816,14 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "container-runtime"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [
+            "docker"
+          ],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -10841,6 +11873,10 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "infrastructure",
           "kind": "control-plane-store",
@@ -10901,6 +11937,10 @@
             "type": "consumesApi"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "security",
           "kind": "secrets-operator",
@@ -10928,6 +11968,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "iot-gateway"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -10964,6 +12010,14 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "firewall-router"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [
+            "freebox"
+          ],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -11006,6 +12060,12 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [
+            "gpu-openai-compatible-inference"
+          ],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "ai",
           "kind": "ai-inference-capability",
@@ -11079,6 +12139,12 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [
+            "haos"
+          ],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "infrastructure",
           "kind": "virtual-machine",
@@ -11136,6 +12202,14 @@
           "image": "influxdb:2.10.3@sha256:93e3e123c9253a72b57fa67f9bef24ed2705969fee860bbd72623f8750cc87df",
           "provider": "truenas-app",
           "source": "apps/influxdb/compose.yml#services/influxdb"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "influxdb"
+          ],
+          "prometheusJobs": [
+            "influxdb"
+          ]
         }
       }
     },
@@ -11174,6 +12248,14 @@
           "image": "confluentinc/cp-kafka:7.6.15@sha256:6f2d03d3f72f52963558b013848e4c8b50c65a9f1b6de88ba9c20120f7e95801",
           "provider": "truenas-app",
           "source": "apps/kafka/compose.yml#services/kafka"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "kafka"
+          ],
+          "prometheusJobs": [
+            "kafka_exporter"
+          ]
         }
       }
     },
@@ -11221,6 +12303,10 @@
             "type": "automates"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "infrastructure",
           "kind": "gitops-bootstrap",
@@ -11284,6 +12370,10 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "infrastructure",
           "kind": "orchestrator",
@@ -11322,6 +12412,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "iot-gateway"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -11356,6 +12452,14 @@
           "image": "grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/loki"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "loki"
+          ],
+          "prometheusJobs": [
+            "loki"
+          ]
         }
       }
     },
@@ -11388,6 +12492,14 @@
           "image": "grafana/mimir:3.2.7@sha256:f040b3af6573f8f84403888ff121b45f0d981369622a5f93740d157367346fa6",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/mimir"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "mimir"
+          ],
+          "prometheusJobs": [
+            "mimir"
+          ]
         }
       }
     },
@@ -11447,6 +12559,12 @@
           "image": "cgr.dev/chainguard/minio:latest@sha256:2ef0154c31a4a98c80a338a39776e8797c13068bcfd9313fa77b8de95584fae5",
           "provider": "truenas-app",
           "source": "apps/minio/compose.yml#services/minio"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "minio"
+          ],
+          "prometheusJobs": []
         }
       }
     },
@@ -11482,6 +12600,10 @@
           "image": "docker.io/mongo:7.0.50@sha256:2e7d41a1f44c2298ee549ab9be485f1e09fc80864b39d55b2a738d7bd8651208",
           "provider": "truenas-app",
           "source": "apps/mongo/compose.yml#services/mongo"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -11539,6 +12661,10 @@
           "image": "${NEO4J_IMAGE:-neo4j:5.26.35-community@sha256:11840c0d05d796e092205eea604aec64d447e3f259fb7bde105d0adc14c8dd4f}",
           "provider": "truenas-app",
           "source": "apps/neo4j/compose.yml#services/neo4j-security"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
         }
       }
     },
@@ -11586,6 +12712,14 @@
           "image": "docker.io/langflowai/openrag-opensearch:${OPENRAG_VERSION:-0.8.2}",
           "provider": "truenas-app",
           "source": "apps/opensearch/compose.yml#services/opensearch"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "opensearch"
+          ],
+          "prometheusJobs": [
+            "opensearch"
+          ]
         }
       }
     },
@@ -11683,7 +12817,11 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "lan"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -11729,6 +12867,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "reverse-proxy"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -11769,6 +12913,10 @@
         "type": "dns-resolver"
       },
       "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "network",
           "kind": "dns-resolver",
@@ -11848,6 +12996,14 @@
           "image": "docker.io/pihole/pihole:2026.11.0@sha256:66c798d79a95c2691f280329c3611dba1746117c61c9f331907ca35a06a52778",
           "provider": "truenas-app",
           "source": "apps/pihole/compose.yml#services/pihole"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "pihole"
+          ],
+          "prometheusJobs": [
+            "pihole_exporter"
+          ]
         }
       }
     },
@@ -11921,6 +13077,14 @@
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
         },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "postgresql"
+          ],
+          "prometheusJobs": [
+            "postgres_exporter"
+          ]
+        },
         "topology": {
           "category": "data",
           "kind": "native-truenas-database",
@@ -11967,6 +13131,15 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "firewall-router"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [
+            "r7000-admin",
+            "r7000-dns"
+          ],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -12026,6 +13199,14 @@
           "image": "docker.io/redis:8.12.2@sha256:e490f9a6ba3361161b216cfd6f2fc4126c6e41d63b4c3611fb36dd3f14757030",
           "provider": "truenas-app",
           "source": "apps/redis/compose.yml#services/redis"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "redis"
+          ],
+          "prometheusJobs": [
+            "redis_exporter"
+          ]
         }
       }
     },
@@ -12060,6 +13241,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "iot-device"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -12082,6 +13269,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "radio-coordinator"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -12122,6 +13315,12 @@
         "type": "database"
       },
       "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [
+            "supabase-pooler"
+          ],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "data",
           "kind": "database",
@@ -12186,6 +13385,12 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [
+            "talos-kube-apiserver"
+          ],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "infrastructure",
           "kind": "kubernetes-os",
@@ -12266,6 +13471,12 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [
+            "talos-worker-ws-apid"
+          ],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "infrastructure",
           "kind": "kubernetes-os",
@@ -12342,6 +13553,12 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [
+            "taloscp01-apid"
+          ],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "infrastructure",
           "kind": "virtual-machine",
@@ -12418,6 +13635,12 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [
+            "taloswk01-apid"
+          ],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "infrastructure",
           "kind": "virtual-machine",
@@ -12494,6 +13717,12 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [
+            "taloswk02-apid"
+          ],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "infrastructure",
           "kind": "virtual-machine",
@@ -12542,6 +13771,14 @@
           "image": "grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/tempo"
+        },
+        "telemetry": {
+          "gatusMonitorIds": [
+            "tempo"
+          ],
+          "prometheusJobs": [
+            "tempo"
+          ]
         }
       }
     },
@@ -12576,6 +13813,12 @@
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
         "type": "iot-device"
+      },
+      "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        }
       }
     },
     {
@@ -12622,6 +13865,10 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "network",
           "kind": "ingress-controller",
@@ -12704,7 +13951,15 @@
             "source": "catalog/catalog-info.yaml",
             "visibility": "public"
           }
-        ]
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [
+            "truenas"
+          ],
+          "prometheusJobs": [
+            "truenas_node"
+          ]
+        }
       }
     },
     {
@@ -12751,6 +14006,10 @@
             "type": "hostedBy"
           }
         ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
         "topology": {
           "category": "security",
           "kind": "secrets-store",
@@ -12787,6 +14046,14 @@
         "type": "host"
       },
       "x-nabla": {
+        "telemetry": {
+          "gatusMonitorIds": [
+            "workstation-node-exporter"
+          ],
+          "prometheusJobs": [
+            "workstation_node"
+          ]
+        },
         "topology": {
           "category": "infrastructure",
           "kind": "host",

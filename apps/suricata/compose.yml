@@ -57,7 +57,7 @@ services:
       PUID: ${PUID:-568}
       # TrueNAS exposes the LAN through br0. With host networking Suricata sees
       # the host interfaces, so eth0 is not a safe default on this appliance.
-      SURICATA_OPTIONS: -i ${SURICATA_INTERFACE:-br0}
+      SURICATA_OPTIONS: -i ${SURICATA_INTERFACE:-br0} -s /etc/suricata/nabla-keycloak.rules
       TZ: ${TZ:-Europe/Paris}
     healthcheck:
       test:
@@ -71,5 +71,6 @@ services:
     volumes:
       - ./entrypoint.sh:/usr/local/bin/nabla-suricata-entrypoint.sh:ro
       - /mnt/cpool/suricata/etc:/etc/suricata
+      - ./keycloak-direct.rules:/etc/suricata/nabla-keycloak.rules:ro
       - /mnt/cpool/suricata/log:/var/log/suricata
       - /mnt/cpool/suricata/lib:/var/lib/suricata

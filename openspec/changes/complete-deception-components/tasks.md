@@ -19,3 +19,9 @@
 - [ ] 2.4 Supervision : décider après 2.2, selon le volume réel, si une métrique ou une ligne Loki par run est utile. Aucun nouveau service.
 
 Les gates et reçus historiques restent dans la roadmap ; ne cocher qu'avec preuve au périmètre de la tâche. Aucune activation implicite.
+
+## 3. Comparatif des capteurs OSS
+
+- [x] 3.1 (25/12) Comparer HoneyWire, OpenCanary, Canarytokens, T-Pot, Honeytrap
+  et Koney ; documenter les doublons, limites de confiance et critères de réouverture
+  dans [deception-lab.md](../../../docs/security/deception-lab.md). Aucun déploiement.

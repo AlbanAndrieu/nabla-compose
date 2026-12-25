@@ -16,6 +16,8 @@ from urllib.parse import urlsplit
 
 import yaml
 
+from nabla_ops.catalog_monitoring import project_monitoring_capabilities
+
 
 def _entity_ref(entity: dict[str, Any]) -> str:
     kind = str(entity.get("kind") or "").strip().lower()
@@ -350,6 +352,7 @@ def build_standard_artifacts(
     entities = load_backstage_entities(paths)
     if root is not None:
         project_route_intent(entities, compose_files, root)
+        project_monitoring_capabilities(entities, root)
     return {
         "entities.json": backstage_projection(entities),
         "homelab.cdx.json": cyclonedx_projection(entities),

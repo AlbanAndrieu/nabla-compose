@@ -51,7 +51,7 @@ spec:
   ingress:
     - from:
         - ipBlock:
-            cidr: 172.17.0.0/24
+            cidr: 172.17.0.24/32
       ports:
         - protocol: TCP
           port: 8080

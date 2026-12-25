@@ -1,0 +1,5 @@
+<decoder name="nabla-keycloak-event">
+  <prematch type="pcre2">\[org\.keycloak\.events\]</prematch>
+  <regex type="pcre2">\b(type|operationType)="([^"]+)"</regex>
+  <order>keycloak.event_kind,keycloak.action</order>
+</decoder>

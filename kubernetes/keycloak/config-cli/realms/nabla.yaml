@@ -45,6 +45,9 @@ browserSecurityHeaders:
   strictTransportSecurity: "max-age=31536000; includeSubDomains"
   referrerPolicy: no-referrer
 eventsEnabled: true
+eventsListeners: [jboss-logging]
+# Bound database retention; SIEM retention remains governed separately.
+eventsExpiration: 604800
 adminEventsEnabled: true
 adminEventsDetailsEnabled: false
 # RFC 8628 device flow for command-line clients (fastapi-sample ADR 0001).

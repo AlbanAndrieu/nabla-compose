@@ -35,3 +35,17 @@ Le parcours SHALL permettre de changer de compte ou de fournisseur après un éc
 #### Scenario: Déconnexion et récupération
 - **WHEN** le propriétaire demande un changement de compte ou une déconnexion
 - **THEN** la session concernée est invalidée selon le contrat OIDC et le choix GitHub reste accessible.
+
+### Requirement: Détection Keycloak sans preuve excessive
+
+Le périmètre Keycloak SHALL limiter la confiance des en-têtes proxy aux sources
+déclarées, conserver un audit borné sans représentation administrative, et
+réutiliser Loki et Wazuh sans blocage en réponse à un signal non corrélé.
+
+#### Scenario: Tentative non confirmée
+- **WHEN** une connexion directe non autorisée, une erreur de login, un verrouillage ou une action administrative est observée
+- **THEN** le signal est une observation ou tentative, pas une intrusion confirmée ; aucune réponse active n'est déclenchée.
+
+#### Scenario: Visibilité insuffisante
+- **WHEN** la source réseau, le collecteur authentifié ou la fraîcheur des événements ne sont pas prouvés
+- **THEN** la recette reste NOT_RUN ou NOT_VERIFIED, sans ouvrir de route publique ni de route du lab vers le SI.

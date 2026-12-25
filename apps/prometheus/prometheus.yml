@@ -22,46 +22,62 @@ scrape_config_files:
   - /etc/prometheus/scrape/*.scrape.yml
 
 scrape_configs:
+  # __tmp_nabla_service_ids is catalogue-only target metadata; Prometheus strips
+  # internal labels before scraping. It is not a metric label or target override.
   - job_name: prometheus
     static_configs:
       - targets:
           - 127.0.0.1:9090
+        labels:
+          __tmp_nabla_service_ids: "prometheus"
 
   - job_name: grafana
     scrape_interval: 30s
     static_configs:
       - targets:
           - 172.17.0.24:30037
+        labels:
+          __tmp_nabla_service_ids: "grafana"
 
   - job_name: alloy
     scrape_interval: 30s
     static_configs:
       - targets:
           - 172.17.0.24:12345
+        labels:
+          __tmp_nabla_service_ids: "alloy"
 
   - job_name: loki
     scrape_interval: 30s
     static_configs:
       - targets:
           - 172.17.0.24:3100
+        labels:
+          __tmp_nabla_service_ids: "loki"
 
   - job_name: mimir
     scrape_interval: 30s
     static_configs:
       - targets:
           - 172.17.0.24:9009
+        labels:
+          __tmp_nabla_service_ids: "mimir"
 
   - job_name: tempo
     scrape_interval: 30s
     static_configs:
       - targets:
           - 172.17.0.24:3200
+        labels:
+          __tmp_nabla_service_ids: "tempo"
 
   - job_name: alertmanager
     scrape_interval: 30s
     static_configs:
       - targets:
           - 172.17.0.24:9093
+        labels:
+          __tmp_nabla_service_ids: "prometheus-alertmanager"
 
   # ntopng-exporter (apps/ntopng/compose.yml): LAN hosts, br0 throughput and L7 protocols.
   - job_name: ntopng
@@ -69,12 +85,15 @@ scrape_configs:
     static_configs:
       - targets:
           - 172.17.0.24:9475
+        labels:
+          __tmp_nabla_service_ids: "ntopng-exporter,ntopng"
 
   - job_name: truenas_node
     static_configs:
       - targets:
           - 172.17.0.24:9100
         labels:
+          __tmp_nabla_service_ids: "truenas,prometheus-node-exporter"
           platform: truenas
           role: storage-host
 
@@ -86,6 +105,7 @@ scrape_configs:
       - targets:
           - 172.17.0.57:9100
         labels:
+          __tmp_nabla_service_ids: "workstation"
           platform: workstation
           role: workstation
 
@@ -97,6 +117,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:9308
         labels:
+          __tmp_nabla_service_ids: "kafka-exporter,kafka"
           platform: truenas
           role: message-broker-metrics
 
@@ -113,6 +134,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:8091
         labels:
+          __tmp_nabla_service_ids: "fastapi-sample"
           platform: truenas
           role: homelab-observer
           service: fastapi-sample
@@ -125,6 +147,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:4040
         labels:
+          __tmp_nabla_service_ids: "pyroscope"
           platform: truenas
           role: continuous-profiler
           service: pyroscope
@@ -137,6 +160,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:5001
         labels:
+          __tmp_nabla_service_ids: "docling"
           platform: truenas
           role: document-processing
           service: docling
@@ -149,6 +173,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:30109
         labels:
+          __tmp_nabla_service_ids: "n8n"
           platform: truenas
           role: workflow-automation
           service: n8n
@@ -160,6 +185,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:9617
         labels:
+          __tmp_nabla_service_ids: "pihole-exporter,pihole"
           platform: truenas
           role: dns-filter
 
@@ -178,6 +204,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:9187
         labels:
+          __tmp_nabla_service_ids: "postgres-exporter,postgresql"
           platform: truenas
           role: database
           database: postgresql
@@ -189,6 +216,7 @@ scrape_configs:
       - targets:
           - redis_exporter:9121
         labels:
+          __tmp_nabla_service_ids: "redis-redis-exporter,redis"
           platform: truenas
           role: database
           database: redis
@@ -200,6 +228,7 @@ scrape_configs:
       - targets:
           - influxdb:8086
         labels:
+          __tmp_nabla_service_ids: "influxdb"
           platform: truenas
           role: database
           database: influxdb
@@ -226,6 +255,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:4000
         labels:
+          __tmp_nabla_service_ids: "litellm"
           platform: truenas
           service: hermes
     metric_relabel_configs:
@@ -251,6 +281,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:4000
         labels:
+          __tmp_nabla_service_ids: "litellm"
           platform: truenas
           service: litellm
     metric_relabel_configs:
@@ -269,6 +300,8 @@ scrape_configs:
     static_configs:
       - targets:
           - 172.17.0.24:8085
+        labels:
+          __tmp_nabla_service_ids: "gatus"
 
   # Dependency-Track v5 management metrics: private Docker DNS, no LAN port.
   # The public-facing API on :31083 is not the metrics listener.
@@ -279,6 +312,7 @@ scrape_configs:
       - targets:
           - dependency-track-api:9000
         labels:
+          __tmp_nabla_service_ids: "dependency-track-api"
           platform: truenas
           operational_state: active
           role: software-supply-chain
@@ -291,6 +325,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:31082
         labels:
+          __tmp_nabla_service_ids: "netbox"
           platform: truenas
           operational_state: active
           role: network-source-of-truth
@@ -300,6 +335,8 @@ scrape_configs:
     static_configs:
       - targets:
           - 172.17.0.24:6060
+        labels:
+          __tmp_nabla_service_ids: "crowdsec"
 
   # --metrics.prometheus without its own entrypoint serves /metrics on the API
   # :8082 is separate from the authenticated API; keep existing rules unchanged.
@@ -308,6 +345,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:8082
         labels:
+          __tmp_nabla_service_ids: "traefik"
           platform: truenas
 
   # Garage serves /metrics on its admin API without a token (no metrics_token);
@@ -317,6 +355,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:3903
         labels:
+          __tmp_nabla_service_ids: "garage"
           platform: truenas
           role: object-storage
 
@@ -326,6 +365,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:9363
         labels:
+          __tmp_nabla_service_ids: "clickhouse"
           platform: truenas
           role: database
           database: clickhouse
@@ -335,6 +375,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:9114
         labels:
+          __tmp_nabla_service_ids: "opensearch-exporter,opensearch"
           platform: truenas
           operational_state: active
           role: database
@@ -345,6 +386,7 @@ scrape_configs:
       - targets:
           - 172.17.0.24:9115
         labels:
+          __tmp_nabla_service_ids: "opensearch-security-exporter,opensearch-security"
           platform: truenas
           operational_state: active
           role: database

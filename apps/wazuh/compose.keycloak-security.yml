@@ -1,0 +1,11 @@
+# Opt-in only, after validating the existing manager configuration and log path.
+# Do not enable by default: missing Suricata dataset must not prevent Wazuh startup.
+services:
+  wazuh.manager:
+    volumes:
+      - type: bind
+        source: /mnt/cpool/suricata/log
+        target: /var/log/nabla/suricata
+        read_only: true
+        bind:
+          create_host_path: false

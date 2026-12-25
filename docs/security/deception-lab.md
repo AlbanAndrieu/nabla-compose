@@ -170,3 +170,28 @@ restent privés ; seuls les compteurs/verdicts agrégés sortent du homelab.
 **DECEPTION BLOCKED.** Aucun apply, aucun marqueur d'enrôlement installé,
 aucune activation ou nouvelle exposition. Les tests de la façade utilisent
 uniquement une fixture HTTP inerte, jamais une requête d'écriture sur Docker.
+
+## 25/12 — Réutilisation des capteurs et intégration à la sécurité
+
+H04 reste **BLOCKED** par H10 : pas d'installation ni de connexion du lab au SI.
+Le chemin autorisé est : capteurs inertes → collecteur indépendant après arrêt
+→ contrat d'évidence expurgée → FastAPI OWNER et SIEM existant. Les signaux Keycloak
+de production (H16) restent sur leur propre périmètre : ils ne deviennent pas des
+preuves de compromission du lab. Aucun token réel ni identité Keycloak de production
+dans les leurres.
+
+| Projet OSS | Couverture | Décision |
+| --- | --- | --- |
+| [HoneyWire](https://github.com/andreicscs/HoneyWire) | AGPL-3.0, hub/node, leurres réseau, ICMP, scan, file canaries | Étudier seulement si un manque d'orchestration distribué est démontré ; doublons avec Suricata, OpenCanary et FIM. Le threat model du projet signale l'absence de vérification cryptographique des signatures de manifests. |
+| [OpenCanary](https://github.com/thinkst/opencanary) | BSD-3-Clause, leurres réseau multiprotocoles légers | Premier choix si HP-03 prouve la lacune, en complément des capteurs existants. |
+| [Canarytokens](https://github.com/thinkst/canarytokens) | Jetons/leurres à rappel, auto-hébergeable | Deuxième choix, uniquement récepteur synthétique isolé et sans rappel public. |
+| [T-Pot](https://github.com/telekom-security/tpotce) | Plateforme honeypots avec propre chaîne Elastic, lourde | Écarté : duplication du SIEM et coût mémoire. |
+| [Honeytrap](https://github.com/honeytrap/honeytrap) | Framework de capteurs et leurres réseau | Alternative si lacune multiprotocole avérée ; vérifier maintenance et isolation, exclure proxy vers la production. |
+| [Koney](https://github.com/dynatrace-oss/koney) | Leurres et détection eBPF pour Kubernetes | Étude ultérieure dans cluster dédié sans privilège ou secret de production ; chevauchement Falco. |
+
+Ne pas installer HoneyWire en parallèle : préférer le contrat H04 déjà testé,
+Suricata/Falco/auditd existants, OpenCanary et Canarytokens si nécessaire. Pour
+réouvrir la décision HoneyWire : vérification de signatures des manifests,
+images épinglées, aucun Docker socket hôte, aucun secret réel, egress fermé,
+limites mémoire/logs, test du collecteur et comparaison du rappel/faux positifs.
+Le hub n'est pas une nouvelle autorité de confiance du SI.

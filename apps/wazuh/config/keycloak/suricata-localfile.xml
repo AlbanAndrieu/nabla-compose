@@ -1,0 +1,5 @@
+<!-- Merge this element into the existing manager ossec_config; never replace the live configuration. -->
+<localfile>
+  <log_format>json</log_format>
+  <location>/var/log/nabla/suricata/eve.json</location>
+</localfile>
