@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:96e6812bb69cc6316cdf7cb300d6b6a5bd07bbc96e59ee907db6152f56f46f9b",
+  "catalogRevision": "sha256:0166112fc31e8a09f737ac553caf70deaceee1b6a3818e476eb3cef7ff400e52",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -4012,8 +4012,18 @@
       "entityRef": "component:default/keycloak",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/bia-impact-operational": "critical",
+          "albandrieu.com/bia-mbco": "restore-central-oidc-saml-authentication",
+          "albandrieu.com/bia-mtpd": "PT4H",
+          "albandrieu.com/bia-reviewed-at": "2026-12-25",
+          "albandrieu.com/bia-rto": "PT1H",
+          "albandrieu.com/bia-status": "provisional"
+        },
         "description": "Central OIDC/SAML identity provider backed by the shared PostgreSQL service.",
         "labels": {
+          "albandrieu.com/bia-scope": "direct",
+          "albandrieu.com/business-criticality": "critical",
           "albandrieu.com/operational-criticality": "critical",
           "albandrieu.com/operational-state": "active"
         },

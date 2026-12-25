@@ -36,5 +36,5 @@ Reprise 1.1 dès que SSH revient : [exporteur `opensearch-security`](../../../do
 
 ## 4. Keycloak après migration Talos (25/12/2026)
 
-- [x] 4.1 [CODE] Réconcilier la déclaration active, l’origine du tunnel sur taloscp01:30238, Gatus readiness et le scrape privé sur :30239 ; régénérer les projections et vérifier la pertinence.
+- [x] 4.1 [CODE] Réconcilier la déclaration active, l’origine du tunnel sur taloscp01:30238, Gatus readiness et le scrape privé sur :30239 ; régénérer les projections et vérifier la pertinence. Profil BIA direct provisoire (MTPD 4 h, RTO 1 h), objectifs non validés en recette.
 - [ ] 4.2 **RUNTIME_WAIT (LAN)** Recevoir trois preuves indépendantes : TCP sur :30238, readiness HTTP 200 avec status UP sur :30239, et `up{job="keycloak"} == 1` avec échantillons récents. Vérifier la révision catalogue FastAPI et le refus public de /metrics et /health. Aucun redéploiement ni rechargement effectué dans cette passe.
