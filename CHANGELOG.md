@@ -1,3 +1,10 @@
+# [0.264.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.263.0...0.264.0) (2026-12-25)
+
+
+### Features
+
+* **security:** harden Keycloak detection and project monitoring intent ([#792](https://github.com/AlbanAndrieu/nabla-compose/issues/792)) ([a746db8](https://github.com/AlbanAndrieu/nabla-compose/commit/a746db82092c9c3aba77d65a5b3e8f80c170f0f9))
+
 # [0.263.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.262.1...0.263.0) (2026-12-25)
 
 
