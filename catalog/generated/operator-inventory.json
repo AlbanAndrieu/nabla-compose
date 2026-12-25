@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:514761bd7738f3f59ce5e05c828dc9fd13f9b7bd8c29c3e61f892f8be22257b5",
+  "catalogRevision": "sha256:0166112fc31e8a09f737ac553caf70deaceee1b6a3818e476eb3cef7ff400e52",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "akvorado-console": "component:default/akvorado-console",
@@ -1663,11 +1663,11 @@
     {
       "category": "security",
       "criticality": "critical",
-      "description": "Central OIDC/SAML identity provider. Migrating from the (deleted) TrueNAS App to the Talos/Kubernetes cluster (kubernetes/keycloak/); not currently running.",
+      "description": "Central OIDC/SAML identity provider on Talos/Kubernetes (kubernetes/keycloak/); legacy TrueNAS Compose retained for reference.",
       "id": "keycloak",
       "kind": "identity-provider",
       "monitoring": {
-        "target": "http://172.17.0.24:30239/health/ready",
+        "target": "http://172.17.0.50:30239/health/ready",
         "type": "http"
       },
       "name": "Keycloak",
@@ -1680,8 +1680,7 @@
         "provider": "kubernetes",
         "workload": "keycloak"
       },
-      "sourcePath": "apps/keycloak/compose.yml",
-      "status": "planned"
+      "sourcePath": "apps/keycloak/compose.yml"
     },
     {
       "category": "infrastructure",
@@ -4089,7 +4088,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:986128e94411e34ddf6e80cb5c90ffca10410683423e99eb620c1d537f517119",
+  "operatorRevision": "sha256:e7df0e368f04f1348d66dc9dd6b29c2cbf03bffe31ebbdfaa1f0d9392df5ed85",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -9354,11 +9353,11 @@
       "category": "security",
       "composeService": "keycloak",
       "criticality": "critical",
-      "description": "Central OIDC/SAML identity provider. Migrating from the (deleted) TrueNAS App to the Talos/Kubernetes cluster (kubernetes/keycloak/); not currently running.",
+      "description": "Central OIDC/SAML identity provider on Talos/Kubernetes (kubernetes/keycloak/); legacy TrueNAS Compose retained for reference.",
       "id": "keycloak",
       "kind": "identity-provider",
       "monitoring": {
-        "target": "http://172.17.0.24:30239/health/ready",
+        "target": "http://172.17.0.50:30239/health/ready",
         "type": "http"
       },
       "name": "Keycloak",
@@ -9371,8 +9370,7 @@
         "provider": "kubernetes",
         "workload": "keycloak"
       },
-      "sourcePath": "apps/keycloak/compose.yml",
-      "status": "planned"
+      "sourcePath": "apps/keycloak/compose.yml"
     },
     {
       "category": "ai",

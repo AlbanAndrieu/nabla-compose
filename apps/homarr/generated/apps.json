@@ -686,8 +686,8 @@
       "sourcePath": "apps/keycloak/compose.yml",
       "composeService": "keycloak",
       "dockerManaged": true,
-      "href": "http://172.17.0.24:30238",
-      "syncEligible": false,
+      "href": "https://keycloak.albandrieu.com",
+      "syncEligible": true,
       "description": "Central OIDC/SAML identity provider backed by the shared PostgreSQL service."
     },
     {

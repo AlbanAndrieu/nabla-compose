@@ -277,6 +277,17 @@ endpoints:
   url: http://172.17.0.24:9308/metrics
   conditions:
   - '[STATUS] == 200'
+- name: Keycloak readiness
+  group: security
+  interval: 60s
+  extra-labels:
+    nabla_monitor_id: keycloak
+    nabla_service_id: keycloak
+    nabla_entity_ref: component:default/keycloak
+  url: http://172.17.0.50:30239/health/ready
+  conditions:
+  - '[STATUS] == 200'
+  - '[BODY].status == UP'
 - name: Langflow
   group: ai
   interval: 60s

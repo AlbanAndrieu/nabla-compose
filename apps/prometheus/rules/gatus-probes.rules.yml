@@ -8,7 +8,7 @@ groups:
       # Services the catalogue declares critical or high (tests/test_gatus_probe_alerts_contract.py).
       - alert: NablaCoreServiceDown
         expr: >-
-          gatus_results_endpoint_success{job="gatus",nabla_service_id=~"docker|freebox|garage|litellm|r7000|site-alban|talos|taloscp01|truenas|vaultwarden"} == 0
+          gatus_results_endpoint_success{job="gatus",nabla_service_id=~"docker|freebox|garage|keycloak|litellm|r7000|site-alban|talos|taloscp01|truenas|vaultwarden"} == 0
         for: 10m
         labels:
           severity: critical
@@ -22,7 +22,7 @@ groups:
       # Muted for 14 days: receive-observability-h05-h14, task 3.6.
       - alert: NablaServiceProbeFailing
         expr: >-
-          gatus_results_endpoint_success{job="gatus",nabla_service_id!="",nabla_service_id!~"docker|freebox|garage|litellm|r7000|site-alban|talos|taloscp01|truenas|vaultwarden|alloy|crowdsec|dependency-track-api|gatus|grafana|loki|mimir|minio|netbox|opensearch-exporter|opensearch-security-exporter|pihole|pihole-exporter|postgres-exporter|postgresql|prometheus|prometheus-alertmanager|prometheus-node-exporter|redis|redis-redis-exporter|tempo|traefik"} == 0
+          gatus_results_endpoint_success{job="gatus",nabla_service_id!="",nabla_service_id!~"docker|freebox|garage|keycloak|litellm|r7000|site-alban|talos|taloscp01|truenas|vaultwarden|alloy|crowdsec|dependency-track-api|gatus|grafana|loki|mimir|minio|netbox|opensearch-exporter|opensearch-security-exporter|pihole|pihole-exporter|postgres-exporter|postgresql|prometheus|prometheus-alertmanager|prometheus-node-exporter|redis|redis-redis-exporter|tempo|traefik"} == 0
         for: 10m
         labels:
           severity: warning
