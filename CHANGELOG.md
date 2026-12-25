@@ -1,3 +1,10 @@
+# [0.263.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.262.1...0.263.0) (2026-12-25)
+
+
+### Features
+
+* **agents:** migrate to canonical PT-01/R2 routing pilot ([#791](https://github.com/AlbanAndrieu/nabla-compose/issues/791)) ([7f48693](https://github.com/AlbanAndrieu/nabla-compose/commit/7f486935caf7dcf3ff18ed415d4ca1214d1c1b94))
+
 ## [0.262.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.262.0...0.262.1) (2026-12-25)
 
 
