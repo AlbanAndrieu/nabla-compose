@@ -62,3 +62,14 @@ H01/H02 : gates CSI et backup déjà reçues, reliquat H02 identité dans H03. H
 ## DAST agentique — décision du 20/12/2026
 
 DAST-03/06 : [tâches OpenSpec](changes/add-agentic-dast-infrastructure/tasks.md). Préparation documentaire, runtime NOT_RUN. Extension H13/AISEC, PentAGI conditionné à H10/H04; ordre global inchangé. Ne pas rejouer les acquis ni dupliquer les tâches existantes. Strix prioritaire, ZAP/Nuclei conservés. Référence transverse : [portefeuille Compose](https://github.com/AlbanAndrieu/nabla-compose/blob/docs/agentic-dast-openspec/docs/roadmap-portfolio.md).
+
+### Routage PT-01/R2
+
+Le pilote commun applique `pass-routing/v1` : `[CODE]` (et `[hors-ligne]` historique)
+livraison ; `[DOC] [PATHS:docs/fichier.md]` entretien documentaire à périmètre
+explicite ; `[FORMAT] [PATHS:docs/fichier.md]` formatage CPU borné.
+Les dépendances internes `[AFTER:1.2]` précèdent `[PATHS:...]`.
+Une recette sans label, `[OWNER]` ou une tâche non indépendante reste hors file.
+Ne pas reclassifier une preuve runtime en documentation. Une file sans tâche
+admissible donne IDLE ; aucun modèle ni fallback générique. Référence unique :
+[contrat OpenClaw](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/openspec/changes/complete-factory-pass-triage/design.md).

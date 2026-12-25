@@ -662,7 +662,8 @@ litellm_settings:
     - { "codex-chatgpt": [] }
     - { "gpt-5.3-codex-plus": ["gpt-6-astra", "gpt-4.1-code"] }
     - { "claude-sonnet-5-5": ["gpt-6-astra", "gpt-4.1-code"] }
-    - { "gpt-6-astra": ["gpt-4.1-code"] }
+    # PT-01/R2: direct aliases are strict. Legacy coder/codex groups retain their chain.
+    - { "gpt-6-astra": [] }
     - { "gpt-4.1-code": [] }
     # Groupe IDE : Astra (tranche coder), Astra (tranche principale), gpt-4.1-code, puis le petit modèle ; les clés doivent tous les couvrir.
     - { "coder": ["gpt-6-astra", "gpt-4.1-code", "coder-small"] }

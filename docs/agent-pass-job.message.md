@@ -1,4 +1,8 @@
-# nabla-compose-roadmap-pass — message à installer dans le planificateur
+# nabla-compose-roadmap-pass — message historique (comparaison PT-01)
+
+Ne pas installer un second job. Ce message décrit uniquement le chemin legacy
+conservé jusqu’à réception indépendante ; en v1, OpenClaw possède le routage,
+OpenHands worker et le reçu. Voir [le pilote](agent-execution-playbook.md#pass-triage-integration).
 
 Travaille sur `AlbanAndrieu/nabla-compose` en PR Draft. L'espace de travail
 du job est `/home/coder`; le clone est `/home/coder/nabla-compose`.

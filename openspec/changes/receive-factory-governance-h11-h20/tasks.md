@@ -9,8 +9,10 @@
 
 ## PT-01/R2 — delta de conformité (25/12/2026)
 
-- [ ] 1.5 [CODE] Tester statiquement alias LiteLLM, fallbacks, scopes et budgets existants pour FORMAT/DOC/CODE ; aucun élargissement de droit. Fixtures négatives : DOC Astra, alias inconnu, fallback Claude, quota absent. Préserver les tests de configuration.
-- [ ] 1.6 [CODE] Rendre le lanceur OpenHands contrôlable par route explicite (worker ou profil de conversation attesté, jamais mutation globale) ; tests hermétiques de refus et check/dry-run des ressources, sans apply ni appels modèles. Adapter le lanceur existant, aucun routeur parallèle.
+- [ ] 1.5 [CODE] Qualifier les fixtures de refus de quota et de mismatch modèle avec le worker canonique et les preuves de scope, sans appel réel.
+  - [x] 1.5.1 [CODE] Contrat statique des alias directs, fallbacks vides, scopes et budgets inchangés ; groupes manuels conservés, tests hermétiques (runtime NOT_RUN).
+- [ ] 1.6 Réceptionner le worker explicite, l'inventaire et le check/dry-run des ressources ; aucun apply ni profil global.
+  - [x] 1.6.1 [CODE] Raccorder le gate existant au moteur canonique v1 (transport épinglé, voies plan/dry-run/exécution), refuser le launcher Canvas legacy en v1 avant kubectl, tests hermétiques. Aucun routeur parallèle.
 - [ ] 1.7 Après fusion du contrat commun PT-01/R2, vérifier extension Compose et wrappers contre fixtures/gates au même SHA. Réception H11/H20/PT-01 : trois passes réelles, un scheduler/écrivain, coût et alias attestés, arrêt/rollback sans coexistence ; NOT_RUN hors homelab. Complète 1.2/1.4.
 
 Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu'après preuve de la tâche, conserver les limites et NOT_RUN. Aucun changement de priorité.

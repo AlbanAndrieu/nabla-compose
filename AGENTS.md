@@ -41,7 +41,7 @@ Always preserve TrueNAS-managed ZFS bind mounts `/mnt/cpool/<service>`, Vaultwar
 
 ## Agent passes and OpenSpec
 
-- Passes use `scripts/agent-pass-triage.py`; migration to the common engine: [playbook](docs/agent-execution-playbook.md#pass-triage-integration). Never a second engine, nor automatic fetch/install of extension code.
+- PT-01/R2 pilot: `python3 scripts/agent-pass-triage.py route --repo-root "$PWD" --lane delivery` (or `maintenance`). OpenClaw selects and executes; the checked transport never fetches or falls back. Native start/check/report remain parity oracles until received; no additional scheduler, automatic fetch/install or runtime activation. [Playbook](docs/agent-execution-playbook.md#pass-triage-integration).
 - **OpenSpec** ([mode d'emploi](openspec/README.md)) : lire proposition, conception, spec et tâches du changement lié avant tout code ; traiter la première tâche non cochée compatible, jamais une tâche reçue ni un item différé ; valider OpenSpec puis les gates natives (`NOT_RUN` si absent) ; archiver seulement après réception revue, sans skill externe ni apply implicite.
 
 ## OpenCode and smaller-model execution

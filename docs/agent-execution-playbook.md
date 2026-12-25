@@ -74,17 +74,26 @@ distincte sur la workstation.
 
 ## Pass-triage integration
 
-Keep the native `scripts/agent-pass-triage.py` while migrating to the reviewed
-[canonical engine](https://github.com/AlbanAndrieu/nabla-openclaw/blob/master/scripts/coder/devbox-pass-triage.py)
-([extension roadmap and contract](https://github.com/AlbanAndrieu/nabla-openclaw/pull/57)).
-Target: `pass-triage start --root /absolute/worktree`, then `check` and `report`
-with that same root, with Compose catalog/infrastructure checks and the existing
-offline/pre-push gates as a registered extension if needed. Keep existing checks
-and workflows until parity at the exact SHA is proven; plugin implementation and
-runtime reception are `NOT_RUN` until then.
+PT-01/R2: `python3 scripts/agent-pass-triage.py route --repo-root "$PWD" --lane delivery`
+(or `maintenance`, `auto`) returns the canonical JSON plan. The thin transport
+`scripts/agent-pass-routing.sh` requires a clean reviewed OpenClaw checkout
+(`PASS_ROUTING_OPENCLAW_ROOT`, default `~/w/nabla-openclaw`;
+`PASS_ROUTING_OPENCLAW_SHA`, default the already observed local `origin/master`
+containing `e4d6621c6324c4467af431ff0d3153253083b429`).
+It does not fetch, install, choose a model, claim an item or publish.
+`AGENT_PASS_ROUTING=v1 AGENT_PASS_DRY_RUN=1 bash scripts/agent-pass-gate.sh "$PWD"`
+delegates to the canonical executor without scheduling a job. Real execution
+remains subject to its pilot, shared lock, budget and scheduler prerequisites;
+the local Canvas launcher refuses v1. No legacy fallback on refusal; no
+runtime/apply, credential or profile mutation. Keep the existing native CLI
+and legacy gate as the comparison path pending PT-01 acceptance.
 
-The facts-only extension is `scripts/agent_plugins/compose_roadmap.py` (index order,
-`tests/test_compose_roadmap_plugin.py`); its engine registration is pending.
+The facts-only extension `scripts/agent_plugins/compose_roadmap.py` retains H17
+ordering and the existing offline/pre-push gates. The canonical engine owns
+model choice and receipts; source-side alias tests preserve the key scopes
+and budgets, and direct Astra/GPT-4.1 aliases fail instead of substituting
+another model. Shared legacy IDE/Codex groups retain their declared chains.
+The actual provider alias, quota, scope and scheduler remain NOT_RUN.
 
 ### Waiting for a gate without polling
 

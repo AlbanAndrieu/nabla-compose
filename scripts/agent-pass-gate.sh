@@ -18,6 +18,17 @@
 set -euo pipefail
 
 root=$(cd "${1:?usage: agent-pass-gate.sh <clone>}" && pwd)
+# The v1 path exits before opening a legacy log, acquiring its lock or starting Canvas.
+# OpenClaw owns admission and the shared lock. An error is final, never a legacy retry.
+case "${AGENT_PASS_ROUTING:-legacy}" in
+  v1)
+    mode=execute
+    [[ ${AGENT_PASS_DRY_RUN:-0} != 1 ]] || mode=dry-run
+    exec bash "${root}/scripts/agent-pass-routing.sh" "${mode}" "${root}" "${AGENT_PASS_LANE:-auto}"
+    ;;
+  legacy) ;;
+  *) echo "PASS_ROUTING=NOT_RUN MODE_INVALIDE" >&2; exit 2 ;;
+esac
 ops=${AGENT_PASS_OPS_DIR:-${HOME}/w/nabla-ops}
 mkdir -p "${ops}/logs" "${ops}/tmp"
 run_id=pass-$(date +%Y%m%dT%H%M%S)
@@ -32,6 +43,8 @@ env_file=${AGENT_PASS_ENV:-${HOME}/.config/agent-pass/env}
 # shellcheck source=/dev/null
 [[ -r ${env_file} ]] && set -a && . "${env_file}" && set +a
 unset CLAUDE_CODE_OAUTH_TOKEN ANTHROPIC_API_KEY
+# A sourced legacy env file must not switch this invocation back into another writer.
+[[ ${AGENT_PASS_ROUTING:-legacy} == legacy ]] || { echo "PASS_ROUTING=NOT_RUN LEGACY_ENV_CONFLICT" >&2; exit 2; }
 
 runner=${AGENT_PASS_RUNNER:-openhands}
 case ${runner} in
