@@ -10,3 +10,11 @@ Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu
 
 Reprise 1.1/1.2 : [sonde du catalogue](../../../docs/recettes/h17-catalog-probe.md). `SITE_CATALOG_PROBE_KEY` DEPLOYED
 dans FastAPI Cloud le 23/12 ; lecture de `/sickz` NOT_RUN.
+
+## 3. Capacités de supervision
+
+- [x] 3.1 (25/12) Projeter dans le V2 les moniteurs Gatus actifs et les jobs
+  Prometheus déclarés depuis leur configuration native. Aucune nouvelle liste
+  de jobs côté UI ; les identifiants seuls entrent au catalogue.
+- [ ] 3.2 NOT_RUN : vérifier le nouveau digest et les observations sur les quatre
+  consommateurs, y compris Keycloak et un service sans sonde.

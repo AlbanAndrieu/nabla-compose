@@ -9,5 +9,6 @@ scrape_configs:
       - targets:
           - 172.17.0.50:30239
         labels:
+          __tmp_nabla_service_ids: "keycloak"
           platform: talos
           role: identity-provider

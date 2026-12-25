@@ -88,6 +88,9 @@ spec:
               value: "8080"
             - name: KC_PROXY_HEADERS
               value: xforwarded
+            # Only the TrueNAS tunnel may assert the original client address.
+            - name: KC_PROXY_TRUSTED_ADDRESSES
+              value: 172.17.0.24/32
             - name: KC_HEALTH_ENABLED
               value: "true"
             - name: KC_METRICS_ENABLED

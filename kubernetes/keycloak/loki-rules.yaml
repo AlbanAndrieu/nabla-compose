@@ -87,13 +87,28 @@ data:
             annotations:
               summary: "Keycloak: login succeeded after repeated failures on one account"
               description: "{{ $value }} LOGIN event(s) in 2 min for {{ $labels.user }} on realm {{ $labels.realm }}, after more than 5 LOGIN_ERROR in 15 min."
+          - alert: KeycloakAccountLockout
+            expr: |
+              sum(count_over_time(
+                {namespace="keycloak"} |= `org.keycloak.events`
+                |~ `type="USER_DISABLED_BY_(TEMPORARY|PERMANENT)_LOCKOUT(_ERROR)?"` [5m])) > 0
+            labels:
+              state: TENTATIVE
+              notify: observation
+              asset: keycloak
+              severity: warning
+              scope: security
+              impact: credential_attack
+            annotations:
+              summary: "Keycloak: account lockout observed"
+              description: "Account lockout event in the last five minutes; investigate authentication logs without assuming compromise."
           - alert: KeycloakAdminAction
             expr: |
               sum by (realm, operation, resource) (count_over_time(
                 {namespace="keycloak"} |= `org.keycloak.events` |= `operationType="`
                 | regexp `operationType="(?P<operation>[^"]*)".*?realmName="(?P<realm>[^"]*)".*?resourceType="(?P<resource>[^"]*)"` [5m])) > 0
             labels:
-              state: INTRUSION_PROBABLE
+              state: TENTATIVE
               notify: observation
               asset: keycloak
               severity: warning

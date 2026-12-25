@@ -1,0 +1,3 @@
+# Passive observation only. The TrueNAS sensor sees only traffic visible on br0.
+# Keep in sync with the Keycloak service NodePorts and trusted proxy/network policy.
+alert tcp !172.17.0.24 any -> 172.17.0.50 [30238,30239] (msg:"NABLA Keycloak direct NodePort access attempt"; flags:S; flow:stateless; threshold:type limit,track by_src,count 1,seconds 60; classtype:attempted-recon; sid:9901310; rev:1;)

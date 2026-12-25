@@ -15,3 +15,13 @@ Le catalogue SHALL joindre les actifs physiques et versions observées sans inve
 #### Scenario: Version absente
 - **WHEN** une preuve d'image ou de version manque
 - **THEN** l'état est inconnu et n'entraîne aucun upgrade automatique.
+
+### Requirement: Déclaration des capacités de supervision
+
+Le producteur SHALL générer les identifiants de moniteurs Gatus actifs et jobs
+Prometheus depuis leurs seules configurations natives ; une déclaration n'est
+pas une observation de disponibilité.
+
+#### Scenario: Sonde ajoutée ou désactivée
+- **WHEN** une configuration native active est ajoutée ou désactivée
+- **THEN** la projection V2 reflète la capacité, sans URL ni secret, sans deuxième liste de correspondances et sans supposer la santé du service.

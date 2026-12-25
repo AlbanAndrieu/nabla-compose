@@ -29,3 +29,15 @@ Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu
 - [ ] 2.5 Recevoir le lien Entra propriétaire sur Talos après autorisation ; vérifier rollback et preuves au SHA exact. GitHub confirmé par le propriétaire le 19/12, recette de non-régression du futur correctif NOT_RUN.
 
 Reprise 1.3/1.4 : [reliquats ESO et Keycloak](../../../docs/recettes/h16-eso-keycloak.md) ; seul le parcours SSO reste NOT_RUN.
+
+## 3. H16 — Détection Keycloak (25/12)
+
+- [x] 3.1 Déclarer le proxy de confiance TrueNAS, limiter les sources NodePort,
+  activer explicitement les événements et borner leur rétention à sept jours.
+- [x] 3.2 Préparer détection passive Suricata, règles/décodeur Wazuh, et
+  réutiliser Loki pour corrélation ; action admin et lockout restent TENTATIVE.
+- [ ] 3.3 NOT_RUN : vérifier IP source réelle, écrasement des headers proxy,
+  OIDC/port-forward, Gatus et scrape Prometheus ; vérifier `suricata -T`,
+  collecteur Wazuh authentifié et `wazuh-logtest` positif/négatif, non-duplication,
+  rollback et absence de blocage automatique. Voir
+  [contrat Wazuh](../../../apps/wazuh/config/keycloak/README.md).
