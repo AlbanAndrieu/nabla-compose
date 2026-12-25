@@ -1,3 +1,10 @@
+## [0.262.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.262.0...0.262.1) (2026-12-25)
+
+
+### Bug Fixes
+
+* **observability:** reconcile Keycloak monitoring with Talos ([#790](https://github.com/AlbanAndrieu/nabla-compose/issues/790)) ([d3abe01](https://github.com/AlbanAndrieu/nabla-compose/commit/d3abe01ffcc90ddfb654a89dba0a3ae1c8fde030))
+
 # [0.262.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.261.0...0.262.0) (2026-12-24)
 
 
