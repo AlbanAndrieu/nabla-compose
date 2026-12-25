@@ -1,4 +1,14 @@
-# Keycloak on TrueNAS
+# Keycloak — Talos runtime and historical TrueNAS rollback
+
+**Current runtime (25/12/2026):** Talos, namespace `keycloak`, pinned to
+`taloscp01` (`172.17.0.50`). Application NodePort `30238`; private readiness
+`http://172.17.0.50:30239/health/ready` and Prometheus `/metrics` on
+`30239`. The latter must never be published through the tunnel. Gatus and
+Prometheus are declared against that same node; live monitoring acceptance
+is still NOT_RUN in this change.
+
+The commands below describe the **historical TrueNAS deployment only**, not
+the active Talos workload. Do not re-create it to fix a probe.
 
 This repository-managed Keycloak replaces the removed empty native TrueNAS
 application while keeping the established public hostname:

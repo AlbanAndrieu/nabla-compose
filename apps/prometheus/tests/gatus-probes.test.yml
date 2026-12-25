@@ -10,6 +10,8 @@ tests:
     input_series:
       - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="vaultwarden", name="Vaultwarden", type="HTTP"}'
         values: "1 0x20"
+      - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="keycloak", name="Keycloak", type="HTTP"}'
+        values: "1 0x20"
       - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="litellm", name="LiteLLM", type="TCP"}'
         values: "1 0x6 1x14"
       - series: 'gatus_results_endpoint_success{job="gatus", nabla_service_id="site-alban", name="Site Alban", type="HTTP"}'
@@ -36,6 +38,17 @@ tests:
             exp_annotations:
               summary: A core service fails its Gatus probe
               description: "Vaultwarden has failed its Gatus probe for at least ten minutes."
+          - exp_labels:
+              severity: critical
+              scope: service
+              asset: keycloak
+              job: gatus
+              nabla_service_id: keycloak
+              name: Keycloak
+              type: HTTP
+            exp_annotations:
+              summary: A core service fails its Gatus probe
+              description: "Keycloak has failed its Gatus probe for at least ten minutes."
       - eval_time: 12m
         alertname: NablaServiceProbeFailing
         exp_alerts:

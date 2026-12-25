@@ -31,7 +31,7 @@ services:
       - sentry-kafka
   keycloak:
     scrapes:
-      - keycloak # relevance derived from custom-apps.yml state (stopped/planned)
+      - keycloak # relevance derived from active Talos catalog entry
   prowlarr:
     scrapes:
       - exportarr_prowlarr # pile média, planned au catalogue

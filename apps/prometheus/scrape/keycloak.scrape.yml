@@ -1,0 +1,13 @@
+---
+# Catalogue-toggled job; Keycloak is active on Talos. The management NodePort
+# stays private and is not part of the Cloudflare tunnel.
+scrape_configs:
+  - job_name: keycloak
+    metrics_path: /metrics
+    scrape_interval: 30s
+    static_configs:
+      - targets:
+          - 172.17.0.50:30239
+        labels:
+          platform: talos
+          role: identity-provider
