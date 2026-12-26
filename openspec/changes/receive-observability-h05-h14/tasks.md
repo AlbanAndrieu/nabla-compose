@@ -67,8 +67,9 @@ Reprise 1.1 dès que SSH revient : [exporteur `opensearch-security`](../../../do
   Gatus, OpenAPI versionnée de chaque produit et contrat de son port réel.
   Ne pas inventer des chemins génériques /api, ne pas interroger un endpoint
   de mutation, une API exigeant une clé dans l'URL ou une API S3 signée.
-  Scanopy serveur/daemon, MinIO console/S3, *Arr, Pi-hole et applications
-  sans preuve de chemin/port restent à qualifier. Les probes TCP/native sont
+  Scanopy serveur/daemon, MinIO console/S3 et applications sans preuve de
+  chemin/port restent à qualifier. Les quatre *Arr et Pi-hole utilisent les
+  GET de statut/version documentés ; ne pas créer de session ni fournir de clé. Les probes TCP/native sont
   indépendantes.
 
 Sources des nouvelles déclarations : Compose/Gatus et scripts de diagnostic
@@ -81,3 +82,11 @@ Keycloak, Dependency-Track, FastAPI Sample, Sentry et LiteLLM ; documentation
 [Portainer](https://api-docs.portainer.io/),
 [Langflow](https://docs.langflow.org/api-reference-api-examples) et
 [AdGuard](https://github.com/AdguardTeam/AdGuardHome/blob/master/openapi/openapi.yaml).
+
+Complément de couverture : [Akvorado](https://www.akvorado.net/docs/usage)
+(/api/v0/healthcheck), [Lidarr](https://skmtc.dev/lidarr/apis/lidarr/docs/api/v1/system/status/get),
+[Prowlarr](https://github.com/Prowlarr/Prowlarr/blob/develop/src/Prowlarr.Api.V1/openapi.json),
+[Radarr](https://github.com/Radarr/Radarr/blob/develop/src/Radarr.Api.V3/openapi.json),
+[Sonarr](https://github.com/Sonarr/Sonarr/blob/develop/src/Sonarr.Api.V3/openapi.json),
+[Pi-hole v6](https://docs.pi-hole.net/api/auth/). Un 401/403 constate une
+protection ; il ne valide pas les API authentifiées.

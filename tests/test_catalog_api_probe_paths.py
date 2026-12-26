@@ -18,7 +18,7 @@ def test_catalog_paths_are_projected_on_the_correct_backend():
         for entity in payload["entities"]
         for route in entity.get("x-nabla", {}).get("exposure", [])
     }
-    assert sum("apiProbePath" in route for route in routes.values()) >= 21
+    assert sum("apiProbePath" in route for route in routes.values()) >= 27
     prometheus = routes["prometheus", "public"]
     assert prometheus["probePath"] == "/-/ready"
     assert prometheus["apiProbePath"] == "/api/v1/status/buildinfo"
@@ -26,6 +26,8 @@ def test_catalog_paths_are_projected_on_the_correct_backend():
     assert api["backend"]["port"] == 31083
     assert api["apiProbePath"] == "/api/version"
     assert "apiProbePath" not in routes["dependency-track", "lan"]
+    for name in ("lidarr", "prowlarr", "radarr", "sonarr", "pihole", "akvorado-console"):
+        assert routes[name, "lan"]["apiProbePath"].startswith("/api/")
     for service, port in (("garage-admin", 3903), ("litellm", 4000), ("litellm-albandrieu", 4000)):
         route = routes[service, "lan"]
         assert route["visibility"] == "lan"

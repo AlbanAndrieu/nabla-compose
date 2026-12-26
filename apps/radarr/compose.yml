@@ -57,6 +57,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: web
+          apiProbePath: /api/v3/system/status
     security_opt:
       - no-new-privileges:true
     env_file:
