@@ -1,3 +1,10 @@
+## [0.264.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.264.2...0.264.3) (2026-12-26)
+
+
+### Bug Fixes
+
+* **security:** centralize private scan reports and verified finding receipts ([#793](https://github.com/AlbanAndrieu/nabla-compose/issues/793)) ([59a3ad2](https://github.com/AlbanAndrieu/nabla-compose/commit/59a3ad22645075717d84aa756415b6e62c38f71f))
+
 ## [0.264.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.264.1...0.264.2) (2026-12-26)
 
 
