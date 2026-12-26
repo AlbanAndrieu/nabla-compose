@@ -94,6 +94,15 @@ class RenovateConfigContractTest(unittest.TestCase):
         self.assertTrue(rule["automerge"])
         self.assertEqual(rule["groupName"], "pre-commit hooks")
 
+    def test_queue_prioritizes_patches_before_digest_and_major_updates(self) -> None:
+        priorities = {
+            tuple(rule["matchUpdateTypes"]): rule["prPriority"]
+            for rule in self.config["packageRules"]
+            if "prPriority" in rule
+        }
+        self.assertGreater(priorities[("patch",)], priorities[("digest", "pinDigest")])
+        self.assertGreater(priorities[("patch",)], priorities[("major",)])
+
     def test_automerge_only_non_deployed_low_risk_updates(self) -> None:
         # Décision propriétaire 16/12 : auto-merge par défaut, mais derrière les
         # checks requis du ruleset master (pre-commit, GitGuardian).

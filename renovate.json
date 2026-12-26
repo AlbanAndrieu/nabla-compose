@@ -80,10 +80,11 @@
       "automerge": false
     },
     {
-      "description": "Require dashboard approval for major updates",
+      "description": "Require dashboard approval for major updates; lower priority",
       "matchUpdateTypes": ["major"],
       "dependencyDashboardApproval": true,
-      "automerge": false
+      "automerge": false,
+      "prPriority": -10
     },
     {
       "description": "Langfuse excluded from big bang: require explicit approval for every image update",
@@ -91,6 +92,16 @@
       "matchFileNames": ["apps/langfuse/compose.yml"],
       "dependencyDashboardApproval": true,
       "automerge": false
+    },
+    {
+      "description": "Prioritize routine patch remediation in the bounded queue",
+      "matchUpdateTypes": ["patch"],
+      "prPriority": 10
+    },
+    {
+      "description": "Defer non-urgent digest refresh behind patches",
+      "matchUpdateTypes": ["digest", "pinDigest"],
+      "prPriority": -5
     }
   ],
   "pre-commit": {
