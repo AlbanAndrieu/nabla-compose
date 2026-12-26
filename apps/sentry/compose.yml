@@ -692,6 +692,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: web
+          apiProbePath: /api/0/organizations/
     restart: unless-stopped
     mem_limit: 128m
     ports:

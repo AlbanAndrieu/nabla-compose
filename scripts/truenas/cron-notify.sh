@@ -34,13 +34,27 @@ esac
 
 MAIL_TO="${NABLA_CRON_MAIL_TO:-openclaw@albandrieu.com}"
 ENV_FILE="${NABLA_CRON_NOTIFY_ENV:-/mnt/cpool/secrets/runtime/cron-notify/.env.secrets}"
-LOG_DIR="${NABLA_CRON_LOG_DIR:-/mnt/cpool/var/nabla/ops-logs/cron}"
-mkdir -p "${LOG_DIR}" 2>/dev/null
-if [[ ! -w "${LOG_DIR}" ]]; then
-  LOG_DIR="${TMPDIR:-/tmp}/nabla-cron-$(id -un)"
-  mkdir -p "${LOG_DIR}"
+umask 077
+LOG_DIR="${NABLA_CRON_LOG_DIR:-/mnt/cpool/nabla-ops/logs/cron/$(id -un)}"
+if [[ ! -d "${LOG_DIR}" && -z "${NABLA_CRON_LOG_DIR:-}" ]] && ((EUID == 0)); then
+  python3 "$(dirname -- "${BASH_SOURCE[0]}")/../security/prepare-nabla-ops-reports.py" --apply >/dev/null 2>&1 || true
 fi
-log="${LOG_DIR}/${name}-$(date +%Y%m%d-%H%M%S).log"
+# Explicit overrides remain supported for tests and existing integrations.
+if [[ -n "${NABLA_CRON_LOG_DIR:-}" ]]; then
+  mkdir -p "${LOG_DIR}" 2>/dev/null
+fi
+if [[ ! -d "${LOG_DIR}" || ! -w "${LOG_DIR}" || -L "${LOG_DIR}" ]]; then
+  logger -t nabla-cron "${name}: canonical persistent log directory unavailable; checking legacy persistent path"
+  LOG_DIR="/mnt/cpool/var/nabla/ops-logs/cron"
+fi
+if [[ ! -d "${LOG_DIR}" || ! -w "${LOG_DIR}" || -L "${LOG_DIR}" ]]; then
+  # Do not suppress a safety job just because log storage is unavailable.
+  logger -t nabla-cron "${name}: no persistent report directory; running job without archived log"
+  "$@"
+  exit $?
+fi
+log="$(mktemp "${LOG_DIR}/${name}-$(date +%Y%m%d-%H%M%S)-XXXXXX.log")" || exit 2
+chmod 600 "${log}" || exit 2
 
 started=${SECONDS}
 "$@" >"${log}" 2>&1

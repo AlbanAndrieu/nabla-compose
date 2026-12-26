@@ -132,9 +132,9 @@ def test_sample_reads_the_snapshot_read_only_and_the_cron_writes_it_before_the_a
 
     sample = yaml.safe_load((ROOT / "apps/sample/compose.yml").read_text(encoding="utf-8"))
     service = sample["services"]["fastapi-sample"]
-    assert "/mnt/cpool/logs/fastapi-audit:/run/nabla/audit:ro" in service["volumes"]
+    assert "/mnt/cpool/nabla-ops/reports/fastapi-audit:/run/nabla/audit:ro" in service["volumes"]
     assert service["environment"]["AUDIT_SNAPSHOT_FILE"] == "/run/nabla/audit/fastapi-audit-snapshot.json"
-    assert str(collector.DEFAULT_OUTPUT) == "/mnt/cpool/logs/fastapi-audit/fastapi-audit-snapshot.json"
+    assert str(collector.DEFAULT_OUTPUT) == "/mnt/cpool/nabla-ops/reports/fastapi-audit/fastapi-audit-snapshot.json"
     cron = (ROOT / "scripts/truenas/reconcile-cron-jobs.py").read_text(encoding="utf-8")
     assert 'collect-fastapi-audit-snapshot.py --write",\n        {"minute": "20", "hour": "9"}' in cron
 

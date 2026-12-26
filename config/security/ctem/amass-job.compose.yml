@@ -36,7 +36,7 @@ services:
       # Installer pins Amass v5.1.3 + verified sha256; root-owned mode 0700.
       - /mnt/cpool/ctem/amass/bin/amass:/tools/amass:ro
       # 0700 root-owned; all outputs are private, never served by HTTP.
-      - /mnt/cpool/ctem/amass/reports:/reports:rw
+      - /mnt/cpool/nabla-ops/reports/ctem/amass:/reports:rw
       - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/pg-ca/ca.crt:ro
     entrypoint:
       - python3

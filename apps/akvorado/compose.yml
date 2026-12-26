@@ -144,6 +144,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: web
+          apiProbePath: /api/v0/healthcheck
     command: ["console", "http://akvorado-orchestrator:8080"]
     ports:
       - name: web

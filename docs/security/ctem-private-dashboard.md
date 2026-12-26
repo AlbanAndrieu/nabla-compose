@@ -29,8 +29,17 @@ exige un SBOM effectivement traité et vérifié.
    historique si le dernier run est rouge, incomplet, périmé, sans artefact
    ou si le reçu est absent/doublonné.
 4. Sorties *root privées* :
-   /mnt/cpool/defectdojo/ctem-evidence/ctem-status.json et index.html.
+   /mnt/cpool/nabla-ops/reports/ctem/ctem-status.json et index.html.
    Aucune route WAN, aucun NFS, aucun upload GitHub pour ces sorties.
+   L'export minimal est écrit atomiquement dans
+   `/mnt/cpool/nabla-ops/reports/fastapi-ctem/ctem-status.json`
+   (UID 999, 0600), seul répertoire CTEM monté en lecture seule par Sample
+   sous `/run/nabla-ctem`. Les imports DefectDojo restent dans leur spool.
+   Le rafraîchissement prépare les répertoires dédiés sans modifier les
+   permissions de données préexistantes non vides ni déplacer les anciens rapports.
+   Amass et checkdmarc écrivent sous `reports/ctem/amass` ; le binaire et la
+   base Amass restent en place.
+   Les reçus crypto historiques restent lisibles en l'absence du nouveau répertoire.
 5. Le vrai traitement dans DefectDojo est **distinct** :
    API_ACKNOWLEDGED_UNVERIFIED n'est pas Processed. L'outil
    verify-defectdojo-test.py vérifie un Test existant par HTTPS
@@ -45,7 +54,12 @@ exige un SBOM effectivement traité et vérifié.
   résultats, scope et éventuelle déduplication non certifiés.
 - CI_FAILED / INCOMPLETE / STALE_OR_MISSING_REPORT /
   AMBIGUOUS_EVIDENCE / INVALID_EVIDENCE = **jamais** PASS.
-- findings = null systématiquement : absence de donnée ≠ 0 vulnérabilité.
+- findings = null tant qu'un reçu valide manque : absence de donnée ≠ 0 vulnérabilité.
+  Le vérificateur explicite écrit les compteurs Critical/High indexés (tous états,
+  visibles par le jeton) sous `reports/ctem/verified`, liés au Test, engagement,
+  run et SHA-256 ; ils expirent après 24 h. Ce ne sont ni des comptes de findings
+  actifs seulement, ni une preuve de complétude ou de déduplication du scan.
+  Les scans sans reçu compatible (dont le ZAP FastAPI) gardent des tirets.
 
 ## Réception sans modification ni import
 
@@ -70,7 +84,7 @@ sudo python3 scripts/security/refresh-ctem-private-evidence.py --run
 # Ne lire le rapport qu'en local, en tant que root.
 sudo jq '{generated_at,github_report_fresh,private_report_fresh,totals,
   controls:[.controls[]|{id,coverage,import,run_id}]}' \
-  /mnt/cpool/defectdojo/ctem-evidence/ctem-status.json
+  /mnt/cpool/nabla-ops/reports/ctem/ctem-status.json
 ~~~
 
 Le rafraîchissement est également branché **après** la collecte habituelle
@@ -114,7 +128,7 @@ n'est requise pour le dashboard. Les rapports complets restent sur TrueNAS.
 ### Extension cryptographique H13 (pilote, non réceptionnée)
 
 Le rafraîchissement existant génère séparément `crypto-status.json` à partir
-des reçus opérateur sous `ctem-evidence/crypto` (root:root 0700, fichiers 0600).
+des reçus opérateur sous `/mnt/cpool/nabla-ops/reports/ctem/crypto` (repli historique en lecture seule) (root:root 0700, fichiers 0600).
 Ce fichier n'est pas encore affiché dans le HTML et ne se mélange pas aux runs
 GitHub : aucun import, résultat de vulnérabilité ou PASS implicite. Voir
 [l'audit Crypto-Agility](homelab-crypto-agility-audit.md)

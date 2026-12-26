@@ -36,3 +36,34 @@ Le catalogue et les consommateurs de surveillance SHALL utiliser l'origine appli
 
 - **WHEN** Keycloak est déclaré actif sur Talos
 - **THEN** le catalogue cible le port applicatif 30238 sur taloscp01, Gatus vérifie le statut UP de /health/ready sur le port privé 30239, et Prometheus collecte /metrics avec le job keycloak sur ce même port privé.
+
+### Requirement: Sonde API explicite du catalogue V2
+
+Le catalogue SHALL déclarer `apiProbePath` seulement pour un GET en lecture seule
+documenté sur le backend HTTP(S) de la route. Le chemin de readiness public,
+la visibilité, le gateway et la politique Access restent indépendants. Le
+consommateur SHALL conserver la compatibilité des anciens `probePath` API,
+ne jamais inventer un chemin ni sonder un protocole natif comme HTTP.
+
+#### Scenario: API sur un port distinct
+
+- **WHEN** Dependency-Track expose son API sur 31083 et son interface sur 31084
+- **THEN** seule l'entité API cible /api/version sur 31083 ; aucune ouverture WAN.
+
+#### Scenario: API différente du contrôle HTTP public
+
+- **WHEN** Prometheus déclare /-/ready et /api/v1/status/buildinfo
+- **THEN** la sonde publique reste /-/ready et la sonde API utilise le second chemin.
+
+#### Scenario: Réponse protégée ou non API
+
+- **WHEN** le GET anonyme reçoit 401/403, redirection, HTML, timeout ou erreur 5xx
+- **THEN** aucun faux vert API ; 401/403 signifie protection attendue (non
+  fonctionnement authentifié), l'indisponibilité de preuve reste distincte
+  d'une panne prouvée. Aucun secret, corps de réponse ou contournement TLS.
+
+#### Scenario: Service externe ou protocole natif
+
+- **WHEN** un site Vercel, Redis RESP ou Garage S3 n'offre pas de GET HTTP JSON
+  déclaré sur un backend LAN HTTP(S)
+- **THEN** aucune sonde API HTTP inventée ; l'état natif ou non vérifié subsiste.

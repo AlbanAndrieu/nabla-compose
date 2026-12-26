@@ -39,6 +39,7 @@ services:
           visibility: public
           gatewayRef: resource:default/cloudflare-tunnel
           backendPort: web
+          apiProbePath: /api/health
           access:
             required: true
       monitoring:

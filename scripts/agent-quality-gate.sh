@@ -9,9 +9,11 @@ ROOT="$(git rev-parse --show-toplevel)"
 cd "${ROOT}"
 
 DEV_VENV="${NABLA_TRUENAS_DEV_VENV:-${HOME}/.cache/nabla-compose/dev-venv}"
-if [[ -d "${DEV_VENV}/bin" ]]; then
-  # Always put the TrueNAS operator venv first. `mise run` may prepend its
-  # project Python ahead of an already-present venv path.
+if [[ -x "${ROOT}/.venv/bin/pre-commit" ]]; then
+  # Prefer the uv.lock environment used by CI over an older operator cache.
+  export PATH="${ROOT}/.venv/bin:${PATH}"
+elif [[ -d "${DEV_VENV}/bin" ]]; then
+  # TrueNAS appliances can fall back to their dedicated dev environment.
   export PATH="${DEV_VENV}/bin:${PATH}"
 fi
 
@@ -135,7 +137,9 @@ resolve_base_ref() {
 
 BASE_REF="$(resolve_base_ref)"
 
-if [[ -x "${DEV_VENV}/bin/python" ]]; then
+if [[ -x "${ROOT}/.venv/bin/python" ]]; then
+  PYTHON_CMD=("${ROOT}/.venv/bin/python")
+elif [[ -x "${DEV_VENV}/bin/python" ]]; then
   PYTHON_CMD=("${DEV_VENV}/bin/python")
 elif command -v python >/dev/null 2>&1; then
   PYTHON_CMD=(python)

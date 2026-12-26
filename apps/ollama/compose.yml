@@ -49,6 +49,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: web
+          apiProbePath: /api/version
     env_file:
       - /mnt/cpool/secrets/runtime/ollama/.env
     #  - /mnt/cpool/secrets/runtime/ollama/.env.secrets

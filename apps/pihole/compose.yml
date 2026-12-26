@@ -40,6 +40,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: web
+          apiProbePath: /api/info/version
     env_file:
       - /mnt/cpool/secrets/runtime/pihole/.env.secrets
     environment:

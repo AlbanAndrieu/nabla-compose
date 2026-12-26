@@ -81,7 +81,7 @@ ce réglage avec la publication DNS.
 
 | Chemin | Nature | Autorisation |
 | --- | --- | --- |
-| TrueNAS `/mnt/cpool/ctem/amass/reports` | rapports détaillés, FQDN et actifs | **privé**, jamais NFS/HTTP |
+| TrueNAS `/mnt/cpool/nabla-ops/reports/ctem/amass` | rapports détaillés, FQDN et actifs | **privé**, jamais NFS/HTTP |
 | TrueNAS `/mnt/cpool/www/reports/ctem` | JSON et HTML de synthèse expurgés | NFS seulement après opt-in |
 | Workstation `/media/www/reports/ctem` | **même** partage NFS | entrée non fiable à revalider |
 | Workstation `/var/www/reports/ctem` | miroir local régénéré depuis JSON validé | Apache LAN-only après contrôle |

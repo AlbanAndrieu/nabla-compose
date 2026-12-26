@@ -96,6 +96,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: web
+          apiProbePath: /health/liveliness
     # user: "568:568" # TrueNAS apps user
     volumes:
       - ./config.yaml:/app/config.yaml

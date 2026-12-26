@@ -13,6 +13,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import subprocess
 import tempfile
 
@@ -88,7 +89,7 @@ def test_state(payload: object, test_id: int, engagement: int) -> str:
     return "PENDING"
 
 
-def indexed_count(payload: object, test_id: int) -> int | None:
+def indexed_count(payload: object, test_id: int, severity: str | None = None) -> int | None:
     """Validate the bounded GET /findings/?test=X&limit=1 count, not parsed count."""
     if not isinstance(payload, dict):
         return None
@@ -99,7 +100,8 @@ def indexed_count(payload: object, test_id: int) -> int | None:
         return 0 if not results and payload.get("next") is None else None
     if len(results) != 1 or not isinstance(results[0], dict):
         return None
-    return count if results[0].get("test") == test_id else None
+    return count if (results[0].get("test") == test_id
+                     and (severity is None or results[0].get("severity") == severity)) else None
 
 
 def read_private_token(file: Path = TOKEN_FILE) -> str:
@@ -118,7 +120,7 @@ def read_private_token(file: Path = TOKEN_FILE) -> str:
 
 def get_json(path: str, config: Path) -> dict:
     if not re.fullmatch(r"/api/v2/tests/[1-9][0-9]*/", path) and not re.fullmatch(
-            r"/api/v2/findings/[?]test=[1-9][0-9]*&limit=1", path):
+            r"/api/v2/findings/[?]test=[1-9][0-9]*&limit=1(?:&severity=(?:Critical|High))?", path):
         raise VerificationError("API_ROUTE_DENIED")
     result = subprocess.run(
         ["curl", "--config", str(config), "--silent", "--show-error",
@@ -146,16 +148,25 @@ def verify_live(source: str, kind: str, run_id: int,
     payload = get(f"/api/v2/tests/{test_id}/")
     status = test_state(payload, test_id, engagement)
     observed = None
+    severities = None
     if status == "LIVE_TEST_PROCESSED":
         observed = indexed_count(
             get(f"/api/v2/findings/?test={test_id}&limit=1"), test_id
         )
         if observed is None:
             status = "FINDINGS_UNVERIFIED"
+        else:
+            counts = {severity.lower(): indexed_count(
+                get(f"/api/v2/findings/?test={test_id}&limit=1&severity={severity}"),
+                test_id, severity) for severity in ("Critical", "High")}
+            if (all(type(value) is int for value in counts.values())
+                    and sum(counts.values()) <= observed):
+                severities = counts
     return {
         "source": source, "kind": kind, "run_id": run_id,
         "test_id": test_id, "engagement": engagement,
         "state": status, "indexed_findings": observed,
+        "findings": severities, "findings_verified": severities is not None,
         "deduplication_verified": False,
         "observed_at": datetime.now(timezone.utc).isoformat(),
     }
@@ -179,6 +190,12 @@ def main() -> int:
             or not CHECKOUT.is_dir()):
         parser.error("verification requires approved TrueNAS root identity and run coordinates")
     try:
+        # Capture the artifact digest before the live GET; reject a changed
+        # report rather than binding old counts to a new artifact.
+        path = report_path(args.source, args.kind, args.run_id)
+        before = mod.digest(path)
+        if before is None:
+            raise VerificationError("PRIVATE_REPORT_MISSING")
         token = read_private_token()
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", delete=False) as cfg:
             os.fchmod(cfg.fileno(), 0o600)
@@ -191,8 +208,31 @@ def main() -> int:
                                  get=authorized)
         finally:
             config_file.unlink(missing_ok=True)
-        print(json.dumps(result, sort_keys=True))
-    except (VerificationError, OSError, subprocess.TimeoutExpired) as exc:
+        if (mod.digest(path) != before or
+                validated_receipt(args.source, args.kind, args.run_id) !=
+                (result["test_id"], result["engagement"])):
+            raise VerificationError("RECEIPT_CHANGED_DURING_VERIFY")
+        result["sha256"] = before
+        # Existing explicit approval covers this private local receipt only.
+        # Never publish counts to GitHub or the scanner import spool.
+        runpy.run_path(str(SECURITY / "prepare-nabla-ops-reports.py"))["prepare_ctem"]()
+        directory = mod.VERIFIED
+        runpy.run_path(str(SECURITY / "prepare-nabla-ops-reports.py"))["prepare_dir"](
+            directory, 0, 0, 0o700)
+        name = directory / f"{args.source}-{args.kind}-{args.run_id}.json"
+        fd, scratch = tempfile.mkstemp(prefix=".verify-", dir=directory)
+        try:
+            with os.fdopen(fd, "w", encoding="utf-8") as handle:
+                os.fchmod(handle.fileno(), 0o600)
+                json.dump(result, handle, sort_keys=True)
+                handle.flush()
+                os.fsync(handle.fileno())
+            os.replace(scratch, name)
+        finally:
+            Path(scratch).unlink(missing_ok=True)
+        print(json.dumps({key: value for key, value in result.items() if key != "sha256"},
+                         sort_keys=True))
+    except (VerificationError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
         reason = exc.args[0] if isinstance(exc, VerificationError) else "LOCAL_IO_OR_TIMEOUT"
         raise SystemExit(f"CTEM_DOJO_VERIFY_UNVERIFIED: {reason}") from None
     return 0 if result["state"] == "LIVE_TEST_PROCESSED" else 2

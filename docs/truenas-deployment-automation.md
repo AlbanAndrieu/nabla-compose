@@ -74,8 +74,11 @@ and does not start/replace Doco-CD. See the
 [`reconcile-cron-jobs.py`](../scripts/truenas/reconcile-cron-jobs.py). It runs
 through `cron-notify.sh` with stdout and stderr hidden, so a clean run sends
 nothing; a failure sends a short summary to OpenClaw (mail and Slack). Each
-run's full report stays in `/mnt/cpool/var/nabla/ops-logs/cron/` (or `/tmp` when
-the cron user cannot write there). It holds:
+run's full report stays in `/mnt/cpool/nabla-ops/logs/cron/<user>/`.
+The existing root CTEM refresh prepares the private per-user directories;
+until then the old persistent directory is a logged fallback. No durable
+scan report belongs in `/tmp`. The safety job still runs if no persistent
+directory is writable, with an explicit syslog warning. It holds:
 
 - the commits pulled (no git progress) and the redeploy plan of the TrueNAS
   Apps they touch ([below](#redeploying-only-the-apps-a-change-touches)); the

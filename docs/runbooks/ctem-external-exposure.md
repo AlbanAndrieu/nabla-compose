@@ -149,9 +149,9 @@ sudo env CTEM_EXTERNAL_AMASS_PULL_APPROVED=YES \
 
 # Les deux sources restent en local, avec permissions root 0600.
 sudo python3 scripts/security/compare-ctem-amass-vantages.py \
-  --internal /mnt/cpool/ctem/amass/reports/summary-latest.json \
-  --external /mnt/cpool/ctem/amass/reports/external/amass-active-123456789.json \
-  --output /mnt/cpool/ctem/amass/reports/vantage-comparison-123456789.json
+  --internal /mnt/cpool/nabla-ops/reports/ctem/amass/summary-latest.json \
+  --external /mnt/cpool/nabla-ops/reports/ctem/amass/external/amass-active-123456789.json \
+  --output /mnt/cpool/nabla-ops/reports/ctem/amass/vantage-comparison-123456789.json
 ```
 
 Le comparateur est **fail-closed** : versions, mode, scope exact,
@@ -165,12 +165,12 @@ l'inventaire externe pour établir des différences nominatives.
 **Ne jamais envoyer les données nominatives via un artifact public.**
 
 Le JSON de comparaison, toujours privé 0600, se consulte avec :
-`sudo jq '{status,rows,semantics}' /mnt/cpool/ctem/amass/reports/vantage-comparison-123456789.json`.
+`sudo jq '{status,rows,semantics}' /mnt/cpool/nabla-ops/reports/ctem/amass/vantage-comparison-123456789.json`.
 Un dashboard exposé sur Traefik ou Cloudflare n'est pas créé.
 
 ### Publication contrôlée vers `/media/www` (workstation)
 
-La racine `/mnt/cpool/ctem/amass/reports` contient des FQDN et des
+La racine `/mnt/cpool/nabla-ops/reports/ctem/amass` contient des FQDN et des
 correspondances Backstage V2 privés : **elle ne doit pas être exportée
 par NFS ni liée directement à Apache**. Le partage `/mnt/cpool/www`
 est, lui, un export NFS déjà déclaré pour la workstation. Le code
@@ -180,7 +180,7 @@ fichier privé**. Il reconstruit un JSON et un HTML *dépersonnalisés*
 
 | Emplacement | Sensibilité | Exposition |
 | --- | --- | --- |
-| TrueNAS `/mnt/cpool/ctem/amass/reports` | Secret interne (0600) | TrueNAS uniquement |
+| TrueNAS `/mnt/cpool/nabla-ops/reports/ctem/amass` | Secret interne (0600) | TrueNAS uniquement |
 | TrueNAS `/mnt/cpool/www/reports/ctem` | Agrégats expurgés | Partage NFS `www` existant |
 | Workstation `/media/www/reports/ctem` | Même export NFS, pas une deuxième copie | Lecture directe NFS |
 | Workstation `/var/www/reports/ctem` | Copie locale validée | Apache `Alias /reports`, sous contrôle d'accès |
@@ -314,7 +314,7 @@ fournit une stack multi-services ; elle n'est pas installée telle quelle ici.
 - Identités : `assetdb` (une **nouvelle base au sein du serveur PostgreSQL
   existant**, pas une seconde instance) et rôle strict `amass`. Extension
   `pg_trgm` uniquement dans cette base ; état applicatif Amass persistant.
-- Sortie opérationnelle : `/mnt/cpool/ctem/amass/reports` (répertoire root 0700,
+- Sortie opérationnelle : `/mnt/cpool/nabla-ops/reports/ctem/amass` (répertoire root 0700,
   `candidates-<UTC>.json` privé 0600, `summary-<UTC>.json` et
   `summary-latest.json`, eux aussi privés) ; table
   `assetdb.ctem.scan_reports` pour reçus JSON **expurgés**, SHA-256 et révision
@@ -349,7 +349,8 @@ Vaultwarden (pas d'installation `apt` sur TrueNAS) :
 ```bash
 cd /mnt/cpool/compose/nabla-compose
 sudo install -d -o root -g root -m 0700 /mnt/cpool/ctem/amass \
-  /mnt/cpool/ctem/amass/bin /mnt/cpool/ctem/amass/reports
+  /mnt/cpool/ctem/amass/bin
+sudo python3 scripts/security/prepare-nabla-ops-reports.py --apply
 
 # Le binaire v5.1.3 est vérifié par SHA-256. Son installateur l'exécute
 # brièvement sur l'hôte ; variante stricte : préparer dans une VM amd64.
@@ -372,9 +373,9 @@ sudo env CTEM_AMASS_ACTIVE_APPROVED=YES CTEM_REPORT_STORE_APPROVED=YES \
   bash scripts/security/run-ctem-amass-truenas.sh --run
 
 # Preuves : aucun candidat n'est imprimé
-sudo ls -l /mnt/cpool/ctem/amass/reports/
+sudo ls -l /mnt/cpool/nabla-ops/reports/ctem/amass/
 sudo jq '{scan_mode,status,counts,catalogReconciliation}' \
-  /mnt/cpool/ctem/amass/reports/summary-latest.json
+  /mnt/cpool/nabla-ops/reports/ctem/amass/summary-latest.json
 ```
 
 **Cron intégré** : le job TrueNAS horaire existant (ID 6 dans le dernier
@@ -409,7 +410,7 @@ empêche de rejouer un succès ancien. Le fichier ZIP doit contenir
 **exactement** `public-mail-deep.json` ; son contenu est vérifié avec
 le même validateur de portée et de minimisation que l'insertion PostgreSQL.
 Aucun token GitHub App n'est transmis au stockage externe de l'artifact.
-`/mnt/cpool/ctem/amass/reports/mail/` conserve le JSON brut *déjà
+`/mnt/cpool/nabla-ops/reports/ctem/amass/mail/` conserve le JSON brut *déjà
 minimisé* en `root:root 0600`, dans un sous-répertoire 0700.
 La base PostgreSQL partagée reçoit le reçu expurgé
 `assetdb.ctem.scan_reports`, idempotent par SHA-256.

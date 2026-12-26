@@ -8,12 +8,12 @@ MODE="${1:---check}"
 ROOT=/mnt/cpool/compose/nabla-compose
 STORE=/mnt/cpool/ctem/amass
 BINARY="${STORE}/bin/amass"
-REPORTS="${STORE}/reports"
+REPORTS=/mnt/cpool/nabla-ops/reports/ctem/amass
 COMPOSE="${ROOT}/config/security/ctem/amass-job.compose.yml"
 
 if [[ "${MODE}" == --check ]]; then
   echo "CHECK: Amass v5.1.3; Docker namespace, no host port 4000 binding"
-  echo "CHECK: TrueNAS dataset /mnt/cpool/ctem/amass, reports private 0700"
+  echo "CHECK: TrueNAS binary /mnt/cpool/ctem/amass/bin, private reports ${REPORTS} mode 0700"
   echo "CHECK: active DNS/TLS/web probes on reviewed domain scope, only ports 80/443"
   echo "CHECK: PostgreSQL assetdb uses existing TrueNAS App, verify-full TLS"
   echo "CHECK: no probe, docker, remote API or filesystem mutation"
@@ -32,6 +32,7 @@ if [[ ! -f "${SECRET}" || -L "${SECRET}" || "$(stat -c '%u:%a' "${SECRET}")" != 
   echo "REJECTED: PostgreSQL CTEM env must be root-owned 0600" >&2
   exit 2
 fi
+python3 "${ROOT}/scripts/security/prepare-nabla-ops-reports.py" --apply
 if [[ -L "${ROOT}" || ! -f "${COMPOSE}" ||
       -L "${STORE}" || -L "${BINARY}" || ! -f "${BINARY}" ||
       ! -x "${BINARY}" || -L "${REPORTS}" || ! -d "${REPORTS}" ]]; then

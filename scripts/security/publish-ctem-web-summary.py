@@ -16,7 +16,7 @@ from pathlib import Path
 import re
 import stat
 
-SOURCE = Path("/mnt/cpool/ctem/amass/reports/summary-latest.json")
+SOURCE = Path("/mnt/cpool/nabla-ops/reports/ctem/amass/summary-latest.json")
 WEB = Path("/mnt/cpool/www/reports/ctem")
 ROOT = Path(__file__).resolve().parents[2]
 SCOPE = ROOT / "config/security/public-mail-domains.json"

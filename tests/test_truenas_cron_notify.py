@@ -60,6 +60,7 @@ def env(tmp_path):
         "NABLA_CRON_LOG_DIR": str(tmp_path / "logs"),
         "NABLA_CRON_NOTIFY_ENV": str(tmp_path / "notify.env"),
         "NABLA_APP_LOCK_DIR": str(tmp_path),
+        "NABLA_CLAMAV_REPORT_DIR": str(tmp_path / "clamav-reports"),
     }
 
 
@@ -151,6 +152,8 @@ def test_scan_starts_waits_and_restores_a_stopped_app(env, tmp_path):
     assert result.returncode == 0, result.stdout + result.stderr
     assert result.stdout.startswith("✅ ClamAV exposed : 0 infecté(s), 0 erreur(s)")
     assert len(result.stdout.splitlines()) == 1
+    reports = list((tmp_path / "clamav-reports").glob("clamav-scan-*.log"))
+    assert len(reports) == 1 and "Infected files: 0" in reports[0].read_text()
     calls = (state / "midclt.log").read_text().splitlines()
     assert [c for c in calls if "app.st" in c] == ["call -j app.start clamav", "call -j app.stop clamav"]
     args = (state / "scan.args").read_text()

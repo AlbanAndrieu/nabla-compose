@@ -1,8 +1,10 @@
 """Read-only DefectDojo REST attestation: synthetic payloads only."""
 import importlib.util
 from pathlib import Path
+from datetime import datetime, timezone, timedelta
 import sys
 import tempfile
+import json
 import unittest
 
 SECURITY = Path(__file__).resolve().parents[1] / "scripts/security"
@@ -45,13 +47,45 @@ class LiveTestVerification(unittest.TestCase):
                 calls.append(path)
                 return ({"id": 321, "engagement": 42, "status": "Processed",
                          "processing": False} if "/tests/" in path
-                        else {"count": 1, "results": [{"test": 321}], "next": None})
+                        else {"count": 0, "results": [], "next": None} if "severity=High" in path
+                        else {"count": 1, "results": [{"test": 321, "severity": "Critical"}], "next": None})
             report = mod.verify_live("compose", "trivy", 77, get=getter)
             self.assertEqual(report["state"], "LIVE_TEST_PROCESSED")
             self.assertEqual(report["indexed_findings"], 1)
             self.assertFalse(report["deduplication_verified"])
             self.assertEqual(calls, [
-                "/api/v2/tests/321/", "/api/v2/findings/?test=321&limit=1"])
+                "/api/v2/tests/321/", "/api/v2/findings/?test=321&limit=1",
+                "/api/v2/findings/?test=321&limit=1&severity=Critical",
+                "/api/v2/findings/?test=321&limit=1&severity=High"])
+            self.assertEqual(report["findings"], {"critical": 1, "high": 0})
+            self.assertTrue(report["findings_verified"])
+
+    def test_verified_receipt_requires_fresh_exact_artifact_and_test(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "compose-77-trivy.json"
+            now = datetime.now(timezone.utc)
+            receipt = {"source": "compose", "kind": "trivy", "run_id": 77,
+                       "state": "LIVE_TEST_PROCESSED", "findings_verified": True,
+                       "sha256": "a" * 64, "test_id": 321, "engagement": 42,
+                       "findings": {"critical": 1, "high": 0}, "indexed_findings": 1,
+                       "observed_at": now.isoformat()}
+            def write(path, value):
+                path.write_text(json.dumps(value))
+                path.chmod(0o600)
+            write(source.with_suffix(".import.json"), {"sha256": "a" * 64, "engagement": "42"})
+            write(source.with_suffix(".import-response.json"), {"test_id": 321})
+            output = root / "compose-trivy-77.json"
+            write(output, receipt)
+            def check():
+                return mod.mod.verified_findings(source, "compose", "trivy", 77, now, root)
+            self.assertEqual(check()["findings"], receipt["findings"])
+            write(output, {**receipt, "observed_at": (now - timedelta(hours=25)).isoformat()})
+            self.assertIsNone(check())
+            write(output, {**receipt, "test_id": 999})
+            self.assertIsNone(check())
+            write(output, {**receipt, "sha256": "b" * 64})
+            self.assertIsNone(check())
 
     def test_pending_test_does_not_read_findings(self):
         with unittest.mock.patch.object(mod, "validated_receipt", return_value=(321, 42)):

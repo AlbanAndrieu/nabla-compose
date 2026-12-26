@@ -39,6 +39,7 @@ services:
           visibility: public
           gatewayRef: resource:default/cloudflare-tunnel
           backendPort: web
+          apiProbePath: /api/ping
           access:
             # Joplin desktop/mobile sync cannot pass an interactive Access login;
             # Joplin Server authentication protects the route (owner decision 10/11).
