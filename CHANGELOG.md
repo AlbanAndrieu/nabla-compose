@@ -1,3 +1,10 @@
+# [0.265.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.264.3...0.265.0) (2026-12-26)
+
+
+### Features
+
+* **security:** préparer les scanners CTEM sur la workstation Talos ([#796](https://github.com/AlbanAndrieu/nabla-compose/issues/796)) ([a7c20e1](https://github.com/AlbanAndrieu/nabla-compose/commit/a7c20e12685c168ec90bbe57e3cf849f5f37e1ba))
+
 ## [0.264.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.264.2...0.264.3) (2026-12-26)
 
 
