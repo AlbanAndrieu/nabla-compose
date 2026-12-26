@@ -1,3 +1,10 @@
+## [0.264.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.264.1...0.264.2) (2026-12-26)
+
+
+### Performance Improvements
+
+* **renovate:** prioritize patches in bounded queue ([#795](https://github.com/AlbanAndrieu/nabla-compose/issues/795)) ([83f3bc2](https://github.com/AlbanAndrieu/nabla-compose/commit/83f3bc24b0220810336d3047d25b1b4f5ad4678f))
+
 ## [0.264.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.264.0...0.264.1) (2026-12-26)
 
 
