@@ -5,6 +5,12 @@ on:
   pull_request:
     paths:
       - ".github/workflows/ctem-contracts.yml"
+      - "kubernetes/ctem-scanners/**"
+      - "scripts/security/render-ctem-wapiti-job.py"
+      - "scripts/security/summarize-zeek-lab.py"
+      - "config/security/ctem/osquery-ubuntu-counts.pack.json"
+      - "config/security/ctem/pg-gvm-preflight.sql"
+      - "tests/test_ctem_workstation_scanners.py"
       # H17: source identity changes must regenerate the native Backstage views.
       - "apps/sentry/compose.yml"
       - "tests/test_catalog_v2_exports.py"
@@ -139,6 +145,8 @@ jobs:
         run: |
           python3 -m py_compile \
             scripts/security/audit-ctem-catalog-policy.py \
+            scripts/security/render-ctem-wapiti-job.py \
+            scripts/security/summarize-zeek-lab.py \
             scripts/security/run-amass-inventory.py \
             scripts/security/pull-ctem-amass-artifact.py \
             scripts/security/compare-ctem-amass-vantages.py \
@@ -190,6 +198,7 @@ jobs:
         run: |
           python3 -m unittest \
             tests.test_ctem_amass_inventory \
+            tests.test_ctem_workstation_scanners \
             tests.test_ctem_catalog_policy \
             tests.test_ctem_amass_truenas \
             tests.test_ctem_amass_active \

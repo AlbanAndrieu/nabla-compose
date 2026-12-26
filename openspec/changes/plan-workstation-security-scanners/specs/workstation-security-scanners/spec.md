@@ -43,3 +43,27 @@ La plateforme OASM SHALL rester différée tant que son gain et une exécution i
 #### Scenario: Connecteur Docker
 - **WHEN** le worker OASM nécessite docker.sock ou un proxy équivalent root
 - **THEN** aucun socket hôte Talos ou TrueNAS n'est exposé ; seul un POC VM dédiée isolée et approuvé peut être étudié.
+
+### Requirement: Candidat de scan inerte avant réception
+
+Le rendu du pilote SHALL exiger une image épinglée revue, un run manuel et une cible HTTPS staging privée, SHALL rester suspendu et SHALL ne pas modifier le cluster ni importer automatiquement.
+
+#### Scenario: Candidat Wapiti hors périmètre
+- **WHEN** la cible n'est pas une URL HTTPS nommée sans identifiants ni query, l'adresse n'est pas un hôte IPv4 privé, ou le digest est absent
+- **THEN** le rendu est refusé et aucun workload n'est créé.
+
+#### Scenario: Stockage et egress minimaux
+- **WHEN** le candidat est rendu
+- **THEN** un seul endpoint TCP /32 est permis par sa règle dédiée, DNS et ingress restent fermés, le cache est borné et les rapports restent sur un volume TrueNAS privé pré-approuvé ; aucun PVC destructible implicite.
+
+### Requirement: Agrégats intermédiaires non qualifiants
+
+Les projets Zeek et osquery SHALL commencer par des données agrégées sans informations d'identification, et SHALL rester distincts des reçus HP-10 acceptés.
+
+#### Scenario: Logs Zeek manquants ou sensibles
+- **WHEN** une projection privée est calculée sur la capture synthétique arrêtée
+- **THEN** les journaux absents restent null, les pertes inconnues restent null, seuls les nombres sont conservés et la projection reste UNQUALIFIED jusqu'à la recette HP-10.
+
+#### Scenario: Pack Ubuntu
+- **WHEN** le pack osquery est étudié sur Ubuntu de confiance
+- **THEN** ses requêtes planifiées retournent seulement des comptages, sans données brutes ni activation de Wazuh ou accès réseau par le guest.

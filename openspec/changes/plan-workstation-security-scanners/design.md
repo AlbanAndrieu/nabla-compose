@@ -62,3 +62,7 @@ Le fichier historique [openvas/docker-compose-openvas.yml](../../../openvas/dock
 ## Retour arrière
 
 Désactiver Jobs/CronJob/manager, restaurer ancienne exécution Amass uniquement après vérification d'absence de concurrence et accès aux rapports, conserver snapshots et reçus privés. En cas d'échec PG, ne pas toucher au cluster partagé : isoler le POC, restaurer uniquement son volume et sa DB, vérifier accès aux services existants. Aucun apply implicite ; résultats NOT_RUN sans preuve.
+
+## Première livraison (accord opérateur 26/12/2026)
+
+[Socle et recette](../../../kubernetes/ctem-scanners/README.md) : namespace sans workload, quota local un Job/pod et zéro GPU, hostname taloswkws + label administratif obligatoire pour les candidats, deny-all. Le quota ne prétend pas couvrir les producteurs hors namespace : réception de la réservation CTEM commune obligatoire avant migration Amass. Le pilote Wapiti rend un Job suspendu et une règle egress précise, sans cible ni image réelle par défaut, stockage privé via claim préexistant Retain, deux modules légers, XML non importé. Pack osquery Ubuntu de comptages et projection Zeek UNQUALIFIED commencent HP-10 sans modifier le schéma d'export reçu ni publier de données brutes. Runtime, capacité, image, stockage, droits, politique et réimport restent NOT_RUN.
