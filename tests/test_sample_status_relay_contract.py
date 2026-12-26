@@ -1,4 +1,5 @@
 """Contrat H05 : le relais d'état TrueNAS -> Cloud émet l'état `inactive`."""
+
 from __future__ import annotations
 
 from pathlib import Path
