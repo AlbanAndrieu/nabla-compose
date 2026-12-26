@@ -12,8 +12,19 @@ OPS = Path("/mnt/cpool/nabla-ops")
 FASTAPI_UID = 999  # FastAPI production Dockerfile USER 999:999.
 
 
+def _validate_dir_mode(mode: int) -> None:
+    """Enforce least-privilege directory modes for report/log paths."""
+    # Never allow permissions for "others" on managed private report/log trees.
+    if mode & 0o007:
+        raise ValueError("report directory mode must not grant permissions to others")
+    # Only allow group read/execute when explicitly needed for service sharing.
+    if mode & 0o020:
+        raise ValueError("report directory mode must not grant group write permissions")
+
+
 def prepare_dir(path: Path, uid: int, gid: int, mode: int) -> None:
     """Never follow symlinks or change permissions of existing foreign data."""
+    _validate_dir_mode(mode)
     if path.resolve() != path:
         raise ValueError("symlink in report path")
     if not path.exists():
