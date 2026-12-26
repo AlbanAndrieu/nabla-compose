@@ -1,0 +1,69 @@
+## ADDED Requirements
+
+### Requirement: Placement contraint et budget
+
+Les scanners de calcul SHALL utiliser exclusivement le worker workstation autorisé et SHALL préserver les budgets des dépendances TrueNAS et des travaux IA.
+
+#### Scenario: Worker indisponible
+- **WHEN** la workstation est indisponible, le quota dépassé ou la mesure de capacité absente
+- **THEN** le scan est différé et aucun worker TrueNAS ni control plane ne le récupère.
+
+#### Scenario: Producteurs concurrents
+- **WHEN** un scan lourd est déjà en cours ou l'ancien cron Amass est actif
+- **THEN** le nouveau job est refusé jusqu'à la libération de la réservation ou la clôture du canari sans concurrence.
+
+### Requirement: Persistance et privilèges PostgreSQL
+
+Le système SHALL conserver les données persistantes sur TrueNAS et SHALL refuser l'extension Greenbone mutualisée tant que la compatibilité et le moindre privilège ne sont pas prouvés.
+
+#### Scenario: Extension ou privilèges non conformes
+- **WHEN** pg-gvm ne passe pas la recette du major exact ou gvmd nécessite l'appartenance à un rôle superuser partagé
+- **THEN** le cluster partagé n'est pas modifié ; une instance dédiée bornée sur TrueNAS peut être proposée à l'opérateur.
+
+#### Scenario: Restauration et isolation
+- **WHEN** une restauration de test ou la simulation de charge de feed échoue ou lit une autre base
+- **THEN** l'activation reste bloquée et la preuve de rollback est conservée.
+
+### Requirement: Collecte indépendante et périmètre
+
+Les capteurs SHALL respecter les frontières H04/HP-10, le périmètre autorisé, les schémas de preuve existants et la séparation des statuts de santé et de scan.
+
+#### Scenario: Capture ou agent invité
+- **WHEN** Zeek ou osquery observe le lab
+- **THEN** les données sont synthétiques et l'export expurgé passe par un collecteur indépendant ; aucun guest ne contacte le SI.
+
+#### Scenario: Rapport manquant ou réimporté
+- **WHEN** un rapport est absent, stale, refusé ou réimporté
+- **THEN** son verdict reste explicite, sans faux PASS, DOWN arbitraire ni doublon.
+
+### Requirement: Orchestration sans accès root au runtime
+
+La plateforme OASM SHALL rester différée tant que son gain et une exécution isolée compatibles H10 n'ont pas été démontrés.
+
+#### Scenario: Connecteur Docker
+- **WHEN** le worker OASM nécessite docker.sock ou un proxy équivalent root
+- **THEN** aucun socket hôte Talos ou TrueNAS n'est exposé ; seul un POC VM dédiée isolée et approuvé peut être étudié.
+
+### Requirement: Candidat de scan inerte avant réception
+
+Le rendu du pilote SHALL exiger une image épinglée revue, un run manuel et une cible HTTPS staging privée, SHALL rester suspendu et SHALL ne pas modifier le cluster ni importer automatiquement.
+
+#### Scenario: Candidat Wapiti hors périmètre
+- **WHEN** la cible n'est pas une URL HTTPS nommée sans identifiants ni query, l'adresse n'est pas un hôte IPv4 privé, ou le digest est absent
+- **THEN** le rendu est refusé et aucun workload n'est créé.
+
+#### Scenario: Stockage et egress minimaux
+- **WHEN** le candidat est rendu
+- **THEN** un seul endpoint TCP /32 est permis par sa règle dédiée, DNS et ingress restent fermés, le cache est borné et les rapports restent sur un volume TrueNAS privé pré-approuvé ; aucun PVC destructible implicite.
+
+### Requirement: Agrégats intermédiaires non qualifiants
+
+Les projets Zeek et osquery SHALL commencer par des données agrégées sans informations d'identification, et SHALL rester distincts des reçus HP-10 acceptés.
+
+#### Scenario: Logs Zeek manquants ou sensibles
+- **WHEN** une projection privée est calculée sur la capture synthétique arrêtée
+- **THEN** les journaux absents restent null, les pertes inconnues restent null, seuls les nombres sont conservés et la projection reste UNQUALIFIED jusqu'à la recette HP-10.
+
+#### Scenario: Pack Ubuntu
+- **WHEN** le pack osquery est étudié sur Ubuntu de confiance
+- **THEN** ses requêtes planifiées retournent seulement des comptages, sans données brutes ni activation de Wazuh ou accès réseau par le guest.

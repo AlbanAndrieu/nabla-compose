@@ -1,0 +1,26 @@
+{
+  "platform": "linux",
+  "discovery": ["SELECT 1 FROM os_version WHERE name LIKE 'Ubuntu%'"],
+  "queries": {
+    "process_count": {
+      "query": "SELECT COUNT(*) AS count FROM processes",
+      "interval": 600,
+      "snapshot": true
+    },
+    "listener_count": {
+      "query": "SELECT COUNT(*) AS count FROM listening_ports WHERE port > 0",
+      "interval": 600,
+      "snapshot": true
+    },
+    "root_account_count": {
+      "query": "SELECT COUNT(*) AS count FROM users WHERE uid = 0",
+      "interval": 1800,
+      "snapshot": true
+    },
+    "package_count": {
+      "query": "SELECT COUNT(*) AS count FROM deb_packages",
+      "interval": 3600,
+      "snapshot": true
+    }
+  }
+}
