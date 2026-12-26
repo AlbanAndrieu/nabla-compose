@@ -18,3 +18,11 @@ Décision prise sans attendre le propriétaire, car elle réduit l'exposition et
 ## Réception et retour arrière
 
 Réutiliser les scripts, contrats et gates natifs. Preuve au SHA exact, UTC, environnement, périmètre et résultat attendu/réel. Les reçus privés restent privés ; un résultat absent, périmé ou non exécuté ne vaut pas PASS. Aucun apply, activation, changement de droits, rotation de secret, scan connecté ou dépense supplémentaire implicite. Toute action réelle suit le runbook revu, l'autorisation opérateur et le retour arrière. Ne pas clôturer sur le seul merge.
+
+## Relais WAN inverse (26/12/2026)
+
+Le consommateur TrueNAS est livré désactivé explicitement (`CLOUD_EXTERNAL_STATUS_RELAY_CONSUMER_ENABLED=false`). Le producteur Cloud reste désactivé par défaut. La PR [FastAPI #666](https://github.com/AlbanAndrieu/fastapi-sample/pull/666) réutilise le POST sortant existant : après succès, un seul GET borné vers l'origine Cloud canonique, sans redirection ni route entrante TrueNAS. La preuve WAN n'écrase jamais le statut LAN et n'est projetée qu'en OWNER.
+
+Les deux secrets `CLOUD_EXTERNAL_RELAY_READ_TOKEN` et `CLOUD_EXTERNAL_RELAY_SIGNING_KEY` sont distincts l'un de l'autre et de la clé du relais aller ; ils restent dans le fichier privé `/mnt/cpool/secrets/runtime/fastapisample/.env.secrets` matérialisé depuis Vaultwarden, et dans les secrets Cloud correspondants. Aucune valeur dans Git.
+
+Le watermark signé est stocké sans TTL et mis à jour atomiquement avec CAS. Le consommateur requiert Redis AOF avec `appendfsync always` ; RDB seul est insuffisant contre le rejeu après crash. Ne pas modifier le Redis partagé implicitement : évaluer la durabilité et le coût I/O avant activation. La rotation de clé exige une migration contrôlée préservant le watermark. Retour arrière : conserver/remettre le flag à false, sans effacer le watermark. Réception WAN/OWNER et redémarrage Redis : NOT_RUN ; aucune configuration active n'a changé.

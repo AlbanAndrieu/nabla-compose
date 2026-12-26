@@ -40,3 +40,6 @@ Reprise 1.1 dès que SSH revient : [exporteur `opensearch-security`](../../../do
 - [ ] 4.2 **RUNTIME_WAIT (LAN)** Recevoir trois preuves indépendantes : TCP sur :30238, readiness HTTP 200 avec status UP sur :30239, et `up{job="keycloak"} == 1` avec échantillons récents. Vérifier la révision catalogue FastAPI et le refus public de /metrics et /health. Aucun redéploiement ni rechargement effectué dans cette passe.
 
 - [ ] Recevoir le relay WAN inverse en lecture seule : [OpenSpec FastAPI](https://github.com/AlbanAndrieu/fastapi-sample/tree/master/openspec/changes/add-cloud-external-status-relay). Aucun accès entrant TrueNAS ni nouveau scan ; activation et recette OWNER différées.
+
+- [x] [CODE] Figer le consommateur WAN à false dans Compose, contrat de secrets privé et test statique ; implémentation FastAPI [#666](https://github.com/AlbanAndrieu/fastapi-sample/pull/666).
+- [ ] **RUNTIME_WAIT (LAN/OWNER)** Recevoir la chaîne signée aller/retour, la monotonie du watermark Redis après redémarrage, la couverture et l'âge séparés du LAN. Vérifier l'absence de fuite PUBLIC. Ne pas activer sans preuve de durabilité ni revue des secrets.

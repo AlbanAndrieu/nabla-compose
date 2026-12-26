@@ -141,6 +141,10 @@ services:
       # signé émet aussi l'état `inactive`. FastAPI Cloud >= 1.67.0 l'accepte ;
       # un Cloud plus ancien rejetterait tout le payload. Retour arrière : "false".
       TRUENAS_SERVICE_STATUS_RELAY_SEND_INACTIVE: "true"
+      # H05 reverse WAN relay: activate only after durable Redis/OWNER acceptance.
+      # CLOUD_EXTERNAL_RELAY_READ_TOKEN and CLOUD_EXTERNAL_RELAY_SIGNING_KEY
+      # belong in the private runtime .env.secrets, distinct from the forward key.
+      CLOUD_EXTERNAL_STATUS_RELAY_CONSUMER_ENABLED: "false"
       # home.albandrieu.com is pinned below to pfSense LAN 172.17.0.1.
       # Keep both dedicated identities on verified TLS; explicit compose values
       # override any stale per-identity false values in the runtime env files.
