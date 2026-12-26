@@ -43,3 +43,41 @@ Reprise 1.1 dès que SSH revient : [exporteur `opensearch-security`](../../../do
 
 - [x] [CODE] Figer le consommateur WAN à false dans Compose, contrat de secrets privé et test statique ; implémentation FastAPI [#666](https://github.com/AlbanAndrieu/fastapi-sample/pull/666).
 - [ ] **RUNTIME_WAIT (LAN/OWNER)** Recevoir la chaîne signée aller/retour, la monotonie du watermark Redis après redémarrage, la couverture et l'âge séparés du LAN. Vérifier l'absence de fuite PUBLIC. Ne pas activer sans preuve de durabilité ni revue des secrets.
+
+## Recette — couverture API V2 (26/12)
+
+- [x] [CODE] Déclarer les chemins API vérifiables en source, exporter et valider
+  `apiProbePath` sans modifier la disponibilité HTTP publique.
+- [ ] [RECETTE] Rejouer la génération `python scripts/generate-catalog-v2-artifacts.py --check`,
+  vérifier la révision identique dans les quatre projections, puis charger la
+  révision sur FastAPI avec le consommateur compatible.
+- [ ] [RECETTE] Pour chaque route déclarée, depuis le seul observateur LAN :
+  GET borné sans credentials, sans redirection ni lecture du corps ; comparer
+  le code HTTP et Content-Type avec la badge API, Gatus et la configuration
+  du service. Prometheus conserve /-/ready et Dependency-Track cible 31083,
+  non 31084. Garage Admin cible 3903 (401/403 attendu si protégé). Les deux
+  LiteLLM utilisent /health/liveliness : ne pas appeler /v1/models anonymement
+  (bruit auth connu), ni conclure sur l'inférence. Keycloak utilise OIDC
+  discovery sur 30238, jamais le port privé management. Aucun changement WAN.
+- [ ] [RECETTE] Vérifier invalidation d'une ancienne preuve liée à un chemin
+  différent, refresh/cache Redis/browser, 404/HTML/401/403/timeout, absence
+  d'API native HTTP sur Redis/Garage S3, et sites Vercel hors LAN. Capturer
+  révision, ID d'entité/route et état expurgés ; NOT_RUN sans accès runtime.
+- [ ] [RECETTE] Compléter les routes encore sans preuve : consulter Compose,
+  Gatus, OpenAPI versionnée de chaque produit et contrat de son port réel.
+  Ne pas inventer des chemins génériques /api, ne pas interroger un endpoint
+  de mutation, une API exigeant une clé dans l'URL ou une API S3 signée.
+  Scanopy serveur/daemon, MinIO console/S3, *Arr, Pi-hole et applications
+  sans preuve de chemin/port restent à qualifier. Les probes TCP/native sont
+  indépendantes.
+
+Sources des nouvelles déclarations : Compose/Gatus et scripts de diagnostic
+pour Autoxpose, Grafana, Joplin, Scrutiny, Vaultwarden, Langfuse, OpenSearch,
+Keycloak, Dependency-Track, FastAPI Sample, Sentry et LiteLLM ; documentation
+[Prometheus](https://prometheus.io/docs/prometheus/latest/querying/api/#build-information),
+[Ollama](https://github.com/ollama/ollama/blob/main/docs/openapi.yaml),
+[Garage Admin v2](https://garagehq.deuxfleurs.fr/api/garage-admin-v2.html),
+[NetBox](https://docs.netbox.dev/en/stable/integrations/rest-api/),
+[Portainer](https://api-docs.portainer.io/),
+[Langflow](https://docs.langflow.org/api-reference-api-examples) et
+[AdGuard](https://github.com/AdguardTeam/AdGuardHome/blob/master/openapi/openapi.yaml).

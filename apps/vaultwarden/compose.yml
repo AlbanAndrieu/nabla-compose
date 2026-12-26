@@ -52,6 +52,7 @@ services:
           visibility: public
           gatewayRef: resource:default/cloudflare-tunnel
           backendPort: web
+          apiProbePath: /api/version
           access:
             required: false
     restart: unless-stopped

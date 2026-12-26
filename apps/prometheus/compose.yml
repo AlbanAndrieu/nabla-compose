@@ -51,6 +51,7 @@ services:
           visibility: public
           gatewayRef: resource:default/cloudflare-tunnel
           backendPort: web
+          apiProbePath: /api/v1/status/buildinfo
           probePath: "/-/ready"
           access:
             required: true

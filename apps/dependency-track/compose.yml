@@ -61,6 +61,13 @@ services:
         provider: truenas-app
         appId: dependency-track
         containerService: dependency-track-api
+      exposure:
+        - name: lan
+          protocol: HTTP
+          visibility: lan
+          gatewayRef: resource:default/truenas
+          backendPort: api
+          apiProbePath: /api/version
       relations:
         - target: prometheus
           type: observedBy

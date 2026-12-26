@@ -1023,6 +1023,7 @@ x-nabla:
       visibility: lan
       gatewayRef: resource:default/truenas
       backend: http://172.17.0.24:30004
+      apiProbePath: /control/status
   runtime:
     provider: truenas-app
     appId: adguard-home
@@ -1572,6 +1573,7 @@ x-nabla:
       visibility: lan
       gatewayRef: resource:default/workstation
       backend: http://172.17.0.57:4000
+      apiProbePath: /health/liveliness
   topology:
     kind: ai-service
     category: ai
@@ -1829,6 +1831,7 @@ x-nabla:
       visibility: lan
       gatewayRef: resource:default/truenas
       backend: https://172.17.0.24:30323
+      apiProbePath: /api/version
       access:
         required: false
 ---
@@ -2210,6 +2213,7 @@ x-nabla:
       visibility: lan
       gatewayRef: resource:default/truenas
       backend: https://172.17.0.24:31015
+      apiProbePath: /api/status
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component

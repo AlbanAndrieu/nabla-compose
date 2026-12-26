@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:99b429cbbe923290a51c342a063ef0e7adc2fb2838b42bf2387139d9b59a5bbf",
+  "catalogRevision": "sha256:ed5d8ecf45ad40650c2e184ba76583c43b8830c80b0950f7e7efd7596a6322b7",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -112,6 +112,7 @@
       "x-nabla": {
         "exposure": [
           {
+            "apiProbePath": "/control/status",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -786,6 +787,7 @@
       "x-nabla": {
         "exposure": [
           {
+            "apiProbePath": "/api/settings/status",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -1978,6 +1980,22 @@
         "type": "service"
       },
       "x-nabla": {
+        "exposure": [
+          {
+            "apiProbePath": "/api/version",
+            "backend": {
+              "appProtocol": "http",
+              "host": "172.17.0.24",
+              "port": 31083
+            },
+            "backendPort": "api",
+            "gatewayRef": "resource:default/truenas",
+            "name": "lan",
+            "protocol": "HTTP",
+            "source": "apps/dependency-track/compose.yml#services/dependency-track-api",
+            "visibility": "lan"
+          }
+        ],
         "releasePolicy": {
           "ltsProduct": "dependency-track"
         },
@@ -2691,6 +2709,7 @@
             "access": {
               "required": true
             },
+            "apiProbePath": "/api/versions",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -2929,6 +2948,7 @@
       "x-nabla": {
         "exposure": [
           {
+            "apiProbePath": "/v2/GetClusterStatus",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -3280,6 +3300,7 @@
             "access": {
               "required": true
             },
+            "apiProbePath": "/api/health",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -4199,6 +4220,7 @@
             "access": {
               "required": false
             },
+            "apiProbePath": "/api/ping",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -4388,6 +4410,7 @@
             "access": {
               "required": true
             },
+            "apiProbePath": "/realms/nabla/.well-known/openid-configuration",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.50",
@@ -4495,6 +4518,7 @@
       "x-nabla": {
         "exposure": [
           {
+            "apiProbePath": "/api/v1/version",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -4561,6 +4585,7 @@
             "access": {
               "required": true
             },
+            "apiProbePath": "/api/public/health",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -4853,6 +4878,7 @@
       "x-nabla": {
         "exposure": [
           {
+            "apiProbePath": "/health/liveliness",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -4924,6 +4950,7 @@
       "x-nabla": {
         "exposure": [
           {
+            "apiProbePath": "/health/liveliness",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.57",
@@ -5665,6 +5692,7 @@
       "x-nabla": {
         "exposure": [
           {
+            "apiProbePath": "/api/status/",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -6276,6 +6304,7 @@
       "x-nabla": {
         "exposure": [
           {
+            "apiProbePath": "/api/version",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -6341,6 +6370,7 @@
             "access": {
               "required": false
             },
+            "apiProbePath": "/api/version",
             "backend": {
               "appProtocol": "https",
               "host": "172.17.0.24",
@@ -7888,6 +7918,7 @@
       "x-nabla": {
         "exposure": [
           {
+            "apiProbePath": "/api/status",
             "backend": {
               "appProtocol": "https",
               "host": "172.17.0.24",
@@ -8215,6 +8246,7 @@
             "access": {
               "required": true
             },
+            "apiProbePath": "/api/v1/status/buildinfo",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -9168,6 +9200,7 @@
             "access": {
               "required": true
             },
+            "apiProbePath": "/api/health",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -9439,6 +9472,7 @@
       "x-nabla": {
         "exposure": [
           {
+            "apiProbePath": "/api/0/organizations/",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -11237,6 +11271,7 @@
             "access": {
               "required": false
             },
+            "apiProbePath": "/api/version",
             "backend": {
               "appProtocol": "http",
               "host": "172.17.0.24",
@@ -12694,6 +12729,7 @@
       "x-nabla": {
         "exposure": [
           {
+            "apiProbePath": "/_cluster/health",
             "backend": {
               "appProtocol": "https",
               "host": "172.17.0.24",

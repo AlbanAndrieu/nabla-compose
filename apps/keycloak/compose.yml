@@ -53,6 +53,7 @@ services:
           # Talos NodePort on the pinned taloscp01, not the legacy TrueNAS port.
           backend: http://172.17.0.50:30238
           probePath: "/realms/nabla/.well-known/openid-configuration"
+          apiProbePath: /realms/nabla/.well-known/openid-configuration
           access:
             required: true
       # endoflife.date quay.io/keycloak/keycloak

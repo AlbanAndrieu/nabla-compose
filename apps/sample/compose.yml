@@ -60,6 +60,7 @@ services:
           visibility: public
           gatewayRef: resource:default/cloudflare-tunnel
           backendPort: web
+          apiProbePath: /api/versions
           access:
             required: true
       relations:
