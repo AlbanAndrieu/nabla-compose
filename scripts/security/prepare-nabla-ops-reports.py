@@ -12,19 +12,19 @@ OPS = Path("/mnt/cpool/nabla-ops")
 FASTAPI_UID = 999  # FastAPI production Dockerfile USER 999:999.
 
 
-def _validate_dir_mode(mode: int) -> None:
-    """Enforce least-privilege directory modes for report/log paths."""
-    # Never allow permissions for "others" on managed private report/log trees.
-    if mode & 0o007:
-        raise ValueError("report directory mode must not grant permissions to others")
-    # Only allow group read/execute when explicitly needed for service sharing.
-    if mode & 0o020:
-        raise ValueError("report directory mode must not grant group write permissions")
+def _validate_dir_mode(mode: int, *, traversal_only: bool = False) -> None:
+    """Allow only private directories or explicit traverse-only parents."""
+    if traversal_only:
+        if mode != 0o711:
+            raise ValueError("report parent must permit traversal, not listing")
+        return
+    if mode not in {0o700, 0o750}:
+        raise ValueError("report directory must be private or service-group readable")
 
 
-def prepare_dir(path: Path, uid: int, gid: int, mode: int) -> None:
+def prepare_dir(path: Path, uid: int, gid: int, mode: int, *, traversal_only: bool = False) -> None:
     """Never follow symlinks or change permissions of existing foreign data."""
-    _validate_dir_mode(mode)
+    _validate_dir_mode(mode, traversal_only=traversal_only)
     if path.resolve() != path:
         raise ValueError("symlink in report path")
     if not path.exists():
@@ -45,7 +45,7 @@ def prepare_dir(path: Path, uid: int, gid: int, mode: int) -> None:
 
 def prepare_base() -> None:
     for path in (OPS, OPS / "reports", OPS / "logs", OPS / "logs/cron"):
-        prepare_dir(path, 0, 0, 0o755)
+        prepare_dir(path, 0, 0, 0o711, traversal_only=True)
 
 
 def prepare_ctem() -> None:
@@ -64,7 +64,7 @@ def prepare_all() -> None:
         prepare_dir(OPS / "reports" / name, user.pw_uid, user.pw_gid, 0o700)
     for name in ("prowler", "clamav"):
         prepare_dir(OPS / "reports" / name, 0, 0, 0o700)
-    prepare_dir(OPS / "reports/fastapi-audit", 0, 0, 0o755)
+    prepare_dir(OPS / "reports/fastapi-audit", 0, FASTAPI_UID, 0o750)
     prepare_dir(OPS / "logs/cron/root", 0, 0, 0o700)
     prepare_dir(OPS / "logs/cron/albandrieu", user.pw_uid, user.pw_gid, 0o700)
 
