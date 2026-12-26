@@ -125,3 +125,13 @@ Current provider uncertainty remains `Unknown`, not a fabricated failure.
 An optional build-time last-known-good cache may exist for cold start, but it is
 generated and non-authoritative. It is not a replacement
 `homelab-services.json`.
+
+## Explicit API probe path
+
+Optional `apiProbePath` identifies an existing, inexpensive read-only GET on
+the **declared HTTP(S) backend**. It is independent of `probePath` (public HTTP
+readiness). Use a single absolute-path reference without query, fragment,
+credentials, traversal, redirects or an alternate host. Do not invent a
+route from a product name or from an API on a different port. Native S3/RESP
+and authenticated functional checks require their own protocol/evidence.
+See the [OpenSpec receipt](../openspec/changes/receive-observability-h05-h14/tasks.md).

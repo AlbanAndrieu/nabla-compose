@@ -34,6 +34,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: web
+          apiProbePath: /api/v1/version
     env_file:
       - /mnt/cpool/secrets/runtime/langflow/.env.secrets
     ports:

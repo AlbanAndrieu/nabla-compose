@@ -208,6 +208,16 @@ def _backend_from_port(
 def _projected_route(
     route: dict[str, Any], backend: dict[str, Any], source: str
 ) -> dict[str, Any]:
+    if "apiProbePath" in route:
+        path = route["apiProbePath"]
+        if (
+            not isinstance(path, str)
+            or not re.fullmatch(r"/[A-Za-z0-9._~/-]+", path)
+            or "//" in path
+            or any(part in {".", ".."} for part in path.split("/"))
+            or backend.get("appProtocol") not in {"http", "https"}
+        ):
+            raise ValueError(f"{source}: apiProbePath requires a safe relative HTTP(S) backend path")
     projected = {
         key: value for key, value in route.items()
         if key not in {"backend", "entityRef"}

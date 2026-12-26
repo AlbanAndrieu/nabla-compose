@@ -90,6 +90,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: web
+          apiProbePath: /api/status/
 
   netbox-worker:
     logging: *nabla-logging

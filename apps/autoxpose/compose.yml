@@ -33,6 +33,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: web
+          apiProbePath: /api/settings/status
     restart: unless-stopped
     mem_limit: 256m
     user: "568:568" # TrueNAS apps user

@@ -38,6 +38,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: web
+          apiProbePath: /_cluster/health
     env_file:
       - /mnt/cpool/compose/nabla-compose/apps/opensearch/.env
     environment:

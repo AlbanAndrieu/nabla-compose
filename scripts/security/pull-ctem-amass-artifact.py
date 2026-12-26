@@ -12,6 +12,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import stat
 import sys
 from zipfile import BadZipFile, ZipFile
@@ -23,7 +24,7 @@ from github_app_auth import installation_token
 REPO = "AlbanAndrieu/nabla-compose"
 WORKFLOW = "External attack surface (homelab)"
 TARGET = "public-amass-summary.json"
-PRIVATE_ROOT = Path("/mnt/cpool/ctem/amass/reports/external")
+PRIVATE_ROOT = Path("/mnt/cpool/nabla-ops/reports/ctem/amass/external")
 MAX_ARCHIVE = 4_000_000
 MAX_REPORT = 2_000_000
 SHA40 = re.compile(r"[0-9a-f]{40}\Z")
@@ -125,6 +126,8 @@ def unpack(archive: bytes, sha: str) -> bytes:
 
 
 def stage(content: bytes, run_id: int, root: Path = PRIVATE_ROOT) -> Path:
+    if root == PRIVATE_ROOT:
+        runpy.run_path(str(Path(__file__).with_name("prepare-nabla-ops-reports.py")))["prepare_ctem"]()
     if root.is_symlink():
         raise ValueError("private CTEM dir symlink")
     root.mkdir(parents=True, exist_ok=True, mode=0o700)

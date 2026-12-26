@@ -26,6 +26,17 @@ def evidence(execution="CI_SUCCESS", run_id=123, artifact="AVAILABLE", imported=
 
 
 class DashboardTests(unittest.TestCase):
+    def test_verified_counts_do_not_pass_scan_and_expire_after_24_hours(self):
+        gh, private = evidence()
+        record = private["records"][0]
+        record.update(findings={"critical": 2, "high": 0}, findings_verified=True,
+                      findings_observed_at=NOW.isoformat())
+        row = module.build(gh, private, NOW)["controls"][0]
+        self.assertEqual(row["findings"], {"critical": 2, "high": 0})
+        self.assertFalse(row["scan_validated"])
+        record["findings_observed_at"] = (NOW - timedelta(hours=25)).isoformat()
+        self.assertIsNone(module.build(gh, private, NOW)["controls"][0]["findings"])
+
     def test_stale_ci_remains_historical_not_current(self):
         gh, private = evidence()
         gh["controls"][0]["freshness"] = "STALE"

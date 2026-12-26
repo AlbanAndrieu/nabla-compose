@@ -70,6 +70,7 @@ services:
           visibility: public
           gatewayRef: resource:default/cloudflare-tunnel
           backendPort: web
+          apiProbePath: /api/health
           access:
             required: true
       # endoflife.date pkg:github/grafana/grafana

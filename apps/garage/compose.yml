@@ -97,6 +97,7 @@ services:
           visibility: lan
           gatewayRef: resource:default/truenas
           backendPort: admin
+          apiProbePath: /v2/GetClusterStatus
           riskAcceptance:
             id: garage-admin-lan-only
             status: rejected

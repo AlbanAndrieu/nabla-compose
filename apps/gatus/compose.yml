@@ -32,6 +32,8 @@ services:
           visibility: public
           gatewayRef: resource:default/cloudflare-tunnel
           backendPort: web
+          # Same read-only endpoint as scripts/truenas/diagnose-service-readiness.py.
+          probePath: /api/v1/endpoints/statuses
           access:
             required: true
     restart: unless-stopped
