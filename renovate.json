@@ -8,8 +8,9 @@
   ],
   "timezone": "Europe/Paris",
   "labels": ["dependencies", "renovate"],
-  "prConcurrentLimit": 2,
-  "branchConcurrentLimit": 2,
+  "prConcurrentLimit": 4,
+  "branchConcurrentLimit": 4,
+  "prHourlyLimit": 2,
   "rebaseWhen": "auto",
   "minimumReleaseAge": "7 days",
   "packageRules": [
@@ -33,10 +34,10 @@
       "automerge": true
     },
     {
-      "description": "Schedule Docker non-major updates weekly; isolate unrelated images",
+      "description": "Schedule Docker non-major updates three days per week; isolate unrelated images",
       "matchDatasources": ["docker"],
       "matchUpdateTypes": ["minor", "patch", "digest", "pinDigest"],
-      "schedule": ["* * * * 1"],
+      "schedule": ["* * * * 1,3,5"],
       "automerge": false
     },
     {

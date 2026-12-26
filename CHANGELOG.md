@@ -1,3 +1,10 @@
+## [0.264.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.264.0...0.264.1) (2026-12-26)
+
+
+### Performance Improvements
+
+* **renovate:** increase bounded update throughput ([#794](https://github.com/AlbanAndrieu/nabla-compose/issues/794)) ([61a70be](https://github.com/AlbanAndrieu/nabla-compose/commit/61a70be911d450f3351d8cb4c69604d76be45a16))
+
 # [0.264.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.263.0...0.264.0) (2026-12-25)
 
 
