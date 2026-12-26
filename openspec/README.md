@@ -44,6 +44,7 @@ La [roadmap canonique](../docs/roadmap-portfolio.md) conserve l'ordre, les preuv
 | H17 architecture/santé (pfSense retiré, raison UNKNOWN/STALE) | [reconcile-architecture-service-health](changes/reconcile-architecture-service-health/tasks.md) |
 | H05/H14 | [receive-observability-h05-h14](changes/receive-observability-h05-h14/tasks.md) |
 | H13/CRYPTO-03a–08 | [receive-ctem-crypto-h13](changes/receive-ctem-crypto-h13/tasks.md) |
+| H13/H10/H04 (étude placement scanners workstation et persistance TrueNAS, 26/12) | [plan-workstation-security-scanners](changes/plan-workstation-security-scanners/tasks.md) |
 | H13/H05 alertes d'intrusion (étude, demande du 23/12) | [define-intrusion-alerting](changes/define-intrusion-alerting/tasks.md) |
 | H16/H12 accès invités à échéance (BB-07, demande du 23/12) | [add-expiring-guest-access](changes/add-expiring-guest-access/tasks.md) |
 | H03/H09/H16/H02 résiduel | [receive-secret-identity-h03-h09-h16](changes/receive-secret-identity-h03-h09-h16/tasks.md) |
