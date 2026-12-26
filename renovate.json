@@ -102,7 +102,6 @@
       "description": "Defer non-urgent digest refresh behind patches",
       "matchUpdateTypes": ["digest", "pinDigest"],
       "prPriority": -5
-
     }
   ],
   "pre-commit": {
