@@ -39,8 +39,9 @@ class RenovateConfigContractTest(unittest.TestCase):
         vulnerability_alerts = self.config["vulnerabilityAlerts"]
         self.assertEqual(vulnerability_alerts["prConcurrentLimit"], 2)
         self.assertFalse(vulnerability_alerts["automerge"])
-        self.assertEqual(self.config["prConcurrentLimit"], 2)
-        self.assertEqual(self.config["branchConcurrentLimit"], 2)
+        self.assertEqual(self.config["prConcurrentLimit"], 4)
+        self.assertEqual(self.config["branchConcurrentLimit"], 4)
+        self.assertEqual(self.config["prHourlyLimit"], 2)
 
     def test_gitlab_runner_keeps_the_seven_day_release_quarantine(self) -> None:
         # La config GitLab active l'automerge plateforme : sans ce délai elle
@@ -80,10 +81,11 @@ class RenovateConfigContractTest(unittest.TestCase):
         self.assertTrue(hold["dependencyDashboardApproval"])
         self.assertFalse(hold["automerge"])
 
-    def test_weekly_docker_window_covers_delayed_monday_runs(self) -> None:
+    def test_docker_windows_cover_all_three_scheduled_runs(self) -> None:
         rule = next(r for r in self.config["packageRules"]
                     if r.get("matchDatasources") == ["docker"] and "schedule" in r)
-        self.assertEqual(rule["schedule"], ["* * * * 1"])
+        self.assertEqual(rule["schedule"], ["* * * * 1,3,5"])
+        self.assertIn('cron: "17 5 * * 1,3,5"', RENOVATE_WORKFLOW.read_text())
 
     def test_pre_commit_hooks_are_updated_by_renovate(self) -> None:
         # The pre-commit manager is disabled by default in Renovate.
