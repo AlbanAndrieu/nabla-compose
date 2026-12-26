@@ -47,6 +47,8 @@ class PrivateRefreshTests(unittest.TestCase):
                     mock.patch.object(refresh.os, "geteuid", return_value=0), \
                     mock.patch.object(refresh.os, "umask"), \
                     mock.patch.object(refresh, "require_private_dir"), \
+                    mock.patch.object(refresh, "prepare_layout"), \
+                    mock.patch.object(refresh, "publish_fastapi_report"), \
                     mock.patch.object(refresh, "execute", side_effect=execute), \
                     mock.patch.object(refresh.os, "replace"):
                 dest.mkdir(mode=0o700)

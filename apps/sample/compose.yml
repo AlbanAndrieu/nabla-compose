@@ -168,7 +168,9 @@ services:
 
     volumes:
       - /mnt/cpool/secrets/runtime/postgres/tls/ca.crt:/etc/nabla/pki/postgres-ca.crt:ro
-      - /mnt/cpool/logs/fastapi-audit:/run/nabla/audit:ro
+      - /mnt/cpool/nabla-ops/reports/fastapi-audit:/run/nabla/audit:ro
+      # Aggregate only; raw CTEM reports and DefectDojo imports stay private.
+      - /mnt/cpool/nabla-ops/reports/fastapi-ctem:/run/nabla-ctem:ro
 
     # Keep appliance probes on the trusted LAN while preserving public DNS
     # names for TLS hostname verification.

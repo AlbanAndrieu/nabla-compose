@@ -36,7 +36,7 @@ if str(CHECKOUT) not in sys.path:
     sys.path.insert(0, str(CHECKOUT))
 from scripts.lib.gatus_observations import interpret_monitor_result, probe_verdict  # noqa: E402
 
-DEFAULT_OUTPUT = Path("/mnt/cpool/logs/fastapi-audit/fastapi-audit-snapshot.json")
+DEFAULT_OUTPUT = Path("/mnt/cpool/nabla-ops/reports/fastapi-audit/fastapi-audit-snapshot.json")
 SAMPLE_URL = os.environ.get("SAMPLE_URL", "http://172.17.0.24:8091")
 GATUS_URL = os.environ.get("GATUS_URL", "http://172.17.0.24:8085")
 PROMETHEUS_URL = os.environ.get("PROMETHEUS_URL", "http://172.17.0.24:9090")

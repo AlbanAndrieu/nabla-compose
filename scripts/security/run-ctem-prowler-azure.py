@@ -19,7 +19,7 @@ import uuid
 ROOT = Path(__file__).resolve().parents[2]
 ATTRIBUTION = runpy.run_path(str(ROOT / "scripts/security/scan_attribution.py"))
 CANONICAL = Path("/mnt/cpool/compose/nabla-compose")
-REPORTS = Path("/mnt/cpool/prowler/reports")
+REPORTS = Path("/mnt/cpool/nabla-ops/reports/prowler")
 SECRET = Path("/mnt/cpool/secrets/runtime/prowler/.env.secrets")
 COMPOSE = ROOT / "config/security/ctem/prowler.compose.yml"
 DOCKER = ["docker", "--host", "unix:///var/run/docker.sock"]

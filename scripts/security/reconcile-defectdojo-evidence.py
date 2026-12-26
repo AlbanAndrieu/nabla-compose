@@ -17,6 +17,7 @@ import re
 import stat
 
 ROOT = Path("/mnt/cpool/defectdojo")
+VERIFIED = Path("/mnt/cpool/nabla-ops/reports/ctem/verified")
 MAX_CHILDREN = 256
 RUN_ID = re.compile(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}\Z")
 SOURCES = (
@@ -213,6 +214,39 @@ def private_zap(path: Path) -> tuple[str, str]:
     return "COMPLETE", "API_ACKNOWLEDGED_UNVERIFIED"
 
 
+def verified_findings(path: Path, source: str, kind: str, run_id: int,
+                      now: datetime, directory: Path | None = None) -> dict | None:
+    """Check receipt freshness and exact artifact/Test linkage, no raw findings."""
+    directory = VERIFIED if directory is None else directory
+    if not private_dir(directory) or directory.resolve() != directory:
+        return None
+    alias = {"site-alban": "alban", "site-bababou": "bababou"}.get(source, source)
+    receipt = read_json(directory / f"{alias}-{kind}-{run_id}.json")
+    marker = read_json(path.with_suffix(".import.json"))
+    ack = read_json(path.with_suffix(".import-response.json"))
+    if receipt is None or marker is None or ack is None:
+        return None
+    try:
+        stamp = datetime.fromisoformat(receipt["observed_at"])
+        counts = receipt["findings"]
+        if (stamp.tzinfo is None or not timedelta(0) <= now - stamp <= timedelta(hours=24)
+                or receipt["source"] != alias or receipt["kind"] != kind
+                or type(receipt["run_id"]) is not int or receipt["run_id"] != run_id
+                or receipt["state"] != "LIVE_TEST_PROCESSED" or receipt["findings_verified"] is not True
+                or receipt["sha256"] != marker["sha256"]
+                or receipt["test_id"] != ack.get("test_id", ack.get("test"))
+                or receipt["engagement"] != int(marker["engagement"])
+                or not isinstance(counts, dict) or set(counts) != {"critical", "high"}
+                or any(type(v) is not int or v < 0 for v in counts.values())
+                or type(receipt["indexed_findings"]) is not int
+                or sum(counts.values()) > receipt["indexed_findings"]):
+            return None
+    except (ValueError, KeyError, TypeError):
+        return None
+    return {"findings": counts, "findings_verified": True,
+            "findings_observed_at": stamp.isoformat()}
+
+
 def inventory(root: Path, now: datetime) -> dict:
     if now.tzinfo is None:
         raise ValueError("timezone-aware clock required")
@@ -239,13 +273,15 @@ def inventory(root: Path, now: datetime) -> dict:
             count += 1
             id_number = int(match.group(1))
             status = staged_state(path, source, id_number)
+            scanner = (match.group(2) if source == "site-alban"
+                       else "trivy" if source in {"compose", "fastapi-sample"} else "zap")
+            findings = (verified_findings(path, source, scanner, id_number, now)
+                        if status == "API_ACKNOWLEDGED_UNVERIFIED" else None)
             rows.append({"source": source, "run_id": id_number,
-                         "scanner": (match.group(2) if source == "site-alban"
-                                     else "trivy" if source in {"compose", "fastapi-sample"}
-                                     else "zap"),
+                         "scanner": scanner,
                          "state": ("INVALID_EVIDENCE" if status in
                                    {"INVALID_EVIDENCE", "INTEGRITY_MISMATCH"} else "STAGED"),
-                         "import": status, "freshness": age(path, now)})
+                         "import": status, "freshness": age(path, now), **(findings or {})})
         if not count:
             rows.append({"source": source, "state": "NOT_OBSERVED",
                          "import": "NOT_VERIFIED", "freshness": "UNVERIFIED"})
