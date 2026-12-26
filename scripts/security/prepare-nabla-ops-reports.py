@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Prepare private TrueNAS report directories; --check is offline and read-only."""
+
 from __future__ import annotations
 
 import argparse
@@ -22,25 +23,63 @@ def _validate_dir_mode(mode: int, *, traversal_only: bool = False) -> None:
         raise ValueError("report directory must be private or service-group readable")
 
 
+def _open_parent(path: Path) -> int:
+    """Open every ancestor without following symlinks; caller owns the returned fd."""
+    if not path.is_absolute() or path.name in {"", ".", ".."} or ".." in path.parts:
+        raise ValueError("absolute report directory required")
+    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    fd = os.open(path.anchor, flags)
+    try:
+        for part in path.parts[1:-1]:
+            child = os.open(part, flags, dir_fd=fd)
+            os.close(fd)
+            fd = child
+        return fd
+    except BaseException:
+        os.close(fd)
+        raise
+
+
+def _matches(info: os.stat_result, uid: int, gid: int, mode: int) -> bool:
+    return stat.S_ISDIR(info.st_mode) and info.st_uid == uid and info.st_gid == gid and stat.S_IMODE(info.st_mode) == mode
+
+
 def prepare_dir(path: Path, uid: int, gid: int, mode: int, *, traversal_only: bool = False) -> None:
-    """Never follow symlinks or change permissions of existing foreign data."""
+    """Apply the validated directory policy to an inode, never a path or a regular file."""
     _validate_dir_mode(mode, traversal_only=traversal_only)
-    if path.resolve() != path:
-        raise ValueError("symlink in report path")
-    if not path.exists():
-        path.mkdir(mode=mode)
-        os.chown(path, uid, gid)
-        os.chmod(path, mode)  # TrueNAS inherited ACLs may override mkdir mode.
-    info = path.lstat()
-    if (not stat.S_ISDIR(info.st_mode) or info.st_uid != uid
-            or info.st_gid != gid or stat.S_IMODE(info.st_mode) != mode):
-        # Docker can create an empty bind-mount directory before the producer.
-        if (stat.S_ISDIR(info.st_mode) and info.st_uid == 0 and not info.st_mode & 0o022
-                and not any(path.iterdir())):
-            os.chown(path, uid, gid)
-            os.chmod(path, mode)
-        else:
-            raise ValueError("report directory ownership or permissions need review")
+    parent_fd = _open_parent(path)
+    try:
+        created = False
+        try:
+            os.mkdir(path.name, mode=0o700, dir_fd=parent_fd)
+            created = True
+        except FileExistsError:
+            pass
+        fd = os.open(path.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
+        try:
+            info = os.fstat(fd)
+            if not created and _matches(info, uid, gid, mode):
+                return
+            # Docker can create an empty root-owned bind mount before the producer.
+            # Do not adopt a nonempty directory, and never broaden file permissions.
+            expected_owner = os.geteuid() if created else 0
+            if not stat.S_ISDIR(info.st_mode) or info.st_uid != expected_owner or (not created and info.st_mode & 0o022) or os.listdir(fd):
+                raise ValueError("report directory ownership or permissions need review")
+            # Inherited TrueNAS ACLs may override mkdir mode. Restrict the verified
+            # directory before reassignment, then apply only the allowlisted mode.
+            os.fchmod(fd, 0o700)
+            os.fchown(fd, uid, gid)
+            os.fchmod(fd, mode)
+            current = os.fstat(fd)
+            named = os.stat(path.name, dir_fd=parent_fd, follow_symlinks=False)
+            if (named.st_dev, named.st_ino) != (current.st_dev, current.st_ino):
+                raise ValueError("report directory was replaced during preparation")
+            if not _matches(current, uid, gid, mode):
+                raise ValueError("report directory policy did not converge")
+        finally:
+            os.close(fd)
+    finally:
+        os.close(parent_fd)
 
 
 def prepare_base() -> None:
