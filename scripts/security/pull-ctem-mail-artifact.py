@@ -16,6 +16,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import stat
 import sys
 import tempfile
@@ -30,7 +31,7 @@ REPO = "AlbanAndrieu/nabla-compose"
 WORKFLOW = "external-attack-surface.yml"
 WORKFLOW_NAME = "External attack surface (homelab)"
 REPORT_FILE = "public-mail-deep.json"
-REPORT_ROOT = Path("/mnt/cpool/ctem/amass/reports/mail")
+REPORT_ROOT = Path("/mnt/cpool/nabla-ops/reports/ctem/amass/mail")
 MAX_ZIP = 4_000_000
 MAX_JSON = 2_000_000
 SHA40 = re.compile(r"[0-9a-f]{40}\Z")
@@ -148,6 +149,8 @@ def private_dir(path: Path) -> None:
 
 
 def stage_report(report: bytes, run_id: int, dest: Path, store: bool = False) -> str:
+    if dest == REPORT_ROOT:
+        runpy.run_path(str(Path(__file__).with_name("prepare-nabla-ops-reports.py")))["prepare_ctem"]()
     private_dir(dest)
     path = dest / f"public-mail-deep-{run_id}.json"
     # Validate in a private temporary file before publishing the run filename.

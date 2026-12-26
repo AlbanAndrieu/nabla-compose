@@ -15,7 +15,7 @@ import tarfile
 from datetime import datetime, timezone
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_REPORT_DIR = "/mnt/cpool/security/scans"
+DEFAULT_REPORT_DIR = "/mnt/cpool/nabla-ops/reports/scans"
 
 
 def run() -> int:

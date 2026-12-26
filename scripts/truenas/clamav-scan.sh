@@ -11,7 +11,7 @@ set -uo pipefail
 APP=clamav
 CONTAINER=ix-clamav-clamav-1
 LOCK="${NABLA_APP_LOCK_DIR:-/run/lock}/nabla-app-${APP}.lock"
-HOST_LOGS=/mnt/cpool/logs
+HOST_LOGS="${NABLA_CLAMAV_REPORT_DIR:-/mnt/cpool/nabla-ops/reports/clamav}"
 # What comes from outside: SMB/NFS shares, mail, uploads, ISOs. The monthly full scan covers the rest.
 EXPOSED=(ftp share www workspace bababou jenkins-slave home iso bichon openclaw immich openwebui)
 
@@ -38,6 +38,16 @@ if reboot_phase="$(nabla_reboot_transaction_active)"; then
   exit 0
 fi
 
+umask 077
+if [[ -n "${NABLA_CLAMAV_REPORT_DIR:-}" ]]; then
+  mkdir -p "${HOST_LOGS}" || exit 2
+elif [[ ! -d "${HOST_LOGS}" ]]; then
+  python3 "${guard_dir}/../security/prepare-nabla-ops-reports.py" --apply || exit 2
+fi
+if [[ -L "${HOST_LOGS}" || "$(stat -c '%u:%a' "${HOST_LOGS}")" != "0:700" ]]; then
+  echo "❌ ClamAV report directory is not private" >&2
+  exit 2
+fi
 exec 9>"${LOCK}"
 flock -n 9 || {
   echo "❌ another job holds ${LOCK}" >&2
@@ -78,11 +88,10 @@ if ! docker exec "${CONTAINER}" clamdscan --ping 120:15 >/dev/null 2>&1; then
   finish 2
 fi
 
-out="$(mktemp)"
-trap 'rm -f "${out}"' EXIT
-log="/mnt/logs/clamav-scan-${mode}-$(date +%Y-%m-%d_%H-%M).log"
+out="$(mktemp "${HOST_LOGS}/clamav-scan-${mode}-$(date +%Y-%m-%d_%H-%M)-XXXXXX.log")" || finish 2
+chmod 600 "${out}" || finish 2
 started=${SECONDS}
-docker exec "${CONTAINER}" clamdscan --multiscan --fdpass --infected --log="${log}" "${paths[@]}" >"${out}" 2>&1
+docker exec "${CONTAINER}" clamdscan --multiscan --fdpass --infected "${paths[@]}" >"${out}" 2>&1
 rc=$?
 elapsed=$((SECONDS - started))
 
@@ -97,6 +106,6 @@ case "${rc}" in
   1) icon=🦠 ;;
   *) icon=❌ ;;
 esac
-echo "${icon} ClamAV ${mode} : ${infected:-?} infecté(s), ${errors:-0} erreur(s), $((elapsed / 3600))h$(printf '%02d' $((elapsed % 3600 / 60))) (${log#/mnt/logs/})"
+echo "${icon} ClamAV ${mode} : ${infected:-?} infecté(s), ${errors:-0} erreur(s), $((elapsed / 3600))h$(printf '%02d' $((elapsed % 3600 / 60))) (${out})"
 ((rc <= 2)) || rc=2
 finish "${rc}"

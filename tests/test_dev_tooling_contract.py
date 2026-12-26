@@ -234,6 +234,21 @@ class DeveloperToolingContractTests(unittest.TestCase):
         precommit = (ROOT / ".github/workflows/pre-commit.yml").read_text(encoding="utf-8")
         self.assertIn("jdx/mise-action@", precommit)
         self.assertIn("uv sync --frozen", precommit)
+        self.assertIn("install_args: python uv node pre-commit ruff", precommit)
+        mise = tomllib.loads((ROOT / "mise.toml").read_text(encoding="utf-8"))
+        lock = tomllib.loads((ROOT / "mise.lock").read_text(encoding="utf-8"))
+        uv = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
+        for tool in ("python", "node", "uv", "pre-commit", "ruff"):
+            locked = lock["tools"][tool][0]
+            self.assertEqual(mise["tools"][tool], locked["version"])
+            self.assertIn(mise["tools"][tool], locked["specifiers"])
+        pre_commit = next(pkg for pkg in uv["package"] if pkg["name"] == "pre-commit")
+        self.assertEqual(mise["tools"]["pre-commit"], pre_commit["version"])
+        gate = (ROOT / "scripts/agent-quality-gate.sh").read_text(encoding="utf-8")
+        self.assertLess(
+            gate.index('${ROOT}/.venv/bin/pre-commit'),
+            gate.index('${DEV_VENV}/bin'),
+        )
 
     def test_biome_leaves_yaml_and_markdown_to_their_contracts(self) -> None:
         # Biome 2.6 formate YAML et Markdown : il réalignait les tableaux de la

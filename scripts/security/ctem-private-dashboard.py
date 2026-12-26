@@ -30,7 +30,7 @@ MAX_INPUT = 256_000
 MAX_HOURS = 192
 
 
-def timestamp(value: object, now: datetime) -> bool:
+def timestamp(value: object, now: datetime, max_hours: int = MAX_HOURS) -> bool:
     if not isinstance(value, str):
         return False
     try:
@@ -38,7 +38,7 @@ def timestamp(value: object, now: datetime) -> bool:
     except ValueError:
         return False
     return (parsed.tzinfo is not None and
-            timedelta(0) <= now - parsed <= timedelta(hours=MAX_HOURS))
+            timedelta(0) <= now - parsed <= timedelta(hours=max_hours))
 
 
 def load_private_json(path: Path) -> dict:
@@ -216,6 +216,15 @@ def build(github: dict, private: dict, now: datetime,
                     if imported in {"STAGED_NO_IMPORT_PROOF", "PENDING_REVIEW",
                                     "API_ACKNOWLEDGED_UNVERIFIED", "IMPORT_FAILED"}:
                         row["import"] = imported
+                    counts = item.get("findings")
+                    if (imported == "API_ACKNOWLEDGED_UNVERIFIED"
+                            and item.get("findings_verified") is True
+                            and timestamp(item.get("findings_observed_at"), now, 24)
+                            and isinstance(counts, dict) and set(counts) == {"critical", "high"}
+                            and all(type(value) is int and 0 <= value <= 102_400_000
+                                    for value in counts.values())):
+                        row.update(findings=counts, findings_verified=True,
+                                   findings_observed_at=item["findings_observed_at"])
                 elif item.get("state") == "INVALID_EVIDENCE":
                     row["coverage"] = "INVALID_EVIDENCE"
             elif len(matched) > 1:
@@ -240,7 +249,9 @@ def html_view(report: dict) -> str:
     cells = []
     for item in report["controls"]:
         values = (item["id"], item["category"], item["execution"],
-                  item["artifact"], item["freshness"], item["coverage"], item["import"])
+                  item["artifact"], item["freshness"], item["coverage"], item["import"],
+                  (item.get("findings") or {}).get("critical", "—"),
+                  (item.get("findings") or {}).get("high", "—"))
         cells.append("<tr>" + "".join("<td>" + escape(str(v)) + "</td>"
                                          for v in values) + "</tr>")
     crypto_rows = "".join("<tr>" + "".join("<td>" + escape(str(item[k])) + "</td>"
@@ -255,11 +266,11 @@ def html_view(report: dict) -> str:
             "<meta name='viewport' content='width=device-width, initial-scale=1'>"
             "<title>CTEM · preuve privée</title><style>" + css + "</style><main>"
             "<h1>CTEM · preuves des contrôles</h1><p>Lecture seule · aucun scan "
-            "ni finding certifié · traitement DefectDojo live non attesté.</p>"
+            "ni complétude certifiée · compteurs indexés sur reçu privé frais.</p>"
             "<p>GitHub à jour : " + str(report["github_report_fresh"]).lower()
             + " · TrueNAS à jour : " + str(report["private_report_fresh"]).lower()
             + "</p><table><thead><tr><th>Contrôle</th><th>Type</th><th>CI</th>"
-            "<th>Artefact</th><th>Fraîcheur CI</th><th>Couverture</th><th>DefectDojo</th>"
+            "<th>Artefact</th><th>Fraîcheur CI</th><th>Couverture</th><th>DefectDojo</th><th>Critical</th><th>High</th>"
             "</tr></thead><tbody>" + "".join(cells) + "</tbody></table><h2>Crypto · inventaire par point d’observation</h2>"
             "<p>Offres, clés publiques et protocoles observés : aucune attestation de blocage "
             "ou de conformité. Les compteurs de politique ne sont pas des vulnérabilités.</p>"
