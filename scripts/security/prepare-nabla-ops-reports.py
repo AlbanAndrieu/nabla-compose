@@ -49,12 +49,12 @@ def prepare_dir(path: Path, uid: int, gid: int, mode: int, *, traversal_only: bo
     _validate_dir_mode(mode, traversal_only=traversal_only)
     parent_fd = _open_parent(path)
     try:
-        created = False
         try:
             os.mkdir(path.name, mode=0o700, dir_fd=parent_fd)
-            created = True
         except FileExistsError:
-            pass
+            created = False  # Existing entries are validated before any change.
+        else:
+            created = True
         fd = os.open(path.name, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW, dir_fd=parent_fd)
         try:
             info = os.fstat(fd)
