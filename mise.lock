@@ -638,7 +638,7 @@ url_api = "https://api.github.com/repos/opentofu/opentofu/releases/assets/896043
 [[tools.pre-commit]]
 version = "4.7.0"
 backend = "aqua:pre-commit/pre-commit"
-specifiers = ["latest"]
+specifiers = ["4.7.0"]
 unsupported_platforms = ["windows-x64"]
 
 [tools.pre-commit."platforms.linux-arm64"]
@@ -767,7 +767,7 @@ provenance = "github-attestations"
 [[tools.ruff]]
 version = "0.17.8"
 backend = "aqua:astral-sh/ruff"
-specifiers = ["latest"]
+specifiers = ["0.17.8"]
 
 [tools.ruff."platforms.linux-arm64"]
 checksum = "sha256:331d7d3e4a1c2f2faf54336f796c5b77f31befd57fab370b9eeec02b29c46e19"

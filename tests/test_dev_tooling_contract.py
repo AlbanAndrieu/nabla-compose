@@ -239,7 +239,9 @@ class DeveloperToolingContractTests(unittest.TestCase):
         lock = tomllib.loads((ROOT / "mise.lock").read_text(encoding="utf-8"))
         uv = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
         for tool in ("python", "node", "uv", "pre-commit", "ruff"):
-            self.assertEqual(mise["tools"][tool], lock["tools"][tool][0]["version"])
+            locked = lock["tools"][tool][0]
+            self.assertEqual(mise["tools"][tool], locked["version"])
+            self.assertIn(mise["tools"][tool], locked["specifiers"])
         pre_commit = next(pkg for pkg in uv["package"] if pkg["name"] == "pre-commit")
         self.assertEqual(mise["tools"]["pre-commit"], pre_commit["version"])
         gate = (ROOT / "scripts/agent-quality-gate.sh").read_text(encoding="utf-8")
