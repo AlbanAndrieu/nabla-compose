@@ -4,6 +4,7 @@ from contextlib import redirect_stdout
 import io
 import json
 from pathlib import Path
+import re
 import runpy
 import shlex
 import subprocess
@@ -55,6 +56,17 @@ class PgGvmQualificationTests(unittest.TestCase):
         self.assertIn("Docker execution failed", result.stderr)
         self.assertEqual(result.stderr.count("DL4006"), 1)
         self.assertNotIn("fixture text", result.stderr)
+
+    def test_hadolint_excludes_ignore_patterns_not_dockerfiles(self):
+        config = (ROOT / ".pre-commit-config.yaml").read_text()
+        hook = config.split("- id: hadolint\n", 1)[1].split("\n  # GitHub Actions", 1)[0]
+        self.assertIn("mise --no-config exec hadolint@2.15.1 -- hadolint", hook)
+        pattern = re.search(r"exclude: '([^']+)'", hook)
+        self.assertIsNotNone(pattern)
+        regex = re.compile(pattern.group(1))
+        self.assertIsNotNone(regex.search("config/security/ctem/pg-gvm/Dockerfile.dockerignore"))
+        self.assertIsNone(regex.search("config/security/ctem/pg-gvm/Dockerfile"))
+        self.assertIsNone(regex.search("Dockerfile.prod"))
 
     def test_build_uses_exact_existing_pg_base_and_never_upgrades_installed_packages(self):
         dockerfile = (LAB / "Dockerfile").read_text()
