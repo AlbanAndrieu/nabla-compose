@@ -26,7 +26,7 @@ def candidate(**changes):
 
 
 def write_fixture(path: Path, content: bytes, mode: int):
-    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, mode)
+    fd = os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY, 0o600)
     with os.fdopen(fd, "wb") as stream:
         os.fchmod(stream.fileno(), mode)
         stream.write(content)
