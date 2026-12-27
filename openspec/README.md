@@ -56,6 +56,7 @@ La [roadmap canonique](../docs/roadmap-portfolio.md) conserve l'ordre, les preuv
 | H04 résidu WAN (hors lab privé) | [receive-wan-controls-h04](changes/receive-wan-controls-h04/tasks.md) |
 | H04/HP/TP | [complete-deception-components](changes/complete-deception-components/tasks.md) |
 | H04/H10/TP | [complete-deception-profile](changes/complete-deception-profile/tasks.md) |
+| CB-02/06/09 — CyberBench (P0/P1/P3) | [add-cyberbench-infrastructure](changes/add-cyberbench-infrastructure/tasks.md) |
 | AISEC | [add-ai-security-lab](changes/add-ai-security-lab/tasks.md) |
 
 H01/H02 : gates CSI et backup déjà reçues, reliquat H02 identité dans H03. H06 : FastAPI propriétaire (UI Cloud/OWNER). H07 pfSense suspendu, H15 média/VPN différé, IPv6 Freebox/R7000 différé : pas de tâche active ni réactivation. H08 non urgent, à arbitrer. TP-09/HP-08/09/12 restent conditionnels dans DECEPTION. H17 → H05 → H13 → H10 → H16 → H04 → H19 → H18 reste l'ordre global. H11/H12/H14/H20/H21 sous dépendances, pas de réordonnancement.
