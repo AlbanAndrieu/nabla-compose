@@ -14,14 +14,14 @@ Les scanners de calcul SHALL utiliser exclusivement le worker workstation autori
 
 ### Requirement: Persistance et privilèges PostgreSQL
 
-Le système SHALL conserver les données persistantes sur TrueNAS et SHALL refuser l'extension Greenbone mutualisée tant que la compatibilité et le moindre privilège ne sont pas prouvés.
+Le système SHALL conserver les données persistantes sur le cluster PostgreSQL partagé TrueNAS. L'extension pg-gvm SHALL être installée uniquement dans `gvmd`. Le rôle upstream `dba SUPERUSER NOINHERIT NOLOGIN` est accepté explicitement par l'opérateur ; le login `gvmd_runtime` SHALL pouvoir SET ROLE dba, sans héritage ni option ADMIN.
 
 #### Scenario: Extension ou privilèges non conformes
-- **WHEN** pg-gvm ne passe pas la recette du major exact ou gvmd nécessite l'appartenance à un rôle superuser partagé
-- **THEN** le cluster partagé n'est pas modifié ; une instance dédiée bornée sur TrueNAS peut être proposée à l'opérateur.
+- **WHEN** pg-gvm ne passe pas la recette du major exact ou le login ne respecte pas le contrat dba accepté
+- **THEN** l'activation reste bloquée ; aucun cluster supplémentaire n'est créé automatiquement.
 
 #### Scenario: Restauration et isolation
-- **WHEN** une restauration de test ou la simulation de charge de feed échoue ou lit une autre base
+- **WHEN** une restauration de test ou la simulation de charge de feed échoue, ou l'accès direct avant SET ROLE n'est pas conforme
 - **THEN** l'activation reste bloquée et la preuve de rollback est conservée.
 
 ### Requirement: Collecte indépendante et périmètre
@@ -67,3 +67,35 @@ Les projets Zeek et osquery SHALL commencer par des données agrégées sans inf
 #### Scenario: Pack Ubuntu
 - **WHEN** le pack osquery est étudié sur Ubuntu de confiance
 - **THEN** ses requêtes planifiées retournent seulement des comptages, sans données brutes ni activation de Wazuh ou accès réseau par le guest.
+
+### Requirement: Bascule Amass à producteur unique
+
+Le canari Amass sur workstation SHALL rester suspendu sans egress ajouté et réutiliser la base assetdb avec TLS verify-full. Après enrôlement, les deux producteurs SHALL détenir le même verrou coopératif exclusif et vérifier le sélecteur avant toute découverte ; aucun repli automatique.
+
+#### Scenario: Verrou, état ou stockage indisponible
+- **WHEN** la fence est absente après enrôlement, le verrou est détenu, les métadonnées sont incorrectes ou le producteur n'est pas sélectionné
+- **THEN** le producteur est refusé avant le scan et aucune base éphémère n'est substituée à assetdb sur Talos.
+
+#### Scenario: Bascule ou retour arrière
+- **WHEN** le canari ou l'ancien cron doit reprendre la production
+- **THEN** le changement de sélection est réalisé sous le même verrou après preuve d'arrêt de l'autre producteur et recette NFS inter-hôtes ; en cas de doute aucun failover automatique n'a lieu.
+
+### Requirement: Qualification Greenbone séparée du cluster partagé
+
+La recette pg-gvm SHALL s'exécuter sur un cluster PostgreSQL 18 jetable, basé sur une image et des paquets épinglés, sans connexion ni volume de production. Elle SHALL refuser toute substitution silencieuse du PostgreSQL de référence ; aucun résultat SQL seul ne qualifie le runtime gvmd.
+
+#### Scenario: Qualification sans accès au homelab
+- **WHEN** une PR modifie le Dockerfile, le SQL ou le lanceur de qualification, ou le dispatch manuel est approuvé
+- **THEN** un runner GitHub hébergé réalise seulement le build épinglé et les fixtures synthétiques sans réseau, sans secret ni volume de production ; aucun scan, push d'image ou déploiement n'est autorisé. Le verdict reste distinct du runtime gvmd.
+
+#### Scenario: Dépendance ou privilège incompatible
+- **WHEN** la recette ne conserve pas les paquets existants ou le rôle runtime n'a pas le SET ROLE dba prévu, hérite de dba ou possède d'autres privilèges inattendus via SET ou USAGE
+- **THEN** la recette est refusée ; la branche cluster partagé reste non qualifiée, même si l'extension est disponible.
+
+#### Scenario: Isolation et restauration
+- **WHEN** l'extension C est testée sous le compte dédié
+- **THEN** les tests pgTAP portent sur des valeurs synthétiques, une base voisine refuse la connexion directe avant SET ROLE (dba a accès au cluster) et une sauvegarde/restauration est vérifiée dans le cluster jetable ; toute preuve manquante reste NOT_RUN.
+
+#### Scenario: Préflight Talos avant scanner
+- **WHEN** le candidat de préflight est rendu pour un hôte PostgreSQL privé explicitement revu
+- **THEN** un Job suspendu sur le worker autorisé effectue uniquement des lectures avec TLS verify-full et une règle egress TCP 5432 /32 ; aucun secret, scanner, Service public, PVC ou migration n'est généré. Un PASS SQL/TLS ne déverrouille pas le déploiement gvmd.

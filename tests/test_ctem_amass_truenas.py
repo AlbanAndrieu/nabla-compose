@@ -5,6 +5,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 RUNNER = ROOT / "scripts/security/run-ctem-amass-truenas.sh"
+WORKER = ROOT / "scripts/security/run-ctem-amass-truenas-worker.sh"
 COMPOSE = ROOT / "config/security/ctem/amass-job.compose.yml"
 CRON = ROOT / "scripts/cron.sh"
 BOOTSTRAP = ROOT / "scripts/truenas/bootstrap-ctem-amass-db.sh"
@@ -48,7 +49,7 @@ class AmassTrueNASContractTests(unittest.TestCase):
         self.assertNotIn("cronjob.create", source)
 
     def test_runner_has_lock_and_private_export(self):
-        source = RUNNER.read_text(encoding="utf-8")
+        source = RUNNER.read_text(encoding="utf-8") + WORKER.read_text(encoding="utf-8")
         for expected in ("flock -n", "umask 077", "--no-deps", "--pull never",
                          "--private-output", "stat -c '%u:%a'", "--check",
                          "--mode active", "CTEM_AMASS_ACTIVE_APPROVED"):

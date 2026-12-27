@@ -145,8 +145,15 @@ repos:
   - repo: https://github.com/hadolint/hadolint
     rev: v2.15.1
     hooks:
-      - id: hadolint-docker
-        name: "🐳 hadolint · Validate Dockerfile"
+      - id: hadolint
+        name: "🐳 hadolint · Validate Dockerfile (mise 2.15.1)"
+        # Canonical pinned native tool, identical in CI and workstation hooks.
+        # The explicit tool argument does not mutate the repository lockfile.
+        entry: mise --no-config exec hadolint@2.15.1 -- hadolint
+        args: [--no-color, --format, tty]
+        # identify also tags Dockerfile.dockerignore as dockerfile. It is an
+        # ignore-pattern file, not Dockerfile syntax; the build validates it.
+        exclude: '\.dockerignore$'
 
   # GitHub Actions: actionlint checks workflow syntax/expressions (and embedded
   # shell via ShellCheck); zizmor audits workflow security (pinning, injection,

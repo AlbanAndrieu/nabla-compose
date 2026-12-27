@@ -226,6 +226,8 @@ def postgres_config(source: dict[str, str], work: Path) -> Path | None:
         raise ValueError("Amass PostgreSQL CA missing")
     if not re.fullmatch(r"[a-z][a-z0-9_]{0,62}", user):
         raise ValueError("invalid PostgreSQL role")
+    if source.get("CTEM_RUNTIME") == "talos-workstation" and user != "amass":
+        raise ValueError("workstation must use the dedicated Amass PostgreSQL role")
     if not re.fullmatch(r"[a-zA-Z0-9.-]{1,253}", host):
         raise ValueError("invalid PostgreSQL host")
     if source.get("PGSSLMODE", "verify-full") != "verify-full":
@@ -296,9 +298,11 @@ def discover(binary: Path, domains: list[str], mode: str = "passive") -> tuple[l
         scope = ",".join(domains)
         try:
             config = postgres_config(os.environ, work)
-            if os.environ.get("GITHUB_ACTIONS") == "true" and config is not None:
+            workstation = os.environ.get("CTEM_RUNTIME") == "talos-workstation"
+            external = os.environ.get("GITHUB_ACTIONS") == "true"
+            if external and (config is not None or workstation):
                 return [], 0, "EXTERNAL_PERSISTENCE_FORBIDDEN"
-            if mode == "active" and config is None and os.environ.get("GITHUB_ACTIONS") != "true":
+            if (mode == "active" or workstation) and config is None and not external:
                 return [], 0, "POSTGRES_CONFIGURATION_REQUIRED"
             # The GitHub-hosted *external* vantage uses ephemeral Amass storage.
             # It MUST NOT be permitted to access the TrueNAS PostgreSQL server.
@@ -363,7 +367,7 @@ def discover(binary: Path, domains: list[str], mode: str = "passive") -> tuple[l
         return candidates, rejected, "OBSERVED_NOT_CERTIFIED"
 
 
-def main() -> int:
+def inventory_main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--amass", required=True, type=Path)
     parser.add_argument("--mode", choices=("passive", "active"), default="passive")
@@ -403,7 +407,7 @@ def main() -> int:
         "scan_mode": args.mode,
         "asset_database": (
             "ephemeral-external" if os.environ.get("GITHUB_ACTIONS") == "true"
-            else "shared-postgresql/assetdb" if args.mode == "active" else "unspecified"
+            else "shared-postgresql/assetdb" if args.mode == "active" or os.environ.get("CTEM_RUNTIME") == "talos-workstation" else "unspecified"
         ),
         "checked_at": checked_at,
         "source_revision": os.environ.get("GITHUB_SHA"),
@@ -437,6 +441,23 @@ def main() -> int:
         and catalog_summary["status"] == "OBSERVED_NOT_CERTIFIED"
         else 3
     )
+
+
+def main() -> int:
+    if os.environ.get("CTEM_RUNTIME") != "talos-workstation":
+        return inventory_main()
+    # Only the workstation candidate uses this shared NFS fence. No legacy
+    # fallback on a missing PVC, malformed state, or concurrent producer.
+    fence = runpy.run_path(str(Path(__file__).with_name("ctem_amass_fence.py")))
+    try:
+        fd = fence["acquire"](fence["WORKER_FENCE"], "workstation")
+    except (OSError, ValueError):
+        print("CTEM_AMASS_FENCE_REFUSED")
+        return 75
+    try:
+        return inventory_main()
+    finally:
+        os.close(fd)
 
 
 if __name__ == "__main__":

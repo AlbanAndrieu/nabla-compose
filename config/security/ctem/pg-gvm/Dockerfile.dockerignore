@@ -1,0 +1,10 @@
+**
+!pg-gvm-preflight.sql
+!pg-gvm-runtime-gate.sql
+!pg-gvm/
+!pg-gvm/Dockerfile
+!pg-gvm/setup.sql
+!pg-gvm/smoke.sql
+!pg-gvm/run.sh
+!pg-gvm/bootstrap.sql
+!pg-gvm/install-packages.sh
