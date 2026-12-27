@@ -13,7 +13,7 @@ import unittest
 from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
-LAB = ROOT / "config/security/ctem/pg-gvm-lab"
+LAB = ROOT / "config/security/ctem/pg-gvm"
 GATE = ROOT / "config/security/ctem/pg-gvm-runtime-gate.sql"
 SCRIPTS = ROOT / "scripts/security"
 RENDERER = runpy.run_path(str(SCRIPTS / "render-gvm-db-preflight-job.py"))
@@ -32,7 +32,7 @@ class PgGvmQualificationTests(unittest.TestCase):
     def test_build_uses_exact_existing_pg_base_and_never_upgrades_installed_packages(self):
         dockerfile = (LAB / "Dockerfile").read_text()
         backup = (ROOT / "apps/postgresbackup/compose.yml").read_text()
-        base = next(line.split(" ", 1)[1] for line in dockerfile.splitlines() if line.startswith("FROM "))
+        base = next(line.split()[1] for line in dockerfile.splitlines() if line.startswith("FROM "))
         self.assertIn(f"image: {base}", backup)
         self.assertIn("18.6-1.pgdg13+2", dockerfile)
         self.assertIn("postgresql-18-pg-gvm=22.6.18-1.pgdg13+2", dockerfile)
@@ -47,6 +47,21 @@ class PgGvmQualificationTests(unittest.TestCase):
         self.assertIn("USER 999:999", dockerfile)
         self.assertIn('"/usr/bin/env", "-i"', dockerfile)
 
+    def test_server_target_is_not_a_fixture_and_bootstrap_is_scoped(self):
+        dockerfile = (LAB / "Dockerfile").read_text()
+        server, fixture = dockerfile.split("FROM server AS qualification", 1)
+        self.assertIn(" AS server", server)
+        self.assertNotIn("postgresql-18-pgtap", server)
+        self.assertNotIn("ENTRYPOINT [", server)
+        self.assertIn("postgresql-18-pgtap", fixture)
+        self.assertTrue((LAB / "run.sh").stat().st_mode & 0o100)
+        script = (ROOT / "scripts/truenas/bootstrap-ctem-gvm-db.sh").read_text()
+        self.assertIn("postgres_shared_container", script)
+        self.assertIn("CTEM_GVM_DBA_APPROVED", script)
+        self.assertIn("postgres_ensure_role_database", script)
+        self.assertIn("pg-gvm-runtime-gate.sql", script)
+        self.assertNotIn("docker run", script)
+
     def test_gate_is_read_only_checks_actual_login_extension_and_set_or_inherit(self):
         source = GATE.read_text()
         sql = " ".join(line.strip() for line in source.splitlines() if not line.lstrip().startswith("--"))
@@ -60,13 +75,21 @@ class PgGvmQualificationTests(unittest.TestCase):
         self.assertIn("pg_has_role(current_user, oid, 'SET')", sql)
         self.assertIn("pg_has_role(current_user, oid, 'USAGE')", sql)
         self.assertIn("starts_with(rolname, 'pg_')", sql)
+        self.assertIn("r.rolname = 'dba'", sql)
+        self.assertIn("r.rolsuper AND NOT r.rolcanlogin AND NOT r.rolinherit", sql)
+        self.assertIn("m.set_option AND NOT m.inherit_option AND NOT m.admin_option", sql)
+        self.assertIn("rolname <> 'dba'", sql)
         self.assertIn("ELSE 'SQL_CONTRACT_REFUSED'", sql)
 
     def test_fixture_includes_real_c_functions_negative_db_and_backup_restore(self):
         smoke = (LAB / "smoke.sql").read_text()
         setup = (LAB / "setup.sql").read_text()
         runtime = (LAB / "run.sh").read_text()
-        self.assertIn('CREATE EXTENSION "pg-gvm"', setup)
+        bootstrap = (LAB / "bootstrap.sql").read_text()
+        self.assertIn('CREATE EXTENSION IF NOT EXISTS "pg-gvm"', bootstrap)
+        self.assertIn("CREATE ROLE dba SUPERUSER NOINHERIT NOLOGIN", bootstrap)
+        self.assertIn("GRANT dba TO gvmd_runtime WITH ADMIN FALSE, INHERIT FALSE, SET TRUE", bootstrap)
+        self.assertIn(r"\ir bootstrap.sql", setup)
         self.assertIn("CREATE EXTENSION pgtap", setup)
         self.assertIn("NOSUPERUSER NOINHERIT NOCREATEDB NOCREATEROLE", setup)
         self.assertIn("SELECT plan(10)", smoke)
@@ -78,11 +101,12 @@ class PgGvmQualificationTests(unittest.TestCase):
         self.assertIn("pg_prove --dbname gvmd --username gvmd_runtime", runtime)
         self.assertIn("GRANT fixture_dba TO gvmd_runtime", runtime)
         self.assertIn("WITH INHERIT TRUE, SET FALSE", runtime)
-        self.assertEqual(runtime.count("expect_gate SQL_CONTRACT_REFUSED"), 2)
+        self.assertEqual(runtime.count("expect_gate SQL_CONTRACT_REFUSED"), 3)
+        self.assertIn("SET ROLE dba; SELECT current_user; RESET ROLE;", runtime)
         self.assertIn('permission denied for database "fixture_neighbor"', runtime)
         self.assertIn("pg_dump -w -Fc", runtime)
         self.assertIn("pg_restore --exit-on-error", runtime)
-        self.assertIn("GVMD_RUNTIME_NOT_RUN; TLS_NOT_RUN; FEED_LOAD_NOT_RUN; SHARED_CLUSTER_UNQUALIFIED", runtime)
+        self.assertIn("GVMD_RUNTIME_NOT_RUN; TLS_NOT_RUN; FEED_LOAD_NOT_RUN; SHARED_CLUSTER_DBA_ACCEPTED", runtime)
 
     def test_launcher_requires_approval_and_never_pulls_or_mounts_host_data(self):
         # A fake executable only records local CLI arguments; no Docker daemon,
@@ -177,7 +201,7 @@ class PgGvmKubernetesPreflightTests(unittest.TestCase):
         command = container["args"][0]
         self.assertIn("pg_stat_ssl", command)
         self.assertIn("SQL_CONTRACT_PASS", command)
-        self.assertIn("SHARED_CLUSTER_UNQUALIFIED", command)
+        self.assertIn("SHARED_CLUSTER_DBA_ACCEPTED", command)
         self.assertIn("2>/dev/null", command)
         self.assertTrue(shlex.split(command))
 
@@ -204,7 +228,7 @@ class PgGvmKubernetesPreflightTests(unittest.TestCase):
                     )
                     self.assertEqual(result.returncode, expected, result.stderr)
                     self.assertNotIn("private error", result.stdout)
-                    self.assertIn("SHARED_CLUSTER_UNQUALIFIED" if expected == 0 else "REFUSED", result.stdout)
+                    self.assertIn("SHARED_CLUSTER_DBA_ACCEPTED" if expected == 0 else "REFUSED", result.stdout)
 
     def test_bad_endpoint_run_and_review_ref_refused(self):
         for changes in (

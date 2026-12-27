@@ -214,9 +214,9 @@ Le fichier [Compose historique](../../openvas/docker-compose-openvas.yml) n'est
 pas réactivé : socket/PGDATA partagés, Redis manquant, privilèges du scanner
 incompatibles avec Restricted. Aucun service supplémentaire sur TrueNAS.
 
-### Image de qualification jetable
+### Image serveur et qualification jetable
 
-[Dockerfile](../../config/security/ctem/pg-gvm-lab/Dockerfile), même image
+[Dockerfile](../../config/security/ctem/pg-gvm/Dockerfile), même image
 `postgres:18.6-trixie` par digest que [postgresbackup](../../apps/postgresbackup/compose.yml).
 Le [Dockerfile officiel 18.6-trixie](https://github.com/docker-library/postgres/blob/e00e1bd34ec5c8a8e7ad89b273b3d42efaf6d5bc/18/trixie/Dockerfile)
 confirme le packaging PGDG `18.6-1.pgdg13+2`, condition vérifiée dans le build
@@ -227,6 +227,20 @@ liste `postgresql-18-pg-gvm=22.6.18-1.pgdg13+2` pour amd64 ; le
 est également épinglé à `1.3.4-2.pgdg13+1`. Le pool indique la disponibilité,
 pas la compatibilité runtime ni la présence dans l'index APT actuel.
 Pas de clé ou dépôt de confiance ajouté, pas de paquet hôte ni de downgrade.
+Le Dockerfile fournit `server` (POSTGRES officiel + pg-gvm, sans pgTAP, sans
+modification de l'entrypoint) et `qualification` (défaut, tests jetables).
+Build serveur sur workstation/CI, jamais d'APT sur TrueNAS :
+
+```bash
+mise exec -- docker build --platform linux/amd64 --target server \
+  -t pg-gvm:18.6 -f config/security/ctem/pg-gvm/Dockerfile config/security/ctem
+```
+
+Après réception du build, publier l'image dans Nexus par digest et remplacer
+uniquement l'image de l'App PostgreSQL existante, après backup et vérification
+du major 18.6, de l'architecture et du packaging. Garder PGDATA et ses volumes.
+Pas de deuxième serveur. `EXPECTED_SERVER_PACKAGE_SET_SHA256` permet de
+reproduire l'inventaire serveur ; la fixture garde son empreinte distincte.
 Si une version n'est plus résoluble, la construction doit échouer ; revoir
 un snapshot/cache APT signé, ne pas remplacer silencieusement le pin.
 L'inventaire des paquets présents avant installation doit rester identique ;
@@ -249,24 +263,35 @@ mise exec -- bash scripts/security/run-pg-gvm-qualification.sh --check
 Le test initialise sa propre base PostgreSQL sur socket Unix privé. Il appelle
 les fonctions C pg-gvm via pgTAP (aucun contact réseau), installe les extensions
 en tant qu'admin de la fixture, puis teste le compte `gvmd_runtime` sans
-superuser, ni CREATE ROLE/DB, sans appartenance privilégiée via SET **ou**
-USAGE. Les deux contrôles négatifs (rôle fixture superuser NOINHERIT, droit
-hérité pg_read_all_data sans SET) doivent être refusés. Une connexion réelle à
-la base voisine synthétique doit échouer et un backup logique est restauré
-dans une deuxième base jetable ; aucune donnée réelle n'est lue. La version SQL
-de pg-gvm est `22.6` (API), différente du paquet `22.6.18`.
+attribut SUPERUSER direct, ni CREATE ROLE/DB. **Décision opérateur 27/12** :
+le rôle upstream `dba SUPERUSER NOINHERIT NOLOGIN` est accepté via SET ROLE,
+sans héritage ni ADMIN. Le test vérifie l'élévation réelle, refuse son absence,
+refuse un autre rôle superuser et un droit hérité non prévu. La connexion
+initiale à la base voisine synthétique est refusée ; après SET ROLE dba,
+le login dispose des droits superuser sur tout le cluster. Une sauvegarde
+logique est restaurée dans une deuxième base jetable. La version SQL pg-gvm
+est `22.6`, différente de la version de paquet `22.6.18`.
 
-Les REVOKE PUBLIC et dons/révocations de droits dans le SQL d'essai ne sont
-**jamais** rejoués dans la DB mutualisée. Le reçu
-`PG_GVM_SQL_LAB_PASS; ... SHARED_CLUSTER_UNQUALIFIED` est une qualification
-du paquet et de la fixture seulement : pas une preuve de démarrage gvmd,
-isolation réelle, TLS réseau, feeds ou HBA. La recette ne lance aucun scanner.
-La documentation [gvmd](https://github.com/greenbone/gvmd/blob/main/INSTALL.md)
-prescrit encore un rôle dba superuser ; le vrai gvmd à digest épinglé doit
-prouver création/migration par compte d'installation séparé, runtime
-normal et reconnexion après retrait complet des privilèges. Si incompatible,
-refuser le serveur mutualisé et proposer une instance PG dédiée sur TrueNAS
-après budget/approbation, pas de création automatique.
+Les REVOKE PUBLIC globaux du SQL de fixture ne sont jamais rejoués dans la DB
+mutualisée. Le reçu `PG_GVM_SQL_LAB_PASS; ... SHARED_CLUSTER_DBA_ACCEPTED`
+confirme le contrat SQL et la décision dba, pas le démarrage gvmd, TLS ou feeds.
+Le bootstrap TrueNAS versionné ne touche que la base et le login GVM : le
+serveur doit déjà contenir pg-gvm. Le secret existant à provisionner par le
+mécanisme de secrets est `/mnt/cpool/secrets/runtime/ctem-gvm/.env.secrets`
+avec `GVM_DB_USER=gvmd_runtime`, `GVM_DB_NAME=gvmd`, `GVM_DB_PASSWORD`.
+Le même mot de passe est référencé par ESO dans `ctem-gvmd-db` (clé `password`).
+
+```bash
+sudo bash scripts/truenas/bootstrap-ctem-gvm-db.sh --check
+sudo CTEM_GVM_DBA_APPROVED=YES bash scripts/truenas/bootstrap-ctem-gvm-db.sh --apply
+sudo bash scripts/truenas/bootstrap-ctem-gvm-db.sh --check
+```
+
+Procédure pour la future réception connectée, non exécutée ici. Pas de
+modification des droits des autres applications ni de deuxième PostgreSQL.
+Le rôle dba partagé conforme est réutilisé s'il existe. Si la recette échoue,
+conserver la configuration précédente, restaurer selon la sauvegarde et
+ne pas démarrer gvmd. Le test pgTAP et la migration gvmd restent distincts.
 
 ### Préflight Talos (lecture seule, avant 1.8)
 
@@ -280,7 +305,7 @@ dans `pg_stat_ssl` de la session et contrôle la gate SQL en lecture seule.
 Le Secret `ctem-gvmd-db` (password) et la ConfigMap `ctem-gvmd-pg-ca`
 (ca.crt) sont seulement référencés, à créer via ESO/CA existantes après revue.
 Le résultat expurgé est SQL/TLS PASS ou REFUSED et **toujours** non qualifiant
-pour le cluster partagé. Aucun import de preuve dans le catalogue V2.
+pour le runtime gvmd. La décision dba est déjà acceptée. Aucun import de preuve dans le catalogue V2.
 
 Exemple de validation de rendu uniquement (fixture fictive) :
 
@@ -293,7 +318,7 @@ mise exec -- python scripts/security/render-gvm-db-preflight-job.py --check \
 Ce préflight reste suspendu tant que 1.7/2.1 et le contrôle de placement ne
 sont pas reçus. Le quota actuel (3 Gio/2 CPU) ne suffit pas à la pile GVM ;
 ne pas l'élargir implicitement. Suite bloquée : image gvmd exacte, validation
-du rôle sans dba, règles HBA spécifiques au login et à sa base (sans révoquer
+du rôle dba accepté, règles HBA spécifiques au login et à sa base (sans révoquer
 les permissions des autres applications), CA/TLS, charge feeds, backup/restore
 réel. Puis seulement manager/GSA privé, scanner unique, Redis socket-only
 éphémère, feeds sous CSI Retain et sockets Unix locaux sur workstation.
@@ -302,7 +327,7 @@ Aucune activation, route Cloudflare ni promesse de compatibilité K8s.
 ## 6. Gates restantes et rollback
 
 - Amass : le [canari et son verrou](#4-migration-amass--canari-passif-suspendu) sont préparés. Le producteur TrueNAS actuel reste en service jusqu'à la recette ; image, réservation H13, enrôlement NFS inter-hôtes, egress, TLS, réimport et rollback restent NOT_RUN.
-- Greenbone : [recette PG18 et préflight Talos](#5-greenbone--qualification-postgresql-18-et-préflight-talos) préparés ; build/exécution pgTAP, runtime gvmd, qualification de la DB partagée et capacité restent NOT_RUN. Si le rôle exige dba superuser ou dépasse le budget, refuser la mutualisation et soumettre une instance PG dédiée sur TrueNAS. Aucun apply implicite.
+- Greenbone : [recette PG18 et préflight Talos](#5-greenbone--qualification-postgresql-18-et-préflight-talos) préparés ; build/exécution pgTAP, runtime gvmd, qualification de la DB partagée et capacité restent NOT_RUN. Le rôle dba superuser est accepté ; conserver le serveur PostgreSQL unique. Si le budget est dépassé, différer le pilote. Aucun apply implicite.
 - OASM : différé après H10, aucun accès Docker/containerd hôte sur Talos, pas
   de socket proxy, VM de POC isolée seulement après recette.
 - Garder les Jobs suspendus ; en cas d'échec, arrêter le candidat, conserver

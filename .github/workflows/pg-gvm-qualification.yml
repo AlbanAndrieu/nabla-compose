@@ -38,9 +38,10 @@ jobs:
           fi
           docker --host unix:///var/run/docker.sock build \
             --platform linux/amd64 \
+            --target qualification \
             --build-arg "EXPECTED_PACKAGE_SET_SHA256=$PACKAGE_SET_SHA256" \
             --iidfile "$RUNNER_TEMP/pg-gvm-qualification.iid" \
-            -f config/security/ctem/pg-gvm-lab/Dockerfile config/security/ctem
+            -f config/security/ctem/pg-gvm/Dockerfile config/security/ctem
       - name: Run isolated pgTAP, privilege and restore fixtures
         env:
           PG_GVM_QUALIFICATION_APPROVED: "YES"

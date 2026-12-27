@@ -18,8 +18,6 @@ ALTER TABLE public.fixture_private OWNER TO fixture_neighbor_owner;
 REVOKE ALL ON TABLE public.fixture_private FROM PUBLIC;
 
 \connect gvmd
--- Admin-only extension installation, never a runtime superuser membership.
-CREATE EXTENSION "pg-gvm";
-CREATE EXTENSION pgcrypto;
-CREATE EXTENSION "uuid-ossp";
+-- Reuse the production bootstrap in the disposable cluster.
+\ir bootstrap.sql
 CREATE EXTENSION pgtap;

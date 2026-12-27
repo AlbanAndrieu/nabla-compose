@@ -24,7 +24,7 @@ fi
 printf 'package_set_sha256=%s\n' "$(sha256sum /qualification/packages.tsv | cut -d ' ' -f 1)"
 cat /qualification/packages.tsv
 
-work="$(mktemp -d /work/pg-gvm-lab.XXXXXXXX)"
+work="$(mktemp -d /work/pg-gvm.XXXXXXXX)"
 data="${work}/data"
 socket="${work}/socket"
 mkdir -m 700 "${socket}"
@@ -60,9 +60,16 @@ sql -d postgres -f /qualification/setup.sql >/dev/null
 sql -U gvmd_runtime -d gvmd -f /qualification/pg-gvm-preflight.sql
 expect_gate SQL_CONTRACT_PASS
 pg_prove --dbname gvmd --username gvmd_runtime /qualification/smoke.sql
+# The approved GVM role is required, not forbidden. Exercise actual SET ROLE.
+[[ "$(sql -At -U gvmd_runtime -d gvmd -c 'SET ROLE dba; SELECT current_user; RESET ROLE;')" == dba ]]
+# Prove the same login fails the contract if the required grant is missing.
+sql -d postgres -c 'REVOKE dba FROM gvmd_runtime;'
+expect_gate SQL_CONTRACT_REFUSED
+sql -d gvmd -f /qualification/bootstrap.sql >/dev/null
+expect_gate SQL_CONTRACT_PASS
 
 # Negative controls. Both changes are isolated, synthetic, and reverted
-# immediately; NOINHERIT alone must not qualify a shared-cluster login.
+# immediately; only the named, explicitly accepted dba membership is permitted.
 sql -d postgres -c 'CREATE ROLE fixture_dba SUPERUSER NOINHERIT NOLOGIN; GRANT fixture_dba TO gvmd_runtime;'
 expect_gate SQL_CONTRACT_REFUSED
 sql -d postgres -c 'REVOKE fixture_dba FROM gvmd_runtime; DROP ROLE fixture_dba;'
@@ -71,7 +78,7 @@ expect_gate SQL_CONTRACT_REFUSED
 sql -d postgres -c 'REVOKE pg_read_all_data FROM gvmd_runtime;'
 expect_gate SQL_CONTRACT_PASS
 
-# A real connection must be denied, not merely a privilege bit. Check the
+# A direct login before SET ROLE must be denied; dba itself is NOT isolated. Check the
 # known synthetic DB as admin first so an absent DB is not a false PASS.
 [[ "$(sql -At -d fixture_neighbor -c 'SELECT marker FROM public.fixture_private')" == synthetic-neighbor ]]
 if sql -U gvmd_runtime -d fixture_neighbor -c 'SELECT 1' > "${work}/neighbor-refusal.log" 2>&1; then
@@ -92,5 +99,5 @@ pg_restore --exit-on-error -w -U postgres -d gvmd_restore "${work}/gvmd.dump" > 
 [[ "$(sql -At -d fixture_neighbor -c 'SELECT marker FROM public.fixture_private')" == synthetic-neighbor ]]
 
 printf 'synthetic_db_bytes=%s\n' "$(sql -At -d gvmd -c 'SELECT pg_database_size(current_database())')"
-# Deliberately never promote the shared cluster on SQL-only evidence.
-echo "PG_GVM_SQL_LAB_PASS; GVMD_RUNTIME_NOT_RUN; TLS_NOT_RUN; FEED_LOAD_NOT_RUN; SHARED_CLUSTER_UNQUALIFIED"
+# The privilege decision is accepted; application runtime remains NOT_RUN.
+echo "PG_GVM_SQL_LAB_PASS; GVMD_RUNTIME_NOT_RUN; TLS_NOT_RUN; FEED_LOAD_NOT_RUN; SHARED_CLUSTER_DBA_ACCEPTED"

@@ -14,14 +14,14 @@ Les scanners de calcul SHALL utiliser exclusivement le worker workstation autori
 
 ### Requirement: Persistance et privilèges PostgreSQL
 
-Le système SHALL conserver les données persistantes sur TrueNAS et SHALL refuser l'extension Greenbone mutualisée tant que la compatibilité et le moindre privilège ne sont pas prouvés.
+Le système SHALL conserver les données persistantes sur le cluster PostgreSQL partagé TrueNAS. L'extension pg-gvm SHALL être installée uniquement dans `gvmd`. Le rôle upstream `dba SUPERUSER NOINHERIT NOLOGIN` est accepté explicitement par l'opérateur ; le login `gvmd_runtime` SHALL pouvoir SET ROLE dba, sans héritage ni option ADMIN.
 
 #### Scenario: Extension ou privilèges non conformes
-- **WHEN** pg-gvm ne passe pas la recette du major exact ou gvmd nécessite l'appartenance à un rôle superuser partagé
-- **THEN** le cluster partagé n'est pas modifié ; une instance dédiée bornée sur TrueNAS peut être proposée à l'opérateur.
+- **WHEN** pg-gvm ne passe pas la recette du major exact ou le login ne respecte pas le contrat dba accepté
+- **THEN** l'activation reste bloquée ; aucun cluster supplémentaire n'est créé automatiquement.
 
 #### Scenario: Restauration et isolation
-- **WHEN** une restauration de test ou la simulation de charge de feed échoue ou lit une autre base
+- **WHEN** une restauration de test ou la simulation de charge de feed échoue, ou l'accès direct avant SET ROLE n'est pas conforme
 - **THEN** l'activation reste bloquée et la preuve de rollback est conservée.
 
 ### Requirement: Collecte indépendante et périmètre
@@ -85,12 +85,12 @@ Le canari Amass sur workstation SHALL rester suspendu sans egress ajouté et ré
 La recette pg-gvm SHALL s'exécuter sur un cluster PostgreSQL 18 jetable, basé sur une image et des paquets épinglés, sans connexion ni volume de production. Elle SHALL refuser toute substitution silencieuse du PostgreSQL de référence ; aucun résultat SQL seul ne qualifie le runtime gvmd.
 
 #### Scenario: Dépendance ou privilège incompatible
-- **WHEN** la recette ne conserve pas les paquets existants ou le rôle runtime a des privilèges via SET ou USAGE
+- **WHEN** la recette ne conserve pas les paquets existants ou le rôle runtime n'a pas le SET ROLE dba prévu, hérite de dba ou possède d'autres privilèges inattendus via SET ou USAGE
 - **THEN** la recette est refusée ; la branche cluster partagé reste non qualifiée, même si l'extension est disponible.
 
 #### Scenario: Isolation et restauration
 - **WHEN** l'extension C est testée sous le compte dédié
-- **THEN** les tests pgTAP portent sur des valeurs synthétiques, une base voisine refuse la connexion et une sauvegarde/restauration est vérifiée dans le cluster jetable ; toute preuve manquante reste NOT_RUN.
+- **THEN** les tests pgTAP portent sur des valeurs synthétiques, une base voisine refuse la connexion directe avant SET ROLE (dba a accès au cluster) et une sauvegarde/restauration est vérifiée dans le cluster jetable ; toute preuve manquante reste NOT_RUN.
 
 #### Scenario: Préflight Talos avant scanner
 - **WHEN** le candidat de préflight est rendu pour un hôte PostgreSQL privé explicitement revu

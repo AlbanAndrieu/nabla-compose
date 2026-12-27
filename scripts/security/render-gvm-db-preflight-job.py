@@ -20,7 +20,7 @@ WRAPPER = (
     "-c 'SELECT ssl FROM pg_stat_ssl WHERE pid = pg_backend_pid()' "
     "-f /contract/gate.sql 2>/dev/null) || { echo GVM_DB_PREFLIGHT_REFUSED; exit 3; }; "
     '[ "$result" = "$(printf \'t\\nSQL_CONTRACT_PASS\')" ] || { echo GVM_DB_PREFLIGHT_REFUSED; exit 3; }; '
-    "echo 'GVM_DB_PREFLIGHT_SQL_TLS_PASS; GVMD_RUNTIME_NOT_RUN; SHARED_CLUSTER_UNQUALIFIED'"
+    "echo 'GVM_DB_PREFLIGHT_SQL_TLS_PASS; GVMD_RUNTIME_NOT_RUN; SHARED_CLUSTER_DBA_ACCEPTED'"
 )
 
 

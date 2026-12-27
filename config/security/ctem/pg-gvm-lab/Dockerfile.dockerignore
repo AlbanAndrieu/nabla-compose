@@ -1,8 +1,0 @@
-**
-!pg-gvm-preflight.sql
-!pg-gvm-runtime-gate.sql
-!pg-gvm-lab/
-!pg-gvm-lab/Dockerfile
-!pg-gvm-lab/setup.sql
-!pg-gvm-lab/smoke.sql
-!pg-gvm-lab/run.sh
