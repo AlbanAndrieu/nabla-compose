@@ -118,13 +118,98 @@ sur Ubuntu de confiance. Aucun service supplémentaire ou modification
 d'agent automatique. Sur le guest deception, collecte locale uniquement et
 export indépendant ; aucun guest→Wazuh, et aucun agent osquery sur Talos/TrueNAS.
 
-## 4. Gates restantes et rollback
+## 4. Migration Amass — canari passif suspendu
 
-- Amass : garder le producteur TrueNAS et la base/role actuels sans modification.
-  Porte de migration : réservation exclusive et preuve que l'ancien cron ne
-  peut pas produire pendant le canari, image runner revue (CLI v5.1.3 et code
-  H13 existants), réseau DNS/HTTP borné, accès PostgreSQL verify-full, reçu
-  et rollback. Aucun nouveau Job Amass actif tant que ces preuves manquent.
+[render-ctem-amass-job.py](../../scripts/security/render-ctem-amass-job.py)
+rend uniquement un Job suspendu, **aucune règle egress** : le deny-all du
+socle reste en vigueur. Il réutilise le runner H13, l'apex approuvé de
+`config/security/public-mail-domains.json`, le binaire 5.1.3, le catalogue V2
+et le format des reçus privés. Pas de cible CLI, ni de remplacement du cron,
+ni de nouvelle DB. Le canari est passif ; il ne valide pas le pipeline actif.
+Le candidat exige un digest d'image revu et le SHA du code embarqué pour
+l'attribution ; la correspondance digest/SHA reste à attester par la recette
+de construction. Il faut une image avec le snapshot canonique sous /repo
+(incluant le catalogue généré et le nouveau module de verrouillage), le
+binaire vérifié /tools/amass, Python 3, /bin/sh et ls. Aucun bind mount du NAS
+du code, pas de Docker socket, aucun téléchargement à l'exécution.
+
+Le Job est borné à 2 CPU / 2 Gi / 600 s (pas de GPU), UID/GID 10001, rootFS
+RO, cache éphémère 512 Mi, rapport privé par run sur `ctem-scanner-reports`
+Retain. Références, **pas de création ni de lecture de secrets** : Secret
+`ctem-amass-db` (host, password), ConfigMap CA
+`ctem-amass-pg-ca` (ca.crt). À relier à ESO/secret existant après revue du
+rôle fixe amass, même assetdb, port 5432, verify-full ; pas de stockage éphémère
+de remplacement. Le nom de serveur doit correspondre au SAN du certificat.
+L'annotation de revue ne prouve ni l'autorisation ni le placement. Le reçu
+garde la provenance conservatrice `isolated-vm-unverified` ; ne pas le
+réinterpréter comme un résultat interne TrueNAS ou externe GitHub. Les
+résultats partiels ne valident pas la bascule.
+
+### Enrôlement et verrou commun (recette NOT_RUN)
+
+Le [verrou coopératif](../../scripts/security/ctem_amass_fence.py) utilise
+un seul inode précréé, ouvert sans création/troncature, verrou POSIX fcntl exclusif non
+bloquant, et vérifie sous verrou le producteur sélectionné. Il refuse
+fichiers liés ou aux modes/propriétaires incorrects, états absents,
+`blocked`, état autre que le producteur, et accès concurrent. Le wrapper
+TrueNAS garde aussi son ancien verrou local ; le parent Python garde le
+verrou POSIX commun pendant le scan **et** sa publication. Le worker shell
+interne n'est jamais appelé directement par le cron. Le runner workstation tient
+le verrou commun pendant toute son exécution, y compris les écritures.
+Aucune mutation d'état par le scanner. Ce mécanisme n'est ni un lease
+distribué à bascule automatique, ni la réservation globale de tous les
+scanners H13. Il ne couvre que les deux producteurs enrôlés coopératifs.
+
+Séquence de réception (documentation, aucun apply implicite) :
+
+1. Vérifier la capacité H13/H10 et la réservation globale, arrêter le cron
+   existant pour l'enrôlement, vérifier le verrou local, l'absence réelle de
+   conteneur Amass encore actif et conserver le dernier reçu/backup.
+2. Préparer sur TrueNAS un dataset/path dédié
+   `/mnt/cpool/nabla-ops/ctem-amass-fence`, propriétaire 0:10001, mode 0750.
+   Y précréer le fichier régulier `lock`, 0:10001 0660, et `producer`,
+   0:10001 0440, contenu exact `truenas
+`. Aucun lien, ni ACL donnant
+   écriture à un tiers sur le répertoire ou le sélecteur. Monter **ce même
+   dataset** via un PV/PVC RWX Retain préexistant `ctem-amass-fence` ; pas
+   de changement du StorageClass CSI. L'UID 10001 peut ouvrir le seul
+   fichier lock en lecture/écriture (verrou POSIX exclusif NFS), pas modifier le
+   sélecteur ni remplacer l'inode. NFSv4 et sémantique des verrous POSIX inter-hôtes à qualifier.
+3. Enrôler durablement le wrapper TrueNAS en créant le marqueur local privé
+   `/mnt/cpool/nabla-ops/reports/ctem/amass/.producer-fence-required` sous
+   l'ancien verrou, en même temps que le déploiement revu du nouveau wrapper.
+   Avant cet enrôlement uniquement et si aucun répertoire de fence n'existe,
+   l'ancien cron conserve son comportement. Après enrôlement, le marqueur
+   **reste** : une fence absente/refusée bloque le cron, pas de repli.
+4. Prouver **sur les deux hôtes** que l'acquisition exclusive du même inode
+   empêche l'autre (y compris depuis le montage CSI et après remontage).
+   Vérifier UID/GID, mode, ACL, NFS, quota et chemin exporté. Échec, partition
+   ou doute = arrêter et verrouiller la bascule, jamais supposer que le lock
+   local suffit. Tester hors scanner d'abord.
+5. Avec cron désactivé et aucun container/job orphelin, modifier le fichier
+   `producer` atomiquement sous le verrou commun par un opérateur de confiance
+   (jamais remplacer/supprimer le fichier `lock`). Passer par `blocked`,
+   puis `workstation` seulement après vérification de l'arrêt de TrueNAS et
+   des droits/secret/CA. La sélection seule n'est pas preuve d'arrêt des
+   anciens binaires ni une autorisation de scan.
+6. Préparer et tester séparément des règles réseau explicites et minimales
+   (PG TLS exact, DNS contrôlé, fournisseurs nécessaires/scope approuvé,
+   jamais Internet entier). Le manifeste ne contient aucune de ces règles :
+   il doit rester suspendu jusqu'à validation des conditions H13/H10,
+   de la fence et des reçus. Aucun résultat n'est déduit d'un scan bloqué.
+
+Rollback : arrêter et constater la terminaison du Pod et de ses processus,
+remettre le sélecteur à `blocked` puis `truenas` sous le **même** verrou
+commun, vérifier que le cron déployé reste enrôlé, réautoriser l'ancien
+producteur après réception. Ne jamais effacer le marqueur ou l'inode pour
+résoudre un conflit. En particulier, une perte de session/partition NFS,
+un SIGKILL ou un conteneur Docker orphelin n'est pas une preuve d'arrêt
+du calcul : aucun failover automatique. Conserver les rapports, pas
+de publication ou réimport automatique, pas de migration de schéma.
+
+## 5. Gates restantes et rollback
+
+- Amass : le [canari et son verrou](#4-migration-amass--canari-passif-suspendu) sont préparés. Le producteur TrueNAS actuel reste en service jusqu'à la recette ; image, réservation H13, enrôlement NFS inter-hôtes, egress, TLS, réimport et rollback restent NOT_RUN.
 - Greenbone : tester pg-gvm du major PostgreSQL installé dans une instance
   jetable et confirmer le runtime gvmd sans appartenance superuser ; sinon
   proposer serveur PG dédié borné sur TrueNAS. GVM dépasse le quota du

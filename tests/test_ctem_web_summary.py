@@ -108,7 +108,7 @@ class PublicCtemExportContract(unittest.TestCase):
                 MODULE["atomic_publish"](d, "amass-summary.json", "other")
 
     def test_runtime_publication_off_by_default(self):
-        runner = (ROOT / "scripts/security/run-ctem-amass-truenas.sh").read_text()
+        runner = (ROOT / "scripts/security/run-ctem-amass-truenas-worker.sh").read_text()
         cron = (ROOT / "scripts/cron.sh").read_text()
         self.assertIn("CTEM_WEB_PUBLISH_APPROVED", runner)
         self.assertIn("publish-ctem-web-summary.py", runner)

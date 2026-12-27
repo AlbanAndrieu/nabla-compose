@@ -7,6 +7,9 @@ on:
       - ".github/workflows/ctem-contracts.yml"
       - "kubernetes/ctem-scanners/**"
       - "scripts/security/render-ctem-wapiti-job.py"
+      - "scripts/security/render-ctem-amass-job.py"
+      - "scripts/security/ctem_amass_fence.py"
+      - "tests/test_ctem_amass_workstation.py"
       - "scripts/security/summarize-zeek-lab.py"
       - "config/security/ctem/osquery-ubuntu-counts.pack.json"
       - "config/security/ctem/pg-gvm-preflight.sql"
@@ -28,6 +31,7 @@ on:
       - "tests/test_ctem_amass_vantage_comparison.py"
       - "scripts/security/audit-ctem-catalog-policy.py"
       - "scripts/security/run-ctem-amass-truenas.sh"
+      - "scripts/security/run-ctem-amass-truenas-worker.sh"
       - "scripts/truenas/bootstrap-ctem-amass-db.sh"
       - "scripts/cron.sh"
       - "tests/test_ctem_amass_active.py"
@@ -191,6 +195,7 @@ jobs:
             scripts/security/zap-site-alban-rate-limit-hook.py \
             scripts/truenas/reconcile-site-support-budget.py
           bash -n scripts/security/run-ctem-amass-truenas.sh
+          bash -n scripts/security/run-ctem-amass-truenas-worker.sh
           bash -n scripts/security/import-scan-defectdojo.sh
           bash -n scripts/truenas/bootstrap-ctem-amass-db.sh
           bash -n scripts/cron.sh
@@ -199,6 +204,7 @@ jobs:
           python3 -m unittest \
             tests.test_ctem_amass_inventory \
             tests.test_ctem_workstation_scanners \
+            tests.test_ctem_amass_workstation \
             tests.test_ctem_catalog_policy \
             tests.test_ctem_amass_truenas \
             tests.test_ctem_amass_active \

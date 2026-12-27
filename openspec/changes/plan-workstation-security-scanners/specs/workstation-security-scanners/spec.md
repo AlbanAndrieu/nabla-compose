@@ -67,3 +67,15 @@ Les projets Zeek et osquery SHALL commencer par des données agrégées sans inf
 #### Scenario: Pack Ubuntu
 - **WHEN** le pack osquery est étudié sur Ubuntu de confiance
 - **THEN** ses requêtes planifiées retournent seulement des comptages, sans données brutes ni activation de Wazuh ou accès réseau par le guest.
+
+### Requirement: Bascule Amass à producteur unique
+
+Le canari Amass sur workstation SHALL rester suspendu sans egress ajouté et réutiliser la base assetdb avec TLS verify-full. Après enrôlement, les deux producteurs SHALL détenir le même verrou coopératif exclusif et vérifier le sélecteur avant toute découverte ; aucun repli automatique.
+
+#### Scenario: Verrou, état ou stockage indisponible
+- **WHEN** la fence est absente après enrôlement, le verrou est détenu, les métadonnées sont incorrectes ou le producteur n'est pas sélectionné
+- **THEN** le producteur est refusé avant le scan et aucune base éphémère n'est substituée à assetdb sur Talos.
+
+#### Scenario: Bascule ou retour arrière
+- **WHEN** le canari ou l'ancien cron doit reprendre la production
+- **THEN** le changement de sélection est réalisé sous le même verrou après preuve d'arrêt de l'autre producteur et recette NFS inter-hôtes ; en cas de doute aucun failover automatique n'a lieu.

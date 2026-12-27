@@ -43,7 +43,7 @@ Zeek est passif ; la NIC d'une VM ou d'un pod ne voit pas tout le LAN. Voir [doc
 
 Wapiti : [rapport XML natif DefectDojo](https://defectdojo.com/integrations/wapiti), scan type Wapiti Scan. Job sur staging explicitement autorisé, scope borné, pas d'authentification de production ou de modules risqués par défaut. Comparer couverture, faux positifs, coût et temps, import/réimport et déduplication ; conserver si résultats supplémentaires vérifiés. ZAP/Nuclei restent les références.
 
-Amass : préférer image CLI de version revue et portage des scripts H13 vers Job. Même DB/rôle logique, TLS verify-full, dataset et format de preuve existants. Canari lecture/écriture et contrôle anti-concurrence avant désactivation de l'ancien cron. Amass actif seulement avec domaine approuvé ; pas de découverte connectée par la CI.
+Amass : préférer image CLI de version revue et portage des scripts H13 vers Job. Même DB/rôle logique, TLS verify-full, dataset et format de preuve existants. Enrôlement hors scan, pause du cron et preuve de contention du verrou coopératif commun sur le même inode NFS avant canari lecture/écriture ; suppression définitive du cron seulement après réception et rollback validé. Amass actif seulement avec domaine approuvé ; pas de découverte connectée par la CI.
 
 ## Open ASM
 
@@ -66,3 +66,5 @@ Désactiver Jobs/CronJob/manager, restaurer ancienne exécution Amass uniquement
 ## Première livraison (accord opérateur 26/12/2026)
 
 [Socle et recette](../../../kubernetes/ctem-scanners/README.md) : namespace sans workload, quota local un Job/pod et zéro GPU, hostname taloswkws + label administratif obligatoire pour les candidats, deny-all. Le quota ne prétend pas couvrir les producteurs hors namespace : réception de la réservation CTEM commune obligatoire avant migration Amass. Le pilote Wapiti rend un Job suspendu et une règle egress précise, sans cible ni image réelle par défaut, stockage privé via claim préexistant Retain, deux modules légers, XML non importé. Pack osquery Ubuntu de comptages et projection Zeek UNQUALIFIED commencent HP-10 sans modifier le schéma d'export reçu ni publier de données brutes. Runtime, capacité, image, stockage, droits, politique et réimport restent NOT_RUN.
+
+Amass : [recette de migration](../../../kubernetes/ctem-scanners/README.md#4-migration-amass--canari-passif-suspendu). Candidat passif suspendu, aucun egress permis par le rendu, rôle et DB existants, source/image revue. Le même verrou coopératif (NFSv4 à qualifier) et un sélecteur root contrôlent les deux producteurs ; marqueur local durable interdisant le repli du cron après enrôlement. Les tests locaux ne prouvent ni sémantique NFS inter-hôtes ni réservation globale H13 ni arrêt de conteneur orphelin. Pas de failover automatique : la recette connectée est NOT_RUN.
