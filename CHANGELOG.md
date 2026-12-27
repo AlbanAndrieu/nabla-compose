@@ -1,3 +1,10 @@
+# [0.266.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.265.0...0.266.0) (2026-12-27)
+
+
+### Features
+
+* **security:** préparer le canari Amass sur Talos et le verrou de producteur commun ([#797](https://github.com/AlbanAndrieu/nabla-compose/issues/797)) ([dcdf42b](https://github.com/AlbanAndrieu/nabla-compose/commit/dcdf42b62e0711e5322ad87672a9d49f2a1bd66b))
+
 # [0.265.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.264.3...0.265.0) (2026-12-26)
 
 
