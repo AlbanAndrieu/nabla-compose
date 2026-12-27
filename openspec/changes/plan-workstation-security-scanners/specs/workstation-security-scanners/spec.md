@@ -79,3 +79,19 @@ Le canari Amass sur workstation SHALL rester suspendu sans egress ajouté et ré
 #### Scenario: Bascule ou retour arrière
 - **WHEN** le canari ou l'ancien cron doit reprendre la production
 - **THEN** le changement de sélection est réalisé sous le même verrou après preuve d'arrêt de l'autre producteur et recette NFS inter-hôtes ; en cas de doute aucun failover automatique n'a lieu.
+
+### Requirement: Qualification Greenbone séparée du cluster partagé
+
+La recette pg-gvm SHALL s'exécuter sur un cluster PostgreSQL 18 jetable, basé sur une image et des paquets épinglés, sans connexion ni volume de production. Elle SHALL refuser toute substitution silencieuse du PostgreSQL de référence ; aucun résultat SQL seul ne qualifie le runtime gvmd.
+
+#### Scenario: Dépendance ou privilège incompatible
+- **WHEN** la recette ne conserve pas les paquets existants ou le rôle runtime a des privilèges via SET ou USAGE
+- **THEN** la recette est refusée ; la branche cluster partagé reste non qualifiée, même si l'extension est disponible.
+
+#### Scenario: Isolation et restauration
+- **WHEN** l'extension C est testée sous le compte dédié
+- **THEN** les tests pgTAP portent sur des valeurs synthétiques, une base voisine refuse la connexion et une sauvegarde/restauration est vérifiée dans le cluster jetable ; toute preuve manquante reste NOT_RUN.
+
+#### Scenario: Préflight Talos avant scanner
+- **WHEN** le candidat de préflight est rendu pour un hôte PostgreSQL privé explicitement revu
+- **THEN** un Job suspendu sur le worker autorisé effectue uniquement des lectures avec TLS verify-full et une règle egress TCP 5432 /32 ; aucun secret, scanner, Service public, PVC ou migration n'est généré. Un PASS SQL/TLS ne déverrouille pas le déploiement gvmd.

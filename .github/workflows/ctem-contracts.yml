@@ -13,6 +13,12 @@ on:
       - "scripts/security/summarize-zeek-lab.py"
       - "config/security/ctem/osquery-ubuntu-counts.pack.json"
       - "config/security/ctem/pg-gvm-preflight.sql"
+      - "config/security/ctem/pg-gvm-runtime-gate.sql"
+      - "config/security/ctem/pg-gvm-lab/**"
+      - "scripts/security/run-pg-gvm-qualification.sh"
+      - "scripts/security/render-gvm-db-preflight-job.py"
+      - "tests/test_ctem_pg_gvm_qualification.py"
+      - ".github/workflows/pg-gvm-qualification.yml"
       - "tests/test_ctem_workstation_scanners.py"
       # H17: source identity changes must regenerate the native Backstage views.
       - "apps/sentry/compose.yml"
@@ -205,6 +211,7 @@ jobs:
             tests.test_ctem_amass_inventory \
             tests.test_ctem_workstation_scanners \
             tests.test_ctem_amass_workstation \
+            tests.test_ctem_pg_gvm_qualification \
             tests.test_ctem_catalog_policy \
             tests.test_ctem_amass_truenas \
             tests.test_ctem_amass_active \

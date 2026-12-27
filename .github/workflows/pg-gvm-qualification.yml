@@ -1,0 +1,49 @@
+name: PG-GVM disposable qualification
+
+# Manual only. No scanners, no production endpoints, no secrets, no self-hosted runner.
+on:
+  workflow_dispatch:
+    inputs:
+      approve:
+        description: "Approve a throwaway PG18 build and SQL-only fixture test on GitHub"
+        type: boolean
+        default: false
+        required: true
+      package_set_sha256:
+        description: "Optional reviewed package inventory SHA256 for a repeat build"
+        type: string
+        required: false
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  qualify:
+    if: inputs.approve
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Build disposable candidate from pinned PostgreSQL
+        env:
+          PACKAGE_SET_SHA256: ${{ inputs.package_set_sha256 }}
+        run: |
+          set -euo pipefail
+          if [[ -n "$PACKAGE_SET_SHA256" && ! "$PACKAGE_SET_SHA256" =~ ^[0-9a-f]{64}$ ]]; then
+            echo "Invalid package inventory digest" >&2
+            exit 2
+          fi
+          docker --host unix:///var/run/docker.sock build \
+            --platform linux/amd64 \
+            --build-arg "EXPECTED_PACKAGE_SET_SHA256=$PACKAGE_SET_SHA256" \
+            --iidfile "$RUNNER_TEMP/pg-gvm-qualification.iid" \
+            -f config/security/ctem/pg-gvm-lab/Dockerfile config/security/ctem
+      - name: Run isolated pgTAP, privilege and restore fixtures
+        env:
+          PG_GVM_QUALIFICATION_APPROVED: "YES"
+        run: |
+          set -euo pipefail
+          bash scripts/security/run-pg-gvm-qualification.sh --run "$(cat "$RUNNER_TEMP/pg-gvm-qualification.iid")"

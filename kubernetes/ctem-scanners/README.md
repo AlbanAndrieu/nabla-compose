@@ -207,19 +207,102 @@ un SIGKILL ou un conteneur Docker orphelin n'est pas une preuve d'arrêt
 du calcul : aucun failover automatique. Conserver les rapports, pas
 de publication ou réimport automatique, pas de migration de schéma.
 
-## 5. Gates restantes et rollback
+## 5. Greenbone — qualification PostgreSQL 18 et préflight Talos
+
+**CODED/TESTED (contrats hors ligne), build/exécution SQL et pilote gvmd NOT_RUN.**
+Le fichier [Compose historique](../../openvas/docker-compose-openvas.yml) n'est
+pas réactivé : socket/PGDATA partagés, Redis manquant, privilèges du scanner
+incompatibles avec Restricted. Aucun service supplémentaire sur TrueNAS.
+
+### Image de qualification jetable
+
+[Dockerfile](../../config/security/ctem/pg-gvm-lab/Dockerfile), même image
+`postgres:18.6-trixie` par digest que [postgresbackup](../../apps/postgresbackup/compose.yml).
+Le [Dockerfile officiel 18.6-trixie](https://github.com/docker-library/postgres/blob/e00e1bd34ec5c8a8e7ad89b273b3d42efaf6d5bc/18/trixie/Dockerfile)
+confirme le packaging PGDG `18.6-1.pgdg13+2`, condition vérifiée dans le build
+avec les chemins pg_config. Il n'est donc pas nécessaire de compiler un
+serveur différent pour ce candidat. L'[index PGDG](https://apt.postgresql.org/pub/repos/apt/pool/main/p/pg-gvm/)
+liste `postgresql-18-pg-gvm=22.6.18-1.pgdg13+2` pour amd64 ; le
+[paquet pgTAP](https://apt.postgresql.org/pub/repos/apt/pool/main/p/pgtap/)
+est également épinglé à `1.3.4-2.pgdg13+1`. Le pool indique la disponibilité,
+pas la compatibilité runtime ni la présence dans l'index APT actuel.
+Pas de clé ou dépôt de confiance ajouté, pas de paquet hôte ni de downgrade.
+Si une version n'est plus résoluble, la construction doit échouer ; revoir
+un snapshot/cache APT signé, ne pas remplacer silencieusement le pin.
+L'inventaire des paquets présents avant installation doit rester identique ;
+les dépendances nouvellement ajoutées sont enregistrées avec SHA256.
+Un premier build n'est pas bit-à-bit reproductible tant que cet ensemble
+n'a pas été reçu. Passer son empreinte revue via `EXPECTED_PACKAGE_SET_SHA256`
+pour refuser une dérive lors d'une seconde construction.
+
+Le workflow [PG-GVM disposable qualification](../../.github/workflows/pg-gvm-qualification.yml)
+est **manuel seulement**, runner GitHub hébergé, sans secret. La construction
+peut joindre les dépôts de paquets signés ; le test lui-même n'a aucun réseau,
+aucun montage hôte, pas de PGDATA existant, non-root, 1 CPU/1 Gio, tmpfs et
+180 s maximum. Le script [de lancement](../../scripts/security/run-pg-gvm-qualification.sh)
+ne tire aucune image et exige une approbation explicite. Contrôle hors ligne :
+
+```bash
+mise exec -- bash scripts/security/run-pg-gvm-qualification.sh --check
+```
+
+Le test initialise sa propre base PostgreSQL sur socket Unix privé. Il appelle
+les fonctions C pg-gvm via pgTAP (aucun contact réseau), installe les extensions
+en tant qu'admin de la fixture, puis teste le compte `gvmd_runtime` sans
+superuser, ni CREATE ROLE/DB, sans appartenance privilégiée via SET **ou**
+USAGE. Les deux contrôles négatifs (rôle fixture superuser NOINHERIT, droit
+hérité pg_read_all_data sans SET) doivent être refusés. Une connexion réelle à
+la base voisine synthétique doit échouer et un backup logique est restauré
+dans une deuxième base jetable ; aucune donnée réelle n'est lue. La version SQL
+de pg-gvm est `22.6` (API), différente du paquet `22.6.18`.
+
+Les REVOKE PUBLIC et dons/révocations de droits dans le SQL d'essai ne sont
+**jamais** rejoués dans la DB mutualisée. Le reçu
+`PG_GVM_SQL_LAB_PASS; ... SHARED_CLUSTER_UNQUALIFIED` est une qualification
+du paquet et de la fixture seulement : pas une preuve de démarrage gvmd,
+isolation réelle, TLS réseau, feeds ou HBA. La recette ne lance aucun scanner.
+La documentation [gvmd](https://github.com/greenbone/gvmd/blob/main/INSTALL.md)
+prescrit encore un rôle dba superuser ; le vrai gvmd à digest épinglé doit
+prouver création/migration par compte d'installation séparé, runtime
+normal et reconnexion après retrait complet des privilèges. Si incompatible,
+refuser le serveur mutualisé et proposer une instance PG dédiée sur TrueNAS
+après budget/approbation, pas de création automatique.
+
+### Préflight Talos (lecture seule, avant 1.8)
+
+Le [générateur](../../scripts/security/render-gvm-db-preflight-job.py) rend
+un Job suspendu sur `taloswkws`, la [gate SQL canonique](../../config/security/ctem/pg-gvm-runtime-gate.sql)
+dans une ConfigMap immuable et une politique egress vers **une seule IPv4
+RFC1918/32, TCP 5432**. Pas de DNS ni ingress, de Service, PVC, PGDATA, scanner
+ou rôle Kubernetes. Même image client épinglée ; libpq reçoit hostname
+SAN et adresse revue, verify-full et GSS désactivé ; le test confirme TLS
+dans `pg_stat_ssl` de la session et contrôle la gate SQL en lecture seule.
+Le Secret `ctem-gvmd-db` (password) et la ConfigMap `ctem-gvmd-pg-ca`
+(ca.crt) sont seulement référencés, à créer via ESO/CA existantes après revue.
+Le résultat expurgé est SQL/TLS PASS ou REFUSED et **toujours** non qualifiant
+pour le cluster partagé. Aucun import de preuve dans le catalogue V2.
+
+Exemple de validation de rendu uniquement (fixture fictive) :
+
+```bash
+mise exec -- python scripts/security/render-gvm-db-preflight-job.py --check \
+  --db-host db.example.invalid --db-ip 192.168.10.20 \
+  --run-id manual-0123456789abcdef0123456789abcdef --review-ref fixture-1
+```
+
+Ce préflight reste suspendu tant que 1.7/2.1 et le contrôle de placement ne
+sont pas reçus. Le quota actuel (3 Gio/2 CPU) ne suffit pas à la pile GVM ;
+ne pas l'élargir implicitement. Suite bloquée : image gvmd exacte, validation
+du rôle sans dba, règles HBA spécifiques au login et à sa base (sans révoquer
+les permissions des autres applications), CA/TLS, charge feeds, backup/restore
+réel. Puis seulement manager/GSA privé, scanner unique, Redis socket-only
+éphémère, feeds sous CSI Retain et sockets Unix locaux sur workstation.
+Aucune activation, route Cloudflare ni promesse de compatibilité K8s.
+
+## 6. Gates restantes et rollback
 
 - Amass : le [canari et son verrou](#4-migration-amass--canari-passif-suspendu) sont préparés. Le producteur TrueNAS actuel reste en service jusqu'à la recette ; image, réservation H13, enrôlement NFS inter-hôtes, egress, TLS, réimport et rollback restent NOT_RUN.
-- Greenbone : tester pg-gvm du major PostgreSQL installé dans une instance
-  jetable et confirmer le runtime gvmd sans appartenance superuser ; sinon
-  proposer serveur PG dédié borné sur TrueNAS. GVM dépasse le quota du
-  namespace courant (4 CPU/8 Gi recommandés pour la pile entière) : jamais
-  élargir le quota ni déployer avant arbitrage de capacité. Le [préflight SQL
-  en lecture seule](../../config/security/ctem/pg-gvm-preflight.sql) prépare
-  la recette sur instance jetable PostgreSQL 16+ : major, extension disponible
-  et installée, attributs du compte gvmd, membres privilégiés via SET ROLE
-  (y compris NOINHERIT). Il ne crée ni rôle ni extension et ne suffit pas à
-  prouver l'isolation des bases. Jamais exécuté dans ce lot ; aucun accès DB.
+- Greenbone : [recette PG18 et préflight Talos](#5-greenbone--qualification-postgresql-18-et-préflight-talos) préparés ; build/exécution pgTAP, runtime gvmd, qualification de la DB partagée et capacité restent NOT_RUN. Si le rôle exige dba superuser ou dépasse le budget, refuser la mutualisation et soumettre une instance PG dédiée sur TrueNAS. Aucun apply implicite.
 - OASM : différé après H10, aucun accès Docker/containerd hôte sur Talos, pas
   de socket proxy, VM de POC isolée seulement après recette.
 - Garder les Jobs suspendus ; en cas d'échec, arrêter le candidat, conserver
