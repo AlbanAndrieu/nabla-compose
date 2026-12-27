@@ -1,6 +1,10 @@
 -- pgTAP on synthetic values only, as gvmd_runtime. Calling C-backed functions
 -- proves more than seeing the extension in pg_available_extensions.
 BEGIN;
+-- hosts_contains() and max_hosts() consult gvmd's meta relation through SPI.
+-- Only a temporary fixture; production schema creation belongs to gvmd.
+CREATE TEMP TABLE meta (name text PRIMARY KEY, value text NOT NULL);
+INSERT INTO meta (name, value) VALUES ('max_hosts', '4095');
 SELECT plan(10);
 SELECT is(current_user::text, 'gvmd_runtime', 'dedicated runtime login');
 SELECT is(current_setting('server_version_num')::integer, 180007, 'exact PostgreSQL patch');

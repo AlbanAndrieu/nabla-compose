@@ -271,7 +271,8 @@ mise exec -- bash scripts/security/run-pg-gvm-qualification.sh --check
 ```
 
 Le test initialise sa propre base PostgreSQL sur socket Unix privé. Il appelle
-les fonctions C pg-gvm via pgTAP (aucun contact réseau), installe les extensions
+les fonctions C pg-gvm via pgTAP (aucun contact réseau, table `meta` temporaire
+pour les fonctions hôtes qui attendent le schéma gvmd), installe les extensions
 en tant qu'admin de la fixture, puis teste le compte `gvmd_runtime` sans
 attribut SUPERUSER direct, ni CREATE ROLE/DB. **Décision opérateur 27/12** :
 le rôle upstream `dba SUPERUSER NOINHERIT NOLOGIN` est accepté via SET ROLE,

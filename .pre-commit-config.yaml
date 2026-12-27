@@ -145,10 +145,11 @@ repos:
   - repo: https://github.com/hadolint/hadolint
     rev: v2.15.1
     hooks:
-      - id: hadolint-docker
-        name: "🐳 hadolint · Validate Dockerfile"
-        # Upstream hook defaults to an unversioned image; use the same release everywhere.
-        entry: ghcr.io/hadolint/hadolint:v2.15.1-debian@sha256:9a3944b7fddcb947d1ffd90829ac1a6e5c30479223358f249d8b96c7d0019e27 /bin/hadolint
+      - id: hadolint
+        name: "🐳 hadolint · Validate Dockerfile (mise 2.15.1)"
+        # Canonical pinned native tool, identical in CI and workstation hooks.
+        # The explicit tool argument does not mutate the repository lockfile.
+        entry: mise --no-config exec hadolint@2.15.1 -- hadolint
         args: [--no-color, --format, tty]
 
   # GitHub Actions: actionlint checks workflow syntax/expressions (and embedded

@@ -35,7 +35,7 @@ class PgGvmQualificationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as folder:
             log = Path(folder) / "lint.log"
             log.write_text(
-                "- hook id: hadolint-docker\n"
+                "- hook id: hadolint\n"
                 "config/security/ctem/pg-gvm/Dockerfile:37 DL4006 warning: private fixture text\n"
                 "config/security/ctem/pg-gvm/Dockerfile:37 DL4006 warning: duplicate fixture text\n"
                 "  Dockerfile:4 SC2016 info: another private fixture text\n"
@@ -135,6 +135,9 @@ class PgGvmQualificationTests(unittest.TestCase):
         self.assertIn("CREATE EXTENSION pgtap", setup)
         self.assertIn("NOSUPERUSER NOINHERIT NOCREATEDB NOCREATEROLE", setup)
         self.assertIn("SELECT plan(10)", smoke)
+        self.assertIn("CREATE TEMP TABLE meta", smoke)
+        self.assertIn("VALUES ('max_hosts', '4095')", smoke)
+        self.assertNotIn("CREATE TABLE meta", bootstrap)
         for token in ("regexp(", "hosts_contains(", "max_hosts(", "throws_ok(", "has_database_privilege"):
             self.assertIn(token, smoke)
         self.assertIn("initdb", runtime)
