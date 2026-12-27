@@ -243,7 +243,9 @@ Pas de deuxième serveur. `EXPECTED_SERVER_PACKAGE_SET_SHA256` permet de
 reproduire l'inventaire serveur ; la fixture garde son empreinte distincte.
 Si une version n'est plus résoluble, la construction doit échouer ; revoir
 un snapshot/cache APT signé, ne pas remplacer silencieusement le pin.
-L'inventaire des paquets présents avant installation doit rester identique ;
+Les paquets déjà installés sont temporairement bloqués (`apt-mark hold`), car
+`--no-upgrade` ne protège pas les dépendances transitives ; les sélections
+initiales sont restaurées et l’inventaire avant/après doit rester identique ;
 les dépendances nouvellement ajoutées sont enregistrées avec SHA256.
 Un premier build n'est pas bit-à-bit reproductible tant que cet ensemble
 n'a pas été reçu. Passer son empreinte revue via `EXPECTED_PACKAGE_SET_SHA256`

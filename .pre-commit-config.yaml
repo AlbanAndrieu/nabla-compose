@@ -147,6 +147,9 @@ repos:
     hooks:
       - id: hadolint-docker
         name: "🐳 hadolint · Validate Dockerfile"
+        # Upstream hook defaults to an unversioned image; use the same release everywhere.
+        entry: ghcr.io/hadolint/hadolint:v2.15.1-debian@sha256:9a3944b7fddcb947d1ffd90829ac1a6e5c30479223358f249d8b96c7d0019e27 /bin/hadolint
+        args: [--no-color, --format, tty]
 
   # GitHub Actions: actionlint checks workflow syntax/expressions (and embedded
   # shell via ShellCheck); zizmor audits workflow security (pinning, injection,

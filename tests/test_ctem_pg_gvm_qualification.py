@@ -38,7 +38,9 @@ class PgGvmQualificationTests(unittest.TestCase):
                 "- hook id: hadolint-docker\n"
                 "config/security/ctem/pg-gvm/Dockerfile:37 DL4006 warning: private fixture text\n"
                 "config/security/ctem/pg-gvm/Dockerfile:37 DL4006 warning: duplicate fixture text\n"
-                "Dockerfile:4 SC2016 info: another private fixture text\n",
+                "  Dockerfile:4 SC2016 info: another private fixture text\n"
+                "Dockerfile:5:3: private fixture text\n"
+                "docker: private fixture text\n",
                 encoding="utf-8",
             )
             result = subprocess.run(  # noqa: S603 - fixed repository functions and a synthetic log
@@ -49,6 +51,8 @@ class PgGvmQualificationTests(unittest.TestCase):
             )
         self.assertIn("config/security/ctem/pg-gvm/Dockerfile:37 DL4006", result.stderr)
         self.assertIn("Dockerfile:4 SC2016", result.stderr)
+        self.assertIn("Dockerfile:5:3: DL1000 (parse error)", result.stderr)
+        self.assertIn("Docker execution failed", result.stderr)
         self.assertEqual(result.stderr.count("DL4006"), 1)
         self.assertNotIn("fixture text", result.stderr)
 
@@ -57,14 +61,18 @@ class PgGvmQualificationTests(unittest.TestCase):
         backup = (ROOT / "apps/postgresbackup/compose.yml").read_text()
         base = next(line.split()[1] for line in dockerfile.splitlines() if line.startswith("FROM "))
         self.assertIn(f"image: {base}", backup)
-        self.assertIn("18.6-1.pgdg13+2", dockerfile)
-        self.assertIn("postgresql-18-pg-gvm=22.6.18-1.pgdg13+2", dockerfile)
-        self.assertIn("postgresql-18-pgtap=1.3.4-2.pgdg13+1", dockerfile)
-        self.assertIn("--no-upgrade --no-remove", dockerfile)
-        self.assertIn("comm -23", dockerfile)
-        self.assertIn("test ! -s /tmp/pg-gvm-changed", dockerfile)
+        installer = (LAB / "install-packages.sh").read_text()
+        self.assertIn("18.6-1.pgdg13+2", installer)
+        self.assertIn("postgresql-18-pg-gvm=22.6.18-1.pgdg13+2", installer)
+        self.assertIn("postgresql-18-pgtap=1.3.4-2.pgdg13+1", installer)
+        self.assertIn("--no-upgrade --no-remove", installer)
+        self.assertIn("apt-mark hold", installer)
+        self.assertIn("apt-mark unhold", installer)
+        self.assertLess(installer.index("apt-mark hold"), installer.index("apt-get install"))
+        self.assertIn("comm -23", installer)
+        self.assertIn('[[ -s "$work/changed.tsv" ]]', installer)
         self.assertIn("EXPECTED_PACKAGE_SET_SHA256", dockerfile)
-        self.assertIn("sha256sum --check --status", dockerfile)
+        self.assertIn("sha256sum --check --status", installer)
         self.assertNotIn("apt-key", dockerfile)
         self.assertNotIn("trusted=yes", dockerfile)
         self.assertIn("USER 999:999", dockerfile)
@@ -76,7 +84,9 @@ class PgGvmQualificationTests(unittest.TestCase):
         self.assertIn(" AS server", server)
         self.assertNotIn("postgresql-18-pgtap", server)
         self.assertNotIn("ENTRYPOINT [", server)
-        self.assertIn("postgresql-18-pgtap", fixture)
+        self.assertIn("pg-gvm-install.sh qualification", fixture)
+        self.assertIn("pg-gvm-install.sh server", server)
+        self.assertIn("!pg-gvm/install-packages.sh", (LAB / "Dockerfile.dockerignore").read_text())
         for stage in (server, fixture):
             # Hadolint DL4006 resets SHELL state on every FROM, even when
             # Docker inherits the shell from a previous named stage.

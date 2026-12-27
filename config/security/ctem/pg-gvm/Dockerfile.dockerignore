@@ -7,3 +7,4 @@
 !pg-gvm/smoke.sql
 !pg-gvm/run.sh
 !pg-gvm/bootstrap.sql
+!pg-gvm/install-packages.sh
