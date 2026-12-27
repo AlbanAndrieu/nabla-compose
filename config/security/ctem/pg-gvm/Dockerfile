@@ -1,7 +1,7 @@
-# Shared PostgreSQL candidate, matching apps/postgresbackup/compose.yml.
+# Shared PostgreSQL 18.7 candidate; pg-gvm requires a newer patch than the backup client.
 # Build the server target for TrueNAS; default target is the disposable fixture.
-FROM postgres:18.6-trixie@sha256:edb0c08dc33befd0262ab3b5cf1c4f3f8cfd8b09e88c05b45adee29d6761ddb6 AS server
-LABEL name="pg-gvm" version="18.6.0"
+FROM postgres:18.7-trixie@sha256:07315615d76e42127d2030b527f049d8a0af49e64f2b6fe6fcde26f9ce4bf786 AS server
+LABEL name="pg-gvm" version="18.7.0"
 ARG EXPECTED_SERVER_PACKAGE_SET_SHA256=""
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 COPY pg-gvm/install-packages.sh /tmp/pg-gvm-install.sh
@@ -10,7 +10,7 @@ RUN /bin/bash /tmp/pg-gvm-install.sh server "$EXPECTED_SERVER_PACKAGE_SET_SHA256
 # The server retains the official PostgreSQL ENTRYPOINT, CMD and PGDATA.
 # Only the disposable qualification target installs pgTAP or changes startup.
 FROM server AS qualification
-LABEL name="pg-gvm-qualification" version="18.6.0"
+LABEL name="pg-gvm-qualification" version="18.7.0"
 ARG EXPECTED_PACKAGE_SET_SHA256=""
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 COPY pg-gvm/install-packages.sh /tmp/pg-gvm-install.sh

@@ -60,9 +60,11 @@ class PgGvmQualificationTests(unittest.TestCase):
         dockerfile = (LAB / "Dockerfile").read_text()
         backup = (ROOT / "apps/postgresbackup/compose.yml").read_text()
         base = next(line.split()[1] for line in dockerfile.splitlines() if line.startswith("FROM "))
-        self.assertIn(f"image: {base}", backup)
+        self.assertIn("image: postgres:18.", backup)
+        self.assertEqual(base, RENDERER["IMAGE"].removeprefix("docker.io/library/"))
+        self.assertIn("18.7-trixie@sha256:07315615d76e42127d2030b527f049d8a0af49e64f2b6fe6fcde26f9ce4bf786", base)
         installer = (LAB / "install-packages.sh").read_text()
-        self.assertIn("18.6-1.pgdg13+2", installer)
+        self.assertIn("18.7-1.pgdg13+5", installer)
         self.assertIn("postgresql-18-pg-gvm=22.6.18-1.pgdg13+2", installer)
         self.assertIn("postgresql-18-pgtap=1.3.4-2.pgdg13+1", installer)
         self.assertIn("--no-upgrade --no-remove", installer)
@@ -70,7 +72,7 @@ class PgGvmQualificationTests(unittest.TestCase):
         self.assertIn("apt-mark unhold", installer)
         self.assertLess(installer.index("apt-mark hold"), installer.index("apt-get install"))
         self.assertIn("comm -23", installer)
-        self.assertIn('[[ -s "$work/changed.tsv" ]]', installer)
+        self.assertIn('[[ -s "${work}/changed.tsv" ]]', installer)
         self.assertIn("EXPECTED_PACKAGE_SET_SHA256", dockerfile)
         self.assertIn("sha256sum --check --status", installer)
         self.assertNotIn("apt-key", dockerfile)
@@ -92,7 +94,7 @@ class PgGvmQualificationTests(unittest.TestCase):
             # Docker inherits the shell from a previous named stage.
             self.assertIn('SHELL ["/bin/bash", "-o", "pipefail", "-c"]', stage)
             self.assertLess(stage.index("SHELL "), stage.index("RUN "))
-            self.assertIn('version="18.6.0"', stage)
+            self.assertIn('version="18.7.0"', stage)
             self.assertIn("LABEL name=", stage)
         self.assertTrue((LAB / "run.sh").stat().st_mode & 0o100)
         script = (ROOT / "scripts/truenas/bootstrap-ctem-gvm-db.sh").read_text()
@@ -110,7 +112,7 @@ class PgGvmQualificationTests(unittest.TestCase):
         self.assertEqual(statements[0], "BEGIN READ ONLY")
         self.assertTrue(statements[1].startswith("SELECT CASE"))
         self.assertEqual(statements[-1], "ROLLBACK")
-        for value in ("180006", "current_database() = 'gvmd'", "current_user = 'gvmd_runtime'", "session_user = current_user", "extversion = '22.6'"):
+        for value in ("180007", "current_database() = 'gvmd'", "current_user = 'gvmd_runtime'", "session_user = current_user", "extversion = '22.6'"):
             self.assertIn(value, sql)
         self.assertIn("pg_has_role(current_user, oid, 'SET')", sql)
         self.assertIn("pg_has_role(current_user, oid, 'USAGE')", sql)
@@ -309,7 +311,7 @@ class PgGvmKubernetesPreflightTests(unittest.TestCase):
     def test_renderer_reuses_same_postgres_image_and_no_raw_secrets(self):
         manifest = json.dumps(candidate())
         self.assertIn(RENDERER["IMAGE"], manifest)
-        self.assertIn("docker.io/library/postgres:18.6-trixie@sha256:", RENDERER["IMAGE"])
+        self.assertIn("docker.io/library/postgres:18.7-trixie@sha256:", RENDERER["IMAGE"])
         self.assertNotIn("privileged", manifest)
         self.assertNotIn("hostPath", manifest)
 

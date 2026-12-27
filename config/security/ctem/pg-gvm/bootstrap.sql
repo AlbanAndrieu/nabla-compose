@@ -3,8 +3,8 @@
 BEGIN;
 DO $$
 BEGIN
-    IF current_database() <> 'gvmd' OR current_setting('server_version_num')::integer <> 180006 THEN
-        RAISE EXCEPTION 'expected gvmd on PostgreSQL 18.6';
+    IF current_database() <> 'gvmd' OR current_setting('server_version_num')::integer <> 180007 THEN
+        RAISE EXCEPTION 'expected gvmd on PostgreSQL 18.7';
     END IF;
     IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'gvmd_runtime' AND rolcanlogin AND NOT rolsuper) THEN
         RAISE EXCEPTION 'expected dedicated gvmd_runtime login';

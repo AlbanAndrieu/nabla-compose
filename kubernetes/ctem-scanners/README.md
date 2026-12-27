@@ -216,10 +216,14 @@ incompatibles avec Restricted. Aucun service supplémentaire sur TrueNAS.
 
 ### Image serveur et qualification jetable
 
-[Dockerfile](../../config/security/ctem/pg-gvm/Dockerfile), même image
-`postgres:18.6-trixie` par digest que [postgresbackup](../../apps/postgresbackup/compose.yml).
-Le [Dockerfile officiel 18.6-trixie](https://github.com/docker-library/postgres/blob/e00e1bd34ec5c8a8e7ad89b273b3d42efaf6d5bc/18/trixie/Dockerfile)
-confirme le packaging PGDG `18.6-1.pgdg13+2`, condition vérifiée dans le build
+[Dockerfile](../../config/security/ctem/pg-gvm/Dockerfile), image officielle
+[`postgres:18.7-trixie` amd64 par digest](https://hub.docker.com/layers/library/postgres/18.7/images/sha256-07315615d76e42127d2030b527f049d8a0af49e64f2b6fe6fcde26f9ce4bf786).
+Le build GitHub a démontré que le paquet pg-gvm exige PostgreSQL supérieur à
+18.7 (version Debian `18.7-1.pgdg13+5` compatible avec cette contrainte) et
+ne peut pas être installé sur 18.6. La recette passe explicitement à 18.7 ;
+le client [postgresbackup](../../apps/postgresbackup/compose.yml) reste sur
+le même major 18 mais n'est pas modifié ici. Le packaging PGDG
+`18.7-1.pgdg13+5` est vérifié dans le build
 avec les chemins pg_config. Il n'est donc pas nécessaire de compiler un
 serveur différent pour ce candidat. L'[index PGDG](https://apt.postgresql.org/pub/repos/apt/pool/main/p/pg-gvm/)
 liste `postgresql-18-pg-gvm=22.6.18-1.pgdg13+2` pour amd64 ; le
@@ -233,12 +237,12 @@ Build serveur sur workstation/CI, jamais d'APT sur TrueNAS :
 
 ```bash
 mise exec -- docker build --platform linux/amd64 --target server \
-  -t pg-gvm:18.6 -f config/security/ctem/pg-gvm/Dockerfile config/security/ctem
+  -t pg-gvm:18.7 -f config/security/ctem/pg-gvm/Dockerfile config/security/ctem
 ```
 
 Après réception du build, publier l'image dans Nexus par digest et remplacer
 uniquement l'image de l'App PostgreSQL existante, après backup et vérification
-du major 18.6, de l'architecture et du packaging. Garder PGDATA et ses volumes.
+du major 18 et de la mise à jour mineure 18.7, de l'architecture et du packaging. Garder PGDATA et ses volumes.
 Pas de deuxième serveur. `EXPECTED_SERVER_PACKAGE_SET_SHA256` permet de
 reproduire l'inventaire serveur ; la fixture garde son empreinte distincte.
 Si une version n'est plus résoluble, la construction doit échouer ; revoir

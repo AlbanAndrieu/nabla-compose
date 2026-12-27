@@ -11,7 +11,7 @@ import runpy
 
 ROOT = Path(__file__).resolve().parents[2]
 COMMON = runpy.run_path(str(Path(__file__).with_name("render-ctem-wapiti-job.py")))
-IMAGE = "docker.io/library/postgres:18.6-trixie@sha256:edb0c08dc33befd0262ab3b5cf1c4f3f8cfd8b09e88c05b45adee29d6761ddb6"
+IMAGE = "docker.io/library/postgres:18.7-trixie@sha256:07315615d76e42127d2030b527f049d8a0af49e64f2b6fe6fcde26f9ce4bf786"
 GATE = ROOT / "config/security/ctem/pg-gvm-runtime-gate.sql"
 # Two commands in one connection: verify TLS as well as the read-only gate.
 # Deliberately suppress raw libpq errors, which could contain internal details.

@@ -5,7 +5,7 @@ set -euo pipefail
 case "${1:---check}" in
   --check)
     [[ "$#" -le 1 ]] || exit 2
-    echo "CHECK: pinned PG18.6 / pg-gvm / pgTAP; isolated fixture-only qualification"
+    echo "CHECK: pinned PG18.7 / pg-gvm / pgTAP; isolated fixture-only qualification"
     echo "CHECK: local reviewed image ID; no pull, network, host mounts or production PostgreSQL"
     echo "CHECK: SQL-only PASS cannot qualify gvmd runtime or a shared database"
     exit 0

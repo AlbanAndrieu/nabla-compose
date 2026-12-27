@@ -1,10 +1,10 @@
--- Machine-readable SQL-only gate for the PG18.6 qualification candidate.
+-- Machine-readable SQL-only gate for the PG18.7 qualification candidate.
 -- Always run as the runtime login, never as postgres or a migration role.
 -- A passing result says nothing about gvmd startup, actual TLS, HBA or feeds.
 BEGIN READ ONLY;
 
 SELECT CASE WHEN
-    current_setting('server_version_num')::integer = 180006
+    current_setting('server_version_num')::integer = 180007
     AND current_database() = 'gvmd'
     AND current_user = 'gvmd_runtime'
     AND session_user = current_user

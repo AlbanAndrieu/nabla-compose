@@ -3,7 +3,7 @@
 BEGIN;
 SELECT plan(10);
 SELECT is(current_user::text, 'gvmd_runtime', 'dedicated runtime login');
-SELECT is(current_setting('server_version_num')::integer, 180006, 'exact PostgreSQL patch');
+SELECT is(current_setting('server_version_num')::integer, 180007, 'exact PostgreSQL patch');
 SELECT is((SELECT extversion FROM pg_extension WHERE extname = 'pg-gvm'), '22.6', 'pg-gvm extension API version');
 SELECT ok(regexp('fixture-42', '^fixture-[0-9]+$'), 'C-backed regexp');
 SELECT ok(NOT regexp('fixture-x', '^fixture-[0-9]+$'), 'C-backed regexp negative');

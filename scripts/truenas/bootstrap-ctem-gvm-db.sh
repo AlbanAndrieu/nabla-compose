@@ -24,8 +24,8 @@ printf 'CHECK: shared PostgreSQL role/database state=%s (role|database|owner)\n'
 case "${state}" in 0\|0\|*|1\|0\|*|1\|1\|gvmd_runtime) ;; *) fail "unexpected existing gvmd database owner" ;; esac
 # The server image must already contain the extension; no host package install.
 ready="$(docker exec "${container}" psql -X -U "${admin}" -d postgres -Atc \
-  "SELECT current_setting('server_version_num') = '180006' AND EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = 'pg-gvm' AND default_version = '22.6') AND NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='dba' AND NOT (rolsuper AND NOT rolinherit AND NOT rolcanlogin)) AND NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='gvmd_runtime' AND (rolsuper OR NOT rolcanlogin));")"
-[[ "${ready}" == t ]] || fail "PG18.6, pg-gvm 22.6 or role contract not ready"
+  "SELECT current_setting('server_version_num') = '180007' AND EXISTS (SELECT 1 FROM pg_available_extensions WHERE name = 'pg-gvm' AND default_version = '22.6') AND NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='dba' AND NOT (rolsuper AND NOT rolinherit AND NOT rolcanlogin)) AND NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname='gvmd_runtime' AND (rolsuper OR NOT rolcanlogin));")"
+[[ "${ready}" == t ]] || fail "PG18.7, pg-gvm 22.6 or role contract not ready"
 # Inspect as the original login via SET SESSION AUTHORIZATION (no password output).
 check_contract() {
   docker exec -i "${container}" psql -X -qAt -v ON_ERROR_STOP=1 -U "${admin}" -d "${DATABASE}" <<SQL
