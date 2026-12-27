@@ -250,11 +250,15 @@ n'a pas été reçu. Passer son empreinte revue via `EXPECTED_PACKAGE_SET_SHA256
 pour refuser une dérive lors d'une seconde construction.
 
 Le workflow [PG-GVM disposable qualification](../../.github/workflows/pg-gvm-qualification.yml)
-est **manuel seulement**, runner GitHub hébergé, sans secret. La construction
+est déclenché **uniquement sur les PR modifiant la recette pg-gvm** (ou
+par dispatch manuel approuvé), sur runner GitHub hébergé, sans secret. La construction
 peut joindre les dépôts de paquets signés ; le test lui-même n'a aucun réseau,
 aucun montage hôte, pas de PGDATA existant, non-root, 1 CPU/1 Gio, tmpfs et
 180 s maximum. Le script [de lancement](../../scripts/security/run-pg-gvm-qualification.sh)
-ne tire aucune image et exige une approbation explicite. Contrôle hors ligne :
+ne tire aucune image ; la recette PR l’autorise explicitement uniquement
+pour ses fixtures synthétiques. Le dispatch et le lancement workstation
+restent soumis à approbation. Les deux empreintes de paquets (serveur et
+qualification) sont publiées dans les logs de CI. Contrôle hors ligne :
 
 ```bash
 mise exec -- bash scripts/security/run-pg-gvm-qualification.sh --check

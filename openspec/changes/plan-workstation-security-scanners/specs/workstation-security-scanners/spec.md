@@ -84,6 +84,10 @@ Le canari Amass sur workstation SHALL rester suspendu sans egress ajouté et ré
 
 La recette pg-gvm SHALL s'exécuter sur un cluster PostgreSQL 18 jetable, basé sur une image et des paquets épinglés, sans connexion ni volume de production. Elle SHALL refuser toute substitution silencieuse du PostgreSQL de référence ; aucun résultat SQL seul ne qualifie le runtime gvmd.
 
+#### Scenario: Qualification sans accès au homelab
+- **WHEN** une PR modifie le Dockerfile, le SQL ou le lanceur de qualification, ou le dispatch manuel est approuvé
+- **THEN** un runner GitHub hébergé réalise seulement le build épinglé et les fixtures synthétiques sans réseau, sans secret ni volume de production ; aucun scan, push d'image ou déploiement n'est autorisé. Le verdict reste distinct du runtime gvmd.
+
 #### Scenario: Dépendance ou privilège incompatible
 - **WHEN** la recette ne conserve pas les paquets existants ou le rôle runtime n'a pas le SET ROLE dba prévu, hérite de dba ou possède d'autres privilèges inattendus via SET ou USAGE
 - **THEN** la recette est refusée ; la branche cluster partagé reste non qualifiée, même si l'extension est disponible.

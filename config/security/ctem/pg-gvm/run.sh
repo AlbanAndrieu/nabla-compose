@@ -21,6 +21,7 @@ if [[ "$#" -ne 0 ]]; then
 fi
 
 # Only public OS package names/versions, useful for the next pinned build.
+printf 'server_package_set_sha256=%s\n' "$(sha256sum /usr/local/share/pg-gvm/packages.tsv | cut -d ' ' -f 1)"
 printf 'package_set_sha256=%s\n' "$(sha256sum /qualification/packages.tsv | cut -d ' ' -f 1)"
 cat /qualification/packages.tsv
 

@@ -175,6 +175,13 @@ print_compact_log() {
   # Collapse ShellCheck's repeated source excerpts and suggestions to one
   # file:line/code entry; preserve the complete original log on disk.
   awk -v limit="${summary_limit}" '
+    # Hadolint emits path:line DLxxxx severity: message. Retain the
+    # path/line/rule only, never the trailing message or source excerpt.
+    /^[[:alnum:]_.\/-]*Dockerfile[[:alnum:]_.-]*:[0-9]+ (DL|SC)[0-9][0-9][0-9][0-9] / {
+      key=$1 " " $2
+      if (!seen[key]++ && count++ < limit) print "  " key
+      next
+    }
     /^In .* line [0-9]+:/ {
       location=$0
       sub(/^In /, "", location)

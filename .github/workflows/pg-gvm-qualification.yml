@@ -1,7 +1,15 @@
 name: PG-GVM disposable qualification
 
-# Manual only. No scanners, no production endpoints, no secrets, no self-hosted runner.
+# Synthetic qualification on relevant PRs or approved manual dispatch.
+# No scanners, no production endpoints, no secrets, no self-hosted runner.
 on:
+  pull_request:
+    paths:
+      - ".github/workflows/pg-gvm-qualification.yml"
+      - "config/security/ctem/pg-gvm/**"
+      - "config/security/ctem/pg-gvm-preflight.sql"
+      - "config/security/ctem/pg-gvm-runtime-gate.sql"
+      - "scripts/security/run-pg-gvm-qualification.sh"
   workflow_dispatch:
     inputs:
       approve:
@@ -20,7 +28,7 @@ permissions:
 
 jobs:
   qualify:
-    if: inputs.approve
+    if: github.event_name == 'pull_request' || inputs.approve
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
@@ -29,7 +37,7 @@ jobs:
           persist-credentials: false
       - name: Build disposable candidate from pinned PostgreSQL
         env:
-          PACKAGE_SET_SHA256: ${{ inputs.package_set_sha256 }}
+          PACKAGE_SET_SHA256: ${{ inputs.package_set_sha256 || '' }}
         run: |
           set -euo pipefail
           if [[ -n "$PACKAGE_SET_SHA256" && ! "$PACKAGE_SET_SHA256" =~ ^[0-9a-f]{64}$ ]]; then

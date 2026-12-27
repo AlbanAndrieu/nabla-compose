@@ -29,6 +29,29 @@ def candidate(**changes):
 
 
 class PgGvmQualificationTests(unittest.TestCase):
+    def test_hadolint_compact_log_reports_rule_without_message(self) -> None:
+        gate = (ROOT / "scripts" / "agent-quality-gate.sh").read_text(encoding="utf-8")
+        functions = gate[gate.index("print_bounded_log_lines() {") : gate.index("run_compact() {")]
+        with tempfile.TemporaryDirectory() as folder:
+            log = Path(folder) / "lint.log"
+            log.write_text(
+                "- hook id: hadolint-docker\n"
+                "config/security/ctem/pg-gvm/Dockerfile:37 DL4006 warning: private fixture text\n"
+                "config/security/ctem/pg-gvm/Dockerfile:37 DL4006 warning: duplicate fixture text\n"
+                "Dockerfile:4 SC2016 info: another private fixture text\n",
+                encoding="utf-8",
+            )
+            result = subprocess.run(  # noqa: S603 - fixed repository functions and a synthetic log
+                ["/bin/bash", "-c", "LOG_LINE_MAX=300; QUALITY_VERBOSE=0; " + functions + '\nprint_compact_log "$1"', "bash", str(log)],
+                capture_output=True,
+                text=True,
+                check=True,
+            )
+        self.assertIn("config/security/ctem/pg-gvm/Dockerfile:37 DL4006", result.stderr)
+        self.assertIn("Dockerfile:4 SC2016", result.stderr)
+        self.assertEqual(result.stderr.count("DL4006"), 1)
+        self.assertNotIn("fixture text", result.stderr)
+
     def test_build_uses_exact_existing_pg_base_and_never_upgrades_installed_packages(self):
         dockerfile = (LAB / "Dockerfile").read_text()
         backup = (ROOT / "apps/postgresbackup/compose.yml").read_text()
@@ -54,6 +77,13 @@ class PgGvmQualificationTests(unittest.TestCase):
         self.assertNotIn("postgresql-18-pgtap", server)
         self.assertNotIn("ENTRYPOINT [", server)
         self.assertIn("postgresql-18-pgtap", fixture)
+        for stage in (server, fixture):
+            # Hadolint DL4006 resets SHELL state on every FROM, even when
+            # Docker inherits the shell from a previous named stage.
+            self.assertIn('SHELL ["/bin/bash", "-o", "pipefail", "-c"]', stage)
+            self.assertLess(stage.index("SHELL "), stage.index("RUN "))
+            self.assertIn('version="18.6.0"', stage)
+            self.assertIn("LABEL name=", stage)
         self.assertTrue((LAB / "run.sh").stat().st_mode & 0o100)
         script = (ROOT / "scripts/truenas/bootstrap-ctem-gvm-db.sh").read_text()
         self.assertIn("postgres_shared_container", script)
@@ -104,6 +134,7 @@ class PgGvmQualificationTests(unittest.TestCase):
         self.assertEqual(runtime.count("expect_gate SQL_CONTRACT_REFUSED"), 3)
         self.assertIn("SET ROLE dba; SELECT current_user; RESET ROLE;", runtime)
         self.assertIn('permission denied for database "fixture_neighbor"', runtime)
+        self.assertIn("server_package_set_sha256=", runtime)
         self.assertIn("pg_dump -w -Fc", runtime)
         self.assertIn("pg_restore --exit-on-error", runtime)
         self.assertIn("GVMD_RUNTIME_NOT_RUN; TLS_NOT_RUN; FEED_LOAD_NOT_RUN; SHARED_CLUSTER_DBA_ACCEPTED", runtime)
@@ -135,6 +166,13 @@ class PgGvmQualificationTests(unittest.TestCase):
             self.assertEqual(run(["--run", "postgres:latest"], PG_GVM_QUALIFICATION_APPROVED="YES", AGENT_EXECUTION_MODE="workstation").returncode, 2)
             result = run(["--run", IMAGE_ID], PG_GVM_QUALIFICATION_APPROVED="YES", AGENT_EXECUTION_MODE="workstation")
             self.assertEqual(result.returncode, 0, result.stderr)
+            for event in ("pull_request", "workflow_dispatch"):
+                hosted = run(["--run", IMAGE_ID], PG_GVM_QUALIFICATION_APPROVED="YES", GITHUB_ACTIONS="true", GITHUB_EVENT_NAME=event)
+                self.assertEqual(hosted.returncode, 0, hosted.stderr)
+                self.assertEqual(hosted.stdout, result.stdout)
+            for event in ("push", "schedule", "pull_request_target"):
+                denied = run(["--run", IMAGE_ID], PG_GVM_QUALIFICATION_APPROVED="YES", GITHUB_ACTIONS="true", GITHUB_EVENT_NAME=event)
+                self.assertEqual(denied.returncode, 2)
             args = result.stdout.splitlines()
             for flag, value in (("--host", "unix:///var/run/docker.sock"), ("--network", "none"), ("--user", "999:999"), ("--memory", "1g")):
                 self.assertEqual(args[args.index(flag) + 1], value)
@@ -147,13 +185,17 @@ class PgGvmQualificationTests(unittest.TestCase):
             self.assertEqual(args[-1], IMAGE_ID)
             self.assertNotIn("example.invalid", result.stdout)
 
-    def test_manual_workflow_never_runs_on_pr_or_self_hosted_runner(self):
+    def test_workflow_qualifies_only_relevant_prs_or_approved_dispatch(self):
         workflow = (ROOT / ".github/workflows/pg-gvm-qualification.yml").read_text()
         self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("if: inputs.approve", workflow)
+        self.assertIn("if: github.event_name == 'pull_request' || inputs.approve", workflow)
+        self.assertIn("pull_request:\n    paths:", workflow)
+        for path in ("config/security/ctem/pg-gvm/**", "config/security/ctem/pg-gvm-runtime-gate.sql", "scripts/security/run-pg-gvm-qualification.sh"):
+            self.assertIn(path, workflow)
         self.assertIn("runs-on: ubuntu-latest", workflow)
+        self.assertIn("contents: read", workflow)
         self.assertIn("persist-credentials: false", workflow)
-        for forbidden in ("pull_request:", "schedule:", "self-hosted\n", "secrets.", "kubectl", "docker push"):
+        for forbidden in ("pull_request_target:", "schedule:", "self-hosted\n", "secrets.", "kubectl", "docker push"):
             self.assertNotIn(forbidden, workflow)
 
 

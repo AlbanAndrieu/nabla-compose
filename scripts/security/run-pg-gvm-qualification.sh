@@ -22,8 +22,9 @@ if [[ "${PG_GVM_QUALIFICATION_APPROVED:-}" != YES ]]; then
   exit 2
 fi
 if [[ "${AGENT_EXECUTION_MODE:-offline}" != workstation &&
-      ! ( "${GITHUB_ACTIONS:-}" == true && "${GITHUB_EVENT_NAME:-}" == workflow_dispatch ) ]]; then
-  echo "REFUSED: qualification requires workstation or reviewed hosted dispatch" >&2
+      ! ( "${GITHUB_ACTIONS:-}" == true &&
+          ( "${GITHUB_EVENT_NAME:-}" == workflow_dispatch || "${GITHUB_EVENT_NAME:-}" == pull_request ) ) ]]; then
+  echo "REFUSED: qualification requires workstation or hosted PR/approved dispatch" >&2
   exit 2
 fi
 if [[ ! "$2" =~ ^sha256:[0-9a-f]{64}$ ]]; then
