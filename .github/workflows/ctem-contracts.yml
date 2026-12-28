@@ -93,6 +93,7 @@ on:
       - "scripts/security/scan-public-js-libraries.py"
       - "tests/test_ctem_exposure_scanners.py"
       - "config/security/retire-exclusions.json"
+      - "scripts/security/retire/**"
       - "scripts/nabla_ops/private_io.py"
       - "scripts/nabla_ops/readonly_http.py"
       - "scripts/nabla_ops/catalog.py"
