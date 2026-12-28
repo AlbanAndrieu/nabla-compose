@@ -10,7 +10,7 @@ x-logging: &nabla-logging
 services:
   clamav:
     logging: *nabla-logging
-    image: clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a
+    image: clamav/clamav:1.5.4@sha256:7054e3f34308c384ea43cd786ea17abf899bd44af40af9f1b099853d7a5c214e
     # No container_name: the TrueNAS cron jobs (ansible-workstation truenas-stabilize.yml) exec into ix-clamav-clamav-1.
     x-nabla:
       id: clamav
