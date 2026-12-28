@@ -27,7 +27,8 @@ def _open_parent(path: Path) -> int:
     """Open every ancestor without following symlinks; caller owns the returned fd."""
     if not path.is_absolute() or path.name in {"", ".", ".."} or ".." in path.parts:
         raise ValueError("absolute report directory required")
-    flags = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
+    # O_PATH: ancestors are 0711, so traversal must be enough; symlinks are still refused.
+    flags = os.O_PATH | os.O_DIRECTORY | os.O_NOFOLLOW
     fd = os.open(path.anchor, flags)
     try:
         for part in path.parts[1:-1]:
