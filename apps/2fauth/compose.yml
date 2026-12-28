@@ -11,7 +11,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/2fauth
-    image: docker.io/2fauth/2fauth:8.0.3@sha256:abf35f1eef5963638737ad5daeea4918280541f7b6ab97a21fae3632cb7efecd
+    image: docker.io/2fauth/2fauth:9.1.0@sha256:7560d3d5e7a35c2d1b7751b52ee7d10df8e53961cd5f6a1f72e2fdf41eeb57a2
     security_opt:
       - no-new-privileges:true
     container_name: 2fauth
