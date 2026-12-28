@@ -1,3 +1,10 @@
+## [0.267.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.267.0...0.267.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **tests:** réaligner les contrats cassés sur master ([#906](https://github.com/AlbanAndrieu/nabla-compose/issues/906)) ([a37b732](https://github.com/AlbanAndrieu/nabla-compose/commit/a37b73235e6c6e6f2bcd23453c1fbb612a6fc746)), closes [#792](https://github.com/AlbanAndrieu/nabla-compose/issues/792) [#813](https://github.com/AlbanAndrieu/nabla-compose/issues/813) [#792](https://github.com/AlbanAndrieu/nabla-compose/issues/792) [#905](https://github.com/AlbanAndrieu/nabla-compose/issues/905)
+
 # [0.267.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.266.1...0.267.0) (2026-12-28)
 
 
