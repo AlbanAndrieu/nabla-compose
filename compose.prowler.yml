@@ -52,7 +52,7 @@ services:
         condition: service_healthy
 
   neo4j:
-    image: graphstack/dozerdb:5.26.3.0@sha256:a77526ea3918fdc46d1fff70c4aea7d71d3874a26ecec059179d6775845b1247
+    image: graphstack/dozerdb:5.26.32.1@sha256:2f304fa864d1343b879f8801fa5df1aa10ad0865886ac9bf6b206a697364a152
     hostname: "neo4j"
     volumes:
       - ./data/neo4j:/data

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:8f221cce82bc33ad138b5cbb71022f2920c52aefb18bf006f929637077d3c97e",
+  "catalogRevision": "sha256:359c37bafec9abde45124912821408565d3ccd213db89690a5f7559f729103b2",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -852,7 +852,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "bazarr",
-          "image": "ghcr.io/linuxserver/bazarr:1.6.2@sha256:7ef0e58216900dbce30b123e0eb65f5cb30e36f126de9474acdd2022fb069c54",
+          "image": "ghcr.io/linuxserver/bazarr:1.6.2@sha256:0cefde35456b7091f6431186d125f70b979584f1761b88e06656384a8e53fada",
           "provider": "truenas-app",
           "source": "apps/bazarr/compose.yml#services/bazarr"
         },
@@ -1108,7 +1108,7 @@
             "manual"
           ],
           "containerService": "cartography",
-          "image": "${CARTOGRAPHY_IMAGE:-ghcr.io/cartography-cncf/cartography:0.145.0@sha256:6b1e9e90a316542a15dce24ee2ade451b53f65a96941e78ceafc7de736313e63}",
+          "image": "${CARTOGRAPHY_IMAGE:-ghcr.io/cartography-cncf/cartography:0.146.0@sha256:1ca56ec5fad0584b4d40fcbf13bd8b8361004b8cc533d90f7d7e16ce50f17b57}",
           "provider": "truenas-app",
           "source": "apps/cartography/compose.yml#services/cartography"
         },
@@ -1192,7 +1192,7 @@
         "runtime": {
           "appId": "clamav",
           "containerService": "clamav",
-          "image": "clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a",
+          "image": "clamav/clamav:1.5.4@sha256:7054e3f34308c384ea43cd786ea17abf899bd44af40af9f1b099853d7a5c214e",
           "provider": "truenas-app",
           "source": "apps/clamav/compose.yml#services/clamav"
         },
@@ -1305,7 +1305,7 @@
         "runtime": {
           "appId": "code",
           "containerService": "code-server",
-          "image": "ghcr.io/linuxserver/code-server:4.140.0@sha256:fc6cc21ba06ab0ad02e3695235626bddbef1943f4b8cb874c994cf78619323cd",
+          "image": "ghcr.io/linuxserver/code-server:4.151.0@sha256:4a922b2aa9b28d8f7a10850c714a824e8d013efd9b58f733f286a9ce3127c64e",
           "provider": "truenas-app",
           "source": "apps/code/compose.yml#services/code-server"
         },
@@ -3801,7 +3801,7 @@
         "runtime": {
           "appId": "homarr",
           "containerService": "homarr-sync",
-          "image": "docker.io/library/python:3.14.11-alpine3.25@sha256:f7fe79c2ed17558835aaeeaa1a5236a14834ce5341bd1ef89d93646b9feaa7b3",
+          "image": "docker.io/library/python:3.15.3-alpine3.25@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
           "provider": "truenas-app",
           "source": "apps/homarr/compose.yml#services/homarr-sync"
         },
@@ -4790,7 +4790,7 @@
         "runtime": {
           "appId": "lidarr",
           "containerService": "lidarr",
-          "image": "ghcr.io/linuxserver/lidarr:3.1.6@sha256:d5707cfe084da21a3864c7ef0edd9c0543b5e26c79c551f84dad5ef8683af8c7",
+          "image": "ghcr.io/linuxserver/lidarr:3.1.6@sha256:a41dc107e2ef71a8f6dd4dffb0e3d996dbdf1861203198f59b8a522953d1e77d",
           "provider": "truenas-app",
           "source": "apps/lidarr/compose.yml#services/lidarr"
         },
@@ -5284,7 +5284,7 @@
         "runtime": {
           "appId": "mcp-grafana",
           "containerService": "mcp-grafana",
-          "image": "grafana/mcp-grafana:1.2.0-alpine@sha256:5ef5ed658b4b8d2f0754a24eea91e67563a321cfd65b1b7abd1038959f3523f2",
+          "image": "grafana/mcp-grafana:1.6.3-alpine@sha256:76bc217d075ee6b3336ce54090ca27716493f39ba8e0feeaac1953ffe53cd639",
           "provider": "truenas-app",
           "source": "apps/mcp-grafana/compose.yml#services/mcp-grafana"
         },
@@ -6247,7 +6247,7 @@
         "runtime": {
           "appId": "obsidian",
           "containerService": "obsidian",
-          "image": "lscr.io/linuxserver/obsidian:1.15.1@sha256:02c1c641a7dfb0e73e619d59d23516a394f255ace8731a6cccedafa73d8439fe",
+          "image": "lscr.io/linuxserver/obsidian:1.15.1@sha256:c7a5103a72a16119bf3fd96278cbd8d0dd121e572d7b56523be589f5646977a5",
           "provider": "truenas-app",
           "source": "apps/obsidian/compose.yml#services/obsidian"
         },
@@ -8320,7 +8320,7 @@
         "runtime": {
           "appId": "prometheus",
           "containerService": "alertmanager",
-          "image": "prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c",
+          "image": "prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36",
           "provider": "truenas-app",
           "source": "apps/prometheus/compose.yml#services/alertmanager"
         },
@@ -8421,7 +8421,7 @@
         ],
         "runtime": {
           "containerService": "prowlarr",
-          "image": "ghcr.io/linuxserver/prowlarr:2.7.0@sha256:431d7efebcef466e56adaa40a7a2fa2b0e85159a037b8bf465eaadbf0cf5bedf",
+          "image": "ghcr.io/linuxserver/prowlarr:2.7.0@sha256:6660787a99b2e58203539583663c973b48979fc00ff2cb78dc0ea17429e1f6ef",
           "provider": "truenas-app",
           "source": "apps/prowlarr/compose.yml#services/prowlarr"
         },
@@ -8588,7 +8588,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "qbittorrent",
-          "image": "ghcr.io/linuxserver/qbittorrent:5.3.0@sha256:05c1454f9a32967affc1f34f67f8cc0cc57dd805dca45489fe797095a6286556",
+          "image": "ghcr.io/linuxserver/qbittorrent:5.3.0@sha256:a8083a3337a175e84374e3c8cf34ab76566c54502a2e8580e53b6deaa5b2f619",
           "provider": "truenas-app",
           "source": "apps/media-acquisition/compose.yml#services/qbittorrent"
         },
@@ -8691,7 +8691,7 @@
         ],
         "runtime": {
           "containerService": "radarr",
-          "image": "ghcr.io/linuxserver/radarr:6.4.4@sha256:ade5937813c6ae415b29db729386e53fea3ecf067a019849bafbe2d2a6ec02ba",
+          "image": "ghcr.io/linuxserver/radarr:6.4.4@sha256:7a20f20de63706eee2ff6e4ac1f989a70c961f456aa47ccb6c78f2bb7657d9ae",
           "provider": "truenas-app",
           "source": "apps/radarr/compose.yml#services/radarr"
         },
@@ -10408,7 +10408,7 @@
         ],
         "runtime": {
           "containerService": "sonarr",
-          "image": "ghcr.io/linuxserver/sonarr:4.0.20@sha256:673dc4609a5672bc8e46069c86ffcea283a86b48d34a6c93d8da8c24a1b87571",
+          "image": "ghcr.io/linuxserver/sonarr:4.0.20@sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293",
           "provider": "truenas-app",
           "source": "apps/sonarr/compose.yml#services/sonarr"
         },
