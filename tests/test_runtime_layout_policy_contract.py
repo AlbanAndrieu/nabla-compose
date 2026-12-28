@@ -1,5 +1,6 @@
 from pathlib import Path
 import json
+import re
 import subprocess
 import sys
 
@@ -136,11 +137,8 @@ def test_code_runtime_secret_uses_canonical_password_key() -> None:
     assert "/mnt/cpool/code/.env" not in compose
     assert "/mnt/cpool/code/.env.secrets" not in compose
     assert "${CODE_PASSWORD}" not in compose
-    assert (
-        "ghcr.io/linuxserver/code-server:4.140.0@"
-        "sha256:fc6cc21ba06ab0ad02e3695235626bddbef1943f4b8cb874c994cf78619323cd"
-        in compose
-    )
+    # Version et digest exigés, sans les figer ici : Renovate les fait évoluer.
+    assert re.search(r"ghcr\.io/linuxserver/code-server:\d+\.\d+\.\d+@sha256:[0-9a-f]{64}\b", compose)
     assert "platform: linux/amd64" in compose
     assert "lscr.io/linuxserver/code-server:latest" not in compose
     assert "DOCKER_MODS=linuxserver/mods:universal-package-install" in compose

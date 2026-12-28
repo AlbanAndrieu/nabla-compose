@@ -1252,7 +1252,7 @@ class TrueNASAppLifecycleContractTests(unittest.TestCase):
 
         self.assertIn("SCRUTINY_WORKSTATION_EXPECTED_VERSION", script)
         self.assertIn("0.10.0", script)
-        self.assertIn("ghcr.io/analogj/scrutiny:v0.10.0-collector", script)
+        self.assertIn("ghcr.io/analogj/scrutiny:v0.11.0-collector", script)
         self.assertIn("scrutiny-collector-metrics --version", script)
         self.assertIn("Collecting smartctl results for", script)
         self.assertIn("/api/summary", script)
