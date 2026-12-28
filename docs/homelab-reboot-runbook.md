@@ -1008,8 +1008,8 @@ part of the pending Grafana Compose stack, so staged recovery must not bypass
 that required dependency merely because Prometheus can technically start and
 buffer/retry remote-write failures.
 
-AdGuard Home is excluded because it remains a native TrueNAS App pending a
-reviewed Compose migration. Grafana is also excluded until its documented
+AdGuard Home is excluded until the migration of its native App to
+[`apps/adguardhome`](../apps/adguardhome/README.md) is accepted. Grafana is also excluded until its documented
 native-to-Compose migration preserves/snapshots `/mnt/cpool/grafana/data` and
 passes functional acceptance.
 
