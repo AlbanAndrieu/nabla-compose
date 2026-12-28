@@ -5,7 +5,7 @@
 > [`scripts/truenas/app-ops.sh`](../scripts/truenas/app-ops.sh) ; procédure :
 > [runbook](runbooks/production-app-operations.md).
 
-Apps : 95 ; actives : 56 ; planifiées : 23.
+Apps : 95 ; actives : 57 ; planifiées : 22.
 
 ## Écarts par type
 
@@ -16,7 +16,7 @@ Apps : 95 ; actives : 56 ; planifiées : 23.
 | `NO_DEPLOY_PATH` | 14 |
 | `SECRETS_LEGACY_PATH` | 8 |
 | `SERVICE_WITHOUT_HEALTHCHECK` | 48 |
-| `SNAPSHOT_UNCLASSIFIED` | 2 |
+| `SNAPSHOT_UNCLASSIFIED` | 3 |
 
 ## Matrice
 
@@ -59,7 +59,7 @@ Apps : 95 ; actives : 56 ; planifiées : 23.
 | `jellyfin` | planned | deploy-media-stack.sh | `cpool/jellyfin` (app-state)<br>`cpool/jellyfin-cache` (none (noSnapshot))<br>`cpool/media` (none (noSnapshot)) | n/a | ✅ | jellyfin | — | générique | config/media/settings.yml | ✅ |
 | `joplin` | planned | deploy-joplin.sh | — | manifest | ✅ | — | ✅ joplin | générique | bootstrap-joplin-postgres.sh | ✅ |
 | `kafka` | active | custom-apps.yml | `cpool/kafka` (none (noSnapshot)) | n/a | ✅ | kafka-exporter | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
-| `keycloak` | planned | kubernetes/keycloak | — | manifest | ✅ | keycloak | ✅ keycloak | générique | apply-keycloak-config.sh | `SERVICE_WITHOUT_HEALTHCHECK` |
+| `keycloak` | active | kubernetes/keycloak | — | manifest | ✅ | keycloak | ✅ keycloak | générique | apply-keycloak-config.sh | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `langflow` | active | custom-apps.yml | — | manifest | ❌ | — | — | générique | bootstrap-openrag-langflow-key.sh | `NO_AVAILABILITY_PROBE` |
 | `langfuse` | disabled | custom-apps.yml | — | manifest | — | — | ✅ langfuse | générique | — | ✅ |
 | `languagetool` | active | custom-apps.yml | `cpool/languagetool` (none (noSnapshot)) | n/a | ✅ | — | — | générique | — | ✅ |
@@ -102,7 +102,7 @@ Apps : 95 ; actives : 56 ; planifiées : 23.
 | `radarr` | planned | deploy-media-stack.sh | `cpool/media` (none (noSnapshot))<br>`cpool/radarr` (app-state) | manifest | ✅ | radarr-exporter | — | générique | terraform/media | ✅ |
 | `recyclarr` | planned | deploy-media-stack.sh | `cpool/recyclarr` (app-state) | manifest | — | — | — | générique | apps/recyclarr/config/ | ✅ |
 | `redis` | active | custom-apps.yml | `cpool/redis` (none (noSnapshot)) | manifest | ❌ | redis_exporter | — | diagnose-redis.py | — | `NO_AVAILABILITY_PROBE`, `SERVICE_WITHOUT_HEALTHCHECK` |
-| `sample` | active | custom-apps.yml | `cpool/logs` (none (noSnapshot)) | legacy | ✅ | — | ✅ fastapisample | diagnose-fastapi-sample.sh | — | `SECRETS_LEGACY_PATH` |
+| `sample` | active | custom-apps.yml | `cpool/nabla-ops` (❌) | legacy | ✅ | — | ✅ fastapisample | diagnose-fastapi-sample.sh | — | `SNAPSHOT_UNCLASSIFIED`, `SECRETS_LEGACY_PATH` |
 | `scanopy` | active | custom-apps.yml | `cpool/scanopy` (app-state) | manifest | ✅ | — | ✅ scanopy | générique | bootstrap-scanopy-postgres.sh | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `scorecard` | planned | ❌ | — | manifest | — | — | — | générique | — | `NO_DEPLOY_PATH` |
 | `scrutiny` | active | custom-apps.yml | `cpool/scrutiny` (app-state) | manifest | ✅ | — | — | diagnose-scrutiny.sh | bootstrap-scrutiny-influxdb.sh | `SERVICE_WITHOUT_HEALTHCHECK` |
