@@ -98,3 +98,6 @@ répondrait du trafic d'inconnus.
 
 Étape 2 acceptée par le propriétaire le 28/12 et écrite : [`apps/tailscale`](../apps/tailscale/README.md).
 Le démarrage et l'approbation de la machine lui restent réservés.
+
+Report du propriétaire, 28/12 : les étapes 1 et 2 ne sont pas urgentes. Suivi :
+[tâches 2.1 à 2.4](../openspec/changes/review-platform-resources-h08/tasks.md).

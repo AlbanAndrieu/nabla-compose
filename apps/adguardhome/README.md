@@ -6,6 +6,9 @@ Chiffre les requêtes DNS du homelab vers Internet (DoH). Décision du propriét
 Pi-hole garde le filtrage, les statistiques et les noms `*.int.albandrieu.com`. AdGuard ne
 filtre rien et ne tient pas de journal des requêtes.
 
+**Recette et bascule de Pi-hole reportées** par le propriétaire le 28/12 : ne pas les lancer
+sans sa demande. Suivi : [tâches 2.1 à 2.3](../../openspec/changes/review-platform-resources-h08/tasks.md).
+
 | Quoi | Source |
 | --- | --- |
 | Conteneur | [`compose.yml`](compose.yml), Custom App `adguard-home` |
