@@ -64,3 +64,8 @@ Journaux : `sudo -n docker logs --tail 50 <conteneur>`.
 ## Reçu
 
 23/12 : NOT_RUN, pas d'accès SSH. Observé depuis le LAN : `:9115` refusé, `:9114` up.
+
+28/12, 21:46 : `opensearch` puis `opensearch-exporter` redéployés. `opensearch-security` et son
+exporteur n'avaient jamais été créés depuis #722. Relevé : `:9114` et `:9115` répondent, quatre
+sondes Gatus OpenSearch au vert, App `RUNNING`. Environ 1,7 Gio de RAM libre après le démarrage.
+Reste à relever : `up==1` pendant 15 min et la santé d'OpenRAG.
