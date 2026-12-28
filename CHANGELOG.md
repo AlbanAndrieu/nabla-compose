@@ -1,3 +1,10 @@
+## [0.266.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.266.0...0.266.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update dependency retire to v6.1.3 ([#813](https://github.com/AlbanAndrieu/nabla-compose/issues/813)) ([0087975](https://github.com/AlbanAndrieu/nabla-compose/commit/0087975cf9f233569826bec2c4b719d6b23f3077))
+
 # [0.266.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.265.0...0.266.0) (2026-12-27)
 
 

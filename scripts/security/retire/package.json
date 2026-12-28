@@ -3,6 +3,6 @@
   "private": true,
   "description": "Pinned retire.js for the outside-in JavaScript library scan",
   "dependencies": {
-    "retire": "6.1.2"
+    "retire": "6.1.3"
   }
 }
