@@ -1,6 +1,6 @@
 # Étude — Tor et VPN pour le homelab et la workstation
 
-Date : 28/12/2026. Étude seulement : rien n'est activé. Sources : ce dépôt et les
+Date : 28/12/2026. Rien n'est activé. Sources : ce dépôt et les
 documentations liées. Aucun débit ni aucune fuite n'a été mesuré sur le réseau réel.
 
 ## Réponse courte
@@ -91,9 +91,10 @@ répondrait du trafic d'inconnus.
 | Ordre | Action | Coût | Qui |
 | --- | --- | --- | --- |
 | 1 | Terminer le DNS chiffré ([recette](../apps/adguardhome/README.md)) | 0 € | Propriétaire, sur le NAS |
-| 2 | Décrire Tailscale dans Git : App Compose et règles d'accès | 0 € | Agent ; la clé d'authentification reste au propriétaire |
+| 2 | Démarrer Tailscale, décrit dans Git ([recette](../apps/tailscale/README.md)) | 0 € | Propriétaire |
 | 3 | Souscrire ProtonVPN, puis activer Gluetun et passer sa [batterie anti-fuite](arr-media-library-roadmap.md) | Abonnement | Propriétaire |
 | 4 | Client ProtonVPN et Tor Browser sur la workstation, à la demande | Inclus dans 3 | `ansible-workstation` |
 | 5 | Bitcoin par Tor, si l'anonymat du nœud devient un besoin | 0 € | Plus tard |
 
-Décision attendue : l'accord pour Tailscale (étape 2), arrêté le 19/12 à votre demande.
+Étape 2 acceptée par le propriétaire le 28/12 et écrite : [`apps/tailscale`](../apps/tailscale/README.md).
+Le démarrage et l'approbation de la machine lui restent réservés.

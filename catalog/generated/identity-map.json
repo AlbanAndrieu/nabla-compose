@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:51bd362f932f7113492ebe1e54fa9d9406dd856cb09bbd5aa3b837e9aac47368",
+  "catalogRevision": "sha256:8f221cce82bc33ad138b5cbb71022f2920c52aefb18bf006f929637077d3c97e",
   "mappings": [
     {
       "entityRef": "component:default/2fauth",
@@ -905,6 +905,12 @@
       "entityRef": "component:default/sybase-exporter",
       "evidence": "apps/sybase-exporter/compose.yml:services.sybase-exporter.labels.com.albandrieu.nabla.entity-ref",
       "sourceId": "apps/sybase-exporter/compose.yml#services/sybase-exporter",
+      "sourceType": "compose"
+    },
+    {
+      "entityRef": "component:default/tailscale",
+      "evidence": "apps/tailscale/compose.yml:services.tailscale.labels.com.albandrieu.nabla.entity-ref",
+      "sourceId": "apps/tailscale/compose.yml#services/tailscale",
       "sourceType": "compose"
     },
     {

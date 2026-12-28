@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:51bd362f932f7113492ebe1e54fa9d9406dd856cb09bbd5aa3b837e9aac47368",
+  "catalogRevision": "sha256:8f221cce82bc33ad138b5cbb71022f2920c52aefb18bf006f929637077d3c97e",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -10840,14 +10840,17 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-16",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/migration-provenance": "truenas-catalog-app",
+          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/tailscale/",
+          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Mesh VPN client, installed as a TrueNAS catalog App and kept stopped.",
+        "description": "Private remote access to TrueNAS and the workstation, without any open port.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "planned"
         },
         "name": "tailscale",
         "tags": [
@@ -10855,8 +10858,11 @@
         ],
         "title": "Tailscale"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
+      "sourcePath": "apps/tailscale/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/docker"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
@@ -10865,8 +10871,10 @@
       "x-nabla": {
         "runtime": {
           "appId": "tailscale",
+          "containerService": "tailscale",
+          "image": "docker.io/tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45",
           "provider": "truenas-app",
-          "source": "catalog/catalog-info.yaml"
+          "source": "apps/tailscale/compose.yml#services/tailscale"
         },
         "telemetry": {
           "gatusMonitorIds": [],

@@ -222,6 +222,7 @@
         "cpool/seerr",
         "cpool/sentry",
         "cpool/sonarr",
+        "cpool/tailscale",
         "cpool/traefik",
         "cpool/uptimekuma"
       ]

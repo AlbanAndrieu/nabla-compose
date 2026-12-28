@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:51bd362f932f7113492ebe1e54fa9d9406dd856cb09bbd5aa3b837e9aac47368",
+  "catalogRevision": "sha256:8f221cce82bc33ad138b5cbb71022f2920c52aefb18bf006f929637077d3c97e",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "adguardhome": "component:default/adguardhome",
@@ -136,6 +136,7 @@
     "squid": "component:default/squid",
     "suricata": "component:default/suricata",
     "sybase-exporter": "component:default/sybase-exporter",
+    "tailscale": "component:default/tailscale",
     "tempo": "resource:default/tempo",
     "traefik": "component:default/traefik",
     "uptimekuma": "component:default/uptimekuma",
@@ -3646,6 +3647,29 @@
       "status": "planned"
     },
     {
+      "category": "network",
+      "criticality": "low",
+      "description": "Private remote access to TrueNAS and the workstation, without any open port.",
+      "id": "tailscale",
+      "kind": "vpn-gateway",
+      "lifecycle": {
+        "phase": "applications",
+        "priority": 70
+      },
+      "name": "Tailscale",
+      "presentationRole": "support",
+      "runtime": {
+        "appId": "tailscale",
+        "containerService": "tailscale",
+        "provider": "truenas-app"
+      },
+      "securityFunctions": [
+        "protect"
+      ],
+      "sourcePath": "apps/tailscale/compose.yml",
+      "status": "planned"
+    },
+    {
       "category": "infrastructure",
       "criticality": "critical",
       "description": "Immutable operating system for the homelab Kubernetes nodes.",
@@ -4092,7 +4116,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:87c624c7753e212c33060a61a86d4cf89933562ddeefad018faa06d5389307b1",
+  "operatorRevision": "sha256:a56dad3fb43ea469f6f1caed9974d21c4254dc111644896ede77f3ac863b14d9",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -7729,6 +7753,25 @@
       "type": "consumesApi"
     },
     {
+      "evidence": [
+        "apps/tailscale/catalog-info.yaml:spec.dependsOn"
+      ],
+      "source": "tailscale",
+      "strength": "required",
+      "target": "docker",
+      "type": "dependsOn"
+    },
+    {
+      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
+      "evidence": [
+        "apps/tailscale/compose.yml:tailscale.x-nabla.runtime.containerService"
+      ],
+      "source": "tailscale",
+      "strength": "required",
+      "target": "docker",
+      "type": "hostedBy"
+    },
+    {
       "description": "Talos control-plane and worker nodes are provisioned as VMs on TrueNAS.",
       "evidence": [
         "docs/truenas-talos-bootstrap.md:TrueNAS VM bridge and default Talos VM topology",
@@ -11143,6 +11186,30 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/sybase-exporter/compose.yml",
+      "status": "planned"
+    },
+    {
+      "category": "network",
+      "composeService": "tailscale",
+      "criticality": "low",
+      "description": "Private remote access to TrueNAS and the workstation, without any open port.",
+      "id": "tailscale",
+      "kind": "vpn-gateway",
+      "lifecycle": {
+        "phase": "applications",
+        "priority": 70
+      },
+      "name": "Tailscale",
+      "presentationRole": "support",
+      "runtime": {
+        "appId": "tailscale",
+        "containerService": "tailscale",
+        "provider": "truenas-app"
+      },
+      "securityFunctions": [
+        "protect"
+      ],
+      "sourcePath": "apps/tailscale/compose.yml",
       "status": "planned"
     },
     {

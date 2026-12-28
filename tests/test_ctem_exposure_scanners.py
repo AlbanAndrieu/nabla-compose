@@ -204,7 +204,10 @@ class WorkflowContractTest(unittest.TestCase):
             self.assertIn(needle, WORKFLOW)
         self.assertNotIn("--private-output", WORKFLOW)
         lock = json.loads((ROOT / "scripts/security/retire/package-lock.json").read_text(encoding="utf-8"))
-        self.assertEqual(lock["packages"]["node_modules/retire"]["version"], "6.1.2")
+        package = json.loads((ROOT / "scripts/security/retire/package.json").read_text(encoding="utf-8"))
+        # Exact pin, same version in both files: Renovate may bump it, a range may not replace it.
+        self.assertRegex(package["dependencies"]["retire"], r"^\d+\.\d+\.\d+$")
+        self.assertEqual(lock["packages"]["node_modules/retire"]["version"], package["dependencies"]["retire"])
         installer = (ROOT / "scripts/security/install-pinned-projectdiscovery.sh").read_text(encoding="utf-8")
         self.assertIn("sha256sum --check", installer)
 
