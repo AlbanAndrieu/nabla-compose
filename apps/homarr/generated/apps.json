@@ -19,6 +19,18 @@
       "syncEligible": false
     },
     {
+      "id": "adguardhome",
+      "entityRef": "component:default/adguardhome",
+      "name": "AdGuard Home",
+      "group": "network",
+      "sourcePath": "apps/adguardhome/compose.yml",
+      "composeService": "adguard",
+      "dockerManaged": true,
+      "href": null,
+      "syncEligible": false,
+      "description": "Encrypted DNS (DoH) forwarder for the homelab; filtering stays in Pi-hole."
+    },
+    {
       "id": "akvorado-console",
       "entityRef": "component:default/akvorado-console",
       "name": "Akvorado Console",

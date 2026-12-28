@@ -9,6 +9,11 @@
 version: 1
 canonical_root: /mnt/cpool/compose/nabla-compose
 apps:
+  - name: adguard-home
+    include:
+      - apps/adguardhome/compose.yml
+    state: running
+    note: catalog App until migrated (see apps/adguardhome/README.md); encrypted DNS forwarder
   - name: akvorado
     include:
       - apps/akvorado/compose.yml
@@ -295,7 +300,6 @@ apps:
 # created by the reconciler; migrate them with
 # docs/runbooks/2026-11-06-catalog-apps-to-compose.md, then move them to apps.
 catalog_native:
-  - adguard-home
   - cleanuparr
   - cloudflared
   - convertx

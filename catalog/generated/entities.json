@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:0cf34a9c708893fda8faf8ad1369a7608803bd41a0c54d1a1f5687300f95b1af",
+  "catalogRevision": "sha256:51bd362f932f7113492ebe1e54fa9d9406dd856cb09bbd5aa3b837e9aac47368",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -87,23 +87,30 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/migration-provenance": "truenas-catalog-app",
+          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/adguardhome/",
+          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Network-wide DNS ad blocking, installed as a TrueNAS catalog App.",
+        "description": "Encrypted DNS (DoH) forwarder for the homelab; filtering stays in Pi-hole.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
-          "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "active"
         },
         "name": "adguardhome",
         "tags": [
-          "network"
+          "network",
+          "dns"
         ],
         "title": "AdGuard Home"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
+      "sourcePath": "apps/adguardhome/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/docker"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
@@ -118,33 +125,27 @@
               "host": "172.17.0.24",
               "port": 30004
             },
+            "backendPort": "web",
             "gatewayRef": "resource:default/truenas",
             "hostnames": [
               "adguardhome.albandrieu.com"
             ],
             "name": "lan",
             "protocol": "HTTP",
-            "source": "catalog/catalog-info.yaml",
+            "source": "apps/adguardhome/compose.yml#services/adguard",
             "visibility": "lan"
           }
         ],
         "runtime": {
           "appId": "adguard-home",
           "containerService": "adguard",
+          "image": "docker.io/adguard/adguardhome:v0.107.79@sha256:aba9e3bf0613be3ba3755e1fc311b126e2c24bec25e18b6483894a88283074f0",
           "provider": "truenas-app",
-          "source": "catalog/catalog-info.yaml"
+          "source": "apps/adguardhome/compose.yml#services/adguard"
         },
         "telemetry": {
           "gatusMonitorIds": [],
           "prometheusJobs": []
-        },
-        "topology": {
-          "category": "network",
-          "kind": "native-truenas-dns-filter",
-          "lifecycle": {
-            "phase": "foundation",
-            "priority": 10
-          }
         }
       }
     },

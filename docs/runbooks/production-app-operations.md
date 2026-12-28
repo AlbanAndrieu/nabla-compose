@@ -65,6 +65,7 @@ l'App, avec `BACKUP_REQUIRE_ALL=true`. Une restauration se teste avant d'activer
 | qBittorrent, proxy Prowlarr, Lidarr, Jellyfin | `config/media/settings.yml` | `scripts/media/reconcile-media-settings.py --check/--apply` |
 | Profils qualité | `apps/recyclarr/config/recyclarr.yml` | conteneur Recyclarr |
 | DNS et tunnel Cloudflare | `terraform/cloudflare` | `tofu plan` (voir son README) |
+| Réglages DNS d'AdGuard Home | `terraform/adguard` | `scripts/infra/terragrunt-safe.sh infrastructure/adguard plan` |
 | Sondes Gatus | `catalog/` | `scripts/truenas/reconcile-gatus-catalog.py` |
 | Custom Apps | `config/truenas/custom-apps.yml` | `scripts/truenas/reconcile-custom-apps.py --check` |
 

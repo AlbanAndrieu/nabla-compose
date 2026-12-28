@@ -6,7 +6,9 @@
       "ref": "component:default/2fauth"
     },
     {
-      "dependsOn": [],
+      "dependsOn": [
+        "resource:default/docker"
+      ],
       "ref": "component:default/adguardhome"
     },
     {
@@ -1127,7 +1129,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:0cf34a9c708893fda8faf8ad1369a7608803bd41a0c54d1a1f5687300f95b1af"
+        "value": "sha256:51bd362f932f7113492ebe1e54fa9d9406dd856cb09bbd5aa3b837e9aac47368"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1135,7 +1137,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:0cf34a9c-7088-93fd-a8fa-f8ad1369a760",
+  "serialNumber": "urn:uuid:51bd362f-932f-7113-492e-be1e54fa9d94",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -1165,7 +1167,7 @@
     },
     {
       "bom-ref": "component:default/adguardhome",
-      "description": "Network-wide DNS ad blocking, installed as a TrueNAS catalog App.",
+      "description": "Encrypted DNS (DoH) forwarder for the homelab; filtering stays in Pi-hole.",
       "name": "AdGuard Home",
       "properties": [
         {
@@ -1178,7 +1180,7 @@
         },
         {
           "name": "nabla:source-path",
-          "value": "catalog/catalog-info.yaml"
+          "value": "apps/adguardhome/catalog-info.yaml"
         },
         {
           "name": "nabla:backstage:type",
