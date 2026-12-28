@@ -25,6 +25,8 @@ appareil doit être approuvé. Attention : le port 443 donne accès à **tous** 
 
 ## Mise en service
 
+**Pas urgent** (propriétaire, 28/12) : à lancer à sa demande.
+
 État : **CODED / TESTED ; DEPLOYED NOT_RUN**. L'ordre compte : la règle d'accès d'abord,
 sinon la politique par défaut de Tailscale laisse tous les appareils se joindre.
 
