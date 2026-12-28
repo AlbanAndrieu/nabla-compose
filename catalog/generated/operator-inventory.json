@@ -1,7 +1,8 @@
 {
-  "catalogRevision": "sha256:0cf34a9c708893fda8faf8ad1369a7608803bd41a0c54d1a1f5687300f95b1af",
+  "catalogRevision": "sha256:8f221cce82bc33ad138b5cbb71022f2920c52aefb18bf006f929637077d3c97e",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
+    "adguardhome": "component:default/adguardhome",
     "akvorado-console": "component:default/akvorado-console",
     "akvorado-inlet": "component:default/akvorado-inlet",
     "akvorado-orchestrator": "component:default/akvorado-orchestrator",
@@ -135,6 +136,7 @@
     "squid": "component:default/squid",
     "suricata": "component:default/suricata",
     "sybase-exporter": "component:default/sybase-exporter",
+    "tailscale": "component:default/tailscale",
     "tempo": "resource:default/tempo",
     "traefik": "component:default/traefik",
     "uptimekuma": "component:default/uptimekuma",
@@ -165,22 +167,26 @@
     },
     {
       "category": "network",
-      "criticality": "low",
-      "description": "Network-wide DNS ad blocking, installed as a TrueNAS catalog App.",
+      "criticality": "medium",
+      "description": "Encrypted DNS (DoH) forwarder; filtering stays in Pi-hole.",
       "id": "adguardhome",
-      "kind": "native-truenas-dns-filter",
+      "kind": "dns",
       "lifecycle": {
         "phase": "foundation",
         "priority": 10
       },
+      "monitoring": {
+        "target": "http://172.17.0.24:30004/login.html",
+        "type": "http"
+      },
       "name": "AdGuard Home",
+      "presentationRole": "support",
       "runtime": {
         "appId": "adguard-home",
         "containerService": "adguard",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
-      "status": "disabled"
+      "sourcePath": "apps/adguardhome/compose.yml"
     },
     {
       "category": "observability",
@@ -3641,6 +3647,29 @@
       "status": "planned"
     },
     {
+      "category": "network",
+      "criticality": "low",
+      "description": "Private remote access to TrueNAS and the workstation, without any open port.",
+      "id": "tailscale",
+      "kind": "vpn-gateway",
+      "lifecycle": {
+        "phase": "applications",
+        "priority": 70
+      },
+      "name": "Tailscale",
+      "presentationRole": "support",
+      "runtime": {
+        "appId": "tailscale",
+        "containerService": "tailscale",
+        "provider": "truenas-app"
+      },
+      "securityFunctions": [
+        "protect"
+      ],
+      "sourcePath": "apps/tailscale/compose.yml",
+      "status": "planned"
+    },
+    {
       "category": "infrastructure",
       "criticality": "critical",
       "description": "Immutable operating system for the homelab Kubernetes nodes.",
@@ -4039,7 +4068,6 @@
     }
   ],
   "operationalOnlyNodeIds": [
-    "adguardhome",
     "cert-manager",
     "cloudflare-tunnel",
     "docker",
@@ -4088,7 +4116,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:e7df0e368f04f1348d66dc9dd6b29c2cbf03bffe31ebbdfaa1f0d9392df5ed85",
+  "operatorRevision": "sha256:a56dad3fb43ea469f6f1caed9974d21c4254dc111644896ede77f3ac863b14d9",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -4096,6 +4124,25 @@
         "apps/2fauth/compose.yml:2fauth.x-nabla.runtime.appId"
       ],
       "source": "2fauth",
+      "strength": "required",
+      "target": "docker",
+      "type": "hostedBy"
+    },
+    {
+      "evidence": [
+        "apps/adguardhome/catalog-info.yaml:spec.dependsOn"
+      ],
+      "source": "adguardhome",
+      "strength": "required",
+      "target": "docker",
+      "type": "dependsOn"
+    },
+    {
+      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
+      "evidence": [
+        "apps/adguardhome/compose.yml:adguard.x-nabla.runtime.containerService"
+      ],
+      "source": "adguardhome",
       "strength": "required",
       "target": "docker",
       "type": "hostedBy"
@@ -7706,6 +7753,25 @@
       "type": "consumesApi"
     },
     {
+      "evidence": [
+        "apps/tailscale/catalog-info.yaml:spec.dependsOn"
+      ],
+      "source": "tailscale",
+      "strength": "required",
+      "target": "docker",
+      "type": "dependsOn"
+    },
+    {
+      "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
+      "evidence": [
+        "apps/tailscale/compose.yml:tailscale.x-nabla.runtime.containerService"
+      ],
+      "source": "tailscale",
+      "strength": "required",
+      "target": "docker",
+      "type": "hostedBy"
+    },
+    {
       "description": "Talos control-plane and worker nodes are provisioned as VMs on TrueNAS.",
       "evidence": [
         "docs/truenas-talos-bootstrap.md:TrueNAS VM bridge and default Talos VM topology",
@@ -8017,6 +8083,30 @@
         "protect"
       ],
       "sourcePath": "apps/2fauth/compose.yml"
+    },
+    {
+      "category": "network",
+      "composeService": "adguard",
+      "criticality": "medium",
+      "description": "Encrypted DNS (DoH) forwarder; filtering stays in Pi-hole.",
+      "id": "adguardhome",
+      "kind": "dns",
+      "lifecycle": {
+        "phase": "foundation",
+        "priority": 10
+      },
+      "monitoring": {
+        "target": "http://172.17.0.24:30004/login.html",
+        "type": "http"
+      },
+      "name": "AdGuard Home",
+      "presentationRole": "support",
+      "runtime": {
+        "appId": "adguard-home",
+        "containerService": "adguard",
+        "provider": "truenas-app"
+      },
+      "sourcePath": "apps/adguardhome/compose.yml"
     },
     {
       "category": "observability",
@@ -11096,6 +11186,30 @@
         "provider": "truenas-app"
       },
       "sourcePath": "apps/sybase-exporter/compose.yml",
+      "status": "planned"
+    },
+    {
+      "category": "network",
+      "composeService": "tailscale",
+      "criticality": "low",
+      "description": "Private remote access to TrueNAS and the workstation, without any open port.",
+      "id": "tailscale",
+      "kind": "vpn-gateway",
+      "lifecycle": {
+        "phase": "applications",
+        "priority": 70
+      },
+      "name": "Tailscale",
+      "presentationRole": "support",
+      "runtime": {
+        "appId": "tailscale",
+        "containerService": "tailscale",
+        "provider": "truenas-app"
+      },
+      "securityFunctions": [
+        "protect"
+      ],
+      "sourcePath": "apps/tailscale/compose.yml",
       "status": "planned"
     },
     {

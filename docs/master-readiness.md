@@ -5,7 +5,7 @@
 > [`scripts/truenas/app-ops.sh`](../scripts/truenas/app-ops.sh) ; procédure :
 > [runbook](runbooks/production-app-operations.md).
 
-Apps : 95 ; actives : 57 ; planifiées : 22.
+Apps : 97 ; actives : 58 ; planifiées : 23.
 
 ## Écarts par type
 
@@ -23,6 +23,7 @@ Apps : 95 ; actives : 57 ; planifiées : 22.
 | App | État | Déploiement | Datasets (snapshot) | Secrets | Sonde | Métriques | Sauvegarde BD | Diagnostic | Config as code | Écarts |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | `2fauth` | active | ❌ | — | n/a | ❌ | — | — | générique | — | `NO_AVAILABILITY_PROBE`, `NO_DEPLOY_PATH` |
+| `adguardhome` | active | custom-apps.yml | `cpool/adguardhome` (app-state) | n/a | ✅ | — | — | générique | — | ✅ |
 | `akvorado` | disabled | custom-apps.yml | `cpool/akvorado` (none (noSnapshot)) | legacy | ✅ | — | — | diagnose-akvorado-config.sh<br>diagnose-akvorado-flow.py | apps/akvorado/config/ | `SECRETS_LEGACY_PATH`, `SERVICE_WITHOUT_HEALTHCHECK` |
 | `apisix` | planned | ❌ | — | n/a | — | — | — | générique | apps/apisix/config/ | `NO_DEPLOY_PATH` |
 | `apprise` | active | custom-apps.yml | — | manifest | ❌ | — | — | générique | reconcile-fastapi-apprise-alert-cron.py | `NO_AVAILABILITY_PROBE` |
@@ -113,6 +114,7 @@ Apps : 95 ; actives : 57 ; planifiées : 22.
 | `squid` | active | custom-apps.yml | — | n/a | ✅ | — | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `suricata` | active | custom-apps.yml | `cpool/suricata` (none (noSnapshot)) | n/a | ❌ | — | — | générique | — | `NO_AVAILABILITY_PROBE` |
 | `sybase-exporter` | planned | ❌ | — | n/a | — | sybase-exporter | — | générique | — | `NO_DEPLOY_PATH`, `SERVICE_WITHOUT_HEALTHCHECK` |
+| `tailscale` | planned | custom-apps.yml | `cpool/tailscale` (app-state) | n/a | — | — | — | générique | terraform/tailscale | ✅ |
 | `traefik` | active | custom-apps.yml | `cpool/traefik` (app-state) | legacy | ❌ | traefik | — | générique | — | `SECRETS_LEGACY_PATH`, `NO_AVAILABILITY_PROBE`, `SERVICE_WITHOUT_HEALTHCHECK` |
 | `uptimekuma` | planned | ❌ | `cpool/uptimekuma` (app-state) | n/a | — | — | — | générique | — | `NO_DEPLOY_PATH` |
 | `vaultwarden` | active | custom-apps.yml | `cpool/vaultwarden` (critical) | n/a | ❌ | — | — | diagnose-vaultwarden-cli.sh | — | `NO_AVAILABILITY_PROBE`, `SERVICE_WITHOUT_HEALTHCHECK` |

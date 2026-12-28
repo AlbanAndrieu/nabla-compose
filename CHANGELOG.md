@@ -1,3 +1,10 @@
+# [0.267.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.266.1...0.267.0) (2026-12-28)
+
+
+### Features
+
+* **network:** DNS chiffré AdGuard et accès distant Tailscale décrits dans Git ([#905](https://github.com/AlbanAndrieu/nabla-compose/issues/905)) ([9b74c21](https://github.com/AlbanAndrieu/nabla-compose/commit/9b74c2187aee89224e1ef3ba124048985b1d0c45))
+
 ## [0.266.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.266.0...0.266.1) (2026-12-28)
 
 

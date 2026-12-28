@@ -1,0 +1,66 @@
+---
+name: tailscale
+# Docker keeps json-file logs without rotation on TrueNAS (16/11 performance plan).
+x-logging: &nabla-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  tailscale:
+    logging: *nabla-logging
+    image: docker.io/tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45
+    restart: unless-stopped
+    x-nabla:
+      id: tailscale
+      name: Tailscale
+      kind: vpn-gateway
+      category: network
+      presentationRole: support
+      criticality: low
+      securityFunctions: [protect]
+      description: Private remote access to TrueNAS and the workstation, without any open port.
+      runtime:
+        provider: truenas-app
+        appId: tailscale
+        containerService: tailscale
+      lifecycle:
+        phase: applications
+        priority: 70
+    # Userspace mode: no root, no /dev/net/tun, no NET_ADMIN, host routes untouched.
+    user: "568:568"
+    read_only: true
+    mem_limit: 256m
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      com.albandrieu.nabla.entity-ref: component:default/tailscale
+    environment:
+      TS_HOSTNAME: truenas
+      TS_USERSPACE: "true"
+      TS_AUTH_ONCE: "true"
+      TS_STATE_DIR: /var/lib/tailscale
+      TS_SOCKET: /tmp/tailscaled.sock
+      # Two hosts, never the whole LAN. Who may reach which port: terraform/tailscale.
+      TS_ROUTES: 172.17.0.24/32,172.17.0.57/32
+      # No auth key: the first start prints a login link in the log, approved by the owner.
+      TS_EXTRA_ARGS: --advertise-exit-node --advertise-tags=tag:homelab
+      TS_ACCEPT_DNS: "false"
+      # No client log upload to Tailscale.
+      TS_NO_LOGS_NO_SUPPORT: "true"
+      TS_ENABLE_HEALTH_CHECK: "true"
+      TS_LOCAL_ADDR_PORT: 127.0.0.1:9002
+    volumes:
+      # Node private key: state survives a redeploy, and stays out of Git.
+      - /mnt/cpool/tailscale/state:/var/lib/tailscale
+    tmpfs:
+      - /tmp:mode=1777,size=16m
+    healthcheck:
+      test:
+        [CMD, wget, -q, -T, "3", -O, /dev/null, "http://127.0.0.1:9002/healthz"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s

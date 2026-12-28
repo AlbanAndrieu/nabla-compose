@@ -74,7 +74,9 @@ def context(root: Path = ROOT) -> dict:
         "pg_dependents": {s for s, t, _ in backstage_dependencies(root) if t == "postgresql"},
         "profiles": set(profiles.get("datasets", {})),
         "manifest_apps": {item["app"] for item in manifest["items"]},
-        "custom": {e["name"] for e in custom.get("apps") or []},
+        # Le nom de l'App TrueNAS peut différer de son dossier (adguard-home, twofactor-auth).
+        "custom": {e["name"] for e in custom.get("apps") or []}
+        | {Path(p).parts[1] for e in custom.get("apps") or [] for p in e.get("include") or [] if p.startswith("apps/")},
         "native": set(custom.get("catalog_native") or []),
         # Jobs en dur et jobs basculés par le catalogue (scrape/*.scrape[.disabled].yml) :
         # un job désactivé reste une métrique déclarée pour l'App.

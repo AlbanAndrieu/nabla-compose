@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:0cf34a9c708893fda8faf8ad1369a7608803bd41a0c54d1a1f5687300f95b1af",
+  "catalogRevision": "sha256:8f221cce82bc33ad138b5cbb71022f2920c52aefb18bf006f929637077d3c97e",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -87,23 +87,30 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/migration-provenance": "truenas-catalog-app",
+          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/adguardhome/",
+          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Network-wide DNS ad blocking, installed as a TrueNAS catalog App.",
+        "description": "Encrypted DNS (DoH) forwarder for the homelab; filtering stays in Pi-hole.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
-          "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "active"
         },
         "name": "adguardhome",
         "tags": [
-          "network"
+          "network",
+          "dns"
         ],
         "title": "AdGuard Home"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
+      "sourcePath": "apps/adguardhome/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/docker"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
@@ -118,33 +125,27 @@
               "host": "172.17.0.24",
               "port": 30004
             },
+            "backendPort": "web",
             "gatewayRef": "resource:default/truenas",
             "hostnames": [
               "adguardhome.albandrieu.com"
             ],
             "name": "lan",
             "protocol": "HTTP",
-            "source": "catalog/catalog-info.yaml",
+            "source": "apps/adguardhome/compose.yml#services/adguard",
             "visibility": "lan"
           }
         ],
         "runtime": {
           "appId": "adguard-home",
           "containerService": "adguard",
+          "image": "docker.io/adguard/adguardhome:v0.107.79@sha256:aba9e3bf0613be3ba3755e1fc311b126e2c24bec25e18b6483894a88283074f0",
           "provider": "truenas-app",
-          "source": "catalog/catalog-info.yaml"
+          "source": "apps/adguardhome/compose.yml#services/adguard"
         },
         "telemetry": {
           "gatusMonitorIds": [],
           "prometheusJobs": []
-        },
-        "topology": {
-          "category": "network",
-          "kind": "native-truenas-dns-filter",
-          "lifecycle": {
-            "phase": "foundation",
-            "priority": 10
-          }
         }
       }
     },
@@ -10839,14 +10840,17 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-16",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/migration-provenance": "truenas-catalog-app",
+          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/tailscale/",
+          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Mesh VPN client, installed as a TrueNAS catalog App and kept stopped.",
+        "description": "Private remote access to TrueNAS and the workstation, without any open port.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "planned"
         },
         "name": "tailscale",
         "tags": [
@@ -10854,8 +10858,11 @@
         ],
         "title": "Tailscale"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
+      "sourcePath": "apps/tailscale/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/docker"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
@@ -10864,8 +10871,10 @@
       "x-nabla": {
         "runtime": {
           "appId": "tailscale",
+          "containerService": "tailscale",
+          "image": "docker.io/tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45",
           "provider": "truenas-app",
-          "source": "catalog/catalog-info.yaml"
+          "source": "apps/tailscale/compose.yml#services/tailscale"
         },
         "telemetry": {
           "gatusMonitorIds": [],
