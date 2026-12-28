@@ -28,7 +28,7 @@ services:
   # No Grafana on the workstation: dashboards live on TrueNAS (apps/grafana) and
   # logs reach them through rsyslog -> Alloy on TrueNAS (UDP 1514) -> Loki.
   github-exporter:
-    image: githubexporter/github-exporter:1.0.3@sha256:35e375f10e7107a9c89d49eeb06ad275f4e6151325a5d024b8a5951db537dea6
+    image: githubexporter/github-exporter:1.3.1@sha256:3767e4ab341cdcd35fef28b8c03437ebfac83d27e346d6e7663404ff6790707d
     container_name: github-exporter
     expose: [9171]
     ports: ["9171:9171"]
