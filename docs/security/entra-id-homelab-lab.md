@@ -215,7 +215,7 @@ References:
 The workflow uses **StepSecurity Harden-Runner Community** on each job
 (`static`, `approval_gate`, and `remote`), pinned to immutable SHA
 `05e31511f85b41b11d1cf0ef85d0992719546e2c` (v2.21.0).
-**These are ephemeral GitHub-hosted `ubuntu-24.04` runners, NOT Talos
+**These are ephemeral GitHub-hosted `ubuntu-26.04` runners, NOT Talos
 Pods or any self-hosted Kubernetes runner.** The first job step enables
 `egress-policy: audit` before checkout; review connections per step,
 processes and file writes, then approve the exact destinations needed
