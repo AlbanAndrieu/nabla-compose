@@ -5,6 +5,7 @@ Cet index ne vaut ni autorisation d'appliquer ni preuve de réception.
 | Item | Fiche | État | Responsable / déclencheur |
 | --- | --- | --- | --- |
 | H05 / 2 — instantané d'audit | [Fraîcheur et preuves absentes](recettes/h05-audit-freshness.md) | NOT_RUN runtime ; tests hors ligne | Propriétaire / agent Workstation, après fusion revue et déploiement autorisé |
+| H05 / 2 — I/O cpool | [Fusions ClickHouse](recettes/h05-clickhouse-merges.md) | CODED/TESTED ; redémarrage NOT_RUN | Workstation, après fusion revue |
 | H13 / 3 — CLI commune | [Contrat de scan](recettes/h13-scan-contract.md) | 25 tests + 147 sous-tests PASS ; runtime NOT_RUN | Propriétaire / Workstation, accès privé autorisé et SHA connus |
 | H10 / 4 — profils | [Preview et budgets](recettes/h10-profile-preview.md) | 56 tests + 58 sous-tests PASS ; runtime NOT_RUN | Propriétaire / Workstation, capture privée autorisée |
 | H16 / 5 — ESO/Keycloak | [Reliquats](recettes/h16-eso-keycloak.md) | 30 tests PASS ; ghcr-pull reçu le 21/12 soir ; parcours SSO NOT_RUN | Propriétaire / Workstation, accès autorisé |

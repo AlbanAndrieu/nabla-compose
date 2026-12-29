@@ -19,6 +19,18 @@
       "syncEligible": false
     },
     {
+      "id": "adguardhome",
+      "entityRef": "component:default/adguardhome",
+      "name": "AdGuard Home",
+      "group": "network",
+      "sourcePath": "apps/adguardhome/compose.yml",
+      "composeService": "adguard",
+      "dockerManaged": true,
+      "href": null,
+      "syncEligible": false,
+      "description": "Encrypted DNS (DoH) forwarder for the homelab; filtering stays in Pi-hole."
+    },
+    {
       "id": "akvorado-console",
       "entityRef": "component:default/akvorado-console",
       "name": "Akvorado Console",
@@ -1775,6 +1787,18 @@
       "dockerManaged": true,
       "href": null,
       "syncEligible": false
+    },
+    {
+      "id": "tailscale",
+      "entityRef": "component:default/tailscale",
+      "name": "Tailscale",
+      "group": "network",
+      "sourcePath": "apps/tailscale/compose.yml",
+      "composeService": "tailscale",
+      "dockerManaged": true,
+      "href": null,
+      "syncEligible": false,
+      "description": "Private remote access to TrueNAS and the workstation, without any open port."
     },
     {
       "id": "tempo",
