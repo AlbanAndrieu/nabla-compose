@@ -14,6 +14,9 @@ Relevé du 29/12 dans `system.part_log` :
 - 417 274 échecs depuis le 3/12, 381 Tio relus, surtout depuis le cache ;
 - fusions réussies : au plus 1,00 Gio de mémoire jusqu'à 128 Mo écrits, 1,59 Gio au-delà.
 
+Le 29/12, le pool ne lisait que 0,4 à 9 Mo/s pour 167 Mo/s lus par ClickHouse : le
+lien avec la saturation de `cpool` n'est pas prouvé. Relever `/proc/pressure/io` avant et après.
+
 Correctif : `max_bytes_to_merge_at_max_space_in_pool` à 128 Mio dans
 `apps/clickhouse/config/sentry-mergetree.xml`. Il vaut pour toutes les tables du
 serveur : elles gardent davantage de petites parts. À revoir avant de réactiver Sentry.
