@@ -23,35 +23,22 @@ Aucun client du LAN ne lui est adressé par le DHCP ou le relais R7000.
 
 | Voie | État |
 | --- | --- |
-| Aujourd'hui | Rien : App du catalogue TrueNAS, réglages faits dans l'interface, volume `ixVolume` |
+| Au 24/12 | Rien : App du catalogue TrueNAS, réglages faits dans l'interface, volume `ixVolume` |
 | Conteneur | Possible en Custom App Compose, comme Pi-hole ; il faut d'abord copier `config` et `work` |
-| Réglages | Possible avec le fournisseur OpenTofu `gmichels/adguard` (1.8.1, 15/12/2026) : `adguard_config` couvre `upstream_dns`, `bootstrap_dns` et `fallback_dns` ; listes, réécritures, règles et clients ont leur ressource. Compatibilité avec AdGuard 0.107.79 non testée |
+| Réglages | Possible avec le fournisseur OpenTofu `gmichels/adguard` (1.8.1, 15/12/2026) : `adguard_config` couvre `upstream_dns`, `bootstrap_dns` et `fallback_dns` ; listes, réécritures, règles et clients ont leur ressource. Testé avec AdGuard 0.107.79 le 28/12 |
 | Pi-hole | Déjà dans Git : `FTLCONF_*` de `apps/pihole/compose.yml`. Une valeur posée ainsi n'est plus modifiable dans l'interface. Les listes de blocage ne sont pas dans Git |
 
-## Avis
+## Décision
 
-**Retirer AdGuard Home.** Il double Pi-hole pour un seul apport, consomme de la mémoire et
-ajoute une étape DNS sur la même machine : si TrueNAS s'arrête, les deux tombent ensemble.
-Le mettre en IaC serait faisable, mais ne corrigerait pas ce doublon.
+**Garder AdGuard Home, pour le DNS chiffré seulement** (propriétaire, 28/12/2026). L'avis
+du 24/12 proposait de le retirer ; il est écarté. Le doublon disparaît autrement : AdGuard
+ne filtre plus, Pi-hole garde le filtrage et les noms privés.
 
-Conséquence acceptée : les requêtes sortent en clair vers Cloudflare, visibles du
-fournisseur d'accès. C'était déjà le cas dès l'arrêt d'AdGuard. La workstation garde son
-propre DNS chiffré.
+Le conteneur et les réglages sont dans Git, avec la reprise de l'App existante :
+[`apps/adguardhome`](../apps/adguardhome/README.md). La compatibilité du fournisseur
+OpenTofu avec la version 0.107.79 est testée.
 
-Pour retrouver le chiffrement, dans cet ordre :
-
-1. Attendre Pi-hole : ses développeurs ont annoncé en juillet 2026 un DoT/DoH natif dans FTL.
-   Absent des notes de la dernière version stable lue (v6.9.1, 20/12/2026).
-2. Si c'est urgent, `dnscrypt-proxy`, la solution documentée par Pi-hole : un petit
-   conteneur dans la même App, entièrement décrit dans Git.
-3. Remettre AdGuard Home seulement si une de ses fonctions propres devient nécessaire.
-
-## Reste à décider par le propriétaire
-
-- Supprimer l'App TrueNAS et son volume. Avant cela, exporter `AdGuardHome.yaml` dans un
-  endroit privé (il contient le hash du mot de passe) et y chercher des réécritures ou des
-  règles absentes de Pi-hole. Tant qu'elle est seulement arrêtée, le retour arrière est immédiat.
-- Ensuite, passer l'entité `adguardhome` de `disabled` à `retired` et retirer ses références.
+Jusqu'à la dernière étape de cette reprise, Pi-hole interroge Cloudflare en clair.
 
 ## Recette du changement Pi-hole
 
@@ -71,8 +58,7 @@ dig +short @172.17.0.24 sample.int.albandrieu.com       # 172.17.0.24
 dig +tcp +short @172.17.0.24 example.com                # une adresse
 ```
 
-Retour arrière : annuler le commit et redéployer. Remettre `172.17.0.24#553` n'a de sens
-qu'avec AdGuard redémarré.
+Retour arrière : annuler le commit et redéployer.
 
 ## Reçu
 

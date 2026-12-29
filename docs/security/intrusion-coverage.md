@@ -40,7 +40,7 @@
 | Accès initial | T1190 service exposé | Applications derrière Traefik | `CrowdSecLocalDecision`, `SuricataHighSeverityAlert` ; HTTPS opaque pour Suricata | RÈGLE (tentative) |
 | Accès initial | T1078 compte valide | Keycloak | `KeycloakLoginAfterFailureBurstByIp`, `KeycloakLoginAfterFailureBurstByUser` | RÈGLE |
 | Accès initial | T1078 compte valide | Cloudflare Access, TrueNAS | Journaux non centralisés | AVEUGLE |
-| Identifiants | T1110 force brute | Keycloak | `KeycloakLoginErrorBurstByIp`, `KeycloakLoginErrorBurstByUser` | RÈGLE |
+| Identifiants | T1110 force brute | Keycloak | `KeycloakLoginErrorBurstByIp`, `KeycloakLoginErrorBurstByUser`, `KeycloakAccountLockout` | RÈGLE |
 | Identifiants | T1110, T1555 coffre de mots de passe | Vaultwarden | `VaultwardenLoginFailureBurst`, `VaultwardenAdminTokenFailure` ; le succès ne laisse aucune ligne exploitable | RÈGLE (tentative) |
 | Élévation | T1611 évasion de conteneur | Talos | `FalcoRuntimeAlert` | RÈGLE |
 | Élévation | T1611 évasion de conteneur | Docker TrueNAS | Aucun capteur d'exécution | AVEUGLE |

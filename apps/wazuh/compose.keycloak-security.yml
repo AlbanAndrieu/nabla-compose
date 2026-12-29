@@ -1,5 +1,7 @@
 # Opt-in only, after validating the existing manager configuration and log path.
 # Do not enable by default: missing Suricata dataset must not prevent Wazuh startup.
+x-nabla:
+  overlayOf: compose.yml
 services:
   wazuh.manager:
     volumes:

@@ -6,5 +6,8 @@
         <allow_nullable_key>1</allow_nullable_key>
         <enable_mixed_granularity_parts>1</enable_mixed_granularity_parts>
         <max_suspicious_broken_parts>100</max_suspicious_broken_parts>
+        <!-- Sous mem_limit 2304m, fusionner plus de 128 Mio de langfuse.events_full (index texte) dépasse la
+             mémoire et recommence sans fin : 381 Tio relus en décembre 2026. À relever avec mem_limit. -->
+        <max_bytes_to_merge_at_max_space_in_pool>134217728</max_bytes_to_merge_at_max_space_in_pool>
     </merge_tree>
 </clickhouse>
