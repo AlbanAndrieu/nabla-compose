@@ -1,3 +1,10 @@
+## [0.267.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.267.1...0.267.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* arrêter les fusions ClickHouse en boucle et réparer le scan externe ([#909](https://github.com/AlbanAndrieu/nabla-compose/issues/909)) ([54297bf](https://github.com/AlbanAndrieu/nabla-compose/commit/54297bfbec81188c40c59e557a41d21e78a1ab0d))
+
 ## [0.267.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.267.0...0.267.1) (2026-12-28)
 
 
