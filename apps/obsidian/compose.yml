@@ -11,7 +11,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/obsidian
-    image: lscr.io/linuxserver/obsidian:1.15.1@sha256:02c1c641a7dfb0e73e619d59d23516a394f255ace8731a6cccedafa73d8439fe
+    image: lscr.io/linuxserver/obsidian:1.15.1@sha256:c7a5103a72a16119bf3fd96278cbd8d0dd121e572d7b56523be589f5646977a5
     container_name: obsidian
     restart: unless-stopped
     mem_limit: 704m

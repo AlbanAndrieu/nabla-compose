@@ -6,7 +6,8 @@
 # - foundation / priority 10: vaultwarden
 #
 # Deliberately deferred migration/dependency targets:
-# - adguard-home: native TrueNAS App; migrate to repository-owned Compose first.
+# - adguard-home: repository-owned Compose is ready; the live App stays native until the
+#   migration of apps/adguardhome/README.md is accepted.
 # - grafana: native -> Compose migration is pending with dataset/snapshot
 #   preservation and functional acceptance.
 # - prometheus: repository-owned Compose, but catalog declares required

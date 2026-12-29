@@ -132,8 +132,7 @@ class CloudflareContract(unittest.TestCase):
         mail = (TF / "mail.tofu").read_text(encoding="utf-8")
         self.assertIn('["version: STSv1", "mode: testing"]', mail)
         self.assertIn('["max_age: 86400", ""]', mail)
-        self.assertIn('"albandrieu.com"   = ["aspmx.l.google.com", "*.aspmx.l.google.com", '
-                      '"smtp.google.com"]', mail)
+        self.assertIn('"albandrieu.com"   = ["aspmx.l.google.com", "*.aspmx.l.google.com"]', mail)
         self.assertIn('"heoko.com"        = ["smtp.google.com"]', mail)
         self.assertIn("depends_on = [cloudflare_workers_custom_domain.mta_sts]", mail)
         worker = (TF / "mta-sts-worker.js.tftpl").read_text(encoding="utf-8")
