@@ -68,4 +68,7 @@ Journaux : `sudo -n docker logs --tail 50 <conteneur>`.
 28/12, 21:46 : `opensearch` puis `opensearch-exporter` redéployés. `opensearch-security` et son
 exporteur n'avaient jamais été créés depuis #722. Relevé : `:9114` et `:9115` répondent, quatre
 sondes Gatus OpenSearch au vert, App `RUNNING`. Environ 1,7 Gio de RAM libre après le démarrage.
-Reste à relever : `up==1` pendant 15 min et la santé d'OpenRAG.
+
+29/12, 00:50 : `:9114` et `:9115` à `up==1`, `:9115` sans interruption sur 3 h ; cluster de sécurité
+`green` ; `openrag-backend`, `openrag-frontend`, `langflow` et `docling` `healthy`. Les Apps
+redéployées le 28/12 n'ont pas été comparées à une liste de référence.
