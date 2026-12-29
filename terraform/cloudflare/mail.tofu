@@ -32,7 +32,7 @@ locals {
   # Zones receiving mail through Google, with exactly their published MX: the
   # scan compares the served MTA-STS policy with them.
   mta_sts_mx = {
-    "albandrieu.com"   = ["aspmx.l.google.com", "*.aspmx.l.google.com", "smtp.google.com"]
+    "albandrieu.com"   = ["aspmx.l.google.com", "*.aspmx.l.google.com"]
     "albanandrieu.com" = ["aspmx.l.google.com", "*.aspmx.l.google.com"]
     "bababou.com"      = ["aspmx.l.google.com", "*.aspmx.l.google.com"]
     "dr-alban.com"     = ["aspmx.l.google.com", "*.aspmx.l.google.com"]
@@ -74,7 +74,7 @@ locals {
   dmarc_reported_domains = toset([for domain in keys(local.dmarc_records) : domain if domain != "albandrieu.com"])
   # RFC 8461: a new id with every policy change. enforce comes after weeks of
   # clean TLS-RPT reports (docs/roadmap.md).
-  mta_sts_id = "20261120000000"
+  mta_sts_id = "20261228000000"
   mta_sts_policies = {
     for domain, mx in local.mta_sts_mx : "mta-sts.${domain}" => join("\r\n", concat(
       ["version: STSv1", "mode: testing"],

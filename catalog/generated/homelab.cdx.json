@@ -6,7 +6,9 @@
       "ref": "component:default/2fauth"
     },
     {
-      "dependsOn": [],
+      "dependsOn": [
+        "resource:default/docker"
+      ],
       "ref": "component:default/adguardhome"
     },
     {
@@ -883,7 +885,9 @@
       "ref": "component:default/sybase-exporter"
     },
     {
-      "dependsOn": [],
+      "dependsOn": [
+        "resource:default/docker"
+      ],
       "ref": "component:default/tailscale"
     },
     {
@@ -1127,7 +1131,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:0cf34a9c708893fda8faf8ad1369a7608803bd41a0c54d1a1f5687300f95b1af"
+        "value": "sha256:359c37bafec9abde45124912821408565d3ccd213db89690a5f7559f729103b2"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1135,7 +1139,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:0cf34a9c-7088-93fd-a8fa-f8ad1369a760",
+  "serialNumber": "urn:uuid:359c37ba-fec9-abde-4512-491282140856",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -1165,7 +1169,7 @@
     },
     {
       "bom-ref": "component:default/adguardhome",
-      "description": "Network-wide DNS ad blocking, installed as a TrueNAS catalog App.",
+      "description": "Encrypted DNS (DoH) forwarder for the homelab; filtering stays in Pi-hole.",
       "name": "AdGuard Home",
       "properties": [
         {
@@ -1178,7 +1182,7 @@
         },
         {
           "name": "nabla:source-path",
-          "value": "catalog/catalog-info.yaml"
+          "value": "apps/adguardhome/catalog-info.yaml"
         },
         {
           "name": "nabla:backstage:type",
@@ -6083,7 +6087,7 @@
     },
     {
       "bom-ref": "component:default/tailscale",
-      "description": "Mesh VPN client, installed as a TrueNAS catalog App and kept stopped.",
+      "description": "Private remote access to TrueNAS and the workstation, without any open port.",
       "name": "Tailscale",
       "properties": [
         {
@@ -6096,7 +6100,7 @@
         },
         {
           "name": "nabla:source-path",
-          "value": "catalog/catalog-info.yaml"
+          "value": "apps/tailscale/catalog-info.yaml"
         },
         {
           "name": "nabla:backstage:type",

@@ -21,8 +21,9 @@ after a client has connected**; they do not publish DNS records.
 pfSense is gone since 2026-11-18 and **Quad9 stopped serving France on
 2026-11-24** (from the Free public IP, every Quad9 address times out on UDP/53,
 refuses TCP/53 and DoT, and its DoH answers `403`). Cloudflare replaces Quad9
-everywhere. The LAN resolver contract on 2026-12-24 is (AdGuard Home was in front of
-1.1.1.1 until then, see [its evaluation](adguard-home-evaluation.md)):
+everywhere. The LAN resolver contract since 2026-12-24 is below. AdGuard Home is kept to
+encrypt the public names (owner decision, 2026-12-28); Pi-hole goes back to it at the last
+step of [its migration](../apps/adguardhome/README.md):
 
 ```text
 LAN client (DHCP from the R7000, DNS = 172.17.0.1)
@@ -136,8 +137,8 @@ Traefik :443 -> service container
 
 Pi-hole owns host port `53/tcp` and `53/udp` on TrueNAS. Docker's embedded DNS is
 used inside Docker networks and does not own the TrueNAS LAN `:53` listener.
-AdGuard Home, stopped since 2026-12-24, mapped its container DNS port to host port
-`553`; only Pi-hole used it. Kubernetes/CoreDNS
+AdGuard Home publishes its DNS port on host port `553`, for Pi-hole only.
+Kubernetes/CoreDNS
 is likewise a cluster service and is not the authority for this LAN private zone.
 
 For example, `sample.int.albandrieu.com` and the **private** S3 endpoint

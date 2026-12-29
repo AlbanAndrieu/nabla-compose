@@ -10,7 +10,7 @@ class EntraWorkflowContract(unittest.TestCase):
     def test_no_persistent_credentials_and_no_lan_runner(self):
         data = WORKFLOW.read_text()
         self.assertIn("id-token: write", data)
-        self.assertIn("runs-on: ubuntu-24.04", data)
+        self.assertIn("runs-on: ubuntu-26.04", data)
         self.assertNotIn("runs-on: self-hosted", data)
         self.assertNotIn("\n      ARM_CLIENT_SECRET:", data)
         self.assertNotIn("AWS_SECRET_ACCESS_KEY:", data)

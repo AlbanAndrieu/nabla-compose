@@ -1,3 +1,31 @@
+## [0.267.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.267.1...0.267.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* arrêter les fusions ClickHouse en boucle et réparer le scan externe ([#909](https://github.com/AlbanAndrieu/nabla-compose/issues/909)) ([54297bf](https://github.com/AlbanAndrieu/nabla-compose/commit/54297bfbec81188c40c59e557a41d21e78a1ab0d))
+
+## [0.267.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.267.0...0.267.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **tests:** réaligner les contrats cassés sur master ([#906](https://github.com/AlbanAndrieu/nabla-compose/issues/906)) ([a37b732](https://github.com/AlbanAndrieu/nabla-compose/commit/a37b73235e6c6e6f2bcd23453c1fbb612a6fc746)), closes [#792](https://github.com/AlbanAndrieu/nabla-compose/issues/792) [#813](https://github.com/AlbanAndrieu/nabla-compose/issues/813) [#792](https://github.com/AlbanAndrieu/nabla-compose/issues/792) [#905](https://github.com/AlbanAndrieu/nabla-compose/issues/905)
+
+# [0.267.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.266.1...0.267.0) (2026-12-28)
+
+
+### Features
+
+* **network:** DNS chiffré AdGuard et accès distant Tailscale décrits dans Git ([#905](https://github.com/AlbanAndrieu/nabla-compose/issues/905)) ([9b74c21](https://github.com/AlbanAndrieu/nabla-compose/commit/9b74c2187aee89224e1ef3ba124048985b1d0c45))
+
+## [0.266.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.266.0...0.266.1) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update dependency retire to v6.1.3 ([#813](https://github.com/AlbanAndrieu/nabla-compose/issues/813)) ([0087975](https://github.com/AlbanAndrieu/nabla-compose/commit/0087975cf9f233569826bec2c4b719d6b23f3077))
+
 # [0.266.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.265.0...0.266.0) (2026-12-27)
 
 
