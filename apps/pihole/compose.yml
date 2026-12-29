@@ -60,7 +60,8 @@ services:
       # Same for conditional forwarding: dns.revServers stays [] (cleared 2026-11-20 in
       # pihole.toml); FTLCONF has no documented empty-array form, so it is not pinned here.
       # Never Quad9: it stopped serving France on 2026-11-24 (9.9.9.9 times out).
-      # AdGuard Home (:553, DoH) left this list when the owner stopped it (2026-12-24).
+      # AdGuard Home (:553, DoH) replaces both addresses, alone, once apps/adguardhome/README.md
+      # step 3 is accepted: a plain address next to it would still leak queries.
       # IP addresses only: FTL v6.9 accepts a tls:// or https:// value without a warning
       # and writes it unchanged as a dnsmasq server, which cannot speak DoT or DoH.
       FTLCONF_dns_upstreams: "1.1.1.1;1.0.0.1"

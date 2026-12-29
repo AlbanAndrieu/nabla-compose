@@ -52,6 +52,10 @@ class NucleiPreflightContract(unittest.TestCase):
                  b"/cdn-cgi/access/login/famp.example.com?kid=abc&redirect_url=%2F\r\n"
                  b"server: cloudflare\r\n\r\n")
         self.assertTrue(MODULE.access_protected("302", login))
+        # Forme observée le 28/12 : Access ajoute WWW-Authenticate à sa redirection.
+        challenge = b"www-authenticate: Cloudflare-Access resource_metadata=\"https://famp.example.com/x\"\r\n\r\n"
+        self.assertTrue(MODULE.access_protected("302", login[:-2] + challenge))
+        self.assertFalse(MODULE.access_protected("302", login[:-2] + b"www-authenticate: Basic realm=x\r\n\r\n"))
         with self.assertRaises(ValueError):
             MODULE.validate("302", login)  # still never a scannable origin
         for status, headers in (

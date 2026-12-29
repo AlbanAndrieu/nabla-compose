@@ -43,6 +43,10 @@ Une connexion réussit depuis une source qui vient d'échouer plus de 10 fois. T
 
 Une connexion réussit sur un compte qui vient d'échouer plus de 5 fois, quelles que soient les adresses. Même conduite que la fiche précédente ; comparer l'adresse du succès à celles des échecs. Fausse alerte typique : mot de passe oublié puis retrouvé.
 
+### KeycloakAccountLockout
+
+Keycloak vient de verrouiller au moins un compte après des échecs répétés. L'alerte ne nomme pas le compte : le lire dans les événements `USER_DISABLED_BY_*_LOCKOUT` du pod, puis suivre la fiche KeycloakLoginErrorBurstByUser. Fausse alerte typique : mot de passe oublié. Un verrouillage n'est pas une compromission ; chercher surtout une connexion réussie dans les minutes qui suivent. Ne pas déverrouiller avant d'avoir joint le titulaire par un autre canal.
+
 ### KeycloakAdminAction
 
 Une action d'administration a eu lieu. Elle est attendue pendant un import `scripts/talos/apply-keycloak-config.sh` ou une session par port-forward. Sinon, lire `operationType`, `resourceType` et `resourcePath`, puis comparer le realm à `kubernetes/keycloak/config-cli/realms/`. Confinement possible : désactiver l'administrateur concerné, fermer ses sessions, réappliquer la configuration versionnée.

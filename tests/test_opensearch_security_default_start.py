@@ -23,6 +23,13 @@ class OpenSearchSecurityDefaultStartTest(unittest.TestCase):
         services = yaml.safe_load((ROOT / "apps/opensearch/compose.yml").read_text(encoding="utf-8"))["services"]
         self.assertEqual(services["opensearch-security"]["mem_limit"], "2g")
 
+    def test_every_service_restarts_after_a_host_reboot(self):
+        # Dashboards, sans politique restart, est resté arrêté 22 h après le redémarrage du 28/12/2026.
+        services = yaml.safe_load((ROOT / "apps/opensearch/compose.yml").read_text(encoding="utf-8"))["services"]
+        for name, service in services.items():
+            with self.subTest(service=name):
+                self.assertEqual(service.get("restart"), "unless-stopped")
+
 
 if __name__ == "__main__":
     unittest.main()
