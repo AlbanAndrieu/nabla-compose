@@ -73,6 +73,8 @@ class BigBangUpgradeContractTest(unittest.TestCase):
     def test_sentry_clickhouse_migration_config_matches_upstream_merge_tree_scope(self):
         config = ET.fromstring(source("apps/clickhouse/config/sentry-mergetree.xml"))
         self.assertEqual(config.findtext("./merge_tree/allow_nullable_key"), "1")
+        # Plafond mesuré : au-delà, la fusion de events_full échoue en boucle sous 2304m.
+        self.assertLessEqual(int(config.findtext("./merge_tree/max_bytes_to_merge_at_max_space_in_pool")), 128 * 1024**2)
         self.assertEqual(config.findtext("./merge_tree/enable_mixed_granularity_parts"), "1")
         self.assertEqual(config.findtext("./merge_tree/max_suspicious_broken_parts"), "100")
 

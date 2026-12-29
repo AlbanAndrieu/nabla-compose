@@ -1,0 +1,4 @@
+# Label hébergé par GitHub, encore inconnu d'actionlint 1.7.12 : à retirer quand sa mise à jour le connaîtra.
+self-hosted-runner:
+  labels:
+    - ubuntu-26.04
