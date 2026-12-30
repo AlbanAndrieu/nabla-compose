@@ -41,7 +41,7 @@ apps:
     include:
       - apps/bitcoind/compose.yml
     state: stopped
-    note: Custom App (seen 16/11, was a catalog App); night window only (catalog label albandrieu.com/operational-schedule=night)
+    note: Custom App (seen 16/11, was a catalog App); disabled by the owner on 2026-12-30, night disk I/O
   - name: clamav
     include:
       - apps/clamav/compose.yml
