@@ -35,7 +35,7 @@ class NightWindowCron(TestCase):
 
     def test_catalog_night_apps_are_never_started_by_day(self):
         apps = cron.night_apps(ROOT)
-        self.assertIn("bitcoind", apps)
+        self.assertNotIn("bitcoind", apps)  # désactivé par le propriétaire le 30/12/2026
         self.assertIn("speedtest-tracker", apps)  # runtime.appId wins over the entity name
         self.assertNotIn("open-speed-test", apps)  # retired: manual start only
         # Probed 24/7 (n8n is called by OpenClaw) or kept stopped by the operator.
