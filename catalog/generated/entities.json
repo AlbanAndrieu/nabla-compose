@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:2fe9406af0d58747660da746c45fd4f58f471c95680bdc289e21739dbc111f02",
+  "catalogRevision": "sha256:25fac6b8ea59a3a4dfa90b6c685f13fbf9b9fb52f555f8c72a78f9120ffbd3b5",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -6671,8 +6671,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/declared-image": "ghcr.io/openclaw/openclaw:2026.12.3@sha256:616206e47b0fece695b883035b9720ac990a33e17d8df9f9aa9d0fbeaf82b45c",
-          "albandrieu.com/source-revision": "83ef21572ce11563baa0f6591613a57f7b439774",
+          "albandrieu.com/declared-image": "ghcr.io/openclaw/openclaw:2026.12.24@sha256:64a7b4e0aea60590a18c7c9d4361985adada95776f295b78c30b3cb457f55017",
+          "albandrieu.com/source-revision": "bb4595e716489d47c6359ce4f77a43069c28eaa4",
           "albandrieu.com/status-source": "truenas-app:openclaw-gateway"
         },
         "description": "OpenClaw agent gateway, installed as a TrueNAS App outside this repository's Compose files.",
@@ -6741,7 +6741,7 @@
         "runtime": {
           "appId": "openclaw-gateway",
           "containerService": "openclaw-gateway",
-          "image": "ghcr.io/openclaw/openclaw:2026.12.3@sha256:616206e47b0fece695b883035b9720ac990a33e17d8df9f9aa9d0fbeaf82b45c",
+          "image": "ghcr.io/openclaw/openclaw:2026.12.24@sha256:64a7b4e0aea60590a18c7c9d4361985adada95776f295b78c30b3cb457f55017",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
         },
@@ -6767,8 +6767,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/declared-image": "nabla/openclaw-devbox:0.2.0",
-          "albandrieu.com/source-revision": "83ef21572ce11563baa0f6591613a57f7b439774"
+          "albandrieu.com/declared-image": "nabla/openclaw-devbox:0.2.1",
+          "albandrieu.com/source-revision": "bb4595e716489d47c6359ce4f77a43069c28eaa4"
         },
         "description": "Declared here because the generator does not read the apps/openclaw submodule.",
         "labels": {
