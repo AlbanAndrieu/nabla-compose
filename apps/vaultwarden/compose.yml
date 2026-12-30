@@ -111,7 +111,7 @@ services:
   # fetched from the same Vaultwarden session they are required to unlock.
   bitwarden-api:
     logging: *nabla-logging
-    image: ghcr.io/kimdre/bitwarden-rest-api-server:2026.11.2@sha256:5241e3d40a117e49118f2dca8ddde6cd7a28f04a6cc527d5b3d91812bff5fd98
+    image: ghcr.io/kimdre/bitwarden-rest-api-server:2026.11.2@sha256:462d03723e61ffd4c43c1e6e7733437708b13c34ee0609d295dd799027df5eae
     security_opt:
       - no-new-privileges:true
     container_name: bitwarden-api
