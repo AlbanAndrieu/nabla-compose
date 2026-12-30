@@ -11,6 +11,17 @@
     "port": 30081
   },
   {
+    "id": "akvorado-console",
+    "type": "http",
+    "name": "Akvorado Console",
+    "description": "UI for historical network-flow search and analysis.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "url": "http://172.17.0.24:31056/api/v0/console/healthcheck"
+  },
+  {
     "id": "alloy",
     "type": "http",
     "name": "Grafana Alloy",
@@ -42,6 +53,29 @@
     "port": 15630
   },
   {
+    "id": "clickhouse",
+    "type": "port",
+    "name": "ClickHouse",
+    "description": "Shared analytical database for event and network-flow pipelines.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "hostname": "172.17.0.24",
+    "port": 8123
+  },
+  {
+    "id": "code-server",
+    "type": "http",
+    "name": "Code Server",
+    "description": "Browser-based development environment for homelab repositories.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "url": "http://172.17.0.24:8443/healthz"
+  },
+  {
     "id": "crowdsec",
     "type": "http",
     "name": "CrowdSec",
@@ -60,6 +94,18 @@
     "max_retries": 3,
     "retry_interval": 60,
     "url": "http://172.17.0.24:5100/"
+  },
+  {
+    "id": "ddns-updater",
+    "type": "port",
+    "name": "DDNS Updater",
+    "description": "Keeps reviewed public Cloudflare DNS records aligned with the homelab public IP.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "hostname": "172.17.0.24",
+    "port": 30007
   },
   {
     "id": "defectdojo",
@@ -105,6 +151,18 @@
     "port": 2375
   },
   {
+    "id": "dockhand",
+    "type": "port",
+    "name": "Dockhand",
+    "description": "Read-only Docker inventory UI for the homelab runtime.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "hostname": "172.17.0.24",
+    "port": 3050
+  },
+  {
     "id": "docling",
     "type": "http",
     "name": "Docling Serve",
@@ -113,6 +171,42 @@
     "max_retries": 3,
     "retry_interval": 60,
     "url": "http://172.17.0.24:5001/ready"
+  },
+  {
+    "id": "doco-cd",
+    "type": "port",
+    "name": "Doco-CD",
+    "description": "Git-driven Compose deployment automation for the TrueNAS Docker runtime.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "hostname": "172.17.0.24",
+    "port": 9120
+  },
+  {
+    "id": "dozzle",
+    "type": "port",
+    "name": "Dozzle",
+    "description": "Live Docker log viewer and MCP-enabled operations UI.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "hostname": "172.17.0.24",
+    "port": 8888
+  },
+  {
+    "id": "drawio",
+    "type": "port",
+    "name": "Draw.io",
+    "description": "Self-hosted diagrams.net editor for internal diagram authoring.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "hostname": "172.17.0.24",
+    "port": 9080
   },
   {
     "id": "dsomm",
@@ -198,6 +292,18 @@
     "url": "http://172.17.0.24:30037/api/health"
   },
   {
+    "id": "graylog",
+    "type": "port",
+    "name": "Graylog",
+    "description": "Nabla generated monitor: graylog",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "hostname": "172.17.0.24",
+    "port": 9003
+  },
+  {
     "id": "haos",
     "type": "http",
     "name": "Home Assistant OS",
@@ -238,6 +344,17 @@
     "retry_interval": 60,
     "hostname": "172.17.0.24",
     "port": 30100
+  },
+  {
+    "id": "homeassistant",
+    "type": "http",
+    "name": "Home Assistant",
+    "description": "Former Home Assistant Compose App, kept stopped for rollback; the live UI is the HAOS VM (resource haos, http://172.17.0.19:8123).",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "url": "http://172.17.0.19:8123/manifest.json"
   },
   {
     "id": "honeypot",
@@ -302,6 +419,18 @@
     "port": 7860
   },
   {
+    "id": "langfuse-web",
+    "type": "port",
+    "name": "Langfuse Web",
+    "description": "Nabla generated monitor: langfuse-web",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "hostname": "172.17.0.24",
+    "port": 3000
+  },
+  {
     "id": "languagetool",
     "type": "http",
     "name": "LanguageTool",
@@ -364,6 +493,18 @@
     "url": "http://172.17.0.24:9002/minio/health/cluster"
   },
   {
+    "id": "mongo",
+    "type": "port",
+    "name": "MongoDB",
+    "description": "Nabla generated monitor: mongo",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "hostname": "mongo",
+    "port": 27017
+  },
+  {
     "id": "n8n",
     "type": "http",
     "name": "n8n",
@@ -371,6 +512,7 @@
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
+    "create_paused": true,
     "url": "http://172.17.0.24:30109/healthz"
   },
   {
@@ -392,8 +534,21 @@
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
+    "create_paused": true,
     "hostname": "172.17.0.24",
     "port": 8081
+  },
+  {
+    "id": "nginx-proxy-manager",
+    "type": "port",
+    "name": "Nginx Proxy Manager",
+    "description": "Legacy reverse-proxy administration service retained during NPMplus migration.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "hostname": "172.17.0.24",
+    "port": 30021
   },
   {
     "id": "ntopng",
@@ -414,8 +569,21 @@
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
+    "create_paused": true,
     "hostname": "172.17.0.24",
     "port": 3002
+  },
+  {
+    "id": "ollama",
+    "type": "port",
+    "name": "Ollama",
+    "description": "Nabla generated monitor: ollama",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "hostname": "172.17.0.24",
+    "port": 30068
   },
   {
     "id": "openrag-frontend",
@@ -597,6 +765,7 @@
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
+    "create_paused": true,
     "url": "http://172.17.0.24:4040/"
   },
   {
@@ -662,6 +831,28 @@
     "max_retries": 3,
     "retry_interval": 60,
     "url": "http://172.17.0.24:31054/api/health"
+  },
+  {
+    "id": "sentry",
+    "type": "http",
+    "name": "Sentry",
+    "description": "Self-hosted Sentry errors-only observability service.",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "url": "http://172.17.0.24:9005/_health/"
+  },
+  {
+    "id": "sentry-edge",
+    "type": "http",
+    "name": "Sentry Edge",
+    "description": "Nabla generated monitor: sentry-edge",
+    "interval": 60,
+    "max_retries": 3,
+    "retry_interval": 60,
+    "create_paused": true,
+    "url": "http://172.17.0.24:9005/_health/"
   },
   {
     "id": "site-alban",

@@ -28,6 +28,7 @@ GUEST_ACCESS_CHECK_ENABLED="${NABLA_CRON_GUEST_ACCESS_CHECK_ENABLED:-true}"
 OPENTOFU_DRIFT_ALERTMANAGER_URL="${NABLA_CRON_OPENTOFU_DRIFT_ALERTMANAGER_URL:-http://172.17.0.24:9093}"
 FASTAPI_CLOUD_URL="${NABLA_CRON_FASTAPI_CLOUD_URL:-https://fastapi-sample.fastapicloud.dev}"
 FASTAPI_REMOTE="${NABLA_CRON_FASTAPI_REMOTE:-https://github.com/AlbanAndrieu/fastapi-sample.git}"
+FASTAPI_IMAGE="${FASTAPI_SAMPLE_IMAGE_REPOSITORY:-ghcr.io/albanandrieu/fastapi-sample}"
 FASTAPI_SUBMODULE="${FASTAPI_SAMPLE_SUBMODULE:-apps/fastapi-sample}"
 FASTAPI_TIMEOUT="${NABLA_CRON_FASTAPI_TIMEOUT:-50m}"
 # Chaîne de nuit du coder (nabla-openclaw : audit 21:30 jusqu'à l'amélioration de 22:50) : un build de
@@ -117,12 +118,20 @@ sync_submodules() {
     [[ -n "${path}" && "${path}" != "${FASTAPI_SUBMODULE}" ]] || continue
     # Never cloned on this host: nothing to move, and no surprise clone.
     [[ -e "${path}/.git" ]] || continue
-    if output="$(git submodule update --checkout -- "${path}" 2>&1)"; then
+    if output="$(umask 022 && git submodule update --checkout -- "${path}" 2>&1)"; then
       log_info "Submodule ${path}: $(git -C "${path}" rev-parse --short=12 HEAD)"
     else
       log_error "Submodule ${path} not updated: $(tail -n 2 <<<"${output}" | tr '\r\n' '  ')"
     fi
   done < <(git diff --name-only "${from}" HEAD -- "${paths[@]}")
+}
+
+# cron-notify.sh pose umask 077 : les fichiers récupérés arrivaient en 600, illisibles pour
+# les conteneurs non root (ClickHouse, 30/12/2026). Seuls les chemins suivis par Git sont
+# touchés, jamais un .env local.
+restore_read_modes() {
+  git ls-files -z | xargs -0 -r sh -c 'find "$@" -maxdepth 0 -type f ! -perm -044 -exec chmod go+r {} +' sh
+  git ls-tree -rdz --name-only HEAD | xargs -0 -r sh -c 'find "$@" -maxdepth 0 -type d ! -perm -055 -exec chmod go+rx {} +' sh
 }
 
 sync_checkout() {
@@ -150,7 +159,7 @@ sync_checkout() {
   fi
 
   # Captured so the cron mail shows a summary instead of git's progress lines.
-  if ! merge_output="$(git -c submodule.recurse=false merge --ff-only "origin/${DEPLOY_BRANCH}" 2>&1)"; then
+  if ! merge_output="$(umask 022 && git -c submodule.recurse=false merge --ff-only "origin/${DEPLOY_BRANCH}" 2>&1)"; then
     log_error "Fast-forward failed: $(tail -n 3 <<<"${merge_output}" | tr '\r\n' '  ')"
     return 1
   fi
@@ -249,7 +258,7 @@ fastapi_cloud_unhealthy_reason() {
 }
 
 update_fastapi_sample() {
-  local current target reason log_dir log rc
+  local current target tag refs reason log_dir log rc
 
   if [[ "${FASTAPI_UPDATE}" != true ]]; then
     log_info "FastAPI Sample: automatic update disabled (NABLA_CRON_FASTAPI_UPDATE=${FASTAPI_UPDATE})."
@@ -268,13 +277,21 @@ update_fastapi_sample() {
   fi
 
   current="$(git -C "${FASTAPI_SUBMODULE}" rev-parse HEAD)"
-  target="$(timeout 30 git ls-remote "${FASTAPI_REMOTE}" refs/heads/master 2>/dev/null | cut -f1 || true)"
-  if [[ -z "${target}" ]]; then
-    log_info "FastAPI Sample: cannot read master from ${FASTAPI_REMOTE}; update skipped."
+  # Dernière version publiée, jamais master : construire l'image sur TrueNAS a bloqué ZFS
+  # les 20, 22, 29 et 30/12/2026. "^{}" donne le commit d'un tag annoté et suit son tag.
+  refs="$(timeout 30 git ls-remote --tags "${FASTAPI_REMOTE}" 2>/dev/null || true)"
+  tag="$(sed -nE 's#.*refs/tags/(v?[0-9]+\.[0-9]+\.[0-9]+)$#\1#p' <<<"${refs}" | sort -V | tail -n 1)"
+  if [[ -z "${tag}" ]]; then
+    log_info "FastAPI Sample: no release tag readable from ${FASTAPI_REMOTE}; update skipped."
     return 0
   fi
+  target="$(awk -v ref="refs/tags/${tag}" '$2 == ref || $2 == ref "^{}" { sha = $1 } END { print sha }' <<<"${refs}")"
   if [[ "${current}" == "${target}" ]]; then
     log_info "✅ FastAPI Sample : à jour (${current:0:12})."
+    return 0
+  fi
+  if git -C "${FASTAPI_SUBMODULE}" merge-base --is-ancestor "${target}" "${current}" 2>/dev/null; then
+    log_info "FastAPI Sample: ${current:0:12} is newer than release ${tag}; no downgrade."
     return 0
   fi
 
@@ -291,6 +308,12 @@ update_fastapi_sample() {
     return 0
   fi
 
+  # Avant de déplacer le checkout : sinon l'heure suivante le croirait à jour.
+  if ! timeout 60 sudo -n docker manifest inspect "${FASTAPI_IMAGE}:${tag#v}" >/dev/null 2>&1; then
+    log_info "FastAPI Sample: image ${FASTAPI_IMAGE}:${tag#v} not available yet; update deferred, no local build."
+    return 0
+  fi
+
   log_dir="${OPS_LOG_DIR}"
   if ! mkdir -p "${log_dir}" 2>/dev/null || [[ ! -w "${log_dir}" ]]; then
     log_dir="${XDG_STATE_HOME:-${HOME}/.local/state}/nabla/cron"
@@ -300,7 +323,7 @@ update_fastapi_sample() {
   log_info "FastAPI Sample: ${current:0:12} -> ${target:0:12}, FastAPI Cloud fully healthy; running update-fastapi-sample.sh (log ${log})."
 
   rc=0
-  (umask 077 && timeout "${FASTAPI_TIMEOUT}" sudo -n bash scripts/truenas/update-fastapi-sample.sh >"${log}" 2>&1) || rc=$?
+  (umask 077 && timeout "${FASTAPI_TIMEOUT}" sudo -n env FASTAPI_SAMPLE_REF="${tag}" FASTAPI_SAMPLE_DEPLOY_MODE=pull bash scripts/truenas/update-fastapi-sample.sh >"${log}" 2>&1) || rc=$?
   if ((rc == 0)); then
     log_info "FastAPI Sample: update succeeded at $(git -C "${FASTAPI_SUBMODULE}" rev-parse --short=12 HEAD)."
     tail -n 8 "${log}" | sed 's/^/  /'
@@ -478,6 +501,7 @@ sync_checkout || {
   status=1
   synced=false
 }
+restore_read_modes || log_error "Read modes of tracked files not fully restored."
 report_apps
 report_recent_containers
 reboot_phase="$(reboot_transaction_phase)"

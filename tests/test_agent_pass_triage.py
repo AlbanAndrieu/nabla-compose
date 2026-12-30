@@ -175,6 +175,20 @@ class TriageTests(unittest.TestCase):
         self.assertIn("ITEMS (1/1)", out)
         self.assertNotIn("2. ", out)
 
+    def test_red_renovate_prs_share_one_daily_item(self):
+        # 28/12 : cent PR Renovate en retard sur master masquaient toute la roadmap.
+        red = [{"name": "pre-commit", "conclusion": "FAILURE"}]
+        self.env["FAKE_GH_PRS"] = json.dumps(
+            [{"number": n, "headRefName": f"renovate/x{n}", "baseRefName": "master", "statusCheckRollup": red} for n in range(6)]
+            + [{"number": 50, "headRefName": "feature", "baseRefName": "master", "statusCheckRollup": red}])
+        out = self.finished().stdout
+        self.assertIn("1. PR_RED_#50", out)
+        self.assertEqual(out.count("PR_RENOVATE :"), 1)
+        self.assertNotIn("PR_RED_#0", out)
+        self.assertIn("ROADMAP_H17", out)
+        self.assertNotIn("PR_RENOVATE", self.triage("start").stdout)  # une fois par jour
+        self.assertIn("PR_RED_#50", self.triage("start").stdout)
+
     def offline_backlog(self):
         change = self.clone / "openspec/changes/demo"
         change.mkdir(parents=True)
