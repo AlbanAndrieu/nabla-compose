@@ -365,6 +365,13 @@ repos:
         files: >-
           ^(catalog/(?:business-criticality-policy[.]yaml|catalog-info[.]yaml)|docker-compose(?:-truenas)?[.]yml|apps/[^/]+/(?:catalog-info[.]yaml|(?:compose|docker-compose)(?:[.][^.]*)?[.]ya?ml)|scripts/(?:audit-service-catalog-v2-parity[.]py|generate-catalog-v2-artifacts[.]py|nabla_ops/(?:business_criticality|catalog_exports|catalog_monitoring|catalog_v2|compose_paths)[.]py)|tests/(?:test_business_criticality|test_catalog_v2_exports|test_catalog_security_inventory|test_catalog_v2_parity)[.]py|docs/(?:service-catalog-v2-normalization|service-catalog-security-graph|roadmap)[.]md)$
 
+      - id: openclaw-catalog-gitlink
+        name: "catalog · Verify OpenClaw gitlink and generated release"
+        language: system
+        entry: bash -c 'bash scripts/quality/python-with-repo-deps.sh scripts/sync-openclaw-catalog.py --check && bash scripts/quality/python-with-repo-deps.sh scripts/generate-catalog-v2-artifacts.py --check && bash scripts/quality/python-with-repo-deps.sh -m unittest tests.test_openclaw_release_catalog'
+        pass_filenames: false
+        always_run: true
+
       - id: catalog-v2-native-identity-contract
         name: "🕸️ catalog · Verify Backstage/native provider identity joins and restart plan"
         language: system
