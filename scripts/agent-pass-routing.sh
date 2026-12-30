@@ -43,7 +43,9 @@ engine="${source}/scripts/coder/devbox-pass-triage.py"
 executor="${source}/scripts/coder/pass-routing-execute.py"
 [[ -f ${engine} && ! -L ${engine} && -f ${executor} && ! -L ${executor} ]] || refused ROUTAGE_V1_ABSENT
 # Refuse ignored/untracked replacements even if status is clean.
-for rel in scripts/coder/devbox-pass-triage.py scripts/coder/pass-routing-execute.py; do
+# Le launcher fait partie de la chaîne attestée, même si Git masque une modification.
+for rel in scripts/coder/devbox-pass-triage.py scripts/coder/pass-routing-execute.py scripts/coder/openhands-worker-launcher.sh; do
+  [[ -f ${source}/${rel} && ! -L ${source}/${rel} ]] || refused ROUTAGE_V1_ABSENT
   blob=$(git -C "${source}" rev-parse --verify "${expected}:${rel}" 2>/dev/null) || refused ROUTAGE_V1_ABSENT
   actual=$(git -C "${source}" hash-object --no-filters "${rel}" 2>/dev/null) || refused SOURCE_INACCESSIBLE
   [[ ${blob} == "${actual}" ]] || refused SOURCE_SHA_OU_ARBRE_NON_VERIFIE

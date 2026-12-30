@@ -1,0 +1,29 @@
+{
+  "provenance": {
+    "repository": "AlbanAndrieu/nabla-openclaw",
+    "sha": "360c197fcdc4ce9973534d5d4de8d174d684c243",
+    "path": "scripts/coder/pass-routing-execute.py",
+    "functions": ["budget_available", "metric_ok", "execute", "main"],
+    "qualification": "Contrat lu à la source ; double de transport uniquement, worker réel NOT_RUN"
+  },
+  "scope": {
+    "key_alias": "openhands-pass",
+    "models": ["coder", "coder-small", "gpt-6-astra", "gpt-4.1-code"],
+    "max_budget_usd": 20,
+    "budget_duration": "7d"
+  },
+  "cases": [
+    {
+      "name": "quota",
+      "requested_model": "gpt-6-astra",
+      "stdout": "PASS_ROUTING=NOT_RUN BUDGET_INSUFFISANT",
+      "exit_code": 2
+    },
+    {
+      "name": "model_mismatch",
+      "requested_model": "gpt-4.1-code",
+      "stdout": "PASS_ROUTING=NOT_RUN WORKER_OR_MODEL_NOT_PROVEN",
+      "exit_code": 2
+    }
+  ]
+}

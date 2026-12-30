@@ -38,6 +38,7 @@ class CanonicalTransport(unittest.TestCase):
                 "print(json.dumps({'schema':'pass-routing/v1','type':'IDLE'}))\n"
                 "sys.exit(int(os.environ.get('FIXTURE_RC', 0)))\n"
             )
+        (coder / "openhands-worker-launcher.sh").write_text("#!/bin/sh\nexit 0\n")
         self.git("add", ".")
         self.git("commit", "-qm", "fixture")
         self.env["PASS_ROUTING_OPENCLAW_SHA"] = self.git("rev-parse", "HEAD")
@@ -79,6 +80,56 @@ class CanonicalTransport(unittest.TestCase):
         self.git("remote", "set-url", "origin", "https://github.com/other/nabla-openclaw.git")
         self.assertEqual(self.invoke().returncode, 2)
         self.assertFalse(self.calls.exists())
+
+    def test_worker_launcher_must_be_tracked_and_attested(self):
+        launcher = self.source / "scripts/coder/openhands-worker-launcher.sh"
+        self.git("update-index", "--assume-unchanged", str(launcher))
+        launcher.write_text("#!/bin/sh\nexit 99\n")
+        result = self.invoke("execute", "delivery")
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("SOURCE_SHA_OU_ARBRE_NON_VERIFIE", result.stderr)
+        self.assertFalse(self.calls.exists())
+
+    def test_worker_launcher_symlink_is_refused(self):
+        launcher = self.source / "scripts/coder/openhands-worker-launcher.sh"
+        target = self.source / "launcher.sh"
+        target.write_text(launcher.read_text())
+        launcher.unlink()
+        launcher.symlink_to(target)
+        self.git("add", ".")
+        self.git("commit", "-qm", "fixture symlink")
+        self.env["PASS_ROUTING_OPENCLAW_SHA"] = self.git("rev-parse", "HEAD")
+        result = self.invoke("execute", "delivery")
+        self.assertEqual(result.returncode, 2, result.stdout)
+        self.assertIn("ROUTAGE_V1_ABSENT", result.stderr)
+        self.assertFalse(self.calls.exists())
+
+    def test_canonical_refusal_fixtures_are_forwarded_without_fallback(self):
+        fixtures = json.loads((ROOT / "tests/fixtures/pass-routing/refusals.json").read_text())
+        executor = self.source / "scripts/coder/pass-routing-execute.py"
+        # Double de transport seulement : aucune exécution du worker distant.
+        executor.write_text(
+            "import json, os, sys\nfrom pathlib import Path\n"
+            "Path(os.environ['CALLS']).write_text(json.dumps(sys.argv))\n"
+            "case = json.loads(os.environ['REFUSAL_FIXTURE'])\n"
+            "print(case['stdout'])\nsys.exit(case['exit_code'])\n"
+        )
+        self.git("add", str(executor))
+        self.git("commit", "-qm", "fixture refusals")
+        self.env["PASS_ROUTING_OPENCLAW_SHA"] = self.git("rev-parse", "HEAD")
+        for case in fixtures["cases"]:
+            with self.subTest(case=case["name"]):
+                self.calls.unlink(missing_ok=True)
+                self.env["REFUSAL_FIXTURE"] = json.dumps(case)
+                result = self.invoke("execute", "delivery")
+                self.assertEqual(result.returncode, case["exit_code"])
+                self.assertEqual(result.stdout.strip(), case["stdout"])
+                args = json.loads(self.calls.read_text())
+                self.assertEqual(Path(args[0]).name, "pass-routing-execute.py")
+                self.assertEqual(args[1:], [str(self.clone), "--lane", "delivery"])
+                self.assertIn(self.env["PASS_ROUTING_OPENCLAW_SHA"], result.stderr)
+                self.assertNotIn("LIVRAISON=", result.stdout)
+                self.assertFalse((self.clone / ".git").exists())
 
     def test_native_cli_route_and_legacy_writer_refusal(self):
         cli = ROOT / "scripts/agent-pass-triage.py"
@@ -169,3 +220,17 @@ def test_direct_aliases_and_budget_scope_are_strict():
     assert (key["maxBudgetUsd"], key["budgetDuration"]) == (20, "7d")
     # Legacy groups still own their fallback chains; no direct alias can silently change type.
     assert chains["coder"] == ["gpt-6-astra", "gpt-4.1-code", "coder-small"]
+
+
+def test_refusal_fixtures_reference_the_unchanged_compose_scope():
+    """Les refus utilisent les alias directs autorisés, sans élargir la clé."""
+    fixtures = json.loads((ROOT / "tests/fixtures/pass-routing/refusals.json").read_text())
+    keys = json.loads((ROOT / "config/litellm/app-keys.json").read_text())["keys"]
+    key = next(k for k in keys if k["alias"] == fixtures["scope"]["key_alias"])
+    assert set(fixtures["scope"]["models"]) == set(key["models"])
+    assert fixtures["scope"]["max_budget_usd"] == key["maxBudgetUsd"]
+    assert fixtures["scope"]["budget_duration"] == key["budgetDuration"]
+    assert {case["name"] for case in fixtures["cases"]} == {"quota", "model_mismatch"}
+    for case in fixtures["cases"]:
+        assert case["requested_model"] in key["models"]
+        assert case["exit_code"] != 0 and case["stdout"].startswith("PASS_ROUTING=NOT_RUN ")

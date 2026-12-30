@@ -11,6 +11,8 @@
 
 - [ ] 1.5 [CODE] Qualifier les fixtures de refus de quota et de mismatch modèle avec le worker canonique et les preuves de scope, sans appel réel.
   - [x] 1.5.1 [CODE] Contrat statique des alias directs, fallbacks vides, scopes et budgets inchangés ; groupes manuels conservés, tests hermétiques (runtime NOT_RUN).
+  - [x] 1.5.2 [CODE] Refus quota/modèle du contrat canonique épinglé dans `tests/fixtures/pass-routing/refusals.json`, propagation hermétique par le transport et cohérence avec le scope `openhands-pass`. Launcher attesté par empreinte Git et refus des liens symboliques ; deux tests négatifs rouges avant correctif, verts après.
+  - **31/12 — CODED/TESTED partiel :** `uv run pytest -q tests/test_agent_pass_routing.py tests/test_litellm_use_case_groups.py` : 22 tests PASS. La tâche 1.5 reste ouverte : fixtures testées sur un double de transport, pas sur le worker canonique. Son exécution appartient au mainteneur nabla-openclaw (code externe non exécutable dans cette passe) ; aucun appel réel, clé, quota, profil ou déploiement modifié.
 - [ ] 1.6 Réceptionner le worker explicite, l'inventaire et le check/dry-run des ressources ; aucun apply ni profil global.
   - [x] 1.6.1 [CODE] Raccorder le gate existant au moteur canonique v1 (transport épinglé, voies plan/dry-run/exécution), refuser le launcher Canvas legacy en v1 avant kubectl, tests hermétiques. Aucun routeur parallèle.
 - [ ] 1.7 Après fusion du contrat commun PT-01/R2, vérifier extension Compose et wrappers contre fixtures/gates au même SHA. Réception H11/H20/PT-01 : trois passes réelles, un scheduler/écrivain, coût et alias attestés, arrêt/rollback sans coexistence ; NOT_RUN hors homelab. Complète 1.2/1.4.
