@@ -17,7 +17,7 @@ def module_source() -> str:
 class CloudflareContract(unittest.TestCase):
     def test_provider_is_pinned_and_token_stays_in_environment(self):
         source = module_source()
-        self.assertRegex(source, r'version\s*=\s*"= 5\.\d+\.\d+"')
+        self.assertRegex(source, r'version\s*=\s*"(= )?5\.\d+\.\d+"')
         self.assertIn('provider "cloudflare" {}', source)
         self.assertNotRegex(source, r"(?i)\b(api_token|api_key)\s*=")
 

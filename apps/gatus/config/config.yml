@@ -359,16 +359,6 @@ endpoints:
   url: http://172.17.0.24:9002/minio/health/cluster
   conditions:
   - '[STATUS] == 200'
-- name: n8n
-  group: operations
-  interval: 60s
-  extra-labels:
-    nabla_monitor_id: n8n
-    nabla_service_id: n8n
-    nabla_entity_ref: component:default/n8n
-  url: http://172.17.0.24:30109/healthz
-  conditions:
-  - '[STATUS] == 200'
 - name: NetBox
   group: infrastructure
   interval: 60s
@@ -379,16 +369,6 @@ endpoints:
   url: tcp://172.17.0.24:31082
   conditions:
   - '[CONNECTED] == true'
-- name: Nexus Repository
-  group: development
-  interval: 60s
-  extra-labels:
-    nabla_monitor_id: nexus
-    nabla_service_id: nexus
-    nabla_entity_ref: component:default/nexus
-  url: tcp://172.17.0.24:8081
-  conditions:
-  - '[CONNECTED] == true'
 - name: ntopng
   group: network
   interval: 60s
@@ -397,16 +377,6 @@ endpoints:
     nabla_service_id: ntopng
     nabla_entity_ref: component:default/ntopng
   url: tcp://172.17.0.24:31080
-  conditions:
-  - '[CONNECTED] == true'
-- name: Obsidian
-  group: productivity
-  interval: 60s
-  extra-labels:
-    nabla_monitor_id: obsidian
-    nabla_service_id: obsidian
-    nabla_entity_ref: component:default/obsidian
-  url: tcp://172.17.0.24:3002
   conditions:
   - '[CONNECTED] == true'
 - name: OpenRAG Frontend
@@ -571,17 +541,6 @@ endpoints:
   url: tcp://172.17.0.24:9100
   conditions:
   - '[CONNECTED] == true'
-- name: Grafana Pyroscope
-  group: observability
-  interval: 60s
-  extra-labels:
-    nabla_monitor_id: pyroscope
-    nabla_service_id: pyroscope
-    nabla_entity_ref: component:default/pyroscope
-  url: http://172.17.0.24:4040/
-  conditions:
-  - '[STATUS] >= 200'
-  - '[STATUS] < 400'
 - name: R7000 administration
   group: network
   interval: 120s
