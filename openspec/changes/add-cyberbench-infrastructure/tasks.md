@@ -2,7 +2,8 @@
 
 ## 1. P0 — LiteLLM et ressources
 
-- [ ] 1.1 [hors-ligne] Préparer un profil de configuration non activé avec aliases 8B, clé scoped et quotas, tests de refus et absence de fallback ; réutiliser le gateway Workstation et les règles de budget.
+- [x] 1.1 [hors-ligne] Préparer un profil de configuration non activé avec aliases 8B, clé scoped et quotas, tests de refus et absence de fallback ; réutiliser le gateway Workstation et les règles de budget.
+  - **31/12 — CODED/TESTED :** profil `config/litellm/cyberbench-profile.example.json` non chargé par LiteLLM, validation `scripts/cyberbench/profile.py`, 14 tests hermétiques dans `tests/test_cyberbench_profile.py` ; aliases 8B, clé test distincte, concurrence 1, quotas et refus des replis. Aucun secret créé, aucune route active modifiée. Capacité, licences/révisions et efficacité des limites runtime : NOT_RUN, recette CB-03/1.3.
 - [ ] 1.2 [hors-ligne] Préparer les contrôles d'expurgation Langfuse/Prometheus, reçu de capacité et métriques nullables compatibles FastAPI, jeux de test sans réseau.
 - [ ] 1.3 Recetter avec CB-03 la capacité et la route Workstation, autoriser la seule clé de test et vérifier rollback ; cloud uniquement décision OWNER. NOT_RUN.
 

@@ -1,0 +1,86 @@
+{
+  "version": 1,
+  "enabled": false,
+  "status": "proposed-not-provisioned",
+  "purpose": "Fixtures synthétiques CyberBench uniquement ; aucun branchement automatique",
+  "key": {
+    "key_alias": "cyberbench-local-test",
+    "models": [
+      "mist-8b",
+      "foundation-sec-instruct",
+      "foundation-sec-reasoning"
+    ],
+    "max_parallel_requests": 1,
+    "rpm_limit": 6,
+    "tpm_limit": 12000,
+    "max_budget": 1,
+    "budget_duration": "7d"
+  },
+  "limits": {
+    "max_runs": 10,
+    "max_tokens": 512,
+    "context_tokens": 2048,
+    "timeout_seconds": 60
+  },
+  "requires": [
+    "CB-03 : capacité 6 Go, un modèle 8B à la fois, licence et révision attestées",
+    "Clé de test isolée, scope effectif et quotas vérifiés aux deux relais",
+    "Expurgation, kill switch et rollback reçus ; aucun fallback cloud"
+  ],
+  "model_list": [
+    {
+      "model_name": "mist-8b",
+      "litellm_params": {
+        "model": "openai/mist-8b",
+        "api_base": "os.environ/LITELLM_WORKSTATION_API_BASE",
+        "api_key": "os.environ/CYBERBENCH_WORKSTATION_TEST_KEY",
+        "max_tokens": 512,
+        "timeout": 60,
+        "extra_body": {
+          "disable_fallbacks": true
+        }
+      }
+    },
+    {
+      "model_name": "foundation-sec-instruct",
+      "litellm_params": {
+        "model": "openai/foundation-sec-instruct",
+        "api_base": "os.environ/LITELLM_WORKSTATION_API_BASE",
+        "api_key": "os.environ/CYBERBENCH_WORKSTATION_TEST_KEY",
+        "max_tokens": 512,
+        "timeout": 60,
+        "extra_body": {
+          "disable_fallbacks": true
+        }
+      }
+    },
+    {
+      "model_name": "foundation-sec-reasoning",
+      "litellm_params": {
+        "model": "openai/foundation-sec-reasoning",
+        "api_base": "os.environ/LITELLM_WORKSTATION_API_BASE",
+        "api_key": "os.environ/CYBERBENCH_WORKSTATION_TEST_KEY",
+        "max_tokens": 512,
+        "timeout": 60,
+        "extra_body": {
+          "disable_fallbacks": true
+        }
+      }
+    }
+  ],
+  "litellm_settings": {
+    "fallbacks": [
+      {
+        "foundation-sec-instruct": []
+      },
+      {
+        "foundation-sec-reasoning": []
+      },
+      {
+        "mist-8b": []
+      }
+    ],
+    "default_fallbacks": [],
+    "num_retries": 0
+  }
+}
