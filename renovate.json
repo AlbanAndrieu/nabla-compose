@@ -1,11 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    "docker:pinDigests",
-    ":dependencyDashboard",
-    "group:recommended"
-  ],
+  "extends": ["config:recommended", "docker:pinDigests", ":dependencyDashboard", "group:recommended"],
   "timezone": "Europe/Paris",
   "labels": ["dependencies", "renovate"],
   "prConcurrentLimit": 4,
@@ -14,6 +9,11 @@
   "rebaseWhen": "auto",
   "minimumReleaseAge": "7 days",
   "packageRules": [
+    {
+      "description": "Automerge patch and minor updates after checks, unless a later operational hold applies",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
     {
       "description": "Batch npm runtime patch/minor updates weekly",
       "matchManagers": ["npm"],
@@ -102,6 +102,27 @@
       "description": "Defer non-urgent digest refresh behind patches",
       "matchUpdateTypes": ["digest", "pinDigest"],
       "prPriority": -5
+    },
+    {
+      "description": "Regenerate all catalog V2 projections after Docker Compose image updates",
+      "matchManagers": ["docker-compose"],
+      "matchDatasources": ["docker"],
+      "postUpgradeTasks": {
+        "commands": [
+          "uv run --locked --python 3.12 --no-default-groups --group test python scripts/generate-catalog-v2-artifacts.py",
+          "uv run --locked --python 3.12 --no-default-groups --group test python scripts/generate-catalog-v2-artifacts.py --check"
+        ],
+        "fileFilters": [
+          "catalog/generated/entities.json",
+          "catalog/generated/homelab.cdx.json",
+          "catalog/generated/identity-map.json",
+          "catalog/generated/operator-inventory.json"
+        ],
+        "executionMode": "branch",
+        "installTools": {
+          "uv": {}
+        }
+      }
     }
   ],
   "pre-commit": {
@@ -116,7 +137,10 @@
   "internalChecksFilter": "strict",
   "vulnerabilityAlerts": {
     "addLabels": ["security"],
-    "prConcurrentLimit": 2,
-    "automerge": false
-  }
+    "prConcurrentLimit": 2
+  },
+  "automerge": false,
+  "automergeType": "pr",
+  "platformAutomerge": false,
+  "ignoreTests": false
 }

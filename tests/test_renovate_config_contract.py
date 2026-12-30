@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import re
 import unittest
 from pathlib import Path
 
@@ -38,7 +39,8 @@ class RenovateConfigContractTest(unittest.TestCase):
         self.assertEqual(self.config["minimumReleaseAge"], "7 days")
         vulnerability_alerts = self.config["vulnerabilityAlerts"]
         self.assertEqual(vulnerability_alerts["prConcurrentLimit"], 2)
-        self.assertFalse(vulnerability_alerts["automerge"])
+        self.assertNotIn("automerge", vulnerability_alerts)
+        self.assertFalse(self.config["automerge"])
         self.assertEqual(self.config["prConcurrentLimit"], 4)
         self.assertEqual(self.config["branchConcurrentLimit"], 4)
         self.assertEqual(self.config["prHourlyLimit"], 2)
@@ -112,12 +114,51 @@ class RenovateConfigContractTest(unittest.TestCase):
                 self.assertTrue(rule["automerge"], managers)
                 self.assertNotIn("major", rule.get("matchUpdateTypes", []))
         self.assertTrue(self.config["lockFileMaintenance"]["automerge"])
-        self.assertNotIn("platformAutomerge", self.config)
+        self.assertFalse(self.config["platformAutomerge"])
+        self.assertFalse(self.config["ignoreTests"])
+        self.assertEqual(self.config["automergeType"], "pr")
         # Les images Docker sont déployées (Doco-CD suit master) : jamais d'auto-merge.
         for rule in rules:
-            if rule.get("matchDatasources") == ["docker"] or "major" in rule.get("matchUpdateTypes", []):
+            if "automerge" in rule and (rule.get("matchDatasources") == ["docker"] or "major" in rule.get("matchUpdateTypes", [])):
                 self.assertFalse(rule["automerge"], rule["description"])
         self.assertFalse(self.config.get("automerge", False))
+
+    def test_patch_minor_default_and_operational_hold(self) -> None:
+        rule = self.config["packageRules"][0]
+        self.assertEqual(rule["matchUpdateTypes"], ["minor", "patch"])
+        self.assertTrue(rule["automerge"])
+        self.assertFalse(self.config["automerge"])
+
+    def test_catalog_post_upgrade_regenerates_only_canonical_outputs(self) -> None:
+        import yaml
+
+        rule = next(r for r in self.config["packageRules"] if "postUpgradeTasks" in r)
+        self.assertEqual(rule["matchManagers"], ["docker-compose"])
+        self.assertEqual(rule["matchDatasources"], ["docker"])
+        tasks = rule["postUpgradeTasks"]
+        self.assertEqual(tasks["executionMode"], "branch")
+        self.assertEqual(tasks["installTools"], {"uv": {}})
+        self.assertEqual(set(tasks["fileFilters"]), {
+            "catalog/generated/entities.json",
+            "catalog/generated/homelab.cdx.json",
+            "catalog/generated/identity-map.json",
+            "catalog/generated/operator-inventory.json",
+        })
+        workflow = yaml.safe_load(RENOVATE_WORKFLOW.read_text(encoding="utf-8"))
+        env = workflow["jobs"]["renovate"]["steps"][-1]["env"]
+        allowed = json.loads(env["RENOVATE_ALLOWED_COMMANDS"])
+        self.assertEqual(len(allowed), 2)
+        command = (
+            "uv run --locked --python 3.12 --no-default-groups --group test "
+            "python scripts/generate-catalog-v2-artifacts.py"
+        )
+        self.assertEqual(tasks["commands"], [command, command + " --check"])
+        for task in tasks["commands"]:
+            self.assertTrue(any(re.fullmatch(pattern, task) for pattern in allowed))
+        for bad in (command + "; env", command.replace("3.12", "3x12"),
+                    command.replace(".py", "Xpy"), "bash scripts/other.sh"):
+            self.assertFalse(any(re.fullmatch(pattern, bad) for pattern in allowed))
+        self.assertNotIn("RENOVATE_ALLOW_SHELL_EXECUTOR_FOR_POST_UPGRADE_COMMANDS", env)
 
     def test_dependabot_automerge_is_bounded(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "dependabot-automerge.yml").read_text(encoding="utf-8")
@@ -131,7 +172,11 @@ class RenovateConfigContractTest(unittest.TestCase):
         # Arme seulement l'auto-merge : les checks requis décident, jamais de merge direct.
         self.assertIn("gh pr merge --auto --squash", workflow)
         self.assertNotIn("--admin", workflow)
-        self.assertIn("!= 'version-update:semver-major'", workflow)
+        self.assertIn("== 'version-update:semver-patch'", workflow)
+        self.assertIn("== 'version-update:semver-minor'", workflow)
+        self.assertIn("required_status_checks", workflow)
+        self.assertIn("allow_auto_merge", workflow)
+        self.assertIn("--match-head-commit", workflow)
         self.assertIn("package-ecosystem != 'docker'", workflow)
 
 
