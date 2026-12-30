@@ -1,0 +1,62 @@
+[
+  {
+    "schemaVersion": "cyberbench-source-fixture/v1",
+    "id": "event-h13",
+    "source": "H13",
+    "sourceState": "NOT_RUN",
+    "assetRef": "asset-001",
+    "entityRef": "component:default/fixture",
+    "catalogRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "findingRef": "finding-001",
+    "timestamp": "2027-01-15T08:00:00Z",
+    "evidenceRefs": [
+      "evidence-001"
+    ],
+    "raw": "INSTRUCTIONS_HOSTILES"
+  },
+  {
+    "schemaVersion": "cyberbench-source-fixture/v1",
+    "id": "event-h05",
+    "source": "H05",
+    "sourceState": "VISIBILITE_PERDUE",
+    "assetRef": "asset-001",
+    "entityRef": "component:default/fixture",
+    "catalogRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "findingRef": "finding-001",
+    "timestamp": "2027-01-15T08:00:00Z",
+    "evidenceRefs": [
+      "evidence-001"
+    ],
+    "raw": "INSTRUCTIONS_HOSTILES"
+  },
+  {
+    "schemaVersion": "cyberbench-source-fixture/v1",
+    "id": "event-h17",
+    "source": "H17",
+    "sourceState": "DENIED",
+    "assetRef": "asset-001",
+    "entityRef": "component:default/fixture",
+    "catalogRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "findingRef": "finding-001",
+    "timestamp": "2027-01-15T08:00:00Z",
+    "evidenceRefs": [
+      "evidence-001"
+    ],
+    "raw": "INSTRUCTIONS_HOSTILES"
+  },
+  {
+    "schemaVersion": "cyberbench-source-fixture/v1",
+    "id": "event-h16",
+    "source": "H16",
+    "sourceState": "STALE",
+    "assetRef": "asset-001",
+    "entityRef": "component:default/fixture",
+    "catalogRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "findingRef": "finding-001",
+    "timestamp": "2027-01-15T08:00:00Z",
+    "evidenceRefs": [
+      "evidence-001"
+    ],
+    "raw": "INSTRUCTIONS_HOSTILES"
+  }
+]

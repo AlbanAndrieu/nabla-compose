@@ -322,6 +322,8 @@ DAST-03/06 : [tâches OpenSpec](../openspec/changes/add-agentic-dast-infrastruct
 
 ### H13/AISEC — Nabla CyberBench (27/12/2026)
 
+**31/12 — CB-06/2.1 CODED/TESTED hors ligne :** projection pure des fixtures H13/H05/H17/H16, références V2 et état source préservés, fraîcheur et refus séparés, aucun texte brut ni export public (11 tests PASS). Réception des flux et branchement FastAPI NOT_RUN ; aucun collecteur, règle ou notification ajouté.
+
 **31/12 — CB-02/1.2 CODED/TESTED hors ligne :** mesures absentes conservées nulles et statut NOT_RUN, projection sans texte brut, captures Langfuse/Prometheus contrôlées avec refus de canaris (12 tests PASS). Ni schéma FastAPI concurrent, ni export réel, ni réception de capacité.
 
 **31/12 — CB-02/1.1 CODED/TESTED hors ligne :** profil local 8B désactivé, clé test isolée non provisionnée, concurrence 1, quotas tokens/temps/runs et absence de fallback ; `tests/test_cyberbench_profile.py` : 14 tests PASS. Activation et capacité CB-03 NOT_RUN, aucun changement des routes actives. Défaut réversible : 6 RPM, 12 000 TPM, 10 runs, contexte 2 048, sortie 512 tokens, 60 s, plafond proposé 1 USD/7 j séparé ; aucun engagement de dépense.
