@@ -197,7 +197,8 @@ apps:
   - name: nexus
     include:
       - apps/nexus/compose.yml
-    state: running
+    state: stopped
+    note: disabled by the owner on 2026-12-30, host memory (TrueNAS I/O stall)
   - name: nginx
     include:
       - apps/nginx/compose.yml
@@ -213,7 +214,8 @@ apps:
   - name: obsidian
     include:
       - apps/obsidian/compose.yml
-    state: running
+    state: stopped
+    note: disabled by the owner on 2026-12-30, host memory (TrueNAS I/O stall)
   - name: ollama
     include:
       - apps/ollama/compose.yml
@@ -254,7 +256,8 @@ apps:
   - name: pyroscope
     include:
       - apps/pyroscope/compose.yml
-    state: running
+    state: stopped
+    note: disabled by the owner on 2026-12-30, host memory (TrueNAS I/O stall)
   - name: redis
     include:
       - apps/redis/compose.yml
