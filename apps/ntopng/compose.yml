@@ -14,7 +14,7 @@ services:
   ntopng:
     logging: *nabla-logging
     # Upstream only publishes a rolling `latest` (apt-stable, rebuilt daily): pinned by digest for Renovate.
-    image: ntop/ntopng:latest@sha256:72433036b248b7aaf5c8b59380dc6162aa292b7bd791f94843cd80a50c8b43d6
+    image: ntop/ntopng:latest@sha256:0527307363d8970041e0dce2fbcdaada3cd4fb01d99aeb55644233c3c90aba7d
     container_name: ntopng
     # 17 zombies under scanopy, litellm and ntopng on 16/11: tini reaps them.
     init: true
