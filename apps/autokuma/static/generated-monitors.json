@@ -364,16 +364,6 @@
     "url": "http://172.17.0.24:9002/minio/health/cluster"
   },
   {
-    "id": "n8n",
-    "type": "http",
-    "name": "n8n",
-    "description": "Nabla generated monitor: n8n",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "url": "http://172.17.0.24:30109/healthz"
-  },
-  {
     "id": "netbox",
     "type": "port",
     "name": "NetBox",
@@ -385,17 +375,6 @@
     "port": 31082
   },
   {
-    "id": "nexus",
-    "type": "port",
-    "name": "Nexus Repository",
-    "description": "Repository manager for development artifacts and package proxies.",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "hostname": "172.17.0.24",
-    "port": 8081
-  },
-  {
     "id": "ntopng",
     "type": "port",
     "name": "ntopng",
@@ -405,17 +384,6 @@
     "retry_interval": 60,
     "hostname": "172.17.0.24",
     "port": 31080
-  },
-  {
-    "id": "obsidian",
-    "type": "port",
-    "name": "Obsidian",
-    "description": "Nabla generated monitor: obsidian",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "hostname": "172.17.0.24",
-    "port": 3002
   },
   {
     "id": "openrag-frontend",
@@ -588,16 +556,6 @@
     "retry_interval": 60,
     "hostname": "172.17.0.24",
     "port": 9100
-  },
-  {
-    "id": "pyroscope",
-    "type": "http",
-    "name": "Grafana Pyroscope",
-    "description": "Continuous profiling backend with persistent profiling metadata and profile data.",
-    "interval": 60,
-    "max_retries": 3,
-    "retry_interval": 60,
-    "url": "http://172.17.0.24:4040/"
   },
   {
     "id": "r7000-admin",
