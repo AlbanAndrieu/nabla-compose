@@ -69,3 +69,11 @@ activation, aucun marqueur de profil et aucune nouvelle exposition.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | 6 | RUNTIME | Inventaire exhaustif et isolation réelle NOT_RUN : captures privées absentes ; DECEPTION reste BLOCKED | docs/recettes/h04-deception-inventory.md |
+
+## Item suivant : H19
+
+Part code existante vérifiée le 31/12 : `uv run pytest -q tests/test_haos_configuration.py tests/test_set_haos_http_port.py` : 10 tests PASS. Onboarding et reboot historiques déjà reçus le 19/12, ne pas rejouer une migration ; restent sauvegarde/restauration isolée et proxy. Fiche et index existants conservés.
+
+| item | classe | blocage | fiche de recette ou question |
+| --- | --- | --- | --- |
+| 7 | RUNTIME | Sauvegarde/restauration et proxy NOT_RUN : accès privé VM et réception Workstation absents | docs/recettes/h19-haos-final.md |
