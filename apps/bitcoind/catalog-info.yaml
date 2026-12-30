@@ -8,7 +8,7 @@ metadata:
     Pruned Bitcoin Core node without wallet; outbound P2P only, RPC reachable
     only inside the container.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
