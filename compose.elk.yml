@@ -81,7 +81,7 @@ services:
     volumes:
       - ./conf.d:/etc/mysql/conf.d:ro
   elasticsearch:
-    image: elasticsearch:2.3.3@sha256:59a7522cad52e6e323aedf62d638ee8d4f0391dd645d48f68579c875cc791ebe
+    image: elasticsearch:2.4.6@sha256:41ed3a1a16b63de740767944d5405843db00e55058626c22838f23b413aa4a39
     container_name: elasticsearch
     ports:
       - 9200:9200
