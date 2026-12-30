@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:25fac6b8ea59a3a4dfa90b6c685f13fbf9b9fb52f555f8c72a78f9120ffbd3b5",
+  "catalogRevision": "sha256:5bc263fed3c0e5be814f38aa0bedb4e173714df6adf7e5d8402a0f85bddb284b",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -2298,7 +2298,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "domain-watchdog",
         "tags": [
@@ -4317,7 +4317,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "karakeep",
         "tags": [
@@ -5456,7 +5456,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "links": [
           {
@@ -5519,9 +5519,7 @@
           "source": "apps/n8n/compose.yml#services/n8n"
         },
         "telemetry": {
-          "gatusMonitorIds": [
-            "n8n"
-          ],
+          "gatusMonitorIds": [],
           "prometheusJobs": [
             "n8n"
           ]
@@ -5833,7 +5831,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "medium",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "nexus",
         "tags": [
@@ -5883,9 +5881,7 @@
           "source": "apps/nexus/compose.yml#services/nexus"
         },
         "telemetry": {
-          "gatusMonitorIds": [
-            "nexus"
-          ],
+          "gatusMonitorIds": [],
           "prometheusJobs": []
         }
       }
@@ -6207,7 +6203,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "links": [
           {
@@ -6252,9 +6248,7 @@
           "source": "apps/obsidian/compose.yml#services/obsidian"
         },
         "telemetry": {
-          "gatusMonitorIds": [
-            "obsidian"
-          ],
+          "gatusMonitorIds": [],
           "prometheusJobs": []
         }
       }
@@ -7360,7 +7354,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "paperless-ai",
         "tags": [
@@ -7427,7 +7421,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "paperless-ngx",
         "tags": [
@@ -8508,7 +8502,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "medium",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "pyroscope",
         "tags": [
@@ -8553,9 +8547,7 @@
           "source": "apps/pyroscope/compose.yml#services/pyroscope"
         },
         "telemetry": {
-          "gatusMonitorIds": [
-            "pyroscope"
-          ],
+          "gatusMonitorIds": [],
           "prometheusJobs": [
             "pyroscope"
           ]

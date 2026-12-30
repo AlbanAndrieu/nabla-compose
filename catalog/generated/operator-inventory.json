@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:25fac6b8ea59a3a4dfa90b6c685f13fbf9b9fb52f555f8c72a78f9120ffbd3b5",
+  "catalogRevision": "sha256:5bc263fed3c0e5be814f38aa0bedb4e173714df6adf7e5d8402a0f85bddb284b",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "adguardhome": "component:default/adguardhome",
@@ -969,7 +969,8 @@
         "appId": "domain-watchdog",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "observability",
@@ -1664,7 +1665,8 @@
         "appId": "karakeep",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -2118,7 +2120,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/n8n/compose.yml"
+      "sourcePath": "apps/n8n/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -2217,7 +2220,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/nexus/compose.yml"
+      "sourcePath": "apps/nexus/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "network",
@@ -2327,7 +2331,8 @@
         "containerService": "obsidian",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/obsidian/compose.yml"
+      "sourcePath": "apps/obsidian/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "ai",
@@ -2634,7 +2639,8 @@
         "appId": "paperless-ai",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "productivity",
@@ -2652,7 +2658,8 @@
         "appId": "paperless-ngx",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml"
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "disabled"
     },
     {
       "category": "network",
@@ -3031,7 +3038,8 @@
         "containerService": "pyroscope",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/pyroscope/compose.yml"
+      "sourcePath": "apps/pyroscope/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "media",
@@ -4116,7 +4124,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:a56dad3fb43ea469f6f1caed9974d21c4254dc111644896ede77f3ac863b14d9",
+  "operatorRevision": "sha256:6d7928b9c7215d944085272bce913438965a63d0afa3db6dff996bc20050daa7",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -9844,7 +9852,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/n8n/compose.yml"
+      "sourcePath": "apps/n8n/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -9947,7 +9956,8 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/nexus/compose.yml"
+      "sourcePath": "apps/nexus/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "network",
@@ -10063,7 +10073,8 @@
         "containerService": "obsidian",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/obsidian/compose.yml"
+      "sourcePath": "apps/obsidian/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "ai",
@@ -10644,7 +10655,8 @@
         "containerService": "pyroscope",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/pyroscope/compose.yml"
+      "sourcePath": "apps/pyroscope/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "media",
