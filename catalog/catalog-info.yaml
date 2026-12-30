@@ -990,54 +990,6 @@ x-nabla:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
-  name: adguardhome
-  title: AdGuard Home
-  description: Network-wide DNS ad blocking, installed as a TrueNAS catalog App.
-  labels:
-    # Owner decision 24/12/2026: stopped to save resources. Pi-hole no longer uses it.
-    albandrieu.com/operational-state: disabled
-    albandrieu.com/operational-criticality: low
-    albandrieu.com/business-criticality: low
-    albandrieu.com/bia-scope: direct
-  tags:
-    - network
-  annotations:
-    albandrieu.com/bia-mtpd: P7D
-    albandrieu.com/bia-rto: P3D
-    albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
-    albandrieu.com/bia-status: provisional
-    albandrieu.com/bia-reviewed-at: "2026-11-13"
-    albandrieu.com/bia-impact-operational: low
-spec:
-  type: service
-  lifecycle: production
-  owner: group:default/nabla-platform
-  system: system:default/nabla-homelab
-x-nabla:
-  exposure:
-    # LAN only (owner decision 13/11): its tunnel route was removed.
-    - name: lan
-      hostnames:
-        - adguardhome.albandrieu.com
-      protocol: HTTP
-      visibility: lan
-      gatewayRef: resource:default/truenas
-      backend: http://172.17.0.24:30004
-      apiProbePath: /control/status
-  runtime:
-    provider: truenas-app
-    appId: adguard-home
-    containerService: adguard
-  topology:
-    kind: native-truenas-dns-filter
-    category: network
-    lifecycle:
-      phase: foundation
-      priority: 10
----
-apiVersion: backstage.io/v1alpha1
-kind: Component
-metadata:
   name: affine
   title: Affine
   description: Knowledge base and notes, installed as a TrueNAS catalog App.
@@ -1213,7 +1165,7 @@ metadata:
   title: Domain Watchdog
   description: Domain registration monitoring, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
@@ -1502,7 +1454,7 @@ metadata:
   title: KaraKeep
   description: Bookmark and read-later manager, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
@@ -2022,7 +1974,7 @@ metadata:
   title: Paperless AI
   description: AI document tagging for Paperless-ngx, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
@@ -2065,7 +2017,7 @@ metadata:
   title: Paperless-ngx
   description: Document management system, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: active
+    albandrieu.com/operational-state: disabled
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
@@ -2544,36 +2496,6 @@ x-nabla:
       visibility: lan
       gatewayRef: resource:default/workstation
       backend: http://172.17.0.57:8085
----
-apiVersion: backstage.io/v1alpha1
-kind: Component
-metadata:
-  name: tailscale
-  title: Tailscale
-  description: Mesh VPN client, installed as a TrueNAS catalog App and kept stopped.
-  labels:
-    albandrieu.com/operational-state: disabled
-    albandrieu.com/operational-criticality: low
-    albandrieu.com/business-criticality: low
-    albandrieu.com/bia-scope: direct
-  tags:
-    - network
-  annotations:
-    albandrieu.com/bia-mtpd: P7D
-    albandrieu.com/bia-rto: P3D
-    albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
-    albandrieu.com/bia-status: provisional
-    albandrieu.com/bia-reviewed-at: "2026-11-16"
-    albandrieu.com/bia-impact-operational: low
-spec:
-  type: service
-  lifecycle: production
-  owner: group:default/nabla-platform
-  system: system:default/nabla-homelab
-x-nabla:
-  runtime:
-    provider: truenas-app
-    appId: tailscale
 ---
 apiVersion: backstage.io/v1alpha1
 kind: Component

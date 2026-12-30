@@ -53,6 +53,7 @@ def test_keycloak_rules_extract_realm_ip_and_user_from_login_errors_only() -> No
         "KeycloakLoginErrorBurstByUser",
         "KeycloakLoginAfterFailureBurstByIp",
         "KeycloakLoginAfterFailureBurstByUser",
+        "KeycloakAccountLockout",
         "KeycloakAdminAction",
         "KeycloakLogsAbsent",
     }

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:0cf34a9c708893fda8faf8ad1369a7608803bd41a0c54d1a1f5687300f95b1af",
+  "catalogRevision": "sha256:1d25428ef7faa4d558870f159e2a57ece5430ed2596783b3eb9a9c06bb64e061",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -87,23 +87,30 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/migration-provenance": "truenas-catalog-app",
+          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/adguardhome/",
+          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Network-wide DNS ad blocking, installed as a TrueNAS catalog App.",
+        "description": "Encrypted DNS (DoH) forwarder for the homelab; filtering stays in Pi-hole.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
-          "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "active"
         },
         "name": "adguardhome",
         "tags": [
-          "network"
+          "network",
+          "dns"
         ],
         "title": "AdGuard Home"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
+      "sourcePath": "apps/adguardhome/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/docker"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
@@ -118,33 +125,27 @@
               "host": "172.17.0.24",
               "port": 30004
             },
+            "backendPort": "web",
             "gatewayRef": "resource:default/truenas",
             "hostnames": [
               "adguardhome.albandrieu.com"
             ],
             "name": "lan",
             "protocol": "HTTP",
-            "source": "catalog/catalog-info.yaml",
+            "source": "apps/adguardhome/compose.yml#services/adguard",
             "visibility": "lan"
           }
         ],
         "runtime": {
           "appId": "adguard-home",
           "containerService": "adguard",
+          "image": "docker.io/adguard/adguardhome:v0.107.79@sha256:aba9e3bf0613be3ba3755e1fc311b126e2c24bec25e18b6483894a88283074f0",
           "provider": "truenas-app",
-          "source": "catalog/catalog-info.yaml"
+          "source": "apps/adguardhome/compose.yml#services/adguard"
         },
         "telemetry": {
           "gatusMonitorIds": [],
           "prometheusJobs": []
-        },
-        "topology": {
-          "category": "network",
-          "kind": "native-truenas-dns-filter",
-          "lifecycle": {
-            "phase": "foundation",
-            "priority": 10
-          }
         }
       }
     },
@@ -851,7 +852,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "bazarr",
-          "image": "ghcr.io/linuxserver/bazarr:1.6.2@sha256:7ef0e58216900dbce30b123e0eb65f5cb30e36f126de9474acdd2022fb069c54",
+          "image": "ghcr.io/linuxserver/bazarr:1.6.2@sha256:0cefde35456b7091f6431186d125f70b979584f1761b88e06656384a8e53fada",
           "provider": "truenas-app",
           "source": "apps/bazarr/compose.yml#services/bazarr"
         },
@@ -1020,7 +1021,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "bitcoind",
         "tags": [
@@ -1107,7 +1108,7 @@
             "manual"
           ],
           "containerService": "cartography",
-          "image": "${CARTOGRAPHY_IMAGE:-ghcr.io/cartography-cncf/cartography:0.145.0@sha256:6b1e9e90a316542a15dce24ee2ade451b53f65a96941e78ceafc7de736313e63}",
+          "image": "${CARTOGRAPHY_IMAGE:-ghcr.io/cartography-cncf/cartography:0.146.0@sha256:1ca56ec5fad0584b4d40fcbf13bd8b8361004b8cc533d90f7d7e16ce50f17b57}",
           "provider": "truenas-app",
           "source": "apps/cartography/compose.yml#services/cartography"
         },
@@ -1191,7 +1192,7 @@
         "runtime": {
           "appId": "clamav",
           "containerService": "clamav",
-          "image": "clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a",
+          "image": "clamav/clamav:1.5.4@sha256:7054e3f34308c384ea43cd786ea17abf899bd44af40af9f1b099853d7a5c214e",
           "provider": "truenas-app",
           "source": "apps/clamav/compose.yml#services/clamav"
         },
@@ -1304,7 +1305,7 @@
         "runtime": {
           "appId": "code",
           "containerService": "code-server",
-          "image": "ghcr.io/linuxserver/code-server:4.140.0@sha256:fc6cc21ba06ab0ad02e3695235626bddbef1943f4b8cb874c994cf78619323cd",
+          "image": "ghcr.io/linuxserver/code-server:4.151.0@sha256:4a922b2aa9b28d8f7a10850c714a824e8d013efd9b58f733f286a9ce3127c64e",
           "provider": "truenas-app",
           "source": "apps/code/compose.yml#services/code-server"
         },
@@ -2297,7 +2298,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "domain-watchdog",
         "tags": [
@@ -3800,7 +3801,7 @@
         "runtime": {
           "appId": "homarr",
           "containerService": "homarr-sync",
-          "image": "docker.io/library/python:3.14.11-alpine3.25@sha256:f7fe79c2ed17558835aaeeaa1a5236a14834ce5341bd1ef89d93646b9feaa7b3",
+          "image": "docker.io/library/python:3.15.3-alpine3.25@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
           "provider": "truenas-app",
           "source": "apps/homarr/compose.yml#services/homarr-sync"
         },
@@ -4316,7 +4317,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "karakeep",
         "tags": [
@@ -4789,7 +4790,7 @@
         "runtime": {
           "appId": "lidarr",
           "containerService": "lidarr",
-          "image": "ghcr.io/linuxserver/lidarr:3.1.6@sha256:d5707cfe084da21a3864c7ef0edd9c0543b5e26c79c551f84dad5ef8683af8c7",
+          "image": "ghcr.io/linuxserver/lidarr:3.1.6@sha256:a41dc107e2ef71a8f6dd4dffb0e3d996dbdf1861203198f59b8a522953d1e77d",
           "provider": "truenas-app",
           "source": "apps/lidarr/compose.yml#services/lidarr"
         },
@@ -5283,7 +5284,7 @@
         "runtime": {
           "appId": "mcp-grafana",
           "containerService": "mcp-grafana",
-          "image": "grafana/mcp-grafana:1.2.0-alpine@sha256:5ef5ed658b4b8d2f0754a24eea91e67563a321cfd65b1b7abd1038959f3523f2",
+          "image": "grafana/mcp-grafana:1.6.3-alpine@sha256:76bc217d075ee6b3336ce54090ca27716493f39ba8e0feeaac1953ffe53cd639",
           "provider": "truenas-app",
           "source": "apps/mcp-grafana/compose.yml#services/mcp-grafana"
         },
@@ -5455,7 +5456,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "links": [
           {
@@ -5518,9 +5519,7 @@
           "source": "apps/n8n/compose.yml#services/n8n"
         },
         "telemetry": {
-          "gatusMonitorIds": [
-            "n8n"
-          ],
+          "gatusMonitorIds": [],
           "prometheusJobs": [
             "n8n"
           ]
@@ -5832,7 +5831,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "medium",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "nexus",
         "tags": [
@@ -5882,9 +5881,7 @@
           "source": "apps/nexus/compose.yml#services/nexus"
         },
         "telemetry": {
-          "gatusMonitorIds": [
-            "nexus"
-          ],
+          "gatusMonitorIds": [],
           "prometheusJobs": []
         }
       }
@@ -6206,7 +6203,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "links": [
           {
@@ -6246,14 +6243,12 @@
         "runtime": {
           "appId": "obsidian",
           "containerService": "obsidian",
-          "image": "lscr.io/linuxserver/obsidian:1.15.1@sha256:02c1c641a7dfb0e73e619d59d23516a394f255ace8731a6cccedafa73d8439fe",
+          "image": "lscr.io/linuxserver/obsidian:1.15.1@sha256:c7a5103a72a16119bf3fd96278cbd8d0dd121e572d7b56523be589f5646977a5",
           "provider": "truenas-app",
           "source": "apps/obsidian/compose.yml#services/obsidian"
         },
         "telemetry": {
-          "gatusMonitorIds": [
-            "obsidian"
-          ],
+          "gatusMonitorIds": [],
           "prometheusJobs": []
         }
       }
@@ -6670,6 +6665,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/declared-image": "ghcr.io/openclaw/openclaw:2026.12.24@sha256:64a7b4e0aea60590a18c7c9d4361985adada95776f295b78c30b3cb457f55017",
+          "albandrieu.com/source-revision": "bb4595e716489d47c6359ce4f77a43069c28eaa4",
           "albandrieu.com/status-source": "truenas-app:openclaw-gateway"
         },
         "description": "OpenClaw agent gateway, installed as a TrueNAS App outside this repository's Compose files.",
@@ -6738,6 +6735,7 @@
         "runtime": {
           "appId": "openclaw-gateway",
           "containerService": "openclaw-gateway",
+          "image": "ghcr.io/openclaw/openclaw:2026.12.24@sha256:64a7b4e0aea60590a18c7c9d4361985adada95776f295b78c30b3cb457f55017",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
         },
@@ -6762,7 +6760,9 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/declared-image": "nabla/openclaw-devbox:0.2.1",
+          "albandrieu.com/source-revision": "bb4595e716489d47c6359ce4f77a43069c28eaa4"
         },
         "description": "Declared here because the generator does not read the apps/openclaw submodule.",
         "labels": {
@@ -7354,7 +7354,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "paperless-ai",
         "tags": [
@@ -7421,7 +7421,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "paperless-ngx",
         "tags": [
@@ -8319,7 +8319,7 @@
         "runtime": {
           "appId": "prometheus",
           "containerService": "alertmanager",
-          "image": "prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c",
+          "image": "prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36",
           "provider": "truenas-app",
           "source": "apps/prometheus/compose.yml#services/alertmanager"
         },
@@ -8420,7 +8420,7 @@
         ],
         "runtime": {
           "containerService": "prowlarr",
-          "image": "ghcr.io/linuxserver/prowlarr:2.7.0@sha256:431d7efebcef466e56adaa40a7a2fa2b0e85159a037b8bf465eaadbf0cf5bedf",
+          "image": "ghcr.io/linuxserver/prowlarr:2.7.0@sha256:6660787a99b2e58203539583663c973b48979fc00ff2cb78dc0ea17429e1f6ef",
           "provider": "truenas-app",
           "source": "apps/prowlarr/compose.yml#services/prowlarr"
         },
@@ -8502,7 +8502,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "medium",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "pyroscope",
         "tags": [
@@ -8547,9 +8547,7 @@
           "source": "apps/pyroscope/compose.yml#services/pyroscope"
         },
         "telemetry": {
-          "gatusMonitorIds": [
-            "pyroscope"
-          ],
+          "gatusMonitorIds": [],
           "prometheusJobs": [
             "pyroscope"
           ]
@@ -8587,7 +8585,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "qbittorrent",
-          "image": "ghcr.io/linuxserver/qbittorrent:5.3.0@sha256:05c1454f9a32967affc1f34f67f8cc0cc57dd805dca45489fe797095a6286556",
+          "image": "ghcr.io/linuxserver/qbittorrent:5.3.0@sha256:a8083a3337a175e84374e3c8cf34ab76566c54502a2e8580e53b6deaa5b2f619",
           "provider": "truenas-app",
           "source": "apps/media-acquisition/compose.yml#services/qbittorrent"
         },
@@ -8690,7 +8688,7 @@
         ],
         "runtime": {
           "containerService": "radarr",
-          "image": "ghcr.io/linuxserver/radarr:6.4.4@sha256:ade5937813c6ae415b29db729386e53fea3ecf067a019849bafbe2d2a6ec02ba",
+          "image": "ghcr.io/linuxserver/radarr:6.4.4@sha256:7a20f20de63706eee2ff6e4ac1f989a70c961f456aa47ccb6c78f2bb7657d9ae",
           "provider": "truenas-app",
           "source": "apps/radarr/compose.yml#services/radarr"
         },
@@ -10407,7 +10405,7 @@
         ],
         "runtime": {
           "containerService": "sonarr",
-          "image": "ghcr.io/linuxserver/sonarr:4.0.20@sha256:673dc4609a5672bc8e46069c86ffcea283a86b48d34a6c93d8da8c24a1b87571",
+          "image": "ghcr.io/linuxserver/sonarr:4.0.20@sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293",
           "provider": "truenas-app",
           "source": "apps/sonarr/compose.yml#services/sonarr"
         },
@@ -10839,14 +10837,17 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-16",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/migration-provenance": "truenas-catalog-app",
+          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/tailscale/",
+          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Mesh VPN client, installed as a TrueNAS catalog App and kept stopped.",
+        "description": "Private remote access to TrueNAS and the workstation, without any open port.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "planned"
         },
         "name": "tailscale",
         "tags": [
@@ -10854,8 +10855,11 @@
         ],
         "title": "Tailscale"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
+      "sourcePath": "apps/tailscale/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/docker"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
@@ -10864,8 +10868,10 @@
       "x-nabla": {
         "runtime": {
           "appId": "tailscale",
+          "containerService": "tailscale",
+          "image": "docker.io/tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45",
           "provider": "truenas-app",
-          "source": "catalog/catalog-info.yaml"
+          "source": "apps/tailscale/compose.yml#services/tailscale"
         },
         "telemetry": {
           "gatusMonitorIds": [],

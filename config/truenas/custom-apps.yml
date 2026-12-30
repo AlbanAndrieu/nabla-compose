@@ -9,6 +9,11 @@
 version: 1
 canonical_root: /mnt/cpool/compose/nabla-compose
 apps:
+  - name: adguard-home
+    include:
+      - apps/adguardhome/compose.yml
+    state: running
+    note: catalog App until migrated (see apps/adguardhome/README.md); encrypted DNS forwarder
   - name: akvorado
     include:
       - apps/akvorado/compose.yml
@@ -36,7 +41,7 @@ apps:
     include:
       - apps/bitcoind/compose.yml
     state: stopped
-    note: Custom App (seen 16/11, was a catalog App); night window only (catalog label albandrieu.com/operational-schedule=night)
+    note: Custom App (seen 16/11, was a catalog App); disabled by the owner on 2026-12-30, night disk I/O
   - name: clamav
     include:
       - apps/clamav/compose.yml
@@ -192,7 +197,8 @@ apps:
   - name: nexus
     include:
       - apps/nexus/compose.yml
-    state: running
+    state: stopped
+    note: disabled by the owner on 2026-12-30, host memory (TrueNAS I/O stall)
   - name: nginx
     include:
       - apps/nginx/compose.yml
@@ -208,7 +214,8 @@ apps:
   - name: obsidian
     include:
       - apps/obsidian/compose.yml
-    state: running
+    state: stopped
+    note: disabled by the owner on 2026-12-30, host memory (TrueNAS I/O stall)
   - name: ollama
     include:
       - apps/ollama/compose.yml
@@ -249,7 +256,8 @@ apps:
   - name: pyroscope
     include:
       - apps/pyroscope/compose.yml
-    state: running
+    state: stopped
+    note: disabled by the owner on 2026-12-30, host memory (TrueNAS I/O stall)
   - name: redis
     include:
       - apps/redis/compose.yml
@@ -279,6 +287,11 @@ apps:
     include:
       - apps/suricata/compose.yml
     state: running
+  - name: tailscale
+    include:
+      - apps/tailscale/compose.yml
+    state: stopped
+    note: catalog App until migrated (see apps/tailscale/README.md); the owner starts it and approves the node
   - name: traefik
     include:
       - apps/traefik/compose.yml
@@ -295,7 +308,6 @@ apps:
 # created by the reconciler; migrate them with
 # docs/runbooks/2026-11-06-catalog-apps-to-compose.md, then move them to apps.
 catalog_native:
-  - adguard-home
   - cleanuparr
   - cloudflared
   - convertx
@@ -326,7 +338,6 @@ catalog_native:
   - searxng
   - speedtest-tracker
   - stirling-pdf
-  - tailscale
   - three-proxy
   - tracearr
   - twofactor-auth

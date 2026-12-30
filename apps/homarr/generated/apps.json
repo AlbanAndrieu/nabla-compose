@@ -19,6 +19,18 @@
       "syncEligible": false
     },
     {
+      "id": "adguardhome",
+      "entityRef": "component:default/adguardhome",
+      "name": "AdGuard Home",
+      "group": "network",
+      "sourcePath": "apps/adguardhome/compose.yml",
+      "composeService": "adguard",
+      "dockerManaged": true,
+      "href": null,
+      "syncEligible": false,
+      "description": "Encrypted DNS (DoH) forwarder for the homelab; filtering stays in Pi-hole."
+    },
+    {
       "id": "akvorado-console",
       "entityRef": "component:default/akvorado-console",
       "name": "Akvorado Console",
@@ -896,7 +908,7 @@
       "composeService": "n8n",
       "dockerManaged": true,
       "href": "https://n8n.int.albandrieu.com",
-      "syncEligible": true
+      "syncEligible": false
     },
     {
       "id": "neo4j-security",
@@ -942,7 +954,7 @@
       "composeService": "nexus",
       "dockerManaged": true,
       "href": "http://172.17.0.24:8081",
-      "syncEligible": true,
+      "syncEligible": false,
       "description": "Repository manager for development artifacts and package proxies."
     },
     {
@@ -1012,7 +1024,7 @@
       "composeService": "obsidian",
       "dockerManaged": true,
       "href": "http://172.17.0.24:3002",
-      "syncEligible": true
+      "syncEligible": false
     },
     {
       "id": "ollama",
@@ -1350,7 +1362,7 @@
       "composeService": "pyroscope",
       "dockerManaged": true,
       "href": "http://172.17.0.24:4040",
-      "syncEligible": true,
+      "syncEligible": false,
       "description": "Continuous profiling backend with persistent profiling metadata and profile data."
     },
     {
@@ -1775,6 +1787,18 @@
       "dockerManaged": true,
       "href": null,
       "syncEligible": false
+    },
+    {
+      "id": "tailscale",
+      "entityRef": "component:default/tailscale",
+      "name": "Tailscale",
+      "group": "network",
+      "sourcePath": "apps/tailscale/compose.yml",
+      "composeService": "tailscale",
+      "dockerManaged": true,
+      "href": null,
+      "syncEligible": false,
+      "description": "Private remote access to TrueNAS and the workstation, without any open port."
     },
     {
       "id": "tempo",

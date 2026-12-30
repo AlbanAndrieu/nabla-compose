@@ -75,14 +75,11 @@ def test_fastapi_observability_recording_rules_match_consumer_contract() -> None
     assert expected <= set(records)
     assert 'pg_up{job="postgres_exporter"}' in records["nabla:service:postgres_up"]
     assert 'redis_up{job="redis_exporter"}' in records["nabla:service:redis_up"]
-    assert 'max by (job)' in records["nabla:telemetry:service_exporter_up"]
+    # Tous les jobs, sans liste à tenir : une seule cible muette suffit à marquer son job (#792).
+    assert records["nabla:telemetry:service_exporter_up"] == "min by (job) (up)"
 
 
-def test_akvorado_scrapes_have_bounded_exporter_recordings() -> None:
-    source = (ROOT / "apps/prometheus/rules/nabla-core.rules.yml").read_text(
-        encoding="utf-8"
-    )
-    assert 'akvorado_inlet|akvorado_outlet' in source
+def test_disabled_akvorado_is_not_scraped() -> None:
     config = (ROOT / "apps/prometheus/prometheus.yml").read_text(
         encoding="utf-8"
     )
