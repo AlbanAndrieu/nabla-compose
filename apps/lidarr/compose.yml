@@ -13,7 +13,7 @@ x-logging: &nabla-logging
 services:
   lidarr:
     logging: *nabla-logging
-    image: ghcr.io/linuxserver/lidarr:3.1.6@sha256:a41dc107e2ef71a8f6dd4dffb0e3d996dbdf1861203198f59b8a522953d1e77d
+    image: ghcr.io/linuxserver/lidarr:8.1.2135@sha256:8455e2c2f3a7e0fb56ab4de6be924d81aa441bfe9a740cf110d46b25a39b42ba
     container_name: lidarr
     restart: unless-stopped
     x-nabla:
