@@ -5,14 +5,14 @@
 > [`scripts/truenas/app-ops.sh`](../scripts/truenas/app-ops.sh) ; procédure :
 > [runbook](runbooks/production-app-operations.md).
 
-Apps : 97 ; actives : 54 ; planifiées : 23.
+Apps : 97 ; actives : 53 ; planifiées : 23.
 
 ## Écarts par type
 
 | Écart | Apps |
 | --- | --- |
 | `DB_NOT_IN_LOGICAL_BACKUP` | 1 |
-| `NO_AVAILABILITY_PROBE` | 22 |
+| `NO_AVAILABILITY_PROBE` | 21 |
 | `NO_DEPLOY_PATH` | 14 |
 | `SECRETS_LEGACY_PATH` | 8 |
 | `SERVICE_WITHOUT_HEALTHCHECK` | 48 |
@@ -31,7 +31,7 @@ Apps : 97 ; actives : 54 ; planifiées : 23.
 | `autoxpose` | active | custom-apps.yml | `cpool/autoxpose` (app-state) | n/a | ✅ | — | — | générique | — | ✅ |
 | `bazarr` | planned | deploy-media-stack.sh | `cpool/bazarr` (app-state)<br>`cpool/media` (none (noSnapshot)) | manifest | ✅ | bazarr-exporter | — | générique | — | ✅ |
 | `bichon` | active | custom-apps.yml | `cpool/bichon` (app-state) | manifest | ✅ | — | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
-| `bitcoind` | active | custom-apps.yml | `cpool/bitcoind` (resync-shortcut) | n/a | ❌ | — | — | générique | — | `NO_AVAILABILITY_PROBE` |
+| `bitcoind` | disabled | custom-apps.yml | `cpool/bitcoind` (resync-shortcut) | n/a | — | — | — | générique | — | ✅ |
 | `cartography` | planned | ❌ | — | manifest | — | — | — | générique | — | `NO_DEPLOY_PATH` |
 | `clamav` | active | custom-apps.yml | `cpool/clamav` (❌)<br>`cpool/logs` (none (noSnapshot)) | n/a | ✅ | — | — | générique | — | `SNAPSHOT_UNCLASSIFIED`, `SERVICE_WITHOUT_HEALTHCHECK` |
 | `clickhouse` | disabled | custom-apps.yml | `cpool/clickhouse` (databases)<br>`cpool/logs` (none (noSnapshot)) | manifest | — | clickhouse | — | diagnose-sentry-runtime-clickhouse-credential.sh | apps/clickhouse/config/<br>reconcile-sentry-runtime-clickhouse-credential.sh | ✅ |

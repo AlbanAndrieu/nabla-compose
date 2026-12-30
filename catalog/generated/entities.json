@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:5bc263fed3c0e5be814f38aa0bedb4e173714df6adf7e5d8402a0f85bddb284b",
+  "catalogRevision": "sha256:1d25428ef7faa4d558870f159e2a57ece5430ed2596783b3eb9a9c06bb64e061",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -1021,7 +1021,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "bitcoind",
         "tags": [

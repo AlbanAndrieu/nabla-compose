@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:5bc263fed3c0e5be814f38aa0bedb4e173714df6adf7e5d8402a0f85bddb284b",
+  "catalogRevision": "sha256:1d25428ef7faa4d558870f159e2a57ece5430ed2596783b3eb9a9c06bb64e061",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "adguardhome": "component:default/adguardhome",
@@ -485,7 +485,8 @@
         "containerService": "bitcoind",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/bitcoind/compose.yml"
+      "sourcePath": "apps/bitcoind/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -4124,7 +4125,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:6d7928b9c7215d944085272bce913438965a63d0afa3db6dff996bc20050daa7",
+  "operatorRevision": "sha256:42f0efab9659384a5880de4cab76c5d6ba3622db86ef90e8d4eb5b4343e68489",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -8426,7 +8427,8 @@
         "containerService": "bitcoind",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/bitcoind/compose.yml"
+      "sourcePath": "apps/bitcoind/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
