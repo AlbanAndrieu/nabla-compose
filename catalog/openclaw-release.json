@@ -1,0 +1,5 @@
+{
+  "devboxImage": "nabla/openclaw-devbox:0.2.0",
+  "gatewayImage": "ghcr.io/openclaw/openclaw:2026.12.3@sha256:616206e47b0fece695b883035b9720ac990a33e17d8df9f9aa9d0fbeaf82b45c",
+  "revision": "83ef21572ce11563baa0f6591613a57f7b439774"
+}

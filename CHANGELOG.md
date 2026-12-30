@@ -1,3 +1,10 @@
+# [0.268.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.267.2...0.268.0) (2026-12-30)
+
+
+### Features
+
+* **deps:** regenerate catalog V2 after Renovate and harmonize automerge ([#914](https://github.com/AlbanAndrieu/nabla-compose/issues/914)) ([1ca8484](https://github.com/AlbanAndrieu/nabla-compose/commit/1ca84842ca373236fc1c130f3ebf43b3bbcc42a7))
+
 ## [0.267.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.267.1...0.267.2) (2026-12-29)
 
 

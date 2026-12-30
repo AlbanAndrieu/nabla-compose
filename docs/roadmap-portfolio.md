@@ -338,3 +338,10 @@ DAST-03/06 : [tâches OpenSpec](../openspec/changes/add-agentic-dast-infrastruct
 - DAST-03/06 : [nabla-compose](https://github.com/AlbanAndrieu/nabla-compose/tree/docs/agentic-dast-openspec/openspec/changes/add-agentic-dast-infrastructure)
 - DAST-02 : [ansible-workstation](https://github.com/AlbanAndrieu/ansible-workstation/tree/docs/agentic-dast-openspec/openspec/changes/add-isolated-dast-worker)
 - DAST-07 : [nabla-site-alban](https://github.com/AlbanAndrieu/nabla-site-alban/tree/docs/agentic-dast-openspec/openspec/changes/add-agentic-dast-dashboard)
+
+- H17 (30/12) : régénération des quatre projections V2 après modification
+  d'images par Renovate, même branche, allowlist exacte et vérification
+  du générateur. Patch/minor hors exceptions de déploiement : auto-merge
+  via PR après contrôles ; Docker Doco-CD et Langfuse restent manuels.
+  [Contrat OpenSpec](../openspec/changes/receive-catalog-v2-h17/tasks.md).
+  Réception d'une PR produite par Renovate : NOT_RUN.

@@ -34,3 +34,4 @@
 [submodule "apps/openclaw"]
 	path = apps/openclaw
 	url = https://github.com/AlbanAndrieu/nabla-openclaw.git
+	branch = master
