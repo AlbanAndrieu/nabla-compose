@@ -20,7 +20,7 @@ def test_four_sources_preserve_reference_and_state_without_raw_text():
     assert "INSTRUCTIONS_HOSTILES" not in json.dumps(result)
     assert {r["sourceState"] for r in result} == {"NOT_RUN", "VISIBILITE_PERDUE", "DENIED", "STALE"}
     assert all(r["assetRef"] == "asset-001" for r in result)
-    assert all(r["catalogRevision"] == "a" * 40 for r in result)
+    assert all(r["catalogRevision"] == "sha256:" + "a" * 64 for r in result)
 
 
 def test_old_missing_and_future_timestamps_never_mean_healthy():

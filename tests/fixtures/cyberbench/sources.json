@@ -6,7 +6,7 @@
     "sourceState": "NOT_RUN",
     "assetRef": "asset-001",
     "entityRef": "component:default/fixture",
-    "catalogRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "catalogRevision": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "findingRef": "finding-001",
     "timestamp": "2027-01-15T08:00:00Z",
     "evidenceRefs": [
@@ -21,7 +21,7 @@
     "sourceState": "VISIBILITE_PERDUE",
     "assetRef": "asset-001",
     "entityRef": "component:default/fixture",
-    "catalogRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "catalogRevision": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "findingRef": "finding-001",
     "timestamp": "2027-01-15T08:00:00Z",
     "evidenceRefs": [
@@ -36,7 +36,7 @@
     "sourceState": "DENIED",
     "assetRef": "asset-001",
     "entityRef": "component:default/fixture",
-    "catalogRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "catalogRevision": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "findingRef": "finding-001",
     "timestamp": "2027-01-15T08:00:00Z",
     "evidenceRefs": [
@@ -51,7 +51,7 @@
     "sourceState": "STALE",
     "assetRef": "asset-001",
     "entityRef": "component:default/fixture",
-    "catalogRevision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "catalogRevision": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     "findingRef": "finding-001",
     "timestamp": "2027-01-15T08:00:00Z",
     "evidenceRefs": [

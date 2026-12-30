@@ -37,7 +37,7 @@ def project(records, *, now, audience="SERVICE", window_seconds=300):
             raise ValueError("REFERENCE_INVALIDE")
         if not isinstance(row["entityRef"], str) or not re.fullmatch(r"(?:component|resource):default/[a-z0-9_-]{1,64}", row["entityRef"]):
             raise ValueError("REFERENCE_INVALIDE")
-        if not isinstance(row["catalogRevision"], str) or not re.fullmatch(r"[a-f0-9]{40}", row["catalogRevision"]):
+        if not isinstance(row["catalogRevision"], str) or not re.fullmatch(r"sha256:[a-f0-9]{64}", row["catalogRevision"]):
             raise ValueError("REVISION_INVALIDE")
         refs = row["evidenceRefs"]
         if not isinstance(refs, list) or len(refs) > 16 or not all(opaque(ref) for ref in refs):
