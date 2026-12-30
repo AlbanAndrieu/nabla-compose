@@ -1,3 +1,10 @@
+## [0.268.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.2...0.268.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ctem:** bind findings evidence to import generation and reconcile roadmap ([#911](https://github.com/AlbanAndrieu/nabla-compose/issues/911)) ([d0baaa7](https://github.com/AlbanAndrieu/nabla-compose/commit/d0baaa7fc6c7555cf4a9a157baf5365133aabb01))
+
 ## [0.268.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.1...0.268.2) (2026-12-30)
 
 
