@@ -123,8 +123,47 @@
           "uv": {}
         }
       }
+    },
+    {
+      "description": "Only the reviewed OpenClaw gitlink is managed in this pilot",
+      "matchManagers": [
+        "git-submodules"
+      ],
+      "enabled": false,
+      "automerge": false
+    },
+    {
+      "description": "Advance OpenClaw gitlink and regenerate catalog projections in the same PR",
+      "matchManagers": [
+        "git-submodules"
+      ],
+      "matchDepNames": [
+        "apps/openclaw"
+      ],
+      "enabled": true,
+      "automerge": false,
+      "postUpgradeTasks": {
+        "executionMode": "branch",
+        "installTools": {
+          "uv": {}
+        },
+        "commands": [
+          "uv run --locked --python 3.12 --no-default-groups --group test python scripts/sync-openclaw-catalog.py --revision {{{newDigest}}}",
+          "uv run --locked --python 3.12 --no-default-groups --group test python scripts/generate-catalog-v2-artifacts.py"
+        ],
+        "fileFilters": [
+          "catalog/openclaw-release.json",
+          "catalog/generated/entities.json",
+          "catalog/generated/homelab.cdx.json",
+          "catalog/generated/identity-map.json",
+          "catalog/generated/operator-inventory.json"
+        ]
+      }
     }
   ],
+  "git-submodules": {
+    "enabled": true
+  },
   "pre-commit": {
     "enabled": true
   },

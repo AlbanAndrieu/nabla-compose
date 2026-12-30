@@ -25,3 +25,7 @@ dans FastAPI Cloud le 23/12 ; lecture de `/sickz` NOT_RUN.
   Docker Compose Renovate ; vérifier allowlist, idempotence et dérive simulée.
 - [ ] 4.2 Recevoir un run Renovate réel et une PR générée avec le catalogue
   cohérent au SHA exact (NOT_RUN tant que la PR de configuration n'est pas fusionnée).
+
+- [ ] 4.3 Recevoir un run Renovate git-submodules OpenClaw : le gitlink master,
+  le snapshot version/digest et les quatre projections doivent être dans la même PR.
+  Aucun déploiement implicite ; recette réelle NOT_RUN.

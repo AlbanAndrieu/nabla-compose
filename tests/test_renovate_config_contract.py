@@ -147,7 +147,7 @@ class RenovateConfigContractTest(unittest.TestCase):
         workflow = yaml.safe_load(RENOVATE_WORKFLOW.read_text(encoding="utf-8"))
         env = workflow["jobs"]["renovate"]["steps"][-1]["env"]
         allowed = json.loads(env["RENOVATE_ALLOWED_COMMANDS"])
-        self.assertEqual(len(allowed), 2)
+        self.assertEqual(len(allowed), 3)
         command = (
             "uv run --locked --python 3.12 --no-default-groups --group test "
             "python scripts/generate-catalog-v2-artifacts.py"

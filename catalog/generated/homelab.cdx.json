@@ -1131,7 +1131,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:359c37bafec9abde45124912821408565d3ccd213db89690a5f7559f729103b2"
+        "value": "sha256:2fe9406af0d58747660da746c45fd4f58f471c95680bdc289e21739dbc111f02"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1139,7 +1139,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:359c37ba-fec9-abde-4512-491282140856",
+  "serialNumber": "urn:uuid:2fe9406a-f0d5-8747-660d-a746c45fd4f5",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -3999,6 +3999,14 @@
           "value": "catalog/catalog-info.yaml"
         },
         {
+          "name": "albandrieu.com/source-revision",
+          "value": "83ef21572ce11563baa0f6591613a57f7b439774"
+        },
+        {
+          "name": "albandrieu.com/declared-image",
+          "value": "ghcr.io/openclaw/openclaw:2026.12.3@sha256:616206e47b0fece695b883035b9720ac990a33e17d8df9f9aa9d0fbeaf82b45c"
+        },
+        {
           "name": "nabla:backstage:type",
           "value": "ai-service"
         },
@@ -4024,6 +4032,14 @@
         {
           "name": "nabla:source-path",
           "value": "catalog/catalog-info.yaml"
+        },
+        {
+          "name": "albandrieu.com/source-revision",
+          "value": "83ef21572ce11563baa0f6591613a57f7b439774"
+        },
+        {
+          "name": "albandrieu.com/declared-image",
+          "value": "nabla/openclaw-devbox:0.2.0"
         },
         {
           "name": "nabla:backstage:type",
