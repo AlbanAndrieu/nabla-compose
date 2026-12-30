@@ -107,7 +107,7 @@ services:
   #  max-size: "10m"
   #  max-file: "20"
   kibana:
-    image: kibana:4.5.1@sha256:1682f6e072172744e728c15bbb9eb60eff4b95a1c58db09a8625dd5a6c3d700e
+    image: kibana:4.6.6@sha256:ec3a858b11a4cf29972c3439b019ae92aad56b16538a79bba776ce3e87ac0434
     container_name: kibana
     ports:
       - 5601:5601
