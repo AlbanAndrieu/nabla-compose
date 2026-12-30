@@ -322,6 +322,8 @@ DAST-03/06 : [tâches OpenSpec](../openspec/changes/add-agentic-dast-infrastruct
 
 ### H13/AISEC — Nabla CyberBench (27/12/2026)
 
+**31/12 — CB-02/1.2 CODED/TESTED hors ligne :** mesures absentes conservées nulles et statut NOT_RUN, projection sans texte brut, captures Langfuse/Prometheus contrôlées avec refus de canaris (12 tests PASS). Ni schéma FastAPI concurrent, ni export réel, ni réception de capacité.
+
 **31/12 — CB-02/1.1 CODED/TESTED hors ligne :** profil local 8B désactivé, clé test isolée non provisionnée, concurrence 1, quotas tokens/temps/runs et absence de fallback ; `tests/test_cyberbench_profile.py` : 14 tests PASS. Activation et capacité CB-03 NOT_RUN, aucun changement des routes actives. Défaut réversible : 6 RPM, 12 000 TPM, 10 runs, contexte 2 048, sortie 512 tokens, 60 s, plafond proposé 1 USD/7 j séparé ; aucun engagement de dépense.
 
 **SPECIFIED, runtime NOT_RUN** : préparation P0 des modèles 8B, P1 assistance CTEM/sources et Atlas, P2 assistant SOC/SOAR simulé, P3 étude XDR/Deception. [Contrat transverse et responsabilités CB-01–09](../openspec/changes/add-cyberbench-infrastructure/design.md) ; [tâches Compose](../openspec/changes/add-cyberbench-infrastructure/tasks.md). Aucun changement de priorité H17→H05→H13→H10→H16→H04→H19→H18, aucune activation implicite ni nouvelle plate-forme. Les contrats CTEM et alertes existants restent canoniques.
