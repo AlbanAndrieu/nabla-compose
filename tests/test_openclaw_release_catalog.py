@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("sync_openclaw_catalog", ROOT / "scripts/sync-openclaw-catalog.py")
+assert spec is not None
 sync = importlib.util.module_from_spec(spec)
 assert spec.loader is not None
 spec.loader.exec_module(sync)
