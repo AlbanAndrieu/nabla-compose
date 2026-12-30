@@ -179,10 +179,12 @@ Contract:
 7. print the impacted-App redeploy plan, report Doco-CD configuration changes
    and leave runtime reconciliation to the operator (TrueNAS Apps) or the
    already-running Doco-CD instance (its own stacks);
-8. run `sudo -n bash scripts/truenas/update-fastapi-sample.sh` (timeout
+8. run `scripts/truenas/update-fastapi-sample.sh` in pull-only mode on the latest
+   release tag, never a local build: building on TrueNAS stalled ZFS on 20, 22,
+   29 and 30/12/2026 (timeout
    `NABLA_CRON_FASTAPI_TIMEOUT`, default 50 min, private log under
    `/mnt/cpool/var/nabla/ops-logs/`) only when the FastAPI Sample checkout is
-   behind its remote `master` **and** `https://fastapi-sample.fastapicloud.dev`
+   behind that tag, its GHCR image is already published **and** `https://fastapi-sample.fastapicloud.dev`
    is fully healthy on its anonymous routes: `/livez` and `/v2/version` answer
    200 and `/health` reports `status: healthy` with every component healthy,
    the contract `update-fastapi-sample.sh` also checks locally after the
