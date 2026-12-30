@@ -1,3 +1,10 @@
+## [0.268.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.1...0.268.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **monitoring:** garder en pause les moniteurs des services arrêtés ([#919](https://github.com/AlbanAndrieu/nabla-compose/issues/919)) ([3be7b14](https://github.com/AlbanAndrieu/nabla-compose/commit/3be7b14a30f3a04d1aa3da1c37e7bc4cec475e65))
+
 ## [0.268.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.0...0.268.1) (2026-12-30)
 
 
