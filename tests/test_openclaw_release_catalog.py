@@ -46,6 +46,7 @@ class OpenClawReleaseCatalog(unittest.TestCase):
         self.assertFalse(rules[0]["enabled"])
         self.assertEqual(rules[1]["matchDepNames"], ["apps/openclaw"])
         self.assertIn("{{{newDigest}}}", rules[1]["postUpgradeTasks"]["commands"][0])
+        self.assertEqual(rules[1]["postUpgradeTasks"]["executionMode"], "update")
         self.assertFalse(rules[1]["automerge"])
 
 

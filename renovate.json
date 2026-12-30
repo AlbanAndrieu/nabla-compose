@@ -1,6 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended", "docker:pinDigests", ":dependencyDashboard", "group:recommended"],
+  "extends": [
+    "config:recommended",
+    "docker:pinDigests",
+    ":dependencyDashboard",
+    "group:recommended"
+  ],
   "timezone": "Europe/Paris",
   "labels": ["dependencies", "renovate"],
   "prConcurrentLimit": 4,
@@ -126,24 +131,18 @@
     },
     {
       "description": "Only the reviewed OpenClaw gitlink is managed in this pilot",
-      "matchManagers": [
-        "git-submodules"
-      ],
+      "matchManagers": ["git-submodules"],
       "enabled": false,
       "automerge": false
     },
     {
       "description": "Advance OpenClaw gitlink and regenerate catalog projections in the same PR",
-      "matchManagers": [
-        "git-submodules"
-      ],
-      "matchDepNames": [
-        "apps/openclaw"
-      ],
+      "matchManagers": ["git-submodules"],
+      "matchDepNames": ["apps/openclaw"],
       "enabled": true,
       "automerge": false,
       "postUpgradeTasks": {
-        "executionMode": "branch",
+        "executionMode": "update",
         "installTools": {
           "uv": {}
         },

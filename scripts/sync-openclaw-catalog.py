@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Materialize only release metadata from the exact OpenClaw gitlink, never run child code."""
 from __future__ import annotations
 
@@ -51,8 +50,12 @@ def release(repo: Path, revision: str) -> dict:
 def refresh(root: Path, revision: str, source_repo: Path | None = None) -> None:
     if not SHA.fullmatch(revision):
         raise ValueError("Expected an exact Git commit SHA")
+    child = root / SUBMODULE
     if source_repo is not None:
         data = release(source_repo, revision)
+    elif (child / ".git").exists():
+        # The git-submodules manager already checked out newDigest.
+        data = release(child, revision)
     else:
         # Only the canonical public upstream and exact SHA: never fetch a moving branch
         # or run anything from the child repository. Renovate supplies newDigest.
