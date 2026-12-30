@@ -25,6 +25,8 @@ repos:
       - id: mixed-line-ending
         args: [--fix=lf]
       - id: end-of-file-fixer
+        # basedpyright rewrites its baseline without a final newline.
+        exclude: ^\.basedpyright/baseline\.json$
       - id: check-executables-have-shebangs
       - id: check-shebang-scripts-are-executable
       - id: check-symlinks
@@ -41,7 +43,7 @@ repos:
       - id: check-added-large-files
         args: [--maxkb=123]
         exclude: >-
-          ^(package-lock\.json|npm-shrinkwrap\.json|poetry\.lock|Pipfile\.lock|yarn\.lock|sbom\.json|pnpm-lock\.yaml|trivy-sbom\.json|config/security/opengrep/rules\.yml)$
+          ^(\.basedpyright/baseline\.json|package-lock\.json|npm-shrinkwrap\.json|poetry\.lock|Pipfile\.lock|yarn\.lock|sbom\.json|pnpm-lock\.yaml|trivy-sbom\.json|config/security/opengrep/rules\.yml)$
       - id: detect-private-key
         name: "🔒 security · Detect private keys"
         exclude: ^\.agents/skills/ansible-validator/scripts/scan_secrets\.sh$
@@ -101,7 +103,7 @@ repos:
         # These artifacts (JSON, and the master-readiness report) are fully generated and checked byte-for-byte.
         # A second formatter must not compete with the canonical generator
         # (Claude Code rewrites .claude/settings.local.json on every permission grant).
-        exclude: '^(trivy-sbom\.json|catalog/(?:service-topology|services)\.json|catalog/generated/.*\.json|apps/(?:homarr/generated/apps|autokuma/static/generated-monitors)\.json|apps/n8n/.*|\.claude/settings\.local\.json|docs/master-readiness\.md)$'
+        exclude: '^(\.basedpyright/baseline\.json|trivy-sbom\.json|catalog/(?:service-topology|services)\.json|catalog/generated/.*\.json|apps/(?:homarr/generated/apps|autokuma/static/generated-monitors)\.json|apps/n8n/.*|\.claude/settings\.local\.json|docs/master-readiness\.md)$'
 
   # pre-commit/mirrors-prettier is archived: install the pinned npm package
   # directly instead of trusting another third-party mirror.
@@ -181,6 +183,22 @@ repos:
 
   - repo: local
     hooks:
+      # Whole-project check so cross-module types stay consistent; the
+      # committed baseline lets only new errors fail. Dependencies mirror the
+      # pyproject `test` group so import resolution is identical everywhere.
+      - id: basedpyright
+        name: "🐍 python · Type-check scripts and tests (basedpyright, baseline)"
+        language: python
+        entry: basedpyright
+        additional_dependencies:
+          - basedpyright==1.40.3
+          - jsonschema==4.26.0
+          - pytest==9.2.0
+          - python-dotenv==1.2.4
+          - PyYAML==6.0.5
+        pass_filenames: false
+        files: '(^pyproject[.]toml$|^[.]basedpyright/baseline[.]json$|[.]py$)'
+
       - id: developer-tooling-contract
         name: "🛠️ tooling · Validate Betterleaks and Just compatibility"
         language: python
