@@ -125,6 +125,10 @@ def cyclonedx_projection(entities: list[dict[str, Any]]) -> dict[str, Any]:
             {"name": "nabla:backstage:entity-ref", "value": ref},
             {"name": "nabla:source-path", "value": str(entity.get("sourcePath") or "")},
         ]
+        annotations = metadata.get("annotations") or {}
+        for key in ("albandrieu.com/source-revision", "albandrieu.com/declared-image"):
+            if key in annotations:
+                properties.append({"name": key, "value": annotations[key]})
         if spec.get("type") is not None:
             properties.append(
                 {"name": "nabla:backstage:type", "value": str(spec["type"])}
@@ -363,6 +367,22 @@ def build_standard_artifacts(
     if root is not None:
         project_route_intent(entities, compose_files, root)
         project_monitoring_capabilities(entities, root)
+        snapshot = root / "catalog" / "openclaw-release.json"
+        if snapshot.is_file():
+            release = json.loads(snapshot.read_text(encoding="utf-8"))
+            images = {
+                "component:default/openclaw": release["gatewayImage"],
+                "component:default/openclaw-devbox": release["devboxImage"],
+            }
+            for entity in entities:
+                if entity["entityRef"] in images:
+                    image = images[entity["entityRef"]]
+                    annotations = entity["metadata"].setdefault("annotations", {})
+                    annotations["albandrieu.com/source-revision"] = release["revision"]
+                    annotations["albandrieu.com/declared-image"] = image
+                    runtime = (entity.get("x-nabla") or {}).get("runtime")
+                    if runtime:
+                        runtime["image"] = image
     return {
         "entities.json": backstage_projection(entities),
         "homelab.cdx.json": cyclonedx_projection(entities),

@@ -82,6 +82,7 @@ RUNTIME_PROBE = shlex.split(os.getenv("AGENT_PASS_RUNTIME_PROBE", "ssh -O check 
 # Maintenance (24/12, porté du mode AMÉLIORATION du moteur commun) : quand toutes les lignes sont
 # parquées, une passe par jour au plus refactorise, accélère ou stabilise le code chaud de master.
 MAINTENANCE = "MAINTENANCE"
+RENOVATE = "PR_RENOVATE"
 MAINTENANCE_FOCUS = "refactoring, déduplication, robustesse, performance (gain mesuré ≥ 10 %)"
 
 
@@ -265,6 +266,10 @@ def pr_status(p: dict) -> str:
     return "OK"
 
 
+def is_renovate(p: dict) -> bool:
+    return str(p.get("headRefName", "")).startswith("renovate/")
+
+
 def observe(root: Path) -> tuple[list[dict] | None, list[dict] | None]:
     prs = gh(root, "pr", "list", "--state", "open", "--limit", "50", "--json",
              "number,title,headRefName,baseRefName,mergeable,mergeStateStatus,statusCheckRollup,isDraft,url,labels,updatedAt")
@@ -381,7 +386,7 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
     # Un simple retard sur master ne vaut pas un appel au modèle dans une passe hors ligne.
     for s in ("CONFLICT", "RED") if OFFLINE_PASS else ("CONFLICT", "RED", "BEHIND"):
         for p in ordered:
-            if pr_status(p) == s:
+            if pr_status(p) == s and not is_renovate(p):
                 n = p.get("number")
                 yield f"PR_{s}_#{n}", f"gh pr view {int(n)} --json mergeable,headRefName,baseRefName,statusCheckRollup"
     latest = {}
@@ -390,6 +395,12 @@ def candidates(root: Path, state: Path, repo: str, branch: str, gate: dict, prs:
     for r in latest.values():
         if r.get("conclusion") in RED:
             yield "MASTER_CI_RED", f"gh run view {int(r.get('databaseId'))} --log-failed"
+    # 28/12 : une centaine de PR Renovate, périmées à chaque fusion, prenaient les cinq places.
+    # Un seul élément par jour pour toutes : les regrouper dans une PR, comme #907.
+    bots = [p for p in prs if is_renovate(p) and pr_status(p) in ("CONFLICT", "RED")]
+    if bots and RENOVATE not in unchanged and not OFFLINE_PASS:
+        yield RENOVATE, ("gh pr list --state open --limit 200 --json number,title,headRefName --jq "
+                         + shlex.quote('.[] | select(.headRefName | startswith("renovate/")) | "#\\(.number) \\(.title)"'))
     # An already open roadmap/agent PR is the continuation target, never a new micro-PR.
     reuse = [p for p in prs if p.get("headRefName") != branch and
              any(token in str(p.get("title", "")).lower() for token in
@@ -600,9 +611,9 @@ def main(argv: list[str] | None = None) -> int:
         rows = {k: hashlib.sha256((v + access).encode()).hexdigest() for k, v in (roadmap_rows(root, repo) or {}).items()}
         tasks = {k: hashlib.sha256(v[0].encode()).hexdigest() for k, v in offline_tasks(root).items()}
         hours = {**{k: UNCHANGED_HOURS * ROW_HOURS_FACTOR for k in rows}, **{k: UNCHANGED_HOURS for k in tasks},
-                 MAINTENANCE: UNCHANGED_HOURS}
+                 MAINTENANCE: UNCHANGED_HOURS, RENOVATE: UNCHANGED_HOURS}
         rows.update(tasks)
-        rows[MAINTENANCE] = MAINTENANCE
+        rows.update({MAINTENANCE: MAINTENANCE, RENOVATE: RENOVATE})
         # `check` relit les éléments de la passe en cours : seul `start` les saute.
         unchanged = frozenset(k for k, h in rows.items() if a.action == "start" and isinstance(seen.get(k), dict)
                               and seen[k].get("row") == h and now - float(seen[k].get("at", 0)) < hours[k] * 3600)
