@@ -36,7 +36,7 @@ Always preserve TrueNAS-managed ZFS bind mounts `/mnt/cpool/<service>`, Vaultwar
 - Force-push only on a non-default branch with an exact SHA lease; remote/cloud/offline sessions also need explicit authorization.
 - **Batch meaningful changes** in one push. Exceptions: urgent production stability/security fix, or a completed cross-service migration.
 - Never put CI skip directives (`[skip ci]`, `[ci skip]`, `[no ci]`, `[skip actions]`, `[actions skip]`, `skip-checks: true`) in a feature/PR commit or merge message, change required checks, or use `pull_request_target` to bypass them. Release bot commits on master are the exception. Verify required checks on the exact HEAD before requesting merge.
-- Local-first validation: `mise run agent-context` → narrow L1 → `mise run agent-loop` → `mise run agent-fix` → commit → `mise run agent-pre-push`. Before every `git push` it must pass; on `QG_AUTOFIX_APPLIED`, commit only those changes and rerun. Do not use remote CI as the edit/format/lint feedback loop. Offline: Draft PR, L2/L3 `NOT_RUN`.
+- Fresh clone: `mise run setup`. Local-first validation: `mise run agent-context` → narrow L1 → `mise run agent-loop` → `mise run agent-fix` → commit → `mise run agent-pre-push`. Before every `git push` it must pass; on `QG_AUTOFIX_APPLIED`, commit only those changes and rerun. Do not use remote CI as the edit/format/lint feedback loop. Offline: Draft PR, L2/L3 `NOT_RUN`.
 - Record Hxx work **once** in [the portfolio](docs/roadmap-portfolio.md); touch [the index](docs/roadmap.md) only if priorities or gates change. Roadmap work follows [`nabla-roadmap-loop`](.agents/skills/nabla-roadmap-loop/SKILL.md).
 
 ## Agent passes and OpenSpec
