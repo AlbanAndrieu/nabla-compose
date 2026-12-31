@@ -3219,3 +3219,49 @@ x-nabla:
         cloudflareTunnel: false
     runtime:
       provider: external
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: opencve
+  title: OpenCVE
+  description: Private CVE monitoring and report summarization pilot on the workstation.
+  labels:
+    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-criticality: medium
+    albandrieu.com/bia-scope: inherited
+  tags:
+    - security
+    - vulnerability-management
+  annotations:
+    backstage.io/source-location: url:https://github.com/opencve/opencve
+    github.com/project-slug: opencve/opencve
+spec:
+  type: security-tool
+  lifecycle: experimental
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: vulnerability-monitoring
+    category: security
+    presentationRole: service
+  relations:
+    - target: workstation
+      type: hostedBy
+      strength: required
+      description: Planned isolated upstream deployment on the workstation.
+      evidence:
+        - scripts/workstation/install-opencve.py
+    - target: litellm
+      type: consumesApi
+      strength: optional
+      description: Budget-scoped GPT-4.1 daily and weekly report summaries.
+      evidence:
+        - config/litellm/app-keys.json
+    - target: freshrss
+      type: providesApi
+      strength: optional
+      description: Private RSS projection of OpenCVE reports, integration awaiting acceptance.
+      evidence:
+        - scripts/security/export-opencve-rss.py

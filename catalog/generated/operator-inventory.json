@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:2624d2a8610c072121ac42d96a631f66d690befe2dcdd117ae29b24805b6782d",
+  "catalogRevision": "sha256:dd9d199132135ab4204f2b0aa54ddb5df976d614d0a972dec9debcc924b831ab",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "adguardhome": "component:default/adguardhome",
@@ -2469,6 +2469,17 @@
       "url": "http://172.17.0.24:31089"
     },
     {
+      "category": "security",
+      "criticality": "medium",
+      "description": "Private CVE monitoring and report summarization pilot on the workstation.",
+      "id": "opencve",
+      "kind": "vulnerability-monitoring",
+      "name": "OpenCVE",
+      "presentationRole": "service",
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "planned"
+    },
+    {
       "category": "ai",
       "icon": "📚",
       "id": "openrag-backend",
@@ -4089,6 +4100,7 @@
     "open-terminal",
     "openclaw",
     "openclaw-devbox",
+    "opencve",
     "paperless-ai",
     "paperless-ngx",
     "pfsense",
@@ -4114,7 +4126,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:b9aa3996df9b3b28c4a6f3c82144596f1b415d0e0dbdc2349296d2012dd65291",
+  "operatorRevision": "sha256:53f85d248f2c6969572f90506ac6ba535fd4e4e75353df719b32a1a40efec00b",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -6484,6 +6496,36 @@
       "source": "opencre",
       "strength": "required",
       "target": "docker",
+      "type": "hostedBy"
+    },
+    {
+      "description": "Private RSS projection of OpenCVE reports, integration awaiting acceptance.",
+      "evidence": [
+        "scripts/security/export-opencve-rss.py"
+      ],
+      "source": "opencve",
+      "strength": "optional",
+      "target": "freshrss",
+      "type": "providesApi"
+    },
+    {
+      "description": "Budget-scoped GPT-4.1 daily and weekly report summaries.",
+      "evidence": [
+        "config/litellm/app-keys.json"
+      ],
+      "source": "opencve",
+      "strength": "optional",
+      "target": "litellm",
+      "type": "consumesApi"
+    },
+    {
+      "description": "Planned isolated upstream deployment on the workstation.",
+      "evidence": [
+        "scripts/workstation/install-opencve.py"
+      ],
+      "source": "opencve",
+      "strength": "required",
+      "target": "workstation",
       "type": "hostedBy"
     },
     {

@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:2624d2a8610c072121ac42d96a631f66d690befe2dcdd117ae29b24805b6782d",
+  "catalogRevision": "sha256:dd9d199132135ab4204f2b0aa54ddb5df976d614d0a972dec9debcc924b831ab",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -6843,6 +6843,76 @@
         "telemetry": {
           "gatusMonitorIds": [],
           "prometheusJobs": []
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "component:default/opencve",
+      "kind": "Component",
+      "metadata": {
+        "annotations": {
+          "backstage.io/source-location": "url:https://github.com/opencve/opencve",
+          "github.com/project-slug": "opencve/opencve"
+        },
+        "description": "Private CVE monitoring and report summarization pilot on the workstation.",
+        "labels": {
+          "albandrieu.com/bia-scope": "inherited",
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "opencve",
+        "tags": [
+          "security",
+          "vulnerability-management"
+        ],
+        "title": "OpenCVE"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "lifecycle": "experimental",
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "security-tool"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "Planned isolated upstream deployment on the workstation.",
+            "evidence": [
+              "scripts/workstation/install-opencve.py"
+            ],
+            "strength": "required",
+            "target": "workstation",
+            "type": "hostedBy"
+          },
+          {
+            "description": "Budget-scoped GPT-4.1 daily and weekly report summaries.",
+            "evidence": [
+              "config/litellm/app-keys.json"
+            ],
+            "strength": "optional",
+            "target": "litellm",
+            "type": "consumesApi"
+          },
+          {
+            "description": "Private RSS projection of OpenCVE reports, integration awaiting acceptance.",
+            "evidence": [
+              "scripts/security/export-opencve-rss.py"
+            ],
+            "strength": "optional",
+            "target": "freshrss",
+            "type": "providesApi"
+          }
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
+        "topology": {
+          "category": "security",
+          "kind": "vulnerability-monitoring",
+          "presentationRole": "service"
         }
       }
     },
