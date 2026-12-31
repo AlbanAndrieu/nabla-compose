@@ -2,7 +2,8 @@
 
 ## 1. P0 — LiteLLM et ressources
 
-- [ ] 1.1 [hors-ligne] Préparer un profil de configuration non activé avec aliases 8B, clé scoped et quotas, tests de refus et absence de fallback ; réutiliser le gateway Workstation et les règles de budget.
+- [x] 1.1 [hors-ligne] Préparer un profil de configuration non activé avec aliases 8B, clé scoped et quotas, tests de refus et absence de fallback ; réutiliser le gateway Workstation et les règles de budget.
+  - Preuve hors ligne 31/12 : `config/litellm/cyberbench-policy.example.json`, validation sans réseau `python3 scripts/testing/cyberbench-profile.py config/litellm/cyberbench-policy.example.json`, refus testés dans `tests/test_cyberbench_profile.py`. Profil non chargé par LiteLLM ; capacité/licence/révision/clé réelle NOT_RUN (1.3).
 - [ ] 1.2 [hors-ligne] Préparer les contrôles d'expurgation Langfuse/Prometheus, reçu de capacité et métriques nullables compatibles FastAPI, jeux de test sans réseau.
 - [ ] 1.3 Recetter avec CB-03 la capacité et la route Workstation, autoriser la seule clé de test et vérifier rollback ; cloud uniquement décision OWNER. NOT_RUN.
 

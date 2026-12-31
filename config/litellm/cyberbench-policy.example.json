@@ -1,0 +1,104 @@
+{
+  "version": 1,
+  "enabled": false,
+  "status": "proposed-not-provisioned",
+  "purpose": "CB-02 : préparation hors ligne, aucune clé créée ni route activée",
+  "routes": [
+    {
+      "model_name": "mist-8b",
+      "litellm_params": {
+        "model": "openai/mist-8b",
+        "api_base": "os.environ/LITELLM_WORKSTATION_API_BASE",
+        "api_key": "os.environ/CYBERBENCH_WORKSTATION_API_KEY",
+        "max_tokens": 512,
+        "timeout": 60,
+        "extra_body": {
+          "disable_fallbacks": true
+        }
+      },
+      "model_info": {
+        "parameters_billion": 8,
+        "capacity_receipt": null,
+        "license_receipt": null,
+        "revision_receipt": null
+      }
+    },
+    {
+      "model_name": "foundation-sec-instruct",
+      "litellm_params": {
+        "model": "openai/foundation-sec-instruct",
+        "api_base": "os.environ/LITELLM_WORKSTATION_API_BASE",
+        "api_key": "os.environ/CYBERBENCH_WORKSTATION_API_KEY",
+        "max_tokens": 512,
+        "timeout": 60,
+        "extra_body": {
+          "disable_fallbacks": true
+        }
+      },
+      "model_info": {
+        "parameters_billion": 8,
+        "capacity_receipt": null,
+        "license_receipt": null,
+        "revision_receipt": null
+      }
+    },
+    {
+      "model_name": "foundation-sec-reasoning",
+      "litellm_params": {
+        "model": "openai/foundation-sec-reasoning",
+        "api_base": "os.environ/LITELLM_WORKSTATION_API_BASE",
+        "api_key": "os.environ/CYBERBENCH_WORKSTATION_API_KEY",
+        "max_tokens": 512,
+        "timeout": 60,
+        "extra_body": {
+          "disable_fallbacks": true
+        }
+      },
+      "model_info": {
+        "parameters_billion": 8,
+        "capacity_receipt": null,
+        "license_receipt": null,
+        "revision_receipt": null
+      }
+    }
+  ],
+  "key": {
+    "key_alias": "cyberbench-local-test",
+    "models": [
+      "mist-8b",
+      "foundation-sec-instruct",
+      "foundation-sec-reasoning"
+    ],
+    "rpm_limit": 2,
+    "tpm_limit": 4096,
+    "max_parallel_requests": 1,
+    "max_budget": 1,
+    "budget_duration": "7d",
+    "metadata": {
+      "disable_fallbacks": true,
+      "purpose": "cyberbench-synthetic-only"
+    }
+  },
+  "limits": {
+    "max_runs": 3,
+    "context_tokens": 2048,
+    "max_loaded_models": 1
+  },
+  "litellm_settings": {
+    "fallbacks": [
+      {
+        "mist-8b": []
+      },
+      {
+        "foundation-sec-instruct": []
+      },
+      {
+        "foundation-sec-reasoning": []
+      }
+    ],
+    "default_fallbacks": [],
+    "num_retries": 0,
+    "disable_message_logging": true
+  },
+  "rollback": "Conserver le profil désactivé ; révoquer uniquement la clé de test après recette autorisée. Aucune route de production modifiée."
+}
