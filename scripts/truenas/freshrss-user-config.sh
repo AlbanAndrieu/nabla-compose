@@ -12,7 +12,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 CONFIG="${FRESHRSS_USER_CONFIG:-${ROOT}/config/freshrss/user-config.json}"
 # shellcheck source=../lib/common.sh
 source "${ROOT}/scripts/lib/common.sh"
-case "${MODE}" in --check|--apply) ;; *) fail "usage: freshrss-user-config.sh [--check|--apply]" ;; esac
+case "${MODE}" in --check | --apply) ;; *) fail "usage: freshrss-user-config.sh [--check|--apply]" ;; esac
 command -v python3 >/dev/null || fail "python3 required"
 [[ -r "${CONFIG}" ]] || fail "config missing: ${CONFIG}"
 [[ "${EUID}" == 0 ]] || fail "run as root on TrueNAS (runtime secrets and docker)"

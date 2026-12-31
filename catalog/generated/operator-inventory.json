@@ -2472,6 +2472,7 @@
       "category": "security",
       "criticality": "medium",
       "description": "Private CVE monitoring and report summarization pilot on the workstation.",
+      "icon": "🛡️",
       "id": "opencve",
       "kind": "vulnerability-monitoring",
       "name": "OpenCVE",
@@ -4126,7 +4127,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:53f85d248f2c6969572f90506ac6ba535fd4e4e75353df719b32a1a40efec00b",
+  "operatorRevision": "sha256:2916b5097e2462a4759689306387e9323d9e9c2dd99cdd498de301296f53792c",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",

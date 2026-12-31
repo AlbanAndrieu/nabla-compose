@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 def load(name, relative):
     spec = importlib.util.spec_from_file_location(name, ROOT / relative)
+    assert spec is not None and spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -94,9 +95,12 @@ class OpenCVEContract(unittest.TestCase):
         self.assertEqual(len(cves), 1)
         data = rss.render_feed(cves, truncated, now)
         tree = ET.fromstring(data)
-        self.assertIn("Fenêtre bornée", tree.findtext("channel/description"))
+        description = tree.findtext("channel/description")
+        item_description = tree.findtext("channel/item/description")
+        assert description is not None and item_description is not None
+        self.assertIn("Fenêtre bornée", description)
         self.assertEqual(len(tree.findall("channel/item")), 1)
-        self.assertNotIn("<img", tree.findtext("channel/item/description"))
+        self.assertNotIn("<img", item_description)
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp, "feed.xml")
             rss.atomic_write(dest, data)

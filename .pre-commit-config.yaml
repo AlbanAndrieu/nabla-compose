@@ -226,6 +226,15 @@ repos:
         files: >-
           ^(apps/(?:traefik|grafana|crowdsec|dependency-track)/compose[.]yml|docs/runbooks/stack-release-upgrades-2026-12-05[.]md|tests/test_stack_release_upgrade_contract[.]py)$
 
+      - id: opencve-freshrss-release-contract
+        name: "🛡️ security · Validate OpenCVE and FreshRSS release coverage offline"
+        language: python
+        entry: python -m unittest -q tests.test_opencve_freshrss_contract tests.test_release_feed_coverage
+        additional_dependencies: ["PyYAML==6.0.5"]
+        pass_filenames: false
+        files: >-
+          ^(catalog/generated/entities[.]json|config/freshrss/(?:opml/.*[.]opml|release-bindings[.]json|user-config[.]json)|config/litellm/app-keys[.]json|scripts/(?:security/(?:audit-release-feed-coverage|export-opencve-rss)[.]py|truenas/(?:register-litellm-app-keys[.]py|freshrss-user-config[.]sh|freshrss-reconcile-categories[.]php)|workstation/install-opencve[.]py)|tests/test_(?:opencve_freshrss_contract|release_feed_coverage)[.]py)$
+
       - id: roadmap-portfolio-contract
         name: "📋 roadmap · Validate the canonical worklist"
         language: python

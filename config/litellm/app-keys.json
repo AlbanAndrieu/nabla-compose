@@ -5,10 +5,7 @@
       "alias": "homarr-assistant",
       "runtimeFile": "/mnt/cpool/secrets/runtime/homarr/.env.secrets",
       "variable": "HOMARR_ASSISTANT_API_KEY",
-      "models": [
-        "qwen",
-        "bonsai"
-      ],
+      "models": ["qwen", "bonsai"],
       "maxBudgetUsd": 5,
       "budgetDuration": "30d"
     },
@@ -35,12 +32,7 @@
       "alias": "langfuse",
       "runtimeFile": "/mnt/cpool/secrets/runtime/langfuse/.env.secrets",
       "variable": "LANGFUSE_AI_API_KEY",
-      "models": [
-        "gpt-4.1-mini",
-        "gpt-4.1",
-        "qwen",
-        "bonsai"
-      ],
+      "models": ["gpt-4.1-mini", "gpt-4.1", "qwen", "bonsai"],
       "maxBudgetUsd": 5,
       "budgetDuration": "30d"
     },
@@ -48,10 +40,7 @@
       "alias": "grafana",
       "runtimeFile": "/mnt/cpool/secrets/runtime/grafana/.env.secrets",
       "variable": "GRAFANA_LLM_API_KEY",
-      "models": [
-        "gpt-4.1-mini",
-        "gpt-4.1"
-      ],
+      "models": ["gpt-4.1-mini", "gpt-4.1"],
       "maxBudgetUsd": 5,
       "budgetDuration": "30d"
     },
@@ -59,11 +48,7 @@
       "alias": "freshrss-dailydigest",
       "runtimeFile": "/mnt/cpool/secrets/runtime/freshrss/.env.secrets",
       "variable": "FRESHRSS_DAILYDIGEST_LITELLM_KEY",
-      "models": [
-        "qwen",
-        "bonsai",
-        "gpt-4.1-mini"
-      ],
+      "models": ["qwen", "bonsai", "gpt-4.1-mini"],
       "maxBudgetUsd": 2,
       "budgetDuration": "30d"
     },
@@ -85,12 +70,7 @@
       "alias": "openhands-pass",
       "runtimeFile": "/mnt/cpool/secrets/runtime/openhands/.env.secrets",
       "variable": "OPENHANDS_PASS_LITELLM_API_KEY",
-      "models": [
-        "coder",
-        "coder-small",
-        "gpt-6-astra",
-        "gpt-4.1-code"
-      ],
+      "models": ["coder", "coder-small", "gpt-6-astra", "gpt-4.1-code"],
       "maxBudgetUsd": 20,
       "budgetDuration": "7d"
     },
@@ -98,9 +78,7 @@
       "alias": "opencve-summary",
       "runtimeFile": "/mnt/cpool/secrets/runtime/opencve/.env.secrets",
       "variable": "OPENCVE_LITELLM_API_KEY",
-      "models": [
-        "gpt-4.1"
-      ],
+      "models": ["gpt-4.1"],
       "maxBudgetUsd": 4,
       "budgetDuration": "7d",
       "strictPolicy": true,
