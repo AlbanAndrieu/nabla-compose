@@ -722,7 +722,7 @@
       "composeService": "langfuse-web",
       "dockerManaged": true,
       "href": "http://172.17.0.24:3000",
-      "syncEligible": false
+      "syncEligible": true
     },
     {
       "id": "langfuse-worker",
@@ -908,7 +908,7 @@
       "composeService": "n8n",
       "dockerManaged": true,
       "href": "https://n8n.int.albandrieu.com",
-      "syncEligible": false
+      "syncEligible": true
     },
     {
       "id": "neo4j-security",
@@ -954,7 +954,7 @@
       "composeService": "nexus",
       "dockerManaged": true,
       "href": "http://172.17.0.24:8081",
-      "syncEligible": false,
+      "syncEligible": true,
       "description": "Repository manager for development artifacts and package proxies."
     },
     {
@@ -1024,7 +1024,7 @@
       "composeService": "obsidian",
       "dockerManaged": true,
       "href": "http://172.17.0.24:3002",
-      "syncEligible": false
+      "syncEligible": true
     },
     {
       "id": "ollama",
@@ -1362,7 +1362,7 @@
       "composeService": "pyroscope",
       "dockerManaged": true,
       "href": "http://172.17.0.24:4040",
-      "syncEligible": false,
+      "syncEligible": true,
       "description": "Continuous profiling backend with persistent profiling metadata and profile data."
     },
     {
