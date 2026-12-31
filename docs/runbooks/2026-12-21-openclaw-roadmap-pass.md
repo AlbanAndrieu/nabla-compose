@@ -69,3 +69,5 @@ activation, aucun marqueur de profil et aucune nouvelle exposition.
 | item | classe | blocage | fiche de recette ou question |
 | --- | --- | --- | --- |
 | 6 | RUNTIME | Inventaire exhaustif et isolation réelle NOT_RUN : captures privées absentes ; DECEPTION reste BLOCKED | docs/recettes/h04-deception-inventory.md |
+
+| IoT et HAOS (H18/H19) | RUNTIME | Réception VM, sauvegarde/restauration et inventaire privé absents de la devbox ; 21 tests hors ligne verts, ne pas rejouer les imports reçus | docs/recettes/h19-haos-final.md |
