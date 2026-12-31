@@ -1,3 +1,10 @@
+## [0.268.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.3...0.268.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* **traefik:** charger l'extension CrowdSec depuis le disque ([#920](https://github.com/AlbanAndrieu/nabla-compose/issues/920)) ([a18596e](https://github.com/AlbanAndrieu/nabla-compose/commit/a18596e8804df42ca4c82ad82f8b4dcdafa88c13))
+
 ## [0.268.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.2...0.268.3) (2026-12-30)
 
 

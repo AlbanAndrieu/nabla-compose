@@ -28,12 +28,13 @@ def crowdsec_service() -> dict:
 def test_plugin_is_pinned_to_an_exact_release() -> None:
     command = traefik_service()["command"]
     assert (
-        "--experimental.plugins.bouncer.modulename="
+        "--experimental.localplugins.bouncer.modulename="
         "github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
     ) in command
-    versions = [c for c in command if c.startswith("--experimental.plugins.bouncer.version=")]
-    assert len(versions) == 1
-    assert re.fullmatch(r"--experimental\.plugins\.bouncer\.version=v\d+\.\d+\.\d+", versions[0])
+    # La version vit dans le script d'installation, avec l'empreinte de son archive.
+    installer = (ROOT / "scripts/truenas/install-traefik-bouncer-plugin.sh").read_text(encoding="utf-8")
+    assert re.search(r"^VERSION=\d+\.\d+\.\d+$", installer, re.M)
+    assert re.search(r"^SHA256=[0-9a-f]{64}$", installer, re.M)
 
 
 def test_middleware_fails_open_and_reads_key_from_canonical_env() -> None:
