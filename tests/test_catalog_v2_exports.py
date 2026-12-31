@@ -229,6 +229,60 @@ services:
             with self.assertRaisesRegex(ValueError, "endoflife.date slug"):
                 build_standard_artifacts([descriptor], [compose], root)
 
+    def test_interpolated_image_upgrade_changes_all_four_revisions(self) -> None:
+        # Renovate #900: an image-only update must invalidate every projection,
+        # even when topology and identity bindings remain unchanged.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            descriptor = self._fixture(root)[0]
+            compose = root / "apps" / "api" / "compose.yml"
+            compose.parent.mkdir(parents=True)
+            source_id = "apps/api/compose.yml#services/api"
+            topology = {"version": 1, "name": "fixture", "nodes": [], "relations": []}
+            declarations = {"catalogRevision": "native", "services": [
+                {"id": "api", "sourcePath": "apps/api/compose.yml", "composeService": "api"},
+            ]}
+
+            def generate(image: str) -> dict:
+                compose.write_text(
+                    "services:\n  api:\n"
+                    f"    image: {image}\n"
+                    "    labels:\n      com.albandrieu.nabla.entity-ref: component:default/api\n"
+                    "    x-nabla:\n      runtime:\n        provider: truenas-app\n        containerService: api\n",
+                    encoding="utf-8",
+                )
+                artifacts = build_standard_artifacts([descriptor], [compose], root)
+                catalog = artifacts["entities.json"]
+                crosswalk = identity_mapping_projection(
+                    catalog["entities"], [compose], root / "gatus.yml", root
+                )
+                artifacts["identity-map.json"] = crosswalk
+                artifacts["operator-inventory.json"] = operator_inventory_projection(
+                    catalog, crosswalk, topology, declarations
+                )
+                return artifacts
+
+            old = generate("${API_IMAGE:-example/api:v0.9.0@sha256:" + "a" * 64 + "}")
+            image = "${API_IMAGE:-example/api:v1.0.0@sha256:" + "b" * 64 + "}"
+            new = generate(image)
+            self.assertEqual(new, generate(image))
+
+        revision = new["entities.json"]["catalogRevision"]
+        self.assertNotEqual(revision, old["entities.json"]["catalogRevision"])
+        for name in ("identity-map.json", "operator-inventory.json"):
+            self.assertEqual(new[name]["catalogRevision"], revision)
+            self.assertNotEqual(new[name]["catalogRevision"], old[name]["catalogRevision"])
+        cdx = new["homelab.cdx.json"]
+        self.assertEqual(cdx["metadata"]["properties"][0]["value"], revision)
+        self.assertNotEqual(cdx["serialNumber"], old["homelab.cdx.json"]["serialNumber"])
+        self.assertEqual(cdx["dependencies"], old["homelab.cdx.json"]["dependencies"])
+        self.assertEqual(new["identity-map.json"]["mappings"], old["identity-map.json"]["mappings"])
+        self.assertEqual(new["identity-map.json"]["mappings"][0]["sourceId"], source_id)
+        self.assertEqual(new["operator-inventory.json"]["identityBindings"], {"api": "component:default/api"})
+        self.assertEqual(new["operator-inventory.json"]["operatorRevision"], "native")
+        api = next(e for e in new["entities.json"]["entities"] if e["entityRef"] == "component:default/api")
+        self.assertEqual(api["x-nabla"]["runtime"]["image"], image)
+
     def test_generated_catalog_declares_lts_products_for_identifiable_images(self) -> None:
         # Décision du 20/12/2026 : la comparaison LTS couvre chaque image ayant un produit endoflife.date.
         entities = json.loads((ROOT / "catalog/generated/entities.json").read_text(encoding="utf-8"))["entities"]

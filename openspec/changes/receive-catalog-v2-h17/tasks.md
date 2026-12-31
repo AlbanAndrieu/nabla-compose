@@ -24,6 +24,7 @@ dans FastAPI Cloud le 23/12 ; lecture de `/sickz` NOT_RUN.
 - [ ] 4.1 Rendre les quatre projections V2 atomiques avec les mises à jour
   Docker Compose Renovate ; vérifier allowlist, idempotence et dérive simulée.
   **31/12 — CODED/TESTED selon #914 fusionnée :** régénération des quatre projections, allowlist et simulation Sentry ; dry-run réel et L3 NOT_RUN.
+  **#900 — Hermes :** régression hors ligne sur une image interpolée et épinglée, contrôle des quatre révisions, idempotence et stabilité des identités/relations. Le dry-run Renovate réel reste NOT_RUN.
 - [ ] 4.2 Recevoir un run Renovate réel et une PR générée avec le catalogue
   cohérent au SHA exact (#914 fusionnée ; run réel NOT_RUN).
 
