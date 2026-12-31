@@ -1,3 +1,31 @@
+# [0.269.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.5...0.269.0) (2026-12-31)
+
+
+### Features
+
+* **litellm:** porter le budget du coder à 250 USD et réactiver les services ([#922](https://github.com/AlbanAndrieu/nabla-compose/issues/922)) ([289776d](https://github.com/AlbanAndrieu/nabla-compose/commit/289776dddda9523f471ca556b34818afda004ba6))
+
+## [0.268.5](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.4...0.268.5) (2026-12-31)
+
+
+### Bug Fixes
+
+* **test:** isolate host readiness probes and reconcile H20 ([#921](https://github.com/AlbanAndrieu/nabla-compose/issues/921)) ([df95791](https://github.com/AlbanAndrieu/nabla-compose/commit/df95791aa7328689d973ef5694daa8064f4489ba))
+
+## [0.268.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.3...0.268.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* **traefik:** charger l'extension CrowdSec depuis le disque ([#920](https://github.com/AlbanAndrieu/nabla-compose/issues/920)) ([a18596e](https://github.com/AlbanAndrieu/nabla-compose/commit/a18596e8804df42ca4c82ad82f8b4dcdafa88c13))
+
+## [0.268.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.2...0.268.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ctem:** bind findings evidence to import generation and reconcile roadmap ([#911](https://github.com/AlbanAndrieu/nabla-compose/issues/911)) ([d0baaa7](https://github.com/AlbanAndrieu/nabla-compose/commit/d0baaa7fc6c7555cf4a9a157baf5365133aabb01))
+
 ## [0.268.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.1...0.268.2) (2026-12-30)
 
 

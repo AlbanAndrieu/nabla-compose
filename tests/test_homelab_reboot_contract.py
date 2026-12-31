@@ -210,15 +210,13 @@ class HomelabRebootContractTests(unittest.TestCase):
         wave_of = {app: index for index, wave in enumerate(waves) for app in wave}
         # Display and build-only Apps start once everything they show is up;
         # only the DefectDojo MCP, which requires DefectDojo, starts after them.
-        self.assertEqual(set(waves[-2]), {"defectdojo", "dsomm", "homarr", "sample"})
+        self.assertEqual(set(waves[-2]), {"defectdojo", "dsomm", "homarr", "nexus", "sample"})
         self.assertEqual(waves[-1], ["mcp-defectdojo"])
         # CrowdSec reads Traefik and Suricata files; it no longer needs Loki since pfSense is retired.
         self.assertLess(wave_of["traefik"], wave_of["crowdsec"])
         self.assertLess(wave_of["crowdsec"], wave_of["suricata"])
         self.assertLess(wave_of["grafana"], wave_of["wazuh"])
-        # Désactivées par le propriétaire le 30/12/2026 : jamais relancées après un redémarrage.
-        for app in ("n8n", "nexus", "obsidian", "pyroscope"):
-            self.assertNotIn(app, wave_of)
+        self.assertLess(wave_of["litellm"], wave_of["n8n"])
 
     def test_shell_helpers_pass_bash_syntax(self) -> None:
         for path in (
