@@ -25,3 +25,18 @@ pas une observation de disponibilité.
 #### Scenario: Sonde ajoutée ou désactivée
 - **WHEN** une configuration native active est ajoutée ou désactivée
 - **THEN** la projection V2 reflète la capacité, sans URL ni secret, sans deuxième liste de correspondances et sans supposer la santé du service.
+
+### Requirement: Régénération atomique après Renovate
+
+Renovate SHALL régénérer les quatre projections V2 depuis les sources natives
+après les mises à jour Docker Compose, dans la même branche et sans modifier
+les identités ni relations. L'exécuteur SHALL autoriser exclusivement les
+commandes de génération et de vérification épinglées ; la CI conserve son
+contrôle de cohérence.
+
+#### Scenario: Mise à jour d'image groupée
+
+- **WHEN** Renovate modifie une ou plusieurs références Docker Compose
+- **THEN** une seule régénération par branche recalcule la révision commune et
+  inclut les quatre fichiers dérivés; un échec ou une incohérence bloque la
+  réception, sans modifier la politique de déploiement.

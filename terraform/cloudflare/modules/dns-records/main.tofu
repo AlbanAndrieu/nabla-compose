@@ -53,6 +53,8 @@ resource "cloudflare_dns_record" "retired" {
   name    = each.value.name
   type    = each.value.type
   ttl     = 1
+  # Exigé par le fournisseur 5.30 ; jamais appliqué (ignore_changes), adresses réservées RFC 5737 et 2606.
+  content = each.value.type == "A" ? "192.0.2.1" : "retired.invalid"
 
   lifecycle {
     ignore_changes = all

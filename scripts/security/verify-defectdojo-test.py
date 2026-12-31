@@ -194,8 +194,11 @@ def main() -> int:
         # report rather than binding old counts to a new artifact.
         path = report_path(args.source, args.kind, args.run_id)
         before = mod.digest(path)
+        generation = mod.import_generation(path)
         if before is None:
             raise VerificationError("PRIVATE_REPORT_MISSING")
+        if generation is None:
+            raise VerificationError("PRIVATE_RECEIPT_MISSING")
         token = read_private_token()
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", delete=False) as cfg:
             os.fchmod(cfg.fileno(), 0o600)
@@ -209,10 +212,12 @@ def main() -> int:
         finally:
             config_file.unlink(missing_ok=True)
         if (mod.digest(path) != before or
+                mod.import_generation(path) != generation or
                 validated_receipt(args.source, args.kind, args.run_id) !=
                 (result["test_id"], result["engagement"])):
             raise VerificationError("RECEIPT_CHANGED_DURING_VERIFY")
         result["sha256"] = before
+        result["import_generation"] = generation
         # Existing explicit approval covers this private local receipt only.
         # Never publish counts to GitHub or the scanner import spool.
         runpy.run_path(str(SECURITY / "prepare-nabla-ops-reports.py"))["prepare_ctem"]()
@@ -230,7 +235,7 @@ def main() -> int:
             os.replace(scratch, name)
         finally:
             Path(scratch).unlink(missing_ok=True)
-        print(json.dumps({key: value for key, value in result.items() if key != "sha256"},
+        print(json.dumps({key: value for key, value in result.items() if key not in {"sha256", "import_generation"}},
                          sort_keys=True))
     except (VerificationError, OSError, ValueError, subprocess.TimeoutExpired) as exc:
         reason = exc.args[0] if isinstance(exc, VerificationError) else "LOCAL_IO_OR_TIMEOUT"
