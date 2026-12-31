@@ -1,3 +1,10 @@
+## [0.268.5](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.4...0.268.5) (2026-12-31)
+
+
+### Bug Fixes
+
+* **test:** isolate host readiness probes and reconcile H20 ([#921](https://github.com/AlbanAndrieu/nabla-compose/issues/921)) ([df95791](https://github.com/AlbanAndrieu/nabla-compose/commit/df95791aa7328689d973ef5694daa8064f4489ba))
+
 ## [0.268.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.3...0.268.4) (2026-12-31)
 
 
