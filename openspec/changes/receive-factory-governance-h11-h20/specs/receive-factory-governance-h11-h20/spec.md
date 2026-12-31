@@ -27,3 +27,16 @@ L'infrastructure SHALL rendre les routes GPT-4.1 documentaire et Astra code expl
 #### Scenario: Deux schedulers ou rollback incomplet
 - **WHEN** le nouveau déclencheur et l'ancien writer sont encore actifs, ou la recette PT-01 n'est pas reçue
 - **THEN** aucun apply de bascule ni retrait du wrapper n'est autorisé ; conserver une seule planification existante et le retour arrière.
+
+### Requirement: Qualification hermétique des préflights hôte
+
+Les tests hors ligne du préflight TrueNAS SHALL simuler les commandes de stockage,
+LAN, DNS et TCP, sans requête réseau réelle ni modification des seuils du
+préflight de production. Une erreur de connectivité simulée SHALL conserver
+le même verdict bloquant que la sonde réelle.
+
+#### Scenario: Préflight hors ligne et connectivité partielle
+
+- **WHEN** les fixtures sont saines sauf une cible TCP indisponible
+- **THEN** le préflight signale la cible en échec, vérifie les autres cibles,
+  retourne un statut non nul et ne tente aucune connexion réelle.

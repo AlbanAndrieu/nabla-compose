@@ -38,7 +38,7 @@ services:
     networks: [intranet]
 
   netalertx:
-    image: ghcr.io/jokob-sk/netalertx:25.8.6@sha256:9a5f44f1fd65aa5962e7872d012cc332cabc24ce40768f18f4f76524e083b697
+    image: ghcr.io/jokob-sk/netalertx:26.12.0@sha256:f3992477bccf3d927401d59c4afc055fc32ca7f9dfbd8b3c4954a1adf03f9088
     container_name: netalertx
     network_mode: host
     read_only: true
