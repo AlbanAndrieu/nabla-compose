@@ -512,6 +512,10 @@
     },
     {
       "dependsOn": [],
+      "ref": "component:default/opencve"
+    },
+    {
+      "dependsOn": [],
       "ref": "component:default/openhands"
     },
     {
@@ -1131,7 +1135,7 @@
     "properties": [
       {
         "name": "nabla:catalog-revision",
-        "value": "sha256:132c1837ac680202a2e49fe4b0610f9df86eff393f6b1605b2693b65bab57acc"
+        "value": "sha256:cbd06cc8d99e9b69b9cd448b7aaf1a6edb6eab28f4c5c51386992e22fd0686ef"
       },
       {
         "name": "nabla:catalog-authority",
@@ -1139,7 +1143,7 @@
       }
     ]
   },
-  "serialNumber": "urn:uuid:132c1837-ac68-0202-a2e4-9fe4b0610f9d",
+  "serialNumber": "urn:uuid:cbd06cc8-d99e-9b69-b9cd-448b7aaf1a6e",
   "services": [
     {
       "bom-ref": "component:default/2fauth",
@@ -4067,6 +4071,33 @@
         {
           "name": "nabla:source-path",
           "value": "apps/opencre/catalog-info.yaml"
+        },
+        {
+          "name": "nabla:backstage:type",
+          "value": "security-tool"
+        },
+        {
+          "name": "nabla:backstage:lifecycle",
+          "value": "experimental"
+        }
+      ]
+    },
+    {
+      "bom-ref": "component:default/opencve",
+      "description": "Private CVE monitoring and report summarization pilot on the workstation.",
+      "name": "OpenCVE",
+      "properties": [
+        {
+          "name": "nabla:backstage:kind",
+          "value": "Component"
+        },
+        {
+          "name": "nabla:backstage:entity-ref",
+          "value": "component:default/opencve"
+        },
+        {
+          "name": "nabla:source-path",
+          "value": "catalog/catalog-info.yaml"
         },
         {
           "name": "nabla:backstage:type",

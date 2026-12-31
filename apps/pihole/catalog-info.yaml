@@ -18,6 +18,7 @@ metadata:
     - dns
     - security
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/pi-hole/docker-pi-hole/releases.atom
     albandrieu.com/bia-mtpd: P1D
     albandrieu.com/bia-rto: PT4H
     albandrieu.com/bia-rpo: P1D

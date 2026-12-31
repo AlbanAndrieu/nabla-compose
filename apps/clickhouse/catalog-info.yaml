@@ -2,6 +2,8 @@
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/ClickHouse/ClickHouse/releases.atom
   name: clickhouse
   title: ClickHouse
   description: Shared analytical database for event and network-flow pipelines.

@@ -15,6 +15,7 @@ metadata:
     - productivity
     - rag
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/open-webui/open-webui/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P1D
     albandrieu.com/bia-rpo: P1D

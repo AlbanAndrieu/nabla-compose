@@ -12,6 +12,7 @@ metadata:
   tags:
     - security
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/Bubka/2FAuth/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: 2fauth-restored-best-effort

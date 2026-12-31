@@ -13,6 +13,7 @@ metadata:
     - vpn
     - network
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/qdm12/gluetun/releases.atom
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/media-acquisition/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:

@@ -18,6 +18,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/opensearch-project/OpenSearch-Dashboards/releases.atom
   name: opensearch-dashboards
   title: OpenSearch Dashboards
   labels:
@@ -49,6 +51,7 @@ metadata:
   tags:
     - security
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/opensearch-project/OpenSearch/releases.atom
     albandrieu.com/status-source: prometheus:opensearch-security
 spec:
   type: search
