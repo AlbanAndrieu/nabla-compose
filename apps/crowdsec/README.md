@@ -16,7 +16,8 @@ Ce qui est versionné :
 - CrowdSec lit ce fichier en lecture seule (`acquis.d/traefik.yaml`, type
   `traefik`) avec la collection `crowdsecurity/traefik`.
 - Le middleware `crowdsec@file` (`apps/traefik/dynamic/crowdsec.yml`,
-  plugin `crowdsec-bouncer-traefik-plugin` épinglé en `v1.8.1`) n'est
+  plugin `crowdsec-bouncer-traefik-plugin` épinglé en `v1.8.1`, installé
+  sur disque par `scripts/truenas/install-traefik-bouncer-plugin.sh`) n'est
   attaché à **aucun** routeur. Il interroge la LAPI sur `crowdsec:8080` via
   `traefik_network`. La clé vient de la variable `CROWDSEC_BOUNCER_LAPI_KEY`
   du dotenv runtime canonique de Traefik, rendue par le gabarit Go du file

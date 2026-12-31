@@ -3,7 +3,7 @@
 ## 1. Résidus H05/H14
 
 - [ ] 1.1 Comparer les reçus fraîcheur et révision H05, relayRows/âge, inactifs, Gatus appId, absence de faux DOWN et reprise après veille/reboot ; coordonner FastAPI.
-- [ ] 1.2 Mesurer cpool avant/après arrêt documenté, CPU/RAM/IO et effet des vagues ; aucune relance automatique de Langfuse/ClickHouse. **29/12 :** fusions ClickHouse en boucle trouvées, effet sur cpool à mesurer avant/après ; [recette](../../../docs/recettes/h05-clickhouse-merges.md).
+- [ ] 1.2 Mesurer cpool avant/après arrêt documenté, CPU/RAM/IO et effet des vagues ; aucune relance automatique de Langfuse/ClickHouse. **29/12 :** fusions ClickHouse en boucle trouvées, effet sur cpool à mesurer avant/après ; **31/12 :** #917 fusionnée, cron FastAPI en pull GHCR versionné sans build local ; gel TrueNAS rapporté, causalité non démontrée, mesures post-déploiement NOT_RUN ; [recette](../../../docs/recettes/h05-clickhouse-merges.md).
 - [ ] 1.3 Recevoir chaîne Alertmanager→Apprise et ntopng→Alloy/Loki sans double notification ; retirer envoi direct uniquement après parité.
 - [ ] 1.4 Comparer app.stats et cAdvisor borné, OTLP FastAPI/LiteLLM/Alloy/Tempo, dashboard métriques absentes ≠ zéro.
 - [x] 1.5 H14 : fermer au LAN l'interface d'administration d'Alloy et la réception OTLP, sans secret ni nouveau service ; tests de refus avec les images épinglées. `CODED/TESTED` le 23/12.
