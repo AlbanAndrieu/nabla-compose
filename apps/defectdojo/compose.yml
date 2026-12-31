@@ -1,7 +1,7 @@
 ---
 name: defectdojo
 x-defectdojo-django: &defectdojo-django
-  image: ${DEFECTDOJO_DJANGO_IMAGE:-defectdojo/defectdojo-django@sha256:68668ec60f3da0c1da98d7c7245afda12cacf46e302263251620fd823c65c8c9}
+  image: ${DEFECTDOJO_DJANGO_IMAGE:-defectdojo/defectdojo-django@sha256:48a156816aa71c331e1c3f0284f307606cb585a9b04309e4df10cc0ef07ddc31}
   restart: unless-stopped
   env_file:
     # Must define DD_DATABASE_URL, DD_CELERY_BROKER_URL, DD_CACHE_URL,
