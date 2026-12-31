@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:359c37bafec9abde45124912821408565d3ccd213db89690a5f7559f729103b2",
+  "catalogRevision": "sha256:2624d2a8610c072121ac42d96a631f66d690befe2dcdd117ae29b24805b6782d",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "adguardhome": "component:default/adguardhome",
@@ -485,7 +485,8 @@
         "containerService": "bitcoind",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/bitcoind/compose.yml"
+      "sourcePath": "apps/bitcoind/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -565,8 +566,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/clickhouse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/clickhouse/compose.yml"
     },
     {
       "category": "network",
@@ -1751,8 +1751,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/langfuse/compose.yml"
     },
     {
       "category": "ai",
@@ -1768,8 +1767,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/langfuse/compose.yml"
     },
     {
       "category": "productivity",
@@ -4116,7 +4114,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:a56dad3fb43ea469f6f1caed9974d21c4254dc111644896ede77f3ac863b14d9",
+  "operatorRevision": "sha256:b9aa3996df9b3b28c4a6f3c82144596f1b415d0e0dbdc2349296d2012dd65291",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -8418,7 +8416,8 @@
         "containerService": "bitcoind",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/bitcoind/compose.yml"
+      "sourcePath": "apps/bitcoind/compose.yml",
+      "status": "disabled"
     },
     {
       "category": "security",
@@ -8489,8 +8488,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/clickhouse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/clickhouse/compose.yml"
     },
     {
       "category": "development",
@@ -9495,8 +9493,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/langfuse/compose.yml"
     },
     {
       "category": "ai",
@@ -9513,8 +9510,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/langfuse/compose.yml"
     },
     {
       "category": "productivity",

@@ -40,6 +40,17 @@ class ServiceConsumerStatusContractTests(unittest.TestCase):
         monitored = {ep.get("extra-labels", {}).get("nabla_service_id")
                      for ep in gatus["endpoints"]}
         self.assertTrue(inactive.isdisjoint(monitored))
+        # Un service arrêté garde son moniteur Uptime Kuma, en pause ; « planned » et « retired » n'en ont pas.
+        states = backstage_states()
+        kuma = {item["id"]: item for item in json.loads(AUTOKUMA.read_text(encoding="utf-8"))}
+        for endpoint in yaml.safe_load(NATIVE.read_text(encoding="utf-8"))["endpoints"]:
+            labels = endpoint["extra-labels"]
+            state = states.get(labels.get("nabla_service_id"), "active")
+            monitor_id = labels["nabla_monitor_id"]
+            if state not in {"active", "disabled"}:
+                self.assertNotIn(monitor_id, kuma)
+            else:
+                self.assertEqual(kuma[monitor_id].get("create_paused", False), state == "disabled", labels)
         # Homarr can still display planned apps; discovery != runtime health.
         homarr = json.loads(HOMARR.read_text(encoding="utf-8"))
         self.assertEqual(len({app["id"] for app in homarr["applications"]}),
@@ -59,10 +70,8 @@ class ServiceConsumerStatusContractTests(unittest.TestCase):
         state = doco["metadata"]["labels"]["albandrieu.com/operational-state"]
         if state != "active":
             # Doco-CD is paused (2026-11-06): the native probe stays declared
-            # but must not be rendered into Gatus or AutoKuma.
+            # but must not be rendered into Gatus; AutoKuma keeps it paused.
             self.assertEqual(rendered, [])
-            kuma = json.loads(AUTOKUMA.read_text(encoding="utf-8"))
-            self.assertNotIn(declared["name"], {item["name"] for item in kuma})
             return
         generated = rendered[0]
         self.assertEqual(generated["url"], declared["url"])

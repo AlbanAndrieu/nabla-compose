@@ -451,5 +451,8 @@ Le JSON agrégé `apps/autokuma/static/generated-monitors.json` est un
 valide. Le runtime monte `/mnt/cpool/autokuma/static-monitors`, rempli à
 la demande par `scripts/truenas/render-autokuma-monitors.py --apply` ; un
 fichier `nabla-<nabla_monitor_id>.json` par sonde, sans le champ agrégé
-`id`. L'identifiant est stable même si le titre Gatus change. Le YAML Gatus
+`id`. L'identifiant est stable même si le titre Gatus change. Un service
+`disabled` y garde son moniteur, créé en pause (`create_paused`) ; un moniteur
+déjà présent se met en pause, puis se réactive, à la main dans Uptime Kuma.
+Gatus, sans notion de pause, ne sonde plus le service. Le YAML Gatus
 reste l'unique politique de sondes.

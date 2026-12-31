@@ -355,6 +355,11 @@ def _git(cwd: Path, *args: str) -> str:
             "deferred during the coder night chain (0-23 h Europe/Paris)",
             id="quiet-hours-defers",
         ),
+        pytest.param(
+            '{"status":"healthy","components":{"api":{"status":"healthy"}}}',
+            "image ghcr.io/albanandrieu/fastapi-sample:1.10.0 not available yet; update deferred, no local build",
+            id="missing-image-never-builds",
+        ),
     ],
 )
 def test_cron_reports_runtime_and_gates_fastapi_on_cloud_health(tmp_path: Path, health: str, expected: str) -> None:
@@ -386,7 +391,11 @@ def test_cron_reports_runtime_and_gates_fastapi_on_cloud_health(tmp_path: Path, 
     _git(tmp_path, "clone", "-q", str(sample_remote), str(checkout / "apps" / "fastapi-sample"))
     (sample_seed / "app.py").write_text("v2\n", encoding="utf-8")
     _git(sample_seed, "commit", "-q", "-am", "v2")
-    _git(sample_seed, "push", "-q", "origin", "HEAD:master")
+    # 1.10.0 > 1.9.0 (tri de versions) ; un tag annoté vise son commit, un tag non semver est ignoré.
+    _git(sample_seed, "tag", "1.9.0", "HEAD~1")
+    _git(sample_seed, "tag", "-a", "1.10.0", "-m", "1.10.0")
+    _git(sample_seed, "tag", "uat-2099-01-01.1")
+    _git(sample_seed, "push", "-q", "--tags", "origin", "HEAD:master")
 
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
@@ -396,7 +405,9 @@ def test_cron_reports_runtime_and_gates_fastapi_on_cloud_health(tmp_path: Path, 
         bin_dir,
         "sudo",
         """case "$*" in
-  *update-fastapi-sample.sh) echo "update-fastapi-sample.sh ran" ;;
+  "-n env FASTAPI_SAMPLE_REF=1.10.0 FASTAPI_SAMPLE_DEPLOY_MODE=pull bash scripts/truenas/update-fastapi-sample.sh")
+    echo "update-fastapi-sample.sh ran" ;;
+  "-n docker manifest inspect ghcr.io/albanandrieu/fastapi-sample:1.10.0") exit "${FAKE_MANIFEST_RC:-0}" ;;
   "-n cat "*) exec cat "${@:3}" ;;
   *) echo "sudo must not run: $*" >&2; exit 97 ;;
 esac""",
@@ -441,15 +452,22 @@ esac""",
         "NABLA_CRON_CONVERGE_ENABLED": "false",
         "NABLA_REBOOT_STATE_ROOT": str(tmp_path / "reboot"),
         # Plage de report de 0 à 23 h = toujours reportée ; vide = indépendant de l'horloge.
-        "NABLA_CRON_FASTAPI_QUIET_HOURS": "0-23" if "deferred" in expected else "",
+        "NABLA_CRON_FASTAPI_QUIET_HOURS": "0-23" if "deferred during" in expected else "",
+        "FAKE_MANIFEST_RC": "1" if "not available yet" in expected else "0",
     }
     if "Reboot transaction active" in expected:
         state = tmp_path / "reboot" / "tx"
         state.mkdir(parents=True)
         (state / "phase").write_text("PREPARED\n", encoding="utf-8")
         (tmp_path / "reboot" / "latest").write_text(f"{state}\n", encoding="utf-8")
+    # Déjà récupéré en 600 par un ancien passage ; un secret non suivi garde son mode.
+    (checkout / "README.md").chmod(0o600)
+    secret = checkout / ".env.secrets"
+    secret.write_text("", encoding="utf-8")
+    secret.chmod(0o600)
     result = subprocess.run(
-        [BASH, str(CRON), str(checkout)],
+        # umask 077 : celui que cron-notify.sh transmet à la tâche.
+        [BASH, "-c", 'umask 077; exec "$@"', "_", BASH, str(CRON), str(checkout)],
         capture_output=True,
         text=True,
         env=env,
@@ -457,6 +475,8 @@ esac""",
     )
 
     assert result.returncode == 0, result.stdout + result.stderr
+    for path, mode in (("README.md", 0o644), ("apps/foo", 0o755), ("apps/foo/compose.yml", 0o644), (".env.secrets", 0o600)):
+        assert (checkout / path).stat().st_mode & 0o777 == mode, path
     out = result.stdout
     assert "Hourly sync of" in out
     assert "1 new commit(s):" in out
