@@ -8,7 +8,7 @@
 #
 # Build-time options (persisted by `kc.sh build`) must live here. Runtime options
 # (db-url, credentials, hostname, TLS trust store, proxy) stay in the Deployment.
-ARG KEYCLOAK_IMAGE=quay.io/keycloak/keycloak:26.8.2@sha256:7e66a96e4739239070aeaf72e4c5decf0f7f682cfc725b9f7ea2b336eaba38b3
+ARG KEYCLOAK_IMAGE=quay.io/keycloak/keycloak:26.8.2@sha256:8671e6d0c04be1cbad611282a4f01180c548af08a2b028686b00245e90c24406
 
 FROM ${KEYCLOAK_IMAGE} AS builder
 ENV KC_DB=postgres \
