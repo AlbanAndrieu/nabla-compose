@@ -28,8 +28,9 @@ KEYS = (
     ("LITELLM_OPENCLAW_MAIN_API_KEY", "openclaw-main", ["chat"], 2, "7d"),
     ("LITELLM_OPENCLAW_CRON_API_KEY", "openclaw-cron", ["chat"], 2, "7d"),
     # Agent `coder` (nabla-openclaw docs/coder-agent.md): 90 USD per 7 days (owner,
-    # 27/11/2026) for 80 hourly roadmap passes a day at ~0.15 USD each (measured on 27/11).
-    ("LITELLM_OPENCLAW_CODER_API_KEY", "openclaw-pass", ["code"], 90, "7d"),
+    # 27/11/2026) for 80 hourly roadmap passes a day at ~0.15 USD each (measured on 27/11);
+    # 250 USD since 31/12/2026 (owner).
+    ("LITELLM_OPENCLAW_CODER_API_KEY", "openclaw-pass", ["code"], 250, "7d"),
 )
 
 

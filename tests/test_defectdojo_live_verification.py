@@ -5,7 +5,9 @@ from datetime import datetime, timezone, timedelta
 import sys
 import tempfile
 import json
+import os
 import unittest
+from unittest import mock
 
 SECURITY = Path(__file__).resolve().parents[1] / "scripts/security"
 sys.path.insert(0, str(SECURITY))
@@ -41,7 +43,7 @@ class LiveTestVerification(unittest.TestCase):
         self.assertIsNone(mod.indexed_count({"count": True, "results": []}, 321))
 
     def test_finished_test_requires_verifiable_findings_response(self):
-        with unittest.mock.patch.object(mod, "validated_receipt", return_value=(321, 42)):
+        with mock.patch.object(mod, "validated_receipt", return_value=(321, 42)):
             calls = []
             def getter(path):
                 calls.append(path)
@@ -79,6 +81,24 @@ class LiveTestVerification(unittest.TestCase):
             write(output, receipt)
             def check():
                 return mod.mod.verified_findings(source, "compose", "trivy", 77, now, root)
+            # A pre-generation receipt must not be trusted after upgrade.
+            self.assertIsNone(check())
+            receipt["import_generation"] = mod.mod.import_generation(source)
+            write(output, receipt)
+            self.assertEqual(check()["findings"], receipt["findings"])
+            # Reimport same Test and artifact: an updated ACK invalidates counts.
+            ack = source.with_suffix(".import-response.json")
+            write(ack, {"test_id": 321, "status": "Processing"})
+            self.assertIsNone(check())
+            receipt["import_generation"] = mod.mod.import_generation(source)
+            write(output, receipt)
+            self.assertEqual(check()["findings"], receipt["findings"])
+            # Identical bytes rewritten also belong to a newer generation.
+            info = ack.stat()
+            os.utime(ack, ns=(info.st_atime_ns, info.st_mtime_ns + 1_000_000))
+            self.assertIsNone(check())
+            receipt["import_generation"] = mod.mod.import_generation(source)
+            write(output, receipt)
             self.assertEqual(check()["findings"], receipt["findings"])
             write(output, {**receipt, "observed_at": (now - timedelta(hours=25)).isoformat()})
             self.assertIsNone(check())
@@ -87,8 +107,39 @@ class LiveTestVerification(unittest.TestCase):
             write(output, {**receipt, "sha256": "b" * 64})
             self.assertIsNone(check())
 
+    def test_reimport_during_live_verification_prevents_publication(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            source = root / "compose-77-trivy.json"
+            marker = source.with_suffix(".import.json")
+            ack = source.with_suffix(".import-response.json")
+            for path, value in ((source, {}), (marker, {"engagement": "42"}),
+                                (ack, {"test_id": 321})):
+                path.write_text(json.dumps(value))
+                path.chmod(0o600)
+
+            def reimport(*_args, **_kwargs):
+                ack.write_text(json.dumps({"test_id": 321, "status": "Processing"}))
+                return {"test_id": 321, "engagement": 42}
+
+            with (mock.patch.object(mod, "report_path", return_value=source),
+                  mock.patch.object(mod, "CHECKOUT", root),
+                  mock.patch.object(mod.os, "geteuid", return_value=0),
+                  mock.patch.object(mod, "read_private_token", return_value="synthetic"),
+                  mock.patch.object(mod, "verify_live", side_effect=reimport),
+                  mock.patch.object(mod, "validated_receipt", return_value=(321, 42)),
+                  mock.patch.object(mod.runpy, "run_path") as publish,
+                  mock.patch.dict(mod.os.environ, {"DEFECTDOJO_LIVE_VERIFY_APPROVED": "YES"}),
+                  mock.patch.object(sys, "argv", ["verify", "--verify", "--source", "compose",
+                                                   "--kind", "trivy", "--run-id", "77"]),
+                  self.assertRaisesRegex(SystemExit, "RECEIPT_CHANGED_DURING_VERIFY")):
+                # The fake root check must not change actual file ownership.
+                with mock.patch.object(mod.mod, "private_file", return_value=True):
+                    mod.main()
+            publish.assert_not_called()
+
     def test_pending_test_does_not_read_findings(self):
-        with unittest.mock.patch.object(mod, "validated_receipt", return_value=(321, 42)):
+        with mock.patch.object(mod, "validated_receipt", return_value=(321, 42)):
             paths = []
             def getter(path):
                 paths.append(path)
@@ -100,7 +151,7 @@ class LiveTestVerification(unittest.TestCase):
             self.assertEqual(len(paths), 1)
 
     def test_invalid_finding_filter_never_claims_indexing(self):
-        with unittest.mock.patch.object(mod, "validated_receipt", return_value=(321, 42)):
+        with mock.patch.object(mod, "validated_receipt", return_value=(321, 42)):
             def getter(path):
                 return ({"id": 321, "engagement": 42, "status": "Processed",
                          "processing": False} if "/tests/" in path
@@ -111,11 +162,11 @@ class LiveTestVerification(unittest.TestCase):
             self.assertIsNone(report["indexed_findings"])
 
     def test_no_network_or_token_read_in_default_check(self):
-        with (unittest.mock.patch.object(mod, "read_private_token",
+        with (mock.patch.object(mod, "read_private_token",
                                          side_effect=AssertionError("token accessed")),
-              unittest.mock.patch.object(mod, "get_json",
+              mock.patch.object(mod, "get_json",
                                          side_effect=AssertionError("network accessed")),
-              unittest.mock.patch.object(sys, "argv", ["verify", "--check"])):
+              mock.patch.object(sys, "argv", ["verify", "--check"])):
             self.assertEqual(mod.main(), 0)
 
     def test_mismatched_import_source_does_not_select_another_report(self):
