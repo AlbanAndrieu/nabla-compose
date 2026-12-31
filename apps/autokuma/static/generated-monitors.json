@@ -60,7 +60,6 @@
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
-    "create_paused": true,
     "hostname": "172.17.0.24",
     "port": 8123
   },
@@ -426,7 +425,6 @@
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
-    "create_paused": true,
     "hostname": "172.17.0.24",
     "port": 3000
   },
@@ -512,7 +510,6 @@
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
-    "create_paused": true,
     "url": "http://172.17.0.24:30109/healthz"
   },
   {
@@ -534,7 +531,6 @@
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
-    "create_paused": true,
     "hostname": "172.17.0.24",
     "port": 8081
   },
@@ -569,7 +565,6 @@
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
-    "create_paused": true,
     "hostname": "172.17.0.24",
     "port": 3002
   },
@@ -765,7 +760,6 @@
     "interval": 60,
     "max_retries": 3,
     "retry_interval": 60,
-    "create_paused": true,
     "url": "http://172.17.0.24:4040/"
   },
   {
