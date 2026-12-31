@@ -1,3 +1,10 @@
+# [0.269.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.5...0.269.0) (2026-12-31)
+
+
+### Features
+
+* **litellm:** porter le budget du coder à 250 USD et réactiver les services ([#922](https://github.com/AlbanAndrieu/nabla-compose/issues/922)) ([289776d](https://github.com/AlbanAndrieu/nabla-compose/commit/289776dddda9523f471ca556b34818afda004ba6))
+
 ## [0.268.5](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.4...0.268.5) (2026-12-31)
 
 
