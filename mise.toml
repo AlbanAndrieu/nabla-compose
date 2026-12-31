@@ -45,7 +45,17 @@ DAGGER_WORKSPACE_RELEASE = "v1.0.0-beta.15"
 PROJECT_NAME = "{{ config_root | basename }}"
 
 [tasks]
-init = "bash ./scripts/run-install.sh"
+
+# One entry point for a fresh clone: pinned tools, locked .venv, then Git hooks.
+# `init` used to call a script that no longer exists; it now aliases this task.
+[tasks.setup]
+description = "Prepare a fresh checkout: install pinned tools, sync the locked .venv and install Git hooks"
+alias = "init"
+run = [
+  "mise install",
+  "mise run deps",
+  "mise run hooks",
+]
 
 [tasks.deps]
 description = "Sync the repository .venv from pyproject.toml/uv.lock (pytest, pre-commit)"

@@ -15,4 +15,6 @@
   - [x] 1.6.1 [CODE] Raccorder le gate existant au moteur canonique v1 (transport épinglé, voies plan/dry-run/exécution), refuser le launcher Canvas legacy en v1 avant kubectl, tests hermétiques. Aucun routeur parallèle.
 - [ ] 1.7 Après fusion du contrat commun PT-01/R2, vérifier extension Compose et wrappers contre fixtures/gates au même SHA. Réception H11/H20/PT-01 : trois passes réelles, un scheduler/écrivain, coût et alias attestés, arrêt/rollback sans coexistence ; NOT_RUN hors homelab. Complète 1.2/1.4.
 
+- [x] 1.8 [hors-ligne] H20 : rendre le contrat de préflight hôte indépendant du réseau et des variables opérateur ; simuler les sondes DNS/TCP et vérifier le refus sur une cible en échec sans masquer les autres diagnostics. **31/12 — CODED/TESTED** sur les fixtures ; script de production et seuils inchangés. Recette réelle NOT_RUN.
+
 Les statuts et preuves historiques résident dans la roadmap liée. Ne cocher qu'après preuve de la tâche, conserver les limites et NOT_RUN. Aucun changement de priorité.
