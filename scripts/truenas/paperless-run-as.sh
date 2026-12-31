@@ -14,16 +14,23 @@ current() {
   midclt call app.config "${app}" | python3 -c 'import json,sys; r=json.load(sys.stdin)["run_as"]; print(r["user"], r["group"])'
 }
 
-if [[ "$(current)" == "${uid} ${uid}" ]]; then
+trash=/mnt/.ix-apps/app_mounts/${app}/trash
+if [[ "$(current)" == "${uid} ${uid}" && "$(stat -c %u "${trash}")" == "${uid}" ]]; then
   echo "OK ${app} run_as=${uid}"
   exit 0
 fi
-echo "ÉCART ${app} run_as=$(current), attendu ${uid}"
+echo "ÉCART ${app} run_as=$(current) corbeille=$(stat -c %u "${trash}"), attendu ${uid}"
 [[ "${mode}" == apply ]] || exit 1
+dir="$(dirname "${BASH_SOURCE[0]}")"
+# shellcheck source=scripts/truenas/operational-profile-guard.sh
+source "${dir}/operational-profile-guard.sh"
+nabla_profile_guard_legacy_mutation "${dir}" || { echo "BLOQUÉ par le profil opérationnel" >&2; exit 1; }
 
-# Le conteneur « permissions » de l'application change le propriétaire des volumes : instantané d'abord.
+# Le propriétaire des volumes change : instantané d'abord. Paperless réaligne lui-même data,
+# media et consume au démarrage, mais refuse de démarrer si la corbeille n'est pas à lui.
 root="$(zfs list -H -o name -r "$(zfs list -H -o name /mnt/.ix-apps)/app_mounts/${app}" -d 0)"
 zfs snapshot -r "${root}@run-as-$(date +%Y%m%d-%H%M%S)"
+chown -R "${uid}:${uid}" "${trash}"
 midclt call -j app.update "${app}" "{\"values\": {\"run_as\": {\"user\": ${uid}, \"group\": ${uid}}}}" >/dev/null
 [[ "$(current)" == "${uid} ${uid}" ]] || { echo "ÉCHEC ${app} : run_as inchangé" >&2; exit 1; }
 echo "APPLIQUÉ ${app} run_as=${uid}"
