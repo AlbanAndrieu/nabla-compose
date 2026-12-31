@@ -5,6 +5,7 @@ import os
 from datetime import datetime, timezone
 from decimal import Decimal
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -26,6 +27,21 @@ keys = load("keys", "scripts/truenas/register-litellm-app-keys.py")
 
 
 class OpenCVEContract(unittest.TestCase):
+    def test_entrypoints_are_executable_in_git_and_checkout(self):
+        """Les commandes livrées restent exécutables après un clone neuf."""
+        for relative in (
+            "scripts/security/export-opencve-rss.py",
+            "scripts/workstation/install-opencve.py",
+        ):
+            with self.subTest(path=relative):
+                tracked = subprocess.check_output(
+                    ["git", "ls-files", "--stage", "--", relative],
+                    cwd=ROOT,
+                    text=True,
+                )
+                self.assertEqual(tracked.split()[0], "100755")
+                self.assertTrue(os.access(ROOT / relative, os.X_OK))
+
     def test_explicit_category_and_unique_urls(self):
         manifest = json.loads((ROOT / "config/freshrss/user-config.json").read_text())["users"]["nabla"]
         self.assertEqual(manifest["categoryRenames"], {"bababou": "Bababou"})
