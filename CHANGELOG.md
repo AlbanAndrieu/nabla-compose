@@ -1,3 +1,10 @@
+# [0.270.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.269.0...0.270.0) (2026-12-31)
+
+
+### Features
+
+* **security:** OpenCVE, FreshRSS release feeds and budgeted GPT-4.1 ([#923](https://github.com/AlbanAndrieu/nabla-compose/issues/923)) ([d5bee7b](https://github.com/AlbanAndrieu/nabla-compose/commit/d5bee7b4de1da1b19e407ce4a95851601518c164))
+
 # [0.269.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.5...0.269.0) (2026-12-31)
 
 
