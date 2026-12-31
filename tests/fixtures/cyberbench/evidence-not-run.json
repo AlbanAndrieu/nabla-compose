@@ -1,0 +1,11 @@
+{
+  "payload": {
+    "status": "NOT_RUN"
+  },
+  "capacity": null,
+  "exports": {
+    "langfuse": "",
+    "prometheus": "cb_runs 0\n"
+  },
+  "markers": ["MARQUEUR_SYNTHETIQUE"]
+}

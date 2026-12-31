@@ -4,7 +4,8 @@
 
 - [x] 1.1 [hors-ligne] Préparer un profil de configuration non activé avec aliases 8B, clé scoped et quotas, tests de refus et absence de fallback ; réutiliser le gateway Workstation et les règles de budget.
   - Preuve hors ligne 31/12 : `config/litellm/cyberbench-policy.example.json`, validation sans réseau `python3 scripts/testing/cyberbench-profile.py config/litellm/cyberbench-policy.example.json`, refus testés dans `tests/test_cyberbench_profile.py`. Profil non chargé par LiteLLM ; capacité/licence/révision/clé réelle NOT_RUN (1.3).
-- [ ] 1.2 [hors-ligne] Préparer les contrôles d'expurgation Langfuse/Prometheus, reçu de capacité et métriques nullables compatibles FastAPI, jeux de test sans réseau.
+- [x] 1.2 [hors-ligne] Préparer les contrôles d'expurgation Langfuse/Prometheus, reçu de capacité et métriques nullables compatibles FastAPI, jeux de test sans réseau.
+  - Preuve hors ligne 31/12 : `scripts/testing/cyberbench-evidence.py`, `tests/test_cyberbench_evidence.py` et fixture `tests/fixtures/cyberbench/evidence-not-run.json` ; contrôle de marqueurs sans reprise du contenu, reçu minimal source/SHA/UTC/statut, champs Measurements de FastAPI conservés à null. Aucun export réel inspecté, aucune réception de capacité (1.3).
 - [ ] 1.3 Recetter avec CB-03 la capacité et la route Workstation, autoriser la seule clé de test et vérifier rollback ; cloud uniquement décision OWNER. NOT_RUN.
 
 ## 2. P1 — sources de sécurité
