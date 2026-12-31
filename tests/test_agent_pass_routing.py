@@ -65,6 +65,53 @@ class CanonicalTransport(unittest.TestCase):
                 self.assertEqual(Path(args[0]).name, "pass-routing-execute.py")
                 self.assertEqual(args[1:], [str(self.clone), "--lane", "delivery", *tail])
 
+    def test_worker_refusals_preserve_evidence_without_legacy_fallback(self):
+        # Fixtures de transport uniquement : aucun worker réel ni appel LiteLLM.
+        fixtures = json.loads((ROOT / "tests/fixtures/openhands/routing-refusals.json").read_text())
+        executor = self.source / "scripts/coder/pass-routing-execute.py"
+        executor.write_text(
+            "import json, os, sys\nfrom pathlib import Path\n"
+            "fixture = json.loads(os.environ['WORKER_REFUSAL'])\n"
+            "Path(os.environ['CALLS']).write_text(json.dumps(sys.argv))\n"
+            "sys.stdout.write(fixture['stdout'])\n"
+            "sys.stderr.write(fixture['stderr'])\n"
+            "sys.exit(fixture['exit_code'])\n"
+        )
+        self.git("add", "scripts/coder/pass-routing-execute.py")
+        self.git("commit", "-qm", "fixture: refus du worker simulé")
+        sha = self.git("rev-parse", "HEAD")
+        self.env["PASS_ROUTING_OPENCLAW_SHA"] = sha
+        scripts = self.clone / "scripts"
+        scripts.mkdir()
+        (scripts / "agent-pass-routing.sh").write_text(TRANSPORT.read_text())
+        marker = self.work / "legacy-called"
+        # Le chemin v1 doit sortir avant toute invocation du triage legacy.
+        (scripts / "agent-pass-triage.py").write_text(
+            f"from pathlib import Path\nPath({str(marker)!r}).touch()\nraise SystemExit(99)\n"
+        )
+        ops = self.work / "ops"
+        for fixture in fixtures:
+            for mode in ("execute", "dry-run"):
+                with self.subTest(refusal=fixture["name"], mode=mode):
+                    self.calls.unlink(missing_ok=True)
+                    result = subprocess.run(
+                        ["bash", str(ROOT / "scripts/agent-pass-gate.sh"), str(self.clone)],
+                        env={**self.env, "AGENT_PASS_ROUTING": "v1",
+                             "AGENT_PASS_LANE": "delivery", "AGENT_PASS_OPS_DIR": str(ops),
+                             "AGENT_PASS_DRY_RUN": "1" if mode == "dry-run" else "0",
+                             "WORKER_REFUSAL": json.dumps(fixture)},
+                        capture_output=True, text=True, timeout=15, check=False,
+                    )
+                    self.assertEqual(result.returncode, fixture["exit_code"], result.stderr)
+                    self.assertEqual(result.stdout, fixture["stdout"])
+                    self.assertEqual(result.stderr, f"PASS_ROUTING_SOURCE_SHA={sha}\n" + fixture["stderr"])
+                    args = json.loads(self.calls.read_text())
+                    self.assertEqual(Path(args[0]), executor)
+                    self.assertEqual(args[1:], [str(self.clone), "--lane", "delivery"]
+                                     + (["--dry-run"] if mode == "dry-run" else []))
+                    self.assertFalse(marker.exists())
+                    self.assertFalse(ops.exists())
+
     def test_refusals_never_execute_or_fallback(self):
         self.env["PASS_ROUTING_OPENCLAW_SHA"] = "0" * 40
         result = self.invoke()

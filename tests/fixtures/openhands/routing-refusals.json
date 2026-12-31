@@ -1,0 +1,20 @@
+[
+  {
+    "name": "quota_refused",
+    "exit_code": 17,
+    "stdout": "{\"fixture\": true, \"reason\": \"quota_refused\", \"scope\": {\"repository\": \"AlbanAndrieu/nabla-compose\", \"lane\": \"delivery\", \"key_alias\": \"openhands-pass\", \"requested_model\": \"gpt-6-astra\"}, \"runtime\": \"NOT_RUN\"}\n",
+    "stderr": "worker simulé : quota_refused; aucun appel réel\n"
+  },
+  {
+    "name": "model_mismatch",
+    "exit_code": 19,
+    "stdout": "{\"fixture\": true, \"reason\": \"model_mismatch\", \"scope\": {\"repository\": \"AlbanAndrieu/nabla-compose\", \"lane\": \"delivery\", \"key_alias\": \"openhands-pass\", \"requested_model\": \"gpt-6-astra\"}, \"runtime\": \"NOT_RUN\"}\n",
+    "stderr": "worker simulé : model_mismatch; aucun appel réel\n"
+  },
+  {
+    "name": "scope_refused",
+    "exit_code": 23,
+    "stdout": "{\"fixture\": true, \"reason\": \"scope_refused\", \"scope\": {\"repository\": \"AlbanAndrieu/nabla-compose\", \"lane\": \"delivery\", \"key_alias\": \"openhands-pass\", \"requested_model\": \"gpt-6-astra\"}, \"runtime\": \"NOT_RUN\"}\n",
+    "stderr": "worker simulé : scope_refused; aucun appel réel\n"
+  }
+]

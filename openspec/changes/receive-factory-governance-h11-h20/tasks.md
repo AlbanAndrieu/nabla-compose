@@ -10,6 +10,7 @@
 ## PT-01/R2 — delta de conformité (25/12/2026)
 
 - [ ] 1.5 [CODE] Qualifier les fixtures de refus de quota et de mismatch modèle avec le worker canonique et les preuves de scope, sans appel réel.
+  - [x] 1.5.2 [CODE] Fixtures synthétiques quota/modèle/scope transmises sans altération par le transport épinglé et la porte v1, en exécution et dry-run ; code retour, sortie, SHA source et absence de reprise legacy vérifiés (`tests/test_agent_pass_routing.py::CanonicalTransport::test_worker_refusals_preserve_evidence_without_legacy_fallback`). Qualification du worker canonique lui-même NOT_RUN : source OpenClaw hors des clones autorisés ; ne pas assimiler ces fixtures à ses reçus réels.
   - [x] 1.5.1 [CODE] Contrat statique des alias directs, fallbacks vides, scopes et budgets inchangés ; groupes manuels conservés, tests hermétiques (runtime NOT_RUN).
 - [ ] 1.6 Réceptionner le worker explicite, l'inventaire et le check/dry-run des ressources ; aucun apply ni profil global.
   - [x] 1.6.1 [CODE] Raccorder le gate existant au moteur canonique v1 (transport épinglé, voies plan/dry-run/exécution), refuser le launcher Canvas legacy en v1 avant kubectl, tests hermétiques. Aucun routeur parallèle.
