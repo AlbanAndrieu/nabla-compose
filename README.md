@@ -49,6 +49,20 @@ et une `.venv` verrouillée par worktree. Le cache `uv` peut être partagé.
 Ne pas charger automatiquement `.envrc` ni installer de dépendances
 dans le Python de TrueNAS.
 
+Sur un clone neuf, une seule commande installe les outils figés
+(`mise.toml`/`mise.lock`), la `.venv` verrouillée (`uv.lock`) et les hooks Git :
+
+```bash
+mise run setup
+```
+
+Pour lancer un seul fichier de tests, ou vérifier les types :
+
+```bash
+uv run pytest -q tests/test_synthetic_open_schema_generation.py
+pre-commit run basedpyright --all-files
+```
+
 ```bash
 just agent-skills-check
 ```

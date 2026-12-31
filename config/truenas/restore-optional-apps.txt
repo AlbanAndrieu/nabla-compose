@@ -4,7 +4,6 @@
 # Services declared planned/disabled must never be started automatically.
 arti
 bazarr
-bitcoind
 cleanuparr
 convertx
 domain-watchdog

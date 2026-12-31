@@ -337,9 +337,13 @@ def entity_metadata(
     return name, category, description, url, str((entity.get("spec") or {}).get("type") or "")
 
 
-def declared_entity_active(entity: dict[str, Any]) -> bool:
+def declared_entity_state(entity: dict[str, Any]) -> str:
     labels = (entity.get("metadata") or {}).get("labels") or {}
-    return labels.get("albandrieu.com/operational-state", "active") == "active"
+    return labels.get("albandrieu.com/operational-state", "active")
+
+
+def declared_entity_active(entity: dict[str, Any]) -> bool:
+    return declared_entity_state(entity) == "active"
 
 
 def native_gatus_monitors(
@@ -369,7 +373,8 @@ def native_gatus_monitors(
         seen.add(monitor_id)
         service_id = concrete_text(labels.get("nabla_service_id"))
         entity = by_id.get(service_id) if service_id else None
-        if entity and not declared_entity_active(entity):
+        state = declared_entity_state(entity) if entity else "active"
+        if state not in {"active", "disabled"}:
             continue
         if entity:
             labels["nabla_entity_ref"] = entity["entityRef"]
@@ -386,6 +391,7 @@ def native_gatus_monitors(
             "group": group,
             "interval": interval,
             "gatus_endpoint": endpoint,
+            "active": state == "active",
         }
         if service_id:
             monitor["service_id"] = service_id
@@ -536,7 +542,7 @@ def gatus_payload(monitors: list[dict[str, Any]]) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "metrics": True,
         "storage": {"type": "sqlite", "path": "/data/gatus.db"},
-        "endpoints": [monitor["gatus_endpoint"] for monitor in monitors],
+        "endpoints": [monitor["gatus_endpoint"] for monitor in monitors if monitor["active"]],
     }
     external = gatus_external_endpoints()
     if external:
@@ -569,6 +575,9 @@ def autokuma_payload(monitors: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "max_retries": 3,
             "retry_interval": 60,
         }
+        if not monitor["active"]:
+            # Service arrêté, pas supprimé. AutoKuma ignore `active` et ne met en pause qu'à la création.
+            entity["create_paused"] = True
         if monitor["type"] == "http":
             entity["url"] = monitor["url"]
         elif monitor["type"] == "port":

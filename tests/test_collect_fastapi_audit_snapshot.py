@@ -164,7 +164,7 @@ def test_targets_of_planned_or_disabled_components_are_expected_not_failures():
 
 def test_real_inventory_declares_the_stopped_apps():
     catalog = collector.catalog_status()
-    assert catalog["clickhouse"] == "disabled" and catalog["opensearch"] == "active"
+    assert catalog["graylog"] == "disabled" and catalog["opensearch"] == "active"
     assert collector.component_of("exportarr_sonarr", catalog) == "sonarr-exporter"
     assert collector.component_of("opensearch-security", catalog) == "opensearch-security"
 

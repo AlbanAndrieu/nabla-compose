@@ -16,6 +16,7 @@ NOT_URGENT = {"gpu-openai-compatible-inference"}
 # Services whose failure is already reported by their own rule.
 OWN_RULE = {
     "alloy": "NablaObservabilityTargetDown",
+    "clickhouse": "ClickHouseDown",
     "crowdsec": "CrowdSecMetricsTargetDown",
     "dependency-track-api": "NablaExporterTargetDown",
     "gatus": "NablaAlertSourceDown",
