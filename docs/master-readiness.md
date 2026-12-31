@@ -5,14 +5,14 @@
 > [`scripts/truenas/app-ops.sh`](../scripts/truenas/app-ops.sh) ; procédure :
 > [runbook](runbooks/production-app-operations.md).
 
-Apps : 97 ; actives : 58 ; planifiées : 23.
+Apps : 97 ; actives : 59 ; planifiées : 23.
 
 ## Écarts par type
 
 | Écart | Apps |
 | --- | --- |
 | `DB_NOT_IN_LOGICAL_BACKUP` | 1 |
-| `NO_AVAILABILITY_PROBE` | 24 |
+| `NO_AVAILABILITY_PROBE` | 25 |
 | `NO_DEPLOY_PATH` | 14 |
 | `SECRETS_LEGACY_PATH` | 8 |
 | `SERVICE_WITHOUT_HEALTHCHECK` | 48 |
@@ -31,10 +31,10 @@ Apps : 97 ; actives : 58 ; planifiées : 23.
 | `autoxpose` | active | custom-apps.yml | `cpool/autoxpose` (app-state) | n/a | ✅ | — | — | générique | — | ✅ |
 | `bazarr` | planned | deploy-media-stack.sh | `cpool/bazarr` (app-state)<br>`cpool/media` (none (noSnapshot)) | manifest | ✅ | bazarr-exporter | — | générique | — | ✅ |
 | `bichon` | active | custom-apps.yml | `cpool/bichon` (app-state) | manifest | ✅ | — | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
-| `bitcoind` | active | custom-apps.yml | `cpool/bitcoind` (resync-shortcut) | n/a | ❌ | — | — | générique | — | `NO_AVAILABILITY_PROBE` |
+| `bitcoind` | disabled | custom-apps.yml | `cpool/bitcoind` (resync-shortcut) | n/a | — | — | — | générique | — | ✅ |
 | `cartography` | planned | ❌ | — | manifest | — | — | — | générique | — | `NO_DEPLOY_PATH` |
 | `clamav` | active | custom-apps.yml | `cpool/clamav` (❌)<br>`cpool/logs` (none (noSnapshot)) | n/a | ✅ | — | — | générique | — | `SNAPSHOT_UNCLASSIFIED`, `SERVICE_WITHOUT_HEALTHCHECK` |
-| `clickhouse` | disabled | custom-apps.yml | `cpool/clickhouse` (databases)<br>`cpool/logs` (none (noSnapshot)) | manifest | — | clickhouse | — | diagnose-sentry-runtime-clickhouse-credential.sh | apps/clickhouse/config/<br>reconcile-sentry-runtime-clickhouse-credential.sh | ✅ |
+| `clickhouse` | active | custom-apps.yml | `cpool/clickhouse` (databases)<br>`cpool/logs` (none (noSnapshot)) | manifest | ❌ | clickhouse | — | diagnose-sentry-runtime-clickhouse-credential.sh | apps/clickhouse/config/<br>reconcile-sentry-runtime-clickhouse-credential.sh | `NO_AVAILABILITY_PROBE` |
 | `code` | disabled | custom-apps.yml | `cpool/code` (app-state) | manifest | ✅ | — | — | générique | — | ✅ |
 | `crowdsec` | active | custom-apps.yml | `cpool/traefik` (app-state) | manifest | ❌ | crowdsec | — | diagnose-crowdsec-appsec.sh<br>diagnose-crowdsec-cutover.sh | provision-crowdsec-pfsense-bouncer.sh | `NO_AVAILABILITY_PROBE` |
 | `cyberbro` | active | custom-apps.yml | `cpool/cyberbro` (app-state) | manifest | ✅ | — | — | diagnose-cyberbro.sh | bootstrap-cyberbro-env.sh | `SERVICE_WITHOUT_HEALTHCHECK` |
@@ -62,7 +62,7 @@ Apps : 97 ; actives : 58 ; planifiées : 23.
 | `kafka` | active | custom-apps.yml | `cpool/kafka` (none (noSnapshot)) | n/a | ✅ | kafka-exporter | — | générique | — | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `keycloak` | active | kubernetes/keycloak | — | manifest | ✅ | keycloak | ✅ keycloak | générique | apply-keycloak-config.sh | `SERVICE_WITHOUT_HEALTHCHECK` |
 | `langflow` | active | custom-apps.yml | — | manifest | ❌ | — | — | générique | bootstrap-openrag-langflow-key.sh | `NO_AVAILABILITY_PROBE` |
-| `langfuse` | disabled | custom-apps.yml | — | manifest | — | — | ✅ langfuse | générique | — | ✅ |
+| `langfuse` | active | custom-apps.yml | — | manifest | ❌ | — | ✅ langfuse | générique | — | `NO_AVAILABILITY_PROBE` |
 | `languagetool` | active | custom-apps.yml | `cpool/languagetool` (none (noSnapshot)) | n/a | ✅ | — | — | générique | — | ✅ |
 | `lidarr` | planned | deploy-media-stack.sh | `cpool/lidarr` (app-state)<br>`cpool/media` (none (noSnapshot)) | manifest | ✅ | lidarr-exporter | — | générique | config/media/settings.yml | ✅ |
 | `litellm` | active | custom-apps.yml | `cpool/litellm` (app-state)<br>`cpool/secrets` (critical) | manifest | ❌ | litellm | — | diagnose-litellm-dashboard-auth.py<br>diagnose-workstation-litellm-upstream-auth.py | provision-openclaw-litellm-keys.py | `NO_AVAILABILITY_PROBE` |

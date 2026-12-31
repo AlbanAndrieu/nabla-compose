@@ -36,3 +36,38 @@ default-groups = ["dev"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# Type checking (pre-commit hook `basedpyright`). The baseline in
+# .basedpyright/baseline.json records the errors that predate the checker, so
+# any new error fails; `strict` lists the modules already clean in strict mode.
+# Run it outside pre-commit with `pre-commit run basedpyright --all-files`.
+[tool.basedpyright]
+include = ["scripts", "tests"]
+pythonVersion = "3.12"
+typeCheckingMode = "standard"
+strict = [
+  "scripts/agent-task-context.py",
+  "scripts/lib/bounded_subprocess.py",
+  "scripts/maintenance/stage-bigbang-tooling.py",
+  "scripts/nabla_ops/__init__.py",
+  "scripts/nabla_ops/catalog_monitoring.py",
+  "scripts/nabla_ops/model.py",
+  "scripts/nabla_ops/private_io.py",
+  "scripts/pfsense/compare-unbound-snapshots.py",
+  "scripts/quality/audit-supported-runtimes.py",
+  "scripts/secrets/compare_dotenv_sources.py",
+  "scripts/secrets/list_dotenv_keys.py",
+  "scripts/security/ctem_amass_fence.py",
+  "scripts/security/minimize-external-nuclei.py",
+  "scripts/security/prepare-nabla-ops-reports.py",
+  "scripts/security/run-lan-ssh-audit.py",
+  "scripts/security/scan-contract.py",
+  "scripts/security/scan_attribution.py",
+  "scripts/security/validate-ctem-wan.py",
+  "scripts/truenas/audit-runtime-secret-permissions.py",
+  "scripts/truenas/catalog_v2_restart_dependencies.py",
+  "scripts/truenas/check-litellm-hermes-credentials.py",
+  "scripts/truenas/prepare-defectdojo-runtime-env.py",
+  "scripts/truenas/reconcile-fastapi-metrics-credential.py",
+  "scripts/workstation/audit-crowdsec-pf-rules.py",
+]

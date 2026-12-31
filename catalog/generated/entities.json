@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:359c37bafec9abde45124912821408565d3ccd213db89690a5f7559f729103b2",
+  "catalogRevision": "sha256:132c1837ac680202a2e49fe4b0610f9df86eff393f6b1605b2693b65bab57acc",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -1021,7 +1021,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "bitcoind",
         "tags": [
@@ -3674,7 +3674,7 @@
             "hermes"
           ],
           "containerService": "hermes",
-          "image": "${HERMES_IMAGE_REF:-nousresearch/hermes-agent:v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b}",
+          "image": "${HERMES_IMAGE_REF:-nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0}",
           "provider": "truenas-app",
           "source": "apps/hermes/compose.yml#services/hermes"
         },
@@ -4557,7 +4557,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "links": [
           {
@@ -4612,7 +4612,9 @@
           "source": "apps/langfuse/compose.yml#services/langfuse-web"
         },
         "telemetry": {
-          "gatusMonitorIds": [],
+          "gatusMonitorIds": [
+            "langfuse-web"
+          ],
           "prometheusJobs": []
         }
       }
@@ -4625,7 +4627,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "langfuse-worker",
         "tags": [
@@ -6671,6 +6673,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/declared-image": "ghcr.io/openclaw/openclaw:2026.12.24@sha256:64a7b4e0aea60590a18c7c9d4361985adada95776f295b78c30b3cb457f55017",
+          "albandrieu.com/source-revision": "bb4595e716489d47c6359ce4f77a43069c28eaa4",
           "albandrieu.com/status-source": "truenas-app:openclaw-gateway"
         },
         "description": "OpenClaw agent gateway, installed as a TrueNAS App outside this repository's Compose files.",
@@ -6739,6 +6743,7 @@
         "runtime": {
           "appId": "openclaw-gateway",
           "containerService": "openclaw-gateway",
+          "image": "ghcr.io/openclaw/openclaw:2026.12.24@sha256:64a7b4e0aea60590a18c7c9d4361985adada95776f295b78c30b3cb457f55017",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
         },
@@ -6763,7 +6768,9 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/declared-image": "nabla/openclaw-devbox:0.2.1",
+          "albandrieu.com/source-revision": "bb4595e716489d47c6359ce4f77a43069c28eaa4"
         },
         "description": "Declared here because the generator does not read the apps/openclaw submodule.",
         "labels": {
@@ -11717,7 +11724,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "high",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "clickhouse",
         "tags": [
@@ -11765,7 +11772,9 @@
           "source": "apps/clickhouse/compose.yml#services/clickhouse"
         },
         "telemetry": {
-          "gatusMonitorIds": [],
+          "gatusMonitorIds": [
+            "clickhouse"
+          ],
           "prometheusJobs": [
             "clickhouse"
           ]
