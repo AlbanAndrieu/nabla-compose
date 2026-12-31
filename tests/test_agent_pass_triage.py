@@ -119,9 +119,15 @@ class TriageTests(unittest.TestCase):
         # The ambient PATH may already expose a real `just` (mise shims, cargo,
         # /usr/local/bin); drop every entry that has one so the moved fake is
         # reachable only through the gate_env() shims fallback under test.
+        # Préserver Git si son répertoire contient aussi just (cas devbox).
+        git_executable = shutil.which("git", path=self.env["PATH"])
+        self.assertIsNotNone(git_executable)
+        (self.bin / "git").symlink_to(str(git_executable))
         self.env["PATH"] = os.pathsep.join(
             p for p in self.env["PATH"].split(os.pathsep)
             if p and not (Path(p) / "just").exists())
+        self.assertIsNone(shutil.which("just", path=self.env["PATH"]))
+        self.assertIsNotNone(shutil.which("git", path=self.env["PATH"]))
         self.env["XDG_DATA_HOME"] = str(self.work / "xdg")
         v = self.finished()
         self.assertIn("ITEM : ROADMAP_H17", v.stdout)
