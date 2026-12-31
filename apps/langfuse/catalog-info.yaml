@@ -6,7 +6,7 @@ metadata:
   title: Langfuse Web
   labels:
     # 19/12 (H05) : arrêté temporairement par le propriétaire pour soulager les IO de cpool.
-    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -29,7 +29,7 @@ metadata:
   title: Langfuse Worker
   labels:
     # 19/12 (H05) : arrêté temporairement par le propriétaire pour soulager les IO de cpool.
-    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:

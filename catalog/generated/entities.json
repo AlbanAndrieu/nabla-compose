@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:1d25428ef7faa4d558870f159e2a57ece5430ed2596783b3eb9a9c06bb64e061",
+  "catalogRevision": "sha256:2624d2a8610c072121ac42d96a631f66d690befe2dcdd117ae29b24805b6782d",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -2298,7 +2298,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "domain-watchdog",
         "tags": [
@@ -4317,7 +4317,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "karakeep",
         "tags": [
@@ -4557,7 +4557,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "links": [
           {
@@ -4612,7 +4612,9 @@
           "source": "apps/langfuse/compose.yml#services/langfuse-web"
         },
         "telemetry": {
-          "gatusMonitorIds": [],
+          "gatusMonitorIds": [
+            "langfuse-web"
+          ],
           "prometheusJobs": []
         }
       }
@@ -4625,7 +4627,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "langfuse-worker",
         "tags": [
@@ -5456,7 +5458,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "links": [
           {
@@ -5519,7 +5521,9 @@
           "source": "apps/n8n/compose.yml#services/n8n"
         },
         "telemetry": {
-          "gatusMonitorIds": [],
+          "gatusMonitorIds": [
+            "n8n"
+          ],
           "prometheusJobs": [
             "n8n"
           ]
@@ -5831,7 +5835,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "medium",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "nexus",
         "tags": [
@@ -5881,7 +5885,9 @@
           "source": "apps/nexus/compose.yml#services/nexus"
         },
         "telemetry": {
-          "gatusMonitorIds": [],
+          "gatusMonitorIds": [
+            "nexus"
+          ],
           "prometheusJobs": []
         }
       }
@@ -6203,7 +6209,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "links": [
           {
@@ -6248,7 +6254,9 @@
           "source": "apps/obsidian/compose.yml#services/obsidian"
         },
         "telemetry": {
-          "gatusMonitorIds": [],
+          "gatusMonitorIds": [
+            "obsidian"
+          ],
           "prometheusJobs": []
         }
       }
@@ -7354,7 +7362,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "paperless-ai",
         "tags": [
@@ -7421,7 +7429,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "paperless-ngx",
         "tags": [
@@ -8502,7 +8510,7 @@
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "medium",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "pyroscope",
         "tags": [
@@ -8547,7 +8555,9 @@
           "source": "apps/pyroscope/compose.yml#services/pyroscope"
         },
         "telemetry": {
-          "gatusMonitorIds": [],
+          "gatusMonitorIds": [
+            "pyroscope"
+          ],
           "prometheusJobs": [
             "pyroscope"
           ]
@@ -11714,7 +11724,7 @@
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "high",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "clickhouse",
         "tags": [
@@ -11762,7 +11772,9 @@
           "source": "apps/clickhouse/compose.yml#services/clickhouse"
         },
         "telemetry": {
-          "gatusMonitorIds": [],
+          "gatusMonitorIds": [
+            "clickhouse"
+          ],
           "prometheusJobs": [
             "clickhouse"
           ]

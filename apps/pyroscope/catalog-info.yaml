@@ -6,7 +6,7 @@ metadata:
   title: Grafana Pyroscope
   description: Continuous profiling backend with persistent profiling metadata and profile data.
   labels:
-    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: medium
     albandrieu.com/business-criticality: medium
     albandrieu.com/bia-scope: direct
