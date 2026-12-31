@@ -10,7 +10,8 @@
 
 ## 2. P1 — sources de sécurité
 
-- [ ] 2.1 [hors-ligne] Définir projection de fixtures normalisées H13/H05/H17/H16 vers FastAPI avec références V2, statut/fraîcheur, allowlist, tests négatifs ; ne pas recréer les règles ni collecteurs existants.
+- [x] 2.1 [hors-ligne] Définir projection de fixtures normalisées H13/H05/H17/H16 vers FastAPI avec références V2, statut/fraîcheur, allowlist, tests négatifs ; ne pas recréer les règles ni collecteurs existants.
+  - Preuve hors ligne 31/12 : `scripts/testing/cyberbench-sources.py`, `tests/test_cyberbench_sources.py` et fixture `tests/fixtures/cyberbench/sources-not-run.json` ; allowlist V2 fournie explicitement, révision exacte, statut/fraîcheur, dédoublonnage UTC et preuves opaques. Projection locale OWNER/SERVICE, aucun collecteur ni envoi ; intégration FastAPI/réception réelle (2.2) NOT_RUN.
 - [ ] 2.2 Vérifier réception réelle des flux existants Wazuh/Suricata/Keycloak/auditd et rapprochement DefectDojo/V2, Mimir/Alertmanager/Apprise sans envoi additionnel. NOT_RUN.
 
 ## 3. P3 — étude XDR / Deception
