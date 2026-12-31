@@ -1,5 +1,7 @@
 #!/bin/bash
 set -euxo pipefail
-# Repository tooling is declared in pyproject.toml and locked in uv.lock.
-uv sync --frozen
+# Same entry point as a workstation clone: the tools pinned in mise.toml/mise.lock,
+# the locked .venv (pyproject.toml/uv.lock) and the Git hooks.
+mise trust --yes
+mise run setup
 echo "Done!"

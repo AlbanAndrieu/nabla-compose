@@ -41,7 +41,7 @@ apps:
     include:
       - apps/bitcoind/compose.yml
     state: stopped
-    note: Custom App (seen 16/11, was a catalog App); night window only (catalog label albandrieu.com/operational-schedule=night)
+    note: Custom App (seen 16/11, was a catalog App); disabled by the owner on 2026-12-30, night disk I/O
   - name: clamav
     include:
       - apps/clamav/compose.yml
@@ -50,8 +50,7 @@ apps:
   - name: clickhouse
     include:
       - apps/clickhouse/compose.yml
-    state: stopped
-    note: stopped temporarily by the owner on 2026-12-19 (H05, cpool IO); restart both together, clickhouse first
+    state: running
   - name: code
     include:
       - apps/code/compose.yml
@@ -146,8 +145,7 @@ apps:
   - name: langfuse
     include:
       - apps/langfuse/compose.yml
-    state: stopped
-    note: stopped temporarily by the owner on 2026-12-19 (H05, cpool IO); restart both together, clickhouse first
+    state: running
   - name: languagetool
     include:
       - apps/languagetool/compose.yml
