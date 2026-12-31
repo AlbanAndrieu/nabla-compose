@@ -24,6 +24,7 @@ def load(name, relative):
 installer = load("installer", "scripts/workstation/install-opencve.py")
 rss = load("export", "scripts/security/export-opencve-rss.py")
 keys = load("keys", "scripts/truenas/register-litellm-app-keys.py")
+coverage = load("coverage", "scripts/security/audit-release-feed-coverage.py")
 
 
 class OpenCVEContract(unittest.TestCase):
@@ -43,9 +44,49 @@ class OpenCVEContract(unittest.TestCase):
             seen.update(urls)
             counts[source["category"]] = len(urls)
         self.assertEqual(counts, {"Bababou": 5, "Bababou - Droit": 10, "Bababou - Parentalité": 8,
-                                  "Releases": 49, "Alertes sécurité": 3})
+                                  "Releases": 84, "Alertes sécurité": 3})
         self.assertIn("https://git.deuxfleurs.fr/Deuxfleurs/garage/releases.rss", seen)
         self.assertIn("https://www.postgresql.org/versions.rss", seen)
+
+    def test_release_coverage_separates_missing_source_and_missing_feed(self):
+        def entity(name, upstream=None, state="active"):
+            return {"entityRef": f"component:default/{name}", "kind": "Component",
+                    "metadata": {"labels": {coverage.STATE: state},
+                                 "annotations": {"github.com/project-slug": "example/deployment",
+                                                 **({coverage.ANNOTATION: upstream} if upstream else {})}}}
+
+        declared = "https://github.com/Owner/Product/releases.atom"
+        missing = "https://example.org/releases.rss"
+        catalog = {"schemaVersion": 2, "catalogRevision": "sha256:fixture",
+                   "entities": [entity("one", declared), entity("worker", declared),
+                                entity("two", missing), entity("three"), entity("retired", state="retired"),
+                                entity("planned", state="planned")]}
+        catalog["catalogRevision"] = coverage.catalog_revision(catalog["entities"])
+        result = coverage.report(catalog, {coverage.feed_identity(declared): declared})
+        self.assertEqual(result["summary"]["active"], {"declared": 2, "feed_missing": 1, "source_unmapped": 1})
+        self.assertEqual(result["summary"]["planned"]["source_unmapped"], 1)
+        self.assertEqual(result["evidenceScope"], "opml_declaration_only")
+        self.assertEqual(result["unlinkedFeeds"], [])
+        self.assertEqual(coverage.feed_identity(declared), coverage.feed_identity(declared.lower()))
+        self.assertNotEqual(coverage.feed_identity(missing), coverage.feed_identity(missing.upper().replace("HTTPS", "https")))
+        with self.assertRaises(ValueError):
+            coverage.feed_identity("https://user:token@example.org/rss")
+        with self.assertRaises(ValueError):
+            coverage.report({"schemaVersion": 2, "entities": []}, {})
+        catalog["entities"].append(entity("one"))
+        catalog["catalogRevision"] = coverage.catalog_revision(catalog["entities"])
+        with self.assertRaises(ValueError):
+            coverage.report(catalog, {})
+
+    def test_real_v2_coverage_is_not_runtime_evidence(self):
+        catalog = json.loads((ROOT / "catalog/generated/entities.json").read_text())
+        output = coverage.report(catalog, coverage.opml_feeds(ROOT / "config/freshrss/opml/releases.opml"))
+        rows = {row["entityRef"]: row for row in output["services"]}
+        self.assertEqual(rows["component:default/garage"]["coverage"], "declared")
+        self.assertEqual(rows["component:default/keycloak"]["coverage"], "declared")
+        self.assertEqual(rows["resource:default/postgresql"]["coverage"], "declared")
+        self.assertEqual(rows["component:default/opencve"]["operationalState"], "planned")
+        self.assertGreater(output["summary"]["active"]["source_unmapped"], 0)
 
     def test_pinned_build(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -95,12 +136,9 @@ class OpenCVEContract(unittest.TestCase):
         self.assertEqual(len(cves), 1)
         data = rss.render_feed(cves, truncated, now)
         tree = ET.fromstring(data)
-        description = tree.findtext("channel/description")
-        item_description = tree.findtext("channel/item/description")
-        assert description is not None and item_description is not None
-        self.assertIn("Fenêtre bornée", description)
+        self.assertIn("Fenêtre bornée", tree.findtext("channel/description") or "")
         self.assertEqual(len(tree.findall("channel/item")), 1)
-        self.assertNotIn("<img", item_description)
+        self.assertNotIn("<img", tree.findtext("channel/item/description") or "")
         with tempfile.TemporaryDirectory() as tmp:
             dest = Path(tmp, "feed.xml")
             rss.atomic_write(dest, data)

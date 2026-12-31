@@ -24,6 +24,7 @@ metadata:
     - automation
     - iot
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/home-assistant/core/releases.atom
     albandrieu.com/status-source: truenas-app:home-assistant
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D

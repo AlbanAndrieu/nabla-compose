@@ -14,6 +14,7 @@ metadata:
     - data
     - object-storage
   annotations:
+    albandrieu.com/upstream-release-feed: https://git.deuxfleurs.fr/Deuxfleurs/garage/releases.rss
     albandrieu.com/bia-mtpd: P1D
     albandrieu.com/bia-rto: PT4H
     albandrieu.com/bia-rpo: PT1H
@@ -73,6 +74,7 @@ metadata:
     - data
     - administration
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/khairul169/garage-webui/releases.atom
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/garage/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:

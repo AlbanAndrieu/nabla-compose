@@ -233,7 +233,7 @@ repos:
         additional_dependencies: ["PyYAML==6.0.5"]
         pass_filenames: false
         files: >-
-          ^(catalog/generated/entities[.]json|config/freshrss/(?:opml/.*[.]opml|release-bindings[.]json|user-config[.]json)|config/litellm/app-keys[.]json|scripts/(?:security/(?:audit-release-feed-coverage|export-opencve-rss)[.]py|truenas/(?:register-litellm-app-keys[.]py|freshrss-user-config[.]sh|freshrss-reconcile-categories[.]php)|workstation/install-opencve[.]py)|tests/test_(?:opencve_freshrss_contract|release_feed_coverage)[.]py)$
+          ^(catalog/generated/entities[.]json|config/freshrss/(?:opml/.*[.]opml|user-config[.]json)|config/litellm/app-keys[.]json|scripts/(?:security/(?:audit-release-feed-coverage|export-opencve-rss)[.]py|truenas/(?:register-litellm-app-keys[.]py|freshrss-user-config[.]sh|freshrss-reconcile-categories[.]php)|workstation/install-opencve[.]py)|tests/test_(?:opencve_freshrss_contract|release_feed_coverage)[.]py)$
 
       - id: roadmap-portfolio-contract
         name: "📋 roadmap · Validate the canonical worklist"

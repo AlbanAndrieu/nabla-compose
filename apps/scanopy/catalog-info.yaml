@@ -19,6 +19,7 @@ metadata:
     - nist-identify
     - nist-detect
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/scanopy/scanopy/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-rpo: P7D
@@ -46,6 +47,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/scanopy/scanopy/releases.atom
   name: scanopy-daemon
   title: Scanopy Daemon
   description: Privileged network and container discovery scanner for Scanopy.

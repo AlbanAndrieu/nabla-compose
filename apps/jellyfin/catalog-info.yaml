@@ -11,6 +11,7 @@ metadata:
   tags:
     - media
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/jellyfin/jellyfin/releases.atom
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/jellyfin/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:

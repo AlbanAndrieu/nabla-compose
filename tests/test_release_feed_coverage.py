@@ -31,28 +31,28 @@ def fixture() -> dict:
 
 class ReleaseFeedCoverageTest(unittest.TestCase):
     def test_exact_identity_no_health_inference(self):
-        manifest = {"schemaVersion": 1, "bindings": {FEED: [REF]}}
-        result = audit.coverage(fixture(), {FEED, OTHER}, manifest)
-        self.assertEqual(result["counts"], {
-            "entities": 2, "mapped": 1, "unmapped": 1, "feeds": 2, "unboundFeeds": 1,
-        })
-        rows = {row["entityRef"]: row for row in result["entities"]}
-        self.assertEqual(rows[REF]["releaseFeedUrls"], [FEED])
-        self.assertEqual(rows[UNMAPPED]["mappingStatus"], "unmapped")
-        self.assertEqual(rows[UNMAPPED]["releaseFeedUrls"], [])
+        catalog = fixture()
+        catalog["entities"][0]["metadata"] = {"annotations": {audit.ANNOTATION: FEED}}
+        catalog["catalogRevision"] = audit.catalog_revision(catalog["entities"])
+        result = audit.report(catalog, {FEED: FEED, OTHER: OTHER})
+        rows = {row["entityRef"]: row for row in result["services"]}
+        self.assertEqual(rows[REF]["upstreamFeed"], FEED)
+        self.assertEqual(rows[REF]["coverage"], "declared")
+        self.assertEqual(rows[UNMAPPED]["coverage"], "source_unmapped")
         self.assertTrue(all(row["releaseEvidence"] == row["opencveEvidence"] == "NOT_RUN" for row in rows.values()))
-        self.assertEqual(result["unboundFeedUrls"], [OTHER])
-        self.assertEqual(result, audit.coverage(fixture(), {OTHER, FEED}, manifest))
+        self.assertEqual(result["unlinkedFeeds"], [OTHER])
+        self.assertEqual(result, audit.report(catalog, {OTHER: OTHER, FEED: FEED}))
 
     def test_stale_catalog_and_invalid_bindings_fail_closed(self):
-        for bindings in ({OTHER: [REF]}, {FEED: ["component:default/missing"]},
-                         {FEED: [REF, REF]}, {FEED: []}):
-            with self.subTest(bindings=bindings), self.assertRaises(ValueError):
-                audit.coverage(fixture(), {FEED}, {"schemaVersion": 1, "bindings": bindings})
         catalog = fixture()
         catalog["catalogRevision"] = "sha256:" + "0" * 64
         with self.assertRaisesRegex(ValueError, "revision"):
-            audit.coverage(catalog, {FEED}, {"schemaVersion": 1, "bindings": {}})
+            audit.report(catalog, {})
+        catalog = fixture()
+        catalog["entities"][0]["metadata"] = {"annotations": {audit.ANNOTATION: "http://example.test/unsafe"}}
+        catalog["catalogRevision"] = audit.catalog_revision(catalog["entities"])
+        with self.assertRaises(ValueError):
+            audit.report(catalog, {})
 
     def test_opml_rejects_duplicate_and_credential_urls(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -62,7 +62,7 @@ class ReleaseFeedCoverageTest(unittest.TestCase):
                     items = "".join(f'<outline xmlUrl="{url}" />' for url in urls)
                     path.write_text(f"<opml><head><title>Releases</title></head><body>{items}</body></opml>", encoding="utf-8")
                     with self.assertRaises(ValueError):
-                        audit.release_urls(path)
+                        audit.opml_feeds(path)
 
     def test_duplicate_json_keys_are_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -72,23 +72,22 @@ class ReleaseFeedCoverageTest(unittest.TestCase):
                 audit.read_json(path)
 
     def test_versioned_sources_cover_non_github_without_guessing(self):
-        result = audit.coverage(
+        result = audit.report(
             audit.read_json(ROOT / "catalog/generated/entities.json"),
-            audit.release_urls(ROOT / "config/freshrss/opml/releases.opml"),
-            audit.read_json(ROOT / "config/freshrss/release-bindings.json"),
+            audit.opml_feeds(ROOT / "config/freshrss/opml/releases.opml"),
         )
-        rows = {row["entityRef"]: row for row in result["entities"]}
-        self.assertEqual(rows["component:default/garage"]["releaseFeedUrls"], [
-            "https://git.deuxfleurs.fr/Deuxfleurs/garage/releases.rss",
-        ])
-        self.assertEqual(rows["resource:default/postgresql"]["releaseFeedUrls"], [
-            "https://www.postgresql.org/versions.rss",
-        ])
-        self.assertEqual(rows["component:default/opencve"]["releaseFeedUrls"], [
-            "https://github.com/opencve/opencve/releases.atom",
-        ])
+        rows = {row["entityRef"]: row for row in result["services"]}
+        self.assertEqual(rows["component:default/garage"]["upstreamFeed"], (
+            "https://git.deuxfleurs.fr/Deuxfleurs/garage/releases.rss"
+        ))
+        self.assertEqual(rows["resource:default/postgresql"]["upstreamFeed"], (
+            "https://www.postgresql.org/versions.rss"
+        ))
+        self.assertEqual(rows["component:default/opencve"]["upstreamFeed"], (
+            "https://github.com/opencve/opencve/releases.atom"
+        ))
         self.assertEqual(rows["component:default/opencve"]["opencveEvidence"], "NOT_RUN")
-        self.assertGreater(result["counts"]["unmapped"], 0)
+        self.assertGreater(result["summary"]["active"]["source_unmapped"], 0)
 
 
 if __name__ == "__main__":
