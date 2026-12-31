@@ -107,7 +107,7 @@ services:
   #  max-size: "10m"
   #  max-file: "20"
   kibana:
-    image: kibana:4.5.1@sha256:1682f6e072172744e728c15bbb9eb60eff4b95a1c58db09a8625dd5a6c3d700e
+    image: kibana:9.5.8@sha256:481b5db45aa27b36f76680b7c7c3438c88a097773cb999790bfb70f59e3e7e41
     container_name: kibana
     ports:
       - 5601:5601
@@ -118,7 +118,7 @@ services:
   #  max-size: "10m"
   #  max-file: "20"
   grafana:
-    image: grafana/grafana:3.0.4@sha256:14935145d8f755f2f94109ace4479f0590226211e40094f77c8074963437f50e
+    image: grafana/grafana:13.4.1@sha256:5733544633c2af3000acf7cb689848aaa9a87f8562d15e3f27b3f0f1341263a7
     ports:
       - 30037:3000
     links:

@@ -1,4 +1,4 @@
-FROM docker.io/library/logstash:8.19.20@sha256:031850f888e721db9b3c59f13c31a7f532c464bad035f54fac299fd3f7797650
+FROM docker.io/library/logstash:9.5.8@sha256:15a7b6932e49b0e8e3f345bca0ddb7490593018c61eaa510dd3f58084e979411
 LABEL name="nabla-wazuh-logstash" \
       version="8.19.20"
 RUN bin/logstash-plugin install logstash-output-opensearch
