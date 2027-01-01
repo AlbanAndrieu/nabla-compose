@@ -10,7 +10,7 @@ x-logging: &nabla-logging
 services:
   scanopy-daemon:
     logging: *nabla-logging
-    image: ghcr.io/scanopy/scanopy/daemon:v0.19.5@sha256:6b1acbde375dd2306aca6eba9388a94b7b28fb66eca46ffe484d4ce487b1d4c6
+    image: ghcr.io/scanopy/scanopy/daemon:v0.20.9@sha256:d1dfd19f703b82cfb60c2115e20493b8dade4f8e403f67dc6f4db701029d9df3
     container_name: scanopy-daemon
     # 17 zombies under scanopy, litellm and ntopng on 16/11: tini reaps them.
     init: true
@@ -61,7 +61,7 @@ services:
 
   scanopy:
     logging: *nabla-logging
-    image: ghcr.io/scanopy/scanopy/server:v0.19.5@sha256:ec6a9b23af5094c009cb61d3078b4ba25c01471c9c3a126566b735b5df9cee3f
+    image: ghcr.io/scanopy/scanopy/server:v0.20.9@sha256:f1b15247c87cd47c8a4a13f01d476e5cc5682506da91565bd63a2e80591dd33e
     security_opt:
       - no-new-privileges:true
     container_name: scanopy
