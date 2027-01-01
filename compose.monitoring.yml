@@ -16,7 +16,7 @@ services:
     networks: [intranet]
 
   telegraf:
-    image: telegraf:1.35.4@sha256:81d1898c9ac3065eec656e6f7d4f3b696fe09202471acb94d8ccfc13a84ba200
+    image: telegraf:1.41.0@sha256:ee9a722c3624091e0cd106ebcd3197924d5f54c329f9011c3a392abf96790c6e
     container_name: telegraf
     restart: always
     volumes:
