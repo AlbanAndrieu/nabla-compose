@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:530fb4dba42070a773bf16013382bf9795a8782dc90b073e36e7e58b15dd41ec",
+  "catalogRevision": "sha256:508bd016210b2c4c4a9df0d9c887a155d80ef67a0aeb12c9e1418950ca1c8191",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -12498,7 +12498,7 @@
         "runtime": {
           "appId": "kafka",
           "containerService": "kafka",
-          "image": "confluentinc/cp-kafka:7.6.15@sha256:6f2d03d3f72f52963558b013848e4c8b50c65a9f1b6de88ba9c20120f7e95801",
+          "image": "confluentinc/cp-kafka:8.4.1@sha256:aacc720b6b59b90ca1e27676dc4524e45e1cf60ae23fe6a149c7958eac2af3f5",
           "provider": "truenas-app",
           "source": "apps/kafka/compose.yml#services/kafka"
         },

@@ -10,7 +10,7 @@ x-logging: &nabla-logging
 services:
   kafka:
     logging: *nabla-logging
-    image: confluentinc/cp-kafka:7.6.15@sha256:6f2d03d3f72f52963558b013848e4c8b50c65a9f1b6de88ba9c20120f7e95801
+    image: confluentinc/cp-kafka:8.4.1@sha256:aacc720b6b59b90ca1e27676dc4524e45e1cf60ae23fe6a149c7958eac2af3f5
     security_opt:
       - no-new-privileges:true
     labels:
