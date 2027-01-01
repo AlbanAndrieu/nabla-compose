@@ -121,3 +121,32 @@ jobs:
             grafana/loki:3.7.11@sha256:4c86f2ad5003304c8da84d29da2279b04eb999d716f8089c88e4fa4a44b0781e \
             -config.file=/config/loki.yml \
             -verify-config=true
+
+      - name: Validate Tempo configuration on the declared image
+        shell: bash
+        run: |
+          # Use the exact Compose image, so Renovate cannot leave the validator behind.
+          image="$(python -c 'import yaml; print(yaml.safe_load(open("apps/grafana/compose.yml"))["services"]["tempo"]["image"])')"
+          [[ "$image" =~ ^grafana/tempo:[0-9]+[.][0-9]+[.][0-9]+@sha256:[0-9a-f]{64}$ ]]
+          for delay in 5 15 0; do
+            if docker pull --quiet "$image"; then
+              break
+            fi
+            if [[ "$delay" == 0 ]]; then
+              echo "::error::Tempo image pull failed"
+              exit 1
+            fi
+            sleep "$delay"
+          done
+          docker run --rm --pull=never \
+            --network none \
+            --read-only \
+            --tmpfs /tmp \
+            --tmpfs /var/tempo:rw,mode=1777 \
+            --cap-drop ALL \
+            --security-opt no-new-privileges \
+            -v "${PWD}/apps/grafana/config/tempo.yml:/config/tempo.yml:ro" \
+            "$image" \
+            -target=all \
+            -config.file=/config/tempo.yml \
+            -config.verify

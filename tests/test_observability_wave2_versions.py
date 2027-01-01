@@ -48,6 +48,33 @@ class ObservabilityWave2VersionsTest(unittest.TestCase):
         self.assertIn("/mnt/cpool/loki:/loki", source)
         self.assertIn("-verify-config=true", ci)
 
+    def test_tempo_major_upgrade_keeps_monolithic_private_storage(self) -> None:
+        service = yaml.safe_load(text(LOKI))["services"]["tempo"]
+        self.assertRegex(service["image"], r"^grafana/tempo:3[.]\d+[.]\d+@sha256:[0-9a-f]{64}$")
+        self.assertEqual(service["command"], ["-target=all", "-config.file=/etc/tempo/config.yml"])
+        self.assertNotIn("ports", service)
+        self.assertIn("/mnt/cpool/tempo:/var/tempo", service["volumes"])
+        self.assertIn("./config/tempo.yml:/etc/tempo/config.yml:ro", service["volumes"])
+        config = yaml.safe_load(text(LOKI.parent / "config/tempo.yml"))
+        self.assertEqual(config["storage"]["trace"]["backend"], "local")
+        self.assertEqual(config["storage"]["trace"]["wal"]["path"], "/var/tempo/wal")
+        self.assertEqual(config["storage"]["trace"]["local"]["path"], "/var/tempo/traces")
+        self.assertFalse({"ingester", "ingester_client", "compactor", "metrics_generator_client", "ingest"} & set(config))
+        self.assertEqual(config["server"]["http_listen_port"], 3200)
+        self.assertEqual(config["distributor"]["receivers"]["otlp"]["protocols"]["grpc"]["endpoint"], "0.0.0.0:4317")
+
+    def test_tempo_ci_reads_compose_pin_and_validates_without_starting(self) -> None:
+        workflow = yaml.load(text(WORKFLOW), Loader=yaml.BaseLoader)
+        step = next(s for s in workflow["jobs"]["validate"]["steps"] if s["name"].startswith("Validate Tempo"))
+        run = step["run"]
+        for marker in ('["services"]["tempo"]["image"]', "@sha256:", "docker pull", '--pull=never',
+                       "--network none", "--read-only", "--cap-drop ALL", "no-new-privileges",
+                       "/config/tempo.yml:ro", "-target=all", "-config.verify"):
+            self.assertIn(marker, run)
+        self.assertNotIn("verify-errors-only", run)
+        self.assertNotIn("/mnt/cpool", run)
+        self.assertNotIn("continue-on-error", step)
+
     def test_observability_ci_can_be_a_required_check(self) -> None:
         # Path filter: check never reported, PR blocked. Skipped job: counted as passed.
         workflow = yaml.load(text(WORKFLOW), Loader=yaml.BaseLoader)

@@ -211,6 +211,7 @@ services:
         conditions:
           - "[STATUS] == 200"
     command:
+      - -target=all
       - -config.file=/etc/tempo/config.yml
     # Published by observability-gateway only.
     volumes:
