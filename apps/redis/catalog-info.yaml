@@ -13,6 +13,7 @@ metadata:
     - data
     - cache
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/redis/redis/releases.atom
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/redis/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:
@@ -33,6 +34,7 @@ metadata:
   tags:
     - redis
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/oliver006/redis_exporter/releases.atom
     albandrieu.com/migration-provenance: legacy-homarr-compose
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D

@@ -14,6 +14,7 @@ metadata:
     - ai
     - document-processing
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/docling-project/docling-serve/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-rpo: P7D

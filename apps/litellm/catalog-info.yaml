@@ -14,6 +14,7 @@ metadata:
     - gateway
     - inference
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/BerriAI/litellm/releases.atom
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/litellm/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:
