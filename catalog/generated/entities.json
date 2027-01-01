@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:530fb4dba42070a773bf16013382bf9795a8782dc90b073e36e7e58b15dd41ec",
+  "catalogRevision": "sha256:67fc87957e237d9e29efbc8f0c5dc2bd82693b56eff7b9eca21f813edeb78052",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -4700,7 +4700,7 @@
         "runtime": {
           "appId": "langfuse",
           "containerService": "langfuse-worker",
-          "image": "ghcr.io/langfuse/langfuse-worker:4.30.0@sha256:00bc13c8da68fb77c55bcba0c1c16377f1f360ffb17206dbc708912ce4e3afb5",
+          "image": "ghcr.io/langfuse/langfuse-worker:4.108.0@sha256:eac0b45afe9c5ed410aac1b4f4e18737100dac7be3bf44037945356a272980de",
           "provider": "truenas-app",
           "source": "apps/langfuse/compose.yml#services/langfuse-worker"
         },
