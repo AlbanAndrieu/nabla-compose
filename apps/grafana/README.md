@@ -164,7 +164,37 @@ to Mimir through the gateway, and syslog to port 1514/udp. To administer a
 backend, use `docker exec` on TrueNAS; never widen the allowlist for a one-off
 command.
 
-Rollback: revert the commit and redeploy the App; no data is touched.
+Gateway-only rollback: revert the gateway change and redeploy the App; for a Tempo major-version migration, follow the separate data recovery procedure below.
+
+### Migration majeure Tempo 2.10 → 3.1 (H05/H14)
+
+Le passage à 3.1.2 (#895) conserve le mode monolithique explicite (`-target=all`),
+le backend local et le dataset `/mnt/cpool/tempo`. Pas de Kafka supplémentaire,
+de ports publiés, de modification de rétention ou de relèvement RAM implicite.
+La configuration n'utilise aucun des anciens blocs retirés par Tempo 3.
+Le job Observability CI vérifie la configuration avec l'image épinglée du
+Compose, sans lancer le service, sans réseau ni montage des données réelles.
+
+Avant toute activation autorisée : relever la version et le pic RAM/IO
+actuels (limite 128 MiB à qualifier), conserver les identifiants de quelques
+traces historiques, arrêter proprement Tempo dans une fenêtre de maintenance,
+puis réaliser et vérifier une sauvegarde cohérente du dataset (WAL et blocs),
+la configuration et l'image 2.10.11. Le retour direct de la version 3 vers 2
+sur les mêmes données n'est pas supporté : restaurer la copie pré-migration
+dans un espace séparé après arrêt, ne jamais effacer ni écraser les blocs
+nouveaux. Préserver les données 3.x pour analyse avant tout retour arrière.
+
+Après activation : exécuter `bash scripts/observability/verify-stack.sh --strict`
+et la recette OTLP `bash scripts/observability/verify-otlp.sh` (émissions synthétiques
+contrôlées, uniquement en mode workstation autorisé). Vérifier les traces
+antérieures et nouvelles dans Grafana et surveiller logs, OOM, I/O et mémoire ;
+les anciennes traces RF3 restent lisibles mais les métriques TraceQL peuvent
+être limitées aux nouveaux blocs RF1. Recette réelle : **NOT_RUN**. Un
+`/ready` seul ne démontre ni l'ingestion ni la conservation des traces.
+
+Sources : [migration monolithique](https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/migrate-to-3/),
+[configuration locale](https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/deploy/locally/linux/),
+[montée de version](https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/upgrade/).
 
 ### pfSense dashboards
 

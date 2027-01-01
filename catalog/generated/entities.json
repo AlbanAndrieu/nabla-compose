@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:cbd06cc8d99e9b69b9cd448b7aaf1a6edb6eab28f4c5c51386992e22fd0686ef",
+  "catalogRevision": "sha256:00ab1b6757d8d1d995d51d8f62def9b29d62ce645c65b9d5b8674df1a5b559cb",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -14022,7 +14022,7 @@
         "runtime": {
           "appId": "grafana",
           "containerService": "tempo",
-          "image": "grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745",
+          "image": "grafana/tempo:3.1.2@sha256:9864b014568ad47fb5e8aab0a7b177c93fd4c0de73d80b2d7375a17cf0b0a731",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/tempo"
         },
