@@ -341,6 +341,10 @@ DAST-03/06 : [tâches OpenSpec](../openspec/changes/add-agentic-dast-infrastruct
 - DAST-02 : [ansible-workstation](https://github.com/AlbanAndrieu/ansible-workstation/tree/docs/agentic-dast-openspec/openspec/changes/add-isolated-dast-worker)
 - DAST-07 : [nabla-site-alban](https://github.com/AlbanAndrieu/nabla-site-alban/tree/docs/agentic-dast-openspec/openspec/changes/add-agentic-dast-dashboard)
 
+### H13/AISEC — Nabla CyberBench (27/12/2026)
+
+**SPECIFIED, runtime NOT_RUN** : préparation P0 des modèles 8B, P1 assistance CTEM/sources et Atlas, P2 assistant SOC/SOAR simulé, P3 étude XDR/Deception. [Contrat transverse et responsabilités CB-01–09](../openspec/changes/add-cyberbench-infrastructure/design.md) ; [tâches Compose](../openspec/changes/add-cyberbench-infrastructure/tasks.md). Aucun changement de priorité H17→H05→H13→H10→H16→H04→H19→H18, aucune activation implicite ni nouvelle plate-forme. Les contrats CTEM et alertes existants restent canoniques.
+
 - H17 (30/12) : régénération des quatre projections V2 après modification
   d'images par Renovate, même branche, allowlist exacte et vérification
   du générateur. Patch/minor hors exceptions de déploiement : auto-merge
