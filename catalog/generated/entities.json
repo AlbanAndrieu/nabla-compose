@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:8cf45657c19674c4b2f6ef6b4fa979c9887324944b3f119b89f145b17c549061",
+  "catalogRevision": "sha256:3f4bc703b1b47a02e7dae493f6eddb3a5438cacd030b550930b37813681ab274",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -5343,7 +5343,7 @@
         "runtime": {
           "appId": "mcp-grafana",
           "containerService": "mcp-grafana",
-          "image": "grafana/mcp-grafana:1.6.3-alpine@sha256:76bc217d075ee6b3336ce54090ca27716493f39ba8e0feeaac1953ffe53cd639",
+          "image": "grafana/mcp-grafana:2.10.0-alpine@sha256:83f3c84493fe1c5b1edb49d46ca8b71d22154674dde2ba7d9e064ae27a004088",
           "provider": "truenas-app",
           "source": "apps/mcp-grafana/compose.yml#services/mcp-grafana"
         },

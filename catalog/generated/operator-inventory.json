@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:8cf45657c19674c4b2f6ef6b4fa979c9887324944b3f119b89f145b17c549061",
+  "catalogRevision": "sha256:3f4bc703b1b47a02e7dae493f6eddb3a5438cacd030b550930b37813681ab274",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "adguardhome": "component:default/adguardhome",

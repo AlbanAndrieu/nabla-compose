@@ -6,7 +6,7 @@ Read this first, then only the task's skill and the smallest relevant source/tes
 
 - **Each tool call rereads the whole context.** Batch independent reads; chain edit, test and diff in one command; write logs to a file and print only the useful failure. Never poll: run in background with notification (`AGENT_PASS_WAIT`, see playbook).
 - One task, one PR: record HEAD SHA, changed paths and authoritative test. No recursive reads of the repository, submodules, vendored references, old incidents or full logs; do not repeat completed migrations.
-- Load **one or two** `.agents/skills/*/SKILL.md`: `nabla-service-catalog` (mandatory for service/metadata edits), `homelab-secrets`, `pfsense-api-debugging`, and for CI/release load `local-first-quality`. Only for an explicit security audit, vulnerability review or source-first pen-test request, load `security-audit` and preserve its sandbox, independent-validation and incomplete-run rules.
+- Load **one or two** `.agents/skills/*/SKILL.md`: `nabla-service-catalog` (mandatory for service/metadata), `homelab-secrets`, `pfsense-api-debugging`, `homelab-incident-response` (incident), for CI/release load `local-first-quality`. Only for explicit security audit, vulnerability review or source-first pen-test, load `security-audit` and preserve its sandbox, independent-validation and incomplete-run rules.
 - **Context7 is documentation-only and free-first**; load `context7-docs` on demand. The `repository/runtime evidence remains authoritative`.
 - Routing: priority → `docs/roadmap-portfolio.md`; next acceptance → `docs/roadmap.md`; operation → `docs/runbooks/README.md`. A token limit never excuses missing security or functional validation.
 
