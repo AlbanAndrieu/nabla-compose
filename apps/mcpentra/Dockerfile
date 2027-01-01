@@ -1,5 +1,5 @@
 # Lokka (Microsoft Graph MCP, stdio only) behind mcp-proxy (streamable HTTP, inbound bearer).
-FROM python:3.13-alpine@sha256:9ef1a599f863231c3d91e941389bfdc4a2d6070557243d54df1a4e57015b960e
+FROM python:3.15-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
 
 # Single-maintainer community package: version AND tarball digest pinned; bump only after
 # reviewing the upstream diff (README.md). 2.1.2 (19/06/2026): 2.2.0 was two days old on 04/12.
