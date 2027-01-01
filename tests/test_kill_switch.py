@@ -85,11 +85,12 @@ def test_nftables_keeps_ssh_lan_and_default_drops() -> None:
     assert "tcp dport 9922 accept" in ruleset
     assert "ip saddr 172.17.0.0/24 accept" in ruleset
     assert "ip daddr 172.17.0.0/24 accept" in ruleset
-    assert "ct state established,related accept" in ruleset
+    assert "ct state established,related accept" not in ruleset
+    assert "    tcp dport 9922 accept" not in ruleset
 
 
 def test_disarm_deletes_firewall_then_restarts_critical_first() -> None:
-    armed = {"stopped": [
+    armed = {"version": 2, "firewall_applied": True, "stopped": [
         {"target": "grafana", "provider": "midclt", "host": "truenas"},
         {"target": "postgresql", "provider": "midclt", "host": "truenas"},
         {"target": "defectdojo", "provider": "midclt", "host": "truenas"},
@@ -99,7 +100,7 @@ def test_disarm_deletes_firewall_then_restarts_critical_first() -> None:
     restarts = [a["target"] for a in plan if a["kind"] == "start"]
     # descending: critical (postgresql) before high (defectdojo) before low (grafana)
     assert restarts.index("postgresql") < restarts.index("defectdojo") < restarts.index("grafana")
-    assert plan[-1]["kind"] == "start+manual-unlock"
+    assert all(a["target"] != "vaultwarden" for a in plan)
 
 
 NS = "nabla-killswitch"
@@ -165,7 +166,7 @@ def test_disarm_apply_runs_nothing_when_unlock_fails() -> None:
     execute.assert_not_called()
 
 
-ARMED = {"stopped": [
+ARMED = {"version": 2, "firewall_applied": True, "pending": None, "uncertain": [], "stopped": [
     {"target": "grafana", "provider": "midclt", "host": "truenas"},
     {"target": "localai", "provider": "docker", "host": "workstation"},
 ]}
@@ -184,6 +185,7 @@ def _disarm(tmp_path: Path, guard_status: int) -> tuple[int, list[list[str]], bo
 
     args = mock.Mock(apply=True, include_critical=False)
     with mock.patch.object(KS, "check_unlock", return_value=True), \
+            mock.patch.object(KS, "_verify_action"), \
             mock.patch.object(KS.subprocess, "run", side_effect=run):
         code = KS.cmd_disarm(config, TIERS, [], args)
     return code, calls, state_file.exists()
@@ -200,7 +202,7 @@ def test_disarm_guards_every_truenas_restart(tmp_path) -> None:
     assert code == 0 and not still_armed
     starts = [c for c in calls if "app.start" in c or c[-2] == "start"]
     remote = [c for c in starts if c[0] == "ssh"]
-    assert len(remote) == 2  # grafana and vaultwarden
+    assert len(remote) == 1  # only confirmed stopped grafana
     assert all(c[4:6] + c[6:10] == ["sudo", "-n", *KS.GUARD] for c in remote)
     assert ["docker", "start", "localai"] in starts  # the workstation has no profile
 
@@ -319,3 +321,95 @@ def test_arm_dry_run_executes_nothing() -> None:
     with mock.patch.object(KS.subprocess, "run") as run:
         assert KS.main(["arm"]) == 0
     run.assert_not_called()
+
+
+def test_active_plan_skips_inactive_and_deduplicates_runtime_aliases() -> None:
+    services = [
+        {"id": "litellm", "runtime": {"appId": "ai"}},
+        {"id": "openwebui", "runtime": {"appId": "ai"}},
+    ]
+    with mock.patch.object(KS, "_capture", return_value="cloudflared\trunning\nvaultwarden\texited\n") as capture:
+        actions = KS._active_actions(CONFIG, TIERS, services, {"openwebui", "grafana"}, False)
+    assert sum(a.get("runtime_target") == "ai" for a in actions) == 1
+    assert {a["target"] for a in actions if a["kind"] in KS.STOP_KINDS} == {
+        "cloudflared", "litellm", "grafana"
+    }
+    assert capture.call_count == 2
+
+
+def test_partial_arm_persists_intent_and_confirmed_results(tmp_path) -> None:
+    state_file = tmp_path / "armed.json"
+    cfg = {**CONFIG, "unlock": {**CONFIG["unlock"], "state_file": str(state_file)}}
+    actions = [KS._action("1-ingress", "stop", "cloudflared", "docker"),
+               KS._action("2-ai-bots", "stop", "grafana"),
+               KS._action("4-firewall", "nft-apply", "nabla_killswitch", "nft")]
+    def execute(block, *_args, **_kwargs):
+        action = block[0]
+        assert json.loads(state_file.read_text())["pending"] == action
+        if action["target"] == "grafana":
+            raise subprocess.CalledProcessError(1, ["fake"])
+    args = mock.Mock(apply=True, acknowledge=KS.ARM_ACK, include_critical=False)
+    with mock.patch.object(KS, "live_running_catalog_ids", return_value=set()), \
+            mock.patch.object(KS, "_active_actions", return_value=actions), \
+            mock.patch.object(KS, "_capture", return_value=""), \
+            mock.patch.object(KS, "_verify_action"), \
+            mock.patch.object(KS, "_execute", side_effect=execute):
+        assert KS.cmd_arm(cfg, TIERS, [], args) == 2
+    state = json.loads(state_file.read_text())
+    assert [a["target"] for a in state["stopped"]] == ["cloudflared"]
+    assert [a["target"] for a in state["uncertain"]] == ["grafana"]
+    assert state["firewall_applied"] is True
+    assert state_file.stat().st_mode & 0o777 == 0o600
+    with mock.patch.object(KS, "live_running_catalog_ids") as live:
+        assert KS.cmd_arm(cfg, TIERS, [], args) == 2
+    live.assert_not_called()
+
+
+def test_disarm_refuses_no_journal_or_uncertain_until_review(tmp_path) -> None:
+    state_file = tmp_path / "armed.json"
+    cfg = {**CONFIG, "unlock": {**CONFIG["unlock"], "state_file": str(state_file)}}
+    args = mock.Mock(apply=True, acknowledge="", include_critical=False)
+    with mock.patch.object(KS, "check_unlock", return_value=True), \
+            mock.patch.object(KS, "_execute") as execute:
+        assert KS.cmd_disarm(cfg, TIERS, [], args) == 2
+        KS._write_state(cfg, {**ARMED, "pending": KS._action("4-firewall", "nft-apply", "fw")})
+        assert KS.cmd_disarm(cfg, TIERS, [], args) == 2
+    execute.assert_not_called()
+
+
+def test_failing_disarm_keeps_remaining_work_and_does_not_open_ingress(tmp_path) -> None:
+    sf = tmp_path / "armed.json"
+    cfg = {**CONFIG, "unlock": {**CONFIG["unlock"], "state_file": str(sf)}}
+    entries = [KS._action("1-ingress", "stop", "cloudflared", "docker"),
+               KS._action("5-shutdown", "stop", "grafana")]
+    KS._write_state(cfg, {**ARMED, "stopped": entries})
+    def execute(block, *_args, **_kwargs):
+        if block[0]["target"] == "grafana":
+            raise subprocess.CalledProcessError(1, ["fake"])
+    args = mock.Mock(apply=True, acknowledge="", include_critical=False)
+    with mock.patch.object(KS, "check_unlock", return_value=True), \
+            mock.patch.object(KS, "_run"), \
+            mock.patch.object(KS, "_verify_action"), \
+            mock.patch.object(KS, "_execute", side_effect=execute) as run:
+        assert KS.cmd_disarm(cfg, TIERS, [], args) == 2
+    state = json.loads(sf.read_text())
+    assert state["firewall_applied"] is False
+    assert len(state["stopped"]) == 2
+    assert state["uncertain"][0]["target"] == "grafana"
+    assert all(c.args[0][0]["target"] != "cloudflared" for c in run.call_args_list)
+
+
+def test_verify_action_rejects_successful_command_without_expected_runtime_state() -> None:
+    action = KS._action("1-ingress", "stop", "cloudflared", "docker")
+    with mock.patch.object(KS, "_capture", return_value="running"):
+        with pytest.raises(ValueError):
+            KS._verify_action(action, [], CONFIG)
+    with mock.patch.object(KS, "_capture", return_value="exited"):
+        KS._verify_action(action, [], CONFIG)
+
+
+def test_missing_docod_is_partial_not_already_stopped() -> None:
+    with mock.patch.object(KS, "_capture", return_value=""):
+        actions = KS._active_actions(CONFIG, TIERS, [], set(), False)
+    assert any(a["target"] == "cloudflared" and a["kind"] == "unresolved" for a in actions)
+    assert any(a["kind"] == "nft-apply" for a in actions)

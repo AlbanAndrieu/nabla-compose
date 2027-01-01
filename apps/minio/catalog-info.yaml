@@ -2,6 +2,8 @@
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/minio/minio/releases.atom
   name: minio
   title: MinIO
   labels:
@@ -9,10 +11,10 @@ metadata:
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
-  - data
+    - data
   links:
-  - url: http://172.17.0.24:9091
-    title: Application
+    - url: http://172.17.0.24:9091
+      title: Application
 spec:
   type: object-storage
   owner: group:default/nabla-platform

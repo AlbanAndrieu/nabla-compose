@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Droit international de la famille, institutions et veille juridique. -->
+<opml version="2.0">
+  <head>
+    <title>Bababou - Droit</title>
+  </head>
+  <body>
+    <outline text="Bababou - Droit">
+      <outline type="rss" text="HCCH Actualités" xmlUrl="https://www.hcch.net/fr/news-archive/rss" />
+      <outline type="rss" text="HCCH News" xmlUrl="https://www.hcch.net/en/news-archive/rss" />
+      <outline type="rss" text="International Divorce" xmlUrl="https://international-divorce.com/feed/" />
+      <outline type="rss" text="International Family Law Group" xmlUrl="https://iflg.uk.com/feed" />
+      <outline type="rss" text="Ministère de la Justice" xmlUrl="https://www.justice.gouv.fr/rss.xml" />
+      <outline type="rss" text="Défenseur des droits" xmlUrl="https://www.defenseurdesdroits.fr/rss.xml" />
+      <outline type="rss" text="Transparency Project" xmlUrl="https://transparencyproject.org.uk/feed/" />
+      <outline type="rss" text="Family Law Week" xmlUrl="https://www.familylawweek.co.uk/feed/" />
+      <outline type="rss" text="Coram Children's Legal Centre" xmlUrl="https://childrenslegalcentre.com/feed/" />
+      <outline type="rss" text="Dalloz Actualité" xmlUrl="https://www.dalloz-actualite.fr/rss.xml" />
+    </outline>
+  </body>
+</opml>

@@ -34,6 +34,7 @@ metadata:
     - observability
     - messaging
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/DanielQSJ/kafka_exporter/releases.atom
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/kafka/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:

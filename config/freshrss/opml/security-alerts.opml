@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Official advisories; CVE-per-item feeds (cvefeed.io) are left out because the Webhook filter matches every CVE title. -->
+<!-- Avis éditeurs/institutionnels ; les releases du logiciel OpenCVE sont dans Releases, les vrais avis OpenCVE font l’objet de REL-01. -->
 <opml version="2.0">
-  <head><title>Alertes sécurité</title></head>
+  <head>
+    <title>Alertes sécurité</title>
+  </head>
   <body>
     <outline text="Alertes sécurité">
-      <outline type="rss" text="CERT-FR Alertes" xmlUrl="https://cert.cyber.gouv.fr/alerte/feed/"/>
-      <outline type="rss" text="CERT-FR Avis" xmlUrl="https://cert.cyber.gouv.fr/avis/feed/"/>
-      <outline type="rss" text="CISA Cybersecurity Advisories" xmlUrl="https://www.cisa.gov/cybersecurity-advisories/all.xml"/>
-      <outline type="rss" text="OpenCVE releases" xmlUrl="https://github.com/opencve/opencve/releases.atom"/>
+      <outline type="rss" text="CERT-FR Alertes" xmlUrl="https://cert.cyber.gouv.fr/alerte/feed/" />
+      <outline type="rss" text="CERT-FR Avis" xmlUrl="https://cert.cyber.gouv.fr/avis/feed/" />
+      <outline type="rss" text="CISA Cybersecurity Advisories" xmlUrl="https://www.cisa.gov/cybersecurity-advisories/all.xml" />
     </outline>
   </body>
 </opml>

@@ -13,6 +13,7 @@ metadata:
     - observability
     - mcp
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/grafana/mcp-grafana/releases.atom
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/mcp-grafana/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:
