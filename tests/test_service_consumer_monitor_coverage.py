@@ -23,7 +23,8 @@ def test_native_monitors_are_projected_without_duplication() -> None:
     assert len(native_ids) == len(set(native_ids))
     assert len(generated_ids) == len(set(generated_ids))
     assert set(generated_ids) <= set(native_ids)
-    assert len(generated_ids) == len(autokuma)
+    # Uptime Kuma garde en plus, en pause, les services arrêtés que Gatus ne sonde pas.
+    assert set(generated_ids) == {item["id"] for item in autokuma if not item.get("create_paused")}
     assert len({item["name"] for item in autokuma}) == len(autokuma)
 
 

@@ -73,6 +73,17 @@
       "models": ["coder", "coder-small", "gpt-6-astra", "gpt-4.1-code"],
       "maxBudgetUsd": 20,
       "budgetDuration": "7d"
+    },
+    {
+      "alias": "opencve-summary",
+      "runtimeFile": "/mnt/cpool/secrets/runtime/opencve/.env.secrets",
+      "variable": "OPENCVE_LITELLM_API_KEY",
+      "models": ["gpt-4.1"],
+      "maxBudgetUsd": 4,
+      "budgetDuration": "7d",
+      "strictPolicy": true,
+      "maxParallelRequests": 1,
+      "rpmLimit": 6
     }
   ]
 }

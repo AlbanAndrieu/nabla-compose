@@ -1,3 +1,73 @@
+# [0.272.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.271.0...0.272.0) (2027-01-01)
+
+
+### Features
+
+* **security:** add incident response skill and recoverable kill switch ([#925](https://github.com/AlbanAndrieu/nabla-compose/issues/925)) ([a013314](https://github.com/AlbanAndrieu/nabla-compose/commit/a0133143b7ade9cf16ffec9d9438328ff5c817c0))
+
+# [0.271.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.270.0...0.271.0) (2027-01-01)
+
+
+### Features
+
+* **security:** expand reviewed releases for catalog V2 ([#924](https://github.com/AlbanAndrieu/nabla-compose/issues/924)) ([29c1627](https://github.com/AlbanAndrieu/nabla-compose/commit/29c1627246f5fcc0a1501f2a807ac0599bfc6d41))
+
+# [0.270.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.269.0...0.270.0) (2026-12-31)
+
+
+### Features
+
+* **security:** OpenCVE, FreshRSS release feeds and budgeted GPT-4.1 ([#923](https://github.com/AlbanAndrieu/nabla-compose/issues/923)) ([d5bee7b](https://github.com/AlbanAndrieu/nabla-compose/commit/d5bee7b4de1da1b19e407ce4a95851601518c164))
+
+# [0.269.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.5...0.269.0) (2026-12-31)
+
+
+### Features
+
+* **litellm:** porter le budget du coder à 250 USD et réactiver les services ([#922](https://github.com/AlbanAndrieu/nabla-compose/issues/922)) ([289776d](https://github.com/AlbanAndrieu/nabla-compose/commit/289776dddda9523f471ca556b34818afda004ba6))
+
+## [0.268.5](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.4...0.268.5) (2026-12-31)
+
+
+### Bug Fixes
+
+* **test:** isolate host readiness probes and reconcile H20 ([#921](https://github.com/AlbanAndrieu/nabla-compose/issues/921)) ([df95791](https://github.com/AlbanAndrieu/nabla-compose/commit/df95791aa7328689d973ef5694daa8064f4489ba))
+
+## [0.268.4](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.3...0.268.4) (2026-12-31)
+
+
+### Bug Fixes
+
+* **traefik:** charger l'extension CrowdSec depuis le disque ([#920](https://github.com/AlbanAndrieu/nabla-compose/issues/920)) ([a18596e](https://github.com/AlbanAndrieu/nabla-compose/commit/a18596e8804df42ca4c82ad82f8b4dcdafa88c13))
+
+## [0.268.3](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.2...0.268.3) (2026-12-30)
+
+
+### Bug Fixes
+
+* **ctem:** bind findings evidence to import generation and reconcile roadmap ([#911](https://github.com/AlbanAndrieu/nabla-compose/issues/911)) ([d0baaa7](https://github.com/AlbanAndrieu/nabla-compose/commit/d0baaa7fc6c7555cf4a9a157baf5365133aabb01))
+
+## [0.268.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.1...0.268.2) (2026-12-30)
+
+
+### Bug Fixes
+
+* **monitoring:** garder en pause les moniteurs des services arrêtés ([#919](https://github.com/AlbanAndrieu/nabla-compose/issues/919)) ([3be7b14](https://github.com/AlbanAndrieu/nabla-compose/commit/3be7b14a30f3a04d1aa3da1c37e7bc4cec475e65))
+
+## [0.268.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.0...0.268.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **truenas:** ne plus construire FastAPI Sample sur l'hôte ([#917](https://github.com/AlbanAndrieu/nabla-compose/issues/917)) ([5435e46](https://github.com/AlbanAndrieu/nabla-compose/commit/5435e4600d53c56a086b7543688f3ffaa3e82437))
+
+# [0.268.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.267.2...0.268.0) (2026-12-30)
+
+
+### Features
+
+* **deps:** regenerate catalog V2 after Renovate and harmonize automerge ([#914](https://github.com/AlbanAndrieu/nabla-compose/issues/914)) ([1ca8484](https://github.com/AlbanAndrieu/nabla-compose/commit/1ca84842ca373236fc1c130f3ebf43b3bbcc42a7))
+
 ## [0.267.2](https://github.com/AlbanAndrieu/nabla-compose/compare/0.267.1...0.267.2) (2026-12-29)
 
 

@@ -34,4 +34,4 @@ configMapGenerator:
 images:
   # Fail closed: replace with the verified immutable digest before any apply.
   - name: nousresearch/hermes-agent
-    digest: sha256:REPLACE_WITH_VERIFIED_DIGEST
+    digest: sha256:9f8dd7b15c93167a77a9fc0b72eca822d1ff35c322f5cdd0381c3bb18ca3d312

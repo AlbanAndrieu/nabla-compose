@@ -2,11 +2,13 @@
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/langfuse/langfuse/releases.atom
   name: langfuse-web
   title: Langfuse Web
   labels:
     # 19/12 (H05) : arrêté temporairement par le propriétaire pour soulager les IO de cpool.
-    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:
@@ -25,11 +27,13 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/langfuse/langfuse/releases.atom
   name: langfuse-worker
   title: Langfuse Worker
   labels:
     # 19/12 (H05) : arrêté temporairement par le propriétaire pour soulager les IO de cpool.
-    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: medium
     albandrieu.com/bia-scope: inherited
   tags:

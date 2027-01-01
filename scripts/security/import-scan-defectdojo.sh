@@ -142,22 +142,33 @@ if [[ -n "${RECEIPT_FILE}" ]]; then
     fail "receipt directory must be root:root 0700"
 fi
 
-http="$(curl --config "${config}" --silent --show-error \
-  --noproxy '*' "${TRANSPORT[@]}" --max-redirs 0 \
-  --connect-timeout 5 --max-time 180 \
-  --output "${response_tmp}" --write-out '%{http_code}' \
-  --request POST "${API}" \
-  --form-string "engagement=${ENGAGEMENT}" \
-  "${CONTEXT_FORM[@]}" \
-  --form-string "scan_type=${SCAN_TYPE}" \
-  --form-string "test_title=nabla-${SERVICE_ID}-${SCAN_TYPE}" \
-  --form-string "minimum_severity=Info" \
-  --form-string "verified=false" \
-  --form-string "active=true" \
-  --form-string "background_import=false" \
-  --form-string "auto_create_context=false" \
-  --form-string "close_old_findings=false" \
-  --form "file=@${REPORT};type=${REPORT_MIME}")" || fail "private upload transport failed"
+upload() {
+  http="$(curl --config "${config}" --silent --show-error \
+    --noproxy '*' "${TRANSPORT[@]}" --max-redirs 0 \
+    --connect-timeout 5 --max-time 180 \
+    --output "${response_tmp}" --write-out '%{http_code}' \
+    --request POST "${API}" \
+    --form-string "engagement=${ENGAGEMENT}" \
+    "${CONTEXT_FORM[@]}" \
+    --form-string "scan_type=${SCAN_TYPE}" \
+    --form-string "test_title=nabla-${SERVICE_ID}-${SCAN_TYPE}" \
+    --form-string "minimum_severity=Info" \
+    --form-string "verified=false" \
+    --form-string "active=true" \
+    --form-string "background_import=false" \
+    --form-string "auto_create_context=false" \
+    --form-string "close_old_findings=false" \
+    --form "file=@${REPORT};type=${REPORT_MIME}")" || fail "private upload transport failed"
+}
+upload
+# Engagement encore sans Test : reimport-scan répond 404 ; le premier import crée le Test
+# dans l'engagement existant, toujours sans création de contexte.
+if [[ "${http}" == 404 && "${API}" == */reimport-scan/ ]] &&
+  grep -qF 'A test could not be found' "${response_tmp}"; then
+  API="${API/reimport-scan/import-scan}"
+  printf 'CHECK: no Test yet, first import through endpoint=import-scan/\n'
+  upload
+fi
 
 if [[ -n "${RECEIPT_FILE}" ]]; then
   [[ -s "${response_tmp}" ]] || fail "empty DefectDojo response; report retained"

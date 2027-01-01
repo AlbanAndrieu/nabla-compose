@@ -97,6 +97,30 @@ class ImporterContextTests(unittest.TestCase):
             first = self.run_check(tmp, DEFECTDOJO_FIRST_IMPORT="YES")
             self.assertIn("endpoint=import-scan/", first.stdout)
 
+    def upload(self, *answers):
+        """Rejoue la partie envoi du script avec un curl factice ; retourne les URL appelées."""
+        import subprocess
+        import tempfile
+        source = (ROOT / "scripts/security/import-scan-defectdojo.sh").read_text(encoding="utf-8")
+        block = source[source.index("upload() {"):source.index('if [[ -n "${RECEIPT_FILE}" ]]; then\n  [[ -s')]
+        with tempfile.TemporaryDirectory() as tmp:
+            for index, (code, body) in enumerate(answers, 1):
+                Path(tmp, f"code{index}").write_text(code)
+                Path(tmp, f"body{index}").write_text(body)
+            stub = (f'cd "{tmp}"; response_tmp={tmp}/out; config=x; TRANSPORT=(); CONTEXT_FORM=(); ENGAGEMENT=11\n'
+                    'SCAN_TYPE=SARIF; SERVICE_ID=x; REPORT=x; REPORT_MIME=x; API=https://dojo/api/v2/reimport-scan/\n'
+                    'fail() { exit 1; }\n'
+                    'curl() { echo "${API}" >> urls; n=$(wc -l < urls); cat "body$n" > out; cat "code$n"; }\n')
+            subprocess.run(["bash", "-euo", "pipefail", "-c", stub + block], check=True, capture_output=True)
+            return [url.rsplit("/", 2)[1] for url in Path(tmp, "urls").read_text().split()]
+
+    def test_missing_test_falls_back_to_the_first_import_once(self):
+        missing = ("404", '{"detail":"A test could not be found!"}')
+        self.assertEqual(self.upload(missing, ("201", "{}")), ["reimport-scan", "import-scan"])
+        self.assertEqual(self.upload(missing, missing), ["reimport-scan", "import-scan"])
+        self.assertEqual(self.upload(("201", "{}")), ["reimport-scan"])
+        self.assertEqual(self.upload(("404", '{"detail":"No Engagement matches"}')), ["reimport-scan"])
+
 
 
 class DevboxRunImportTests(unittest.TestCase):
@@ -144,6 +168,16 @@ class DevboxRunImportTests(unittest.TestCase):
         (self.run / "summary.json").unlink()
         self.assertEqual(self.pending(), [])
         self.assertEqual(self.pending({"fastapi-sample": None}), [])
+
+    def test_inbox_is_private_even_when_inherited_acls_widen_it(self):
+        from unittest import mock
+        inbox = self.root / "inbox"
+        inbox.mkdir()
+        inbox.chmod(0o770)
+        target = {"engagementId": 3, "product": "fastapi-sample", "engagement": "Security audit skill"}
+        with mock.patch("subprocess.run"):
+            self.importer["submit"]("fastapi-sample", target, {}, inbox / "x.json", True)
+        self.assertEqual(inbox.stat().st_mode & 0o777, 0o700)
 
     def test_confirmed_or_tampered_findings_are_refused(self):
         self.seal([{**self.needs, "verdict": "confirmed"}])
