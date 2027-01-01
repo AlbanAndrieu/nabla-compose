@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:530fb4dba42070a773bf16013382bf9795a8782dc90b073e36e7e58b15dd41ec",
+  "catalogRevision": "sha256:0af756e9c432da2ef76046a0d8f0614477c2d705449aa8df635772786663d8fc",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -12819,7 +12819,7 @@
         "runtime": {
           "appId": "minio",
           "containerService": "minio",
-          "image": "cgr.dev/chainguard/minio:latest@sha256:2ef0154c31a4a98c80a338a39776e8797c13068bcfd9313fa77b8de95584fae5",
+          "image": "cgr.dev/chainguard/minio:latest@sha256:474964d16792c39330e2c0abbf52ed515c3e4ac0fcdec977705ee1eae4e63e60",
           "provider": "truenas-app",
           "source": "apps/minio/compose.yml#services/minio"
         },
