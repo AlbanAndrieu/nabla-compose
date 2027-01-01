@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:eeb76c5b4ed2ba72c686bdc6259dc331f5b68b3fafc853fd2e243c2b962af532",
+  "catalogRevision": "sha256:3f4bc703b1b47a02e7dae493f6eddb3a5438cacd030b550930b37813681ab274",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -9268,7 +9268,7 @@
         "runtime": {
           "appId": "scanopy",
           "containerService": "scanopy",
-          "image": "ghcr.io/scanopy/scanopy/server:v0.19.5@sha256:ec6a9b23af5094c009cb61d3078b4ba25c01471c9c3a126566b735b5df9cee3f",
+          "image": "ghcr.io/scanopy/scanopy/server:v0.20.9@sha256:f1b15247c87cd47c8a4a13f01d476e5cc5682506da91565bd63a2e80591dd33e",
           "provider": "truenas-app",
           "source": "apps/scanopy/compose.yml#services/scanopy"
         },
@@ -9313,7 +9313,7 @@
         "runtime": {
           "appId": "scanopy",
           "containerService": "scanopy-daemon",
-          "image": "ghcr.io/scanopy/scanopy/daemon:v0.19.5@sha256:6b1acbde375dd2306aca6eba9388a94b7b28fb66eca46ffe484d4ce487b1d4c6",
+          "image": "ghcr.io/scanopy/scanopy/daemon:v0.20.9@sha256:d1dfd19f703b82cfb60c2115e20493b8dade4f8e403f67dc6f4db701029d9df3",
           "provider": "truenas-app",
           "source": "apps/scanopy/compose.yml#services/scanopy-daemon"
         },
