@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:530fb4dba42070a773bf16013382bf9795a8782dc90b073e36e7e58b15dd41ec",
+  "catalogRevision": "sha256:ab1dfb46d79e52b4031d4029f4eea79919031e43d2ff995b6ab778ed3d8b5620",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -8586,7 +8586,7 @@
         ],
         "runtime": {
           "containerService": "prowlarr",
-          "image": "ghcr.io/linuxserver/prowlarr:2.7.0@sha256:6660787a99b2e58203539583663c973b48979fc00ff2cb78dc0ea17429e1f6ef",
+          "image": "ghcr.io/linuxserver/prowlarr:3.2.1@sha256:1e7ebf860496bf38d1fd2886a8589ec13b833f56f41e5a02f2ced826292673ae",
           "provider": "truenas-app",
           "source": "apps/prowlarr/compose.yml#services/prowlarr"
         },
