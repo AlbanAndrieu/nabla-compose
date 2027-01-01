@@ -41,7 +41,7 @@ jobs:
       - name: Setup pinned OpenTofu
         uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
         with:
-          tofu_version: 1.12.5
+          tofu_version: v1.13.13
           tofu_wrapper: false
 
       # One run covers both firewalls: Bababou (main.tf) and nabla-site-alban (alban.tf).

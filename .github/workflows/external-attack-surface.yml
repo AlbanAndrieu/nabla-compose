@@ -267,7 +267,7 @@ jobs:
 
       - name: Upload findings (raw HTTP omitted, short retention)
         if: steps.nuclei.outcome == 'success' && steps.nuclei_sanitize.outcome == 'success'
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: external-attack-surface-${{ github.run_id }}
           path: nuclei-results/nuclei.jsonl
@@ -295,7 +295,7 @@ jobs:
           python3 scripts/security/check-public-mail-auth.py --output public-mail-results.json
       - name: Upload value-blind mail posture
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: public-mail-posture-${{ github.run_id }}
           path: public-mail-results.json
@@ -410,7 +410,7 @@ jobs:
             --output public-path-head.json
       - name: Upload minimized network report
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: public-tcp-tls-${{ github.run_id }}
           path: |
@@ -468,7 +468,7 @@ jobs:
             --tls public-tls-audit.json --pqc public-pqc-scan.json | tee -a "${GITHUB_STEP_SUMMARY}"
       - name: Upload sanitized TLS evidence
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: public-tls-audit-${{ github.run_id }}
           path: |
@@ -514,7 +514,7 @@ jobs:
             --output public-mail-deep.json
       - name: Upload minimal DNS policy evidence
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: public-mail-deep-${{ github.run_id }}
           path: public-mail-deep.json
@@ -583,7 +583,7 @@ jobs:
           PY
       - name: Upload counts only, never discovered names or raw graph
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: public-amass-summary-${{ github.run_id }}
           path: public-amass-summary.json
@@ -624,7 +624,7 @@ jobs:
           } >> "${GITHUB_STEP_SUMMARY}"
       - name: Upload library findings
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: public-js-libraries-${{ github.run_id }}
           path: public-js-libraries.json
@@ -706,7 +706,7 @@ jobs:
           } >> "${GITHUB_STEP_SUMMARY}"
       - name: Upload counts only
         if: always()
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: public-takeover-${{ github.run_id }}
           path: |

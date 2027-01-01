@@ -34,7 +34,7 @@ jobs:
       # Short-lived installation token of the shared Renovate GitHub App (same App as fastapi-sample).
       - name: Create GitHub App token
         id: app-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ vars.RENOVATE_APP_CLIENT_ID }}
           private-key: ${{ secrets.RENOVATE_APP_PRIVATE_KEY }}
@@ -56,7 +56,7 @@ jobs:
         with:
           token: ${{ steps.app-token.outputs.token }}
           # L'image par défaut de l'action (40) rejette minimumReleaseAgeBehaviour.
-          renovate-version: 45.32.2
+          renovate-version: 45.61.0
         env:
           RENOVATE_REPOSITORIES: AlbanAndrieu/nabla-compose
           RENOVATE_CONFIG_FILE: renovate.json
