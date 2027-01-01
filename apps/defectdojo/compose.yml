@@ -176,7 +176,7 @@ services:
 
   defectdojo:
     logging: *nabla-logging
-    image: ${DEFECTDOJO_NGINX_IMAGE:-defectdojo/defectdojo-nginx@sha256:dfc78638ba09530ebf85bbf6a89465496f4e71510104a4acf8ee8cd29d6f1ac8}
+    image: ${DEFECTDOJO_NGINX_IMAGE:-defectdojo/defectdojo-nginx@sha256:ffa3111c40a59836e08c69a7f25565c16fd4fd218dd802ad21834b992bf628f0}
     security_opt:
       - no-new-privileges:true
     container_name: defectdojo
