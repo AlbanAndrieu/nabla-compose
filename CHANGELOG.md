@@ -1,3 +1,10 @@
+# [0.272.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.271.0...0.272.0) (2027-01-01)
+
+
+### Features
+
+* **security:** add incident response skill and recoverable kill switch ([#925](https://github.com/AlbanAndrieu/nabla-compose/issues/925)) ([a013314](https://github.com/AlbanAndrieu/nabla-compose/commit/a0133143b7ade9cf16ffec9d9438328ff5c817c0))
+
 # [0.271.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.270.0...0.271.0) (2027-01-01)
 
 
