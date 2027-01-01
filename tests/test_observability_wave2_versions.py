@@ -69,7 +69,7 @@ class ObservabilityWave2VersionsTest(unittest.TestCase):
         run = step["run"]
         for marker in ('["services"]["tempo"]["image"]', "@sha256:", "docker pull", '--pull=never',
                        "--network none", "--read-only", "--cap-drop ALL", "no-new-privileges",
-                       "/config/tempo.yml:ro", "-target=all", "-config.verify"):
+                       "/config/tempo.yml:ro", "-target=all", "-config.verify=true"):
             self.assertIn(marker, run)
         self.assertNotIn("verify-errors-only", run)
         self.assertNotIn("/mnt/cpool", run)

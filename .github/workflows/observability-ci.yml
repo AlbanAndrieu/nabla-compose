@@ -149,4 +149,4 @@ jobs:
             "$image" \
             -target=all \
             -config.file=/config/tempo.yml \
-            -config.verify
+            -config.verify=true
