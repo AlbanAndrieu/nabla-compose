@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:00ab1b6757d8d1d995d51d8f62def9b29d62ce645c65b9d5b8674df1a5b559cb",
+  "catalogRevision": "sha256:530fb4dba42070a773bf16013382bf9795a8782dc90b073e36e7e58b15dd41ec",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -1506,6 +1506,7 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/stanfrbd/cyberbro/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/cyberbro/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -1917,6 +1918,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/DependencyTrack/frontend/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/dependency-track/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -2952,6 +2954,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://git.deuxfleurs.fr/Deuxfleurs/garage/releases.rss",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/garage/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -4527,7 +4530,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-10-23",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/langflow-ai/openrag/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -4726,6 +4730,7 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/erikvl87/docker-languagetool/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/languagetool/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -4973,7 +4978,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/BerriAI/litellm/releases.atom"
         },
         "description": "LLM proxy and gateway running on the workstation.",
         "labels": {
@@ -5174,6 +5180,9 @@
       "entityRef": "component:default/mcp-cyberbro",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/stanfrbd/mcp-cyberbro/releases.atom"
+        },
         "description": "MCP bridge exposing Cyberbro analysis tools to MCP-capable clients.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -6163,7 +6172,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-29",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/aauren/ntopng-exporter/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -7031,6 +7041,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/langflow-ai/openrag/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/openrag/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -7077,6 +7088,9 @@
       "entityRef": "component:default/openrag-frontend",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/langflow-ai/openrag/releases.atom"
+        },
         "description": "OpenRAG frontend and collective-health UI.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -7711,6 +7725,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/cajuclc/traefik-pihole-sync/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/pihole/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -9449,7 +9464,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/analogj/scrutiny/releases.atom"
         },
         "description": "Workstation SMART collector posting disk telemetry to the Scrutiny API hosted on TrueNAS.",
         "labels": {
@@ -10332,7 +10348,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "PT4H",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/status-source": "gatus:site-alban"
+          "albandrieu.com/status-source": "gatus:site-alban",
+          "albandrieu.com/upstream-release-feed": "https://github.com/AlbanAndrieu/nabla-site-alban/releases.atom"
         },
         "description": "Public Next.js site www.albanandrieu.com hosted on Vercel; declared here because it is not a Compose App.",
         "labels": {
@@ -10413,7 +10430,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-21",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/status-source": "gatus:site-bababou"
+          "albandrieu.com/status-source": "gatus:site-bababou",
+          "albandrieu.com/upstream-release-feed": "https://github.com/AlbanAndrieu/nabla-site-bababou/releases.atom"
         },
         "description": "Public Next.js site www.bababou.com hosted on Vercel (repository nabla-site-bababou); declared here because it is not a Compose App.",
         "labels": {

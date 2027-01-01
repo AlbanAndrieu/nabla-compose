@@ -71,6 +71,42 @@ class ReleaseFeedCoverageTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "duplicate"):
                 audit.read_json(path)
 
+    def test_release_sources_match_deployed_products_not_deployment_repository(self):
+        result = audit.report(
+            audit.read_json(ROOT / "catalog/generated/entities.json"),
+            audit.opml_feeds(ROOT / "config/freshrss/opml/releases.opml"),
+        )
+        rows = {row["entityRef"]: row for row in result["services"]}
+        products = {
+            "cyberbro": "stanfrbd/cyberbro",
+            "mcp-cyberbro": "stanfrbd/mcp-cyberbro",
+            "dependency-track": "DependencyTrack/frontend",
+            "dependency-track-api": "DependencyTrack/dependency-track",
+            "langflow": "langflow-ai/openrag",
+            "openrag-backend": "langflow-ai/openrag",
+            "openrag-frontend": "langflow-ai/openrag",
+            "ntopng-exporter": "aauren/ntopng-exporter",
+            "pihole-dns-sync": "cajuclc/traefik-pihole-sync",
+            "languagetool": "erikvl87/docker-languagetool",
+            "site-alban": "AlbanAndrieu/nabla-site-alban",
+            "site-bababou": "AlbanAndrieu/nabla-site-bababou",
+            "litellm-albandrieu": "BerriAI/litellm",
+            "scrutiny-collector-albandrieu": "analogj/scrutiny",
+        }
+        for name, repo in products.items():
+            with self.subTest(name=name):
+                row = rows[f"component:default/{name}"]
+                self.assertEqual(row["upstreamFeed"], f"https://github.com/{repo}/releases.atom")
+                self.assertEqual(row["coverage"], "declared")
+                self.assertEqual(row["releaseEvidence"], "NOT_RUN")
+        self.assertEqual(
+            rows["component:default/garage-admin"]["upstreamFeed"],
+            rows["component:default/garage"]["upstreamFeed"],
+        )
+        # The Confluent image and embedded OpenSearch need separate evidence.
+        for ref in ("resource:default/kafka", "resource:default/opensearch"):
+            self.assertEqual(rows[ref]["coverage"], "source_unmapped")
+
     def test_versioned_sources_cover_non_github_without_guessing(self):
         result = audit.report(
             audit.read_json(ROOT / "catalog/generated/entities.json"),

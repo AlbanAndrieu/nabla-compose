@@ -14,6 +14,7 @@ metadata:
     - rag
     - knowledge
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/langflow-ai/openrag/releases.atom
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/openrag/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:
@@ -27,6 +28,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/langflow-ai/openrag/releases.atom
   name: openrag-frontend
   title: OpenRAG Frontend
   description: OpenRAG frontend and collective-health UI.
