@@ -14,11 +14,15 @@ touch). `unlock-test` runs that same gate and executes nothing else. The owner r
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
+import os
+import shlex
 import secrets as _secrets
 import subprocess
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 import yaml
@@ -29,6 +33,8 @@ SERVICES = ROOT / "catalog/generated/operator-inventory.json"
 
 TIER_RANK = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 ARM_ACK = "I_ARM_THE_HOMELAB_KILL_SWITCH"
+RECONCILE_ACK = "I_HAVE_RECONCILED_UNCERTAIN_ACTIONS"
+ACTION_TIMEOUT = 180
 STOP_KINDS = {"stop", "freeze"}
 START_KINDS = {"start", "start+manual-unlock"}
 LOCAL_HOSTS = {"workstation", "local"}
@@ -137,41 +143,44 @@ def plan_arm(config, tiers, running=None, include_critical=False) -> list[dict]:
 
 
 def plan_disarm(config, tiers, armed_state, include_critical=False) -> list[dict]:
-    """Reverse ARM: drop the firewall table, restart what we stopped (critical
-    first), then hand Vaultwarden back to the operator for a manual unlock."""
+    """Restart only confirmed stopped workloads; restore ingress last."""
     actions: list[dict] = []
     fw = config.get("firewall")
-    if fw:
+    if fw and armed_state.get("firewall_applied", False):
         actions.append(_action("1-firewall", "nft-delete", fw.get("table", "nabla_killswitch"),
                                "nft", fw.get("host", "truenas")))
 
     def rank(item: dict) -> int:
+        if item.get("phase") == "1-ingress":
+            return 10
         return -TIER_RANK.get((tiers.get(item.get("target")) or {}).get("criticality"), 0)
 
-    for item in sorted((armed_state or {}).get("stopped", []), key=rank):
-        actions.append(_action("2-restart", "start", item["target"],
-                               item.get("provider", "midclt"), item.get("host", "truenas")))
-    for item in config.get("vault", []):
-        actions.append(_action("3-vault", "start+manual-unlock", item["name"],
-                               item.get("provider", "docod"), item.get("host", "truenas"),
-                               "operator enters the master password"))
+    for item in sorted(armed_state.get("stopped", []), key=rank):
+        vault = item.get("kind") == "freeze"
+        action = _action("3-vault" if vault else "2-restart",
+                         "start+manual-unlock" if vault else "start", item["target"],
+                         item.get("provider", "midclt"), item.get("host", "truenas"))
+        action["runtime_target"] = item.get("runtime_target", item["target"])
+        actions.append(action)
     return actions
 
 
 def render_nftables(fw: dict) -> str:
-    """Reversible named table: default-drop input+output, keep loopback,
-    established/related, the management CIDRs, and the SSH unlock port."""
+    """Host confinement only: keep loopback and approved LAN, not established WAN.
+
+    Forwarded Docker/VM traffic and other hosts require independent controls.
+    """
     table = fw.get("table", "nabla_killswitch")
     cidrs = fw.get("keep_cidrs", [])
     ports = fw.get("keep_tcp_ports", [])
     out = [f"table inet {table} {{", "  chain input {",
            "    type filter hook input priority 0; policy drop;",
-           "    iif lo accept", "    ct state established,related accept"]
+           "    iif lo accept"]
+    out += [f"    ip saddr {c} tcp dport {p} accept" for c in cidrs for p in ports]
     out += [f"    ip saddr {c} accept" for c in cidrs]
-    out += [f"    tcp dport {p} accept" for p in ports]
     out += ["  }", "  chain output {",
             "    type filter hook output priority 0; policy drop;",
-            "    oif lo accept", "    ct state established,related accept"]
+            "    oif lo accept"]
     out += [f"    ip daddr {c} accept" for c in cidrs]
     out += ["  }", "}"]
     return "\n".join(out)
@@ -254,13 +263,15 @@ def build_command(action: dict, services: list[dict], firewall: dict | None) -> 
     kind, provider, target = action["kind"], action["provider"], action["target"]
     if provider == "midclt":
         verb = "app.start" if kind in START_KINDS else "app.stop"
-        return ["midclt", "call", "-j", verb, resolve_app_name(target, services)]
+        return ["midclt", "call", "-j", verb, action.get("runtime_target") or resolve_app_name(target, services)]
     if provider in ("docker", "docod"):
         # Doco-CD stacks (cloudflared, vaultwarden) and workstation compose apps
         # share a container name; a Doco-CD poll may redeploy a stopped stack, so
         # the runbook notes stopping doco-cd first for a durable freeze.
         verb = "start" if kind in START_KINDS else "stop"
-        return ["docker", verb, target]
+        return ["docker", verb, action.get("runtime_target", target)]
+    if provider == "cli" and kind == "lock-cli":
+        return ["bw", "lock"]
     if provider == "nft":
         table = (firewall or {}).get("table", "nabla_killswitch")
         if kind == "nft-delete":
@@ -275,11 +286,11 @@ def _run(host: str, argv: list[str], apply: bool, input_text: str | None = None)
     if host in LOCAL_HOSTS:
         full = argv
     else:
-        full = ["ssh", "-o", "BatchMode=yes", host, "sudo", "-n", *argv]
+        full = ["ssh", "-o", "BatchMode=yes", host, "sudo", "-n", *(shlex.quote(x) for x in argv)]
     note = " <ruleset-on-stdin>" if input_text is not None else ""
     print(f"   $ {' '.join(full)}{note}")
     if apply:
-        subprocess.run(full, input=input_text, text=True, check=True)
+        subprocess.run(full, input=input_text, text=True, check=True, timeout=ACTION_TIMEOUT)
 
 
 def _execute(actions: list[dict], config: dict, services: list[dict], apply: bool) -> None:
@@ -318,20 +329,163 @@ def cmd_check(config, tiers, args) -> int:
     return 0
 
 
-def live_running_catalog_ids(services, host="truenas") -> set[str]:  # pragma: no cover - host I/O
+def _capture(host: str, argv: list[str]) -> str:
+    full = argv if host in LOCAL_HOSTS else [
+        "ssh", "-o", "BatchMode=yes", host, "sudo", "-n", *(shlex.quote(x) for x in argv)
+    ]
+    return subprocess.run(full, capture_output=True, text=True, check=True,
+                          timeout=ACTION_TIMEOUT).stdout
+
+
+def live_running_catalog_ids(services, host="truenas") -> set[str]:
     """RUNNING TrueNAS apps, mapped from live appId to catalog id for tiering."""
-    out = subprocess.run(
-        ["ssh", "-o", "BatchMode=yes", host, "sudo", "-n", "midclt", "call",
-         "app.query", '[["state","=","RUNNING"]]', '{"select":["name"]}'],
-        capture_output=True, text=True, check=True).stdout
+    out = _capture(host, ["midclt", "call", "app.query", '[["state","=","RUNNING"]]',
+                          '{"select":["name"]}'])
     rev = appid_to_catalog(services)
     return {rev.get(r["name"], r["name"]) for r in json.loads(out) if r.get("name")}
 
 
+def _active_actions(config, tiers, services, running, include_critical) -> list[dict]:
+    """Resolve actual running targets, avoid duplicates/previously stopped apps."""
+    running_apps = {resolve_app_name(name, services) for name in running}
+    critical_apps = {resolve_app_name(name, services) for name, tier in tiers.items()
+                     if tier.get("criticality") == "critical"}
+    active_docker: dict[str, dict[str, str] | None] = {}
+    seen: set[tuple[str, str, str]] = set()
+    selected = []
+    for action in plan_arm(config, tiers, running=running, include_critical=include_critical):
+        host, provider, target = action["host"], action["provider"], action["target"]
+        if action["kind"] not in STOP_KINDS:
+            selected.append(action)
+            continue
+        if provider == "midclt":
+            actual = resolve_app_name(target, services)
+            if actual not in running_apps or (actual in critical_apps and not include_critical):
+                continue
+        elif provider in {"docker", "docod"}:
+            actual = target
+            if host not in active_docker:
+                try:
+                    output = _capture(host, ["docker", "ps", "-a", "--format",
+                                             "{{.Names}}\t{{.State}}"])
+                    states: dict[str, str] = {}
+                    for line in output.splitlines():
+                        name, status = line.split("\t", 1)
+                        states[name] = status
+                    active_docker[host] = states
+                except (OSError, ValueError, subprocess.SubprocessError):
+                    active_docker[host] = None
+            inventory = active_docker[host]
+            if inventory is None or (actual not in inventory and provider == "docod"):
+                selected.append(dict(action, kind="unresolved", detail="container not confirmed"))
+                continue
+            if inventory.get(actual) not in {"running", "paused", "restarting"}:
+                continue
+        else:
+            raise ValueError(f"unknown stop provider {provider!r}")
+        key = (host, "container" if provider in {"docker", "docod"} else provider, actual)
+        if key in seen:
+            continue
+        seen.add(key)
+        selected.append(dict(action, runtime_target=actual, detail="" if
+                             action["kind"] == "freeze" else action["detail"]))
+        if action["kind"] == "freeze" and action["detail"] == "lock-cli":
+            selected.append(_action("3-vault", "lock-cli", "bw", "cli", "workstation"))
+    return selected
+
+
+def _state_path(config: dict) -> Path:
+    return Path(config["unlock"]["state_file"]).expanduser()
+
+
 def _write_state(config: dict, state: dict) -> None:
-    sf = Path((config.get("unlock") or {})["state_file"]).expanduser()
-    sf.parent.mkdir(parents=True, exist_ok=True)
-    sf.write_text(json.dumps(state, indent=2) + "\n", encoding="utf-8")
+    """Atomic replacement: private file, fsync before reporting a completed action."""
+    sf = _state_path(config)
+    sf.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+    with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=sf.parent,
+                                     prefix=".armed-", delete=False) as handle:
+        tmp = Path(handle.name)
+        try:
+            json.dump(state, handle, indent=2)
+            handle.write("\n")
+            handle.flush()
+            os.fsync(handle.fileno())
+            os.replace(tmp, sf)
+        finally:
+            tmp.unlink(missing_ok=True)
+    fd = os.open(sf.parent, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
+
+
+def _verify_action(action: dict, services: list[dict], config: dict) -> None:
+    """Confirm observed action state, not just exit status; no secret output."""
+    kind, provider, host = action["kind"], action["provider"], action["host"]
+    desired_running = kind in START_KINDS
+    if kind in STOP_KINDS | START_KINDS:
+        target = action.get("runtime_target") or resolve_app_name(action["target"], services)
+        if provider == "midclt":
+            rows = json.loads(_capture(host, ["midclt", "call", "app.query",
+                                               json.dumps([["name", "=", target]]),
+                                               '{"select":["name","state"]}']))
+            expected = "RUNNING" if desired_running else "STOPPED"
+            if len(rows) != 1 or rows[0].get("state") != expected:
+                raise ValueError("app postcondition not confirmed")
+        elif provider in {"docker", "docod"}:
+            actual = _capture(host, ["docker", "inspect", "--format", "{{.State.Status}}", target]).strip()
+            if actual not in ({"running"} if desired_running else {"exited", "created"}):
+                raise ValueError("container postcondition not confirmed")
+    elif provider == "nft":
+        tables = _capture(host, ["nft", "list", "tables"]).splitlines()
+        table = f"table inet {config['firewall']['table']}"
+        if (table in tables) != (kind == "nft-apply"):
+            raise ValueError("firewall postcondition not confirmed")
+
+
+def _stamp(action: dict, result: str) -> dict:
+    return {"utc": datetime.now(timezone.utc).isoformat(), "action": action, "result": result}
+
+
+def _apply_journaled(config, services, state, actions, *, disarm=False) -> int:
+    """Persist intent before dispatch; distinguish confirmed results from uncertainty."""
+    failures = False
+    for action in actions:
+        state["pending"] = action
+        _write_state(config, state)
+        try:
+            if action["kind"] == "unresolved":
+                raise ValueError("target not confirmed")
+            _execute([action], config, services, apply=True)
+            _verify_action(action, services, config)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            state["uncertain"].append(action)
+            state.setdefault("history", []).append(_stamp(action, "PARTIAL"))
+            state["pending"] = None
+            _write_state(config, state)
+            print(f"PARTIAL: {action['kind']} {action['target']}: {type(exc).__name__}",
+                  file=sys.stderr)
+            failures = True
+            if disarm:
+                break  # do not reopen later services after a failed recovery step
+            continue  # other containment steps are still useful
+        kind = action["kind"]
+        if kind in STOP_KINDS:
+            state["stopped"].append(action)
+        elif kind in START_KINDS:
+            state["stopped"] = [item for item in state["stopped"]
+                                if not all(item.get(k) == action.get(k) for k in
+                                           ("target", "host", "provider"))]
+        elif kind == "nft-apply":
+            state["firewall_applied"] = True
+        elif kind == "nft-delete":
+            state["firewall_applied"] = False
+        state.setdefault("history", []).append(_stamp(action, "observed" if
+                                                      kind != "lock-cli" else "command-ok"))
+        state["pending"] = None
+        _write_state(config, state)
+    return 2 if failures else 0
 
 
 def cmd_arm(config, tiers, services, args) -> int:
@@ -340,41 +494,72 @@ def cmd_arm(config, tiers, services, args) -> int:
     if args.acknowledge != ARM_ACK:
         print(f"refused: arm --apply requires --acknowledge {ARM_ACK}", file=sys.stderr)
         return 2
+    if _state_path(config).exists():
+        print("refused: existing arm journal; review and recover it first", file=sys.stderr)
+        return 2
     host = (config.get("firewall") or {}).get("host", "truenas")
-    running = live_running_catalog_ids(services, host=host)
-    actions = plan_arm(config, tiers, running=running, include_critical=args.include_critical)
+    try:
+        running = live_running_catalog_ids(services, host=host)
+        actions = _active_actions(config, tiers, services, running, args.include_critical)
+        if config.get("firewall"):
+            # Never take ownership of an orphaned table without its journal.
+            tables = _capture(host, ["nft", "list", "tables"]).splitlines()
+            if f"table inet {config['firewall']['table']}" in tables:
+                raise ValueError("firewall table already present")
+    except (OSError, ValueError, subprocess.SubprocessError):
+        print("refused: live inventory could not be established; use independent containment",
+              file=sys.stderr)
+        return 2
+    state = {"version": 2, "stopped": [], "firewall_applied": False,
+             "pending": None, "uncertain": [], "history": []}
+    _write_state(config, state)
     _print_plan("ARM (executing)", actions)
-    _execute(actions, config, services, apply=True)
-    stopped = [{"target": a["target"], "provider": a["provider"], "host": a["host"]}
-               for a in actions if a["kind"] in STOP_KINDS]
-    _write_state(config, {"stopped": stopped})
-    return 0
+    return _apply_journaled(config, services, state, actions)
 
 
 def cmd_disarm(config, tiers, services, args) -> int:
     unlock = config.get("unlock") or {}
     if not args.apply:
-        print("disarm is a no-op without --apply; it would ask the YubiKey for a "
-              "signature (PIN + touch) and, once valid, reverse the arm.")
+        print("disarm is a no-op without --apply; inspect the local journal first")
         return 0
     if not check_unlock(unlock):
         return 2
-    state_file = Path(unlock["state_file"]).expanduser()
-    armed = json.loads(state_file.read_text()) if state_file.is_file() else {}
+    state_file = _state_path(config)
+    try:
+        armed = json.loads(state_file.read_text(encoding="utf-8"))
+        if (not isinstance(armed, dict) or armed.get("version") != 2
+                or not isinstance(armed.get("stopped"), list)
+                or not isinstance(armed.get("uncertain"), list)
+                or not isinstance(armed.get("firewall_applied"), bool)):
+            raise ValueError("legacy or invalid journal")
+    except (OSError, ValueError):
+        print("refused: no valid v2 arm journal; manually reconcile historical state",
+              file=sys.stderr)
+        return 2
+    uncertain = list(armed.get("uncertain", []))
+    if armed.get("pending"):
+        uncertain.append(armed["pending"])
+    if uncertain:
+        if args.acknowledge != RECONCILE_ACK:
+            print("refused: uncertain actions; inspect journal and independently reconcile "
+                  f"before using --acknowledge {RECONCILE_ACK}", file=sys.stderr)
+            return 2
+        armed.setdefault("reviewed_uncertain", []).extend(uncertain)
+        armed["pending"], armed["uncertain"] = None, []
+        _write_state(config, armed)
     actions = plan_disarm(config, tiers, armed, include_critical=args.include_critical)
     _print_plan("DISARM (YubiKey accepted)", actions)
-    # Before the first change: a refusal must not leave a half-disarmed homelab.
     hosts = {a["host"] for a in actions if a["kind"] in START_KINDS} - LOCAL_HOSTS
     try:
         for host in sorted(hosts):
             _run(host, [*GUARD, "true"], apply=True)
-    except subprocess.CalledProcessError:
-        print("refused: operational profile guard; nothing changed, the kill switch stays armed",
-              file=sys.stderr)
+    except (OSError, subprocess.SubprocessError):
+        print("refused: operational profile guard; nothing changed", file=sys.stderr)
         return 2
-    _execute(actions, config, services, apply=True)
-    state_file.unlink(missing_ok=True)
-    return 0
+    result = _apply_journaled(config, services, armed, actions, disarm=True)
+    if result == 0:
+        state_file.rename(state_file.with_name(f"{state_file.name}.completed-{_secrets.token_hex(8)}"))
+    return result
 
 
 def cmd_unlock_test(config) -> int:
@@ -421,10 +606,20 @@ def main(argv=None) -> int:
     tiers = load_tiers(ROOT / (config.get("shutdown") or {}).get(
         "tiers_source", "catalog/generated/entities.json"))
     services = load_services()
-    if args.command == "arm":
-        return cmd_arm(config, tiers, services, args)
-    if args.command == "disarm":
-        return cmd_disarm(config, tiers, services, args)
+    if args.command in {"arm", "disarm"}:
+        command = cmd_arm if args.command == "arm" else cmd_disarm
+        if not args.apply or (args.command == "arm" and args.acknowledge != ARM_ACK):
+            return command(config, tiers, services, args)
+        sf = _state_path(config)
+        sf.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+        fd = os.open(str(sf) + ".lock", os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+        with os.fdopen(fd, "w") as lock:
+            try:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                print("refused: another kill switch operation is running", file=sys.stderr)
+                return 2
+            return command(config, tiers, services, args)
     if args.command == "enroll":
         return cmd_enroll(config, args)
     if args.command == "unlock-test":
