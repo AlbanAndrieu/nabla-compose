@@ -55,7 +55,7 @@ x-snuba-env: &snuba-env
   SENTRY_KAFKA_MAX_POLL_INTERVAL_MS: "300000"
 
 x-sentry-service: &sentry-service
-  image: ghcr.io/getsentry/sentry:26.11.0@sha256:f62e403de4bc0fd68c17f6b9c0e3ff41c9f98350b2ddfa6933dbb3576205d9e1
+  image: ghcr.io/getsentry/sentry:26.12.2@sha256:c3702e0359f9d3d1007c66bfc4e2c505292cc167b8d3c4dffc310da733d55a4b
   restart: unless-stopped
   env_file:
     - /mnt/cpool/secrets/runtime/sentry/.env.secrets
@@ -71,7 +71,7 @@ x-sentry-service: &sentry-service
     - intranet
 
 x-snuba-service: &snuba-service
-  image: ghcr.io/getsentry/snuba:26.11.0@sha256:d87ebd89f454b34ffb87f70963c83f4346d76614b63bcd785536617d28374293
+  image: ghcr.io/getsentry/snuba:26.12.2@sha256:b8add805d35b7ead80a046d0462d01356386498bc279c349b7ca3188393b1777
   restart: unless-stopped
   env_file:
     - /mnt/cpool/secrets/runtime/sentry/.env.secrets
@@ -113,7 +113,7 @@ services:
     logging: *nabla-logging
     labels:
       com.albandrieu.nabla.entity-ref: component:default/sentry-memcached
-    image: memcached:1.6.46-alpine@sha256:9924dbe5afe16c70bec5e61ff080891a2d7717c4b8ff0326982d0c3639dfd673
+    image: memcached:1.6.47-alpine@sha256:6cddaa7796e9322de7ca2778b48ed7878c51b6514acaa68773f3282a75c76f32
     security_opt:
       - no-new-privileges:true
     restart: unless-stopped
@@ -514,7 +514,7 @@ services:
 
   taskbroker:
     logging: *nabla-logging
-    image: ghcr.io/getsentry/taskbroker:26.11.0@sha256:451c37d9f36f8840225207cc5887a1900fc51dd3b5dd87ba508b91039e443f2f
+    image: ghcr.io/getsentry/taskbroker:26.12.2@sha256:33c8cdc551c4077433707ff703d3bca1cf96f0379edabd4682b9856b1e3bb195
     security_opt:
       - no-new-privileges:true
     labels:
@@ -600,7 +600,7 @@ services:
 
   relay:
     logging: *nabla-logging
-    image: ghcr.io/getsentry/relay:26.11.0@sha256:730b1adebcb8b2ee560c35a7804e905dc60a9d82959640a80d69db32c706285c
+    image: ghcr.io/getsentry/relay:26.12.2@sha256:3d72104b06a4db8a3d7ef28b9871ed9fe6c3906feab3aa9dbcc4bb21d0910bc8
     security_opt:
       - no-new-privileges:true
     labels:
@@ -644,7 +644,7 @@ services:
 
   nginx:
     logging: *nabla-logging
-    image: nginx:1.31.10-alpine@sha256:7fc0fb4af7bf006aeb31aea88069976060f8f0a0a86b667126742cc17f4e31ae
+    image: nginx:1.31.11-alpine@sha256:25a0ee122bb000ec1286aa01f6dd34c8e01fb1a2c730e723398c513093cdc2c8
     security_opt:
       - no-new-privileges:true
     labels:
