@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:530fb4dba42070a773bf16013382bf9795a8782dc90b073e36e7e58b15dd41ec",
+  "catalogRevision": "sha256:2ab5c723dd85b9bcb4afcf8f05815bf24ca7049f6b1c7f35450463ef79d55da2",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -3793,7 +3793,7 @@
         "runtime": {
           "appId": "homarr",
           "containerService": "homarr",
-          "image": "ghcr.io/homarr-labs/homarr:v2.16.0@sha256:8f697d0d94c04170708d2ea0aa42420ace43ad741639dcb325e232bc1c8bcabc",
+          "image": "ghcr.io/homarr-labs/homarr:v2.17.1@sha256:b0b3ce2b5c025331b78c899938eefc56e073bfe973cb387a0d44957cf60ef33a",
           "provider": "truenas-app",
           "source": "apps/homarr/compose.yml#services/homarr"
         },
