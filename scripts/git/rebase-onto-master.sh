@@ -29,6 +29,7 @@ if [[ -n "${REGEN_CMD:-}" ]]; then
 else
   py=python3; [[ -x .venv/bin/python ]] && py=.venv/bin/python
   "${py}" scripts/generate-catalog-v2-artifacts.py >/dev/null
+  "${py}" scripts/generate-catalog-v2-artifacts.py --check >/dev/null
   "${py}" scripts/quality/sync-litellm-budget-rules.py >/dev/null || true # code 1 = fichier réécrit
 fi
 if [[ -n "$(git status --porcelain --untracked-files=no --ignore-submodules=dirty)" ]]; then

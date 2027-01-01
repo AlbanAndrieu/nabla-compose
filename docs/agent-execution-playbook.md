@@ -48,6 +48,23 @@ after the full gate), runs `mise run agent-pre-push` on the exact HEAD, refuses
 if another session moved HEAD meanwhile, then pushes with a lease
 (`PUSH_SCRIPT=` delegates the transport, e.g. the owner's HTTPS push script).
 
+Dependency PRs: never use GitHub's **Update branch** alone for catalog
+projections. It merges text, not the generator; even a clean merge can leave
+an obsolete `catalogRevision`. Renovate owns routine version updates
+(Dependabot security PRs only; no competing version-update configuration).
+A push to `master` changing any of the four projections triggers the existing
+Renovate workflow; catalog-producing Docker Compose/OpenClaw branches are
+rebuilt on the current base even outside branch-creation windows. Their
+post-upgrade tasks regenerate and check all four projections. Scheduled
+and manual runs remain a fallback; the existing concurrency and release
+holds are unchanged. Renovate will not automatically overwrite a branch
+with manual commits. For those or a Dependabot PR, use the local rebase
+script, then its quality gate and an authorized leased push, or merge the
+base preserving commits and regenerate/check the complete catalog. Do not
+force a bot retry that would discard reviewed changes. Never select one
+revision or resolve the generated JSON by hand.
+
+
 ### OpenCode : éviter le double chargement des instructions
 
 OpenCode charge le `AGENTS.md` racine sans qu'il soit nécessaire de l'ajouter
