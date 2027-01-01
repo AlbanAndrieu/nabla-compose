@@ -13,6 +13,7 @@ metadata:
   tags:
     - observability
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/prometheus-community/elasticsearch_exporter/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: opensearch-exporter-restored-best-effort
@@ -38,6 +39,7 @@ metadata:
   name: opensearch-security-exporter
   title: OpenSearch Security Exporter
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/prometheus-community/elasticsearch_exporter/releases.atom
     albandrieu.com/status-source: gatus:opensearch-security-exporter
   labels:
     # Same App as opensearch-exporter, so the same state; it starts with the

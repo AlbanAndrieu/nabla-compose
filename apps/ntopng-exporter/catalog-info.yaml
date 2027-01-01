@@ -12,6 +12,7 @@ metadata:
   tags:
     - observability
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/aauren/ntopng-exporter/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: ntopng-exporter-restored-best-effort

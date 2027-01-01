@@ -16,7 +16,8 @@ class HostReadinessPreflightTests(unittest.TestCase):
     """Commandes hôte simulées : aucune dépendance réseau ou ZFS réelle."""
 
     def run_preflight(self, *, pools: str, boot_free: int, apps_free: int,
-                      addr: str = "172.17.0.24/24", ping_rc: int = 0) -> subprocess.CompletedProcess[str]:
+                      addr: str = "172.17.0.24/24", ping_rc: int = 0,
+                      tcp_failure: str = "") -> subprocess.CompletedProcess[str]:
         with tempfile.TemporaryDirectory() as tmp:
             bin_dir = Path(tmp)
             stubs = {
@@ -30,21 +31,43 @@ esac""",
   *route*) echo "default via 172.17.0.1 dev br0" ;;
 esac""",
                 "ping": f"exit {ping_rc}",
-                "getent": "echo '140.82.121.4 STREAM github.com'",
+                "getent": """case "$*" in
+  "ahostsv4 github.com"|"ahostsv4 ghcr.io") echo "192.0.2.1 STREAM $2" ;;
+  *) exit 99 ;;
+esac""",
+                # Intercept both uses of timeout in probe.sh. Never execute
+                # the child bash (it would open a real /dev/tcp connection).
+                "timeout": """case "$2" in
+  getent)
+    [[ "$#" == 4 && "$3" == ahostsv4 ]] || exit 99
+    shift
+    exec "$@"
+    ;;
+  bash)
+    [[ "$#" == 7 && "$3" == -c && "$4" == 'exec 3<>"/dev/tcp/$1/$2"' && "$5" == _ ]] || exit 99
+    case "$6:$7" in
+      github.com:443|ghcr.io:443) [[ "$6" != "$NABLA_TEST_TCP_FAILURE" ]] ;;
+      *) exit 99 ;;
+    esac
+    ;;
+  *) exit 99 ;;
+esac""",
             }
             for name, body in stubs.items():
                 path = bin_dir / name
                 path.write_text(f"#!/usr/bin/env bash\n{body}\n", encoding="utf-8")
                 path.chmod(0o755)
             env = {
-                **os.environ,
+                # Exercise the real default configuration, independent of
+                # operator overrides. An empty value would select the
+                # production defaults via bash's ${VAR:-default}.
+                **{k: v for k, v in os.environ.items() if not k.startswith("NABLA_PREFLIGHT_")},
                 "PATH": f"{bin_dir}:{os.environ['PATH']}",
-                # Port local fermé : la sonde TCP doit rester hors réseau.
-                "NABLA_PREFLIGHT_HTTPS_HOSTS": "",
+                "NABLA_TEST_TCP_FAILURE": tcp_failure,
                 "NO_COLOR": "1",
             }
             return subprocess.run(["bash", str(SCRIPT)], text=True,
-                                  capture_output=True, env=env, check=False)
+                                  capture_output=True, env=env, check=False, timeout=10)
 
     def test_healthy_host_passes(self) -> None:
         result = self.run_preflight(
@@ -52,6 +75,20 @@ esac""",
             boot_free=200 * GIB, apps_free=900 * GIB)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertIn("host readiness preflight passed", result.stdout)
+        for host in ("github.com", "ghcr.io"):
+            self.assertIn(f"DNS resolves {host}", result.stdout)
+            self.assertIn(f"TCP {host}:443 reachable", result.stdout)
+
+    def test_tcp_failure_is_reported_without_real_network(self) -> None:
+        result = self.run_preflight(
+            pools="boot-pool\\tONLINE\\t15%%\\ncpool\\tONLINE\\t60%%\\n",
+            boot_free=200 * GIB, apps_free=900 * GIB,
+            tcp_failure="github.com")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("TCP github.com:443 unreachable", result.stderr)
+        self.assertIn("TCP ghcr.io:443 reachable", result.stdout)
+        self.assertIn("1 problem(s)", result.stderr)
+        self.assertNotIn("host readiness preflight passed", result.stdout)
 
     def test_every_problem_is_reported_before_failing(self) -> None:
         result = self.run_preflight(

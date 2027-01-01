@@ -160,6 +160,36 @@ class RenovateConfigContractTest(unittest.TestCase):
             self.assertFalse(any(re.fullmatch(pattern, bad) for pattern in allowed))
         self.assertNotIn("RENOVATE_ALLOW_SHELL_EXECUTOR_FOR_POST_UPGRADE_COMMANDS", env)
 
+    def test_catalog_changes_trigger_rebuild_on_current_base(self) -> None:
+        import yaml
+
+        rules = [r for r in self.config["packageRules"] if "postUpgradeTasks" in r]
+        self.assertEqual(len(rules), 2)
+        paths = {
+            "catalog/generated/entities.json",
+            "catalog/generated/homelab.cdx.json",
+            "catalog/generated/identity-map.json",
+            "catalog/generated/operator-inventory.json",
+        }
+        for rule in rules:
+            self.assertEqual(rule["rebaseWhen"], "behind-base-branch")
+            self.assertTrue(rule["updateNotScheduled"])
+            self.assertTrue(paths.issubset(rule["postUpgradeTasks"]["fileFilters"]))
+            self.assertTrue(rule["postUpgradeTasks"]["commands"][-1].endswith(
+                "scripts/generate-catalog-v2-artifacts.py --check"
+            ))
+        # Only catalog-producing rules opt into proactive rebasing.
+        self.assertEqual(self.config["rebaseWhen"], "auto")
+        self.assertTrue(all("rebaseWhen" not in r for r in self.config["packageRules"] if r not in rules))
+        workflow = yaml.load(RENOVATE_WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+        self.assertEqual(workflow["on"]["push"]["branches"], ["master"])
+        self.assertEqual(set(workflow["on"]["push"]["paths"]), paths)
+        self.assertIn("workflow_dispatch", workflow["on"])
+        self.assertIn("schedule", workflow["on"])
+        self.assertNotIn("pull_request_target", workflow["on"])
+        self.assertEqual(workflow["concurrency"], {"group": "renovate", "cancel-in-progress": "false"})
+        self.assertEqual(workflow["jobs"]["renovate"]["if"], "github.ref == 'refs/heads/master'")
+
     def test_dependabot_automerge_is_bounded(self) -> None:
         workflow = (ROOT / ".github" / "workflows" / "dependabot-automerge.yml").read_text(encoding="utf-8")
         # Déclencheur sans secrets ni jeton d'écriture pour les forks.

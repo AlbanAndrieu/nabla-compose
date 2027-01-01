@@ -16,6 +16,7 @@ metadata:
     - nist-identify
     - nist-detect
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/DependencyTrack/frontend/releases.atom
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
     albandrieu.com/bia-rpo: P1D
@@ -41,6 +42,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/DependencyTrack/dependency-track/releases.atom
   name: dependency-track-api
   title: Dependency-Track API
   labels:

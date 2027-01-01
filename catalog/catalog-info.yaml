@@ -39,6 +39,7 @@ metadata:
   tags:
     - data
   annotations:
+    albandrieu.com/upstream-release-feed: https://www.postgresql.org/versions.rss
     albandrieu.com/bia-mtpd: PT4H
     albandrieu.com/bia-rto: PT1H
     albandrieu.com/bia-rpo: PT1H
@@ -96,6 +97,7 @@ metadata:
     - network
     - security
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/cloudflare/cloudflared/releases.atom
     albandrieu.com/status-source: truenas-app:cloudflared
     albandrieu.com/bia-mtpd: P1D
     albandrieu.com/bia-rto: PT4H
@@ -490,6 +492,7 @@ metadata:
   tags:
     - infrastructure
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/kubernetes/kubernetes/releases.atom
     albandrieu.com/status-source: gatus:talos
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
@@ -539,6 +542,7 @@ metadata:
   tags:
     - infrastructure
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/siderolabs/talos/releases.atom
     albandrieu.com/status-source: gatus:talos
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
@@ -780,6 +784,7 @@ metadata:
     - infrastructure
     - virtual-machine
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/home-assistant/operating-system/releases.atom
     albandrieu.com/status-source: gatus:haos
     albandrieu.com/lan-address: 172.17.0.19
     # Capacité (vCPU, RAM, disque) : autorité = source déclarative citée en evidence
@@ -862,6 +867,7 @@ metadata:
     - security
     - nist-protect
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/tecnativa/docker-socket-proxy/releases.atom
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:
@@ -1165,7 +1171,7 @@ metadata:
   title: Domain Watchdog
   description: Domain registration monitoring, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
@@ -1244,6 +1250,7 @@ metadata:
   tags:
     - productivity
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/FreshRSS/FreshRSS/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
@@ -1373,6 +1380,7 @@ metadata:
   tags:
     - media
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/immich-app/immich/releases.atom
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
     albandrieu.com/bia-mbco: photo-library-restorable-from-backup
@@ -1454,13 +1462,14 @@ metadata:
   title: KaraKeep
   description: Bookmark and read-later manager, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
   tags:
     - productivity
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/karakeep-app/karakeep/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
@@ -1505,6 +1514,7 @@ metadata:
     - ai
     - workstation
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/BerriAI/litellm/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
@@ -1666,6 +1676,7 @@ metadata:
     - network
     - security
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/jokob-sk/NetAlertX/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
@@ -1737,6 +1748,7 @@ metadata:
   tags:
     - observability
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/netdata/netdata/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
@@ -1914,6 +1926,7 @@ metadata:
   tags:
     - ai
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/openclaw/openclaw/releases.atom
     albandrieu.com/status-source: truenas-app:openclaw-gateway
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
@@ -1974,7 +1987,7 @@ metadata:
   title: Paperless AI
   description: AI document tagging for Paperless-ngx, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
@@ -2017,7 +2030,7 @@ metadata:
   title: Paperless-ngx
   description: Document management system, installed as a TrueNAS catalog App.
   labels:
-    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-schedule: night
     albandrieu.com/operational-criticality: low
     albandrieu.com/business-criticality: low
@@ -2025,6 +2038,7 @@ metadata:
   tags:
     - productivity
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/paperless-ngx/paperless-ngx/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
@@ -2249,6 +2263,7 @@ metadata:
   tags:
     - productivity
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/reactive-resume/reactive-resume/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
@@ -2331,6 +2346,7 @@ metadata:
     - observability
     - workstation
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/analogj/scrutiny/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
@@ -2709,6 +2725,7 @@ metadata:
   tags:
     - infrastructure
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/etcd-io/etcd/releases.atom
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
     albandrieu.com/bia-rpo: P1D
@@ -2794,6 +2811,7 @@ metadata:
   tags:
     - network
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/traefik/traefik/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: planned-component-not-yet-serving-workloads
@@ -2836,6 +2854,7 @@ metadata:
   tags:
     - security
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/cert-manager/cert-manager/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: planned-component-not-yet-serving-workloads
@@ -2875,6 +2894,7 @@ metadata:
   tags:
     - security
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/external-secrets/external-secrets/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: planned-component-not-yet-serving-workloads
@@ -3134,6 +3154,7 @@ metadata:
   tags:
     - development
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/AlbanAndrieu/nabla-site-alban/releases.atom
     albandrieu.com/status-source: gatus:site-alban
     albandrieu.com/bia-mtpd: P1D
     albandrieu.com/bia-rto: PT4H
@@ -3194,6 +3215,7 @@ metadata:
   tags:
     - development
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/AlbanAndrieu/nabla-site-bababou/releases.atom
     albandrieu.com/status-source: gatus:site-bababou
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
@@ -3219,3 +3241,50 @@ x-nabla:
         cloudflareTunnel: false
     runtime:
       provider: external
+---
+apiVersion: backstage.io/v1alpha1
+kind: Component
+metadata:
+  name: opencve
+  title: OpenCVE
+  description: Private CVE monitoring and report summarization pilot on the workstation.
+  labels:
+    albandrieu.com/operational-state: planned
+    albandrieu.com/operational-criticality: medium
+    albandrieu.com/bia-scope: inherited
+  tags:
+    - security
+    - vulnerability-management
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/opencve/opencve/releases.atom
+    backstage.io/source-location: url:https://github.com/opencve/opencve
+    github.com/project-slug: opencve/opencve
+spec:
+  type: security-tool
+  lifecycle: experimental
+  owner: group:default/nabla-platform
+  system: system:default/nabla-homelab
+x-nabla:
+  topology:
+    kind: vulnerability-monitoring
+    category: security
+    presentationRole: service
+  relations:
+    - target: workstation
+      type: hostedBy
+      strength: required
+      description: Planned isolated upstream deployment on the workstation.
+      evidence:
+        - scripts/workstation/install-opencve.py
+    - target: litellm
+      type: consumesApi
+      strength: optional
+      description: Budget-scoped GPT-4.1 daily and weekly report summaries.
+      evidence:
+        - config/litellm/app-keys.json
+    - target: freshrss
+      type: providesApi
+      strength: optional
+      description: Private RSS projection of OpenCVE reports, integration awaiting acceptance.
+      evidence:
+        - scripts/security/export-opencve-rss.py

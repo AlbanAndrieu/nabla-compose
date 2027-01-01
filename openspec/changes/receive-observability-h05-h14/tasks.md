@@ -3,9 +3,12 @@
 ## 1. Résidus H05/H14
 
 - [ ] 1.1 Comparer les reçus fraîcheur et révision H05, relayRows/âge, inactifs, Gatus appId, absence de faux DOWN et reprise après veille/reboot ; coordonner FastAPI.
-- [ ] 1.2 Mesurer cpool avant/après arrêt documenté, CPU/RAM/IO et effet des vagues ; aucune relance automatique de Langfuse/ClickHouse. **29/12 :** fusions ClickHouse en boucle trouvées, effet sur cpool à mesurer avant/après ; [recette](../../../docs/recettes/h05-clickhouse-merges.md).
+- [ ] 1.2 Mesurer cpool avant/après arrêt documenté, CPU/RAM/IO et effet des vagues ; aucune relance automatique de Langfuse/ClickHouse. **29/12 :** fusions ClickHouse en boucle trouvées, effet sur cpool à mesurer avant/après ; **31/12 :** #917 fusionnée, cron FastAPI en pull GHCR versionné sans build local ; gel TrueNAS rapporté, causalité non démontrée, mesures post-déploiement NOT_RUN ; [recette](../../../docs/recettes/h05-clickhouse-merges.md).
 - [ ] 1.3 Recevoir chaîne Alertmanager→Apprise et ntopng→Alloy/Loki sans double notification ; retirer envoi direct uniquement après parité.
 - [ ] 1.4 Comparer app.stats et cAdvisor borné, OTLP FastAPI/LiteLLM/Alloy/Tempo, dashboard métriques absentes ≠ zéro.
+  - [x] 1.4a [hors-ligne] Préparer migration majeure Tempo 3.1.2 (#895), validation configuration à image épinglée, mode monolithique, conservation du stockage et recette de retour arrière (sans sauvegarde des traces, décision opérateur du 01/01). Tests statiques uniquement.
+  - [ ] 1.4b [OWNER] Recetter migration selon [runbook Grafana](../../../apps/grafana/README.md#migration-majeure-tempo-210--31-h05h14), traces historiques/nouvelles, RAM/IO, OTLP et retour à une instance vide si nécessaire (historique non garanti). NOT_RUN.
+  - [ ] 1.4c [hors-ligne puis OWNER] Étudier le pilote distribué Tempo/Talos avec Kafka partagé et Garage S3 : compatibilité, topic/bucket dédiés, sécurité réseau, quotas, rétention, rejeu et impact Sentry ; maintenir le monolithe tant que non reçu. NOT_RUN.
 - [x] 1.5 H14 : fermer au LAN l'interface d'administration d'Alloy et la réception OTLP, sans secret ni nouveau service ; tests de refus avec les images épinglées. `CODED/TESTED` le 23/12.
 
 ## 2. Recette des entrées d'observabilité (NOT_RUN, attend l'accès SSH à TrueNAS)

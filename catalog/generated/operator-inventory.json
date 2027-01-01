@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:1d25428ef7faa4d558870f159e2a57ece5430ed2596783b3eb9a9c06bb64e061",
+  "catalogRevision": "sha256:eeb76c5b4ed2ba72c686bdc6259dc331f5b68b3fafc853fd2e243c2b962af532",
   "identityBindings": {
     "2fauth": "component:default/2fauth",
     "adguardhome": "component:default/adguardhome",
@@ -566,8 +566,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/clickhouse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/clickhouse/compose.yml"
     },
     {
       "category": "network",
@@ -970,8 +969,7 @@
         "appId": "domain-watchdog",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
-      "status": "disabled"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "observability",
@@ -1666,8 +1664,7 @@
         "appId": "karakeep",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
-      "status": "disabled"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "security",
@@ -1754,8 +1751,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/langfuse/compose.yml"
     },
     {
       "category": "ai",
@@ -1771,8 +1767,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/langfuse/compose.yml"
     },
     {
       "category": "productivity",
@@ -2121,8 +2116,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/n8n/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/n8n/compose.yml"
     },
     {
       "category": "security",
@@ -2221,8 +2215,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/nexus/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/nexus/compose.yml"
     },
     {
       "category": "network",
@@ -2332,8 +2325,7 @@
         "containerService": "obsidian",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/obsidian/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/obsidian/compose.yml"
     },
     {
       "category": "ai",
@@ -2475,6 +2467,18 @@
       "sourcePath": "apps/opencre/compose.yml",
       "status": "planned",
       "url": "http://172.17.0.24:31089"
+    },
+    {
+      "category": "security",
+      "criticality": "medium",
+      "description": "Private CVE monitoring and report summarization pilot on the workstation.",
+      "icon": "🛡️",
+      "id": "opencve",
+      "kind": "vulnerability-monitoring",
+      "name": "OpenCVE",
+      "presentationRole": "service",
+      "sourcePath": "catalog/catalog-info.yaml",
+      "status": "planned"
     },
     {
       "category": "ai",
@@ -2640,8 +2644,7 @@
         "appId": "paperless-ai",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
-      "status": "disabled"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "productivity",
@@ -2659,8 +2662,7 @@
         "appId": "paperless-ngx",
         "provider": "truenas-app"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
-      "status": "disabled"
+      "sourcePath": "catalog/catalog-info.yaml"
     },
     {
       "category": "network",
@@ -3039,8 +3041,7 @@
         "containerService": "pyroscope",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/pyroscope/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/pyroscope/compose.yml"
     },
     {
       "category": "media",
@@ -4100,6 +4101,7 @@
     "open-terminal",
     "openclaw",
     "openclaw-devbox",
+    "opencve",
     "paperless-ai",
     "paperless-ngx",
     "pfsense",
@@ -4125,7 +4127,7 @@
     "workstation",
     "zabbix"
   ],
-  "operatorRevision": "sha256:42f0efab9659384a5880de4cab76c5d6ba3622db86ef90e8d4eb5b4343e68489",
+  "operatorRevision": "sha256:2916b5097e2462a4759689306387e9323d9e9c2dd99cdd498de301296f53792c",
   "relations": [
     {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
@@ -6498,6 +6500,36 @@
       "type": "hostedBy"
     },
     {
+      "description": "Private RSS projection of OpenCVE reports, integration awaiting acceptance.",
+      "evidence": [
+        "scripts/security/export-opencve-rss.py"
+      ],
+      "source": "opencve",
+      "strength": "optional",
+      "target": "freshrss",
+      "type": "providesApi"
+    },
+    {
+      "description": "Budget-scoped GPT-4.1 daily and weekly report summaries.",
+      "evidence": [
+        "config/litellm/app-keys.json"
+      ],
+      "source": "opencve",
+      "strength": "optional",
+      "target": "litellm",
+      "type": "consumesApi"
+    },
+    {
+      "description": "Planned isolated upstream deployment on the workstation.",
+      "evidence": [
+        "scripts/workstation/install-opencve.py"
+      ],
+      "source": "opencve",
+      "strength": "required",
+      "target": "workstation",
+      "type": "hostedBy"
+    },
+    {
       "description": "Compose workload is hosted by the Docker runtime on TrueNAS.",
       "evidence": [
         "apps/openrag/compose.yml:openrag-backend.x-nabla.runtime.containerService"
@@ -8499,8 +8531,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/clickhouse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/clickhouse/compose.yml"
     },
     {
       "category": "development",
@@ -9505,8 +9536,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/langfuse/compose.yml"
     },
     {
       "category": "ai",
@@ -9523,8 +9553,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/langfuse/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/langfuse/compose.yml"
     },
     {
       "category": "productivity",
@@ -9854,8 +9883,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/n8n/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/n8n/compose.yml"
     },
     {
       "category": "security",
@@ -9958,8 +9986,7 @@
         ],
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/nexus/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/nexus/compose.yml"
     },
     {
       "category": "network",
@@ -10075,8 +10102,7 @@
         "containerService": "obsidian",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/obsidian/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/obsidian/compose.yml"
     },
     {
       "category": "ai",
@@ -10657,8 +10683,7 @@
         "containerService": "pyroscope",
         "provider": "truenas-app"
       },
-      "sourcePath": "apps/pyroscope/compose.yml",
-      "status": "disabled"
+      "sourcePath": "apps/pyroscope/compose.yml"
     },
     {
       "category": "media",

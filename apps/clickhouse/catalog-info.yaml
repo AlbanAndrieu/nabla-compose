@@ -2,12 +2,14 @@
 apiVersion: backstage.io/v1alpha1
 kind: Resource
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/ClickHouse/ClickHouse/releases.atom
   name: clickhouse
   title: ClickHouse
   description: Shared analytical database for event and network-flow pipelines.
   labels:
     # 19/12 (H05) : arrêté temporairement par le propriétaire pour soulager les IO de cpool.
-    albandrieu.com/operational-state: disabled
+    albandrieu.com/operational-state: active
     albandrieu.com/operational-criticality: high
     albandrieu.com/bia-scope: inherited
   tags:
