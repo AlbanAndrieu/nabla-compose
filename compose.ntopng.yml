@@ -28,7 +28,7 @@ services:
       ]
 
   ntopng:
-    image: ntop/ntopng:latest@sha256:f04cf26b7d11426cb9970c73258d26a50424264afda0cbf270424d4358ca588b
+    image: ntop/ntopng:latest@sha256:0527307363d8970041e0dce2fbcdaada3cd4fb01d99aeb55644233c3c90aba7d
     # container_name: ntopng
     restart: always
     network_mode: "host"
