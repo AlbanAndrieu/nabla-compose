@@ -10,11 +10,12 @@ metadata:
     albandrieu.com/business-criticality: low
     albandrieu.com/bia-scope: direct
   tags:
-  - automation
+    - automation
   links:
-  - url: https://n8n.int.albandrieu.com
-    title: Application
+    - url: https://n8n.int.albandrieu.com
+      title: Application
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/n8n-io/n8n/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: n8n-restored-best-effort

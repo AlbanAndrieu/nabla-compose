@@ -1,6 +1,6 @@
 {
   "name": "nabla-compose",
-  "version": "0.269.0",
+  "version": "0.272.0",
   "private": true,
   "description": "Homelab Docker Compose and infrastructure-as-code automation",
   "scripts": {
@@ -23,7 +23,7 @@
   },
   "overrides": {
     "tar": "8.0.2",
-    "cross-spawn": "7.1.2",
+    "cross-spawn": "8.0.0",
     "node-forge": "1.5.0",
     "multer": "2.5.0",
     "semver": "7.8.6",

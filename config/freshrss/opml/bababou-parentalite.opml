@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Coparentalité et médias ; distinguer ces sources des textes juridiques officiels. -->
+<opml version="2.0">
+  <head>
+    <title>Bababou - Parentalité</title>
+  </head>
+  <body>
+    <outline text="Bababou - Parentalité">
+      <outline type="rss" text="ICSP International Council on Shared Parenting" xmlUrl="https://www.twohomes.org/feed/" />
+      <outline type="rss" text="Le Monde Famille" xmlUrl="https://www.lemonde.fr/famille/rss_full.xml" />
+      <outline type="rss" text="UNAF" xmlUrl="https://www.unaf.fr/feed/" />
+      <outline type="rss" text="GN garde alternée" xmlUrl="https://news.google.com/rss/search?q=%22garde%20altern%C3%A9e%22%20OR%20%22r%C3%A9sidence%20altern%C3%A9e%22&amp;hl=fr&amp;gl=FR&amp;ceid=FR:fr" />
+      <outline type="rss" text="GN shared parenting" xmlUrl="https://news.google.com/rss/search?q=%22shared%20parenting%22%20OR%20%22joint%20physical%20custody%22&amp;hl=en-US&amp;gl=US&amp;ceid=US:en" />
+      <outline type="rss" text="Both Parents Matter" xmlUrl="https://bothparentsmatter.org.uk/feed/" />
+      <outline type="rss" text="GN droits des pères" xmlUrl="https://news.google.com/rss/search?q=%22droits%20des%20p%C3%A8res%22%20OR%20%22p%C3%A8re%20s%C3%A9par%C3%A9%22%20OR%20%22coparentalit%C3%A9%22&amp;hl=fr&amp;gl=FR&amp;ceid=FR:fr" />
+      <outline type="rss" text="GN fathers' rights" xmlUrl="https://news.google.com/rss/search?q=%22fathers%27%20rights%22%20custody&amp;hl=en-US&amp;gl=US&amp;ceid=US:en" />
+    </outline>
+  </body>
+</opml>

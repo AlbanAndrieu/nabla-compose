@@ -13,6 +13,7 @@ metadata:
   tags:
     - development
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/AlbanAndrieu/fastapi-sample/releases.atom
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D
     albandrieu.com/bia-rpo: P1D

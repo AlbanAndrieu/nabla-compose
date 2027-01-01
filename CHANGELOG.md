@@ -1,3 +1,24 @@
+# [0.272.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.271.0...0.272.0) (2027-01-01)
+
+
+### Features
+
+* **security:** add incident response skill and recoverable kill switch ([#925](https://github.com/AlbanAndrieu/nabla-compose/issues/925)) ([a013314](https://github.com/AlbanAndrieu/nabla-compose/commit/a0133143b7ade9cf16ffec9d9438328ff5c817c0))
+
+# [0.271.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.270.0...0.271.0) (2027-01-01)
+
+
+### Features
+
+* **security:** expand reviewed releases for catalog V2 ([#924](https://github.com/AlbanAndrieu/nabla-compose/issues/924)) ([29c1627](https://github.com/AlbanAndrieu/nabla-compose/commit/29c1627246f5fcc0a1501f2a807ac0599bfc6d41))
+
+# [0.270.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.269.0...0.270.0) (2026-12-31)
+
+
+### Features
+
+* **security:** OpenCVE, FreshRSS release feeds and budgeted GPT-4.1 ([#923](https://github.com/AlbanAndrieu/nabla-compose/issues/923)) ([d5bee7b](https://github.com/AlbanAndrieu/nabla-compose/commit/d5bee7b4de1da1b19e407ce4a95851601518c164))
+
 # [0.269.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.268.5...0.269.0) (2026-12-31)
 
 

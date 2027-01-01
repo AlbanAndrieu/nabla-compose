@@ -26,3 +26,16 @@ Le consommateur TrueNAS est livré désactivé explicitement (`CLOUD_EXTERNAL_ST
 Les deux secrets `CLOUD_EXTERNAL_RELAY_READ_TOKEN` et `CLOUD_EXTERNAL_RELAY_SIGNING_KEY` sont distincts l'un de l'autre et de la clé du relais aller ; ils restent dans le fichier privé `/mnt/cpool/secrets/runtime/fastapisample/.env.secrets` matérialisé depuis Vaultwarden, et dans les secrets Cloud correspondants. Aucune valeur dans Git.
 
 Le watermark signé est stocké sans TTL et mis à jour atomiquement avec CAS. Le consommateur requiert Redis AOF avec `appendfsync always` ; RDB seul est insuffisant contre le rejeu après crash. Ne pas modifier le Redis partagé implicitement : évaluer la durabilité et le coût I/O avant activation. La rotation de clé exige une migration contrôlée préservant le watermark. Retour arrière : conserver/remettre le flag à false, sans effacer le watermark. Réception WAN/OWNER et redémarrage Redis : NOT_RUN ; aucune configuration active n'a changé.
+
+## Tempo 3 — stockage et évolution distribuée (01/01/2027)
+
+Décision opérateur : les traces sont jetables, sans sauvegarde du WAL ou des
+blocs. Conserver configuration et pins d'images dans Git ; revenir à Tempo 2
+sur un dataset vide distinct si nécessaire, sans écrasement des données 3.x.
+Le monolithe reste actif en configuration, sans Kafka. Le mode microservices
+est une évolution à étudier sur Talos avec le Kafka KRaft partagé existant et
+Garage S3, sans duplication de broker ni dépendance active prématurée. Exiger
+un topic et un bucket distincts, une rétention bornée, une qualification
+charge/lag/Sentry, un accès inter-réseaux protégé et le rejeu OTLP après
+redémarrage. Un broker unique ne constitue pas de la haute disponibilité.
+Voir [runbook](../../../apps/grafana/README.md#migration-majeure-tempo-210--31-h05h14).

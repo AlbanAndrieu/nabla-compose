@@ -67,3 +67,26 @@ ne jamais inventer un chemin ni sonder un protocole natif comme HTTP.
 - **WHEN** un site Vercel, Redis RESP ou Garage S3 n'offre pas de GET HTTP JSON
   déclaré sur un backend LAN HTTP(S)
 - **THEN** aucune sonde API HTTP inventée ; l'état natif ou non vérifié subsiste.
+
+
+### Requirement: Traces Tempo et évolution distribuée
+
+Tempo SHALL conserver le mode monolithique sans dépendance Kafka active
+tant que le pilote distribué n'est pas reçu. La configuration et les images
+SHALL rester versionnées, sans obligation de sauvegarde de l'historique
+des traces. Le pilote SHALL privilégier Kafka partagé et Garage S3 existants.
+
+#### Scenario: Retour arrière sans sauvegarde des traces
+
+- **WHEN** la migration Tempo 3 doit être annulée
+- **THEN** Tempo 2 redémarre avec la configuration versionnée et un dataset
+  vide distinct, sans réutiliser ni écraser les blocs 3.x ; l'historique
+  n'est pas garanti.
+
+#### Scenario: Qualification du pilote distribué
+
+- **WHEN** un pilote Tempo microservices est étudié sur Talos
+- **THEN** Kafka partagé et Garage sont qualifiés avec isolation des
+  topics, groupes et buckets, rétention et quotas bornés, accès inter-réseaux
+  protégé, preuve de rejeu et absence de dégradation de Sentry ; aucun
+  déploiement ou changement de dépendance active implicite.

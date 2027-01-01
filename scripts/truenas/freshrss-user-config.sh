@@ -3,7 +3,7 @@
 # on config/freshrss/user-config.json.
 # --check (default): list drifting keys and missing feeds, never values; --apply: write them
 # (root on TrueNAS, FRESHRSS_APPROVE_APPLY=YES). Secrets are read from runtime files on the host
-# and reach the container on stdin only. Feeds are only ever added, never removed.
+# and reach the container on stdin only. Managed feeds can move; never remove a feed or category.
 set -euo pipefail
 set +x
 
@@ -12,7 +12,7 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 CONFIG="${FRESHRSS_USER_CONFIG:-${ROOT}/config/freshrss/user-config.json}"
 # shellcheck source=../lib/common.sh
 source "${ROOT}/scripts/lib/common.sh"
-case "${MODE}" in --check|--apply) ;; *) fail "usage: freshrss-user-config.sh [--check|--apply]" ;; esac
+case "${MODE}" in --check | --apply) ;; *) fail "usage: freshrss-user-config.sh [--check|--apply]" ;; esac
 command -v python3 >/dev/null || fail "python3 required"
 [[ -r "${CONFIG}" ]] || fail "config missing: ${CONFIG}"
 [[ "${EUID}" == 0 ]] || fail "run as root on TrueNAS (runtime secrets and docker)"
@@ -101,6 +101,15 @@ def final_url(url):
     except Exception:
         return url
 
+def category_plan(user, renames, feeds, do_apply):
+    code = open(os.path.join(root, "scripts/truenas/freshrss-reconcile-categories.php"),
+                encoding="utf-8").read().removeprefix("<?php")
+    proc = docker(["php", "-r", code], json.dumps({
+        "user": user, "apply": do_apply, "renames": renames, "feeds": feeds}))
+    if proc.returncode != 0:
+        raise SystemExit(f"ERROR: {user} category reconciliation failed")
+    return json.loads(proc.stdout.strip().splitlines()[-1])
+
 def user_feeds(user):
     exported = docker(["php", "/var/www/FreshRSS/cli/export-opml-for-user.php", "--user", user])
     if exported.returncode != 0:
@@ -117,6 +126,34 @@ for user, spec in cfg["users"].items():
     failed |= bool(drift) and not apply
 
     present = user_feeds(user)
+    managed = {}
+    for source in spec.get("opml", []):
+        if not source.get("reconcileCategory", False):
+            continue
+        path = os.path.normpath(os.path.join(root, source["file"]))
+        if not path.startswith(root + os.sep):
+            raise SystemExit("ERROR: OPML outside the repository")
+        for url in opml_feeds(open(path, encoding="utf-8").read()):
+            target = source["category"]
+            if url in managed and managed[url] != target:
+                raise SystemExit("ERROR: conflicting managed categories")
+            managed[url] = target
+    # Match the exact subscribed URL for permanent redirects; do not reimport.
+    # This applies only to the explicitly managed public OPML files.
+    for url, category in list(managed.items()):
+        if url not in present:
+            final = final_url(url)
+            if final != url and final in present:
+                if final in managed and managed[final] != category:
+                    raise SystemExit("ERROR: conflicting redirected categories")
+                managed[final] = category
+    renames = spec.get("categoryRenames", {})
+    if managed or renames:
+        changes = category_plan(user, renames, managed, apply)
+        changed = changes["renamed"] + changes["moved"]
+        print(f"{'FIXED' if apply else 'DRIFT' if changed else 'OK'}: {user} categories "
+              f"renamed={changes['renamed']} moved={changes['moved']}")
+        failed |= bool(changed) and not apply
     imported = 0
     for source in spec.get("opml", []):
         path = os.path.normpath(os.path.join(root, source["file"]))
@@ -150,6 +187,14 @@ for user, spec in cfg["users"].items():
         if still:
             raise SystemExit(f"ERROR: {user} {category} import left {len(still)} feeds missing")
         imported += len(missing)
+    if apply and (managed or renames):
+        # Reread after import, because general and dedicated manifests may overlap.
+        changes = category_plan(user, renames, managed, True)
+        if changes["renamed"] or changes["moved"]:
+            print(f"FIXED: {user} final category reconciliation")
+        verified = category_plan(user, renames, managed, False)
+        if verified["renamed"] or verified["moved"]:
+            raise SystemExit(f"ERROR: {user} category reconciliation did not converge")
     if imported:
         # First fetch of new feeds with the Webhook off: their backlog must not flood Slack.
         webhook = spec.get("extensions_enabled", {}).get("Webhook", False)

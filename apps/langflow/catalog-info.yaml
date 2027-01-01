@@ -15,6 +15,7 @@ metadata:
     - url: http://172.17.0.24:7860
       title: Application
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/langflow-ai/openrag/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: langflow-restored-best-effort

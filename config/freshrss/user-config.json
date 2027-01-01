@@ -18,7 +18,9 @@
           },
           "webhook_method": "POST",
           "webhook_headers": [],
-          "webhook_body": { "text": "*{feed_name}* — <{url}|{title}>" },
+          "webhook_body": {
+            "text": "*{feed_name}* — <{url}|{title}>"
+          },
           "webhook_body_type": "custom",
           "webhook_content_type": "json"
         },
@@ -48,14 +50,33 @@
         },
         {
           "file": "config/freshrss/opml/security-alerts.opml",
-          "category": "Alertes sécurité"
+          "category": "Alertes sécurité",
+          "reconcileCategory": true
         },
         {
           "file": "config/freshrss/opml/releases.opml",
-          "category": "Releases"
+          "category": "Releases",
+          "reconcileCategory": true
         },
-        { "file": "config/freshrss/opml/bababou.opml", "category": "bababou" }
-      ]
+        {
+          "file": "config/freshrss/opml/bababou.opml",
+          "category": "Bababou",
+          "reconcileCategory": true
+        },
+        {
+          "file": "config/freshrss/opml/bababou-droit.opml",
+          "category": "Bababou - Droit",
+          "reconcileCategory": true
+        },
+        {
+          "file": "config/freshrss/opml/bababou-parentalite.opml",
+          "category": "Bababou - Parentalité",
+          "reconcileCategory": true
+        }
+      ],
+      "categoryRenames": {
+        "bababou": "Bababou"
+      }
     }
   }
 }
