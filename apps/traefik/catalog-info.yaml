@@ -13,6 +13,7 @@ metadata:
   tags:
     - network
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/traefik/traefik/releases.atom
     albandrieu.com/bia-mtpd: PT4H
     albandrieu.com/bia-rto: PT1H
     albandrieu.com/bia-rpo: P1D

@@ -15,6 +15,7 @@ metadata:
     - network
     - nist-identify
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/netbox-community/netbox/releases.atom
     albandrieu.com/bia-mtpd: P1D
     albandrieu.com/bia-rto: PT4H
     albandrieu.com/bia-rpo: P1D
@@ -43,6 +44,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/netbox-community/netbox/releases.atom
   name: netbox-worker
   title: NetBox Worker
   labels:

@@ -137,6 +137,8 @@ services:
     security_opt:
       - no-new-privileges:true
     mem_limit: 448m
+    # Sans cette politique, Docker ne le relance pas après un redémarrage de TrueNAS (28/12/2026).
+    restart: unless-stopped
     container_name: ${COMPOSE_PROJECT_NAME:-openrag}-dashboards
     x-nabla:
       id: opensearch-dashboards

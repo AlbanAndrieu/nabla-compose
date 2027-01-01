@@ -1,10 +1,16 @@
 {
-  "catalogRevision": "sha256:0cf34a9c708893fda8faf8ad1369a7608803bd41a0c54d1a1f5687300f95b1af",
+  "catalogRevision": "sha256:eeb76c5b4ed2ba72c686bdc6259dc331f5b68b3fafc853fd2e243c2b962af532",
   "mappings": [
     {
       "entityRef": "component:default/2fauth",
       "evidence": "apps/2fauth/compose.yml:services.2fauth.labels.com.albandrieu.nabla.entity-ref",
       "sourceId": "apps/2fauth/compose.yml#services/2fauth",
+      "sourceType": "compose"
+    },
+    {
+      "entityRef": "component:default/adguardhome",
+      "evidence": "apps/adguardhome/compose.yml:services.adguard.labels.com.albandrieu.nabla.entity-ref",
+      "sourceId": "apps/adguardhome/compose.yml#services/adguard",
       "sourceType": "compose"
     },
     {
@@ -899,6 +905,12 @@
       "entityRef": "component:default/sybase-exporter",
       "evidence": "apps/sybase-exporter/compose.yml:services.sybase-exporter.labels.com.albandrieu.nabla.entity-ref",
       "sourceId": "apps/sybase-exporter/compose.yml#services/sybase-exporter",
+      "sourceType": "compose"
+    },
+    {
+      "entityRef": "component:default/tailscale",
+      "evidence": "apps/tailscale/compose.yml:services.tailscale.labels.com.albandrieu.nabla.entity-ref",
+      "sourceId": "apps/tailscale/compose.yml#services/tailscale",
       "sourceType": "compose"
     },
     {

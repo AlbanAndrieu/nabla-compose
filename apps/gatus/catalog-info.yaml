@@ -11,6 +11,7 @@ metadata:
     albandrieu.com/bia-scope: direct
     albandrieu.com/business-criticality: low
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/TwiN/gatus/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-endpoint-verification-remains-available

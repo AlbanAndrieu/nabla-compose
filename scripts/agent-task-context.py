@@ -126,6 +126,9 @@ def suggested_skills(paths: list[str]) -> list[str]:
     ):
         skills.add("pfsense-api-debugging")
 
+    if any(token in joined for token in ("kill-switch", "incident-response", "incident-snapshot")):
+        skills.add("homelab-incident-response")
+
     if any(
         path.startswith("scripts/truenas/")
         or path.startswith("docs/truenas")

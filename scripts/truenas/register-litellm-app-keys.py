@@ -39,6 +39,23 @@ def runtime_value(path, variable):
     return value or None
 
 
+def strict_policy(spec):
+    return {
+        "models": spec["models"],
+        "key_alias": spec["alias"],
+        "max_budget": spec["maxBudgetUsd"],
+        "budget_duration": spec["budgetDuration"],
+        "max_parallel_requests": spec["maxParallelRequests"],
+        "rpm_limit": spec["rpmLimit"],
+    }
+
+
+def strict_policy_matches(spec, info):
+    expected = strict_policy(spec)
+    return (set(info.get("models") or []) == set(expected["models"])
+            and all(info.get(key) == value for key, value in expected.items() if key != "models"))
+
+
 def register(spec, master, apply, prune=False):
     label = spec["alias"].replace("-", "_")
     value = runtime_value(spec["runtimeFile"], spec["variable"])
@@ -54,6 +71,26 @@ def register(spec, master, apply, prune=False):
     if status == 200 and isinstance(info, dict):
         current = set(info.get("models") or [])
         print(label + "_presence=existing")
+        if spec.get("strictPolicy"):
+            if strict_policy_matches(spec, info):
+                print(label + "_strict_policy=verified")
+                return 0
+            # A strict key is never widened or silently accepted with a stale budget.
+            # Only update the exact alias (no transfer of another app's key).
+            if not apply or info.get("key_alias") != spec["alias"]:
+                print(label + "_strict_policy=mismatch")
+                return 2
+            code, _ = lib.request("/key/update", master, {"key": key_id, **strict_policy(spec)})
+            if code != 200:
+                print(label + "_strict_policy=update_failed")
+                return 2
+            code, observed = lib.request("/key/info?key=" + key_id, master)
+            verified = observed.get("info") if isinstance(observed, dict) else None
+            if code != 200 or not isinstance(verified, dict) or not strict_policy_matches(spec, verified):
+                print(label + "_strict_policy=unverified")
+                return 2
+            print(label + "_strict_policy=verified")
+            return 0
         if current == set(spec["models"]):
             print(label + "_model_scope=verified")
             return 0
@@ -77,16 +114,27 @@ def register(spec, master, apply, prune=False):
     if not apply:
         print(label + "_registration=planned")
         return 0
-    code, _ = lib.request("/key/generate", master, {
+    body = {
         "key": value,
         "key_alias": spec["alias"],
         "models": spec["models"],
         "max_budget": spec["maxBudgetUsd"],
         "budget_duration": spec["budgetDuration"],
         "metadata": {"managed_by": "nabla-compose", "purpose": spec["alias"]},
-    })
+    }
+    if spec.get("strictPolicy"):
+        body.update(strict_policy(spec))
+    code, _ = lib.request("/key/generate", master, body)
     print(label + "_registration_http=" + str(code or "unavailable"))
-    return 0 if code in (200, 201) else 2
+    if code not in (200, 201):
+        return 2
+    if spec.get("strictPolicy"):
+        code, observed = lib.request("/key/info?key=" + key_id, master)
+        verified = observed.get("info") if isinstance(observed, dict) else None
+        if code != 200 or not isinstance(verified, dict) or not strict_policy_matches(spec, verified):
+            print(label + "_strict_policy=unverified")
+            return 2
+    return 0
 
 
 def reset_spend(spec, master):

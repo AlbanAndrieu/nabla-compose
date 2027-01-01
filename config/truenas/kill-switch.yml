@@ -10,7 +10,7 @@
 # DISARM order (YubiKey-gated): firewall -> restart(descending, critical first)
 #                               -> operator unlocks Vaultwarden by hand.
 #
-# Live apply is never run by an agent: the owner runs `kill-switch.py arm --apply`
+# Live apply is never run by an agent: the owner runs `kill-switch.py arm --apply --acknowledge I_ARM_THE_HOMELAB_KILL_SWITCH`
 # over the YubiKey SSH session and reviews `check` first. See the runbook:
 # docs/runbooks/kill-switch-20261129.md
 version: 1
@@ -69,7 +69,7 @@ firewall:
   keep_cidrs:
     - 172.17.0.0/24 # LAN management (TrueNAS .24, workstation .57, router .1)
   keep_tcp_ports:
-    - 9922 # SSH unlock channel (YubiKey)
+    - 9922 # SSH unlock channel (YubiKey), within keep_cidrs only
   table: nabla_killswitch
 
 # 5. General service shutdown. Tiers come from catalog/generated/entities.json

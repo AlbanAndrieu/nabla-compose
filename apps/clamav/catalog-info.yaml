@@ -15,6 +15,7 @@ metadata:
     - security
     - antivirus
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/Cisco-Talos/clamav/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-rpo: P7D

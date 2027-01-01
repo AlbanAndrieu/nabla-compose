@@ -164,7 +164,63 @@ to Mimir through the gateway, and syslog to port 1514/udp. To administer a
 backend, use `docker exec` on TrueNAS; never widen the allowlist for a one-off
 command.
 
-Rollback: revert the commit and redeploy the App; no data is touched.
+Gateway-only rollback: revert the gateway change and redeploy the App; for a Tempo major-version migration, follow the separate rollback procedure below.
+
+### Migration majeure Tempo 2.10 → 3.1 (H05/H14)
+
+Le passage à 3.1.2 (#895) conserve le mode monolithique explicite (`-target=all`),
+le backend local et le dataset `/mnt/cpool/tempo`. Kafka n'est pas utilisé
+par ce mode ; aucun nouveau port, changement de rétention ou relèvement RAM
+implicite. Le Kafka partagé reste disponible pour un futur mode distribué.
+La configuration n'utilise aucun des anciens blocs retirés par Tempo 3.
+Le job Observability CI vérifie la configuration avec l'image épinglée du
+Compose, sans lancer le service, sans réseau ni montage des données réelles.
+
+Avant toute activation autorisée : relever la version et le pic RAM/IO
+actuels (limite 128 MiB à qualifier), conserver les identifiants de quelques
+traces historiques et arrêter proprement Tempo dans une fenêtre de maintenance.
+**Décision opérateur (01/01/2027) :** aucune sauvegarde des traces, du WAL ou
+des blocs Tempo n'est requise ; la perte d'historique est acceptée. La
+configuration et l'image 2.10.11 restent identifiables dans Git. Le retour
+direct de la version 3 vers 2 sur les mêmes données n'est pas supporté :
+si nécessaire, arrêter 3.x et redémarrer 2.10.11 avec la configuration
+versionnée et un dataset distinct, vide, créé explicitement. Ne pas effacer,
+écraser ni remonter les blocs 3.x dans 2.x ; aucune restauration historique
+n'est promise.
+
+Après activation : exécuter `bash scripts/observability/verify-stack.sh --strict`
+et la recette OTLP `bash scripts/observability/verify-otlp.sh` (émissions synthétiques
+contrôlées, uniquement en mode workstation autorisé). Vérifier les traces
+antérieures et nouvelles dans Grafana et surveiller logs, OOM, I/O et mémoire ;
+les anciennes traces RF3 restent lisibles mais les métriques TraceQL peuvent
+être limitées aux nouveaux blocs RF1. Recette réelle : **NOT_RUN**. Un
+`/ready` seul ne démontre ni l'ingestion ni la conservation des traces.
+
+#### Évolution distribuée (planifiée, non activée)
+
+Tempo 3 utilise Kafka uniquement en mode microservices : le broker sert
+de journal durable entre le distributeur et les consommateurs (live-store,
+block-builder, metrics-generator). Le rejeu après redémarrage dépend de la
+rétention Kafka ; il n'est pas une sauvegarde. Les blocs définitifs vont
+vers le stockage objet. Le monolithe reste le choix par défaut tant que la charge réelle ne justifie pas le mode distribué.
+
+Étudier sur Talos la réutilisation de [Kafka partagé](../kafka/README.md)
+et de [Garage S3](../garage/compose.yml), avec topic, groupes de consommateurs,
+rétention, quotas et bucket dédiés à Tempo. Kafka est actuellement un broker
+KRaft unique, privé sur `intranet` (`kafka:9092`) : il ne procure pas de haute
+disponibilité à lui seul. Avant tout pilote, qualifier la capacité disque,
+le débit, le lag, le coût CPU/RAM/I/O et l'impact sur Sentry ; prévoir
+SASL/TLS et ACL dédiées si le trafic franchit la frontière Docker/Talos,
+sans ouvrir de port WAN. Aucun service supplémentaire ni dépendance runtime
+au catalogue tant que le pilote n'est pas activé et reçu. Recette : traces
+OTLP, rejeu après redémarrage dans la fenêtre de rétention, lecture des blocs
+S3 et absence de dégradation Sentry.
+
+Sources : [architecture Kafka](https://grafana.com/docs/tempo/latest/reference-tempo-architecture/components/kafka/),
+[modes de déploiement](https://grafana.com/docs/tempo/latest/reference-tempo-architecture/deployment-modes/),
+[migration monolithique](https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/migrate-to-3/),
+[configuration locale](https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/deploy/locally/linux/),
+[montée de version](https://grafana.com/docs/tempo/latest/set-up-for-tracing/setup-tempo/upgrade/).
 
 ### pfSense dashboards
 

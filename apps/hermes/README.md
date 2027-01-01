@@ -93,8 +93,14 @@ Before any activation:
    existing state. **Do not reuse a bot token simultaneously in two gateways.**
 2. Verify that the `nousresearch/hermes-agent@sha256:...` release is authentic,
    current, and supports the chosen `platform_toolsets`, MCP and model schema.
-   `HERMES_IMAGE_REF` must be an immutable digest; the default `:stable` is
-   only for rendering the template and **fails** the security preflight.
+   The Compose default is versioned and digest-pinned; explicitly export
+   `HERMES_IMAGE_REF` in digest-only form for this preflight. A pinned
+   declaration or green catalog CI does not prove runtime compatibility.
+   For a major upgrade, record the previous digest and a state snapshot;
+   verify the configuration schema, effective UID/capabilities and deny-side
+   tool/egress policy on an isolated test instance before activation. Keep
+   the previous digest and compatible snapshot for rollback; never start
+   two gateways with the same bot identity.
 3. Create a dedicated `/mnt/cpool/hermes/data` directory owned by UID 10000,
    mode 0700 (it is mounted at the image's `HERMES_HOME`, `/opt/data`).
    Never mount `/mnt/cpool/hermes` itself: it still holds legacy native-App
