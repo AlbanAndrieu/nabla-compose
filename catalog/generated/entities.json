@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:530fb4dba42070a773bf16013382bf9795a8782dc90b073e36e7e58b15dd41ec",
+  "catalogRevision": "sha256:99cf64f4688c2c358478ee016ad9ded4633dd1622767098904257a254fa92160",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -2082,7 +2082,7 @@
         "runtime": {
           "appId": "docker-socket-proxy",
           "containerService": "docker-socket-proxy",
-          "image": "tecnativa/docker-socket-proxy:0.3.0@sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2",
+          "image": "tecnativa/docker-socket-proxy:v0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459",
           "provider": "truenas-app",
           "source": "apps/docker-socket-proxy/compose.yml#services/docker-socket-proxy"
         },

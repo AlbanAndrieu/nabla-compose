@@ -58,7 +58,7 @@ services:
   # Internal implementation of Dockhand, not a second TrueNAS App. Reuse
   # the existing proxy; do not mount another host socket or widen its ACL.
   dockhand-api:
-    image: tecnativa/docker-socket-proxy:0.3.0@sha256:9e4b9e7517a6b660f2cc903a19b257b1852d5b3344794e3ea334ff00ae677ac2
+    image: tecnativa/docker-socket-proxy:v0.5.0@sha256:1f5038b54f06c3e18422902cf00ba21803d1c97805aae032e5e6673d532d3459
     logging: *nabla-logging
     entrypoint: ["haproxy", "-db", "-f", "/etc/dockhand-api.cfg"]
     restart: "no"
