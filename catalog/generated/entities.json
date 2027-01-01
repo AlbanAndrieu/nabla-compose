@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:530fb4dba42070a773bf16013382bf9795a8782dc90b073e36e7e58b15dd41ec",
+  "catalogRevision": "sha256:0e40ec02d2c69e4c91abac0c5258cad217a41c74747726a8a3ed24042b4296ce",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -4281,7 +4281,7 @@
         ],
         "runtime": {
           "containerService": "joplin",
-          "image": "joplin/server:3.7.3@sha256:d951ce50b6d3d542393ebc4d08bd62d9a4fb0a6f6827abb861726c83560ecf97",
+          "image": "joplin/server:3.8.1@sha256:389203934a6cd710742db0d760be0a71e0fe18777a7f6851dd6bfca6372fb232",
           "provider": "truenas-app",
           "source": "apps/joplin/compose.yml#services/joplin"
         },
