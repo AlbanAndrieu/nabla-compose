@@ -13,6 +13,7 @@ metadata:
     - data
     - observability
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/influxdata/influxdb/releases.atom
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/influxdb/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:

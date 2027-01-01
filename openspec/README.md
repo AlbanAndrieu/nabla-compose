@@ -51,6 +51,7 @@ La [roadmap canonique](../docs/roadmap-portfolio.md) conserve l'ordre, les preuv
 | H10/TP-05/TP-08 | [receive-operational-profiles-h10](changes/receive-operational-profiles-h10/tasks.md) |
 | H11/H20/PT-01/SF-04/05 | [receive-factory-governance-h11-h20](changes/receive-factory-governance-h11-h20/tasks.md) |
 | H12/H21 | [receive-ai-support-freshrss-h12-h21](changes/receive-ai-support-freshrss-h12-h21/tasks.md) |
+| H13/H21/H17 (OpenCVE et releases, 31/12) | [add-opencve-freshrss-h13-h21](changes/add-opencve-freshrss-h13-h21/tasks.md) |
 | H19→H18 | [receive-haos-iot-h19-h18](changes/receive-haos-iot-h19-h18/tasks.md) |
 | H08 (non urgent) | [review-platform-resources-h08](changes/review-platform-resources-h08/tasks.md) |
 | H04 résidu WAN (hors lab privé) | [receive-wan-controls-h04](changes/receive-wan-controls-h04/tasks.md) |

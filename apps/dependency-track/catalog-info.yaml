@@ -41,6 +41,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/DependencyTrack/dependency-track/releases.atom
   name: dependency-track-api
   title: Dependency-Track API
   labels:
