@@ -3,7 +3,7 @@
 services:
   redis-server:
     # image: docker.io/redis:7-alpine
-    image: docker.io/redis:8.8.0@sha256:234c902a2db49461a129e2d4aeff85b28cf20187ed274a67f6e50995fa713c7b
+    image: docker.io/redis:8.12.2@sha256:1a83f8503a70bf0197c8a1dbf96a12ade5954714e9170955cc6e9159431b7a71
     # image: registry.community.greenbone.net/community/redis-server
     container_name: redis
     restart: unless-stopped
