@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:530fb4dba42070a773bf16013382bf9795a8782dc90b073e36e7e58b15dd41ec",
+  "catalogRevision": "sha256:3e2a79abf9ca85ed355f0165db3d4c26e1113cfe1bb3cdbb6f5cd385761f2146",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -2297,7 +2297,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "doco-cd",
-          "image": "ghcr.io/kimdre/doco-cd:0.85.1@sha256:2f4650dfcd25c17d7c6b274a47b1e205d8408e3ee12a33aa3a2459b4604757ef",
+          "image": "ghcr.io/kimdre/doco-cd:0.146.0@sha256:f1e08e724653f290d4dc5fd08bcf9dd93bd538993eb1917d86e9331be4b73ad6",
           "provider": "truenas-app",
           "source": "docker-compose-truenas.yml#services/doco-cd"
         },
