@@ -206,7 +206,7 @@ services:
       com.albandrieu.nabla.entity-ref: component:default/traefik-dnsupdater
     # Legacy Traefik -> Cloudflare companion. Keep it from owning records that
     # AutoXpose manages, and keep private *.int names out of public DNS.
-    image: ghcr.io/tiredofit/docker-traefik-cloudflare-companion:7.4.0@sha256:9aa01b6d0914e6578ea492d1fefa9e86cb33e06fcba69e6f9bf695b38e174b3b
+    image: ghcr.io/tiredofit/docker-traefik-cloudflare-companion:7.4.999@sha256:a45ed9b088a230de7577d0d9fd1c241b663aaec8424d73362946fbc61c172d79
     container_name: dnsupdater
     restart: unless-stopped
     mem_limit: 192m
