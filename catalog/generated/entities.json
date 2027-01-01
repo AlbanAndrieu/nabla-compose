@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:0cf34a9c708893fda8faf8ad1369a7608803bd41a0c54d1a1f5687300f95b1af",
+  "catalogRevision": "sha256:eeb76c5b4ed2ba72c686bdc6259dc331f5b68b3fafc853fd2e243c2b962af532",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -19,7 +19,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-10-23",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/Bubka/2FAuth/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -87,23 +88,31 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/migration-provenance": "truenas-catalog-app",
+          "albandrieu.com/upstream-release-feed": "https://github.com/AdguardTeam/AdGuardHome/releases.atom",
+          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/adguardhome/",
+          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Network-wide DNS ad blocking, installed as a TrueNAS catalog App.",
+        "description": "Encrypted DNS (DoH) forwarder for the homelab; filtering stays in Pi-hole.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
-          "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "active"
         },
         "name": "adguardhome",
         "tags": [
-          "network"
+          "network",
+          "dns"
         ],
         "title": "AdGuard Home"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
+      "sourcePath": "apps/adguardhome/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/docker"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
@@ -118,33 +127,27 @@
               "host": "172.17.0.24",
               "port": 30004
             },
+            "backendPort": "web",
             "gatewayRef": "resource:default/truenas",
             "hostnames": [
               "adguardhome.albandrieu.com"
             ],
             "name": "lan",
             "protocol": "HTTP",
-            "source": "catalog/catalog-info.yaml",
+            "source": "apps/adguardhome/compose.yml#services/adguard",
             "visibility": "lan"
           }
         ],
         "runtime": {
           "appId": "adguard-home",
           "containerService": "adguard",
+          "image": "docker.io/adguard/adguardhome:v0.107.79@sha256:aba9e3bf0613be3ba3755e1fc311b126e2c24bec25e18b6483894a88283074f0",
           "provider": "truenas-app",
-          "source": "catalog/catalog-info.yaml"
+          "source": "apps/adguardhome/compose.yml#services/adguard"
         },
         "telemetry": {
           "gatusMonitorIds": [],
           "prometheusJobs": []
-        },
-        "topology": {
-          "category": "network",
-          "kind": "native-truenas-dns-filter",
-          "lifecycle": {
-            "phase": "foundation",
-            "priority": 10
-          }
         }
       }
     },
@@ -428,6 +431,9 @@
       "entityRef": "component:default/alloy",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/grafana/alloy/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -640,6 +646,7 @@
           "albandrieu.com/bia-reviewed-at": "2026-11-29",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/caronc/apprise/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/apprise/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -851,7 +858,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "bazarr",
-          "image": "ghcr.io/linuxserver/bazarr:1.6.2@sha256:7ef0e58216900dbce30b123e0eb65f5cb30e36f126de9474acdd2022fb069c54",
+          "image": "ghcr.io/linuxserver/bazarr:1.6.2@sha256:0cefde35456b7091f6431186d125f70b979584f1761b88e06656384a8e53fada",
           "provider": "truenas-app",
           "source": "apps/bazarr/compose.yml#services/bazarr"
         },
@@ -1020,7 +1027,7 @@
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
           "albandrieu.com/operational-schedule": "night",
-          "albandrieu.com/operational-state": "active"
+          "albandrieu.com/operational-state": "disabled"
         },
         "name": "bitcoind",
         "tags": [
@@ -1107,7 +1114,7 @@
             "manual"
           ],
           "containerService": "cartography",
-          "image": "${CARTOGRAPHY_IMAGE:-ghcr.io/cartography-cncf/cartography:0.145.0@sha256:6b1e9e90a316542a15dce24ee2ade451b53f65a96941e78ceafc7de736313e63}",
+          "image": "${CARTOGRAPHY_IMAGE:-ghcr.io/cartography-cncf/cartography:0.146.0@sha256:1ca56ec5fad0584b4d40fcbf13bd8b8361004b8cc533d90f7d7e16ce50f17b57}",
           "provider": "truenas-app",
           "source": "apps/cartography/compose.yml#services/cartography"
         },
@@ -1138,6 +1145,7 @@
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/migration-provenance": "truenas-catalog-app",
+          "albandrieu.com/upstream-release-feed": "https://github.com/Cisco-Talos/clamav/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/clamav/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -1191,7 +1199,7 @@
         "runtime": {
           "appId": "clamav",
           "containerService": "clamav",
-          "image": "clamav/clamav:1.5.4@sha256:45fe5149fbee5a46509c9848ef20d0c354b7b2323c9369f285939a37cf33422a",
+          "image": "clamav/clamav:1.5.4@sha256:7054e3f34308c384ea43cd786ea17abf899bd44af40af9f1b099853d7a5c214e",
           "provider": "truenas-app",
           "source": "apps/clamav/compose.yml#services/clamav"
         },
@@ -1304,7 +1312,7 @@
         "runtime": {
           "appId": "code",
           "containerService": "code-server",
-          "image": "ghcr.io/linuxserver/code-server:4.140.0@sha256:fc6cc21ba06ab0ad02e3695235626bddbef1943f4b8cb874c994cf78619323cd",
+          "image": "ghcr.io/linuxserver/code-server:4.151.0@sha256:4a922b2aa9b28d8f7a10850c714a824e8d013efd9b58f733f286a9ce3127c64e",
           "provider": "truenas-app",
           "source": "apps/code/compose.yml#services/code-server"
         },
@@ -1389,7 +1397,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/crowdsecurity/crowdsec/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -1497,6 +1506,7 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/stanfrbd/cyberbro/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/cyberbro/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -1657,6 +1667,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "PT4H",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/DefectDojo/django-DefectDojo/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/defectdojo/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -1720,6 +1731,9 @@
       "entityRef": "component:default/defectdojo-api",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/DefectDojo/django-DefectDojo/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -1763,6 +1777,9 @@
       "entityRef": "component:default/defectdojo-celerybeat",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/DefectDojo/django-DefectDojo/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "low",
@@ -1801,6 +1818,9 @@
       "entityRef": "component:default/defectdojo-initializer",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/DefectDojo/django-DefectDojo/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "low",
@@ -1842,6 +1862,9 @@
       "entityRef": "component:default/defectdojo-worker",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/DefectDojo/django-DefectDojo/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "low",
@@ -1895,6 +1918,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/DependencyTrack/frontend/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/dependency-track/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -1957,6 +1981,9 @@
       "entityRef": "component:default/dependency-track-api",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/DependencyTrack/dependency-track/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -2023,6 +2050,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/tecnativa/docker-socket-proxy/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -2160,6 +2188,7 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/docling-project/docling-serve/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/docling/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -2678,6 +2707,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/AlbanAndrieu/fastapi-sample/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/sample/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -2767,7 +2797,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/FreshRSS/FreshRSS/releases.atom"
         },
         "description": "RSS feed reader, installed as a TrueNAS catalog App.",
         "labels": {
@@ -2844,6 +2875,7 @@
           "albandrieu.com/bia-rpo": "PT1H",
           "albandrieu.com/bia-rto": "PT4H",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://git.deuxfleurs.fr/Deuxfleurs/garage/releases.rss",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/garage/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -2922,6 +2954,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://git.deuxfleurs.fr/Deuxfleurs/garage/releases.rss",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/garage/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -2990,6 +3023,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/khairul169/garage-webui/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/garage/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -3075,7 +3109,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-10-20",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/TwiN/gatus/releases.atom"
         },
         "description": "Declarative endpoint and status monitoring for the Nabla homelab.",
         "labels": {
@@ -3214,6 +3249,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/qdm12/gluetun/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/media-acquisition/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -3268,7 +3304,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-10-23",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/grafana/grafana/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -3673,7 +3710,7 @@
             "hermes"
           ],
           "containerService": "hermes",
-          "image": "${HERMES_IMAGE_REF:-nousresearch/hermes-agent:v0.23.6@sha256:0baca7f8fc79c3cac0b06d3537e8d2e98b5ee1283f2d7d73a763d42cabfa579b}",
+          "image": "${HERMES_IMAGE_REF:-nousresearch/hermes-agent:v1.0.8@sha256:9e2becbb852d515be0261ae813bffbfc5bd0389446e90e7518f93b4d58be90a0}",
           "provider": "truenas-app",
           "source": "apps/hermes/compose.yml#services/hermes"
         },
@@ -3703,6 +3740,7 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/homarr-labs/homarr/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/homarr/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -3800,7 +3838,7 @@
         "runtime": {
           "appId": "homarr",
           "containerService": "homarr-sync",
-          "image": "docker.io/library/python:3.14.11-alpine3.25@sha256:f7fe79c2ed17558835aaeeaa1a5236a14834ce5341bd1ef89d93646b9feaa7b3",
+          "image": "docker.io/library/python:3.15.3-alpine3.25@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b",
           "provider": "truenas-app",
           "source": "apps/homarr/compose.yml#services/homarr-sync"
         },
@@ -3831,6 +3869,7 @@
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/status-source": "truenas-app:home-assistant",
+          "albandrieu.com/upstream-release-feed": "https://github.com/home-assistant/core/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/homeassistant/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -4002,7 +4041,8 @@
           "albandrieu.com/bia-mtpd": "P3D",
           "albandrieu.com/bia-reviewed-at": "2026-11-16",
           "albandrieu.com/bia-rto": "P1D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/immich-app/immich/releases.atom"
         },
         "description": "Photo and video library, installed as a TrueNAS catalog App.",
         "labels": {
@@ -4134,6 +4174,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/jellyfin/jellyfin/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/jellyfin/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -4256,6 +4297,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/DanielQSJ/kafka_exporter/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/kafka/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -4309,7 +4351,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/karakeep-app/karakeep/releases.atom"
         },
         "description": "Bookmark and read-later manager, installed as a TrueNAS catalog App.",
         "labels": {
@@ -4377,7 +4420,8 @@
           "albandrieu.com/bia-mtpd": "PT4H",
           "albandrieu.com/bia-reviewed-at": "2026-12-25",
           "albandrieu.com/bia-rto": "PT1H",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/keycloak/keycloak/releases.atom"
         },
         "description": "Central OIDC/SAML identity provider backed by the shared PostgreSQL service.",
         "labels": {
@@ -4486,7 +4530,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-10-23",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/langflow-ai/openrag/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -4553,10 +4598,13 @@
       "entityRef": "component:default/langfuse-web",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/langfuse/langfuse/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "links": [
           {
@@ -4611,7 +4659,9 @@
           "source": "apps/langfuse/compose.yml#services/langfuse-web"
         },
         "telemetry": {
-          "gatusMonitorIds": [],
+          "gatusMonitorIds": [
+            "langfuse-web"
+          ],
           "prometheusJobs": []
         }
       }
@@ -4621,10 +4671,13 @@
       "entityRef": "component:default/langfuse-worker",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/langfuse/langfuse/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "langfuse-worker",
         "tags": [
@@ -4677,6 +4730,7 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/erikvl87/docker-languagetool/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/languagetool/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -4789,7 +4843,7 @@
         "runtime": {
           "appId": "lidarr",
           "containerService": "lidarr",
-          "image": "ghcr.io/linuxserver/lidarr:3.1.6@sha256:d5707cfe084da21a3864c7ef0edd9c0543b5e26c79c551f84dad5ef8683af8c7",
+          "image": "ghcr.io/linuxserver/lidarr:3.1.6@sha256:a41dc107e2ef71a8f6dd4dffb0e3d996dbdf1861203198f59b8a522953d1e77d",
           "provider": "truenas-app",
           "source": "apps/lidarr/compose.yml#services/lidarr"
         },
@@ -4850,6 +4904,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/BerriAI/litellm/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/litellm/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -4923,7 +4978,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/BerriAI/litellm/releases.atom"
         },
         "description": "LLM proxy and gateway running on the workstation.",
         "labels": {
@@ -5124,6 +5180,9 @@
       "entityRef": "component:default/mcp-cyberbro",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/stanfrbd/mcp-cyberbro/releases.atom"
+        },
         "description": "MCP bridge exposing Cyberbro analysis tools to MCP-capable clients.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -5255,6 +5314,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/grafana/mcp-grafana/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/mcp-grafana/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -5283,7 +5343,7 @@
         "runtime": {
           "appId": "mcp-grafana",
           "containerService": "mcp-grafana",
-          "image": "grafana/mcp-grafana:1.2.0-alpine@sha256:5ef5ed658b4b8d2f0754a24eea91e67563a321cfd65b1b7abd1038959f3523f2",
+          "image": "grafana/mcp-grafana:2.10.0-alpine@sha256:83f3c84493fe1c5b1edb49d46ca8b71d22154674dde2ba7d9e064ae27a004088",
           "provider": "truenas-app",
           "source": "apps/mcp-grafana/compose.yml#services/mcp-grafana"
         },
@@ -5449,7 +5509,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/n8n-io/n8n/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -5538,7 +5599,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/jokob-sk/NetAlertX/releases.atom"
         },
         "description": "Network presence scanning and alerts, installed as a TrueNAS catalog App.",
         "labels": {
@@ -5662,6 +5724,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "PT4H",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/netbox-community/netbox/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/netbox/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -5730,6 +5793,9 @@
       "entityRef": "component:default/netbox-worker",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/netbox-community/netbox/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "low",
@@ -5774,7 +5840,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-16",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/netdata/netdata/releases.atom"
         },
         "description": "Real-time host metrics, installed as a TrueNAS catalog App.",
         "labels": {
@@ -6022,7 +6089,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-10-20",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/ntop/ntopng/releases.atom"
         },
         "description": "TrueNAS br0 traffic monitoring UI (ntopng Community).",
         "labels": {
@@ -6104,7 +6172,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-29",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/aauren/ntopng-exporter/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -6246,7 +6315,7 @@
         "runtime": {
           "appId": "obsidian",
           "containerService": "obsidian",
-          "image": "lscr.io/linuxserver/obsidian:1.15.1@sha256:02c1c641a7dfb0e73e619d59d23516a394f255ace8731a6cccedafa73d8439fe",
+          "image": "lscr.io/linuxserver/obsidian:1.15.1@sha256:c7a5103a72a16119bf3fd96278cbd8d0dd121e572d7b56523be589f5646977a5",
           "provider": "truenas-app",
           "source": "apps/obsidian/compose.yml#services/obsidian"
         },
@@ -6670,7 +6739,10 @@
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/status-source": "truenas-app:openclaw-gateway"
+          "albandrieu.com/declared-image": "ghcr.io/openclaw/openclaw:2026.12.24@sha256:64a7b4e0aea60590a18c7c9d4361985adada95776f295b78c30b3cb457f55017",
+          "albandrieu.com/source-revision": "bb4595e716489d47c6359ce4f77a43069c28eaa4",
+          "albandrieu.com/status-source": "truenas-app:openclaw-gateway",
+          "albandrieu.com/upstream-release-feed": "https://github.com/openclaw/openclaw/releases.atom"
         },
         "description": "OpenClaw agent gateway, installed as a TrueNAS App outside this repository's Compose files.",
         "labels": {
@@ -6738,6 +6810,7 @@
         "runtime": {
           "appId": "openclaw-gateway",
           "containerService": "openclaw-gateway",
+          "image": "ghcr.io/openclaw/openclaw:2026.12.24@sha256:64a7b4e0aea60590a18c7c9d4361985adada95776f295b78c30b3cb457f55017",
           "provider": "truenas-app",
           "source": "catalog/catalog-info.yaml"
         },
@@ -6762,7 +6835,9 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/declared-image": "nabla/openclaw-devbox:0.2.1",
+          "albandrieu.com/source-revision": "bb4595e716489d47c6359ce4f77a43069c28eaa4"
         },
         "description": "Declared here because the generator does not read the apps/openclaw submodule.",
         "labels": {
@@ -6840,6 +6915,77 @@
     },
     {
       "apiVersion": "backstage.io/v1alpha1",
+      "entityRef": "component:default/opencve",
+      "kind": "Component",
+      "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/opencve/opencve/releases.atom",
+          "backstage.io/source-location": "url:https://github.com/opencve/opencve",
+          "github.com/project-slug": "opencve/opencve"
+        },
+        "description": "Private CVE monitoring and report summarization pilot on the workstation.",
+        "labels": {
+          "albandrieu.com/bia-scope": "inherited",
+          "albandrieu.com/operational-criticality": "medium",
+          "albandrieu.com/operational-state": "planned"
+        },
+        "name": "opencve",
+        "tags": [
+          "security",
+          "vulnerability-management"
+        ],
+        "title": "OpenCVE"
+      },
+      "sourcePath": "catalog/catalog-info.yaml",
+      "spec": {
+        "lifecycle": "experimental",
+        "owner": "group:default/nabla-platform",
+        "system": "system:default/nabla-homelab",
+        "type": "security-tool"
+      },
+      "x-nabla": {
+        "relations": [
+          {
+            "description": "Planned isolated upstream deployment on the workstation.",
+            "evidence": [
+              "scripts/workstation/install-opencve.py"
+            ],
+            "strength": "required",
+            "target": "workstation",
+            "type": "hostedBy"
+          },
+          {
+            "description": "Budget-scoped GPT-4.1 daily and weekly report summaries.",
+            "evidence": [
+              "config/litellm/app-keys.json"
+            ],
+            "strength": "optional",
+            "target": "litellm",
+            "type": "consumesApi"
+          },
+          {
+            "description": "Private RSS projection of OpenCVE reports, integration awaiting acceptance.",
+            "evidence": [
+              "scripts/security/export-opencve-rss.py"
+            ],
+            "strength": "optional",
+            "target": "freshrss",
+            "type": "providesApi"
+          }
+        ],
+        "telemetry": {
+          "gatusMonitorIds": [],
+          "prometheusJobs": []
+        },
+        "topology": {
+          "category": "security",
+          "kind": "vulnerability-monitoring",
+          "presentationRole": "service"
+        }
+      }
+    },
+    {
+      "apiVersion": "backstage.io/v1alpha1",
       "entityRef": "component:default/openhands",
       "kind": "Component",
       "metadata": {
@@ -6895,6 +7041,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/langflow-ai/openrag/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/openrag/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -6941,6 +7088,9 @@
       "entityRef": "component:default/openrag-frontend",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/langflow-ai/openrag/releases.atom"
+        },
         "description": "OpenRAG frontend and collective-health UI.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -6999,6 +7149,9 @@
       "entityRef": "component:default/opensearch-dashboards",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/opensearch-project/OpenSearch-Dashboards/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -7058,7 +7211,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-10-23",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/prometheus-community/elasticsearch_exporter/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -7102,7 +7256,8 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
-          "albandrieu.com/status-source": "prometheus:opensearch-security"
+          "albandrieu.com/status-source": "prometheus:opensearch-security",
+          "albandrieu.com/upstream-release-feed": "https://github.com/opensearch-project/OpenSearch/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -7147,7 +7302,8 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
-          "albandrieu.com/status-source": "gatus:opensearch-security-exporter"
+          "albandrieu.com/status-source": "gatus:opensearch-security-exporter",
+          "albandrieu.com/upstream-release-feed": "https://github.com/prometheus-community/elasticsearch_exporter/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -7269,6 +7425,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/open-webui/open-webui/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/openwebui/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -7413,7 +7570,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/paperless-ngx/paperless-ngx/releases.atom"
         },
         "description": "Document management system, installed as a TrueNAS catalog App.",
         "labels": {
@@ -7567,6 +7725,7 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/cajuclc/traefik-pihole-sync/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/pihole/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -8087,6 +8246,7 @@
           "albandrieu.com/bia-reviewed-at": "2026-09-21",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/prometheus-community/postgres_exporter/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/postgres-exporter/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -8152,6 +8312,7 @@
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/status-source": "job",
+          "albandrieu.com/upstream-release-feed": "https://www.postgresql.org/versions.rss",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/postgresbackup/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -8215,7 +8376,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-10-23",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/prometheus/prometheus/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -8296,6 +8458,9 @@
       "entityRef": "component:default/prometheus-alertmanager",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/prometheus/alertmanager/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -8319,7 +8484,7 @@
         "runtime": {
           "appId": "prometheus",
           "containerService": "alertmanager",
-          "image": "prom/alertmanager:v0.35.0@sha256:e638797febd034838eca8b98cdbd46f951e9bf7f178777aa8669167406a9946c",
+          "image": "prom/alertmanager:v0.35.1@sha256:4e3d029e69c7f61dd53a2b31a3dc427a2b81736cffca185c0854075e07969e36",
           "provider": "truenas-app",
           "source": "apps/prometheus/compose.yml#services/alertmanager"
         },
@@ -8339,7 +8504,8 @@
       "kind": "Component",
       "metadata": {
         "annotations": {
-          "albandrieu.com/migration-provenance": "legacy-homarr-compose"
+          "albandrieu.com/migration-provenance": "legacy-homarr-compose",
+          "albandrieu.com/upstream-release-feed": "https://github.com/prometheus/node_exporter/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -8420,7 +8586,7 @@
         ],
         "runtime": {
           "containerService": "prowlarr",
-          "image": "ghcr.io/linuxserver/prowlarr:2.7.0@sha256:431d7efebcef466e56adaa40a7a2fa2b0e85159a037b8bf465eaadbf0cf5bedf",
+          "image": "ghcr.io/linuxserver/prowlarr:2.7.0@sha256:6660787a99b2e58203539583663c973b48979fc00ff2cb78dc0ea17429e1f6ef",
           "provider": "truenas-app",
           "source": "apps/prowlarr/compose.yml#services/prowlarr"
         },
@@ -8494,6 +8660,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/grafana/pyroscope/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/pyroscope/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -8587,7 +8754,7 @@
       "x-nabla": {
         "runtime": {
           "containerService": "qbittorrent",
-          "image": "ghcr.io/linuxserver/qbittorrent:5.3.0@sha256:05c1454f9a32967affc1f34f67f8cc0cc57dd805dca45489fe797095a6286556",
+          "image": "ghcr.io/linuxserver/qbittorrent:5.3.0@sha256:a8083a3337a175e84374e3c8cf34ab76566c54502a2e8580e53b6deaa5b2f619",
           "provider": "truenas-app",
           "source": "apps/media-acquisition/compose.yml#services/qbittorrent"
         },
@@ -8690,7 +8857,7 @@
         ],
         "runtime": {
           "containerService": "radarr",
-          "image": "ghcr.io/linuxserver/radarr:6.4.4@sha256:ade5937813c6ae415b29db729386e53fea3ecf067a019849bafbe2d2a6ec02ba",
+          "image": "ghcr.io/linuxserver/radarr:6.4.4@sha256:7a20f20de63706eee2ff6e4ac1f989a70c961f456aa47ccb6c78f2bb7657d9ae",
           "provider": "truenas-app",
           "source": "apps/radarr/compose.yml#services/radarr"
         },
@@ -8813,7 +8980,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/reactive-resume/reactive-resume/releases.atom"
         },
         "description": "Resume builder, installed as a TrueNAS catalog App.",
         "labels": {
@@ -8938,7 +9106,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-10-23",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/migration-provenance": "legacy-homarr-compose"
+          "albandrieu.com/migration-provenance": "legacy-homarr-compose",
+          "albandrieu.com/upstream-release-feed": "https://github.com/oliver006/redis_exporter/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -9044,6 +9213,7 @@
           "albandrieu.com/bia-rpo": "P7D",
           "albandrieu.com/bia-rto": "P3D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/scanopy/scanopy/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/scanopy/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -9115,6 +9285,9 @@
       "entityRef": "component:default/scanopy-daemon",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/scanopy/scanopy/releases.atom"
+        },
         "description": "Privileged network and container discovery scanner for Scanopy.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -9170,6 +9343,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/analogj/scrutiny/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/scrutiny/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -9241,6 +9415,9 @@
       "entityRef": "component:default/scrutiny-collector",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/analogj/scrutiny/releases.atom"
+        },
         "description": "SMART inventory and metrics collector feeding the Scrutiny web/API service.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
@@ -9287,7 +9464,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/analogj/scrutiny/releases.atom"
         },
         "description": "Workstation SMART collector posting disk telemetry to the Scrutiny API hosted on TrueNAS.",
         "labels": {
@@ -9445,6 +9623,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/getsentry/self-hosted/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/sentry/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -10169,7 +10348,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "PT4H",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/status-source": "gatus:site-alban"
+          "albandrieu.com/status-source": "gatus:site-alban",
+          "albandrieu.com/upstream-release-feed": "https://github.com/AlbanAndrieu/nabla-site-alban/releases.atom"
         },
         "description": "Public Next.js site www.albanandrieu.com hosted on Vercel; declared here because it is not a Compose App.",
         "labels": {
@@ -10250,7 +10430,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-21",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/status-source": "gatus:site-bababou"
+          "albandrieu.com/status-source": "gatus:site-bababou",
+          "albandrieu.com/upstream-release-feed": "https://github.com/AlbanAndrieu/nabla-site-bababou/releases.atom"
         },
         "description": "Public Next.js site www.bababou.com hosted on Vercel (repository nabla-site-bababou); declared here because it is not a Compose App.",
         "labels": {
@@ -10407,7 +10588,7 @@
         ],
         "runtime": {
           "containerService": "sonarr",
-          "image": "ghcr.io/linuxserver/sonarr:4.0.20@sha256:673dc4609a5672bc8e46069c86ffcea283a86b48d34a6c93d8da8c24a1b87571",
+          "image": "ghcr.io/linuxserver/sonarr:4.0.20@sha256:d6bac2bcea29983e4588289bfcea8264639a7f2fce5d2a71af2c4283c15e9293",
           "provider": "truenas-app",
           "source": "apps/sonarr/compose.yml#services/sonarr"
         },
@@ -10741,7 +10922,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-10-23",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/OISF/suricata/releases.atom"
         },
         "labels": {
           "albandrieu.com/bia-scope": "direct",
@@ -10839,14 +11021,17 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-11-16",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/migration-provenance": "truenas-catalog-app",
+          "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/tailscale/",
+          "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
-        "description": "Mesh VPN client, installed as a TrueNAS catalog App and kept stopped.",
+        "description": "Private remote access to TrueNAS and the workstation, without any open port.",
         "labels": {
           "albandrieu.com/bia-scope": "direct",
           "albandrieu.com/business-criticality": "low",
           "albandrieu.com/operational-criticality": "low",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "planned"
         },
         "name": "tailscale",
         "tags": [
@@ -10854,8 +11039,11 @@
         ],
         "title": "Tailscale"
       },
-      "sourcePath": "catalog/catalog-info.yaml",
+      "sourcePath": "apps/tailscale/catalog-info.yaml",
       "spec": {
+        "dependsOn": [
+          "resource:default/docker"
+        ],
         "lifecycle": "production",
         "owner": "group:default/nabla-platform",
         "system": "system:default/nabla-homelab",
@@ -10864,8 +11052,10 @@
       "x-nabla": {
         "runtime": {
           "appId": "tailscale",
+          "containerService": "tailscale",
+          "image": "docker.io/tailscale/tailscale:v1.106.6@sha256:b6f00ab1c0a8423591e587847c58ac21f64c043fc644a161a7f85791dbd94f45",
           "provider": "truenas-app",
-          "source": "catalog/catalog-info.yaml"
+          "source": "apps/tailscale/compose.yml#services/tailscale"
         },
         "telemetry": {
           "gatusMonitorIds": [],
@@ -10987,6 +11177,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "PT1H",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/traefik/traefik/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/traefik/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -11245,6 +11436,7 @@
           "albandrieu.com/bia-rpo": "PT1H",
           "albandrieu.com/bia-rto": "PT4H",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/dani-garcia/vaultwarden/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/vaultwarden/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -11362,6 +11554,9 @@
       "entityRef": "component:default/wazuh-dashboard",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/wazuh/wazuh/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -11441,6 +11636,9 @@
       "entityRef": "component:default/wazuh-indexer",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/wazuh/wazuh/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -11479,6 +11677,9 @@
       "entityRef": "component:default/wazuh-manager",
       "kind": "Component",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/wazuh/wazuh/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -11655,7 +11856,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/cert-manager/cert-manager/releases.atom"
         },
         "description": "Automated in-cluster TLS certificate issuance/renewal on the Talos cluster. Gated in the Kubara candidate config pending issuer review (no public certificate issuer by default).",
         "labels": {
@@ -11704,11 +11906,14 @@
       "entityRef": "resource:default/clickhouse",
       "kind": "Resource",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/ClickHouse/ClickHouse/releases.atom"
+        },
         "description": "Shared analytical database for event and network-flow pipelines.",
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "high",
-          "albandrieu.com/operational-state": "disabled"
+          "albandrieu.com/operational-state": "active"
         },
         "name": "clickhouse",
         "tags": [
@@ -11756,7 +11961,9 @@
           "source": "apps/clickhouse/compose.yml#services/clickhouse"
         },
         "telemetry": {
-          "gatusMonitorIds": [],
+          "gatusMonitorIds": [
+            "clickhouse"
+          ],
           "prometheusJobs": [
             "clickhouse"
           ]
@@ -11783,7 +11990,8 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "PT4H",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/status-source": "truenas-app:cloudflared"
+          "albandrieu.com/status-source": "truenas-app:cloudflared",
+          "albandrieu.com/upstream-release-feed": "https://github.com/cloudflare/cloudflared/releases.atom"
         },
         "description": "Public edge tunnel provider for reviewed homelab routes.",
         "labels": {
@@ -11881,7 +12089,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/etcd-io/etcd/releases.atom"
         },
         "description": "Critical Kubernetes control-plane state store managed by Talos on control-plane nodes.",
         "labels": {
@@ -11936,7 +12145,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/external-secrets/external-secrets/releases.atom"
         },
         "description": "Syncs Kubernetes Secrets from HashiCorp Vault into the Talos cluster. Gated in the Kubara candidate config: no unreviewed external secret provider.",
         "labels": {
@@ -12146,7 +12356,8 @@
           "albandrieu.com/bia-status": "provisional",
           "albandrieu.com/lan-address": "172.17.0.19",
           "albandrieu.com/network": "br0",
-          "albandrieu.com/status-source": "gatus:haos"
+          "albandrieu.com/status-source": "gatus:haos",
+          "albandrieu.com/upstream-release-feed": "https://github.com/home-assistant/operating-system/releases.atom"
         },
         "description": "Fresh Home Assistant OS VM on TrueNAS; Core HTTP on :8123.",
         "labels": {
@@ -12211,6 +12422,7 @@
       "kind": "Resource",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/influxdata/influxdb/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/influxdb/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -12375,7 +12587,8 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/status-source": "gatus:talos"
+          "albandrieu.com/status-source": "gatus:talos",
+          "albandrieu.com/upstream-release-feed": "https://github.com/kubernetes/kubernetes/releases.atom"
         },
         "description": "Talos-backed Kubernetes cluster hosted on TrueNAS.",
         "labels": {
@@ -12466,6 +12679,9 @@
       "entityRef": "resource:default/loki",
       "kind": "Resource",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/grafana/loki/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -12509,6 +12725,9 @@
       "entityRef": "resource:default/mimir",
       "kind": "Resource",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/grafana/mimir/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -12549,6 +12768,9 @@
       "entityRef": "resource:default/minio",
       "kind": "Resource",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/minio/minio/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -12986,6 +13208,7 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "PT4H",
           "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/pi-hole/docker-pi-hole/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/pihole/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -13069,7 +13292,8 @@
           "albandrieu.com/bia-reviewed-at": "2026-09-21",
           "albandrieu.com/bia-rpo": "PT1H",
           "albandrieu.com/bia-rto": "PT1H",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://www.postgresql.org/versions.rss"
         },
         "description": "Shared native TrueNAS PostgreSQL service used by homelab consumers.",
         "labels": {
@@ -13191,6 +13415,7 @@
       "kind": "Resource",
       "metadata": {
         "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/redis/redis/releases.atom",
           "backstage.io/source-location": "url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/redis/",
           "github.com/project-slug": "AlbanAndrieu/nabla-compose"
         },
@@ -13394,7 +13619,8 @@
           "albandrieu.com/bia-rpo": "P1D",
           "albandrieu.com/bia-rto": "P1D",
           "albandrieu.com/bia-status": "provisional",
-          "albandrieu.com/status-source": "gatus:talos"
+          "albandrieu.com/status-source": "gatus:talos",
+          "albandrieu.com/upstream-release-feed": "https://github.com/siderolabs/talos/releases.atom"
         },
         "description": "Immutable operating system for the homelab Kubernetes nodes.",
         "labels": {
@@ -13790,6 +14016,9 @@
       "entityRef": "resource:default/tempo",
       "kind": "Resource",
       "metadata": {
+        "annotations": {
+          "albandrieu.com/upstream-release-feed": "https://github.com/grafana/tempo/releases.atom"
+        },
         "labels": {
           "albandrieu.com/bia-scope": "inherited",
           "albandrieu.com/operational-criticality": "medium",
@@ -13811,7 +14040,7 @@
         "runtime": {
           "appId": "grafana",
           "containerService": "tempo",
-          "image": "grafana/tempo:2.10.11@sha256:e9b87299373f864bcab2ec24e7c65a02569128587f7db375fd2f6d7a0cd2a745",
+          "image": "grafana/tempo:3.1.2@sha256:9864b014568ad47fb5e8aab0a7b177c93fd4c0de73d80b2d7375a17cf0b0a731",
           "provider": "truenas-app",
           "source": "apps/grafana/compose.yml#services/tempo"
         },
@@ -13875,7 +14104,8 @@
           "albandrieu.com/bia-mtpd": "P7D",
           "albandrieu.com/bia-reviewed-at": "2026-12-13",
           "albandrieu.com/bia-rto": "P3D",
-          "albandrieu.com/bia-status": "provisional"
+          "albandrieu.com/bia-status": "provisional",
+          "albandrieu.com/upstream-release-feed": "https://github.com/traefik/traefik/releases.atom"
         },
         "description": "In-cluster Traefik ingress / Gateway API on the Talos cluster, distinct from the TrueNAS Traefik. Enabled in the Kubara candidate config as the single in-cluster ingress controller.",
         "labels": {

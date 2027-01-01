@@ -177,6 +177,7 @@
       "rationale": "Small configuration and application state under /mnt/cpool/<service>.",
       "schedules": ["daily-30d", "weekly-12w"],
       "datasets": [
+        "cpool/adguardhome",
         "cpool/autokuma",
         "cpool/autoxpose",
         "cpool/bazarr",
@@ -221,6 +222,7 @@
         "cpool/seerr",
         "cpool/sentry",
         "cpool/sonarr",
+        "cpool/tailscale",
         "cpool/traefik",
         "cpool/uptimekuma"
       ]

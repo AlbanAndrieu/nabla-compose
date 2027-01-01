@@ -141,7 +141,10 @@ def access_protected(status: str, raw: bytes) -> bool:
         if len(blocks) != 1:
             return False
         pairs = [tuple(line.split(":", 1)) for line in blocks[0].split("\n")[1:]]
-        if classify_fields("200", pairs, "2xx") != "OK":
+        # Access annonce son propre schéma avec la redirection ; tout autre schéma reste bloquant.
+        others = [(name, value) for name, value in pairs
+                  if not (name.lower() == "www-authenticate" and value.strip().startswith("Cloudflare-Access "))]
+        if classify_fields("200", others, "2xx") != "OK":
             return False
         locations = [value.strip() for name, value in pairs if name.lower() == "location"]
         return len(locations) == 1 and ACCESS_LOGIN.match(locations[0]) is not None

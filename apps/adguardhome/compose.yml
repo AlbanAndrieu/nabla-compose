@@ -1,0 +1,94 @@
+---
+name: adguardhome
+# Docker keeps json-file logs without rotation on TrueNAS (16/11 performance plan).
+x-logging: &nabla-logging
+  driver: json-file
+  options:
+    max-size: 10m
+    max-file: "3"
+
+services:
+  adguard:
+    logging: *nabla-logging
+    # Same version as the TrueNAS catalog App it replaces, so that a rollback reads the same config schema.
+    image: docker.io/adguard/adguardhome:v0.107.79@sha256:aba9e3bf0613be3ba3755e1fc311b126e2c24bec25e18b6483894a88283074f0
+    restart: unless-stopped
+    x-nabla:
+      id: adguardhome
+      name: AdGuard Home
+      kind: dns
+      category: network
+      presentationRole: support
+      criticality: medium
+      description: Encrypted DNS (DoH) forwarder; filtering stays in Pi-hole.
+      runtime:
+        provider: truenas-app
+        appId: adguard-home
+        containerService: adguard
+      lifecycle:
+        phase: foundation
+        priority: 10
+      monitoring:
+        type: http
+        target: http://172.17.0.24:30004/login.html
+      exposure:
+        # LAN only (owner decision 13/11): its tunnel route was removed.
+        - name: lan
+          hostnames:
+            - adguardhome.albandrieu.com
+          protocol: HTTP
+          visibility: lan
+          gatewayRef: resource:default/truenas
+          backendPort: web
+          apiProbePath: /control/status
+    # Not root: AdGuard Home refuses it only on a first launch, that is without AdGuardHome.yaml.
+    user: "568:568"
+    read_only: true
+    mem_limit: 256m
+    cap_drop: [ALL]
+    # The binary carries this file capability: without it the exec fails, whatever the port.
+    cap_add: [NET_BIND_SERVICE]
+    security_opt:
+      - no-new-privileges:true
+    labels:
+      com.albandrieu.nabla.entity-ref: component:default/adguardhome
+    ports:
+      - name: dns-udp
+        target: 53
+        published: "553"
+        host_ip: 172.17.0.24
+        protocol: udp
+      - name: dns-tcp
+        target: 53
+        published: "553"
+        host_ip: 172.17.0.24
+        protocol: tcp
+      - name: web
+        target: 3000
+        published: "30004"
+        host_ip: 172.17.0.24
+        protocol: tcp
+        app_protocol: http
+    environment:
+      TZ: Europe/Paris
+    volumes:
+      # AdGuardHome.yaml holds the password hash: it never goes to Git. The DNS settings
+      # are declared in terraform/adguard.
+      - /mnt/cpool/adguardhome/conf:/opt/adguardhome/conf
+      - /mnt/cpool/adguardhome/work:/opt/adguardhome/work
+    healthcheck:
+      test:
+        [
+          CMD,
+          wget,
+          -q,
+          -T,
+          "3",
+          -O,
+          /dev/null,
+          "http://127.0.0.1:3000/login.html",
+        ]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s

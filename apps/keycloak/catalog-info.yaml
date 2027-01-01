@@ -11,6 +11,7 @@ metadata:
     albandrieu.com/business-criticality: critical
     albandrieu.com/bia-scope: direct
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/keycloak/keycloak/releases.atom
     # Objectifs proposés selon la politique BIA locale, non validés en recette.
     albandrieu.com/bia-mtpd: PT4H
     albandrieu.com/bia-rto: PT1H

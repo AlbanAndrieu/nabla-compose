@@ -1,29 +1,104 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- GitHub releases of the software the homelab runs; one Atom feed per repository. -->
+<!-- Releases des logiciels homelab/CTEM ; flux ajoutés testés en lecture HTTP/XML le 2026-12-31. Couverture exhaustive à rapprocher du catalogue H17. -->
 <opml version="2.0">
-  <head><title>Releases</title></head>
+  <head>
+    <title>Releases</title>
+  </head>
   <body>
     <outline text="Releases">
-      <outline type="rss" text="FreshRSS/FreshRSS releases" xmlUrl="https://github.com/FreshRSS/FreshRSS/releases.atom" htmlUrl="https://github.com/FreshRSS/FreshRSS/releases"/>
-      <outline type="rss" text="siderolabs/talos releases" xmlUrl="https://github.com/siderolabs/talos/releases.atom" htmlUrl="https://github.com/siderolabs/talos/releases"/>
-      <outline type="rss" text="kubernetes/kubernetes releases" xmlUrl="https://github.com/kubernetes/kubernetes/releases.atom" htmlUrl="https://github.com/kubernetes/kubernetes/releases"/>
-      <outline type="rss" text="cilium/cilium releases" xmlUrl="https://github.com/cilium/cilium/releases.atom" htmlUrl="https://github.com/cilium/cilium/releases"/>
-      <outline type="rss" text="falcosecurity/falco releases" xmlUrl="https://github.com/falcosecurity/falco/releases.atom" htmlUrl="https://github.com/falcosecurity/falco/releases"/>
-      <outline type="rss" text="traefik/traefik releases" xmlUrl="https://github.com/traefik/traefik/releases.atom" htmlUrl="https://github.com/traefik/traefik/releases"/>
-      <outline type="rss" text="crowdsecurity/crowdsec releases" xmlUrl="https://github.com/crowdsecurity/crowdsec/releases.atom" htmlUrl="https://github.com/crowdsecurity/crowdsec/releases"/>
-      <outline type="rss" text="dani-garcia/vaultwarden releases" xmlUrl="https://github.com/dani-garcia/vaultwarden/releases.atom" htmlUrl="https://github.com/dani-garcia/vaultwarden/releases"/>
-      <outline type="rss" text="BerriAI/litellm releases" xmlUrl="https://github.com/BerriAI/litellm/releases.atom" htmlUrl="https://github.com/BerriAI/litellm/releases"/>
-      <outline type="rss" text="open-webui/open-webui releases" xmlUrl="https://github.com/open-webui/open-webui/releases.atom" htmlUrl="https://github.com/open-webui/open-webui/releases"/>
-      <outline type="rss" text="home-assistant/core releases" xmlUrl="https://github.com/home-assistant/core/releases.atom" htmlUrl="https://github.com/home-assistant/core/releases"/>
-      <outline type="rss" text="immich-app/immich releases" xmlUrl="https://github.com/immich-app/immich/releases.atom" htmlUrl="https://github.com/immich-app/immich/releases"/>
-      <outline type="rss" text="langfuse/langfuse releases" xmlUrl="https://github.com/langfuse/langfuse/releases.atom" htmlUrl="https://github.com/langfuse/langfuse/releases"/>
-      <outline type="rss" text="TwiN/gatus releases" xmlUrl="https://github.com/TwiN/gatus/releases.atom" htmlUrl="https://github.com/TwiN/gatus/releases"/>
-      <outline type="rss" text="homarr-labs/homarr releases" xmlUrl="https://github.com/homarr-labs/homarr/releases.atom" htmlUrl="https://github.com/homarr-labs/homarr/releases"/>
-      <outline type="rss" text="TecharoHQ/anubis releases" xmlUrl="https://github.com/TecharoHQ/anubis/releases.atom" htmlUrl="https://github.com/TecharoHQ/anubis/releases"/>
-      <outline type="rss" text="cloudflare/cloudflared releases" xmlUrl="https://github.com/cloudflare/cloudflared/releases.atom" htmlUrl="https://github.com/cloudflare/cloudflared/releases"/>
-      <outline type="rss" text="getsentry/self-hosted releases" xmlUrl="https://github.com/getsentry/self-hosted/releases.atom" htmlUrl="https://github.com/getsentry/self-hosted/releases"/>
-      <outline type="rss" text="DependencyTrack/dependency-track releases" xmlUrl="https://github.com/DependencyTrack/dependency-track/releases.atom" htmlUrl="https://github.com/DependencyTrack/dependency-track/releases"/>
-      <outline type="rss" text="passteque/gluetun releases" xmlUrl="https://github.com/passteque/gluetun/releases.atom" htmlUrl="https://github.com/passteque/gluetun/releases"/>
+      <outline type="rss" text="FreshRSS/FreshRSS releases" xmlUrl="https://github.com/FreshRSS/FreshRSS/releases.atom" htmlUrl="https://github.com/FreshRSS/FreshRSS/releases" />
+      <outline type="rss" text="siderolabs/talos releases" xmlUrl="https://github.com/siderolabs/talos/releases.atom" htmlUrl="https://github.com/siderolabs/talos/releases" />
+      <outline type="rss" text="kubernetes/kubernetes releases" xmlUrl="https://github.com/kubernetes/kubernetes/releases.atom" htmlUrl="https://github.com/kubernetes/kubernetes/releases" />
+      <outline type="rss" text="cilium/cilium releases" xmlUrl="https://github.com/cilium/cilium/releases.atom" htmlUrl="https://github.com/cilium/cilium/releases" />
+      <outline type="rss" text="falcosecurity/falco releases" xmlUrl="https://github.com/falcosecurity/falco/releases.atom" htmlUrl="https://github.com/falcosecurity/falco/releases" />
+      <outline type="rss" text="traefik/traefik releases" xmlUrl="https://github.com/traefik/traefik/releases.atom" htmlUrl="https://github.com/traefik/traefik/releases" />
+      <outline type="rss" text="crowdsecurity/crowdsec releases" xmlUrl="https://github.com/crowdsecurity/crowdsec/releases.atom" htmlUrl="https://github.com/crowdsecurity/crowdsec/releases" />
+      <outline type="rss" text="dani-garcia/vaultwarden releases" xmlUrl="https://github.com/dani-garcia/vaultwarden/releases.atom" htmlUrl="https://github.com/dani-garcia/vaultwarden/releases" />
+      <outline type="rss" text="BerriAI/litellm releases" xmlUrl="https://github.com/BerriAI/litellm/releases.atom" htmlUrl="https://github.com/BerriAI/litellm/releases" />
+      <outline type="rss" text="open-webui/open-webui releases" xmlUrl="https://github.com/open-webui/open-webui/releases.atom" htmlUrl="https://github.com/open-webui/open-webui/releases" />
+      <outline type="rss" text="home-assistant/core releases" xmlUrl="https://github.com/home-assistant/core/releases.atom" htmlUrl="https://github.com/home-assistant/core/releases" />
+      <outline type="rss" text="immich-app/immich releases" xmlUrl="https://github.com/immich-app/immich/releases.atom" htmlUrl="https://github.com/immich-app/immich/releases" />
+      <outline type="rss" text="langfuse/langfuse releases" xmlUrl="https://github.com/langfuse/langfuse/releases.atom" htmlUrl="https://github.com/langfuse/langfuse/releases" />
+      <outline type="rss" text="TwiN/gatus releases" xmlUrl="https://github.com/TwiN/gatus/releases.atom" htmlUrl="https://github.com/TwiN/gatus/releases" />
+      <outline type="rss" text="homarr-labs/homarr releases" xmlUrl="https://github.com/homarr-labs/homarr/releases.atom" htmlUrl="https://github.com/homarr-labs/homarr/releases" />
+      <outline type="rss" text="TecharoHQ/anubis releases" xmlUrl="https://github.com/TecharoHQ/anubis/releases.atom" htmlUrl="https://github.com/TecharoHQ/anubis/releases" />
+      <outline type="rss" text="cloudflare/cloudflared releases" xmlUrl="https://github.com/cloudflare/cloudflared/releases.atom" htmlUrl="https://github.com/cloudflare/cloudflared/releases" />
+      <outline type="rss" text="getsentry/self-hosted releases" xmlUrl="https://github.com/getsentry/self-hosted/releases.atom" htmlUrl="https://github.com/getsentry/self-hosted/releases" />
+      <outline type="rss" text="DependencyTrack/dependency-track releases" xmlUrl="https://github.com/DependencyTrack/dependency-track/releases.atom" htmlUrl="https://github.com/DependencyTrack/dependency-track/releases" />
+      <outline type="rss" text="keycloak/keycloak releases" xmlUrl="https://github.com/keycloak/keycloak/releases.atom" htmlUrl="https://github.com/keycloak/keycloak/releases" />
+      <outline type="rss" text="grafana/grafana releases" xmlUrl="https://github.com/grafana/grafana/releases.atom" htmlUrl="https://github.com/grafana/grafana/releases" />
+      <outline type="rss" text="prometheus/prometheus releases" xmlUrl="https://github.com/prometheus/prometheus/releases.atom" htmlUrl="https://github.com/prometheus/prometheus/releases" />
+      <outline type="rss" text="redis/redis releases" xmlUrl="https://github.com/redis/redis/releases.atom" htmlUrl="https://github.com/redis/redis/releases" />
+      <outline type="rss" text="netbox-community/netbox releases" xmlUrl="https://github.com/netbox-community/netbox/releases.atom" htmlUrl="https://github.com/netbox-community/netbox/releases" />
+      <outline type="rss" text="DefectDojo/django-DefectDojo releases" xmlUrl="https://github.com/DefectDojo/django-DefectDojo/releases.atom" htmlUrl="https://github.com/DefectDojo/django-DefectDojo/releases" />
+      <outline type="rss" text="opencve/opencve releases" xmlUrl="https://github.com/opencve/opencve/releases.atom" htmlUrl="https://github.com/opencve/opencve/releases" />
+      <outline type="rss" text="wazuh/wazuh releases" xmlUrl="https://github.com/wazuh/wazuh/releases.atom" htmlUrl="https://github.com/wazuh/wazuh/releases" />
+      <outline type="rss" text="zeek/zeek releases" xmlUrl="https://github.com/zeek/zeek/releases.atom" htmlUrl="https://github.com/zeek/zeek/releases" />
+      <outline type="rss" text="osquery/osquery releases" xmlUrl="https://github.com/osquery/osquery/releases.atom" htmlUrl="https://github.com/osquery/osquery/releases" />
+      <outline type="rss" text="OWASP/Amass releases" xmlUrl="https://github.com/OWASP/Amass/releases.atom" htmlUrl="https://github.com/OWASP/Amass/releases" />
+      <outline type="rss" text="greenbone/openvas-scanner releases" xmlUrl="https://github.com/greenbone/openvas-scanner/releases.atom" htmlUrl="https://github.com/greenbone/openvas-scanner/releases" />
+      <outline type="rss" text="wapiti-scanner/wapiti releases" xmlUrl="https://github.com/wapiti-scanner/wapiti/releases.atom" htmlUrl="https://github.com/wapiti-scanner/wapiti/releases" />
+      <outline type="rss" text="AlbanAndrieu/fastapi-sample releases" xmlUrl="https://github.com/AlbanAndrieu/fastapi-sample/releases.atom" htmlUrl="https://github.com/AlbanAndrieu/fastapi-sample/releases" />
+      <outline type="rss" text="netdata/netdata releases" xmlUrl="https://github.com/netdata/netdata/releases.atom" htmlUrl="https://github.com/netdata/netdata/releases" />
+      <outline type="rss" text="jokob-sk/NetAlertX releases" xmlUrl="https://github.com/jokob-sk/NetAlertX/releases.atom" htmlUrl="https://github.com/jokob-sk/NetAlertX/releases" />
+      <outline type="rss" text="aquasecurity/trivy releases" xmlUrl="https://github.com/aquasecurity/trivy/releases.atom" htmlUrl="https://github.com/aquasecurity/trivy/releases" />
+      <outline type="rss" text="projectdiscovery/nuclei releases" xmlUrl="https://github.com/projectdiscovery/nuclei/releases.atom" htmlUrl="https://github.com/projectdiscovery/nuclei/releases" />
+      <outline type="rss" text="zaproxy/zaproxy releases" xmlUrl="https://github.com/zaproxy/zaproxy/releases.atom" htmlUrl="https://github.com/zaproxy/zaproxy/releases" />
+      <outline type="rss" text="prowler-cloud/prowler releases" xmlUrl="https://github.com/prowler-cloud/prowler/releases.atom" htmlUrl="https://github.com/prowler-cloud/prowler/releases" />
+      <outline type="rss" text="qdm12/gluetun releases" xmlUrl="https://github.com/qdm12/gluetun/releases.atom" htmlUrl="https://github.com/qdm12/gluetun/releases" />
+      <outline type="rss" text="minio/minio releases" xmlUrl="https://github.com/minio/minio/releases.atom" htmlUrl="https://github.com/minio/minio/releases" />
+      <outline type="rss" text="opensearch-project/OpenSearch releases" xmlUrl="https://github.com/opensearch-project/OpenSearch/releases.atom" htmlUrl="https://github.com/opensearch-project/OpenSearch/releases" />
+      <outline type="rss" text="elastic/elasticsearch releases" xmlUrl="https://github.com/elastic/elasticsearch/releases.atom" htmlUrl="https://github.com/elastic/elasticsearch/releases" />
+      <outline type="rss" text="external-secrets/external-secrets releases" xmlUrl="https://github.com/external-secrets/external-secrets/releases.atom" htmlUrl="https://github.com/external-secrets/external-secrets/releases" />
+      <outline type="rss" text="scanopy/scanopy releases" xmlUrl="https://github.com/scanopy/scanopy/releases.atom" htmlUrl="https://github.com/scanopy/scanopy/releases" />
+      <outline type="rss" text="usestrix/strix releases" xmlUrl="https://github.com/usestrix/strix/releases.atom" htmlUrl="https://github.com/usestrix/strix/releases" />
+      <outline type="rss" text="open-telemetry/opentelemetry-collector-releases releases" xmlUrl="https://github.com/open-telemetry/opentelemetry-collector-releases/releases.atom" htmlUrl="https://github.com/open-telemetry/opentelemetry-collector-releases/releases" />
+      <outline type="rss" text="Garage releases (upstream Forgejo)" xmlUrl="https://git.deuxfleurs.fr/Deuxfleurs/garage/releases.rss" htmlUrl="https://git.deuxfleurs.fr/Deuxfleurs/garage/releases" />
+      <outline type="rss" text="PostgreSQL versions (upstream)" xmlUrl="https://www.postgresql.org/versions.rss" htmlUrl="https://www.postgresql.org/support/versioning/" />
+      <outline type="rss" text="AdguardTeam/AdGuardHome releases" xmlUrl="https://github.com/AdguardTeam/AdGuardHome/releases.atom" htmlUrl="https://github.com/AdguardTeam/AdGuardHome/releases" />
+      <outline type="rss" text="Bubka/2FAuth releases" xmlUrl="https://github.com/Bubka/2FAuth/releases.atom" htmlUrl="https://github.com/Bubka/2FAuth/releases" />
+      <outline type="rss" text="grafana/alloy releases" xmlUrl="https://github.com/grafana/alloy/releases.atom" htmlUrl="https://github.com/grafana/alloy/releases" />
+      <outline type="rss" text="caronc/apprise releases" xmlUrl="https://github.com/caronc/apprise/releases.atom" htmlUrl="https://github.com/caronc/apprise/releases" />
+      <outline type="rss" text="Cisco-Talos/clamav releases" xmlUrl="https://github.com/Cisco-Talos/clamav/releases.atom" htmlUrl="https://github.com/Cisco-Talos/clamav/releases" />
+      <outline type="rss" text="docling-project/docling-serve releases" xmlUrl="https://github.com/docling-project/docling-serve/releases.atom" htmlUrl="https://github.com/docling-project/docling-serve/releases" />
+      <outline type="rss" text="grafana/loki releases" xmlUrl="https://github.com/grafana/loki/releases.atom" htmlUrl="https://github.com/grafana/loki/releases" />
+      <outline type="rss" text="grafana/mimir releases" xmlUrl="https://github.com/grafana/mimir/releases.atom" htmlUrl="https://github.com/grafana/mimir/releases" />
+      <outline type="rss" text="grafana/tempo releases" xmlUrl="https://github.com/grafana/tempo/releases.atom" htmlUrl="https://github.com/grafana/tempo/releases" />
+      <outline type="rss" text="grafana/pyroscope releases" xmlUrl="https://github.com/grafana/pyroscope/releases.atom" htmlUrl="https://github.com/grafana/pyroscope/releases" />
+      <outline type="rss" text="n8n-io/n8n releases" xmlUrl="https://github.com/n8n-io/n8n/releases.atom" htmlUrl="https://github.com/n8n-io/n8n/releases" />
+      <outline type="rss" text="openclaw/openclaw releases" xmlUrl="https://github.com/openclaw/openclaw/releases.atom" htmlUrl="https://github.com/openclaw/openclaw/releases" />
+      <outline type="rss" text="paperless-ngx/paperless-ngx releases" xmlUrl="https://github.com/paperless-ngx/paperless-ngx/releases.atom" htmlUrl="https://github.com/paperless-ngx/paperless-ngx/releases" />
+      <outline type="rss" text="home-assistant/operating-system releases" xmlUrl="https://github.com/home-assistant/operating-system/releases.atom" htmlUrl="https://github.com/home-assistant/operating-system/releases" />
+      <outline type="rss" text="prometheus/node_exporter releases" xmlUrl="https://github.com/prometheus/node_exporter/releases.atom" htmlUrl="https://github.com/prometheus/node_exporter/releases" />
+      <outline type="rss" text="prometheus/alertmanager releases" xmlUrl="https://github.com/prometheus/alertmanager/releases.atom" htmlUrl="https://github.com/prometheus/alertmanager/releases" />
+      <outline type="rss" text="prometheus-community/postgres_exporter releases" xmlUrl="https://github.com/prometheus-community/postgres_exporter/releases.atom" htmlUrl="https://github.com/prometheus-community/postgres_exporter/releases" />
+      <outline type="rss" text="prometheus-community/elasticsearch_exporter releases" xmlUrl="https://github.com/prometheus-community/elasticsearch_exporter/releases.atom" htmlUrl="https://github.com/prometheus-community/elasticsearch_exporter/releases" />
+      <outline type="rss" text="ClickHouse/ClickHouse releases" xmlUrl="https://github.com/ClickHouse/ClickHouse/releases.atom" htmlUrl="https://github.com/ClickHouse/ClickHouse/releases" />
+      <outline type="rss" text="opensearch-project/OpenSearch-Dashboards releases" xmlUrl="https://github.com/opensearch-project/OpenSearch-Dashboards/releases.atom" htmlUrl="https://github.com/opensearch-project/OpenSearch-Dashboards/releases" />
+      <outline type="rss" text="karakeep-app/karakeep releases" xmlUrl="https://github.com/karakeep-app/karakeep/releases.atom" htmlUrl="https://github.com/karakeep-app/karakeep/releases" />
+      <outline type="rss" text="analogj/scrutiny releases" xmlUrl="https://github.com/analogj/scrutiny/releases.atom" htmlUrl="https://github.com/analogj/scrutiny/releases" />
+      <outline type="rss" text="tecnativa/docker-socket-proxy releases" xmlUrl="https://github.com/tecnativa/docker-socket-proxy/releases.atom" htmlUrl="https://github.com/tecnativa/docker-socket-proxy/releases" />
+      <outline type="rss" text="cert-manager/cert-manager releases" xmlUrl="https://github.com/cert-manager/cert-manager/releases.atom" htmlUrl="https://github.com/cert-manager/cert-manager/releases" />
+      <outline type="rss" text="etcd-io/etcd releases" xmlUrl="https://github.com/etcd-io/etcd/releases.atom" htmlUrl="https://github.com/etcd-io/etcd/releases" />
+      <outline type="rss" text="DanielQSJ/kafka_exporter releases" xmlUrl="https://github.com/DanielQSJ/kafka_exporter/releases.atom" htmlUrl="https://github.com/DanielQSJ/kafka_exporter/releases" />
+      <outline type="rss" text="oliver006/redis_exporter releases" xmlUrl="https://github.com/oliver006/redis_exporter/releases.atom" htmlUrl="https://github.com/oliver006/redis_exporter/releases" />
+      <outline type="rss" text="OISF/suricata releases" xmlUrl="https://github.com/OISF/suricata/releases.atom" htmlUrl="https://github.com/OISF/suricata/releases" />
+      <outline type="rss" text="grafana/mcp-grafana releases" xmlUrl="https://github.com/grafana/mcp-grafana/releases.atom" htmlUrl="https://github.com/grafana/mcp-grafana/releases" />
+      <outline type="rss" text="jellyfin/jellyfin releases" xmlUrl="https://github.com/jellyfin/jellyfin/releases.atom" htmlUrl="https://github.com/jellyfin/jellyfin/releases" />
+      <outline type="rss" text="influxdata/influxdb releases" xmlUrl="https://github.com/influxdata/influxdb/releases.atom" htmlUrl="https://github.com/influxdata/influxdb/releases" />
+      <outline type="rss" text="ntop/ntopng releases" xmlUrl="https://github.com/ntop/ntopng/releases.atom" htmlUrl="https://github.com/ntop/ntopng/releases" />
+      <outline type="rss" text="khairul169/garage-webui releases" xmlUrl="https://github.com/khairul169/garage-webui/releases.atom" htmlUrl="https://github.com/khairul169/garage-webui/releases" />
+      <outline type="rss" text="pi-hole/docker-pi-hole releases" xmlUrl="https://github.com/pi-hole/docker-pi-hole/releases.atom" htmlUrl="https://github.com/pi-hole/docker-pi-hole/releases" />
+      <outline type="rss" text="reactive-resume/reactive-resume releases" xmlUrl="https://github.com/reactive-resume/reactive-resume/releases.atom" htmlUrl="https://github.com/reactive-resume/reactive-resume/releases" />
+      <outline type="rss" text="AlbanAndrieu/nabla-site-alban releases" xmlUrl="https://github.com/AlbanAndrieu/nabla-site-alban/releases.atom" htmlUrl="https://github.com/AlbanAndrieu/nabla-site-alban/releases" />
+      <outline type="rss" text="AlbanAndrieu/nabla-site-bababou releases" xmlUrl="https://github.com/AlbanAndrieu/nabla-site-bababou/releases.atom" htmlUrl="https://github.com/AlbanAndrieu/nabla-site-bababou/releases" />
+      <outline type="rss" text="DependencyTrack/frontend releases" xmlUrl="https://github.com/DependencyTrack/frontend/releases.atom" htmlUrl="https://github.com/DependencyTrack/frontend/releases" />
+      <outline type="rss" text="aauren/ntopng-exporter releases" xmlUrl="https://github.com/aauren/ntopng-exporter/releases.atom" htmlUrl="https://github.com/aauren/ntopng-exporter/releases" />
+      <outline type="rss" text="cajuclc/traefik-pihole-sync releases" xmlUrl="https://github.com/cajuclc/traefik-pihole-sync/releases.atom" htmlUrl="https://github.com/cajuclc/traefik-pihole-sync/releases" />
+      <outline type="rss" text="erikvl87/docker-languagetool releases" xmlUrl="https://github.com/erikvl87/docker-languagetool/releases.atom" htmlUrl="https://github.com/erikvl87/docker-languagetool/releases" />
+      <outline type="rss" text="langflow-ai/openrag releases" xmlUrl="https://github.com/langflow-ai/openrag/releases.atom" htmlUrl="https://github.com/langflow-ai/openrag/releases" />
+      <outline type="rss" text="stanfrbd/cyberbro releases" xmlUrl="https://github.com/stanfrbd/cyberbro/releases.atom" htmlUrl="https://github.com/stanfrbd/cyberbro/releases" />
+      <outline type="rss" text="stanfrbd/mcp-cyberbro releases" xmlUrl="https://github.com/stanfrbd/mcp-cyberbro/releases.atom" htmlUrl="https://github.com/stanfrbd/mcp-cyberbro/releases" />
     </outline>
   </body>
 </opml>

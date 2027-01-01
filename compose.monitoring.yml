@@ -1,7 +1,7 @@
 ---
 services:
   prometheus:
-    image: prom/prometheus:v3.16.0@sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06
+    image: prom/prometheus:v3.17.0@sha256:a6f2ddb4d32d78318cb4b13444db5bc15121785be19b74599ae1067a9a20761c
     container_name: prometheus
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
@@ -28,7 +28,7 @@ services:
   # No Grafana on the workstation: dashboards live on TrueNAS (apps/grafana) and
   # logs reach them through rsyslog -> Alloy on TrueNAS (UDP 1514) -> Loki.
   github-exporter:
-    image: githubexporter/github-exporter:1.0.3@sha256:35e375f10e7107a9c89d49eeb06ad275f4e6151325a5d024b8a5951db537dea6
+    image: githubexporter/github-exporter:v2.6.0@sha256:2a85be55a53d92e22160d286c0912bfdcc05eaa23ec1ccb6cacbd5f059b57307
     container_name: github-exporter
     expose: [9171]
     ports: ["9171:9171"]
@@ -38,7 +38,7 @@ services:
     networks: [intranet]
 
   netalertx:
-    image: ghcr.io/jokob-sk/netalertx:25.8.6@sha256:9a5f44f1fd65aa5962e7872d012cc332cabc24ce40768f18f4f76524e083b697
+    image: ghcr.io/jokob-sk/netalertx:26.12.0@sha256:f3992477bccf3d927401d59c4afc055fc32ca7f9dfbd8b3c4954a1adf03f9088
     container_name: netalertx
     network_mode: host
     read_only: true
@@ -84,7 +84,7 @@ services:
   # Workstation-side spoke only. The Scrutiny Web/API hub runs on TrueNAS.
   # docker-compose-albandrieu.yml includes this file for the workstation project.
   scrutiny-collector:
-    image: ghcr.io/analogj/scrutiny:v0.10.0-collector@sha256:372493d3edf473571b806efb5922e8868537af644b3817536695cae05abd4f2c
+    image: ghcr.io/analogj/scrutiny:v0.11.0-collector@sha256:1f7fdf5309fdf29f9c5acc9e93eb6e862f6b7a69052d4fbc871de82f1d6b2f78
     container_name: scrutiny
     restart: unless-stopped
     cap_add: [SYS_RAWIO]

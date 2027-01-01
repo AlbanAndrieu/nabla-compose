@@ -13,7 +13,7 @@ x-logging: &nabla-logging
 services:
   mcp-grafana:
     logging: *nabla-logging
-    image: grafana/mcp-grafana:1.2.0-alpine@sha256:5ef5ed658b4b8d2f0754a24eea91e67563a321cfd65b1b7abd1038959f3523f2
+    image: grafana/mcp-grafana:2.10.0-alpine@sha256:83f3c84493fe1c5b1edb49d46ca8b71d22154674dde2ba7d9e064ae27a004088
     container_name: mcp-grafana
     restart: unless-stopped
     mem_limit: 128m
