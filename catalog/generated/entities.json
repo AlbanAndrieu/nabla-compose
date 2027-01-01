@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:530fb4dba42070a773bf16013382bf9795a8782dc90b073e36e7e58b15dd41ec",
+  "catalogRevision": "sha256:72e353ae7593176dd114079e5f3180f1e1b1cbc4f3aeaa4e9ba34976536b2a60",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -11956,7 +11956,7 @@
         "runtime": {
           "appId": "clickhouse",
           "containerService": "clickhouse",
-          "image": "docker.io/clickhouse/clickhouse-server:26.8.68.13@sha256:9205f6c71a82f334da021f0cabfd8cfab1bdb0e5c249d36dbfc6d99f3801bceb",
+          "image": "docker.io/clickhouse/clickhouse-server:26.12.7.8@sha256:66f19bae0ad009625f8b474cf0946ab483b7b74303e4e7db310e1e477f12e050",
           "provider": "truenas-app",
           "source": "apps/clickhouse/compose.yml#services/clickhouse"
         },
