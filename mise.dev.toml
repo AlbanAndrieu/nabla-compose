@@ -1,5 +1,5 @@
 [tools]
-node = "25"
+node = "26"
 
 [env]
 AK = { value = "DEV1234567890", redact = true } #nosec allow:gitleaks

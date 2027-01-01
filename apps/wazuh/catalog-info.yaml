@@ -2,6 +2,8 @@
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/wazuh/wazuh/releases.atom
   name: wazuh-dashboard
   title: Wazuh Dashboard
   labels:
@@ -38,6 +40,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/wazuh/wazuh/releases.atom
   name: wazuh-indexer
   title: Wazuh Indexer
   labels:
@@ -56,6 +60,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/wazuh/wazuh/releases.atom
   name: wazuh-manager
   title: Wazuh Manager
   labels:

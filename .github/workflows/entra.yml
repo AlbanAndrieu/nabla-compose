@@ -41,14 +41,14 @@ concurrency:
 jobs:
   static:
     name: Entra policy, zizmor and signature contracts (offline)
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - name: Harden the GitHub-hosted runner (community audit)
         uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
         with:
           egress-policy: audit
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
@@ -75,7 +75,7 @@ jobs:
     name: Verify hardware signature before privileged job
     needs: static
     if: "${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'apply' }}"
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       contents: read
@@ -90,7 +90,7 @@ jobs:
         uses: step-security/harden-runner@05e31511f85b41b11d1cf0ef85d0992719546e2c # v2.21.0
         with:
           egress-policy: audit
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Download original challenge and verify YubiKey approval
@@ -123,7 +123,7 @@ jobs:
     name: "Entra HCP ${{ inputs.operation }} (hardware gated)"
     needs: [static, approval_gate]
     if: "${{ always() && needs.static.result == 'success' && github.event_name == 'workflow_dispatch' && (inputs.operation == 'plan' || (inputs.operation == 'apply' && needs.approval_gate.result == 'success')) }}"
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 20
     environment:
       name: "${{ inputs.operation == 'apply' && 'entra-nabla-apply' || 'entra-nabla-plan' }}"
@@ -187,7 +187,7 @@ jobs:
             [[ "$ALLOWED_SIGNER" == "entra-operator sk-ssh-ed25519@openssh.com "* ]] || exit 2
           fi
           echo "HCP local execution and Entra WIF are required; no credential printed."
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2

@@ -87,10 +87,10 @@ services:
       - "--providers.file.directory=/etc/traefik-dynamic"
       - "--providers.file.watch=true"
 
-      # CrowdSec bouncer plugin, pinned (Renovate does not track it). See
-      # apps/crowdsec/README.md "Bouncer Traefik" before attaching it to a router.
-      - "--experimental.plugins.bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
-      - "--experimental.plugins.bouncer.version=v1.8.1"
+      # CrowdSec bouncer plugin, read from disk so that a boot without Internet keeps its routes.
+      # Pinned and installed by scripts/truenas/install-traefik-bouncer-plugin.sh (Renovate does
+      # not track it). See apps/crowdsec/README.md "Bouncer Traefik" before attaching it to a router.
+      - "--experimental.localplugins.bouncer.modulename=github.com/maxlerebourg/crowdsec-bouncer-traefik-plugin"
 
       # Docker provider
       - "--providers.docker=true"
@@ -160,6 +160,7 @@ services:
       - /mnt/cpool/traefik/:/etc/traefik/
       - /mnt/cpool/traefik/logs:/var/log/traefik
       - ./dynamic:/etc/traefik-dynamic:ro
+      - /mnt/cpool/traefik/plugins-local:/plugins-local:ro
       # NOK - /mnt/cpool/traefik/routes.yml:/etc/traefik/routes.yml:ro
 
     networks: ["traefik_network", "cloudflared_tunnel", "docker-proxy"]

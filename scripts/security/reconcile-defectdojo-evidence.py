@@ -74,6 +74,29 @@ def digest(path: Path) -> str | None:
     return h.hexdigest()
 
 
+
+def import_generation(path: Path) -> str | None:
+    """Bind verification to the exact marker and acknowledgement generation."""
+    fingerprint = sha256()
+    for suffix in (".import.json", ".import-response.json"):
+        evidence = path.with_suffix(suffix)
+        try:
+            if not private_file(evidence, 16_384):
+                return None
+            before = evidence.lstat()
+            content = digest(evidence)
+            after = evidence.lstat()
+            identity = ("st_dev", "st_ino", "st_size", "st_mtime_ns", "st_ctime_ns")
+            if content is None or any(getattr(before, field) != getattr(after, field)
+                                      for field in identity):
+                return None
+            for value in (suffix, content, *(str(getattr(after, field)) for field in identity)):
+                fingerprint.update(value.encode("ascii") + b"\0")
+        except OSError:
+            return None
+    return fingerprint.hexdigest()
+
+
 def age(path: Path, now: datetime) -> str:
     try:
         time = datetime.fromtimestamp(path.lstat().st_mtime, timezone.utc)
@@ -221,10 +244,11 @@ def verified_findings(path: Path, source: str, kind: str, run_id: int,
     if not private_dir(directory) or directory.resolve() != directory:
         return None
     alias = {"site-alban": "alban", "site-bababou": "bababou"}.get(source, source)
+    generation = import_generation(path)
     receipt = read_json(directory / f"{alias}-{kind}-{run_id}.json")
     marker = read_json(path.with_suffix(".import.json"))
     ack = read_json(path.with_suffix(".import-response.json"))
-    if receipt is None or marker is None or ack is None:
+    if generation is None or receipt is None or marker is None or ack is None:
         return None
     try:
         stamp = datetime.fromisoformat(receipt["observed_at"])
@@ -233,8 +257,11 @@ def verified_findings(path: Path, source: str, kind: str, run_id: int,
                 or receipt["source"] != alias or receipt["kind"] != kind
                 or type(receipt["run_id"]) is not int or receipt["run_id"] != run_id
                 or receipt["state"] != "LIVE_TEST_PROCESSED" or receipt["findings_verified"] is not True
+                or receipt["import_generation"] != generation
                 or receipt["sha256"] != marker["sha256"]
+                or type(receipt["test_id"]) is not int
                 or receipt["test_id"] != ack.get("test_id", ack.get("test"))
+                or type(receipt["engagement"]) is not int
                 or receipt["engagement"] != int(marker["engagement"])
                 or not isinstance(counts, dict) or set(counts) != {"critical", "high"}
                 or any(type(v) is not int or v < 0 for v in counts.values())
@@ -242,6 +269,8 @@ def verified_findings(path: Path, source: str, kind: str, run_id: int,
                 or sum(counts.values()) > receipt["indexed_findings"]):
             return None
     except (ValueError, KeyError, TypeError):
+        return None
+    if import_generation(path) != generation:
         return None
     return {"findings": counts, "findings_verified": True,
             "findings_observed_at": stamp.isoformat()}

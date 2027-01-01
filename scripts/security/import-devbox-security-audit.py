@@ -101,6 +101,7 @@ def submit(repo: str, target: dict, report: dict, staged: Path, apply: bool) -> 
             subprocess.run(["bash", str(IMPORT), "--check", str(path)], env=env, check=True)
         return
     staged.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+    staged.parent.chmod(0o700)  # ACL NFSv4 héritées du dataset defectdojo : mkdir donne 770
     staged.write_text(payload, encoding="utf-8")
     staged.chmod(0o600)
     env.update(DEFECTDOJO_IMPORT_APPROVED="YES",
