@@ -109,9 +109,11 @@
       "prPriority": -5
     },
     {
-      "description": "Regenerate all catalog V2 projections after Docker Compose image updates",
+      "description": "Rebuild catalog V2 projections on the current base after Docker Compose image updates",
       "matchManagers": ["docker-compose"],
       "matchDatasources": ["docker"],
+      "rebaseWhen": "behind-base-branch",
+      "updateNotScheduled": true,
       "postUpgradeTasks": {
         "commands": [
           "uv run --locked --python 3.12 --no-default-groups --group test python scripts/generate-catalog-v2-artifacts.py",
@@ -141,6 +143,8 @@
       "matchDepNames": ["apps/openclaw"],
       "enabled": true,
       "automerge": false,
+      "rebaseWhen": "behind-base-branch",
+      "updateNotScheduled": true,
       "postUpgradeTasks": {
         "executionMode": "update",
         "installTools": {
@@ -148,7 +152,8 @@
         },
         "commands": [
           "uv run --locked --python 3.12 --no-default-groups --group test python scripts/sync-openclaw-catalog.py --revision {{{newDigest}}}",
-          "uv run --locked --python 3.12 --no-default-groups --group test python scripts/generate-catalog-v2-artifacts.py"
+          "uv run --locked --python 3.12 --no-default-groups --group test python scripts/generate-catalog-v2-artifacts.py",
+          "uv run --locked --python 3.12 --no-default-groups --group test python scripts/generate-catalog-v2-artifacts.py --check"
         ],
         "fileFilters": [
           "catalog/openclaw-release.json",
