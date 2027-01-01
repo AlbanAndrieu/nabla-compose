@@ -21,7 +21,7 @@ dev = [
 # Optional Ansible/SQL tooling, formerly in Pipfile: `uv sync --group ansible`.
 ansible = [
   "ansible-builder>=1.1.0",
-  "ansible-core>=2.18.18,<2.19",
+  "ansible-core>=2.22.1,<2.23",
   "ansible-lint>=25.8.2",
   "ansible-navigator>=1.1.0",
   "ansible-runner>=2.2.1",
