@@ -1,3 +1,10 @@
+## [0.272.1](https://github.com/AlbanAndrieu/nabla-compose/compare/0.272.0...0.272.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** rebuild catalog-producing branches after catalog changes ([#926](https://github.com/AlbanAndrieu/nabla-compose/issues/926)) ([25c0957](https://github.com/AlbanAndrieu/nabla-compose/commit/25c0957572cd76b568d4cf6dd332b72cf9caf41c))
+
 # [0.272.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.271.0...0.272.0) (2027-01-01)
 
 
