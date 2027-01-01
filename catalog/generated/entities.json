@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:530fb4dba42070a773bf16013382bf9795a8782dc90b073e36e7e58b15dd41ec",
+  "catalogRevision": "sha256:d5edf5aaba98305ab7242abdc0e0abe2640d74a417a04e56b47b2e1d0378636c",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -8277,7 +8277,7 @@
         "runtime": {
           "appId": "postgres-exporter",
           "containerService": "postgres_exporter",
-          "image": "prometheuscommunity/postgres-exporter:v0.20.1@sha256:ac5ec343104fae0e2d84a27bb8d69b38430a11910c5382cad85d478d2bab713e",
+          "image": "prometheuscommunity/postgres-exporter:v0.21.1@sha256:3b8e05a84282cd1199ad2fb6c66f362738bf4c68c1547d8f4226a34a7dd6d8d7",
           "provider": "truenas-app",
           "source": "apps/postgres-exporter/compose.yml#services/postgres_exporter"
         },
