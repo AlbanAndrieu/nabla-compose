@@ -14,7 +14,7 @@ services:
     # Same release and digest as the native TrueNAS App "home-assistant" it
     # replaces: the cutover changes the runtime owner, not the version. Upgrade
     # (2026.11+ for the built-in integration Marketplace) is a separate step.
-    image: ghcr.io/home-assistant/home-assistant:2026.10.4@sha256:23f4dfbb69ce76315dbc4de7915504f1c2dcecd7ca2648113a493a385972e133
+    image: ghcr.io/home-assistant/home-assistant:2026.12.4@sha256:c3df3045f5b54ba0d889fe0f584284fb0c0feb249e2cfd93c1908e831d6cbfea
     x-nabla:
       id: homeassistant
       name: Home Assistant UI
