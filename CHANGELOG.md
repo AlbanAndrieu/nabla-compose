@@ -1,3 +1,10 @@
+# [0.271.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.270.0...0.271.0) (2027-01-01)
+
+
+### Features
+
+* **security:** expand reviewed releases for catalog V2 ([#924](https://github.com/AlbanAndrieu/nabla-compose/issues/924)) ([29c1627](https://github.com/AlbanAndrieu/nabla-compose/commit/29c1627246f5fcc0a1501f2a807ac0599bfc6d41))
+
 # [0.270.0](https://github.com/AlbanAndrieu/nabla-compose/compare/0.269.0...0.270.0) (2026-12-31)
 
 
