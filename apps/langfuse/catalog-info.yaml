@@ -2,6 +2,8 @@
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/langfuse/langfuse/releases.atom
   name: langfuse-web
   title: Langfuse Web
   labels:
@@ -25,6 +27,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/langfuse/langfuse/releases.atom
   name: langfuse-worker
   title: Langfuse Worker
   labels:

@@ -34,6 +34,7 @@ metadata:
     - url: http://172.17.0.24:9090
       title: Application
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/prometheus/prometheus/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: prometheus-restored-best-effort
@@ -56,6 +57,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/prometheus/alertmanager/releases.atom
   name: prometheus-alertmanager
   title: Alertmanager
   labels:
@@ -83,6 +86,7 @@ metadata:
   tags:
     - prometheus
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/prometheus/node_exporter/releases.atom
     albandrieu.com/migration-provenance: legacy-homarr-compose
 spec:
   type: service
