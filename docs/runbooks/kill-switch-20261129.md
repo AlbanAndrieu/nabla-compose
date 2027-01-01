@@ -1,8 +1,9 @@
 # Homelab kill switch (2026-11-29)
 
+For a compromised identity, first use the [four-phase incident response](incident-response-kill-switch.md).
+
 A YubiKey-gated panic control for the homelab. It cuts public ingress, stops AI
-and bots, freezes Vaultwarden, cuts TrueNAS egress (keeping the LAN + SSH so you
-are never locked out), and shuts services down by BIA tier. **Disarm is the only
+and bots, freezes Vaultwarden, cuts TrueNAS host egress (keeping the intended LAN + SSH management path), and shuts services down by BIA tier. **Disarm is the only
 step gated by your YubiKey.**
 
 - Config: [`config/truenas/kill-switch.yml`](../../config/truenas/kill-switch.yml)
@@ -21,9 +22,9 @@ a plaintext secret. Details in
 
 ## The lockout rule (read first)
 
-Everything runs on TrueNAS and your YubiKey is the SSH credential to reach it. The
+The primary target is TrueNAS; some AI services run on the workstation. Your YubiKey is the SSH credential for TrueNAS. The
 firewall mode is therefore `egress-deny-keep-mgmt`: it drops all TrueNAS traffic
-**except** the LAN `172.17.0.0/24` and `tcp/9922`, so you can always SSH in from
+**except** the LAN `172.17.0.0/24` (including SSH `tcp/9922`) and loopback, so the intended management path remains SSH from
 the workstation (`172.17.0.57`) to disarm. Never switch to full isolation without a
 working console/IPMI path — and stopping the `truenas` critical tier means a
 **physical power-on** to recover.
@@ -36,7 +37,7 @@ OpenClaw) → freeze Vaultwarden → nftables egress cut → stop remaining apps
 **low→medium→high** (critical tier excluded unless `--include-critical`).
 
 DISARM (after a valid YubiKey touch): delete the firewall table → restart what was
-stopped **critical-first** → you unlock Vaultwarden by hand (master password is
+stopped **critical-first (public ingress last)** → you unlock Vaultwarden by hand (master password is
 never automated).
 
 DISARM first asks TrueNAS for the operational profile guard, then takes it for each
@@ -51,7 +52,7 @@ Lift the profile first (`truenas-operational-profiles.md`). ARM never waits for 
 python3 scripts/truenas/kill-switch.py check
 
 # Arm (owner only, on the workstation over the YubiKey SSH session):
-python3 scripts/truenas/kill-switch.py arm --apply
+python3 scripts/truenas/kill-switch.py arm --apply --acknowledge I_ARM_THE_HOMELAB_KILL_SWITCH
 
 # Disarm (PIN + touch when prompted):
 python3 scripts/truenas/kill-switch.py disarm --apply
@@ -93,8 +94,8 @@ live host commands** (the dispatch has been wired since #472); only `check` and
    app.stop/app.start` for TrueNAS apps, `docker` for the Doco-CD stacks
    (cloudflared, vaultwarden) and the GPU apps on the workstation, and
    `nft -f`/`nft delete table inet nabla_killswitch` for the firewall.
-3. **Home Assistant button** → webhook/shell command running `arm --apply` on the
-   workstation (panic without a terminal).
+3. **Home Assistant button** → deferred until the controlled exercise is received; no unattended arm.
+   The approved workstation command requires an explicit acknowledgement.
 4. **Later — first live `arm --apply` then `disarm --apply`** (owner, **not done
    yet**, planned for later). `check` and `unlock-test` with each key are done
    (2026-11-29). There is no per-app mode: `arm --apply` runs the whole plan (ingress,
@@ -102,6 +103,15 @@ live host commands** (the dispatch has been wired since #472); only `check` and
    window where that downtime is acceptable and re-read the lockout rule first. Until a
    dated, independent runtime run passes, the switch is `CODED` and `TESTED` (offline),
    not `DEPLOYED` or `ACCEPTED`.
+
+## Journal and coverage limits (2027-01-01)
+
+The local private v2 journal is reserved before mutation, persisted per action
+and archived after successful recovery. A partial failure is nonzero and
+requires independent reconciliation before disarm. The host input/output
+rules do not accept established WAN traffic; they do not isolate forwarded
+Docker/VM traffic, other hosts or lateral LAN activity. Verify all paths
+independently. The switch is CODED/TESTED offline; live reception NOT_RUN.
 
 ## Safety invariants
 
