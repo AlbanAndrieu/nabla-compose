@@ -51,6 +51,7 @@ metadata:
     - data
     - administration
   annotations:
+    albandrieu.com/upstream-release-feed: https://git.deuxfleurs.fr/Deuxfleurs/garage/releases.rss
     backstage.io/source-location: url:https://github.com/AlbanAndrieu/nabla-compose/tree/master/apps/garage/
     github.com/project-slug: AlbanAndrieu/nabla-compose
 spec:

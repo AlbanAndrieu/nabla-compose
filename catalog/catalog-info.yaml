@@ -1514,6 +1514,7 @@ metadata:
     - ai
     - workstation
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/BerriAI/litellm/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
@@ -2345,6 +2346,7 @@ metadata:
     - observability
     - workstation
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/analogj/scrutiny/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-mbco: manual-restore-can-wait-for-the-operator
@@ -3152,6 +3154,7 @@ metadata:
   tags:
     - development
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/AlbanAndrieu/nabla-site-alban/releases.atom
     albandrieu.com/status-source: gatus:site-alban
     albandrieu.com/bia-mtpd: P1D
     albandrieu.com/bia-rto: PT4H
@@ -3212,6 +3215,7 @@ metadata:
   tags:
     - development
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/AlbanAndrieu/nabla-site-bababou/releases.atom
     albandrieu.com/status-source: gatus:site-bababou
     albandrieu.com/bia-mtpd: P3D
     albandrieu.com/bia-rto: P1D

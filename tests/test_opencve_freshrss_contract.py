@@ -44,7 +44,7 @@ class OpenCVEContract(unittest.TestCase):
             seen.update(urls)
             counts[source["category"]] = len(urls)
         self.assertEqual(counts, {"Bababou": 5, "Bababou - Droit": 10, "Bababou - Parentalité": 8,
-                                  "Releases": 84, "Alertes sécurité": 3})
+                                  "Releases": 93, "Alertes sécurité": 3})
         self.assertIn("https://git.deuxfleurs.fr/Deuxfleurs/garage/releases.rss", seen)
         self.assertIn("https://www.postgresql.org/versions.rss", seen)
 

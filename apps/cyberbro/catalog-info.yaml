@@ -16,6 +16,7 @@ metadata:
     - nist-identify
     - nist-detect
   annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/stanfrbd/cyberbro/releases.atom
     albandrieu.com/bia-mtpd: P7D
     albandrieu.com/bia-rto: P3D
     albandrieu.com/bia-rpo: P7D
@@ -41,6 +42,8 @@ spec:
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
+  annotations:
+    albandrieu.com/upstream-release-feed: https://github.com/stanfrbd/mcp-cyberbro/releases.atom
   name: mcp-cyberbro
   title: Cyberbro MCP
   description: MCP bridge exposing Cyberbro analysis tools to MCP-capable clients.

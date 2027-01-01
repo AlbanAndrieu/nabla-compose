@@ -90,6 +90,15 @@
       <outline type="rss" text="khairul169/garage-webui releases" xmlUrl="https://github.com/khairul169/garage-webui/releases.atom" htmlUrl="https://github.com/khairul169/garage-webui/releases" />
       <outline type="rss" text="pi-hole/docker-pi-hole releases" xmlUrl="https://github.com/pi-hole/docker-pi-hole/releases.atom" htmlUrl="https://github.com/pi-hole/docker-pi-hole/releases" />
       <outline type="rss" text="reactive-resume/reactive-resume releases" xmlUrl="https://github.com/reactive-resume/reactive-resume/releases.atom" htmlUrl="https://github.com/reactive-resume/reactive-resume/releases" />
+      <outline type="rss" text="AlbanAndrieu/nabla-site-alban releases" xmlUrl="https://github.com/AlbanAndrieu/nabla-site-alban/releases.atom" htmlUrl="https://github.com/AlbanAndrieu/nabla-site-alban/releases" />
+      <outline type="rss" text="AlbanAndrieu/nabla-site-bababou releases" xmlUrl="https://github.com/AlbanAndrieu/nabla-site-bababou/releases.atom" htmlUrl="https://github.com/AlbanAndrieu/nabla-site-bababou/releases" />
+      <outline type="rss" text="DependencyTrack/frontend releases" xmlUrl="https://github.com/DependencyTrack/frontend/releases.atom" htmlUrl="https://github.com/DependencyTrack/frontend/releases" />
+      <outline type="rss" text="aauren/ntopng-exporter releases" xmlUrl="https://github.com/aauren/ntopng-exporter/releases.atom" htmlUrl="https://github.com/aauren/ntopng-exporter/releases" />
+      <outline type="rss" text="cajuclc/traefik-pihole-sync releases" xmlUrl="https://github.com/cajuclc/traefik-pihole-sync/releases.atom" htmlUrl="https://github.com/cajuclc/traefik-pihole-sync/releases" />
+      <outline type="rss" text="erikvl87/docker-languagetool releases" xmlUrl="https://github.com/erikvl87/docker-languagetool/releases.atom" htmlUrl="https://github.com/erikvl87/docker-languagetool/releases" />
+      <outline type="rss" text="langflow-ai/openrag releases" xmlUrl="https://github.com/langflow-ai/openrag/releases.atom" htmlUrl="https://github.com/langflow-ai/openrag/releases" />
+      <outline type="rss" text="stanfrbd/cyberbro releases" xmlUrl="https://github.com/stanfrbd/cyberbro/releases.atom" htmlUrl="https://github.com/stanfrbd/cyberbro/releases" />
+      <outline type="rss" text="stanfrbd/mcp-cyberbro releases" xmlUrl="https://github.com/stanfrbd/mcp-cyberbro/releases.atom" htmlUrl="https://github.com/stanfrbd/mcp-cyberbro/releases" />
     </outline>
   </body>
 </opml>
