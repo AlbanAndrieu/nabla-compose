@@ -53,75 +53,25 @@ runtime effectivement déployé.
 
 ## Mandatory TrueNAS service architecture
 
-Every created or modified TrueNAS Compose service must follow `docs/truenas-runtime-layout.md`.
-
-Whenever a service is created or materially modified, apply the runtime-layout,
-shared-service reuse, secret ownership and validation gates below before publishing.
-
-Keep the three planes separate:
-
-```text
-/mnt/cpool/compose/nabla-compose/apps/<service>/   tracked Compose/config only
-/mnt/cpool/<service>/                              application-owned persistent data only
-/mnt/cpool/secrets/runtime/<service>/              runtime .env materializations, root-only
-/mnt/cpool/secrets/bootstrap/vaultwarden/          Vaultwarden bootstrap/break-glass only
-```
-
-Rules:
-
-- `apps/<service>/` contains tracked Compose and non-secret configuration. Do not introduce a live `.env` or `.env.secrets` there as the long-term runtime store.
-- A stateless service does **not** need `/mnt/cpool/<service>` merely because it has an app directory. Add an application dataset only when the workload owns durable local state.
-- New application-owned datasets use the TrueNAS `APPS` preset through supported middleware. Shared host/repository/security datasets such as `compose`, `logs`, `model`, and `secrets` use `GENERIC` unless a reviewed workload requirement says otherwise.
-- Durable application data mounts use explicit `/mnt/cpool/<service>/...` paths. Treat ixVolume/data migrations as data migrations with snapshot/rollback, not as mount rewrites.
-- Runtime secret materializations use explicit absolute paths under `/mnt/cpool/secrets/runtime/<service>/`. Vaultwarden bootstrap is the only normal exception and belongs under `/mnt/cpool/secrets/bootstrap/vaultwarden/`.
-- Prefer tracked defaults (`${VAR:-default}`) or tracked config files for non-secret configuration. Do not hide ordinary configuration in secret env files.
-- Distinguish Compose project interpolation from container `env_file:` injection. Historical repository-local project `.env` files are migration debt; when one is still required, the canonical staged copy is `.env.compose` under the service runtime secret directory so it cannot collide with a service `env_file` named `.env`.
-- Never merge two historical env files merely because they have the same basename. Migration tooling must fail on differing sources targeting the same canonical materialization.
-
-Before publishing a new or modified service, run the read-only architecture inventory when a TrueNAS checkout is available:
-
-```bash
-sudo bash scripts/truenas/bootstrap-repository-runtime.sh --check
-```
-
-Do not delete/recreate a non-empty dataset just to change its preset. Empty unowned datasets are review candidates, not automatic cleanup targets.
+Whenever a service is created or materially modified, preserve the three
+planes: tracked Compose/config, application-owned durable ZFS data, and
+root-only secret materializations. Vaultwarden bootstrap alone uses
+`/mnt/cpool/secrets/bootstrap/vaultwarden/`. A stateless service needs no
+dataset. New data/secret paths, presets, env collision handling or migration:
+read [RUNTIME-LAYOUT.md](RUNTIME-LAYOUT.md) and `docs/truenas-runtime-layout.md`
+before editing; snapshot/rollback for data moves. Never delete/recreate a
+non-empty dataset to change its preset.
 
 ## Shared-service reuse gate
 
-Before adding a database, cache, search/index, telemetry store, object store, message broker, reverse proxy, identity provider, model proxy, or other supporting infrastructure **inside a new application stack**, inventory the shared services already present in `apps/`, `x-nabla`, the generated catalog, and the known TrueNAS runtime.
-
-**Reuse a compatible existing shared service by default.** Do not copy an upstream example Compose dependency merely because the upstream project bundles one.
-
-Current important reuse candidates include:
-
-- **PostgreSQL** — prefer the shared PostgreSQL service with a dedicated least-privileged role and database per consumer;
-- **Redis** — reuse the shared Redis service when protocol/version, persistence, eviction and ACL requirements are compatible; use an application-specific identity/key namespace where supported. A Redis logical database number alone is not a security boundary;
-- **ClickHouse** — prefer the shared ClickHouse service with a dedicated database/user when the required server version and global settings are compatible;
-- **InfluxDB** — prefer the shared InfluxDB deployment with a dedicated organization/bucket/token or equivalent least-privileged isolation;
-- **OpenSearch / Elasticsearch-compatible consumers** — prefer the existing OpenSearch service when the consumer's Elasticsearch API, plugin, mapping/query and version requirements are demonstrably compatible. Do not silently substitute OpenSearch when an application requires Elasticsearch-specific behavior;
-- other shared platform services such as MinIO/S3, Traefik, LiteLLM, Prometheus/Grafana and identity services should likewise be reused when their published contract satisfies the consumer.
-
-A dedicated duplicate is acceptable only when there is a concrete, documented incompatibility or isolation requirement, for example:
-
-- a hard server-version pin that conflicts with the shared service;
-- a required extension/plugin or API unavailable on the shared service;
-- incompatible global settings or storage-engine semantics;
-- a destructive schema/migration lifecycle that cannot safely share the instance;
-- explicit performance, fault-domain, compliance or security-isolation requirements;
-- an upstream/vendor support requirement that depends on an exact dedicated runtime.
-
-Document the exception in the service README/PR and model the dedicated component in `x-nabla`. Sentry's dedicated ClickHouse is the reference exception: runtime testing proved an upstream Snuba compatibility/global-setting conflict, so the shared ClickHouse was intentionally left unchanged.
-
-When reusing shared infrastructure:
-
-1. give the workload a dedicated least-privileged identity and logical namespace (`database`, schema, bucket, index, user, ACL, etc.);
-2. keep its credentials in the canonical Vaultwarden/runtime-secret flow;
-3. model an `x-nabla` dependency/relation to the canonical shared service node;
-4. do not create a duplicate dataset, backup target, exporter or health monitor for infrastructure the application does not own;
-5. add a small idempotent `--check`/`--apply` bootstrap when role/database/bucket/index provisioning is required, and make deployment fail closed if the shared dependency is not ready;
-6. verify compatibility before cutover and record any material version/extension/global-setting assumptions.
-
-Scanopy is the reference PostgreSQL reuse pattern: it uses role/database `scanopy` on the shared `172.17.0.24:5432` service instead of a bundled `scanopy-postgres` container.
+**Reuse a compatible existing shared service by default.** Check actual
+version, protocol/API, extensions, global settings, isolation and persistence
+before choosing PostgreSQL, Redis, ClickHouse, InfluxDB, OpenSearch, Kafka,
+S3, proxy or identity providers. A duplicate requires a concrete, documented incompatibility
+or reviewed isolation need (Sentry's dedicated ClickHouse is the historical
+example, not a current deployment instruction). Use least-privileged
+identities, canonical secret paths and topology links. For adding/changing
+dependencies, read [SHARED-SERVICES.md](SHARED-SERVICES.md).
 
 ## Secrets are part of service design
 
@@ -159,8 +109,7 @@ Legacy `x-nabla` remains transitional until the coordinated v2 cutover.
 
 ## Service catalog integration
 
-When adding, renaming, removing, materially reconnecting, or P0.3-migrating a
-tracked service, also read `.agents/skills/nabla-service-catalog/SKILL.md`.
+When changing any tracked service (including an image-only upgrade), also read `.agents/skills/nabla-service-catalog/SKILL.md`.
 During the v2 preparation period, keep all of these synchronized:
 
 - native `apps/<service>/catalog-info.yaml` identity/standard relations;

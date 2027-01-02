@@ -30,6 +30,18 @@ This is a repository convention for agents that load `AGENTS.md`. It is not a
 guarantee that every third-party agent automatically enforces precedence.
 Run the repository contract checks and review generated changes.
 
+## Progressive disclosure for Nabla skills
+
+Load the one or two relevant entrypoints first; follow a linked topic reference
+only when necessary. The context router lists remaining candidates as
+conditional, never as permission to omit a required safety or catalog skill.
+Compose image updates always route to the catalog generator and its check.
+Skill authoring does not imply a runtime task; generic Snort/Suricata,
+HAProxy or Unbound changes do not activate historical pfSense diagnostics.
+The pfSense edge was retired on 18 November 2026 (Freebox/R7000 is the
+declared replacement). Its historical commands and evidence remain linked
+for explicit regression work; no runtime reactivation is implied.
+
 ## Decisions: TrueNAS and Docker Compose
 
 | Domain | Nabla decision | External generic advice that must not replace it |
