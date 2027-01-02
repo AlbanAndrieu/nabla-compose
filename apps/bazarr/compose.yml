@@ -13,7 +13,7 @@ x-logging: &nabla-logging
 services:
   bazarr:
     logging: *nabla-logging
-    image: ghcr.io/linuxserver/bazarr:1.6.2@sha256:0cefde35456b7091f6431186d125f70b979584f1761b88e06656384a8e53fada
+    image: ghcr.io/linuxserver/bazarr:1.6.3@sha256:8407a4208d7588b6dea994dec1e51268cf749c88d2931239d720fe01f0c44966
     container_name: bazarr
     restart: unless-stopped
     x-nabla:
