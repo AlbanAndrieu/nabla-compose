@@ -1,5 +1,5 @@
 {
-  "catalogRevision": "sha256:eeb76c5b4ed2ba72c686bdc6259dc331f5b68b3fafc853fd2e243c2b962af532",
+  "catalogRevision": "sha256:94c86b02f96499f9e9baeb25167e449cd8b21b6c0e2024dec927ddabe9e078b9",
   "entities": [
     {
       "apiVersion": "backstage.io/v1alpha1",
@@ -3453,7 +3453,7 @@
         "runtime": {
           "appId": "graylog",
           "containerService": "graylog",
-          "image": "docker.io/graylog/graylog:6.3.15@sha256:f6764f035c993692ac310f0b0e86714f56cbee18cbf498dc40d9bbf032b29953",
+          "image": "docker.io/graylog/graylog:7.2.3@sha256:6aa8a8f968b1599118c8d0a11cff39ed0863b93b228ff27811466a46d56ad77a",
           "provider": "truenas-app",
           "source": "apps/graylog/compose.yml#services/graylog"
         },
