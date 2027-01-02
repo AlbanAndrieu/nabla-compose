@@ -70,24 +70,19 @@ def changed_paths() -> list[str]:
 
 def suggested_skills(paths: list[str]) -> list[str]:
     skills: set[str] = set()
-    joined = "\n".join(paths).lower()
+    # Skill authoring and its references are not themselves a runtime task.
+    # Do not route a documentation edit into every domain named by its path.
+    domain_paths = [
+        path.lower() for path in paths
+        if not path.startswith((".agents/skills/", ".claude/skills/", "skills/"))
+    ]
+    joined = "\n".join(domain_paths)
 
     if any(
         token in joined
-        for token in (
-            "config/secrets/",
-            "scripts/secrets/",
-            ".env",
-            "env_file",
-        )
+        for token in ("config/secrets/", "scripts/secrets/", ".env", "env_file")
     ):
-        skills.update(
-            {
-                "homelab-secrets",
-                "docker-compose-orchestration",
-                "nabla-service-catalog",
-            }
-        )
+        skills.add("homelab-secrets")
 
     if any(
         path.startswith("apps/")
@@ -96,7 +91,7 @@ def suggested_skills(paths: list[str]) -> list[str]:
             or "/compose." in path
             or "/docker-compose" in path
         )
-        for path in paths
+        for path in domain_paths
     ):
         skills.update({"docker-compose-orchestration", "nabla-service-catalog"})
 
@@ -112,18 +107,9 @@ def suggested_skills(paths: list[str]) -> list[str]:
     ):
         skills.add("nabla-service-catalog")
 
-    if any(
-        token in joined
-        for token in (
-            "pfsense",
-            "haproxy",
-            "pfblocker",
-            "snort",
-            "suricata",
-            "unbound",
-            "kea",
-        )
-    ):
+    # pfSense is historical. Generic Suricata, HAProxy, Unbound, etc. may
+    # run elsewhere; only explicit pfSense/Netgate evidence routes this skill.
+    if any("pfsense" in path or "netgate" in path for path in domain_paths):
         skills.add("pfsense-api-debugging")
 
     if any(token in joined for token in ("kill-switch", "incident-response", "incident-snapshot")):
@@ -132,7 +118,7 @@ def suggested_skills(paths: list[str]) -> list[str]:
     if any(
         path.startswith("scripts/truenas/")
         or path.startswith("docs/truenas")
-        for path in paths
+        for path in domain_paths
     ):
         skills.add("homelab-runtime-status")
 
@@ -148,12 +134,16 @@ def suggested_skills(paths: list[str]) -> list[str]:
             ".pre-commit-config.yaml",
             ".pre-commit-pre-push.yaml",
             "dagger.toml",
+            "renovate.json",
+            ".gitattributes",
         }
+        or path.startswith("scripts/git/")
         or path.startswith("scripts/agent-")
         or path.startswith("scripts/quality/agent-")
         or path.startswith("tests/test_agent_")
         or path.startswith("docs/agent-")
         or path.startswith(".agents/skills/")
+        or path.startswith((".claude/skills/", "skills/"))
         or path.startswith(".claude/rules/")
         or path.startswith(".github/workflows/")
         or path.startswith(".opencode/")
@@ -167,7 +157,18 @@ def suggested_skills(paths: list[str]) -> list[str]:
     ):
         skills.add("context7-docs")
 
-    return sorted(skills)
+    if any(path in {"docs/roadmap.md", "docs/roadmap-portfolio.md"} for path in paths):
+        skills.add("nabla-roadmap-loop")
+
+    # The first two are the initial read, not a hard cap on required skills.
+    # Always preserve domain obligations; other candidates are conditional.
+    order = (
+        "homelab-incident-response", "homelab-secrets",
+        "nabla-service-catalog", "docker-compose-orchestration",
+        "pfsense-api-debugging", "local-first-quality",
+        "nabla-roadmap-loop", "homelab-runtime-status", "context7-docs",
+    )
+    return [skill for skill in order if skill in skills]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -195,7 +196,9 @@ def main(argv: list[str] | None = None) -> int:
         print("paths: " + (", ".join(preview) if preview else "none"))
         if len(paths) > limit:
             print(f"paths-remaining: {len(paths) - limit}")
-        print("skills: " + (", ".join(skills) if skills else "none"))
+        print("skills: " + (", ".join(skills[:2]) if skills else "none"))
+        if len(skills) > 2:
+            print("conditional skills (load when relevant/required): " + ", ".join(skills[2:]))
         print("remote-pr-state: NOT_CHECKED; verify exact PR HEAD")
         print("mode: capability-dependent; see docs/agent-execution-modes.md")
         print("next: scoped L1; local agent-loop/agent-fix/agent-pre-push; "

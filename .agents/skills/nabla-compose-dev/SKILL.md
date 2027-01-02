@@ -1,6 +1,6 @@
 ---
 name: nabla-compose-dev
-description: Boucle de développement de nabla-compose (dépendances, tests du plus ciblé au plus large, publication en PR Draft, interdits). À lire avant toute tâche de code sur ce dépôt, quel que soit l'exécutant (devbox OpenClaw, worker OpenHands, workstation).
+description: Boucle de développement de nabla-compose (dépendances, tests du plus ciblé au plus large, publication en PR Draft, interdits). À consulter pour les commandes propres au dépôt et la publication, quel que soit l'exécutant (OpenClaw, Codex, workstation).
 ---
 
 # nabla-compose — boucle de développement
@@ -10,7 +10,7 @@ Cloudflare) : une tâche de code **modifie** le dépôt, elle ne l'applique
 jamais. Le clone vient de GitHub, jamais du checkout de déploiement TrueNAS
 (`/mnt/cpool/compose/nabla-compose`), qui contient des secrets.
 
-L'exécutant (devbox, worker, workstation) fournit le clone et le moteur de
+L'exécutant (devbox, Codex, workstation) fournit le clone et le moteur de
 passe ; ce skill ne décrit que ce qui est propre au dépôt.
 
 ## 1. Avant d'éditer

@@ -28,7 +28,7 @@ transitional compatibility contract; do not promote it into an extra
 Backstage catalog.
 
 Use this skill whenever adding, renaming, removing, materially reconnecting a
-service in an `apps/**/compose.yml` file, or migrating its runtime
+service (including image updates) in an `apps/**/compose.yml` file, or migrating its runtime
 `.env/.env.secrets` contract.
 
 ## Backstage v2 transition contract
@@ -55,102 +55,42 @@ keep the proven legacy relation until that target can be represented without an
 unresolved Backstage or runtime binding. Avoid inventing placeholder entities
 only to make the graph green.
 
-## Required compatibility metadata
+## Conditional authoring references
 
-Until the coordinated v2 cutover removes the legacy generator contract, every
-newly tracked runtime service must normally define the minimum service-local
-`x-nabla` compatibility block with:
+- New/renamed services, metadata, runtime bindings: [METADATA.md](METADATA.md).
+- Added/changed dependencies or topology: [RELATIONS.md](RELATIONS.md).
+- Dashboards, monitors, API/UI integrations: [CONSUMERS.md](CONSUMERS.md).
 
-- `id`: stable lowercase identifier; a **new** `id` has no dash (`uptimekuma`), existing kebab-case ids stay until a planned migration (see the naming rule in `docker-compose-orchestration`);
-- `name`: human-readable service name;
-- `kind`: architectural role;
-- `category`: catalog grouping;
-- `presentationRole`: optional UI intent, one of `service`, `core`, or `support`; prefer `service` for user-facing/lab capabilities, `core` for shared platform foundations, and `support` for auxiliary tooling;
-- `criticality`: optional operator-urgency tier aligned with OpenTelemetry `service.criticality`: `critical`, `high`, `medium`, or `low`; this does **not** replace dependency `strength` and must not be used to invent outage propagation. Explicit `presentationRole: core` is intentionally narrow and is normalized to `critical`; use topology/kind or another role for shared components that are important but not foundational;
-- `status`: optional declared operational intent: `active`, `planned`, or `disabled`. Missing metadata falls back to `active`. `planned` retains code/topology for future activation without making absence a runtime incident. `disabled` keeps code while excluding the service from normal initialization/reboot expectations unless an operator explicitly overrides it for a bounded test;
-- `securityFunctions`: optional non-empty list of NIST CSF 2.0 functions: `govern`, `identify`, `protect`, `detect`, `respond`, `recover`. Use it only when repository/runtime evidence shows that the component is intentionally used to experiment with that cybersecurity function; component presence does not prove control effectiveness, maturity, health, or dependency impact;
-- `runtime.provider`: normally `truenas-app` for services deployed from this repository;
-- `runtime.containerService`: exact Compose service key.
-
-Use document-level `x-nabla.nodes` only for logical or external dependencies that do not have their own tracked Compose service, such as an external firewall or database. Use document-level `x-nabla.relations` when a relationship is between logical/infrastructure nodes rather than owned by one Compose service, for example `Docker hostedBy TrueNAS`.
-
-The generator derives a required `service hostedBy docker` relation automatically when a service declares `runtime.provider: truenas-app` together with `runtime.containerService`. Do not duplicate that placement edge on every service; keep `Docker hostedBy TrueNAS` as an explicit document-level infrastructure relation.
-
-## Shared-service identity and reuse
-
-Load `.agents/skills/docker-compose-orchestration/SKILL.md` when a service introduces or changes a supporting dependency. The repository follows a **reuse-first** architecture: a compatible shared platform service is preferred over an application-local duplicate.
-
-When a workload reuses shared infrastructure, point its relation to the **canonical shared node** already present in the topology, for example:
-
-- `postgresql` for the shared PostgreSQL service;
-- `redis` for shared Redis;
-- `clickhouse` for shared ClickHouse;
-- `influxdb` for shared InfluxDB;
-- `opensearch` for compatible search/index consumers.
-
-Do not invent `myapp-postgres`, `myapp-redis`, `myapp-clickhouse`, `myapp-elasticsearch`, or equivalent catalog nodes merely because an upstream sample Compose bundles them. First prove whether the canonical shared service satisfies the consumer's version, protocol/API, extension/plugin, global-setting, persistence and isolation requirements.
-
-If a dedicated instance is genuinely required, document the incompatibility in the service README/PR and make the dedicated topology node explicit. Sentry's dedicated ClickHouse is the reference exception because runtime compatibility testing established a conflicting Snuba/global-setting requirement. A duplicated node without equivalent evidence is architectural debt.
-
-Relations should also show the actual semantic dependency: use `storesIn` for durable databases/index stores, `dependsOn` for a required generic dependency, and another relation type when it more accurately describes the contract.
-
-## Dependency model
-
-Model architecture independently from Compose lifecycle ordering. Do not use `depends_on` as a substitute for catalog relations.
-
-Use the existing relation vocabulary:
-
-- `dependsOn`: functional runtime/data dependency;
-- `consumesApi`: calls an API exposed by the target;
-- `providesApi`: exposes an API used by the target;
-- `partOf`: workload belongs to a larger logical system;
-- `hostedBy`: workload/runtime is structurally placed on the target runtime or host; this describes placement, not an application protocol dependency or a health-propagation rule;
-- `routesTo`: selects or forwards work to the target;
-- `observedBy`: exports telemetry/metrics/logs observed by the target;
-- `storesIn`: writes durable data or telemetry to the target;
-- `authenticatesVia`: delegates authentication to the target;
-- `exposedBy`: target proxies or exposes the source;
-- `automates`: source orchestrates work in the target.
-
-Every relation must include `strength: required|optional` and should include concrete `evidence` pointing to the configuration that proves the relationship. Do not invent dependencies merely to make the graph look complete. Keep `hostedBy` separate from `dependsOn`/`partOf`: hosting should contribute to infrastructure impact analysis without pretending the host is a functional service dependency.
-
-Presentation role, criticality, security function and dependency strength answer different questions:
-
-- `presentationRole` decides where an entity belongs in operator-facing views;
-- `criticality` expresses how urgently operators should care about its own failure;
-- `status` expresses declared operational intent and is independent from observed runtime health; consumers must use `active` as the fallback when the field is absent;
-- `securityFunctions` describes which NIST CSF 2.0 functions the component is deliberately used to experiment with; it is navigation/coverage metadata, not an effectiveness or maturity score;
-- relation `strength` expresses whether a dependent actually requires the target to function.
-
-A high observability component such as Prometheus can therefore be operationally important without making every monitored service functionally unavailable when Prometheus itself is down. Reserve explicit `core` for foundations whose loss represents a broad platform failure domain (for example TrueNAS, pfSense, Docker, Talos, Kubernetes, etcd and critical ingress/networking components).
+For an image/digest-only upgrade, no need to read these unless the upgrade
+changes the service contract. Retain the existing stable entityRef and
+metadata; regenerate the projections below. The architecture is reuse-first:
+point every shared dependency to the canonical shared node. Use
+`spec.dependsOn` for resolved required Backstage dependencies, no duplicate
+legacy edges; use `strength: required|optional` and evidence for topology.
+Do not confuse placement (`hostedBy`), lifecycle ordering (`depends_on`),
+criticality, declared status or observed health.
 
 ## Generated contracts
 
-Never hand-edit `catalog/generated/operator-inventory.json` as the source of truth. After Compose metadata or static logical nodes/relations change, run:
+Regenerate, never hand-edit, the four canonical Backstage v2 projections
+after **each** Compose image/metadata, catalog source or OpenClaw release
+change, and after synchronizing/rebasing conflicting generated files:
 
 ```bash
-python scripts/generate-service-topology.py
-python scripts/generate-service-topology.py --check
+python scripts/generate-catalog-v2-artifacts.py
+python scripts/generate-catalog-v2-artifacts.py --check
 ```
 
-Review both generated files and ensure all relation sources and targets resolve to known nodes.
+All four files in `catalog/generated/` share the same catalogRevision:
+`entities.json`, `homelab.cdx.json`, `identity-map.json`,
+`operator-inventory.json`. GitHub Update branch alone does not run generators.
+Resolve source conflicts first, preserve the source changes, regenerate from
+the final tree. Review the diff and never select a revision by hand.
 
-## Dashboard and monitoring consumers
-
-Homarr, Heimdall, Gatus, Uptime Kuma/AutoKuma and future portals or status pages are consumers of the Nabla catalog, not independent service inventories.
-
-When implementing or updating one of these integrations:
-
-- derive identity, name, category, URL, description, icon and declared `status` from `x-nabla` / `catalog/generated/operator-inventory.json`; treat missing status as `active`;
-- use stable `x-nabla.id` values as reconciliation identifiers;
-- do not make a Homarr board, Heimdall database/export, Gatus YAML file, Uptime Kuma database, AutoKuma file or Docker label the authoritative service definition;
-- do not infer a health endpoint merely from a dashboard `url`;
-- add validated `x-nabla` monitoring metadata before generating health-monitor definitions;
-- keep credentials and API tokens in runtime secret/environment providers, never in catalog metadata or generated consumer files;
-- make generated consumer artifacts deterministic and include them in the quality gate when they become repository-managed outputs;
-- avoid destructive synchronization by default; deletion from a consumer requires an explicit reconciliation policy.
-
-See `docs/service-catalog-consumers.md` for the current Homarr, Heimdall, Gatus and Uptime Kuma integration strategy and MCP choices.
+For legacy topology or repository-managed consumers affected by the change,
+run their generators and check modes as required by the local gate
+(`generate-service-topology.py`, consumer contracts); see CONSUMERS.md.
+Every relation source and target must resolve.
 
 ## Validation
 

@@ -66,5 +66,43 @@ class CompactContextContracts(unittest.TestCase):
         self.assertNotIn("example_4", output)
 
 
+    def test_domain_routing_avoids_retired_pfsense_for_modern_services(self):
+        for path in ("apps/suricata/compose.yml", "apps/haproxy/compose.yml",
+                     "config/monitoring/unbound.yml"):
+            self.assertNotIn("pfsense-api-debugging", MODULE.suggested_skills([path]))
+        self.assertIn("pfsense-api-debugging", MODULE.suggested_skills([
+            "scripts/pfsense/check.sh"
+        ]))
+
+    def test_compose_image_updates_always_route_to_catalog(self):
+        self.assertEqual(MODULE.suggested_skills(["apps/graylog/compose.yml"]), [
+            "nabla-service-catalog", "docker-compose-orchestration",
+        ])
+
+    def test_skill_edit_only_routes_to_quality(self):
+        self.assertEqual(MODULE.suggested_skills([
+            ".agents/skills/pfsense-api-debugging/SKILL.md",
+            ".agents/skills/homelab-secrets/SKILL.md",
+            ".agents/skills/nabla-service-catalog/METADATA.md",
+        ]), ["local-first-quality"])
+
+    def test_secret_only_and_incident_tasks_do_not_load_unrelated_skills(self):
+        self.assertEqual(MODULE.suggested_skills(["config/secrets/manifest.json"]),
+                         ["homelab-secrets"])
+        self.assertEqual(MODULE.suggested_skills(["scripts/truenas/kill-switch.py"]),
+                         ["homelab-incident-response", "homelab-runtime-status"])
+
+    def test_initial_read_is_bounded_but_other_candidates_are_visible(self):
+        a, b, c, _ = self.fixture()
+        with a, b, c, patch.object(MODULE, "suggested_skills", return_value=[
+            "homelab-secrets", "nabla-service-catalog", "docker-compose-orchestration", "local-first-quality",
+        ]), contextlib.redirect_stdout(io.StringIO()) as stdout:
+            self.assertEqual(MODULE.main([]), 0)
+        output = stdout.getvalue()
+        self.assertIn("skills: homelab-secrets, nabla-service-catalog", output)
+        self.assertIn("conditional skills (load when relevant/required): docker-compose-orchestration, local-first-quality", output)
+        self.assertLessEqual(len(output.splitlines()), 10)
+
+
 if __name__ == "__main__":
     unittest.main()
